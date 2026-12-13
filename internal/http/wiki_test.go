@@ -22,6 +22,7 @@ type wikiStub struct {
 	version int
 	admin   bool
 	calls   int
+	limit   int
 }
 
 func (s *wikiStub) ProjectWikiID(context.Context, string) (string, error) { return s.wikiID, nil }
@@ -41,6 +42,26 @@ func (s *wikiStub) CreatePage(_ context.Context, _ string, _ string, _ *string, 
 func (s *wikiStub) UpdatePage(_ context.Context, _ string, _ string, _ string, version int, input thunderdome.WikiPageInput) error {
 	s.calls++
 	s.input, s.version = input, version
+	return s.err
+}
+
+func (s *wikiStub) ListVersions(_ context.Context, _ string, _ string, limit int, _ int) ([]*thunderdome.WikiPageVersionSummary, error) {
+	s.limit = limit
+	return []*thunderdome.WikiPageVersionSummary{}, s.err
+}
+
+func (s *wikiStub) GetVersion(_ context.Context, _ string, _ string, version int) (*thunderdome.WikiPageVersion, error) {
+	s.version = version
+	return &thunderdome.WikiPageVersion{BodyHTML: "<p>then</p>"}, s.err
+}
+
+func (s *wikiStub) ListTrash(context.Context, string) ([]*thunderdome.WikiTrashedPage, error) {
+	s.calls++
+	return []*thunderdome.WikiTrashedPage{}, s.err
+}
+
+func (s *wikiStub) RestorePage(_ context.Context, _ string, _ string, _ string, admin bool) error {
+	s.admin = admin
 	return s.err
 }
 
@@ -121,6 +142,47 @@ func TestWikiPageDelete(t *testing.T) {
 	stub := &wikiStub{wikiID: "w1", err: thunderdome.ErrWikiPageForbidden}
 	rec := serveProject(wikiService(stub).handleWikiPageDelete(), http.MethodDelete, "", "REGISTERED", "MEMBER", path)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
+}
+
+func TestWikiHistoryAndTrash(t *testing.T) {
+	path := map[string]string{"projectId": testProjectID, "pageId": testPageID, "version": "2"}
+	stub := &wikiStub{wikiID: "w1"}
+	svc := wikiService(stub)
+	get := func(handler http.HandlerFunc, role string, path map[string]string) *httptest.ResponseRecorder {
+		return serveProject(handler, http.MethodGet, "", "REGISTERED", role, path)
+	}
+
+	rec := get(svc.handleGetWikiPageVersion(), "VIEWER", path)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Contains(t, rec.Body.String(), "then")
+	assert.Equal(t, 2, stub.version)
+
+	for _, version := range []string{"0", "-1", "x", "9999999999"} {
+		rec = get(svc.handleGetWikiPageVersion(), "MEMBER",
+			map[string]string{"projectId": testProjectID, "pageId": testPageID, "version": version})
+		assert.Equal(t, http.StatusBadRequest, rec.Code, version)
+	}
+
+	rec = httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/?limit=5000", nil)
+	req.SetPathValue("projectId", testProjectID)
+	req.SetPathValue("pageId", testPageID)
+	svc.handleGetWikiPageVersions()(rec, req)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, wikiVersionsLimitMax, stub.limit)
+
+	rec = get(svc.handleGetWikiTrash(), "VIEWER", path)
+	assert.Equal(t, http.StatusForbidden, rec.Code)
+	assert.Zero(t, stub.calls)
+	rec = get(svc.handleGetWikiTrash(), "MEMBER", path)
+	assert.Equal(t, http.StatusOK, rec.Code)
+	assert.Equal(t, 1, stub.calls)
+
+	for role, admin := range map[string]bool{"ADMIN": true, "MEMBER": false} {
+		rec = serveProject(svc.handleWikiPageRestore(), http.MethodPost, "", "REGISTERED", role, path)
+		assert.Equal(t, http.StatusOK, rec.Code)
+		assert.Equal(t, admin, stub.admin, role)
+	}
 }
 
 func TestIsWikiPageWrite(t *testing.T) {

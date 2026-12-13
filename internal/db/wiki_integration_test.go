@@ -119,6 +119,92 @@ func TestWikiPages(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
 	})
 
+	t.Run("saves are listed newest first and read back", func(t *testing.T) {
+		id := create(wikiID, author, nil, "Versions")
+		require.NoError(t, svc.UpdatePage(ctx, wikiID, id, other, 1, thunderdome.WikiPageInput{
+			Title: "Versions 2", BodyHTML: "<p>two</p>",
+		}))
+
+		versions, err := svc.ListVersions(ctx, wikiID, id, 10, 0)
+		require.NoError(t, err)
+		require.Len(t, versions, 2)
+		assert.Equal(t, 2, versions[0].Version)
+		assert.Equal(t, "Versions", versions[1].Title)
+		assert.Equal(t, "integration", versions[1].CreatedByName)
+		older, err := svc.ListVersions(ctx, wikiID, id, 10, 1)
+		require.NoError(t, err)
+		assert.Len(t, older, 1)
+
+		version, err := svc.GetVersion(ctx, wikiID, id, 2)
+		require.NoError(t, err)
+		assert.Equal(t, "<p>two</p>", version.BodyHTML)
+		_, err = svc.GetVersion(ctx, wikiID, id, 3)
+		assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
+		_, err = svc.GetVersion(ctx, elsewhere, id, 1)
+		assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
+		none, err := svc.ListVersions(ctx, elsewhere, id, 10, 0)
+		require.NoError(t, err)
+		assert.Empty(t, none)
+
+		require.NoError(t, svc.DeletePage(ctx, wikiID, id, author, true))
+		_, err = svc.GetVersion(ctx, wikiID, id, 1)
+		assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "a deleted page's history is closed")
+		require.NoError(t, svc.PurgePage(ctx, wikiID, id))
+	})
+
+	t.Run("the trash restores what went together, and purges for good", func(t *testing.T) {
+		// empties the trash the tests above filled
+		trash := func() []*thunderdome.WikiTrashedPage {
+			pages, err := svc.ListTrash(ctx, wikiID)
+			require.NoError(t, err)
+			return pages
+		}
+		for range 3 {
+			for _, page := range trash() {
+				require.NoError(t, svc.PurgePage(ctx, wikiID, page.ID))
+			}
+		}
+
+		top := create(wikiID, author, nil, "Top")
+		middle := create(wikiID, author, &top, "Middle")
+		leaf := create(wikiID, author, &middle, "Leaf")
+		early := create(wikiID, other, &top, "Early")
+		require.NoError(t, svc.DeletePage(ctx, wikiID, early, other, false))
+		require.NoError(t, svc.DeletePage(ctx, wikiID, top, author, false))
+
+		listed := trash()
+		require.Len(t, listed, 2)
+		assert.Equal(t, "Top", listed[0].Title)
+		assert.Equal(t, 3, listed[0].Pages)
+		assert.Equal(t, author, listed[0].CreatedByID)
+		assert.Equal(t, "integration", listed[0].DeletedByName)
+		assert.Equal(t, "Early", listed[1].Title)
+
+		assert.ErrorIs(t, svc.RestorePage(ctx, wikiID, top, other, false), thunderdome.ErrWikiPageForbidden)
+		assert.ErrorIs(t, svc.RestorePage(ctx, elsewhere, top, author, true), thunderdome.ErrWikiPageNotFound)
+		assert.ErrorIs(t, svc.PurgePage(ctx, elsewhere, top), thunderdome.ErrWikiPageNotFound)
+
+		// its parent is still deleted, so it comes back at the top
+		require.NoError(t, svc.RestorePage(ctx, wikiID, early, other, false))
+		assert.Contains(t, tree(), "Early")
+		assert.ErrorIs(t, svc.RestorePage(ctx, wikiID, early, other, false), thunderdome.ErrWikiPageNotFound)
+		assert.ErrorIs(t, svc.PurgePage(ctx, wikiID, early), thunderdome.ErrWikiPageNotFound,
+			"only what is in the trash is purged")
+
+		require.NoError(t, svc.RestorePage(ctx, wikiID, top, author, false))
+		assert.Subset(t, tree(), []string{"Top", "Top/Middle", "Top/Middle/Leaf"})
+
+		// a page deleted before the one above it stays in the trash when that is purged
+		require.NoError(t, svc.DeletePage(ctx, wikiID, leaf, author, false))
+		require.NoError(t, svc.DeletePage(ctx, wikiID, top, author, false))
+		require.NoError(t, svc.PurgePage(ctx, wikiID, top))
+		listed = trash()
+		require.Len(t, listed, 1)
+		assert.Equal(t, "Leaf", listed[0].Title)
+		require.NoError(t, svc.RestorePage(ctx, wikiID, leaf, author, false))
+		assert.Contains(t, tree(), "Leaf")
+	})
+
 	t.Run("the wiki goes with its project", func(t *testing.T) {
 		_, err := d.DB.Exec(`DELETE FROM thunderdome.project WHERE id = $1`, f.teamProject)
 		require.NoError(t, err)

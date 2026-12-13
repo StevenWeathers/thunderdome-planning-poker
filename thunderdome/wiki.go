@@ -27,7 +27,7 @@ var (
 	ErrWikiParentInvalid = errors.New("WIKI_PARENT_INVALID")
 	// ErrWikiFull is returned when a wiki already has as many pages as it can
 	ErrWikiFull = errors.New("WIKI_FULL")
-	// ErrWikiPageForbidden is returned when someone other than an admin deletes pages that others made
+	// ErrWikiPageForbidden is returned when someone other than an admin deletes or restores pages that others made
 	ErrWikiPageForbidden = errors.New("WIKI_PAGE_FORBIDDEN")
 )
 
@@ -68,4 +68,30 @@ type WikiPage struct {
 	CreatedByID   string    `json:"createdById"`
 	UpdatedByName string    `json:"updatedByName"`
 	UpdatedAt     time.Time `json:"updatedAt"`
+}
+
+// WikiPageVersionSummary is one save of a page
+type WikiPageVersionSummary struct {
+	Version       int       `json:"version"`
+	Title         string    `json:"title"`
+	CreatedByName string    `json:"createdByName"`
+	CreatedAt     time.Time `json:"createdAt"`
+}
+
+// WikiPageVersion is a page as it was saved
+type WikiPageVersion struct {
+	WikiPageVersionSummary
+	// BodyHTML is sanitized
+	BodyHTML string `json:"bodyHtml"`
+}
+
+// WikiTrashedPage is a page that was deleted, along with those that were under it then
+type WikiTrashedPage struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Pages counts it and those deleted with it
+	Pages         int       `json:"pages"`
+	CreatedByID   string    `json:"createdById"`
+	DeletedByName string    `json:"deletedByName"`
+	DeletedAt     time.Time `json:"deletedAt"`
 }

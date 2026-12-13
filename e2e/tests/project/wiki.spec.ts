@@ -40,9 +40,9 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await page.getByRole("button", { name: "Move out a level" }).click();
     await expect(wiki.pages.locator("li li")).toHaveCount(0);
     await page.getByRole("button", { name: "Move up" }).click();
-    await expect(wiki.pages.getByRole("link")).toHaveText(["Onboarding", "Handbook"]);
+    await expect(wiki.treeLinks).toHaveText(["Onboarding", "Handbook"]);
     await page.reload();
-    await expect(wiki.pages.getByRole("link")).toHaveText(["Onboarding", "Handbook"]);
+    await expect(wiki.treeLinks).toHaveText(["Onboarding", "Handbook"]);
 
     // leaving with something typed asks first
     await wiki.editButton.click();
@@ -51,10 +51,15 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await page.getByTestId("confirm-cancel").click();
     await expect(wiki.titleField).toHaveValue("Starting");
 
-    // someone else saves first
+    // someone else saves first, keeping that version as a save does
     await pool.query(
-      `UPDATE thunderdome.wiki_page SET version = version + 1, body_html = '<p>Their first day</p>'
-       WHERE title = 'Onboarding' AND wiki_id = (SELECT id FROM thunderdome.wiki WHERE project_id = $1)`,
+      `WITH saved AS (
+         UPDATE thunderdome.wiki_page SET version = version + 1, body_html = '<p>Their first day</p>'
+         WHERE title = 'Onboarding' AND wiki_id = (SELECT id FROM thunderdome.wiki WHERE project_id = $1)
+         RETURNING id, version, title, body_html
+       )
+       INSERT INTO thunderdome.wiki_page_version (page_id, version, title, body_html)
+       SELECT id, version, title, body_html FROM saved`,
       [projectId],
     );
     await wiki.saveButton.click();
@@ -65,7 +70,30 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
 
     await wiki.deleteButton.click();
     await page.getByTestId("confirm-confirm").click();
-    await expect(wiki.pages.getByRole("link")).toHaveText(["Handbook"]);
+    await expect(wiki.treeLinks).toHaveText(["Handbook"]);
+
+    // the deleted page comes back from the trash, with its history
+    await wiki.pages.getByRole("link", { name: "Trash" }).click();
+    await expect(page.getByTestId("wiki-trashed")).toContainText("Starting");
+    await page.getByTestId("wiki-restore").click();
+    await expect(wiki.title).toHaveText("Starting");
+    await expect(wiki.treeLinks).toHaveText(["Starting", "Handbook"]);
+
+    await page.getByTestId("wiki-history-open").click();
+    await expect(page.getByTestId("wiki-version")).toHaveCount(3);
+    await expect(page.getByTestId("wiki-diff")).toContainText("Your first day");
+    await page.getByTestId("wiki-version").filter({ hasText: "Version 1 " }).click();
+    await page.getByTestId("wiki-restore-version").click();
+    await expect(wiki.title).toHaveText("Onboarding");
+    await expect(wiki.body).toContainText("Your first day");
+
+    // deleted for good
+    await wiki.deleteButton.click();
+    await page.getByTestId("confirm-confirm").click();
+    await wiki.pages.getByRole("link", { name: "Trash" }).click();
+    await page.getByTestId("wiki-purge").click();
+    await page.getByTestId("confirm-confirm").click();
+    await expect(page.getByTestId("wiki-trash")).toContainText("The trash is empty.");
 
     // someone who can only view the project reads it
     await pool.query("UPDATE thunderdome.team_user SET role = 'VIEWER' WHERE user_id = $1", [

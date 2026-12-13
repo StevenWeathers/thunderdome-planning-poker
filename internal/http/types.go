@@ -1324,4 +1324,9 @@ type WikiDataSvc interface {
 	UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int, input thunderdome.WikiPageInput) error
 	MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error
 	DeletePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
+	ListVersions(ctx context.Context, wikiID string, pageID string, limit int, offset int) ([]*thunderdome.WikiPageVersionSummary, error)
+	GetVersion(ctx context.Context, wikiID string, pageID string, version int) (*thunderdome.WikiPageVersion, error)
+	ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.WikiTrashedPage, error)
+	RestorePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
+	PurgePage(ctx context.Context, wikiID string, pageID string) error
 }
