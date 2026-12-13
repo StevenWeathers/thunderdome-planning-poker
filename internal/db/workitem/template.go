@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/jackc/pgx/v5/pgconn"
 
@@ -14,17 +15,18 @@ import (
 
 const templateColumns = `id, project_id, name, COALESCE(type_id::text, ''), COALESCE(priority_id::text, ''),
 	title_prefix, description, array_to_json(labels), story_points, array_to_json(sub_items), is_form, form_intro,
-	array_to_json(form_fields), created_at, updated_at, array_to_json(checklist)`
+	array_to_json(form_fields), created_at, updated_at, array_to_json(checklist), custom_fields`
 
 func scanTemplate(row interface{ Scan(dest ...any) error }) (*thunderdome.ItemTemplate, error) {
 	t := &thunderdome.ItemTemplate{}
-	var labels, subItems, formFields, checklist []byte
+	var labels, subItems, formFields, checklist, customFields []byte
 	if err := row.Scan(&t.ID, &t.ProjectID, &t.Name, &t.TypeID, &t.PriorityID, &t.TitlePrefix, &t.Description,
-		&labels, &t.StoryPoints, &subItems, &t.IsForm, &t.FormIntro, &formFields, &t.CreatedAt, &t.UpdatedAt, &checklist); err != nil {
+		&labels, &t.StoryPoints, &subItems, &t.IsForm, &t.FormIntro, &formFields, &t.CreatedAt, &t.UpdatedAt, &checklist, &customFields); err != nil {
 		return nil, err
 	}
 	if err := errors.Join(json.Unmarshal(labels, &t.Labels), json.Unmarshal(subItems, &t.SubItems),
-		json.Unmarshal(formFields, &t.FormFields), json.Unmarshal(checklist, &t.Checklist)); err != nil {
+		json.Unmarshal(formFields, &t.FormFields), json.Unmarshal(checklist, &t.Checklist),
+		json.Unmarshal(customFields, &t.CustomFields)); err != nil {
 		return nil, fmt.Errorf("decode item template error: %w", err)
 	}
 
@@ -61,6 +63,53 @@ func (s *Service) checkTemplateLookups(ctx context.Context, tx *sql.Tx, projectI
 	return nil
 }
 
+// templateCustomFields checks the values a template presets and the custom fields its form asks for against the
+// project's, giving the values as the fields hold them
+func (s *Service) templateCustomFields(ctx context.Context, tx *sql.Tx, projectID string,
+	input thunderdome.ItemTemplateInput,
+) (map[string]any, error) {
+	asked := false
+	for _, field := range input.FormFields {
+		_, custom := thunderdome.ParseCustomFieldRef(field)
+		asked = asked || custom
+	}
+	if !asked && len(input.CustomFields) == 0 {
+		return map[string]any{}, nil
+	}
+
+	fields, err := s.projectCustomFields(ctx, tx, projectID)
+	if err != nil {
+		return nil, err
+	}
+	for _, field := range input.FormFields {
+		id, custom := thunderdome.ParseCustomFieldRef(field)
+		if custom && !slices.ContainsFunc(fields, func(have *thunderdome.CustomField) bool {
+			return have.ID == id && have.AppliesTo(input.TypeID)
+		}) {
+			return nil, thunderdome.ErrItemTemplateInvalid
+		}
+	}
+	values, err := s.normalizeCustomFields(ctx, tx, projectID, "", input.CustomFields)
+	if err != nil {
+		if errors.Is(err, thunderdome.ErrCustomFieldValueInvalid) {
+			return nil, thunderdome.ErrItemTemplateInvalid
+		}
+
+		return nil, err
+	}
+	// a cleared value is no preset
+	for id, value := range values {
+		if value == nil {
+			delete(values, id)
+		}
+	}
+	if values == nil {
+		values = map[string]any{}
+	}
+
+	return values, nil
+}
+
 // ListItemTemplates gets the templates of a project, by name
 func (s *Service) ListItemTemplates(ctx context.Context, projectID string) ([]*thunderdome.ItemTemplate, error) {
 	rows, err := s.DB.QueryContext(ctx,
@@ -94,6 +143,10 @@ func (s *Service) CreateItemTemplate(ctx context.Context, projectID string, inpu
 		if err := s.checkTemplateLookups(ctx, tx, projectID, input); err != nil {
 			return err
 		}
+		customFields, err := s.templateCustomFields(ctx, tx, projectID, input)
+		if err != nil {
+			return err
+		}
 		// the project lock keeps simultaneous saves from passing the limit together
 		var count int
 		if err := tx.QueryRowContext(ctx,
@@ -105,16 +158,15 @@ func (s *Service) CreateItemTemplate(ctx context.Context, projectID string, inpu
 			return thunderdome.ErrItemTemplateLimitReached
 		}
 
-		var err error
 		template, err = scanTemplate(tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_item_template (project_id, name, type_id, priority_id, title_prefix,
-				description, labels, story_points, sub_items, is_form, form_intro, form_fields, checklist)
+				description, labels, story_points, sub_items, is_form, form_intro, form_fields, checklist, custom_fields)
 			VALUES ($1, $2, NULLIF($3, '')::uuid, NULLIF($4, '')::uuid, $5, $6, $7::text[], $8, $9::text[], $10, $11,
-				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'))
+				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'), $14::jsonb)
 			RETURNING `+templateColumns,
 			projectID, input.Name, input.TypeID, input.PriorityID, input.TitlePrefix, s.sanitize(input.Description),
 			input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro, input.FormFields,
-			input.Checklist))
+			input.Checklist, customFields))
 		if err != nil {
 			return templateWriteError("create item template", err)
 		}
@@ -138,16 +190,19 @@ func (s *Service) UpdateItemTemplate(ctx context.Context, projectID string, temp
 			return err
 		}
 
-		var err error
+		customFields, err := s.templateCustomFields(ctx, tx, projectID, input)
+		if err != nil {
+			return err
+		}
 		template, err = scanTemplate(tx.QueryRowContext(ctx,
 			`UPDATE thunderdome.project_item_template SET name = $3, type_id = NULLIF($4, '')::uuid,
 				priority_id = NULLIF($5, '')::uuid, title_prefix = $6, description = $7, labels = $8::text[],
 				story_points = $9, sub_items = $10::text[], is_form = $11, form_intro = $12, form_fields = COALESCE($13::text[], '{}'),
-				checklist = COALESCE($14::text[], '{}'), updated_at = CURRENT_TIMESTAMP
+				checklist = COALESCE($14::text[], '{}'), custom_fields = $15::jsonb, updated_at = CURRENT_TIMESTAMP
 			WHERE project_id = $1 AND id = $2 RETURNING `+templateColumns,
 			projectID, templateID, input.Name, input.TypeID, input.PriorityID, input.TitlePrefix,
 			s.sanitize(input.Description), input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro,
-			input.FormFields, input.Checklist))
+			input.FormFields, input.Checklist, customFields))
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrItemTemplateNotFound
 		}
@@ -273,4 +328,55 @@ func (s *Service) createTemplateSubItems(ctx context.Context, tx *sql.Tx, projec
 	}
 
 	return nil
+}
+
+// withTemplateCustomFields gives a new item the custom field values of its template, for the fields it was not given
+// values for. A value its field no longer takes, or a field the project no longer has, is let go, so that a template
+// stays usable when its fields change.
+func (s *Service) withTemplateCustomFields(ctx context.Context, tx *sql.Tx, projectID string,
+	input thunderdome.ItemInput,
+) (thunderdome.ItemInput, error) {
+	if input.TemplateID == "" {
+		return input, nil
+	}
+
+	var stored []byte
+	err := tx.QueryRowContext(ctx,
+		`SELECT custom_fields FROM thunderdome.project_item_template WHERE project_id = $1 AND id = $2`,
+		projectID, input.TemplateID,
+	).Scan(&stored)
+	if errors.Is(err, sql.ErrNoRows) {
+		return input, thunderdome.ErrItemTemplateNotFound
+	}
+	if err != nil {
+		return input, fmt.Errorf("get item template error: %w", err)
+	}
+	var presets map[string]any
+	if err := json.Unmarshal(stored, &presets); err != nil {
+		return input, fmt.Errorf("decode item template error: %w", err)
+	}
+	if len(presets) == 0 {
+		return input, nil
+	}
+
+	fields, err := s.projectCustomFields(ctx, tx, projectID)
+	if err != nil {
+		return input, err
+	}
+	values := make(map[string]any, len(input.CustomFields)+len(presets))
+	for id, value := range input.CustomFields {
+		values[id] = value
+	}
+	for _, field := range fields {
+		preset, ok := presets[field.ID]
+		if _, given := values[field.ID]; !ok || given || !field.AppliesTo(input.TypeID) {
+			continue
+		}
+		if value, err := field.NormalizeValue(preset); err == nil && value != nil {
+			values[field.ID] = value
+		}
+	}
+	input.CustomFields = values
+
+	return input, nil
 }

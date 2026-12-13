@@ -89,6 +89,16 @@ type ImportAttachment struct {
 	CreatedAt time.Time     `json:"createdAt"`
 }
 
+// ImportFieldsMax is the most custom fields of the other tool read from one issue, the first ones
+const ImportFieldsMax = 50
+
+// ImportField is the value an issue has for a field of the other tool that Thunderdome has no place for, which a
+// mapping can choose a custom field for. The value is text as the tool shows it.
+type ImportField struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
+}
+
 // ImportItem is an issue of another tool in the shape every source is turned into before it becomes a work item
 type ImportItem struct {
 	// ID stays the same when the issue is moved, Key is what people call it
@@ -146,6 +156,9 @@ type ImportItem struct {
 	// AttachmentsOver how many more there were
 	Attachments     []ImportAttachment `json:"attachments"`
 	AttachmentsOver int                `json:"attachmentsOver"`
+
+	// Fields are the values of the tool's other fields that the issue has, which are kept with the staged issue
+	Fields []ImportField `json:"fields,omitempty"`
 
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
@@ -253,7 +266,9 @@ type ImportSummary struct {
 	Sprints    []ImportGroupCount  `json:"sprints"`
 	Releases   []ImportGroupCount  `json:"releases"`
 	People     []ImportPersonCount `json:"people"`
-	Findings   []ImportFinding     `json:"findings"`
+	// Fields are the tool's other fields the issues have values for, with how many have one
+	Fields   []ImportCount   `json:"fields"`
+	Findings []ImportFinding `json:"findings"`
 }
 
 // ProjectImport is a project's import of another tool's issues, from reading them to writing them as work items
@@ -306,6 +321,9 @@ type ImportMapping struct {
 	Priorities map[string]string `json:"priorities"`
 	// People map a person's key to the ID of a user. Anyone left out is kept as the name written on the issue.
 	People map[string]string `json:"people"`
+	// Fields map the name of a field of the other tool to the ID of a custom field of the project, or to
+	// ImportMappingCreate for a text field the import makes. A field left out is not imported.
+	Fields map[string]string `json:"fields"`
 	// IncludeAttachments has the files of the issues copied too, which needs files to be kept outside the database
 	IncludeAttachments bool `json:"includeAttachments"`
 }
@@ -333,9 +351,12 @@ type ImportPreview struct {
 	PeopleMatched int `json:"peopleMatched"`
 	PeopleAsText  int `json:"peopleAsText"`
 	// NewTypes, NewStatuses and NewPriorities are how many entries are made before the work items
-	NewTypes      int `json:"newTypes"`
-	NewStatuses   int `json:"newStatuses"`
-	NewPriorities int `json:"newPriorities"`
+	// NewFields are the custom fields made, and FieldValuesDropped the values that don't suit the field they go to
+	NewFields          int `json:"newFields"`
+	FieldValuesDropped int `json:"fieldValuesDropped"`
+	NewTypes           int `json:"newTypes"`
+	NewStatuses        int `json:"newStatuses"`
+	NewPriorities      int `json:"newPriorities"`
 }
 
 // ImportMappingOptions is what a mapping is chosen from, with what is suggested and what was chosen before
@@ -349,6 +370,8 @@ type ImportMappingOptions struct {
 	CanCreate bool `json:"canCreate"`
 	// Users are the people issues can be assigned to
 	Users []*ItemAssignee `json:"users"`
+	// Fields are the project's custom fields the other tool's fields can be put in
+	Fields []*CustomField `json:"fields"`
 }
 
 // ImportProgress counts the staged issues of an import by what became of them

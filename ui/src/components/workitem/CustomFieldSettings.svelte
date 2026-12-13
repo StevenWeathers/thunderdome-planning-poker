@@ -10,13 +10,14 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import CustomFieldForm from './CustomFieldForm.svelte';
   import { customFieldTypeName } from './customFields';
+  import { itemLookupName } from './itemLookups';
   import LL from '../../i18n/i18n-svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { CustomField } from '../../types/workitem';
+  import type { CustomField, ItemLookup } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -26,11 +27,15 @@
     apiPrefix: string;
     /** the fields are those of a team outside an organization, not of an organization */
     forTeam?: boolean;
+    /** the fields are those of a project, which are listed with those it gets from its organization or team */
+    forProject?: boolean;
   }
 
-  let { xfetch, notifications, isEntityAdmin = false, apiPrefix, forTeam = false }: Props = $props();
+  let { xfetch, notifications, isEntityAdmin = false, apiPrefix, forTeam = false, forProject = false }: Props =
+    $props();
 
   let fields = $state<CustomField[]>([]);
+  let types = $state<ItemLookup[]>([]);
   let form = $state<{ field: CustomField | null } | null>(null);
   let removal = $state<CustomField | null>(null);
 
@@ -71,7 +76,31 @@
       });
   }
 
-  onMount(getFields);
+  // the item types a field can be limited to, which the form leaves out without them
+  function getTypes() {
+    xfetch(`${apiPrefix}/item-lookups`)
+      .then(res => res.json())
+      .then(result => {
+        types = Array.isArray(result.data?.types) ? result.data.types.filter((entry: ItemLookup) => !entry.hidden) : [];
+      })
+      .catch(() => {
+        // fields can still be made for all types
+      });
+  }
+
+  onMount(() => {
+    getFields();
+    getTypes();
+  });
+
+  const typeNames = (field: CustomField) =>
+    (field.typeIds ?? []).length
+      ? (field.typeIds ?? [])
+          .map(id => types.find(entry => entry.id === id))
+          .map(entry => (entry ? itemLookupName(entry, 'types', $LL) : ''))
+          .filter(Boolean)
+          .join(', ')
+      : $LL.customFieldAllTypes();
 </script>
 
 <div class="w-full" data-testid="custom-field-settings">
@@ -83,12 +112,13 @@
       createButtonHandler={() => (form = { field: null })}
       createBtnTestId="custom-field-create"
     />
-    <p class="px-6 pb-3 text-sm text-gray-500 dark:text-gray-400">{forTeam ? $LL.customFieldsIntroTeam() : $LL.customFieldsIntro()}</p>
+    <p class="px-6 pb-3 text-sm text-gray-500 dark:text-gray-400">{forProject ? $LL.customFieldsIntroProject() : forTeam ? $LL.customFieldsIntroTeam() : $LL.customFieldsIntro()}</p>
     <Table>
       {#snippet header()}
         <tr>
           <HeadCol>{$LL.name()}</HeadCol>
           <HeadCol>{$LL.type()}</HeadCol>
+          <HeadCol>{$LL.customFieldItemTypes()}</HeadCol>
           <HeadCol type="action"><span class="sr-only">{$LL.actions()}</span></HeadCol>
         </tr>
       {/snippet}
@@ -100,13 +130,20 @@
                 <div class="font-medium text-gray-900 dark:text-gray-200" data-testid="custom-field-name">
                   {field.name}
                 </div>
-                {#if field.type === 'select'}
+                {#if field.type === 'select' || field.type === 'multiselect'}
                   <div class="text-sm text-gray-500 dark:text-gray-400">{field.options.join(', ')}</div>
                 {/if}
               </RowCol>
               <RowCol>{customFieldTypeName(field.type, $LL)}</RowCol>
+              <RowCol>
+                <span data-testid="custom-field-types">{typeNames(field)}</span>
+              </RowCol>
               <RowCol type="action">
-                {#if canManage}
+                {#if forProject && !field.projectId}
+                  <span class="text-sm text-gray-500 dark:text-gray-400" data-testid="custom-field-inherited">
+                    {$LL.customFieldInherited()}
+                  </span>
+                {:else if canManage}
                   <CrudActions
                     editBtnClickHandler={() => (form = { field })}
                     editBtnTestId="custom-field-edit"
@@ -118,7 +155,7 @@
             </TableRow>
           {:else}
             <TableRow itemIndex={0}>
-              <RowCol colspan={3}>{$LL.customFieldsEmpty()}</RowCol>
+              <RowCol colspan={4}>{$LL.customFieldsEmpty()}</RowCol>
             </TableRow>
           {/each}
         </tbody>
@@ -131,6 +168,7 @@
       field={form.field}
       {nextOrder}
       {apiPrefix}
+      {types}
       toggleClose={() => (form = null)}
       {handleSaved}
       {xfetch}

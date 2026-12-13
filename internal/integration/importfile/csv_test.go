@@ -112,3 +112,25 @@ func TestParseCSV(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrImportFileTooMany)
 	})
 }
+
+func TestParseCSVKeepsTheOtherColumnsAsFields(t *testing.T) {
+	items, err := importfile.ParseCSV([]byte("Title,Customer, Risk ,Empty\nSign in,Acme,High,\nLog out,,Low,\n"))
+
+	require.NoError(t, err)
+	require.Len(t, items, 2)
+	assert.Equal(t, []thunderdome.ImportField{{Name: "Customer", Value: "Acme"}, {Name: "Risk", Value: "High"}}, items[0].Fields)
+	assert.Equal(t, []thunderdome.ImportField{{Name: "Risk", Value: "Low"}}, items[1].Fields, "an empty cell has no value")
+}
+
+func TestParseCSVKeepsAtMostSoManyFields(t *testing.T) {
+	header, row := "Title", "Sign in"
+	for i := 0; i < thunderdome.ImportFieldsMax+5; i++ {
+		header += ",Column" + string(rune('a'+i%26)) + string(rune('a'+i/26))
+		row += ",x"
+	}
+
+	items, err := importfile.ParseCSV([]byte(header + "\n" + row + "\n"))
+
+	require.NoError(t, err)
+	assert.Len(t, items[0].Fields, thunderdome.ImportFieldsMax)
+}

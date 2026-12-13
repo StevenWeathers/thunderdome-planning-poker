@@ -1,9 +1,11 @@
-import type { ItemLookups, WorkItem } from '../../types/workitem';
+import { customFieldDisplay } from './customFields';
+import { isFieldRef } from './itemFilters';
+import type { CustomField, ItemLookups, WorkItem } from '../../types/workitem';
 
 export type ItemLayoutName = 'list' | 'table';
 export type ItemSortOrder = 'asc' | 'desc';
 
-export type ItemTableColumn =
+export type BuiltInColumn =
   | 'key'
   | 'title'
   | 'type'
@@ -22,6 +24,9 @@ export type ItemTableColumn =
   | 'created'
   | 'updated';
 
+/** a column is one of those, or a custom field by its name for lists: 'cf.' and the field's ID */
+export type ItemTableColumn = BuiltInColumn | `cf.${string}`;
+
 /** how the items are shown, apart from the filters */
 export type ItemLayout = {
   layout: ItemLayoutName;
@@ -34,7 +39,7 @@ export type ItemLayout = {
 };
 
 /** every column, in the order a table shows them */
-export const tableColumns: ItemTableColumn[] = [
+export const tableColumns: BuiltInColumn[] = [
   'key',
   'title',
   'type',
@@ -66,7 +71,7 @@ export const defaultColumns: ItemTableColumn[] = [
 ];
 
 /** the columns that can be sorted by, with the name the server sorts them by */
-export const columnSorts: Partial<Record<ItemTableColumn, string>> = {
+export const columnSorts: Partial<Record<BuiltInColumn, string>> = {
   key: 'key',
   title: 'title',
   type: 'type',
@@ -98,7 +103,8 @@ const sortNames = Object.values(columnSorts);
 /** the columns of a comma separated list, in table order and without those that don't exist */
 export function parseColumns(value: string | null | undefined): ItemTableColumn[] {
   const named = (value ?? '').split(',');
-  const columns = tableColumns.filter(column => named.includes(column));
+  const fields = [...new Set(named.filter(isFieldRef).map(name => name.toLowerCase() as ItemTableColumn))];
+  const columns = [...tableColumns.filter(column => named.includes(column)), ...fields];
 
   return columns.length ? columns : [...defaultColumns];
 }
@@ -114,9 +120,9 @@ export function layoutFromValues(get: (name: string) => string | null | undefine
 
   return {
     layout: 'table',
-    sort: sortNames.includes(sort) ? sort : '',
+    sort: sortNames.includes(sort) || isFieldRef(sort) ? sort.toLowerCase() : '',
     order: get('order') === 'desc' ? 'desc' : 'asc',
-    groupBy: (groupings as readonly string[]).includes(groupBy) ? groupBy : '',
+    groupBy: (groupings as readonly string[]).includes(groupBy) || isFieldRef(groupBy) ? groupBy.toLowerCase() : '',
     columns: parseColumns(get('columns')),
   };
 }
@@ -200,6 +206,21 @@ export function nextSort(layout: ItemLayout, sort: string): Pick<ItemLayout, 'so
   return layout.order === 'asc' ? { sort, order: 'desc' } : { sort: '', order: 'asc' };
 }
 
+/** the layout without the custom fields the project doesn't have, or can't group by, which a view or an address can still name */
+export function withoutUnknownFields(layout: ItemLayout, fields: CustomField[]): ItemLayout {
+  const byRef = new Map(fields.map(field => [`cf.${field.id}`, field]));
+  const known = (name: string) => !isFieldRef(name) || byRef.has(name);
+  const groupable = (name: string) => !isFieldRef(name) || ['select', 'checkbox'].includes(byRef.get(name)?.type ?? '');
+  const columns = layout.columns.filter(known);
+
+  return {
+    ...layout,
+    sort: known(layout.sort) ? layout.sort : '',
+    groupBy: known(layout.groupBy) && groupable(layout.groupBy) ? layout.groupBy : '',
+    columns: columns.length ? columns : [...defaultColumns],
+  };
+}
+
 export type ItemGroup = {
   /** items in one group share it */
   key: string;
@@ -210,7 +231,21 @@ export type ItemGroup = {
 };
 
 /** the group an item is in */
-export function groupOf(item: WorkItem, groupBy: string, lookups: ItemLookups): ItemGroup {
+export function groupOf(
+  item: WorkItem,
+  groupBy: string,
+  lookups: ItemLookups,
+  fields: CustomField[] = [],
+  LL?: unknown,
+): ItemGroup {
+  if (isFieldRef(groupBy)) {
+    const field = fields.find(other => `cf.${other.id}` === groupBy);
+    const value = item.customFields?.[groupBy.slice(3)];
+    const has = value !== undefined && value !== null && value !== '';
+
+    return { key: has ? String(value) : '', label: field && LL ? customFieldDisplay(field, value, LL) : '', empty: '' };
+  }
+
   const named = (kind: keyof ItemLookups, id: string | null): ItemGroup => {
     const entry = lookups[kind].find(other => other.id === id);
     return { key: id ?? '', label: entry?.name ?? '', empty: '' };

@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -49,6 +50,67 @@ func TestItemCustomFields(t *testing.T) {
 		assert.Equal(t, []string{"Low", "High"}, fields[1].Options)
 	})
 
+	t.Run("changes to values are in the item's history", func(t *testing.T) {
+		item := newItem(f.teamProject, "has history")
+		_, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID, author,
+			map[string]any{customer.ID: "Acme", risk.ID: "High"})
+		require.NoError(t, err)
+		// the same value again, and clearing one that was never set, change nothing
+		_, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID, author,
+			map[string]any{customer.ID: "Acme", risk.ID: "Low"})
+		require.NoError(t, err)
+
+		entries, _, err := items.ListItemHistory(ctx, f.teamProject, item.ID, 100, 0)
+		require.NoError(t, err)
+		type change struct{ from, to string }
+		got := map[string][]change{}
+		for _, entry := range entries {
+			if !strings.HasPrefix(entry.Field, thunderdome.CustomFieldRefPrefix) {
+				continue
+			}
+			c := change{}
+			if len(entry.From) > 0 {
+				c.from = entry.From[0].Name
+			}
+			if len(entry.To) > 0 {
+				c.to = entry.To[0].Name
+			}
+			got[entry.Field] = append(got[entry.Field], c)
+		}
+		assert.Equal(t, []change{{"", "Acme"}}, got[thunderdome.CustomFieldRef(customer.ID)])
+		// newest first
+		assert.Equal(t, []change{{"High", "Low"}, {"", "High"}}, got[thunderdome.CustomFieldRef(risk.ID)])
+	})
+
+	t.Run("a new item is given values, without a history of changes, and an export has them", func(t *testing.T) {
+		item, err := items.CreateItem(ctx, f.teamProject, author, thunderdome.ItemInput{
+			Title: "born with values", TypeID: findLookup(lookups.Types, "task").ID,
+			CustomFields: map[string]any{customer.ID: " Globex ", risk.ID: "Low"},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, map[string]any{customer.ID: "Globex", risk.ID: "Low"}, item.CustomFields)
+
+		entries, _, err := items.ListItemHistory(ctx, f.teamProject, item.ID, 100, 0)
+		require.NoError(t, err)
+		for _, entry := range entries {
+			assert.False(t, strings.HasPrefix(entry.Field, thunderdome.CustomFieldRefPrefix), entry.Field)
+		}
+
+		_, err = items.CreateItem(ctx, f.teamProject, author, thunderdome.ItemInput{
+			Title: "bad value", TypeID: findLookup(lookups.Types, "task").ID,
+			CustomFields: map[string]any{risk.ID: "Nope"},
+		})
+		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldValueInvalid)
+
+		exported, err := items.ExportItems(ctx, f.teamProject, []string{item.ID})
+		require.NoError(t, err)
+		require.Len(t, exported, 1)
+		assert.Equal(t, []thunderdome.ExportedCustomField{
+			{Name: "Customer", Type: thunderdome.CustomFieldText, Value: "Globex"},
+			{Name: "Risk", Type: thunderdome.CustomFieldSelect, Value: "Low"},
+		}, exported[0].CustomFields)
+	})
+
 	t.Run("a name is taken whatever its case, and a field is refused when invalid", func(t *testing.T) {
 		_, err := items.CreateOrganizationCustomField(ctx, f.org,
 			thunderdome.CustomFieldInput{Name: "CUSTOMER", Type: thunderdome.CustomFieldNumber})
@@ -88,13 +150,13 @@ func TestItemCustomFields(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, map[string]any{}, got.CustomFields)
 
-		values, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID,
+		values, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID, author,
 			map[string]any{customer.ID: " Acme ", risk.ID: "High"})
 		require.NoError(t, err)
 		assert.Equal(t, map[string]any{customer.ID: "Acme", risk.ID: "High"}, values)
 
 		// fields left out are kept, and null clears
-		values, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID, map[string]any{risk.ID: nil})
+		values, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID, author, map[string]any{risk.ID: nil})
 		require.NoError(t, err)
 		assert.Equal(t, map[string]any{customer.ID: "Acme"}, values)
 
@@ -105,16 +167,16 @@ func TestItemCustomFields(t *testing.T) {
 
 	t.Run("a value must suit a field the project has", func(t *testing.T) {
 		item := newItem(f.teamProject, "refuses values")
-		_, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID, map[string]any{risk.ID: "Medium"})
+		_, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID, author, map[string]any{risk.ID: "Medium"})
 		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldValueInvalid)
-		_, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID,
+		_, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID, author,
 			map[string]any{"11111111-1111-4111-8111-111111111111": "x"})
 		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldValueInvalid)
 
 		solo := newItem(f.soloProject, "no fields")
-		_, err = items.SetItemCustomFields(ctx, f.soloProject, solo.ID, map[string]any{customer.ID: "x"})
+		_, err = items.SetItemCustomFields(ctx, f.soloProject, solo.ID, author, map[string]any{customer.ID: "x"})
 		assert.ErrorIs(t, err, thunderdome.ErrCustomFieldValueInvalid)
-		_, err = items.SetItemCustomFields(ctx, f.teamProject, solo.ID, map[string]any{customer.ID: "x"})
+		_, err = items.SetItemCustomFields(ctx, f.teamProject, solo.ID, author, map[string]any{customer.ID: "x"})
 		assert.ErrorIs(t, err, thunderdome.ErrItemNotFound)
 	})
 
@@ -136,7 +198,7 @@ func TestItemCustomFields(t *testing.T) {
 
 	t.Run("a deleted field is no longer shown on items", func(t *testing.T) {
 		item := newItem(f.teamProject, "loses a field")
-		_, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID, map[string]any{customer.ID: "Acme"})
+		_, err := items.SetItemCustomFields(ctx, f.teamProject, item.ID, author, map[string]any{customer.ID: "Acme"})
 		require.NoError(t, err)
 
 		require.NoError(t, items.DeleteOrganizationCustomField(ctx, f.org, customer.ID))
@@ -197,7 +259,7 @@ func TestTeamCustomFields(t *testing.T) {
 	t.Run("a value is kept on an item of the team's project", func(t *testing.T) {
 		item, err := items.CreateItem(ctx, f.soloProject, author, thunderdome.ItemInput{Title: "t", TypeID: task})
 		require.NoError(t, err)
-		held, err := items.SetItemCustomFields(ctx, f.soloProject, item.ID, map[string]any{customer.ID: "Acme"})
+		held, err := items.SetItemCustomFields(ctx, f.soloProject, item.ID, author, map[string]any{customer.ID: "Acme"})
 		require.NoError(t, err)
 		assert.Equal(t, map[string]any{customer.ID: "Acme"}, held)
 	})

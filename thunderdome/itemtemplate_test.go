@@ -1,6 +1,7 @@
 package thunderdome
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -99,6 +100,19 @@ func TestItemTemplateInputNormalizeForm(t *testing.T) {
 				assert.Equal(t, "Tell us", i.FormIntro)
 				assert.Equal(t, []string{"description", "storyPoints"}, i.FormFields)
 			}},
+		{"custom fields follow the others, each once, by their lowercase reference",
+			ItemTemplateInput{Name: "a", IsForm: true, TypeID: "t", FormFields: []string{
+				"cf.AAAAAAAA-0000-0000-0000-000000000001", "labels", "cf.aaaaaaaa-0000-0000-0000-000000000002",
+				"cf.aaaaaaaa-0000-0000-0000-000000000001"}}, nil,
+			func(t *testing.T, i ItemTemplateInput) {
+				assert.Equal(t, []string{"labels", "cf.aaaaaaaa-0000-0000-0000-000000000001",
+					"cf.aaaaaaaa-0000-0000-0000-000000000002"}, i.FormFields)
+			}},
+		{"a custom field that isn't a field",
+			ItemTemplateInput{Name: "a", IsForm: true, TypeID: "t", FormFields: []string{"cf.nope"}},
+			ErrItemTemplateInvalid, nil},
+		{"a form asks for few custom fields", ItemTemplateInput{Name: "a", IsForm: true, TypeID: "t",
+			FormFields: manyCustomFieldRefs(ItemFormCustomFieldsMax + 1)}, ErrItemTemplateInvalid, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -110,6 +124,15 @@ func TestItemTemplateInputNormalizeForm(t *testing.T) {
 			}
 		})
 	}
+}
+
+func manyCustomFieldRefs(count int) []string {
+	refs := make([]string, 0, count)
+	for n := range count {
+		refs = append(refs, fmt.Sprintf("cf.aaaaaaaa-0000-0000-0000-%012d", n))
+	}
+
+	return refs
 }
 
 func TestItemTemplateItemInput(t *testing.T) {
@@ -146,6 +169,19 @@ func TestItemTemplateItemInput(t *testing.T) {
 		assert.Equal(t, "<p>Steps</p>", input.Description)
 		assert.Equal(t, "low", input.PriorityID)
 		assert.Equal(t, []string{"bug"}, input.Labels)
+	})
+
+	t.Run("custom fields the form asks for are taken, the others are not", func(t *testing.T) {
+		const asked, other = "aaaaaaaa-0000-0000-0000-000000000001", "aaaaaaaa-0000-0000-0000-000000000002"
+		custom := form
+		custom.FormFields = []string{ItemFormFieldLabels, CustomFieldRef(asked)}
+		input, err := custom.ItemInput(ItemFormSubmission{Title: "x", CustomFields: map[string]any{asked: "a", other: "b"}})
+		assert.NoError(t, err)
+		assert.Equal(t, map[string]any{asked: "a"}, input.CustomFields)
+
+		input, err = form.ItemInput(ItemFormSubmission{Title: "x", CustomFields: map[string]any{asked: "a"}})
+		assert.NoError(t, err)
+		assert.Empty(t, input.CustomFields)
 	})
 
 	t.Run("a priority left blank keeps the template's", func(t *testing.T) {

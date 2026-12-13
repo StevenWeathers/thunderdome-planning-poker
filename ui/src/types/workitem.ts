@@ -88,7 +88,7 @@ export type ItemRelation = {
   item: LinkedItem;
 };
 
-export type ItemHistoryField =
+export type ItemHistoryBuiltInField =
   | 'links'
   | 'attachments'
   | 'webLinks'
@@ -120,6 +120,9 @@ export type ItemHistoryField =
   | 'labels'
   | 'externalReferenceId'
   | 'externalReferenceLink';
+
+/** a custom field's value is recorded under its reference, cf.<fieldId> */
+export type ItemHistoryField = ItemHistoryBuiltInField | `cf.${string}`;
 
 /** one value a field had; text fields and labels only have a name, a link's key is its relation */
 export type ItemHistoryValue = {
@@ -376,7 +379,9 @@ export type ItemWorkflowField =
   | 'description'
   | 'labels'
   | 'startDate'
-  | 'endDate';
+  | 'endDate'
+  /** a custom field, by its reference */
+  | `cf.${string}`;
 
 /** the rules for the items of one type: where each status can lead, and what a status needs */
 export type ItemWorkflow = {
@@ -406,18 +411,26 @@ export type BoardSettings = {
 };
 
 /** how the board's cards are grouped into rows, empty for none */
-export type BoardSwimlane = '' | 'assignee' | 'epic';
+/** a choice or checkbox custom field's rows are named by its reference, cf.<fieldId> */
+export type BoardSwimlane = '' | 'assignee' | 'epic' | `cf.${string}`;
 
-export type CustomFieldType = 'text' | 'number' | 'date' | 'select' | 'checkbox';
+export type CustomFieldType = 'text' | 'number' | 'date' | 'select' | 'checkbox' | 'person' | 'multiselect' | 'url';
+
+/** what a custom field holds: text, a number, a day, a choice, a person's ID, a web address, several choices or a checkbox */
+export type CustomFieldValue = string | number | boolean | string[];
 
 /** a field an organization adds to the work items of its projects */
 export interface CustomField {
   id: string;
   name: string;
   type: CustomFieldType;
-  /** the choices of a select field */
+  /** the choices of a select or multiple choice field */
   options: string[];
   sortOrder: number;
+  /** the item types the field is limited to, empty for all of them */
+  typeIds?: string[];
+  /** the project that defined the field, left out for those of an organization or team */
+  projectId?: string;
 }
 
 export type CodeStatusEvent = 'opened' | 'merged' | 'closed';
@@ -446,6 +459,8 @@ export interface ItemTemplate {
   formIntro: string;
   /** what the form asks for besides the title */
   formFields: ItemFormField[];
+  /** the values of custom fields a new item starts with, by field ID */
+  customFields: Record<string, string | number | boolean>;
   createdAt: string;
   updatedAt: string;
 }
@@ -463,9 +478,11 @@ export type ItemTemplateInput = Pick<
   | 'isForm'
   | 'formIntro'
   | 'formFields'
+  | 'customFields'
 >;
 
-export type ItemFormField = 'description' | 'priority' | 'labels' | 'storyPoints';
+/** a custom field is asked for by its reference, cf.<fieldId> */
+export type ItemFormField = 'description' | 'priority' | 'labels' | 'storyPoints' | `cf.${string}`;
 
 /** what a person fills in on an intake form */
 export interface ItemFormSubmission {
@@ -474,6 +491,8 @@ export interface ItemFormSubmission {
   priorityId?: string;
   labels?: string[];
   storyPoints?: string;
+  /** the values of the custom fields the form asks for, by field ID */
+  customFields?: Record<string, string | number | boolean>;
 }
 
 /** what a project does on its own, each thing off until it is set */

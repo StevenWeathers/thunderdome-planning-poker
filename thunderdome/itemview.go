@@ -50,21 +50,28 @@ func validItemViewLayout(name string, value string) bool {
 	case "layout":
 		return value == "list" || value == "table"
 	case "sort":
-		return slices.Contains(ItemSorts, value)
+		_, field := ParseCustomFieldRef(value)
+		return field || slices.Contains(ItemSorts, value)
 	case "order":
 		return value == "asc" || value == "desc"
 	case "groupBy":
-		return slices.Contains(ItemGroups, value)
+		_, field := ParseCustomFieldRef(value)
+		return field || slices.Contains(ItemGroups, value)
 	case "columns":
 		columns := strings.Split(value, ",")
 		seen := make(map[string]bool, len(columns))
+		fields := 0
 		for _, column := range columns {
-			if !slices.Contains(ItemTableColumns, column) || seen[column] {
+			_, field := ParseCustomFieldRef(column)
+			if field {
+				fields++
+			}
+			if (!field && !slices.Contains(ItemTableColumns, column)) || seen[column] {
 				return false
 			}
 			seen[column] = true
 		}
-		return true
+		return fields <= CustomFieldColumnMax
 	}
 
 	return false
@@ -95,10 +102,18 @@ func (i *ItemViewInput) Normalize() error {
 	}
 
 	filters := make(map[string]string, len(i.Filters))
+	fieldFilters := 0
 	for name, value := range i.Filters {
 		layout := slices.Contains(ItemViewLayout, name)
-		if !layout && !slices.Contains(ItemViewFilters, name) {
+		fieldID, field := ParseCustomFieldRef(name)
+		if field {
+			name = CustomFieldRef(fieldID)
+		}
+		if !layout && !field && !slices.Contains(ItemViewFilters, name) {
 			return ErrItemViewInvalid
+		}
+		if field && strings.TrimSpace(value) != "" {
+			fieldFilters++
 		}
 		value = strings.TrimSpace(value)
 		if layout && value != "" && !validItemViewLayout(name, value) {
@@ -110,6 +125,9 @@ func (i *ItemViewInput) Normalize() error {
 		if value != "" {
 			filters[name] = value
 		}
+	}
+	if fieldFilters > CustomFieldFilterMax {
+		return ErrItemViewInvalid
 	}
 	// a view of nothing is the list as it is
 	if len(filters) == 0 {

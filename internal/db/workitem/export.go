@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -58,6 +59,11 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		return nil, err
 	}
 
+	fields, err := s.GetProjectCustomFields(ctx, projectID)
+	if err != nil {
+		return nil, err
+	}
+
 	for index, item := range items {
 		out := exported[index]
 		out.Key, out.Title, out.StoryPoints, out.ParentKey = item.ItemKey, item.Title, item.StoryPoints, item.ParentKey
@@ -72,10 +78,44 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		for _, assignee := range item.Assignees {
 			out.Assignees = append(out.Assignees, assignee.Name)
 		}
+		out.CustomFields, err = s.exportedCustomFields(ctx, fields, item.CustomFields)
+		if err != nil {
+			return nil, err
+		}
 		if item.Reporter != nil {
 			out.Reporter = item.Reporter.Name
 		}
 	}
 
 	return exported, nil
+}
+
+// exportedCustomFields lists every field with the value the item holds, so that each item has the same columns
+func (s *Service) exportedCustomFields(ctx context.Context, fields []*thunderdome.CustomField, values map[string]any,
+) ([]thunderdome.ExportedCustomField, error) {
+	types := make(map[string]thunderdome.CustomFieldType, len(fields))
+	for _, field := range fields {
+		types[field.ID] = field.Type
+	}
+	values, err := resolvePeople(ctx, s.DB, types, values)
+	if err != nil {
+		return nil, err
+	}
+
+	out := make([]thunderdome.ExportedCustomField, 0, len(fields))
+	for _, field := range fields {
+		text := ""
+		if value := customFieldHistoryValue(values[field.ID]); len(value) > 0 {
+			names := make([]string, 0, len(value))
+			for _, part := range value {
+				names = append(names, part.Name)
+			}
+			text = strings.Join(names, ", ")
+		} else if field.Type == thunderdome.CustomFieldCheckbox {
+			text = "false"
+		}
+		out = append(out, thunderdome.ExportedCustomField{Name: field.Name, Type: field.Type, Value: text})
+	}
+
+	return out, nil
 }

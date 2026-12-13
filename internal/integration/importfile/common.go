@@ -5,6 +5,7 @@ package importfile
 import (
 	"html"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -189,4 +190,22 @@ func labelsOf(values []string) []string {
 	}
 
 	return labels
+}
+
+// appendField adds the value of one of the other tool's fields to an issue's, leaving out an empty value, a field
+// without a name, and those past the most an issue keeps. The same name read twice keeps the first value.
+func appendField(fields []thunderdome.ImportField, name string, value string) []thunderdome.ImportField {
+	name = strings.TrimSpace(strings.ToValidUTF8(name, ""))
+	value = strings.TrimSpace(strings.ToValidUTF8(value, ""))
+	if name == "" || value == "" || len(fields) >= thunderdome.ImportFieldsMax {
+		return fields
+	}
+	if slices.ContainsFunc(fields, func(have thunderdome.ImportField) bool { return have.Name == name }) {
+		return fields
+	}
+
+	return append(fields, thunderdome.ImportField{
+		Name:  string([]rune(name)[:min(len([]rune(name)), thunderdome.CustomFieldNameMaxLength)]),
+		Value: string([]rune(value)[:min(len([]rune(value)), thunderdome.CustomFieldTextMaxLength)]),
+	})
 }

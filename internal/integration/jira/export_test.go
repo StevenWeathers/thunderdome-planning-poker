@@ -19,7 +19,10 @@ const fieldList = `[
 	{"id":"summary","name":"Summary","schema":{"type":"string"}},
 	{"id":"customfield_10016","name":"Story point estimate","schema":{"type":"number","custom":"com.pyxis.greenhopper.jira:jsw-story-points"}},
 	{"id":"customfield_10030","name":"Story Points","schema":{"type":"number"}},
-	{"id":"customfield_10014","name":"Epic Link","schema":{"type":"any","custom":"com.pyxis.greenhopper.jira:gh-epic-link"}}
+	{"id":"customfield_10014","name":"Epic Link","schema":{"type":"any","custom":"com.pyxis.greenhopper.jira:gh-epic-link"}},
+	{"id":"customfield_10050","name":"Customer","schema":{"type":"string"}},
+	{"id":"customfield_10051","name":"Areas","schema":{"type":"array","custom":"com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes"}},
+	{"id":"customfield_10052","name":"Rank","schema":{"type":"any","custom":"com.pyxis.greenhopper.jira:gh-lexo-rank"}}
 ]`
 
 const exportedIssues = `{"issues":[
@@ -33,6 +36,7 @@ const exportedIssues = `{"issues":[
 			{"type":{"name":"Blocks"},"outwardIssue":{"key":"ABC-2"}},
 			{"type":{"name":"Duplicate"},"inwardIssue":{"key":"ABC-3"}}],
 		"customfield_10016":5,"customfield_10014":"ABC-9",
+		"customfield_10050":"Acme","customfield_10051":[{"value":"Web"},{"value":"API"}],
 		"created":"2026-01-02T15:04:05.000+0100","updated":"2026-02-03T10:00:00.000+0000"},
 	 "renderedFields":{"description":"<p>Steps <a href=\"/browse/ABC-9\">ABC-9</a></p>"}},
 	{"id":"2","key":"ABC-2","fields":{
@@ -97,6 +101,8 @@ func TestExportingAProject(t *testing.T) {
 			assert.Contains(t, searches[0]["fields"][0], "customfield_10016")
 			assert.Contains(t, searches[0]["fields"][0], "customfield_10014")
 			assert.NotContains(t, searches[0]["fields"][0], "customfield_10030", "the board's own field is the one read")
+			assert.Contains(t, searches[0]["fields"][0], "customfield_10050")
+			assert.NotContains(t, searches[0]["fields"][0], "customfield_10052", "the site's own ranking holds nothing")
 
 			bug := page.Items[0]
 			assert.Equal(t, "ABC-1", bug.Key)
@@ -108,6 +114,7 @@ func TestExportingAProject(t *testing.T) {
 			assert.Equal(t, "High", bug.Priority)
 			assert.Equal(t, []string{"web", "urgent"}, bug.Labels)
 			assert.Equal(t, "5", bug.StoryPoints)
+			assert.Equal(t, []thunderdome.ImportField{{Name: "Customer", Value: "Acme"}, {Name: "Areas", Value: "Web, API"}}, bug.Fields)
 			assert.Equal(t, "ABC-9", bug.ParentKey, "the epic link is the parent where there is no parent")
 			assert.Contains(t, bug.DescriptionHTML, server.URL+"/browse/ABC-9")
 			assert.Equal(t, &thunderdome.ImportPerson{ID: "acc-1", Name: "Ada", Email: "ada@example.com"}, bug.Assignee)

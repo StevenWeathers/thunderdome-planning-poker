@@ -373,12 +373,7 @@ func (s *Service) exportOwned(ctx context.Context, tx *sql.Tx, out *exportWriter
 	if err != nil {
 		return err
 	}
-	var fields []*thunderdome.CustomField
-	if c.organizationID != "" {
-		fields, err = listCustomFields(ctx, tx, organizationFields(c.organizationID))
-	} else {
-		fields, err = listCustomFields(ctx, tx, teamFields(c.teamID))
-	}
+	fields, err := scopeCustomFields(ctx, tx, c)
 	if err != nil {
 		return err
 	}
