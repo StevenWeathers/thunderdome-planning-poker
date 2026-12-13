@@ -28,7 +28,13 @@ import {
   type LexicalNode,
   type TextNode,
 } from 'lexical';
-import { buildEditorFromExtensions } from '@lexical/extension';
+import {
+  $createHorizontalRuleNode,
+  buildEditorFromExtensions,
+  HorizontalRuleExtension,
+  HorizontalRuleNode,
+  INSERT_HORIZONTAL_RULE_COMMAND,
+} from '@lexical/extension';
 import {
   $createHeadingNode,
   $createQuoteNode,
@@ -56,7 +62,6 @@ import {
 import {
   CHECK_LIST,
   ELEMENT_TRANSFORMERS,
-  HEADING,
   LINK,
   MULTILINE_ELEMENT_TRANSFORMERS,
   TEXT_FORMAT_TRANSFORMERS,
@@ -67,6 +72,8 @@ import {
 } from '@lexical/markdown';
 import { $isLinkNode, LinkExtension, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { $createCodeNode, $isCodeNode, CodeExtension } from '@lexical/code-core';
+import { CodePrismExtension, normalizeCodeLanguage, PrismTokenizer } from '@lexical/code-prism';
+import './codeHighlight';
 import { ClipboardDOMImportExtension } from '@lexical/clipboard';
 import {
   $deleteTableColumnAtSelection,
@@ -89,13 +96,15 @@ import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } f
 
 export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'subscript' | 'superscript';
 export type ListType = 'bullet' | 'number' | 'check';
-export type BlockType = 'paragraph' | 'h2' | 'h3' | 'quote' | 'code';
+export type HeadingType = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+export type BlockType = 'paragraph' | HeadingType | 'quote' | 'code';
 export type TableChange = 'insertRow' | 'insertColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
 
 /** what the toolbar and placeholder reflect */
 export type RichTextState = {
-  /** other is a block the toolbar can't make, such as a larger heading */
-  blockType: BlockType | ListType | 'other';
+  blockType: BlockType | ListType;
+  /** the language of the code block at the cursor, empty for plain text or outside one */
+  codeLanguage: string;
   formats: Partial<Record<TextStyle, boolean>>;
   inLink: boolean;
   inTable: boolean;
@@ -124,10 +133,14 @@ export const HIGHLIGHT_COLORS = {
   pink: 'rgba(236, 72, 153, 0.3)',
 } as const;
 
-export const LINK_PATTERN = /^(https?:\/\/|mailto:)/i;
+// web and mail addresses, and paths within this app. A path starting // or /\ would leave it.
+export const LINK_PATTERN = /^(https?:\/\/|mailto:|\/(?![/\\])\S*$)/i;
 
 // an @ starting a word, and what has been typed of a name after it
 const MENTION_PATTERN = /(^|[\s(])@([^@\n]{0,30})$/;
+
+// a / starting a word, and what has been typed of a command after it
+const COMMAND_PATTERN = /(^|\s)\/([^\s/]{0,20})$/;
 
 export type MentionKey = 'ArrowDown' | 'ArrowUp' | 'Enter' | 'Tab' | 'Escape';
 
@@ -140,21 +153,24 @@ interface Options {
   onImageFiles?: (files: File[]) => void;
   /** receives what follows an @ at the cursor, null when there is none */
   onMention?: (query: string | null) => void;
+  /** receives what follows a / at the cursor, null when there is none */
+  onCommand?: (query: string | null) => void;
   /** offered the keys that move through suggestions, returns whether it used one */
   onMentionKey?: (key: MentionKey) => boolean;
 }
 
-function $mentionAtCursor() {
+/** the @ or / being typed at the cursor, never inside code */
+function $triggerAtCursor(pattern: RegExp) {
   const selection = $getSelection();
   if (!$isRangeSelection(selection) || !selection.isCollapsed() || selection.anchor.type !== 'text') {
     return null;
   }
   const node = selection.anchor.getNode();
-  if (!$isTextNode(node) || $isMentionNode(node)) {
+  if (!$isTextNode(node) || $isMentionNode(node) || $isCodeNode(node.getParent()) || node.hasFormat('code')) {
     return null;
   }
   const end = selection.anchor.offset;
-  const match = MENTION_PATTERN.exec(node.getTextContent().slice(0, end));
+  const match = pattern.exec(node.getTextContent().slice(0, end));
   if (!match) {
     return null;
   }
@@ -168,16 +184,19 @@ const LIST_COMMANDS = {
   check: INSERT_CHECK_LIST_COMMAND,
 };
 
-// the editor only offers two heading sizes, so # and ## make the larger one
-const HEADING_SHORTCUT: ElementTransformer = {
-  dependencies: [HeadingNode],
+const DIVIDER_SHORTCUT: ElementTransformer = {
+  dependencies: [HorizontalRuleNode],
   export: () => null,
-  regExp: /^(#{1,3})\s/,
-  replace: (parent, children, match) => {
-    const heading = $createHeadingNode(match[1].length === 3 ? 'h3' : 'h2');
-    heading.append(...children);
-    parent.replace(heading);
-    heading.select(0, 0);
+  regExp: /^(---|\*\*\*|___)\s$/,
+  replace: parent => {
+    const divider = $createHorizontalRuleNode();
+    // there has to be somewhere to carry on typing
+    if (parent.getNextSibling()) {
+      parent.replace(divider);
+    } else {
+      parent.insertBefore(divider);
+    }
+    divider.selectNext();
   },
   type: 'element',
 };
@@ -185,9 +204,9 @@ const HEADING_SHORTCUT: ElementTransformer = {
 // typing Markdown formats the text, which is never read back as Markdown. The checklist goes first so that
 // '- [ ] ' is not taken for a bullet, and highlight is left out as the sanitizer would drop its element.
 const MARKDOWN_SHORTCUTS: Transformer[] = [
-  HEADING_SHORTCUT,
+  DIVIDER_SHORTCUT,
   CHECK_LIST,
-  ...ELEMENT_TRANSFORMERS.filter(transformer => transformer !== HEADING),
+  ...ELEMENT_TRANSFORMERS,
   ...MULTILINE_ELEMENT_TRANSFORMERS,
   ...TEXT_FORMAT_TRANSFORMERS.filter(transformer => transformer !== HIGHLIGHT),
   LINK,
@@ -229,6 +248,66 @@ function $importContent(html: string) {
   $insertNodes($generateNodesFromDOMViaExtension(dom));
 }
 
+const DividerImportRule = defineImportRule({
+  name: 'thunderdome/divider',
+  match: sel.tag('hr'),
+  $import: () => [$createHorizontalRuleNode()],
+});
+
+// Highlighted code is saved as its text alone, a tag around each word would make it many times the size. The view
+// of it colors it again from the language.
+function plainCode(html: string) {
+  if (!html.includes('<pre')) {
+    return html;
+  }
+  const dom = new DOMParser().parseFromString(html, 'text/html');
+  dom.querySelectorAll('pre').forEach(block => {
+    block.querySelectorAll('br').forEach(line => line.replaceWith('\n'));
+    const text = block.textContent ?? '';
+    // reading HTML drops a line break that opens a pre
+    block.textContent = text.startsWith('\n') ? `\n${text}` : text;
+    ['data-highlight-language', 'data-gutter', 'data-theme'].forEach(name => block.removeAttribute(name));
+  });
+
+  return dom.body.innerHTML;
+}
+
+// Prism's names for the parts of code, which richContent.css colors
+const CODE_THEME = Object.fromEntries(
+  [
+    'atrule',
+    'attr',
+    'boolean',
+    'builtin',
+    'cdata',
+    'char',
+    'class',
+    'class-name',
+    'comment',
+    'constant',
+    'deleted',
+    'doctype',
+    'entity',
+    'function',
+    'important',
+    'inserted',
+    'keyword',
+    'namespace',
+    'number',
+    'operator',
+    'prolog',
+    'property',
+    'punctuation',
+    'regex',
+    'selector',
+    'string',
+    'symbol',
+    'tag',
+    'url',
+    'variable',
+  ].map(name => [name, `token ${name === 'attr' ? 'attr-name' : name}`]),
+);
+
 function $isEmpty() {
   const root = $getRoot();
 
@@ -241,6 +320,7 @@ function $isEmpty() {
 function $readSelection(): Omit<RichTextState, 'empty'> {
   const state: Omit<RichTextState, 'empty'> = {
     blockType: 'paragraph',
+    codeLanguage: '',
     formats: {},
     inLink: false,
     inTable: false,
@@ -278,12 +358,15 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
     const listType = list.getListType();
     state.blockType = listType === 'number' || listType === 'check' ? listType : 'bullet';
   } else if (heading) {
-    const tag = heading.getTag();
-    state.blockType = tag === 'h2' || tag === 'h3' ? tag : 'other';
+    state.blockType = heading.getTag();
   } else if (lineage.some($isQuoteNode)) {
     state.blockType = 'quote';
-  } else if (lineage.some($isCodeNode)) {
-    state.blockType = 'code';
+  } else {
+    const code = lineage.find($isCodeNode);
+    if (code) {
+      state.blockType = 'code';
+      state.codeLanguage = normalizeCodeLanguage(code.getLanguage() ?? '');
+    }
   }
 
   return state;
@@ -319,7 +402,7 @@ const KeepColorsRule = defineImportRule({
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
 export function createRichTextEditor(
   root: HTMLElement,
-  { content, onChange, onState, onImageFiles, onMention, onMentionKey }: Options,
+  { content, onChange, onState, onImageFiles, onMention, onCommand, onMentionKey }: Options,
 ) {
   const editor = buildEditorFromExtensions(
     defineExtension({
@@ -335,6 +418,8 @@ export function createRichTextEditor(
         },
         // shows which cells are selected
         tableCellSelected: 'bg-indigo-200 dark:bg-indigo-800',
+        hrSelected: 'outline outline-2 outline-indigo-500',
+        codeHighlight: CODE_THEME,
       },
       dependencies: [
         RichTextExtension,
@@ -342,12 +427,22 @@ export function createRichTextEditor(
         ListExtension,
         CheckListExtension,
         CodeExtension,
+        // a block that names no language stays plain, one saved before languages could be chosen isn't JavaScript
+        configExtension(CodePrismExtension, { tokenizer: { ...PrismTokenizer, defaultLanguage: null } }),
+        HorizontalRuleExtension,
         // cell colors are dropped by the server
         configExtension(TableExtension, { hasCellBackgroundColor: false }),
         configExtension(LinkExtension, { validateUrl: (url: string) => LINK_PATTERN.test(url) }),
         ClipboardDOMImportExtension,
         configExtension(DOMImportExtension, {
-          rules: [MentionImportRule, KeepColorsRule, ImageImportRule, QuillBlockImportRule, QuillListImportRule],
+          rules: [
+            MentionImportRule,
+            KeepColorsRule,
+            ImageImportRule,
+            DividerImportRule,
+            QuillBlockImportRule,
+            QuillListImportRule,
+          ],
         }),
       ],
       $initialEditorState: () => $importContent(content),
@@ -360,10 +455,11 @@ export function createRichTextEditor(
       () => {
         const empty = $isEmpty();
         onState({ ...$readSelection(), empty });
-        onMention?.($mentionAtCursor()?.query ?? null);
+        onMention?.($triggerAtCursor(MENTION_PATTERN)?.query ?? null);
+        onCommand?.($triggerAtCursor(COMMAND_PATTERN)?.query ?? null);
         // moving the cursor alone changes nothing
         if (dirtyElements.size > 0 || dirtyLeaves.size > 0) {
-          onChange(empty ? '' : $generateHtmlFromNodes(editor, null));
+          onChange(empty ? '' : plainCode($generateHtmlFromNodes(editor, null)));
         }
       },
       { editor },
@@ -423,8 +519,12 @@ export function createRichTextEditor(
 
   const blocks = {
     paragraph: () => $createParagraphNode(),
+    h1: () => $createHeadingNode('h1'),
     h2: () => $createHeadingNode('h2'),
     h3: () => $createHeadingNode('h3'),
+    h4: () => $createHeadingNode('h4'),
+    h5: () => $createHeadingNode('h5'),
+    h6: () => $createHeadingNode('h6'),
     quote: () => $createQuoteNode(),
     code: () => $createCodeNode(),
   };
@@ -446,7 +546,7 @@ export function createRichTextEditor(
     /** replaces the @ and what follows it at the cursor with a mention of the person */
     insertMention(userId: string, name: string) {
       editor.update(() => {
-        const found = $mentionAtCursor();
+        const found = $triggerAtCursor(MENTION_PATTERN);
         if (!found) {
           return;
         }
@@ -468,6 +568,32 @@ export function createRichTextEditor(
         }
         $insertNodes([$createImageNode(src, alt)]);
       });
+    },
+    /** takes out the / and what follows it, before the command chosen is run */
+    removeCommand() {
+      editor.update(
+        () => {
+          const found = $triggerAtCursor(COMMAND_PATTERN);
+          found?.node.spliceText(found.start, found.end - found.start, '', true);
+        },
+        { discrete: true },
+      );
+    },
+    insertDivider() {
+      editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
+      editor.focus();
+    },
+    /** sets the language of the code block at the cursor, an empty one is plain text */
+    setCodeLanguage(language: string) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          return;
+        }
+        const anchor = selection.anchor.getNode();
+        [anchor, ...anchor.getParents()].find($isCodeNode)?.setLanguage(language || undefined);
+      });
+      editor.focus();
     },
     insertTable() {
       editor.dispatchCommand(INSERT_TABLE_COMMAND, {

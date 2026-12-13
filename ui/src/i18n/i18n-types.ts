@@ -8076,13 +8076,26 @@ type RootTranslation = {
 	 */
 	richTextParagraph: string
 	/**
-	 * H​e​a​d​i​n​g
+	 * H​e​a​d​i​n​g​ ​{​l​e​v​e​l​}
+	 * @param {number} level
 	 */
-	richTextHeading: string
+	richTextHeadingLevel: RequiredParams<'level'>
 	/**
-	 * S​u​b​h​e​a​d​i​n​g
+	 * I​n​s​e​r​t​ ​d​i​v​i​d​e​r
 	 */
-	richTextSubheading: string
+	richTextInsertDivider: string
+	/**
+	 * I​n​s​e​r​t​ ​b​l​o​c​k
+	 */
+	richTextCommands: string
+	/**
+	 * C​o​d​e​ ​l​a​n​g​u​a​g​e
+	 */
+	richTextCodeLanguage: string
+	/**
+	 * P​l​a​i​n​ ​t​e​x​t
+	 */
+	richTextPlainText: string
 	/**
 	 * Q​u​o​t​e
 	 */
@@ -21988,13 +22001,25 @@ export type TranslationFunctions = {
 	 */
 	richTextParagraph: () => LocalizedString
 	/**
-	 * Heading
+	 * Heading {level}
 	 */
-	richTextHeading: () => LocalizedString
+	richTextHeadingLevel: (arg: { level: number }) => LocalizedString
 	/**
-	 * Subheading
+	 * Insert divider
 	 */
-	richTextSubheading: () => LocalizedString
+	richTextInsertDivider: () => LocalizedString
+	/**
+	 * Insert block
+	 */
+	richTextCommands: () => LocalizedString
+	/**
+	 * Code language
+	 */
+	richTextCodeLanguage: () => LocalizedString
+	/**
+	 * Plain text
+	 */
+	richTextPlainText: () => LocalizedString
 	/**
 	 * Quote
 	 */

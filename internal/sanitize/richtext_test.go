@@ -19,6 +19,7 @@ func TestRichTextPolicyStripsScript(t *testing.T) {
 		`<span data-mention="everyone">x</span>`:                   `<span>x</span>`,
 		`<li role="button" aria-checked="yes" tabindex="3">x</li>`: `<li>x</li>`,
 		`<img src="data:text/html;base64,PHNjcmlwdD4=">ok`:         `ok`,
+		`<pre data-language="go onload=x">x</pre>`:                 `<pre>x</pre>`,
 	}
 
 	for input, want := range tests {
@@ -32,6 +33,9 @@ func TestRichTextPolicyKeepsEditorFormatting(t *testing.T) {
 		`<p class="ql-align-center">x</p>`,
 		`<p class="ql-indent-2 ql-align-right">x</p>`,
 		`<pre class="ql-syntax">x</pre>`,
+		`<pre data-language="c++">x</pre>`,
+		`<h1>x</h1><hr><h6>x</h6>`,
+		`<a href="/projects/1" rel="nofollow">x</a>`,
 		`<ol><li class="ql-indent-1">x</li></ol>`,
 		`<h2>x</h2><blockquote>x</blockquote>`,
 		`<p style="text-align: center">x</p><h2 style="text-align: justify">x</h2>`,

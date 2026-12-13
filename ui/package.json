@@ -31,6 +31,7 @@
   "dependencies": {
     "@lexical/clipboard": "^0.53.0",
     "@lexical/code-core": "^0.53.0",
+    "@lexical/code-prism": "^0.53.0",
     "@lexical/extension": "^0.53.0",
     "@lexical/history": "^0.53.0",
     "@lexical/html": "^0.53.0",
@@ -47,6 +48,7 @@
     "he": "^2.0.0",
     "js-cookie": "^3.0.8",
     "lexical": "^0.53.0",
+    "prismjs": "^1.30.0",
     "snapsvg-cjs": "^0.0.6",
     "svelte-dnd-action": "^0.9.81"
   },

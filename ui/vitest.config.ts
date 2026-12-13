@@ -12,6 +12,28 @@ export default defineConfig({
       },
     }),
   ],
+  // found only once a test loads the highlighter, which would reload the run
+  optimizeDeps: {
+    include: [
+      'prismjs',
+      'prismjs/components/prism-bash.js',
+      'prismjs/components/prism-c.js',
+      'prismjs/components/prism-cpp.js',
+      'prismjs/components/prism-diff.js',
+      'prismjs/components/prism-go.js',
+      'prismjs/components/prism-java.js',
+      'prismjs/components/prism-json.js',
+      'prismjs/components/prism-markdown.js',
+      'prismjs/components/prism-objectivec.js',
+      'prismjs/components/prism-powershell.js',
+      'prismjs/components/prism-python.js',
+      'prismjs/components/prism-rust.js',
+      'prismjs/components/prism-sql.js',
+      'prismjs/components/prism-swift.js',
+      'prismjs/components/prism-typescript.js',
+      'prismjs/components/prism-yaml.js',
+    ],
+  },
   server: {
     fs: {
       allow: [

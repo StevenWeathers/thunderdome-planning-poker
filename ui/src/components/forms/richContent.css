@@ -1,0 +1,73 @@
+/* what the rich text editor and the read only view of what it saved share */
+:is(.rich-text, .rich-content) [data-mention] {
+  font-weight: 600;
+  color: #4f46e5;
+}
+.dark :is(.rich-text, .rich-content) [data-mention] {
+  color: #a5b4fc;
+}
+:is(.rich-text, .rich-content) img {
+  max-width: 100%;
+  height: auto;
+}
+:is(.rich-text, .rich-content) table {
+  border-collapse: collapse;
+  width: 100%;
+}
+:is(.rich-text, .rich-content) :is(th, td) {
+  border: 1px solid #9ca3af;
+  padding: 0.25rem 0.5rem;
+  text-align: start;
+  vertical-align: top;
+}
+:is(.rich-text, .rich-content) th {
+  background: rgb(107 114 128 / 0.15);
+}
+:is(.rich-text, .rich-content) hr {
+  border: 0;
+  border-top: 2px solid #9ca3af;
+  margin: 1rem 0;
+}
+:is(.rich-text, .rich-content) pre {
+  white-space: pre-wrap;
+}
+
+/* the editor boxes its code blocks itself */
+.rich-content pre {
+  background: rgb(107 114 128 / 0.15);
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* code highlighting, readable on light and dark backgrounds */
+:is(.rich-text, .rich-content) .token:is(.comment, .prolog, .doctype, .cdata) {
+  color: #6b7280;
+}
+:is(.rich-text, .rich-content) .token:is(.keyword, .atrule, .boolean, .important) {
+  color: #9333ea;
+}
+:is(.rich-text, .rich-content) .token:is(.string, .char, .attr-value, .regex, .inserted) {
+  color: #15803d;
+}
+:is(.rich-text, .rich-content) .token:is(.number, .constant, .symbol, .property, .tag, .deleted) {
+  color: #dc2626;
+}
+:is(.rich-text, .rich-content) .token:is(.function, .class-name, .builtin, .selector, .attr-name) {
+  color: #2563eb;
+}
+.dark :is(.rich-text, .rich-content) .token:is(.comment, .prolog, .doctype, .cdata) {
+  color: #9ca3af;
+}
+.dark :is(.rich-text, .rich-content) .token:is(.keyword, .atrule, .boolean, .important) {
+  color: #d8b4fe;
+}
+.dark :is(.rich-text, .rich-content) .token:is(.string, .char, .attr-value, .regex, .inserted) {
+  color: #86efac;
+}
+.dark :is(.rich-text, .rich-content) .token:is(.number, .constant, .symbol, .property, .tag, .deleted) {
+  color: #fca5a5;
+}
+.dark :is(.rich-text, .rich-content) .token:is(.function, .class-name, .builtin, .selector, .attr-name) {
+  color: #93c5fd;
+}

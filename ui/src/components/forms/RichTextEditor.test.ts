@@ -261,7 +261,7 @@ describe('RichTextEditor', () => {
     expect(container.querySelector('img')?.getAttribute('width')).toBe('20');
   });
 
-  it('adds only web and mail links', async () => {
+  it('adds web, mail and in app links', async () => {
     const { onChange, textbox } = setup('<p>docs</p>');
 
     await userEvent.click(textbox.getByText('docs'));
@@ -278,6 +278,150 @@ describe('RichTextEditor', () => {
     await vi.waitFor(() =>
       expect(latest(onChange).container.querySelector('a')?.getAttribute('href')).toBe('https://example.com/docs'),
     );
+  });
+
+  it('links to a path within the app, but not to another site without saying so', async () => {
+    const { onChange, textbox } = setup('<p>docs</p>');
+
+    await userEvent.click(textbox.getByText('docs'));
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await userEvent.click(page.getByRole('button', { name: 'Link', exact: true }));
+    const address = page.getByRole('textbox', { name: 'Link address' });
+    for (const outside of ['//example.com', '/\\example.com']) {
+      await userEvent.fill(address, outside);
+      await userEvent.keyboard('{Enter}');
+      await expect.element(address).toBeVisible();
+    }
+
+    await userEvent.fill(address, '/projects/1/wiki');
+    await userEvent.keyboard('{Enter}');
+
+    await vi.waitFor(() =>
+      expect(latest(onChange).container.querySelector('a')?.getAttribute('href')).toBe('/projects/1/wiki'),
+    );
+  });
+
+  it('adds a divider from the toolbar, and keeps one through an edit', async () => {
+    const { onChange, textbox } = setup('<p>above</p><hr><p>below</p>');
+
+    await userEvent.click(textbox.getByText('below'));
+    await userEvent.keyboard('{End}!');
+    await vi.waitFor(() => expect(latest(onChange).container.textContent).toContain('below!'));
+    expect(latest(onChange).container.querySelectorAll('hr')).toHaveLength(1);
+
+    await userEvent.click(page.getByRole('button', { name: 'Insert divider' }));
+    await vi.waitFor(() => expect(latest(onChange).container.querySelectorAll('hr')).toHaveLength(2));
+  });
+
+  describe('code blocks', () => {
+    const code = (onChange: ReturnType<typeof vi.fn>) => latest(onChange).container.querySelector('pre');
+
+    it('saves the language chosen, and the code as text alone', async () => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.selectOptions(page.getByRole('combobox', { name: 'Paragraph style' }), 'Code block');
+      await userEvent.selectOptions(page.getByRole('combobox', { name: 'Code language' }), 'Go');
+      await userEvent.keyboard('func main() {{}{Enter}return');
+
+      await vi.waitFor(() => expect(code(onChange)?.textContent).toBe('func main() {}\nreturn'));
+      expect(code(onChange)?.dataset.language).toBe('go');
+      expect(code(onChange)?.children).toHaveLength(0);
+      // while it is being written the words are colored
+      expect(textbox.element().querySelector('.token.keyword')?.textContent).toBe('func');
+    });
+
+    it('keeps the language, lines and opening blank line through an edit', async () => {
+      const { onChange, textbox } = setup('<p>intro</p><pre data-language="go">\n\nfunc a()\n\tb()</pre>');
+
+      await userEvent.click(textbox.getByText('intro'));
+      await userEvent.keyboard('{End}!');
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelector('p')?.textContent).toBe('intro!'));
+      expect(code(onChange)?.textContent).toBe('\nfunc a()\n\tb()');
+      expect(code(onChange)?.dataset.language).toBe('go');
+      expect(latest(onChange).html).toContain('<pre');
+      expect(latest(onChange).html).toMatch(/<pre[^>]*>\n\n/);
+    });
+
+    it('leaves a block naming no language plain', async () => {
+      const { onChange, textbox } = setup('<p>intro</p><pre>const a = 1</pre>');
+
+      await userEvent.click(textbox.getByText('intro'));
+      await userEvent.keyboard('{End}!');
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelector('p')?.textContent).toBe('intro!'));
+      expect(code(onChange)?.textContent).toBe('const a = 1');
+      expect(code(onChange)?.dataset.language).toBeUndefined();
+    });
+  });
+
+  describe('commands', () => {
+    const list = () => page.getByRole('listbox', { name: 'Insert block' });
+
+    it('turns the line into the block chosen after typing /', async () => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard('/head');
+      expect(list().getByRole('option').elements()).toHaveLength(6);
+      await userEvent.keyboard('{ArrowDown}{Enter}Plan');
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelector('h2')?.textContent).toBe('Plan'));
+      expect(latest(onChange).container.textContent).toBe('Plan');
+      expect(list().query()).toBeNull();
+    });
+
+    it.each([
+      ['/todo', 'li[role="checkbox"]'],
+      ['/ul', 'ul > li'],
+      ['/code', 'pre'],
+      ['/quote', 'blockquote'],
+    ])('makes a block with %s', async (typed, selector) => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard(`${typed}{Enter}done`);
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelector(selector)?.textContent).toBe('done'));
+    });
+
+    it('inserts a table by clicking it', async () => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard('/tab');
+      await userEvent.click(list().getByRole('option', { name: 'Insert table' }));
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelectorAll('tr')).toHaveLength(3));
+      expect(latest(onChange).container.textContent).toBe('');
+    });
+
+    it('opens the image fields', async () => {
+      const { textbox } = setup('', () => Promise.resolve('/x'));
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard('/img{Enter}');
+
+      await expect.element(page.getByRole('textbox', { name: 'Image description' })).toBeVisible();
+    });
+
+    it('leaves a / as typed once dismissed, within a word, or in code', async () => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard('and/or');
+      expect(list().query()).toBeNull();
+      await userEvent.keyboard(' /code');
+      await expect.element(list()).toBeVisible();
+      await userEvent.keyboard('{Escape}');
+      expect(list().query()).toBeNull();
+      await vi.waitFor(() => expect(latest(onChange).container.textContent).toBe('and/or /code'));
+
+      await userEvent.selectOptions(page.getByRole('combobox', { name: 'Paragraph style' }), 'Code block');
+      await userEvent.keyboard('{End} /');
+      expect(list().query()).toBeNull();
+    });
   });
 
   it('sets subscript and superscript from the toolbar', async () => {
@@ -373,7 +517,8 @@ describe('RichTextEditor', () => {
 
     it.each([
       ['## Plan', 'h2', 'Plan'],
-      ['# Plan', 'h2', 'Plan'],
+      ['# Plan', 'h1', 'Plan'],
+      ['#### Plan', 'h4', 'Plan'],
       ['### Notes', 'h3', 'Notes'],
       ['- one', 'ul > li', 'one'],
       ['1. one', 'ol > li', 'one'],
@@ -388,6 +533,16 @@ describe('RichTextEditor', () => {
       const onChange = await typed('- one{Enter}two');
 
       await vi.waitFor(() => expect(latest(onChange).container.querySelectorAll('ul > li')).toHaveLength(2));
+    });
+
+    it('makes a divider from ---', async () => {
+      const onChange = await typed('--- after');
+
+      await vi.waitFor(() => {
+        const { container } = latest(onChange);
+        expect(container.querySelector('hr')).not.toBeNull();
+        expect(container.textContent).toBe('after');
+      });
     });
 
     it('formats text between markers', async () => {

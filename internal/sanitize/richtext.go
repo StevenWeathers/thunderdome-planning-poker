@@ -18,6 +18,9 @@ var indentStyle = regexp.MustCompile(`^(40|80|120|160|200|240|280|320)px$`)
 var mentionID = regexp.MustCompile(
 	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
+// codeLanguage is what a code block says it is written in
+var codeLanguage = regexp.MustCompile(`^[a-zA-Z0-9+#-]{1,30}$`)
+
 var (
 	checklistRole     = regexp.MustCompile(`^checkbox$`)
 	checklistState    = regexp.MustCompile(`^(true|false)$`)
@@ -39,6 +42,8 @@ func RichTextPolicy() *bluemonday.Policy {
 	p.AllowStyles("padding-inline-start").Matching(indentStyle).OnElements(blocks...)
 	// the work item editor keeps runs of spaces visible this way
 	p.AllowStyles("white-space").MatchingEnum("pre-wrap").OnElements("span", "strong", "em", "code")
+	// which language a code block is highlighted as
+	p.AllowAttrs("data-language").Matching(codeLanguage).OnElements("pre")
 	// who a work item's description or comment mentions
 	p.AllowAttrs("data-mention").Matching(mentionID).OnElements("span")
 	// checklist items, which is how the editor stores whether one is ticked
