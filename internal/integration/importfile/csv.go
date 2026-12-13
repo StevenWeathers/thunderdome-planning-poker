@@ -122,9 +122,13 @@ func ParseCSV(data []byte) ([]thunderdome.ImportItem, error) {
 		}
 
 		cells := map[int][]string{}
+		var extras []thunderdome.ImportField
 		for i, cell := range record {
 			if i < len(columns) && columns[i] != 0 && strings.TrimSpace(cell) != "" {
 				cells[columns[i]] = append(cells[columns[i]], cell)
+			} else if i < len(columns) && columns[i] == 0 {
+				// a column that isn't one of an issue's own is a field of the other tool
+				extras = appendField(extras, header[i], cell)
 			}
 		}
 		if len(cells) == 0 {
@@ -137,6 +141,7 @@ func ParseCSV(data []byte) ([]thunderdome.ImportItem, error) {
 		// the line the row starts on is what a person finds in their spreadsheet
 		row, _ := reader.FieldPos(0)
 		item := csvItem(cells, row)
+		item.Fields = extras
 		if keys[item.Key] {
 			return nil, thunderdome.ErrImportFileDuplicateKey
 		}

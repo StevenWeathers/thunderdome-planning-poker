@@ -10,13 +10,14 @@
   import TextInput from '../../components/forms/TextInput.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import LabelInput from '../../components/workitem/LabelInput.svelte';
+  import CustomFieldInputs from '../../components/workitem/CustomFieldInputs.svelte';
   import { apiErrorCode, itemLookupName } from '../../components/workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
-  import type { ItemFormSubmission, ItemLookup, ItemTemplate, WorkItem } from '../../types/workitem';
+  import type { CustomField, CustomFieldValue, ItemFormSubmission, ItemLookup, ItemTemplate, WorkItem } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -46,6 +47,9 @@
   let priorityId = $state('');
   let labels = $state<string[]>([]);
   let storyPoints = $state('');
+  // the custom fields the form asks for, and what was given for them
+  let customFields = $state<CustomField[]>([]);
+  let customValues = $state<Record<string, CustomFieldValue>>({});
 
   const asks = (field: string) => form?.formFields.includes(field as never) ?? false;
   const subscribed = $derived(meta.paid !== false);
@@ -56,12 +60,17 @@
       xfetch(`/api/projects/${projectId}`).then(res => res.json()),
       xfetch(`/api/projects/${projectId}/item-templates`).then(res => res.json()),
       xfetch(`/api/projects/${projectId}/item-options`).then(res => res.json()),
+      xfetch(`/api/projects/${projectId}/custom-fields`)
+        .then(res => res.json())
+        // a form can be filled in without them
+        .catch(() => ({ data: [] })),
     ])
-      .then(([project, templates, options]) => {
+      .then(([project, templates, options, fields]) => {
         projectName = project.data.name;
         meta = project.meta ?? {};
         form = (templates.data as ItemTemplate[]).find(entry => entry.id === templateId && entry.isForm) ?? null;
         priorities = (options.data?.priorities ?? []).filter((entry: ItemLookup) => !entry.hidden);
+        customFields = ((fields.data ?? []) as CustomField[]).filter(field => field.type !== 'person' && asks('cf.' + field.id));
         loaded = true;
       })
       .catch(() => notifications.danger($LL.itemFormLoadError()));
@@ -91,6 +100,7 @@
     if (asks('priority')) body.priorityId = priorityId;
     if (asks('labels')) body.labels = $state.snapshot(labels);
     if (asks('storyPoints')) body.storyPoints = storyPoints;
+    if (customFields.length) body.customFields = $state.snapshot(customValues);
 
     xfetch(`/api/projects/${projectId}/item-forms/${templateId}`, { method: 'POST', body })
       .then(res => res.json())
@@ -108,6 +118,7 @@
     priorityId = '';
     labels = [];
     storyPoints = '';
+    customValues = {};
     round++;
   }
 
@@ -214,6 +225,17 @@
               <label class={labelClass} for="formPoints">{$LL.workItemStoryPoints()}</label>
               <TextInput bind:value={storyPoints} id="formPoints" maxlength={8} data-testid="item-form-points" />
             </div>
+          {/if}
+
+          {#if customFields.length}
+            {#key round}
+              <CustomFieldInputs
+                fields={customFields}
+                values={customValues}
+                idPrefix="formCustom"
+                onChange={next => (customValues = next)}
+              />
+            {/key}
           {/if}
 
           <div class="flex justify-end">

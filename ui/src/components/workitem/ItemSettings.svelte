@@ -17,10 +17,11 @@
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
   import { apiErrorCode, itemCategoryName, itemLookupName } from './itemLookups';
+  import { rememberCustomFields } from './customFields';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { ItemLookup, ItemLookupKind, ItemLookups } from '../../types/workitem';
+  import type { CustomField, ItemLookup, ItemLookupKind, ItemLookups } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -32,6 +33,7 @@
   let { xfetch, notifications, isEntityAdmin = false, apiPrefix }: Props = $props();
 
   let lookups = $state<ItemLookups>({ types: [], statuses: [], priorities: [] });
+  let customFields = $state<CustomField[]>([]);
   let form = $state<{ kind: ItemLookupKind; entry: ItemLookup | null } | null>(null);
   let removal = $state<{ kind: ItemLookupKind; entry: ItemLookup } | null>(null);
 
@@ -64,6 +66,8 @@
       .then(res => res.json())
       .then(result => {
         lookups = result.data;
+        customFields = result.data.customFields ?? [];
+        rememberCustomFields(customFields);
       })
       .catch(() => {
         notifications.danger($LL.workItemLookupsError());
@@ -202,7 +206,7 @@
     </TableContainer>
   {/each}
 
-  <ItemWorkflowSettings {xfetch} {notifications} {apiPrefix} {lookups} {canManage} />
+  <ItemWorkflowSettings {xfetch} {notifications} {apiPrefix} {lookups} {canManage} {customFields} />
 
   {#if form && formSection}
     <ItemLookupForm

@@ -6,30 +6,35 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { apiErrorCode } from './itemLookups';
+  import { apiErrorCode, itemLookupName } from './itemLookups';
   import { customFieldTypeName, customFieldTypes } from './customFields';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { CustomField, CustomFieldType } from '../../types/workitem';
+  import type { CustomField, CustomFieldType, ItemLookup } from '../../types/workitem';
 
   interface Props {
     field?: CustomField | null;
     /** the order a new field starts with */
     nextOrder?: number;
     apiPrefix: string;
+    /** the item types the field can be limited to */
+    types?: ItemLookup[];
     toggleClose: () => void;
     handleSaved: () => void;
     xfetch: ApiClient;
     notifications: NotificationService;
   }
 
-  let { field = null, nextOrder = 0, apiPrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { field = null, nextOrder = 0, apiPrefix, types = [], toggleClose, handleSaved, xfetch, notifications }: Props =
+    $props();
 
   let name = $state(untrack(() => field?.name ?? ''));
   let type = $state<CustomFieldType>(untrack(() => field?.type ?? 'text'));
+  const hasChoices = $derived(type === 'select' || type === 'multiselect');
   let choices = $state(untrack(() => (field?.options ?? []).join('\n')));
   let sortOrder = $state(untrack(() => field?.sortOrder ?? nextOrder));
+  let typeIds = $state<string[]>(untrack(() => [...(field?.typeIds ?? [])]));
   let focusInput: any;
 
   const options = $derived(
@@ -51,7 +56,13 @@
     const url = `${apiPrefix}/custom-fields`;
     xfetch(field ? `${url}/${field.id}` : url, {
       method: field ? 'PUT' : 'POST',
-      body: { name, type, options: type === 'select' ? options : [], sortOrder: Number(sortOrder) || 0 },
+      body: {
+        name,
+        type,
+        options: hasChoices ? options : [],
+        sortOrder: Number(sortOrder) || 0,
+        typeIds: $state.snapshot(typeIds),
+      },
     })
       .then(() => {
         notifications.success($LL.customFieldSaved());
@@ -90,7 +101,7 @@
       {/if}
     </div>
 
-    {#if type === 'select'}
+    {#if hasChoices}
       <div>
         <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="customFieldChoices">
           {$LL.customFieldChoices()}
@@ -105,6 +116,21 @@
       </div>
     {/if}
 
+    {#if types.length}
+      <fieldset>
+        <legend class="block text-gray-700 font-bold mb-2 dark:text-gray-400">{$LL.customFieldItemTypes()}</legend>
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-gray-800 dark:text-gray-200">
+          {#each types as entry (entry.id)}
+            <label class="flex items-center gap-2">
+              <input type="checkbox" value={entry.id} bind:group={typeIds} data-testid="custom-field-type-{entry.id}" />
+              {itemLookupName(entry, 'types', $LL)}
+            </label>
+          {/each}
+        </div>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{$LL.customFieldItemTypesHint()}</p>
+      </fieldset>
+    {/if}
+
     <div>
       <label class="block text-gray-700 font-bold mb-2 dark:text-gray-400" for="customFieldOrder">
         {$LL.workItemOrder()}
@@ -116,7 +142,7 @@
     <div class="text-right">
       <SolidButton
         type="submit"
-        disabled={name.trim() === '' || (type === 'select' && (options.length === 0 || options.length > 50))}
+        disabled={name.trim() === '' || (hasChoices && (options.length === 0 || options.length > 50))}
         testid="custom-field-save"
       >
         {$LL.save()}

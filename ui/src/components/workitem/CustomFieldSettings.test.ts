@@ -9,16 +9,32 @@ const fields: CustomField[] = [
   { id: 'f2', name: 'Risk', type: 'select', options: ['Low', 'High'], sortOrder: 20 },
 ];
 
-function setup(isEntityAdmin: boolean, failure?: string) {
-  const xfetch = vi.fn((_: string, config?: any) => {
+const itemTypes = [
+  { id: 'story', name: 'Story', key: 'story', hidden: false, isGlobal: false },
+  { id: 'bug', name: 'Defect', key: 'bug', hidden: false, isGlobal: false },
+  { id: 'old', name: 'Retired', key: 'old', hidden: true, isGlobal: false },
+];
+
+function setup(isEntityAdmin: boolean, failure?: string, project = false, listed: CustomField[] = fields) {
+  const xfetch = vi.fn((url: string, config?: any) => {
     if (failure && config?.method) {
       return Promise.reject([new Error(), { status: 409, json: () => Promise.resolve({ error: failure }) }]);
     }
 
-    return Promise.resolve({ json: () => Promise.resolve({ data: fields }) } as Response);
+    if (url.endsWith('/item-lookups')) {
+      return Promise.resolve({ json: () => Promise.resolve({ data: { types: itemTypes } }) } as Response);
+    }
+
+    return Promise.resolve({ json: () => Promise.resolve({ data: listed }) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  render(CustomFieldSettings, { xfetch, notifications, isEntityAdmin, apiPrefix: '/api/organizations/o1' });
+  render(CustomFieldSettings, {
+    xfetch,
+    notifications,
+    isEntityAdmin,
+    apiPrefix: project ? '/api/projects/p1' : '/api/organizations/o1',
+    forProject: project,
+  });
 
   return { xfetch, notifications };
 }
@@ -35,6 +51,38 @@ describe('CustomFieldSettings', () => {
     expect(page.getByTestId('custom-field-edit').query()).toBeNull();
   });
 
+  it('limits a field to some item types, which are named in the list', async () => {
+    const { xfetch } = setup(true, undefined, false, [
+      { ...fields[0], typeIds: ['bug'] },
+      { ...fields[1], typeIds: [] },
+    ]);
+    await expect.element(page.getByText('Customer', { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId('custom-field-types').first()).toHaveTextContent('Defect');
+    await expect.element(page.getByTestId('custom-field-types').nth(1)).toHaveTextContent('All types');
+
+    await userEvent.click(page.getByTestId('custom-field-create'));
+    const dialog = page.getByRole('dialog');
+    // a hidden type isn't offered
+    expect(page.getByTestId('custom-field-type-old').query()).toBeNull();
+    await userEvent.fill(dialog.getByLabelText('Name'), 'Impact');
+    await userEvent.click(page.getByTestId('custom-field-type-bug'));
+    await userEvent.click(page.getByTestId('custom-field-save'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/custom-fields', {
+      method: 'POST',
+      body: expect.objectContaining({ name: 'Impact', typeIds: ['bug'] }),
+    });
+  });
+
+  it('lists the fields a project has from its owner without a way to change them', async () => {
+    setup(true, undefined, true, [fields[0], { ...fields[1], projectId: 'p1' }]);
+
+    await expect.element(page.getByText('Risk', { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId('custom-field-inherited')).toHaveTextContent('From the organization or team');
+    expect(page.getByTestId('custom-field-edit').elements()).toHaveLength(1);
+    expect(page.getByTestId('custom-field-delete').elements()).toHaveLength(1);
+  });
+
   it('adds a choice list, one choice to a line', async () => {
     const { xfetch, notifications } = setup(true);
     await expect.element(page.getByText('Customer', { exact: true })).toBeVisible();
@@ -48,7 +96,7 @@ describe('CustomFieldSettings', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/custom-fields', {
       method: 'POST',
-      body: { name: 'Impact', type: 'select', options: ['Small', 'Large'], sortOrder: 30 },
+      body: { name: 'Impact', type: 'select', options: ['Small', 'Large'], sortOrder: 30, typeIds: [] },
     });
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Custom field saved.'));
   });
@@ -65,7 +113,7 @@ describe('CustomFieldSettings', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/custom-fields/f1', {
       method: 'PUT',
-      body: { name: 'Client', type: 'text', options: [], sortOrder: 10 },
+      body: { name: 'Client', type: 'text', options: [], sortOrder: 10, typeIds: [] },
     });
   });
 

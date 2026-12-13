@@ -1,4 +1,14 @@
-export type ItemFilterValues = {
+const fieldRefPattern = /^cf\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** whether a name is a custom field's, as 'cf.' and the field's ID */
+export const isFieldRef = (name: string): name is `cf.${string}` => fieldRefPattern.test(name);
+
+export const fieldRef = (fieldId: string): `cf.${string}` => `cf.${fieldId}`;
+
+// as many as the server filters by at once
+const maxFieldFilters = 10;
+
+type FixedFilterValues = {
   search: string;
   typeId: string;
   statusId: string;
@@ -19,7 +29,10 @@ export type ItemFilterValues = {
   flagged: string;
 };
 
-export type ItemFilterName = keyof ItemFilterValues;
+/** the filters, and those of custom fields, by the field's name for them: what a text holds, a choice, true or false for a checkbox, and for a number or date one value or a range as 5..10, 5.. or ..10 */
+export type ItemFilterValues = FixedFilterValues & { [ref: `cf.${string}`]: string };
+
+export type ItemFilterName = keyof FixedFilterValues;
 
 export const emptyItemFilters = (): ItemFilterValues => ({
   search: '',
@@ -38,12 +51,22 @@ export const emptyItemFilters = (): ItemFilterValues => ({
 
 const filterNames = Object.keys(emptyItemFilters()) as ItemFilterName[];
 
+/** the custom fields a set of values names, which only a page offering every filter has */
+const fieldRefsOf = (values: Record<string, unknown>, fields?: ItemFilterName[]) =>
+  fields ? [] : Object.keys(values).filter(isFieldRef);
+
 /** the filters of an address's query, those a page doesn't offer left out */
 export function filtersFromAddress(search: string, fields?: ItemFilterName[]): ItemFilterValues {
   const query = new URLSearchParams(search);
   const filters = emptyItemFilters();
   for (const name of fields ?? filterNames) {
     filters[name] = query.get(name)?.trim().slice(0, 255) ?? '';
+  }
+  for (const name of fieldRefsOf(Object.fromEntries(query), fields)) {
+    const value = query.get(name)?.trim().slice(0, 255) ?? '';
+    if (value !== '' && Object.keys(filters).filter(isFieldRef).length < maxFieldFilters) {
+      filters[fieldRef(name.slice(3).toLowerCase())] = value;
+    }
   }
 
   return filters;
@@ -62,6 +85,16 @@ export function writeFiltersToAddress(filters: ItemFilterValues, fields?: ItemFi
       url.searchParams.set(name, filters[name]);
     }
   }
+  if (!fields) {
+    for (const name of fieldRefsOf(Object.fromEntries(url.searchParams))) {
+      url.searchParams.delete(name);
+    }
+    for (const name of fieldRefsOf(filters)) {
+      if (filters[name as `cf.${string}`] !== '') {
+        url.searchParams.set(name, filters[name as `cf.${string}`]);
+      }
+    }
+  }
   const address = url.pathname + url.search + url.hash;
   if (address !== window.location.pathname + window.location.search + window.location.hash) {
     window.history.replaceState(window.history.state, '', address);
@@ -70,8 +103,10 @@ export function writeFiltersToAddress(filters: ItemFilterValues, fields?: ItemFi
 
 /** the filters that are set, by name */
 export function setFilters(filters: ItemFilterValues, fields?: ItemFilterName[]): Record<string, string> {
+  const names: string[] = [...(fields ?? filterNames), ...fieldRefsOf(filters, fields)];
+
   return Object.fromEntries(
-    (fields ?? filterNames).filter(name => filters[name] !== '').map(name => [name, filters[name]]),
+    names.map(name => [name, (filters as Record<string, string>)[name] ?? '']).filter(([, value]) => value !== ''),
   );
 }
 
@@ -81,8 +116,26 @@ export function filtersOfView(saved: Record<string, string>, fields?: ItemFilter
   for (const name of fields ?? filterNames) {
     filters[name] = saved[name] ?? '';
   }
+  for (const name of fieldRefsOf(saved, fields)) {
+    if (saved[name]?.trim()) {
+      filters[fieldRef(name.slice(3).toLowerCase())] = saved[name];
+    }
+  }
 
   return filters;
+}
+
+/** the filters without those of custom fields the project doesn't have, which a view or an old address can still name */
+export function withoutUnknownFields(filters: ItemFilterValues, fieldIds: string[]): ItemFilterValues {
+  const known = new Set(fieldIds.map(id => fieldRef(id.toLowerCase())));
+  const kept = { ...filters };
+  for (const name of fieldRefsOf(kept)) {
+    if (!known.has(name as `cf.${string}`)) {
+      delete kept[name as `cf.${string}`];
+    }
+  }
+
+  return kept;
 }
 
 export function sameFilters(

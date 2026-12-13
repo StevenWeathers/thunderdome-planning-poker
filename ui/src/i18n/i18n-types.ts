@@ -8552,6 +8552,15 @@ type RootTranslation = {
 	 */
 	workItemBoardLaneNoEpic: string
 	/**
+	 * N​o​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	workItemBoardLaneNoField: RequiredParams<'name'>
+	/**
+	 * C​a​r​d​ ​f​i​e​l​d​s
+	 */
+	workItemBoardCardFields: string
+	/**
 	 * Q​u​i​c​k​ ​f​i​l​t​e​r​s
 	 */
 	workItemQuickFilters: string
@@ -10826,6 +10835,29 @@ type RootTranslation = {
 	 */
 	workItemTableColumnsReset: string
 	/**
+	 * {​n​a​m​e​}​ ​f​r​o​m
+	 * @param {string} name
+	 */
+	customFieldFilterFrom: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​t​o
+	 * @param {string} name
+	 */
+	customFieldFilterTo: RequiredParams<'name'>
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s
+	 */
+	customFieldColumns: string
+	/**
+	 * D​e​l​e​t​e​d​ ​c​u​s​t​o​m​ ​f​i​e​l​d
+	 */
+	customFieldDeleted: string
+	/**
+	 * A​ ​t​a​b​l​e​ ​s​h​o​w​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s
+	 * @param {number} max
+	 */
+	customFieldColumnsLimit: RequiredParams<'max'>
+	/**
 	 * G​r​o​u​p​ ​b​y
 	 */
 	workItemTableGroupBy: string
@@ -12009,6 +12041,29 @@ type RootTranslation = {
 	 * K​e​e​p​ ​t​h​e​ ​n​a​m​e​ ​a​s​ ​t​e​x​t
 	 */
 	projectImportKeepName: string
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s
+	 */
+	projectImportFields: string
+	/**
+	 * T​h​e​ ​o​t​h​e​r​ ​t​o​o​l​'​s​ ​r​e​m​a​i​n​i​n​g​ ​f​i​e​l​d​s​ ​c​a​n​ ​g​o​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​.​ ​V​a​l​u​e​s​ ​t​h​a​t​ ​d​o​n​'​t​ ​s​u​i​t​ ​t​h​e​ ​f​i​e​l​d​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	projectImportFieldsHint: string
+	/**
+	 * D​o​n​'​t​ ​i​m​p​o​r​t
+	 */
+	projectImportFieldSkip: string
+	/**
+	 * M​a​k​e​ ​a​ ​t​e​x​t​ ​f​i​e​l​d​ ​n​a​m​e​d​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	projectImportFieldCreate: RequiredParams<'name'>
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s​:​ ​{​m​a​d​e​}​ ​m​a​d​e​,​ ​{​d​r​o​p​p​e​d​}​ ​v​a​l​u​e​s​ ​l​e​f​t​ ​o​u​t​ ​b​e​c​a​u​s​e​ ​t​h​e​y​ ​d​o​n​'​t​ ​s​u​i​t​ ​t​h​e​i​r​ ​f​i​e​l​d​.
+	 * @param {unknown} dropped
+	 * @param {unknown} made
+	 */
+	projectImportPreviewFields: RequiredParams<'dropped' | 'made'>
 	/**
 	 * P​e​o​p​l​e​ ​a​r​e​ ​m​a​t​c​h​e​d​ ​b​y​ ​t​h​e​i​r​ ​v​e​r​i​f​i​e​d​ ​e​m​a​i​l​.​ ​A​n​y​o​n​e​ ​w​h​o​ ​i​s​ ​n​o​t​ ​m​a​t​c​h​e​d​ ​i​s​ ​k​e​p​t​ ​a​s​ ​t​h​e​ ​n​a​m​e​ ​w​r​i​t​t​e​n​ ​o​n​ ​t​h​e​ ​i​s​s​u​e​,​ ​a​n​d​ ​c​a​n​ ​n​o​t​ ​b​e​ ​n​o​t​i​f​i​e​d​ ​o​r​ ​f​i​l​t​e​r​e​d​ ​b​y​.
 	 */
@@ -13729,6 +13784,26 @@ type RootTranslation = {
 	 */
 	customFieldsIntroTeam: string
 	/**
+	 * T​h​e​s​e​ ​f​i​e​l​d​s​ ​a​r​e​ ​a​d​d​e​d​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​f​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​o​n​l​y​,​ ​b​e​s​i​d​e​s​ ​t​h​o​s​e​ ​o​f​ ​i​t​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​o​r​ ​t​e​a​m​.
+	 */
+	customFieldsIntroProject: string
+	/**
+	 * F​r​o​m​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​o​r​ ​t​e​a​m
+	 */
+	customFieldInherited: string
+	/**
+	 * I​t​e​m​ ​t​y​p​e​s
+	 */
+	customFieldItemTypes: string
+	/**
+	 * L​e​a​v​e​ ​a​l​l​ ​u​n​c​h​e​c​k​e​d​ ​t​o​ ​o​f​f​e​r​ ​t​h​e​ ​f​i​e​l​d​ ​o​n​ ​e​v​e​r​y​ ​i​t​e​m​ ​t​y​p​e​.
+	 */
+	customFieldItemTypesHint: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	customFieldAllTypes: string
+	/**
 	 * N​o​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​ ​y​e​t​.
 	 */
 	customFieldsEmpty: string
@@ -13764,6 +13839,18 @@ type RootTranslation = {
 	 * C​h​e​c​k​b​o​x
 	 */
 	customFieldTypeCheckbox: string
+	/**
+	 * P​e​r​s​o​n
+	 */
+	customFieldTypePerson: string
+	/**
+	 * M​u​l​t​i​p​l​e​ ​c​h​o​i​c​e
+	 */
+	customFieldTypeMultiSelect: string
+	/**
+	 * L​i​n​k
+	 */
+	customFieldTypeUrl: string
 	/**
 	 * T​h​e​ ​t​y​p​e​ ​c​a​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​ ​o​n​c​e​ ​t​h​e​ ​f​i​e​l​d​ ​i​s​ ​c​r​e​a​t​e​d​.
 	 */
@@ -22663,6 +22750,14 @@ export type TranslationFunctions = {
 	 */
 	workItemBoardLaneNoEpic: () => LocalizedString
 	/**
+	 * No {name}
+	 */
+	workItemBoardLaneNoField: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Card fields
+	 */
+	workItemBoardCardFields: () => LocalizedString
+	/**
 	 * Quick filters
 	 */
 	workItemQuickFilters: () => LocalizedString
@@ -24831,6 +24926,26 @@ export type TranslationFunctions = {
 	 */
 	workItemTableColumnsReset: () => LocalizedString
 	/**
+	 * {name} from
+	 */
+	customFieldFilterFrom: (arg: { name: string }) => LocalizedString
+	/**
+	 * {name} to
+	 */
+	customFieldFilterTo: (arg: { name: string }) => LocalizedString
+	/**
+	 * Custom fields
+	 */
+	customFieldColumns: () => LocalizedString
+	/**
+	 * Deleted custom field
+	 */
+	customFieldDeleted: () => LocalizedString
+	/**
+	 * A table shows at most {max} custom fields
+	 */
+	customFieldColumnsLimit: (arg: { max: number }) => LocalizedString
+	/**
 	 * Group by
 	 */
 	workItemTableGroupBy: () => LocalizedString
@@ -25990,6 +26105,26 @@ export type TranslationFunctions = {
 	 * Keep the name as text
 	 */
 	projectImportKeepName: () => LocalizedString
+	/**
+	 * Custom fields
+	 */
+	projectImportFields: () => LocalizedString
+	/**
+	 * The other tool's remaining fields can go into this project's custom fields. Values that don't suit the field are left out.
+	 */
+	projectImportFieldsHint: () => LocalizedString
+	/**
+	 * Don't import
+	 */
+	projectImportFieldSkip: () => LocalizedString
+	/**
+	 * Make a text field named {name}
+	 */
+	projectImportFieldCreate: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Custom fields: {made} made, {dropped} values left out because they don't suit their field.
+	 */
+	projectImportPreviewFields: (arg: { dropped: unknown, made: unknown }) => LocalizedString
 	/**
 	 * People are matched by their verified email. Anyone who is not matched is kept as the name written on the issue, and can not be notified or filtered by.
 	 */
@@ -27615,6 +27750,26 @@ export type TranslationFunctions = {
 	 */
 	customFieldsIntroTeam: () => LocalizedString
 	/**
+	 * These fields are added to the work items of this project only, besides those of its organization or team.
+	 */
+	customFieldsIntroProject: () => LocalizedString
+	/**
+	 * From the organization or team
+	 */
+	customFieldInherited: () => LocalizedString
+	/**
+	 * Item types
+	 */
+	customFieldItemTypes: () => LocalizedString
+	/**
+	 * Leave all unchecked to offer the field on every item type.
+	 */
+	customFieldItemTypesHint: () => LocalizedString
+	/**
+	 * All types
+	 */
+	customFieldAllTypes: () => LocalizedString
+	/**
 	 * No custom fields yet.
 	 */
 	customFieldsEmpty: () => LocalizedString
@@ -27650,6 +27805,18 @@ export type TranslationFunctions = {
 	 * Checkbox
 	 */
 	customFieldTypeCheckbox: () => LocalizedString
+	/**
+	 * Person
+	 */
+	customFieldTypePerson: () => LocalizedString
+	/**
+	 * Multiple choice
+	 */
+	customFieldTypeMultiSelect: () => LocalizedString
+	/**
+	 * Link
+	 */
+	customFieldTypeUrl: () => LocalizedString
 	/**
 	 * The type can't be changed once the field is created.
 	 */

@@ -1,4 +1,4 @@
-import type { ItemLookup } from './workitem';
+import type { CustomField, ItemLookup } from './workitem';
 
 export type ImportState = 'scanning' | 'ready' | 'running' | 'done' | 'failed' | 'cancelled';
 
@@ -43,6 +43,8 @@ export interface ImportSummary {
   statuses: ImportCount[];
   priorities: ImportCount[];
   people: ImportPerson[];
+  /** the other tool's fields the issues have values for, which an import before they were read lacks */
+  fields?: ImportCount[];
   findings: ImportFinding[];
 }
 
@@ -51,6 +53,8 @@ export interface ImportMapping {
   statuses: Record<string, string>;
   priorities: Record<string, string>;
   people: Record<string, string>;
+  /** where the other tool's fields go: the ID of a custom field, "create" for a new text field, or nothing */
+  fields?: Record<string, string>;
   /** have the files attached to the issues copied too */
   includeAttachments?: boolean;
 }
@@ -94,6 +98,8 @@ export interface ImportPreview {
   newTypes: number;
   newStatuses: number;
   newPriorities: number;
+  newFields?: number;
+  fieldValuesDropped?: number;
 }
 
 export interface ImportUser {
@@ -108,6 +114,8 @@ export interface ImportMappingOptions {
   statuses: ItemLookup[];
   priorities: ItemLookup[];
   users: ImportUser[];
+  /** the project's custom fields the other tool's fields can go to */
+  fields?: CustomField[];
   /** whether the person may have the import make types, statuses and priorities that are missing */
   canCreate: boolean;
 }

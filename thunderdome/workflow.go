@@ -17,7 +17,11 @@ const (
 	ItemFieldEndDate     = "endDate"
 )
 
-// ItemRequirableFields are the fields a workflow can require
+// ItemWorkflowCustomFieldsMax is the most custom fields a workflow requires for a type, over all its statuses
+const ItemWorkflowCustomFieldsMax = 50
+
+// ItemRequirableFields are the fields a workflow can require, besides custom fields, which are named by their
+// reference, cf.<fieldId>
 var ItemRequirableFields = []string{
 	ItemFieldAssignee, ItemFieldStoryPoints, ItemFieldPriority, ItemFieldDescription, ItemFieldLabels,
 	ItemFieldStartDate, ItemFieldEndDate,
@@ -109,8 +113,56 @@ func (w *ItemWorkflow) Missing(statusID string, input ItemInput) []string {
 			missing = append(missing, field)
 		}
 	}
+	// custom fields follow, in the order of their references
+	slices.Sort(required)
+	for _, field := range slices.Compact(required) {
+		if id, ok := ParseCustomFieldRef(field); ok && !CustomFieldHasValue(input.CustomFields[id]) {
+			missing = append(missing, field)
+		}
+	}
 
 	return missing
+}
+
+// CustomFieldHasValue says whether a value given for a custom field is one that fills it in: not nothing, blank text
+// or an unchecked box
+func CustomFieldHasValue(value any) bool {
+	switch v := value.(type) {
+	case nil:
+		return false
+	case string:
+		return strings.TrimSpace(v) != ""
+	case bool:
+		return v
+	case []string:
+		return len(v) > 0
+	case []any:
+		return len(v) > 0
+	}
+
+	return true
+}
+
+// WithKnownCustomFields gives the workflow without the requirements of custom fields that aren't among the IDs, such
+// as those since deleted, which nothing could fill in
+func (w *ItemWorkflow) WithKnownCustomFields(ids []string) *ItemWorkflow {
+	if w == nil {
+		return nil
+	}
+	copied := *w
+	copied.Requirements = make([]*ItemWorkflowRequirement, 0, len(w.Requirements))
+	for _, req := range w.Requirements {
+		kept := &ItemWorkflowRequirement{StatusID: req.StatusID}
+		for _, field := range req.Fields {
+			if id, ok := ParseCustomFieldRef(field); ok && !slices.Contains(ids, id) {
+				continue
+			}
+			kept.Fields = append(kept.Fields, field)
+		}
+		copied.Requirements = append(copied.Requirements, kept)
+	}
+
+	return &copied
 }
 
 func itemHasField(input ItemInput, field string) bool {
@@ -152,8 +204,10 @@ func (w *ItemWorkflow) Normalize() error {
 		if req == nil || req.StatusID == "" {
 			return ErrItemWorkflowInvalid
 		}
-		for _, field := range req.Fields {
-			if !slices.Contains(ItemRequirableFields, field) {
+		for index, field := range req.Fields {
+			if id, ok := ParseCustomFieldRef(field); ok {
+				req.Fields[index] = CustomFieldRef(id)
+			} else if !slices.Contains(ItemRequirableFields, field) {
 				return ErrItemWorkflowInvalid
 			}
 		}
@@ -171,6 +225,18 @@ func (w *ItemWorkflow) Normalize() error {
 		return len(req.Fields) == 0
 	})
 	w.Requirements = requirements
+
+	custom := 0
+	for _, req := range requirements {
+		for _, field := range req.Fields {
+			if _, ok := ParseCustomFieldRef(field); ok {
+				custom++
+			}
+		}
+	}
+	if custom > ItemWorkflowCustomFieldsMax {
+		return ErrItemWorkflowInvalid
+	}
 
 	return nil
 }

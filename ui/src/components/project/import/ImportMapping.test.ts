@@ -144,6 +144,7 @@ describe('ImportMapping', () => {
       statuses: { Backlog: 's-todo', Closed: 's-done' },
       priorities: { High: 'p-high', Highest: '' },
       people: { a: 'user-ada' },
+      fields: {},
       includeAttachments: false,
     });
 
@@ -535,5 +536,52 @@ describe('ImportMapping pictures', () => {
     await expect
       .element(page.getByTestId('import-preview-pictures'))
       .toHaveTextContent('4 pictures in descriptions and comments will be copied.');
+  });
+});
+
+describe('ImportMapping custom fields', () => {
+  const withFields = () =>
+    imported({
+      summary: {
+        ...imported().summary!,
+        fields: [
+          { name: 'Customer', count: 4 },
+          { name: 'Risk', count: 2 },
+        ],
+      },
+    });
+  const own = [
+    { id: 'f-risk', name: 'Risk', type: 'select', options: ['Low'], sortOrder: 1 },
+    { id: 'f-owner', name: 'Owner', type: 'person', options: [], sortOrder: 2 },
+  ];
+
+  it('leaves out the section when the issues have no other fields', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('map-type-Task')).toBeInTheDocument();
+    expect(page.getByTestId('import-fields').query()).toBeNull();
+  });
+
+  it("starts from the suggested fields, offers the project's but never a person, and skips the rest", async () => {
+    setup({}, withFields(), {
+      fields: own,
+      suggested: { ...options.suggested, fields: { Risk: 'f-risk' } },
+    } as any);
+
+    await expect.element(page.getByTestId('map-field-Risk')).toHaveValue('f-risk');
+    await expect.element(page.getByTestId('map-field-Customer')).toHaveValue('');
+    const choices = page.getByTestId('map-field-Customer').element().querySelectorAll('option');
+    expect([...choices].map(choice => choice.textContent)).toEqual(["Don't import", 'Risk']);
+  });
+
+  it('offers to make a text field for those who can, and sends the choice', async () => {
+    const { xfetch } = setup({}, withFields(), { fields: own, canCreate: true } as any);
+
+    await userEvent.selectOptions(page.getByTestId('map-field-Customer'), 'create');
+    await userEvent.selectOptions(page.getByTestId('map-status-Closed'), 's-done');
+    await userEvent.click(page.getByTestId('import-preview-button'));
+
+    const [save] = calls(xfetch, 'PUT');
+    expect(save[1].body.fields).toEqual(expect.objectContaining({ Customer: 'create' }));
   });
 });

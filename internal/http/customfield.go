@@ -199,12 +199,13 @@ func (s *Service) handleItemCustomFieldsSet() http.HandlerFunc {
 		if !ok {
 			return
 		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
 		var body thunderdome.CustomFieldValuesInput
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
 
-		values, err := s.WorkItemDataSvc.SetItemCustomFields(r.Context(), ids[0], ids[1], body.Values)
+		values, err := s.WorkItemDataSvc.SetItemCustomFields(r.Context(), ids[0], ids[1], userID, body.Values)
 		if err != nil {
 			s.workItemFailure(w, r, "set item custom fields", err)
 			return
@@ -352,6 +353,115 @@ func (s *Service) handleTeamCustomFieldDelete() http.HandlerFunc {
 
 		if err := s.WorkItemDataSvc.DeleteTeamCustomField(r.Context(), ids[0], ids[1]); err != nil {
 			s.workItemFailure(w, r, "delete team custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleProjectCustomFieldCreate adds a custom field to a project
+//
+//	@Summary		Create Project Custom Field
+//	@Description	adds a text, number, date, select or checkbox field to the work items of one project, besides those of
+//	@Description	its organization or team. It can be limited to some item types. A project may define up to 50 fields, and
+//	@Description	not one named like a field it has from its organization or team.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			field		body		thunderdome.CustomFieldInput	true	"the field"
+//	@Success		201			{object}	standardJsonResponse{data=thunderdome.CustomField}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/custom-fields [post]
+func (s *Service) handleProjectCustomFieldCreate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		field, err := s.WorkItemDataSvc.CreateProjectCustomField(r.Context(), ids[0], body)
+		if err != nil {
+			s.workItemFailure(w, r, "create project custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusCreated, field, nil)
+	}
+}
+
+// handleProjectCustomFieldUpdate changes a project's own custom field
+//
+//	@Summary		Update Project Custom Field
+//	@Description	changes the name, choices, place and item types of a custom field the project defined. Its type stays
+//	@Description	as it is.
+//	@Tags			workItem
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			fieldId		path		string							true	"the field ID"
+//	@Param			field		body		thunderdome.CustomFieldInput	true	"the field"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.CustomField}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/custom-fields/{fieldId} [put]
+func (s *Service) handleProjectCustomFieldUpdate() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "fieldId")
+		if !ok {
+			return
+		}
+		var body thunderdome.CustomFieldInput
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+
+		field, err := s.WorkItemDataSvc.UpdateProjectCustomField(r.Context(), ids[0], ids[1], body)
+		if err != nil {
+			s.workItemFailure(w, r, "update project custom field", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, field, nil)
+	}
+}
+
+// handleProjectCustomFieldDelete removes a project's own custom field
+//
+//	@Summary		Delete Project Custom Field
+//	@Description	removes a custom field the project defined. The values items hold for it are left unread.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			fieldId		path		string	true	"the field ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/custom-fields/{fieldId} [delete]
+func (s *Service) handleProjectCustomFieldDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "fieldId")
+		if !ok {
+			return
+		}
+
+		if err := s.WorkItemDataSvc.DeleteProjectCustomField(r.Context(), ids[0], ids[1]); err != nil {
+			s.workItemFailure(w, r, "delete project custom field", err)
 			return
 		}
 
