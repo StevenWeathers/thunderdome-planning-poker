@@ -10,6 +10,7 @@
     List,
     ListChecks,
     ListOrdered,
+    Minus,
     Redo2,
     Strikethrough,
     Subscript,
@@ -18,9 +19,19 @@
     Underline,
     Undo2,
   } from '@lucide/svelte';
-  import { HIGHLIGHT_COLORS,
+  import {
+    HIGHLIGHT_COLORS,
     LINK_PATTERN,
-    TEXT_COLORS, createRichTextEditor, type BlockType, type ListType, type MentionKey, type RichTextState, type TextStyle } from './richTextEditor';
+    TEXT_COLORS,
+    createRichTextEditor,
+    type BlockType,
+    type ListType,
+    type MentionKey,
+    type RichTextState,
+    type TextStyle,
+  } from './richTextEditor';
+  import { CODE_LANGUAGES } from './codeHighlight';
+  import './richContent.css';
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
@@ -46,35 +57,87 @@
   let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, flush = false, people = [] }: Props = $props();
 
   const listId = $props.id();
-  // what follows the @ at the cursor, null when there is none
+  // what follows the @ or / at the cursor, null when there is none
   let mention = $state<string | null>(null);
+  let command = $state<string | null>(null);
   let dismissed = $state(false);
   let active = $state(0);
-  const suggestions = $derived.by(() => {
-    if (mention === null || dismissed) {
+
+  type Suggestion = { id: string; label: string; choose: () => void };
+
+  const headings = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
+
+  // what typing / offers, found by their name or the short word beside it
+  const commands = $derived<(Suggestion & { keyword: string })[]>([
+    { id: 'paragraph', keyword: 'text', label: $LL.richTextParagraph(), choose: () => editor?.setBlock('paragraph') },
+    ...headings.map((tag, index) => ({
+      id: tag,
+      keyword: tag,
+      label: $LL.richTextHeadingLevel({ level: index + 1 }),
+      choose: () => editor?.setBlock(tag),
+    })),
+    { id: 'bullet', keyword: 'ul', label: $LL.richTextBulletList(), choose: () => editor?.insertList('bullet') },
+    { id: 'number', keyword: 'ol', label: $LL.richTextNumberedList(), choose: () => editor?.insertList('number') },
+    { id: 'check', keyword: 'todo', label: $LL.richTextChecklist(), choose: () => editor?.insertList('check') },
+    { id: 'quote', keyword: 'quote', label: $LL.richTextQuote(), choose: () => editor?.setBlock('quote') },
+    { id: 'code', keyword: 'code', label: $LL.richTextCode(), choose: () => editor?.setBlock('code') },
+    { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
+    // a table can't hold another one
+    ...(current.inTable
+      ? []
+      : [{ id: 'table', keyword: 'table', label: $LL.richTextInsertTable(), choose: () => editor?.insertTable() }]),
+    ...(uploadImage
+      ? [{ id: 'image', keyword: 'img', label: $LL.richTextInsertImage(), choose: () => (showImage = true) }]
+      : []),
+  ]);
+
+  const suggestions = $derived.by((): Suggestion[] => {
+    if (dismissed) {
       return [];
     }
-    const query = mention.toLocaleLowerCase();
+    if (mention !== null) {
+      const query = mention.toLocaleLowerCase();
 
-    return people.filter(person => person.name.toLocaleLowerCase().includes(query)).slice(0, 8);
+      return people
+        .filter(person => person.name.toLocaleLowerCase().includes(query))
+        .slice(0, 8)
+        .map(person => ({
+          id: person.id,
+          label: person.name,
+          choose: () => editor?.insertMention(person.id, person.name),
+        }));
+    }
+    if (command === null) {
+      return [];
+    }
+    const query = command.toLocaleLowerCase();
+
+    return commands
+      .filter(
+        item => item.keyword.startsWith(query) || item.label.toLocaleLowerCase().replaceAll(' ', '').includes(query),
+      )
+      .map(item => ({
+        ...item,
+        choose: () => {
+          editor?.removeCommand();
+          item.choose();
+        },
+      }));
   });
 
-  function handleMention(query: string | null) {
-    if (query !== mention) {
+  function track(query: string | null, previous: string | null) {
+    if (query !== previous) {
       active = 0;
+      // dismissing lasts until the @ or / is left
+      if (query === null) {
+        dismissed = false;
+      }
     }
-    // dismissing lasts until the @ is left
-    if (query === null) {
-      dismissed = false;
-    }
-    mention = query;
+
+    return query;
   }
 
-  function choose(person: { id: string; name: string }) {
-    editor?.insertMention(person.id, person.name);
-  }
-
-  function handleMentionKey(key: MentionKey): boolean {
+  function handleSuggestionKey(key: MentionKey): boolean {
     if (suggestions.length === 0) {
       return false;
     }
@@ -82,8 +145,9 @@
       dismissed = true;
     } else if (key === 'ArrowDown' || key === 'ArrowUp') {
       active = (active + (key === 'ArrowDown' ? 1 : suggestions.length - 1)) % suggestions.length;
+      document.getElementById(`${listId}-${suggestions[active].id}`)?.scrollIntoView({ block: 'nearest' });
     } else {
-      choose(suggestions[active]);
+      suggestions[active].choose();
     }
 
     return true;
@@ -93,6 +157,7 @@
   let editor: ReturnType<typeof createRichTextEditor> | undefined;
   let current = $state<RichTextState>({
     blockType: 'paragraph',
+    codeLanguage: '',
     formats: {},
     inLink: false,
     inTable: false,
@@ -193,8 +258,9 @@
       onChange: html => onChange(html),
       onState: state => (current = state),
       onImageFiles: uploadImage ? files => addImages(files) : undefined,
-      onMention: handleMention,
-      onMentionKey: handleMentionKey,
+      onMention: query => (mention = track(query, mention)),
+      onCommand: query => (command = track(query, command)),
+      onMentionKey: handleSuggestionKey,
     });
 
     if (untrack(() => autofocus)) {
@@ -322,8 +388,9 @@
       onchange={event => editor?.setBlock(event.currentTarget.value as BlockType)}
     >
       <option value="paragraph">{$LL.richTextParagraph()}</option>
-      <option value="h2">{$LL.richTextHeading()}</option>
-      <option value="h3">{$LL.richTextSubheading()}</option>
+      {#each headings as tag, index (tag)}
+        <option value={tag}>{$LL.richTextHeadingLevel({ level: index + 1 })}</option>
+      {/each}
       <option value="quote">{$LL.richTextQuote()}</option>
       <option value="code">{$LL.richTextCode()}</option>
     </select>
@@ -374,6 +441,33 @@
     >
       <Table class="h-4 w-4" aria-hidden="true" />
     </button>
+    <button
+      type="button"
+      class={buttonClass}
+      aria-label={$LL.richTextInsertDivider()}
+      title={$LL.richTextInsertDivider()}
+      onclick={() => editor?.insertDivider()}
+    >
+      <Minus class="h-4 w-4" aria-hidden="true" />
+    </button>
+
+    {#if current.blockType === 'code'}
+      <select
+        class="rounded border border-gray-300 bg-white py-1 pe-8 ps-2 text-sm dark:border-gray-600 dark:bg-gray-900"
+        aria-label={$LL.richTextCodeLanguage()}
+        value={current.codeLanguage}
+        onchange={event => editor?.setCodeLanguage(event.currentTarget.value)}
+      >
+        <option value="">{$LL.richTextPlainText()}</option>
+        {#each Object.entries(CODE_LANGUAGES) as [value, name] (value)}
+          <option {value}>{name}</option>
+        {/each}
+        <!-- one written as Markdown can name any language -->
+        {#if current.codeLanguage && !CODE_LANGUAGES[current.codeLanguage]}
+          <option value={current.codeLanguage}>{current.codeLanguage}</option>
+        {/if}
+      </select>
+    {/if}
 
     {#if uploadImage}
       <button
@@ -466,22 +560,22 @@
     <ul
       id={listId}
       role="listbox"
-      aria-label={$LL.richTextMention()}
+      aria-label={mention !== null ? $LL.richTextMention() : $LL.richTextCommands()}
       class="max-h-48 overflow-y-auto border-t border-gray-300 dark:border-gray-600"
     >
-      {#each suggestions as person, index (person.id)}
+      {#each suggestions as suggestion, index (suggestion.id)}
         <!-- the keyboard works through the editor above, which keeps the focus -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
-          id="{listId}-{person.id}"
+          id="{listId}-{suggestion.id}"
           role="option"
           aria-selected={index === active}
           class="cursor-pointer px-3 py-1.5 {index === active ? 'bg-indigo-100 dark:bg-indigo-900' : ''}"
           onmousedown={event => event.preventDefault()}
           onmouseenter={() => (active = index)}
-          onclick={() => choose(person)}
+          onclick={suggestion.choose}
         >
-          {person.name}
+          {suggestion.label}
         </li>
       {/each}
     </ul>
@@ -490,13 +584,23 @@
 
 <style>
   /* Tailwind resets the styles of what is typed */
+  .rich-text :global(:is(h1, h2, h3, h4, h5, h6)) {
+    font-weight: 600;
+  }
+  .rich-text :global(h1) {
+    font-size: 1.875rem;
+  }
   .rich-text :global(h2) {
     font-size: 1.5rem;
-    font-weight: 600;
   }
   .rich-text :global(h3) {
     font-size: 1.25rem;
-    font-weight: 600;
+  }
+  .rich-text :global(h4) {
+    font-size: 1.125rem;
+  }
+  .rich-text :global(h6) {
+    color: #6b7280;
   }
   .rich-text :global(ul) {
     list-style: disc;
@@ -519,31 +623,10 @@
     padding: 0.5rem;
     border-radius: 0.25rem;
   }
-  .rich-text :global(table) {
-    border-collapse: collapse;
-    width: 100%;
-  }
+  /* an empty cell would collapse while it is being typed in */
   .rich-text :global(th),
   .rich-text :global(td) {
-    border: 1px solid #9ca3af;
-    padding: 0.25rem 0.5rem;
-    text-align: start;
-    vertical-align: top;
     min-width: 4rem;
-  }
-  .rich-text :global(th) {
-    background: rgb(107 114 128 / 0.15);
-  }
-  .rich-text :global(img) {
-    max-width: 100%;
-    height: auto;
-  }
-  .rich-text :global([data-mention]) {
-    font-weight: 600;
-    color: #4f46e5;
-  }
-  :global(.dark) .rich-text :global([data-mention]) {
-    color: #a5b4fc;
   }
   .rich-text :global(a) {
     color: #2563eb;

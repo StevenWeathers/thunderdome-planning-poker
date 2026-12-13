@@ -39,6 +39,11 @@
     }
   }
 
+  /* long lines of code wrap, as they do while being typed */
+  & pre {
+    white-space: pre-wrap;
+  }
+
   & hr {
     border: 1px inset;
     box-sizing: border-box;

@@ -17,6 +17,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [API Access](#api-access)
   - [Connections](#connections-premium-only)
   - [Delete Account](#delete-account)
+- [Writing in the text editor](#writing-in-the-text-editor)
 - [Game](#game)
   - [Create a Game](#create-a-game)
   - [Game](#game-1)
@@ -289,6 +290,18 @@ This is the Thunderdome, but you are free to leave. We will erase all data about
 be deleted.
 
 ![Delete Account](img/delete-account.png)
+
+## Writing in the text editor
+
+Descriptions, comments and other long text share one editor.
+
+- Type **/** at the start of a line or after a space to choose a heading, list, checklist, quote, code block, divider,
+  table or image. Keep typing to narrow the choices, and press **Escape** to keep what you typed.
+- Markdown shortcuts format as you type, such as `#` to `######` for headings, `-` or `1.` for lists, `[ ]` for a
+  checklist, `>` for a quote, three backticks for a code block, and `---` followed by a space for a divider.
+- A code block can be given a language, which colors it in the editor, and in work item descriptions and comments once
+  saved.
+- Links can be web or email addresses, or a path within Thunderdome such as `/projects`.
 
 ## Game
 
