@@ -136,7 +136,7 @@ func (s *Service) projectFailure(w http.ResponseWriter, r *http.Request, action 
 // listProjectsFor responds with a page of the projects of the entity named in the path. The viewer ID limits them to
 // what the session user can open, it is empty for global admins.
 func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathName string,
-	list func(entityID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error),
+	list func(entityID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error),
 ) {
 	ids, ok := s.pathIDs(w, r, pathName)
 	if !ok {
@@ -149,7 +149,7 @@ func (s *Service) listProjectsFor(w http.ResponseWriter, r *http.Request, pathNa
 		viewerID = ""
 	}
 
-	projects, count, err := list(ids[0], viewerID, limit, offset, includeArchived(r))
+	projects, count, err := list(ids[0], viewerID, limit, offset, projectListOptions(r, sessionUserID(r)))
 	if err != nil {
 		s.projectFailure(w, r, "list projects", err, zap.String(pathName, ids[0]))
 		return

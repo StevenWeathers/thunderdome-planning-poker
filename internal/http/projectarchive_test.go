@@ -32,8 +32,8 @@ func (a *archiveStub) RestoreProject(_ context.Context, owner thunderdome.Projec
 	return a.err
 }
 
-func (a *archiveStub) GetProjectsByTeam(_ context.Context, _ string, _ string, _ int, _ int, archived bool) ([]*thunderdome.Project, int, error) {
-	a.includes = archived
+func (a *archiveStub) GetProjectsByTeam(_ context.Context, _ string, _ string, _ int, _ int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
+	a.includes = opts.IncludeArchived
 	return []*thunderdome.Project{}, 0, nil
 }
 

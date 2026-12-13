@@ -1377,6 +1377,21 @@ before archiving.
   department or team, and at `/api/projects/{projectId}/archive` for project admins. The project list endpoints take
   `archived=true` to include archived projects, and leave them out by default.
 
+### Favorite Projects
+
+Star the projects you open most. Favorites are free and belong to you alone: nobody else sees them, and they aren't part
+of a [project export](#export-a-project).
+
+- Select the star beside a project's name, on its page or in a project list, to add or remove it. Viewers and people
+  looking at an archived project can favorite it too, as it changes nothing in the project.
+- Favorites come first in every project list, **My projects** and the project pickers, then the rest in their usual order.
+  Turn on **Favorites only** in a list to see just them.
+- The command palette (<kbd>Ctrl</kbd>+<kbd>K</kbd>) offers your favorites by name, as **Go to {project}**.
+- A favorite is kept if you lose access to the project. It is left out of your lists while you can't open it, and comes
+  back if you get access again.
+- Through the API, `GET`, `PUT` and `DELETE` `/api/projects/{projectId}/favorite` read, set and clear it. Project lists
+  carry `isFavorite` for the person asking, and take `favorites=true` to list only their favorites.
+
 ### Project status updates
 
 Admins of a project, and of the team, department or organization that owns it, can post a status update on the

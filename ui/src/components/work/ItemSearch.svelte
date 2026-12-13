@@ -32,6 +32,8 @@
   let answered = $state('');
   let active = $state(0);
   let input: any;
+  // the person's favorite projects, to go to by name
+  let favorites = $state<{ id: string; name: string }[]>([]);
 
   type Entry =
     | { kind: 'command'; id: string; label: string; key?: string; run: () => void }
@@ -43,6 +45,11 @@
       ...$pageActions,
       { id: 'my-work', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
       { id: 'projects', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) },
+      ...favorites.map(project => ({
+        id: `project-${project.id}`,
+        label: $LL.commandGoProject({ name: project.name }),
+        run: () => router.route(`${appRoutes.projects}/${project.id}`),
+      })),
       ...($pageActions.some(action => action.key === '?')
         ? []
         : [{ id: 'shortcuts', label: $LL.shortcutHelp(), key: '?', run: () => ($showShortcutHelp = true) }]),
@@ -129,7 +136,20 @@
     return matchedIn === 'comment' ? $LL.itemSearchInComment() : $LL.itemSearchInDescription();
   };
 
-  onMount(() => input?.focus());
+  // not being offered is not worth a message, the search is what the box is for
+  function loadFavorites() {
+    xfetch(`/api/users/${$user.id}/projects?favorites=true&limit=${LIMIT}`)
+      .then(res => res.json())
+      .then(result => {
+        favorites = result.data ?? [];
+      })
+      .catch(() => {});
+  }
+
+  onMount(() => {
+    input?.focus();
+    loadFavorites();
+  });
   onDestroy(() => clearTimeout(timer));
 </script>
 

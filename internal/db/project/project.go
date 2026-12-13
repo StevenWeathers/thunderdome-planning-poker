@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -48,20 +49,44 @@ func writeError(action string, err error) error {
 	return fmt.Errorf("%s error: %w", action, err)
 }
 
-// listProjects returns a page of the projects matching the condition, along with the total count
-func (s *Service) listProjects(ctx context.Context, where string, limit int, offset int, args ...any) ([]*thunderdome.Project, int, error) {
+// isFavorite is the condition that a project, queried as `project`, is a favorite of the user the parameter names,
+// where an empty one has none
+func isFavorite(param string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.project_favorite pf WHERE pf.project_id = project.id
+		AND pf.user_id = NULLIF(` + param + `::text, '')::uuid)`
+}
+
+// listProjects returns a page of the projects matching the condition, along with the total count. The favorites of
+// the user in the options are put first, and are all that is listed when they are asked for.
+func (s *Service) listProjects(ctx context.Context, where string, limit int, offset int,
+	opts thunderdome.ProjectListOptions, args ...any,
+) ([]*thunderdome.Project, int, error) {
 	projects := make([]*thunderdome.Project, 0)
 	var count int
 
+	favoriteParam := fmt.Sprintf("$%d", len(args)+1)
+	// the count only takes the favorites' owner when it counts them
+	countArgs := args
+	args = append(slices.Clone(args), opts.FavoriteOf)
+	if opts.FavoritesOnly {
+		if where == "" {
+			where = "WHERE " + isFavorite(favoriteParam)
+		} else {
+			where += " AND " + isFavorite(favoriteParam)
+		}
+		countArgs = args
+	}
+
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.project `+where, args...,
+		`SELECT COUNT(*) FROM thunderdome.project `+where, countArgs...,
 	).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("count projects error: %w", err)
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		fmt.Sprintf(`SELECT %s FROM thunderdome.project %s ORDER BY created_at DESC, id LIMIT $%d OFFSET $%d`,
-			projectColumns, where, len(args)+1, len(args)+2),
+		fmt.Sprintf(`SELECT %s, %s AS is_favorite FROM thunderdome.project %s
+			ORDER BY is_favorite DESC, created_at DESC, id LIMIT $%d OFFSET $%d`,
+			projectColumns, isFavorite(favoriteParam), where, len(args)+1, len(args)+2),
 		append(args, limit, offset)...,
 	)
 	if err != nil {
@@ -71,7 +96,7 @@ func (s *Service) listProjects(ctx context.Context, where string, limit int, off
 
 	for rows.Next() {
 		p := &thunderdome.Project{}
-		if err := scanProject(rows, p); err != nil {
+		if err := scanProject(rows, p, &p.IsFavorite); err != nil {
 			return nil, 0, fmt.Errorf("scan project error: %w", err)
 		}
 		projects = append(projects, p)
@@ -85,7 +110,7 @@ func (s *Service) listProjects(ctx context.Context, where string, limit int, off
 
 // ListProjects retrieves a paginated list of all projects along with who owns them
 func (s *Service) ListProjects(ctx context.Context, limit int, offset int) ([]*thunderdome.Project, int, error) {
-	projects, count, err := s.listProjects(ctx, "", limit, offset)
+	projects, count, err := s.listProjects(ctx, "", limit, offset, thunderdome.ProjectListOptions{})
 	if err != nil {
 		return nil, 0, err
 	}
@@ -175,21 +200,21 @@ func OpenTo(user string) string {
 }
 
 // GetProjectsByOrganization retrieves a paginated list of an organization's projects the viewer can open
-func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2")+archivedFilter(includeArchived), limit, offset,
-		organizationID, viewerID)
+func (s *Service) GetProjectsByOrganization(ctx context.Context, organizationID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "WHERE project.organization_id = $1 AND "+visibleTo("$2")+archivedFilter(opts.IncludeArchived), limit, offset,
+		opts, organizationID, viewerID)
 }
 
 // GetProjectsByDepartment retrieves a paginated list of a department's projects the viewer can open
-func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo("$2")+archivedFilter(includeArchived), limit, offset,
-		departmentID, viewerID)
+func (s *Service) GetProjectsByDepartment(ctx context.Context, departmentID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, "WHERE project.department_id = $1 AND "+visibleTo("$2")+archivedFilter(opts.IncludeArchived), limit, offset,
+		opts, departmentID, viewerID)
 }
 
 // GetProjectsByTeam retrieves a paginated list of the projects a team owns or takes part in that the viewer can open
-func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int, includeArchived bool) ([]*thunderdome.Project, int, error) {
-	return s.listProjects(ctx, `WHERE `+TeamProjects("$1")+` AND `+visibleTo("$2")+archivedFilter(includeArchived), limit, offset,
-		teamID, viewerID)
+func (s *Service) GetProjectsByTeam(ctx context.Context, teamID string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
+	return s.listProjects(ctx, `WHERE `+TeamProjects("$1")+` AND `+visibleTo("$2")+archivedFilter(opts.IncludeArchived), limit, offset,
+		opts, teamID, viewerID)
 }
 
 // TeamProjects is the condition over thunderdome.project that the team named by an SQL expression owns the project or

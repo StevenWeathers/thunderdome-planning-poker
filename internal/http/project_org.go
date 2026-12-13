@@ -16,6 +16,7 @@ import (
 //	@Param			limit		query		int		false	"Max number of results to return"
 //	@Param			offset		query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Param			archived	query		bool	false	"include the archived projects, which are left out by default"
+//	@Param			favorites	query		bool	false	"list only the session user's favorites, which come first when not"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Project}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -23,8 +24,8 @@ import (
 //	@Router			/organizations/{orgId}/projects [get]
 func (s *Service) handleGetOrganizationProjects() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.listProjectsFor(w, r, "orgId", func(id string, viewerID string, limit int, offset int, archived bool) ([]*thunderdome.Project, int, error) {
-			return s.ProjectDataSvc.GetProjectsByOrganization(r.Context(), id, viewerID, limit, offset, archived)
+		s.listProjectsFor(w, r, "orgId", func(id string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
+			return s.ProjectDataSvc.GetProjectsByOrganization(r.Context(), id, viewerID, limit, offset, opts)
 		})
 	}
 }

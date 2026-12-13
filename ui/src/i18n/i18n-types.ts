@@ -13365,6 +13365,29 @@ type RootTranslation = {
 	 */
 	commandGoProjects: string
 	/**
+	 * A​d​d​ ​{​n​a​m​e​}​ ​t​o​ ​f​a​v​o​r​i​t​e​s
+	 * @param {string} name
+	 */
+	projectFavoriteAdd: RequiredParams<'name'>
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​ ​f​r​o​m​ ​f​a​v​o​r​i​t​e​s
+	 * @param {string} name
+	 */
+	projectFavoriteRemove: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​f​a​v​o​r​i​t​e​.
+	 */
+	projectFavoriteError: string
+	/**
+	 * F​a​v​o​r​i​t​e​s​ ​o​n​l​y
+	 */
+	projectFavoritesOnly: string
+	/**
+	 * G​o​ ​t​o​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	commandGoProject: RequiredParams<'name'>
+	/**
 	 * C​o​p​y​ ​l​i​n​k​ ​t​o​ ​w​o​r​k​ ​i​t​e​m
 	 */
 	commandCopyLink: string
@@ -26942,6 +26965,26 @@ export type TranslationFunctions = {
 	 * Go to projects
 	 */
 	commandGoProjects: () => LocalizedString
+	/**
+	 * Add {name} to favorites
+	 */
+	projectFavoriteAdd: (arg: { name: string }) => LocalizedString
+	/**
+	 * Remove {name} from favorites
+	 */
+	projectFavoriteRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Couldn't save the favorite.
+	 */
+	projectFavoriteError: () => LocalizedString
+	/**
+	 * Favorites only
+	 */
+	projectFavoritesOnly: () => LocalizedString
+	/**
+	 * Go to {name}
+	 */
+	commandGoProject: (arg: { name: string }) => LocalizedString
 	/**
 	 * Copy link to work item
 	 */

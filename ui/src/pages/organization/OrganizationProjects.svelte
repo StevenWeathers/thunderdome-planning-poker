@@ -38,6 +38,7 @@
   let projectCount = $state(0);
   let projectsPage = $state(1);
   let showArchived = $state(false);
+  let showFavorites = $state(false);
   let projects = $state([]);
   let role = $state('MEMBER');
   let isEntityAdmin = $state(false);
@@ -62,7 +63,7 @@
 
   function getProjects() {
     const projectsOffset = (projectsPage - 1) * projectsPageLimit;
-    xfetch(`${orgPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}&archived=${showArchived}`)
+    xfetch(`${orgPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}&archived=${showArchived}&favorites=${showFavorites}`)
       .then(res => res.json())
       .then(function (result) {
         projects = result.data;
@@ -112,6 +113,7 @@
         apiPrefix={orgPrefix}
         {getProjects}
         bind:showArchived
+          bind:showFavorites
         workloadLink="{appRoutes.organization}/{organizationId}/workload"
         changePage={changeProjectsPage}
         {projectCount}

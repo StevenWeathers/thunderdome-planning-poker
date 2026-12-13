@@ -1060,6 +1060,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/watch", projectUser(a.handleGetProjectWatch()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectWatch(true))))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectWatch(false))))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/favorite", projectUser(a.handleGetProjectFavorite()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/favorite", a.userOnly(a.projectReaderOnly(a.handleProjectFavorite(true))))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/favorite", a.userOnly(a.projectReaderOnly(a.handleProjectFavorite(false))))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/estimation-scales", projectUser(a.handleGetProjectEstimationScales()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/retro-templates", projectUser(a.handleGetProjectRetroTemplates()))
 

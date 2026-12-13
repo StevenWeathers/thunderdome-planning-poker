@@ -5,6 +5,7 @@
   import LL from '../../i18n/i18n-svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import RoadmapHealthBadge from '../roadmap/RoadmapHealthBadge.svelte';
+  import ProjectFavoriteButton from './ProjectFavoriteButton.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -21,12 +22,14 @@
 
   const pageLimit = $derived(fullPage ? 24 : 6);
 
-  let projects = $state<{ id: string; name: string; projectKey: string; description?: string; health?: RoadmapHealth }[]>([]);
+  let projects = $state<{ id: string; name: string; projectKey: string; description?: string; health?: RoadmapHealth; isFavorite?: boolean }[]>([]);
   let count = $state(0);
   let loaded = $state(false);
+  let favoritesOnly = $state(false);
 
-  function getProjects(offset: number) {
-    xfetch(`/api/users/${$user.id}/projects?limit=${pageLimit}&offset=${offset}`)
+  // size is how many to read from the start, which a reload keeps at what is already shown
+  function getProjects(offset: number, size = pageLimit) {
+    xfetch(`/api/users/${$user.id}/projects?limit=${size}&offset=${offset}&favorites=${favoritesOnly}`)
       .then(res => res.json())
       .then(function (result) {
         projects = offset === 0 ? (result.data ?? []) : [...projects, ...result.data];
@@ -36,6 +39,11 @@
       .catch(function () {
         notifications.danger($LL.myProjectsError());
       });
+  }
+
+  function handleFavoritesOnly(e: Event) {
+    favoritesOnly = (e.currentTarget as HTMLInputElement).checked;
+    getProjects(0);
   }
 
   onMount(() => getProjects(0));
@@ -51,15 +59,26 @@
         </a>
       {/if}
     </div>
+    {#if fullPage}
+      <label class="mb-4 flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+        <input
+          type="checkbox"
+          checked={favoritesOnly}
+          onchange={handleFavoritesOnly}
+          data-testid="my-projects-favorites-only"
+        />
+        {$LL.projectFavoritesOnly()}
+      </label>
+    {/if}
     {#if loaded && projects.length === 0}
       <p class="text-slate-600 dark:text-slate-400">{$LL.projectNoneYet()}</p>
     {/if}
     <ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       {#each projects as project (project.id)}
-        <li>
+        <li class="relative">
           <a
             href="{appRoutes.projects}/{project.id}"
-            class="flex h-full items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-4 hover:shadow-md"
+            class="flex h-full items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-4 pe-12 hover:shadow-md"
           >
             <span class="font-mono text-sm rounded bg-gray-100 dark:bg-gray-800 px-2 py-1 dark:text-white">
               {project.projectKey}
@@ -74,6 +93,17 @@
               {/if}
             </span>
           </a>
+          <!-- beside the link rather than in it, as a button can't be inside one -->
+          <div class="absolute end-2 top-2">
+            <ProjectFavoriteButton
+              {xfetch}
+              {notifications}
+              projectId={project.id}
+              projectName={project.name}
+              favorite={project.isFavorite ?? false}
+              onChange={() => getProjects(0, Math.max(pageLimit, projects.length))}
+            />
+          </div>
         </li>
       {/each}
     </ul>
