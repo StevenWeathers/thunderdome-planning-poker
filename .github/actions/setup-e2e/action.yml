@@ -1,13 +1,10 @@
 name: Set up E2E
-description: Download the built binary and install the E2E dependencies and the Playwright browser
+description: Download the built binary and install the E2E dependencies and the Playwright browser, the global setup launches it for every project
 
 inputs:
   node-version:
     description: Node.js version
     default: "26.13"
-  browser:
-    description: Install the Playwright Chromium browser, the API tests do not need it
-    default: "true"
 
 runs:
   using: composite
@@ -35,14 +32,12 @@ runs:
       run: npm ci
 
     - name: Get the Playwright version
-      if: inputs.browser == 'true'
       id: playwright
       shell: bash
       working-directory: e2e
       run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
     - name: Cache the Playwright browser
-      if: inputs.browser == 'true'
       id: playwright-cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -50,13 +45,13 @@ runs:
         key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
     - name: Install the Playwright browser
-      if: inputs.browser == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
       shell: bash
       working-directory: e2e
       run: npx playwright install --with-deps --only-shell chromium
 
     - name: Install the Playwright system dependencies
-      if: inputs.browser == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
       shell: bash
       working-directory: e2e
       run: npx playwright install-deps chromium
