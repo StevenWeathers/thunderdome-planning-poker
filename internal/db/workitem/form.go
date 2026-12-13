@@ -62,6 +62,10 @@ func (s *Service) SubmitItemForm(ctx context.Context, projectID string, template
 			return fmt.Errorf("record item form submission error: %w", err)
 		}
 
+		input, err = s.withTemplateCustomFields(ctx, tx, projectID, input)
+		if err != nil {
+			return err
+		}
 		itemID, err = s.createItem(ctx, tx, projectID, userID, input)
 		if err != nil {
 			return err

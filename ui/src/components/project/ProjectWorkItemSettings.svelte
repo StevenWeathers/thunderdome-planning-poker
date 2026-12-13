@@ -1,6 +1,7 @@
 <script lang="ts">
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
   import ItemSettings from '../workitem/ItemSettings.svelte';
+  import CustomFieldSettings from '../workitem/CustomFieldSettings.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -22,6 +23,15 @@
   {#if paid}
     <p class="mb-4 text-gray-600 dark:text-gray-400">{$LL.projectWorkItemsHint()}</p>
     <ItemSettings {xfetch} {notifications} isEntityAdmin={true} apiPrefix={`/api/projects/${projectId}`} />
+    <div class="mt-8">
+      <CustomFieldSettings
+        {xfetch}
+        {notifications}
+        isEntityAdmin={true}
+        apiPrefix={`/api/projects/${projectId}`}
+        forProject
+      />
+    </div>
   {:else}
     <FeatureSubscribeBanner salesPitch={$LL.workItemSettingsSubscribe()} />
   {/if}

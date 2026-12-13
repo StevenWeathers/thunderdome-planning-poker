@@ -11,6 +11,8 @@
   import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
   import { projectImageUploader } from './uploadImage';
   import LabelInput from './LabelInput.svelte';
+  import CustomFieldInputs from './CustomFieldInputs.svelte';
+  import { customFieldAppliesTo, rememberCustomFields } from './customFields';
   import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
   import { user } from '../../stores';
@@ -20,7 +22,15 @@
   import { offeredReleases } from '../release/releases';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookupKind, ItemLookups, ItemTemplate, WorkItem } from '../../types/workitem';
+  import type {
+    CustomField,
+    CustomFieldValue,
+    ItemAssignee,
+    ItemLookupKind,
+    ItemLookups,
+    ItemTemplate,
+    WorkItem,
+  } from '../../types/workitem';
 
   interface Props {
     /** the status a new item starts with, the first one offered when empty */
@@ -92,6 +102,9 @@
   let created = $state(0);
   let labels = $state<string[]>([]);
   let labelSuggestions = $state<string[]>([]);
+  // the project's custom fields, and the values given to the new item
+  let allCustomFields = $state<CustomField[]>([]);
+  let customValues = $state<Record<string, CustomFieldValue>>({});
   // a new item is reported by whoever creates it unless they say otherwise
   let reporter = $state<{ id: string; name: string } | null>({ id: $user.id, name: $user.name });
   let uploading = $state(false);
@@ -119,6 +132,12 @@
 
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
   const level = $derived(levelOf(typeId));
+  // a field limited to some item types is only asked for items of those
+  const customFields = $derived(allCustomFields.filter(field => customFieldAppliesTo(field, typeId)));
+  // what was typed for a field the chosen type doesn't have is left out
+  const customValuesSent = $derived(
+    Object.fromEntries(Object.entries(customValues).filter(([id]) => customFields.some(field => field.id === id))),
+  );
 
   // what the server will give a new item left alone: its parent's release and sprint, if those are still open
   const chosenParent = $derived(level > 0 ? parent : null);
@@ -135,6 +154,18 @@
       })
       .catch(() => {
         // typing a label works without suggestions
+      });
+  }
+
+  function getCustomFields() {
+    xfetch(`${projectPrefix}/custom-fields`)
+      .then(res => res.json())
+      .then(result => {
+        allCustomFields = Array.isArray(result.data) ? result.data : [];
+        rememberCustomFields(allCustomFields);
+      })
+      .catch(() => {
+        // an item can be made without them
       });
   }
 
@@ -180,6 +211,12 @@
       const known = new Set(labels.map(label => label.toLowerCase()));
       labels = [...labels, ...chosen.labels.filter(label => !known.has(label.toLowerCase()))];
     }
+    // values of fields the project no longer has would only be refused
+    const known = new Set(customFields.map(field => field.id));
+    const preset = Object.entries(chosen.customFields ?? {}).filter(([id]) => known.has(id));
+    if (preset.length) {
+      customValues = { ...customValues, ...Object.fromEntries(preset) };
+    }
     if (chosen.description) {
       description = chosen.description;
       startingDescription = chosen.description;
@@ -213,6 +250,7 @@
     endDate = '';
     externalReferenceId = '';
     externalReferenceLink = '';
+    customValues = {};
     saving = false;
     created++;
     focusInput?.focus();
@@ -238,6 +276,7 @@
       assigneeIds: $state.snapshot(assigneeIds),
       labels: $state.snapshot(labels),
       reporterId: reporter?.id ?? '',
+      ...(Object.keys(customValuesSent).length ? { customFields: $state.snapshot(customValuesSent) } : {}),
       ...(templateId ? { templateId } : {}),
       // left out, the server keeps or inherits it
       ...(chosenRelease === null ? {} : { releaseId: chosenRelease }),
@@ -267,6 +306,7 @@
 
   onMount(() => {
     getLabels();
+    getCustomFields();
     getTemplates();
     focusInput?.focus();
   });
@@ -447,6 +487,9 @@
         <label class={labelClass} for="itemLabels">{$LL.workItemLabels()}</label>
         <LabelInput id="itemLabels" {labels} suggestions={labelSuggestions} onChange={value => (labels = value)} />
       </div>
+      {#if customFields.length}
+        <CustomFieldInputs fields={customFields} values={customValues} people={users} onChange={next => (customValues = next)} />
+      {/if}
     <fieldset>
       <legend class={labelClass}>{$LL.workItemAssignees()}</legend>
       <div class="flex max-h-40 flex-wrap gap-x-4 gap-y-2 overflow-y-auto text-gray-800 dark:text-gray-200">

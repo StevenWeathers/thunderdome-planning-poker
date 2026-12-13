@@ -2094,6 +2094,8 @@ const pt: Translation = {
   workItemBoardSwimlaneEpic: 'Por épico',
   workItemBoardLaneUnassigned: 'Sem responsável',
   workItemBoardLaneNoEpic: 'Sem épico',
+  workItemBoardLaneNoField: 'Sem {name}',
+  workItemBoardCardFields: 'Campos nos cartões',
   workItemQuickFilters: 'Filtros rápidos',
   workItemQuickMine: 'Meus itens',
   workItemQuickUnassigned: 'Sem responsável',
@@ -2659,6 +2661,7 @@ const pt: Translation = {
   customFieldFilterFrom: '{name:string} de',
   customFieldFilterTo: '{name:string} até',
   customFieldColumns: 'Campos personalizados',
+  customFieldDeleted: 'Campo personalizado excluído',
   customFieldColumnsLimit: 'Uma tabela mostra no máximo {max:number} campos personalizados',
   workItemTableGroupBy: 'Agrupar por',
   workItemTableGroupNone: 'Sem agrupamento',
@@ -2968,6 +2971,13 @@ const pt: Translation = {
   projectImportChoose: 'Escolher…',
   projectImportNoPriority: 'Sem prioridade',
   projectImportKeepName: 'Manter o nome como texto',
+  projectImportFields: 'Campos personalizados',
+  projectImportFieldsHint:
+    'Os outros campos da outra ferramenta podem ir para os campos personalizados deste projeto. Valores que não servem ao campo são omitidos.',
+  projectImportFieldSkip: 'Não importar',
+  projectImportFieldCreate: 'Criar um campo de texto chamado {name}',
+  projectImportPreviewFields:
+    'Campos personalizados: {made} criados, {dropped} valores omitidos porque não servem ao campo.',
   projectImportPeopleHint:
     'As pessoas são relacionadas pelo e-mail verificado. Quem não for relacionado é mantido com o nome escrito na tarefa e não pode ser notificado nem usado como filtro.',
   projectImportFindings: 'O que muda para caber',
@@ -3423,6 +3433,12 @@ const pt: Translation = {
     'Os campos personalizados são adicionados aos itens de trabalho de todos os projetos da organização.',
   customFieldsIntroTeam:
     'Os campos personalizados são adicionados aos itens de trabalho de todos os projetos da equipe.',
+  customFieldsIntroProject:
+    'Estes campos são adicionados apenas aos itens de trabalho deste projeto, além dos da sua organização ou equipa.',
+  customFieldInherited: 'Da organização ou equipa',
+  customFieldItemTypes: 'Tipos de item',
+  customFieldItemTypesHint: 'Se nenhum for marcado, o campo é oferecido em todos os tipos de item.',
+  customFieldAllTypes: 'Todos os tipos',
   customFieldsEmpty: 'Ainda não há campos personalizados.',
   customFieldsError: 'Falha ao carregar os campos personalizados.',
   customFieldCreate: 'Adicionar campo personalizado',
@@ -3432,6 +3448,9 @@ const pt: Translation = {
   customFieldTypeDate: 'Data',
   customFieldTypeSelect: 'Lista de opções',
   customFieldTypeCheckbox: 'Caixa de seleção',
+  customFieldTypePerson: 'Pessoa',
+  customFieldTypeMultiSelect: 'Múltipla escolha',
+  customFieldTypeUrl: 'Link',
   customFieldTypeLocked: 'O tipo não pode ser alterado depois que o campo é criado.',
   customFieldChoices: 'Opções',
   customFieldChoicesHint: 'Uma opção por linha, até {max}.',

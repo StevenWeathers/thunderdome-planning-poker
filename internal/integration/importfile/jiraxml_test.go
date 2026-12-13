@@ -169,3 +169,18 @@ func TestParseJiraXMLReadsOtherEncodings(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Café", items[0].Title)
 }
+
+func TestParseJiraXMLKeepsTheOtherCustomFieldsAsFields(t *testing.T) {
+	data, err := os.ReadFile("testdata/jira.xml")
+	require.NoError(t, err)
+
+	items, err := importfile.ParseJiraXML(data)
+
+	require.NoError(t, err)
+	var fields []thunderdome.ImportField
+	for _, item := range items {
+		fields = append(fields, item.Fields...)
+	}
+	// the fields that are read into an issue's own are not repeated
+	assert.Equal(t, []thunderdome.ImportField{{Name: "Customer", Value: "Acme"}}, fields)
+}

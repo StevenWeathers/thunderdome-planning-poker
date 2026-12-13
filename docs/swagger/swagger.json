@@ -25413,6 +25413,238 @@
                         "ApiKeyAuth": []
                     }
                 ]
+            },
+            "post": {
+                "description": "adds a text, number, date, select or checkbox field to the work items of one project, besides those of\nits organization or team. It can be limited to some item types. A project may define up to 50 fields, and\nnot one named like a field it has from its organization or team.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Create Project Custom Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the field",
+                        "name": "field",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.CustomFieldInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CustomField"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/custom-fields/{fieldId}": {
+            "put": {
+                "description": "changes the name, choices, place and item types of a custom field the project defined. Its type stays\nas it is.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Update Project Custom Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the field ID",
+                        "name": "fieldId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the field",
+                        "name": "field",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.CustomFieldInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CustomField"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a custom field the project defined. The values items hold for it are left unread.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Delete Project Custom Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the field ID",
+                        "name": "fieldId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/projects/{projectId}/cycle-time": {
@@ -28527,7 +28759,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "only items whose custom field has this value: a word for text, a choice, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once",
+                        "description": "only items whose custom field has this value: a word for text or a web address, a choice or one of several choices, a user ID for a person, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once",
                         "name": "cf.{fieldId}",
                         "in": "query"
                     },
@@ -56369,6 +56601,11 @@
                         "type": "string"
                     }
                 },
+                "customFields": {
+                    "description": "CustomFields are the values of the project's custom fields for a new item, by field ID. Updating ignores them.",
+                    "type": "object",
+                    "additionalProperties": {}
+                },
                 "description": {
                     "type": "string"
                 },
@@ -59190,11 +59427,22 @@
                         "type": "string"
                     }
                 },
+                "projectId": {
+                    "description": "ProjectID is the project that defined the field, empty for those of an organization or team",
+                    "type": "string"
+                },
                 "sortOrder": {
                     "type": "integer"
                 },
                 "type": {
                     "$ref": "#/definitions/thunderdome.CustomFieldType"
+                },
+                "typeIds": {
+                    "description": "TypeIDs are the item types the field is limited to, empty for all of them",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -59215,6 +59463,13 @@
                 },
                 "type": {
                     "$ref": "#/definitions/thunderdome.CustomFieldType"
+                },
+                "typeIds": {
+                    "description": "TypeIDs limits the field to items of these types, none for all of them",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -59225,14 +59480,20 @@
                 "number",
                 "date",
                 "select",
-                "checkbox"
+                "checkbox",
+                "person",
+                "multiselect",
+                "url"
             ],
             "x-enum-varnames": [
                 "CustomFieldText",
                 "CustomFieldNumber",
                 "CustomFieldDate",
                 "CustomFieldSelect",
-                "CustomFieldCheckbox"
+                "CustomFieldCheckbox",
+                "CustomFieldPerson",
+                "CustomFieldMultiSelect",
+                "CustomFieldURL"
             ]
         },
         "thunderdome.CustomFieldValuesInput": {
@@ -59761,6 +60022,13 @@
         "thunderdome.ImportMapping": {
             "type": "object",
             "properties": {
+                "fields": {
+                    "description": "Fields map the name of a field of the other tool to the ID of a custom field of the project, or to\nImportMappingCreate for a text field the import makes. A field left out is not imported.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
                 "includeAttachments": {
                     "description": "IncludeAttachments has the files of the issues copied too, which needs files to be kept outside the database",
                     "type": "boolean"
@@ -59800,6 +60068,13 @@
                 "canCreate": {
                     "description": "CanCreate is set when the person may have the import make the types, statuses and priorities that are missing",
                     "type": "boolean"
+                },
+                "fields": {
+                    "description": "Fields are the project's custom fields the other tool's fields can be put in",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CustomField"
+                    }
                 },
                 "priorities": {
                     "type": "array",
@@ -59873,6 +60148,13 @@
                     "description": "Create is how many work items are made",
                     "type": "integer"
                 },
+                "fieldValuesDropped": {
+                    "type": "integer"
+                },
+                "newFields": {
+                    "description": "NewTypes, NewStatuses and NewPriorities are how many entries are made before the work items\nNewFields are the custom fields made, and FieldValuesDropped the values that don't suit the field they go to",
+                    "type": "integer"
+                },
                 "newPriorities": {
                     "type": "integer"
                 },
@@ -59887,7 +60169,6 @@
                     "type": "integer"
                 },
                 "newTypes": {
-                    "description": "NewTypes, NewStatuses and NewPriorities are how many entries are made before the work items",
                     "type": "integer"
                 },
                 "parentDropped": {
@@ -59951,6 +60232,13 @@
                 "comments": {
                     "description": "Comments is how many comments will be imported",
                     "type": "integer"
+                },
+                "fields": {
+                    "description": "Fields are the tool's other fields the issues have values for, with how many have one",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ImportCount"
+                    }
                 },
                 "findings": {
                     "type": "array",
@@ -60479,6 +60767,11 @@
         "thunderdome.ItemFormSubmission": {
             "type": "object",
             "properties": {
+                "customFields": {
+                    "description": "CustomFields are the values of the custom fields the form asks for, by field ID",
+                    "type": "object",
+                    "additionalProperties": {}
+                },
                 "description": {
                     "type": "string"
                 },
@@ -60629,6 +60922,13 @@
         "thunderdome.ItemLookups": {
             "type": "object",
             "properties": {
+                "customFields": {
+                    "description": "CustomFields are the custom fields the scope has, which its settings offer to a workflow. Only a scope's own\nlookups include them.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CustomField"
+                    }
+                },
                 "priorities": {
                     "type": "array",
                     "items": {
@@ -60863,11 +61163,16 @@
                 "createdAt": {
                     "type": "string"
                 },
+                "customFields": {
+                    "description": "CustomFields are the values of custom fields a new item starts with, by field ID",
+                    "type": "object",
+                    "additionalProperties": {}
+                },
                 "description": {
                     "type": "string"
                 },
                 "formFields": {
-                    "description": "FormFields are the fields besides the title that the form asks for, the rest keep the template's values",
+                    "description": "FormFields are the fields besides the title that the form asks for, the rest keep the template's values. A custom\nfield is asked for by its reference, cf.\u003cfieldId\u003e.",
                     "type": "array",
                     "items": {
                         "type": "string"
@@ -60932,11 +61237,16 @@
                         "type": "string"
                     }
                 },
+                "customFields": {
+                    "description": "CustomFields are the values of custom fields a new item starts with, by field ID",
+                    "type": "object",
+                    "additionalProperties": {}
+                },
                 "description": {
                     "type": "string"
                 },
                 "formFields": {
-                    "description": "FormFields are the fields besides the title that the form asks for, the rest keep the template's values",
+                    "description": "FormFields are the fields besides the title that the form asks for, the rest keep the template's values. A custom\nfield is asked for by its reference, cf.\u003cfieldId\u003e.",
                     "type": "array",
                     "items": {
                         "type": "string"

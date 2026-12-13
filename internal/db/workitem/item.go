@@ -294,7 +294,7 @@ func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.Cus
 		sortTerms := itemOrderTerms[filter.Sort]
 		if sortTerms == nil {
 			field, ok := fields[filter.Sort]
-			if !ok {
+			if !ok || !field.Type.CanSort() {
 				return "", nil, thunderdome.ErrCustomFieldInvalid
 			}
 			var term string
@@ -778,8 +778,11 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 	var itemID string
 
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		var err error
-		itemID, err = s.createItem(ctx, tx, projectID, userID, input)
+		with, err := s.withTemplateCustomFields(ctx, tx, projectID, input)
+		if err != nil {
+			return err
+		}
+		itemID, err = s.createItem(ctx, tx, projectID, userID, with)
 		if err != nil {
 			return err
 		}
@@ -807,7 +810,7 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err != nil {
 		return "", err
 	}
-	if err := s.checkWorkflow(ctx, tx, projectID, "", values.statusID, input); err != nil {
+	if err := s.checkWorkflow(ctx, tx, projectID, "", "", values.statusID, input); err != nil {
 		return "", err
 	}
 	if err := checkParent(ctx, tx, projectID, "", input.ParentID, values.level); err != nil {
@@ -887,6 +890,17 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
 		return "", err
+	}
+
+	// part of creating the item, so not a change for its history
+	customFields, err := s.normalizeCustomFields(ctx, tx, projectID, input.TypeID, input.CustomFields)
+	if err != nil {
+		return "", err
+	}
+	if len(customFields) > 0 {
+		if _, _, err := storeCustomFields(ctx, tx, itemID, customFields); err != nil {
+			return "", err
+		}
 	}
 
 	if err := watch(ctx, tx, itemID, []string{userID}, false); err != nil {
@@ -989,6 +1003,8 @@ func storedInput(ctx context.Context, tx *sql.Tx, projectID string, itemID strin
 func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string, input thunderdome.ItemInput,
 	description string,
 ) error {
+	// values for custom fields are set apart from the item, and only count for a new one
+	input.CustomFields = nil
 	var stored current
 	var storedReporter, storedDescription, storedRelease, storedSprint string
 	err := tx.QueryRowContext(ctx,
@@ -1010,7 +1026,7 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err != nil {
 		return err
 	}
-	if err := s.checkWorkflow(ctx, tx, projectID, stored.statusID, values.statusID, input); err != nil {
+	if err := s.checkWorkflow(ctx, tx, projectID, itemID, stored.statusID, values.statusID, input); err != nil {
 		return err
 	}
 	if err := checkParent(ctx, tx, projectID, itemID, input.ParentID, values.level); err != nil {
@@ -1309,7 +1325,7 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 	if err != nil {
 		return err
 	}
-	if err := s.checkWorkflow(ctx, tx, projectID, current, statusID, input); err != nil {
+	if err := s.checkWorkflow(ctx, tx, projectID, itemID, current, statusID, input); err != nil {
 		return err
 	}
 

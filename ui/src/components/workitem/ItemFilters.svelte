@@ -256,7 +256,19 @@
   {#each customFields as field (field.id)}
     {@const ref = fieldRef(field.id)}
     {@const current = filters[ref] ?? ''}
-    {#if field.type === 'select'}
+    {#if field.type === 'person'}
+      <SelectInput
+        value={current}
+        aria-label={field.name}
+        onchange={(event: Event) => setField(ref, (event.target as HTMLSelectElement).value)}
+        data-testid="item-filter-field-{field.id}"
+      >
+        <option value="">{field.name}</option>
+        {#each users as person (person.id)}
+          <option value={person.id}>{person.name}</option>
+        {/each}
+      </SelectInput>
+    {:else if field.type === 'select' || field.type === 'multiselect'}
       <SelectInput
         value={current}
         aria-label={field.name}

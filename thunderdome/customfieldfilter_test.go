@@ -49,6 +49,11 @@ func TestParseCustomFieldFilter(t *testing.T) {
 		{"days from", &CustomField{Type: CustomFieldDate}, "2027-01-02..", CustomFieldFilter{From: "2027-01-02"}, false},
 		{"not a day", &CustomField{Type: CustomFieldDate}, "2027-13-02", CustomFieldFilter{}, true},
 		{"nothing", &CustomField{Type: CustomFieldText}, "  ", CustomFieldFilter{}, true},
+		{"words in a web address", &CustomField{Type: CustomFieldURL}, "example.com", CustomFieldFilter{Text: "example.com"}, false},
+		{"a person", &CustomField{Type: CustomFieldPerson}, "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA", CustomFieldFilter{Equals: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"}, false},
+		{"not a person", &CustomField{Type: CustomFieldPerson}, "Ada", CustomFieldFilter{}, true},
+		{"one of several choices", &CustomField{Type: CustomFieldMultiSelect, Options: []string{"Low", "High"}}, "Low", CustomFieldFilter{Equals: "Low"}, false},
+		{"a choice that isn't among several", &CustomField{Type: CustomFieldMultiSelect, Options: []string{"Low"}}, "High", CustomFieldFilter{}, true},
 	}
 
 	for _, tt := range tests {

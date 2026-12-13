@@ -11,9 +11,17 @@ export type BoardView = {
   older: boolean;
   /** the columns this person chose, empty for what the project says */
   columns: '' | BoardColumnMode;
+  /** the IDs of the custom fields the cards show */
+  cardFields: string[];
 };
 
 export const swimlanes: BoardSwimlane[] = ['', 'assignee', 'epic'];
+const fieldRef = /^cf[.][0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** the most custom fields a card shows */
+export const cardFieldsMax = 5;
+
+/** whether the rows are those of a custom field */
+export const isFieldSwimlane = (swimlane: string): swimlane is `cf.${string}` => fieldRef.test(swimlane);
 export const columnModes: BoardColumnMode[] = ['category', 'status'];
 
 export function boardViewFromAddress(search: string): BoardView {
@@ -22,11 +30,16 @@ export function boardViewFromAddress(search: string): BoardView {
   const columns = query.get('columns') ?? '';
 
   return {
-    swimlane: swimlanes.includes(swimlane as BoardSwimlane) ? (swimlane as BoardSwimlane) : '',
+    swimlane:
+      swimlanes.includes(swimlane as BoardSwimlane) || isFieldSwimlane(swimlane) ? (swimlane as BoardSwimlane) : '',
     unassigned: query.get('unassigned') === 'true',
     blocked: query.get('blocked') === 'true',
     older: query.get('older') === 'true',
     columns: columnModes.includes(columns as BoardColumnMode) ? (columns as BoardColumnMode) : '',
+    cardFields: (query.get('cardFields') ?? '')
+      .split(',')
+      .filter(id => fieldRef.test(`cf.${id}`))
+      .slice(0, cardFieldsMax),
   };
 }
 
@@ -39,6 +52,7 @@ export function writeBoardViewToAddress(view: BoardView) {
     blocked: view.blocked ? 'true' : '',
     older: view.older ? 'true' : '',
     columns: view.columns,
+    cardFields: (view.cardFields ?? []).join(','),
   };
   for (const [name, value] of Object.entries(values)) {
     if (value === '') {

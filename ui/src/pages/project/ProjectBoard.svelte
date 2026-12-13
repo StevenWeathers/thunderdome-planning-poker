@@ -22,6 +22,8 @@
   import BoardQuickFilters from '../../components/workitem/BoardQuickFilters.svelte';
   import {
     boardViewFromAddress,
+    cardFieldsMax,
+    isFieldSwimlane,
     writeBoardViewToAddress,
     type BoardView,
   } from '../../components/workitem/boardView';
@@ -37,6 +39,7 @@
   import { appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
+  import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -50,6 +53,7 @@
     BoardLimits,
     BoardSettings,
     BoardSwimlane,
+    CustomField,
     ItemAssignee,
     ItemLookups,
     ItemWorkflow,
@@ -80,6 +84,9 @@
   let releases = $state<Release[]>([]);
   let sprints = $state<Sprint[]>([]);
   let items = $state<WorkItem[]>([]);
+  let customFields = $state<CustomField[]>([]);
+  // the fields that can be the rows of the board, those with a few choices to share
+  const rowFields = $derived(customFields.filter(field => field.type === 'select' || field.type === 'checkbox'));
   let itemCount = $state(0);
   // what the board can filter by
   const filterFields: ItemFilterName[] = [
@@ -297,6 +304,31 @@
     handleFilter({ ...filters, flagged: filters.flagged === 'true' ? '' : 'true' });
   }
 
+  // a view of the board that names a field the project no longer has goes back to the plain board
+  function loadCustomFields() {
+    xfetch(`${projectPrefix}/custom-fields`)
+      .then(res => res.json())
+      .then(result => {
+        customFields = Array.isArray(result.data) ? result.data : [];
+        rememberCustomFields(customFields);
+        const known = new Set(customFields.map(field => field.id));
+        const rows = new Set(rowFields.map(field => `cf.${field.id}`));
+        const swimlane = isFieldSwimlane(boardView.swimlane) && !rows.has(boardView.swimlane) ? '' : boardView.swimlane;
+        const cardFields = boardView.cardFields.filter(id => known.has(id));
+        if (swimlane !== boardView.swimlane || cardFields.length !== boardView.cardFields.length) {
+          setBoardView({ ...boardView, swimlane, cardFields });
+        }
+      })
+      .catch(() => {
+        // the board works without them
+      });
+  }
+
+  function handleCardField(id: string, on: boolean) {
+    const cardFields = on ? [...boardView.cardFields, id] : boardView.cardFields.filter(have => have !== id);
+    setBoardView({ ...boardView, cardFields: cardFields.slice(0, cardFieldsMax) });
+  }
+
   function handleSwimlane(event: Event) {
     setBoardView({ ...boardView, swimlane: (event.target as HTMLSelectElement).value as BoardSwimlane });
   }
@@ -393,6 +425,8 @@
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
         ({ projectName, meta, lookups, workflows, users, labels, releases, sprints } = context);
+        rememberPeople(users);
+        loadCustomFields();
         view = activeId();
         getItems();
       })
@@ -435,8 +469,38 @@
               <option value="">{$LL.workItemBoardSwimlaneNone()}</option>
               <option value="assignee">{$LL.workItemBoardSwimlaneAssignee()}</option>
               <option value="epic">{$LL.workItemBoardSwimlaneEpic()}</option>
+              {#each rowFields as field (field.id)}
+                <option value="cf.{field.id}">{field.name}</option>
+              {/each}
             </SelectInput>
           </div>
+          {#if customFields.length}
+            <details class="relative" data-testid="board-card-fields">
+              <summary
+                class="cursor-pointer rounded border-2 border-gray-300 bg-gray-100 px-3 py-2 text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
+              >
+                {$LL.workItemBoardCardFields()}
+                {#if boardView.cardFields.length}({boardView.cardFields.length}){/if}
+              </summary>
+              <div
+                class="absolute z-10 mt-1 min-w-48 space-y-1 rounded border border-gray-300 bg-white p-2 shadow dark:border-gray-600 dark:bg-gray-800"
+              >
+                {#each customFields as field (field.id)}
+                  {@const on = boardView.cardFields.includes(field.id)}
+                  <label class="flex items-center gap-2 text-gray-800 dark:text-gray-200">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      disabled={!on && boardView.cardFields.length >= cardFieldsMax}
+                      onchange={event => handleCardField(field.id, event.currentTarget.checked)}
+                      data-testid="board-card-field-{field.id}"
+                    />
+                    {field.name}
+                  </label>
+                {/each}
+              </div>
+            </details>
+          {/if}
           <div class="min-w-40">
             <SelectInput value={columnMode} aria-label={$LL.workItemBoardColumns()} onchange={handleColumnMode}>
               <option value="category">{$LL.workItemBoardColumnsCategory()}</option>
@@ -513,6 +577,8 @@
         backlogStatusIds={settings.backlogStatusIds}
         {limits}
         swimlane={boardView.swimlane}
+        {customFields}
+        cardFields={boardView.cardFields}
         {columnMode}
         onMove={handleMove}
         selected={chosenIds}

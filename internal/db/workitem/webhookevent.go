@@ -20,9 +20,11 @@ type webhookEndpoint struct {
 
 // webhookChange is a field an item's save changed, with the values it had before and after. People are told by ID.
 type webhookChange struct {
-	Field string                         `json:"field"`
-	From  []thunderdome.ItemHistoryValue `json:"from"`
-	To    []thunderdome.ItemHistoryValue `json:"to"`
+	Field string `json:"field"`
+	// Name is the name of a custom field
+	Name string                         `json:"name,omitempty"`
+	From []thunderdome.ItemHistoryValue `json:"from"`
+	To   []thunderdome.ItemHistoryValue `json:"to"`
 }
 
 func endpointsOf(rows *sql.Rows) ([]webhookEndpoint, error) {

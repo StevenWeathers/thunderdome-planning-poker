@@ -81,7 +81,9 @@
     isFieldRef(column) ? fields.find(field => `cf.${field.id}` === column) : undefined;
   const columnLabel = (column: ItemTableColumn) =>
     isFieldRef(column) ? (fieldOf(column)?.name ?? '') : labels[column as BuiltInColumn]();
-  const sortOf = (column: ItemTableColumn) => (isFieldRef(column) ? column : columnSorts[column as BuiltInColumn]);
+  // several choices have no order to sort them by
+  const sortOf = (column: ItemTableColumn) =>
+    isFieldRef(column) ? (fieldOf(column)?.type === 'multiselect' ? '' : column) : columnSorts[column as BuiltInColumn];
 
   const featureOn = useProjectFeatures();
   // what was chosen of a feature since turned off is left out, and comes back with it

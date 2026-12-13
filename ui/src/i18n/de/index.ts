@@ -2113,6 +2113,8 @@ const de: Translation = {
   workItemBoardSwimlaneEpic: 'Nach Epic',
   workItemBoardLaneUnassigned: 'Nicht zugewiesen',
   workItemBoardLaneNoEpic: 'Kein Epic',
+  workItemBoardLaneNoField: 'Kein Wert: {name}',
+  workItemBoardCardFields: 'Felder auf Karten',
   workItemQuickFilters: 'Schnellfilter',
   workItemQuickMine: 'Meine Elemente',
   workItemQuickUnassigned: 'Nicht zugewiesen',
@@ -2682,6 +2684,7 @@ const de: Translation = {
   customFieldFilterFrom: '{name:string} von',
   customFieldFilterTo: '{name:string} bis',
   customFieldColumns: 'Benutzerdefinierte Felder',
+  customFieldDeleted: 'Gelöschtes Feld',
   customFieldColumnsLimit: 'Eine Tabelle zeigt höchstens {max:number} benutzerdefinierte Felder',
   workItemTableGroupBy: 'Gruppieren nach',
   workItemTableGroupNone: 'Keine Gruppierung',
@@ -2991,6 +2994,13 @@ const de: Translation = {
   projectImportChoose: 'Auswählen…',
   projectImportNoPriority: 'Keine Priorität',
   projectImportKeepName: 'Namen als Text behalten',
+  projectImportFields: 'Felder',
+  projectImportFieldsHint:
+    'Die übrigen Felder des anderen Tools können in benutzerdefinierte Felder dieses Projekts übernommen werden. Werte, die nicht zum Feld passen, werden ausgelassen.',
+  projectImportFieldSkip: 'Nicht importieren',
+  projectImportFieldCreate: 'Textfeld „{name}“ anlegen',
+  projectImportPreviewFields:
+    'Benutzerdefinierte Felder: {made} neu angelegt, {dropped} Werte ausgelassen, weil sie nicht zum Feld passen.',
   projectImportPeopleHint:
     'Personen werden anhand ihrer bestätigten E-Mail-Adresse zugeordnet. Wer nicht zugeordnet wird, bleibt als der auf dem Vorgang geschriebene Name erhalten und kann weder benachrichtigt noch zum Filtern verwendet werden.',
   projectImportFindings: 'Was angepasst wird',
@@ -3453,6 +3463,12 @@ const de: Translation = {
   customFieldsIntro:
     'Benutzerdefinierte Felder werden den Arbeitselementen aller Projekte der Organisation hinzugefügt.',
   customFieldsIntroTeam: 'Benutzerdefinierte Felder werden den Arbeitselementen aller Projekte des Teams hinzugefügt.',
+  customFieldsIntroProject:
+    'Diese Felder gelten nur für die Arbeitselemente dieses Projekts, zusätzlich zu denen seiner Organisation oder seines Teams.',
+  customFieldInherited: 'Von Organisation oder Team',
+  customFieldItemTypes: 'Elementtypen',
+  customFieldItemTypesHint: 'Ohne Auswahl gilt das Feld für alle Elementtypen.',
+  customFieldAllTypes: 'Alle Typen',
   customFieldsEmpty: 'Noch keine benutzerdefinierten Felder.',
   customFieldsError: 'Die benutzerdefinierten Felder konnten nicht geladen werden.',
   customFieldCreate: 'Benutzerdefiniertes Feld hinzufügen',
@@ -3462,6 +3478,9 @@ const de: Translation = {
   customFieldTypeDate: 'Datum',
   customFieldTypeSelect: 'Auswahlliste',
   customFieldTypeCheckbox: 'Kontrollkästchen',
+  customFieldTypePerson: 'Person',
+  customFieldTypeMultiSelect: 'Mehrfachauswahl',
+  customFieldTypeUrl: 'Link',
   customFieldTypeLocked: 'Der Typ kann nach dem Erstellen des Felds nicht mehr geändert werden.',
   customFieldChoices: 'Auswahlmöglichkeiten',
   customFieldChoicesHint: 'Eine Auswahlmöglichkeit pro Zeile, bis zu {max}.',

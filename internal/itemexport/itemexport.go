@@ -7,6 +7,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -79,7 +80,14 @@ func writeCSV(w io.Writer, items []*thunderdome.ExportedItem) error {
 	}
 
 	writer := csv.NewWriter(w)
-	if err := writer.Write(csvHeader); err != nil {
+	// every item lists the same fields, so the first one names the columns
+	header := slices.Clone(csvHeader)
+	if len(items) > 0 {
+		for _, field := range items[0].CustomFields {
+			header = append(header, cell(field.Name))
+		}
+	}
+	if err := writer.Write(header); err != nil {
 		return err
 	}
 	for _, item := range items {
@@ -96,6 +104,14 @@ func writeCSV(w io.Writer, items []*thunderdome.ExportedItem) error {
 		}
 		for index := range record {
 			record[index] = cell(record[index])
+		}
+		for _, field := range item.CustomFields {
+			// a number, even a negative one, is no formula
+			if field.Type == thunderdome.CustomFieldNumber {
+				record = append(record, field.Value)
+			} else {
+				record = append(record, cell(field.Value))
+			}
 		}
 		if err := writer.Write(record); err != nil {
 			return err

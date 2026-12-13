@@ -37,4 +37,14 @@ type ExportedItem struct {
 	CreatedAt             time.Time  `json:"createdAt" xml:"createdAt"`
 	UpdatedAt             time.Time  `json:"updatedAt" xml:"updatedAt"`
 	ArchivedAt            *time.Time `json:"archivedAt" xml:"archivedAt,omitempty"`
+	// CustomFields has every custom field of the project, in order, with an empty value for those the item has none of
+	CustomFields []ExportedCustomField `json:"customFields" xml:"customFields>customField"`
+}
+
+// ExportedCustomField is the value an item holds for a custom field. A number is written as it is, a date as
+// YYYY-MM-DD and a checkbox as true or false.
+type ExportedCustomField struct {
+	Name  string          `json:"name" xml:"name"`
+	Type  CustomFieldType `json:"type" xml:"type"`
+	Value string          `json:"value" xml:"value"`
 }

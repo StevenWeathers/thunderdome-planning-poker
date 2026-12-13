@@ -26,6 +26,8 @@ const template = {
 
 const lookup = { id: 'bug', name: 'Defect', key: 'bug', hidden: false, hierarchyLevel: 1, isGlobal: false };
 
+const customField = { id: 'f1', name: 'Customer', type: 'text', options: [], sortOrder: 0, createdAt: '' };
+
 function setup(options: { templates?: object[]; paid?: boolean; failWith?: string } = {}) {
   const xfetch = vi.fn((url: string, init?: { method?: string; body?: any }) => {
     const reply = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
@@ -34,6 +36,9 @@ function setup(options: { templates?: object[]; paid?: boolean; failWith?: strin
     }
     if (url === base && !init?.method) {
       return reply(options.templates ?? []);
+    }
+    if (url.endsWith('/custom-fields')) {
+      return reply([customField]);
     }
     if (url.endsWith('/item-options')) {
       return reply({ types: [lookup], priorities: [], statuses: [] });
@@ -145,6 +150,28 @@ describe('ItemTemplateSettings', () => {
             formIntro: 'Tell us what broke',
             formFields: expect.arrayContaining(['description', 'storyPoints']),
           }),
+        }),
+      ),
+    );
+  });
+
+  it('presets custom fields, and lets a form ask for them', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('item-template-add').click();
+    await page.getByTestId('template-name').fill('Customer work');
+    await page.getByLabelText('Customer').fill('Acme');
+    await userEvent.selectOptions(page.getByTestId('template-type'), 'bug');
+    await page.getByTestId('template-is-form').click();
+    await page.getByTestId('template-field-cf.f1').click();
+    await page.getByTestId('template-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        base,
+        expect.objectContaining({
+          method: 'POST',
+          body: expect.objectContaining({ customFields: { f1: 'Acme' }, formFields: ['cf.f1'] }),
         }),
       ),
     );

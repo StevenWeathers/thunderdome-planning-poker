@@ -33,6 +33,11 @@ func ParseCustomFieldRef(ref string) (string, bool) {
 	return strings.ToLower(id), true
 }
 
+// CanSort says whether items can be sorted by fields of the type, which a list of choices can't be
+func (t CustomFieldType) CanSort() bool {
+	return t != CustomFieldMultiSelect
+}
+
 // CanGroupBy says whether items can be grouped by fields of the type, those with a few values to share
 func (t CustomFieldType) CanGroupBy() bool {
 	return t == CustomFieldSelect || t == CustomFieldCheckbox
@@ -61,7 +66,13 @@ func ParseCustomFieldFilter(field *CustomField, value string) (CustomFieldFilter
 	switch field.Type {
 	case CustomFieldText:
 		return CustomFieldFilter{Text: value}, nil
-	case CustomFieldSelect:
+	case CustomFieldPerson:
+		if id := strings.ToLower(value); itemIDPattern.MatchString(id) {
+			return CustomFieldFilter{Equals: id}, nil
+		}
+	case CustomFieldURL:
+		return CustomFieldFilter{Text: value}, nil
+	case CustomFieldSelect, CustomFieldMultiSelect:
 		for _, option := range field.Options {
 			if option == value {
 				return CustomFieldFilter{Equals: value}, nil

@@ -1,5 +1,7 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
+import { customFieldRefName } from './customFields';
 import type {
+  CustomField,
   ItemCategory,
   ItemLookup,
   ItemLookupKind,
@@ -134,8 +136,15 @@ export const workflowFields: ItemWorkflowField[] = [
   'endDate',
 ];
 
-export function workflowFieldName(field: ItemWorkflowField, LL: TranslationFunctions): string {
-  const names: Record<ItemWorkflowField, () => string> = {
+export function workflowFieldName(
+  field: ItemWorkflowField,
+  LL: TranslationFunctions,
+  customFields: CustomField[] = [],
+): string {
+  if (field.startsWith('cf.')) {
+    return customFieldRefName(field, LL, customFields);
+  }
+  const names: Record<(typeof workflowFields)[number], () => string> = {
     assignee: LL.workItemAssignees,
     storyPoints: LL.workItemStoryPoints,
     priority: LL.workItemPriority,
@@ -145,7 +154,7 @@ export function workflowFieldName(field: ItemWorkflowField, LL: TranslationFunct
     endDate: LL.workItemEndDate,
   };
 
-  return names[field]();
+  return names[field as (typeof workflowFields)[number]]();
 }
 
 /** whether the workflow of the item's type lets it move between the statuses, staying put is always allowed */
@@ -177,7 +186,7 @@ export function workflowErrorMessage(code: string, LL: TranslationFunctions): st
     const fields = code
       .slice('ITEM_FIELDS_REQUIRED:'.length)
       .split(',')
-      .filter(field => workflowFields.includes(field as ItemWorkflowField))
+      .filter(field => workflowFields.includes(field as ItemWorkflowField) || field.startsWith('cf.'))
       .map(field => workflowFieldName(field as ItemWorkflowField, LL));
 
     return LL.workItemFieldsRequired({ fields: fields.join(', ') });

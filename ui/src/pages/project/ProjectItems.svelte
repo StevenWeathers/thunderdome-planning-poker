@@ -49,6 +49,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
+  import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
 
@@ -329,11 +330,13 @@
     loadProjectItemContext(xfetch, projectPrefix)
       .then(async context => {
         ({ projectName, meta, lookups, users, labels, releases, sprints } = context);
+        rememberPeople(users);
         // the list is useful without them
         customFields = await xfetch(`${projectPrefix}/custom-fields`)
           .then(res => res.json())
           .then(result => result.data as CustomField[])
           .catch(() => []);
+        rememberCustomFields(customFields);
         keepKnownFields();
         writeFiltersToAddress(filters);
         writeLayoutToAddress(layout);

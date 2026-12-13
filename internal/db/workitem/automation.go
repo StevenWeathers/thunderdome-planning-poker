@@ -157,7 +157,7 @@ func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID s
 		if first == nil {
 			first = status
 		}
-		if err := s.checkWorkflow(ctx, tx, projectID, parentStatus, status.ID, input); err == nil {
+		if err := s.checkWorkflow(ctx, tx, projectID, parentID, parentStatus, status.ID, input); err == nil {
 			chosen = status
 			break
 		}

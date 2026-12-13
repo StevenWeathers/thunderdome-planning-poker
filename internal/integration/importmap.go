@@ -22,6 +22,10 @@ type ImportProjectStore interface {
 	// ListSprints and ListReleases are what the project has, whose names an import joins instead of making again
 	ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error)
 	ListReleases(ctx context.Context, projectID string) ([]*thunderdome.Release, error)
+	// GetProjectCustomFields are the custom fields the project has, and CreateProjectCustomField makes one of its own
+	GetProjectCustomFields(ctx context.Context, projectID string) ([]*thunderdome.CustomField, error)
+	CreateProjectCustomField(ctx context.Context, projectID string, input thunderdome.CustomFieldInput,
+	) (*thunderdome.CustomField, error)
 }
 
 // offered are the entries a project offers for new use
@@ -221,6 +225,91 @@ func ValidateMapping(summary thunderdome.ImportSummary, mapping thunderdome.Impo
 	return nil
 }
 
+// ValidateFieldMapping checks where the other tool's fields go: only fields the issues have values for, each into a
+// custom field of the project that holds text-like values, no two into the same one, or into a text field the import
+// makes, which only those who can make entries may ask for
+func ValidateFieldMapping(summary thunderdome.ImportSummary, mapping thunderdome.ImportMapping,
+	fields []*thunderdome.CustomField, canCreate bool,
+) error {
+	used := map[string]bool{}
+	made := map[string]bool{}
+	for name, id := range mapping.Fields {
+		if !slices.ContainsFunc(summary.Fields, func(c thunderdome.ImportCount) bool { return c.Name == name }) {
+			return thunderdome.ErrImportMappingInvalid
+		}
+		switch id {
+		case "":
+		case thunderdome.ImportMappingCreate:
+			input := thunderdome.CustomFieldInput{Name: name, Type: thunderdome.CustomFieldText}
+			if input.Normalize() != nil ||
+				slices.ContainsFunc(fields, func(f *thunderdome.CustomField) bool { return strings.EqualFold(f.Name, input.Name) }) ||
+				made[strings.ToLower(input.Name)] {
+				return thunderdome.ErrImportMappingInvalid
+			}
+			if !canCreate {
+				return thunderdome.ErrImportCreateForbidden
+			}
+			made[strings.ToLower(input.Name)] = true
+		default:
+			i := slices.IndexFunc(fields, func(f *thunderdome.CustomField) bool { return f.ID == id })
+			if i < 0 || fields[i].Type == thunderdome.CustomFieldPerson || used[id] {
+				return thunderdome.ErrImportMappingInvalid
+			}
+			used[id] = true
+		}
+	}
+
+	return nil
+}
+
+// suggestFields puts each of the other tool's fields in the project's custom field of the same name, if it has one
+func suggestFields(summary thunderdome.ImportSummary, fields []*thunderdome.CustomField) map[string]string {
+	suggested := map[string]string{}
+	taken := map[string]bool{}
+	for _, count := range summary.Fields {
+		for _, field := range fields {
+			if field.Type != thunderdome.CustomFieldPerson && !taken[field.ID] && strings.EqualFold(field.Name, count.Name) {
+				suggested[count.Name] = field.ID
+				taken[field.ID] = true
+				break
+			}
+		}
+	}
+
+	return suggested
+}
+
+// createFields makes the custom fields a mapping asks for, as text fields of the project, and returns the mapping
+// with their IDs in place of the request. Those made before a failure are in the mapping it returns with the error.
+func (s *Service) createFields(ctx context.Context, projectID string, mapping thunderdome.ImportMapping,
+	fields []*thunderdome.CustomField,
+) (thunderdome.ImportMapping, error) {
+	order := 0
+	for _, f := range fields {
+		order = max(order, f.SortOrder)
+	}
+	names := make([]string, 0)
+	for name, id := range mapping.Fields {
+		if id == thunderdome.ImportMappingCreate {
+			names = append(names, name)
+		}
+	}
+	slices.Sort(names)
+
+	for _, name := range names {
+		order += 10
+		made, err := s.ImportProjects.CreateProjectCustomField(ctx, projectID, thunderdome.CustomFieldInput{
+			Name: name, Type: thunderdome.CustomFieldText, SortOrder: order,
+		})
+		if err != nil {
+			return mapping, err
+		}
+		mapping.Fields[name] = made.ID
+	}
+
+	return mapping, nil
+}
+
 // categoryOf is the category a status made for a name of Jira's has
 func categoryOf(c thunderdome.ImportCount) string {
 	switch c.Category {
@@ -285,6 +374,7 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 	}
 	preview.NewTypes, preview.NewStatuses, preview.NewPriorities = count(mapping.Types), count(mapping.Statuses),
 		count(mapping.Priorities)
+	preview.NewFields = count(mapping.Fields)
 
 	return preview
 }
@@ -392,15 +482,23 @@ func (s *Service) ImportMappingOptions(ctx context.Context, projectID string, im
 	if err != nil {
 		return options, err
 	}
+	fields, err := s.ImportProjects.GetProjectCustomFields(ctx, projectID)
+	if err != nil {
+		return options, err
+	}
+
+	suggested := SuggestMapping(*imp.Summary, lookups, matched)
+	suggested.Fields = suggestFields(*imp.Summary, fields)
 
 	return thunderdome.ImportMappingOptions{
-		Suggested:  SuggestMapping(*imp.Summary, lookups, matched),
+		Suggested:  suggested,
 		Saved:      withoutCreating(imp.Mapping, canCreate),
 		CanCreate:  canCreate,
 		Types:      offered(lookups.Types),
 		Statuses:   offered(lookups.Statuses),
 		Priorities: offered(lookups.Priorities),
 		Users:      users,
+		Fields:     fields,
 	}, nil
 }
 
@@ -420,12 +518,19 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 	if err != nil {
 		return thunderdome.ImportPreview{}, err
 	}
-	for _, m := range []*map[string]string{&mapping.Types, &mapping.Statuses, &mapping.Priorities, &mapping.People} {
+	for _, m := range []*map[string]string{&mapping.Types, &mapping.Statuses, &mapping.Priorities, &mapping.People, &mapping.Fields} {
 		if *m == nil {
 			*m = map[string]string{}
 		}
 	}
 	if err := ValidateMapping(*imp.Summary, mapping, lookups, users, canCreate); err != nil {
+		return thunderdome.ImportPreview{}, err
+	}
+	fields, err := s.ImportProjects.GetProjectCustomFields(ctx, projectID)
+	if err != nil {
+		return thunderdome.ImportPreview{}, err
+	}
+	if err := ValidateFieldMapping(*imp.Summary, mapping, fields, canCreate); err != nil {
 		return thunderdome.ImportPreview{}, err
 	}
 	// files can only be copied to where files are kept outside the database
@@ -441,6 +546,7 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 	}
 
 	preview := PreviewMapping(items, *imp.Summary, mapping, lookups, s.AttachmentMaxBytes)
+	preview.FieldValuesDropped = droppedFieldValues(items, mapping, fields)
 	sprints, err := s.ImportProjects.ListSprints(ctx, projectID)
 	if err != nil {
 		return thunderdome.ImportPreview{}, err
@@ -457,6 +563,30 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 	})
 
 	return preview, nil
+}
+
+// droppedFieldValues counts the values that don't suit the custom field they go to, which are left out
+func droppedFieldValues(items []thunderdome.ImportItem, mapping thunderdome.ImportMapping,
+	fields []*thunderdome.CustomField,
+) int {
+	dropped := 0
+	for _, item := range items {
+		for _, value := range item.Fields {
+			id := mapping.Fields[value.Name]
+			if id == "" {
+				continue
+			}
+			i := slices.IndexFunc(fields, func(f *thunderdome.CustomField) bool { return f.ID == id })
+			// a field to be made is text, which takes any value
+			if i >= 0 {
+				if _, ok := fields[i].ImportValue(value.Value); !ok {
+					dropped++
+				}
+			}
+		}
+	}
+
+	return dropped
 }
 
 // countNew is how many of the groups have a name the project doesn't use
@@ -501,7 +631,7 @@ func withoutCreating(mapping *thunderdome.ImportMapping, canCreate bool) *thunde
 
 	return &thunderdome.ImportMapping{
 		Types: clean(mapping.Types), Statuses: clean(mapping.Statuses), Priorities: clean(mapping.Priorities),
-		People: mapping.People,
+		People: mapping.People, Fields: clean(mapping.Fields),
 	}
 }
 
@@ -517,7 +647,7 @@ func (s *Service) createRequested(ctx context.Context, projectID string, imp thu
 		return false
 	}
 	mapping := *imp.Mapping
-	if !asks(mapping.Types) && !asks(mapping.Statuses) && !asks(mapping.Priorities) {
+	if !asks(mapping.Types) && !asks(mapping.Statuses) && !asks(mapping.Priorities) && !asks(mapping.Fields) {
 		return nil
 	}
 
@@ -534,7 +664,18 @@ func (s *Service) createRequested(ctx context.Context, projectID string, imp thu
 		return err
 	}
 
+	fields, err := s.ImportProjects.GetProjectCustomFields(ctx, projectID)
+	if err != nil {
+		return err
+	}
+	if err := ValidateFieldMapping(*imp.Summary, mapping, fields, canCreate); err != nil {
+		return err
+	}
+
 	made, err := s.createEntries(ctx, projectID, *imp.Summary, mapping, lookups)
+	if err == nil {
+		made, err = s.createFields(ctx, projectID, made, fields)
+	}
 	if saveErr := s.Imports.SaveImportMapping(ctx, projectID, imp.ID, made); err == nil {
 		err = saveErr
 	}

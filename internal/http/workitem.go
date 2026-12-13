@@ -45,6 +45,8 @@ type itemRequestBody struct {
 	SprintID *string `json:"sprintId"`
 	// TemplateID is the item template a new item is made from, which adds its sub-items. Updating ignores it.
 	TemplateID string `json:"templateId" validate:"omitempty,uuid"`
+	// CustomFields are the values of the project's custom fields for a new item, by field ID. Updating ignores them.
+	CustomFields map[string]any `json:"customFields" validate:"max=50"`
 }
 
 // itemPatchRequestBody holds the fields of a work item to change, those left out stay as they are
@@ -213,6 +215,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
 		SprintID: body.SprintID, TemplateID: body.TemplateID, OriginalEstimateHours: body.OriginalEstimateHours,
+		CustomFields: body.CustomFields,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
@@ -470,7 +473,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			hideOldDone		query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
 //	@Param			hideBacklog		query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
 //	@Param			stage			query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
-//	@Param			cf.{fieldId}	query		string	false	"only items whose custom field has this value: a word for text, a choice, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
+//	@Param			cf.{fieldId}	query		string	false	"only items whose custom field has this value: a word for text or a web address, a choice or one of several choices, a user ID for a person, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
 //	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field"
 //	@Param			order			query		string	false	"asc or desc, for the sort"
 //	@Param			groupBy			query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first, or cf.{fieldId} for a choice or checkbox custom field"

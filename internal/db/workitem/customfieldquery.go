@@ -68,11 +68,13 @@ func customFieldConditions(fields map[string]*thunderdome.CustomField, filters m
 		}
 
 		switch field.Type {
-		case thunderdome.CustomFieldText:
+		case thunderdome.CustomFieldText, thunderdome.CustomFieldURL:
 			// strpos has no wildcards for the text to trip over
 			conditions = append(conditions,
 				fmt.Sprintf("strpos(lower(COALESCE(%s, '')), lower(%s)) > 0", customFieldText(id), param(filter.Text)))
-		case thunderdome.CustomFieldSelect:
+		case thunderdome.CustomFieldMultiSelect:
+			conditions = append(conditions, fmt.Sprintf("jsonb_exists(%s, %s)", customFieldValue(id), param(filter.Equals)))
+		case thunderdome.CustomFieldSelect, thunderdome.CustomFieldPerson:
 			conditions = append(conditions, fmt.Sprintf("%s = %s", customFieldText(id), param(filter.Equals)))
 		case thunderdome.CustomFieldCheckbox:
 			if *filter.Checked {
@@ -122,6 +124,8 @@ func customFieldOrderTerm(field *thunderdome.CustomField, args []any) (string, [
 	case thunderdome.CustomFieldSelect:
 		args = append(args, field.Options)
 		return fmt.Sprintf("array_position($%d::text[], %s)", len(args), customFieldText(id)), args
+	case thunderdome.CustomFieldPerson:
+		return fmt.Sprintf("(SELECT lower(u.name) FROM thunderdome.users u WHERE u.id::text = %s)", customFieldText(id)), args
 	case thunderdome.CustomFieldCheckbox:
 		return fmt.Sprintf("COALESCE(%s = 'true'::jsonb, false)", customFieldValue(id)), args
 	}

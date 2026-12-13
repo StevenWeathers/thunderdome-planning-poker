@@ -42,7 +42,7 @@ func TestListItemsByCustomFields(t *testing.T) {
 			thunderdome.ItemInput{Title: title, TypeID: findLookup(lookups.Types, "task").ID})
 		require.NoError(t, err)
 		if values != nil {
-			_, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID, values)
+			_, err = items.SetItemCustomFields(ctx, f.teamProject, item.ID, author, values)
 			require.NoError(t, err)
 		}
 	}

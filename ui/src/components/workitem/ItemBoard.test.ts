@@ -6,7 +6,7 @@ import { itemDrags, setItemDrag } from './itemDrags';
 import { boardColumns } from './boardColumns';
 import LL from '../../i18n/i18n-svelte';
 import { get } from 'svelte/store';
-import type { ItemLookup, ItemLookups, WorkItem } from '../../types/workitem';
+import type { CustomField, ItemLookup, ItemLookups, WorkItem } from '../../types/workitem';
 
 function status(overrides: Partial<ItemLookup>): ItemLookup {
   return {
@@ -206,5 +206,54 @@ describe('ItemBoard while someone drags a card', () => {
     setItemDrag('someone', 'Ana', '1', false);
 
     await expect.element(page.getByTestId('item-dragging')).not.toBeInTheDocument();
+  });
+});
+
+describe('ItemBoard with custom fields', () => {
+  const fieldId = '11111111-1111-4111-8111-111111111111';
+  const risk = { id: fieldId, name: 'Risk', type: 'select', options: ['Low', 'High'], sortOrder: 1 } as CustomField;
+  const cost = { id: 'cost', name: 'Cost', type: 'number', options: [], sortOrder: 2 } as CustomField;
+  const withField = (id: string, itemId: string, value?: string | number) =>
+    ({ ...item(id, itemId), customFields: value === undefined ? {} : { [fieldId]: value, cost: 5 } }) as WorkItem;
+
+  function setup(props: Record<string, unknown> = {}) {
+    render(ItemBoard, {
+      items: [withField('1', 'backlog', 'High'), withField('2', 'backlog', 'Low'), withField('3', 'review')],
+      lookups,
+      projectId: 'p1',
+      onMove: vi.fn(),
+      onCreate: vi.fn(),
+      customFields: [risk, cost],
+      ...props,
+    });
+  }
+
+  it('has a row for each choice in the order the field lists them, and one for the cards without', async () => {
+    setup({ swimlane: `cf.${fieldId}` });
+
+    const lanes = page.getByTestId('board-lane');
+    await expect.element(lanes).toHaveLength(3);
+    await expect.element(lanes.nth(0)).toHaveAccessibleName('Low');
+    await expect.element(lanes.nth(1)).toHaveAccessibleName('High');
+    await expect.element(lanes.nth(2)).toHaveAccessibleName('No Risk');
+  });
+
+  it('is the plain board for a field the project does not have', async () => {
+    setup({ swimlane: 'cf.22222222-2222-4222-8222-222222222222' });
+
+    expect(page.getByTestId('board-swimlanes').query()).toBeNull();
+  });
+
+  it('shows the chosen fields on the cards that have a value', async () => {
+    setup({ cardFields: [fieldId, 'cost'] });
+
+    await expect
+      .element(page.getByTestId('board-card').first().getByTestId(`card-field-${fieldId}`))
+      .toHaveTextContent('Risk: High');
+    await expect
+      .element(page.getByTestId('board-card').first().getByTestId('card-field-cost'))
+      .toHaveTextContent('Cost: 5');
+    // the card without a value has nothing to show
+    expect(page.getByTestId('card-fields').elements()).toHaveLength(2);
   });
 });
