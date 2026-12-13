@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -30,19 +31,43 @@ type wikiPageMoveRequestBody struct {
 	Position int     `json:"position" validate:"min=0"`
 }
 
-// isWikiPageWrite matches the routes that save a page, which take a larger body than other JSON requests and apply
-// their own limit after confirming who is asking
-func isWikiPageWrite(r *http.Request, prefix string) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
-	if !ok || (r.Method != http.MethodPost && r.Method != http.MethodPut) {
-		return false
+// The wiki handlers serve every owner of a wiki: a project, a team, a department or an organization. Each is made
+// with the name of the path value holding the owner's ID.
+
+// wikiBodyPath matches the routes that save a page or upload an image, which take a larger body than other JSON
+// requests and apply their own limits after confirming who is asking
+var wikiBodyPath = regexp.MustCompile(`^/api/(projects/[^/]+|teams/[^/]+|organizations/[^/]+(?:/departments/[^/]+)?(?:/teams/[^/]+)?)` +
+	`/wiki/(pages|pages/[^/]+|files)$`)
+
+// wikiBody says whether the request saves a page or uploads an image, and whether to a wiki
+func wikiBody(r *http.Request, prefix string) (page bool, image bool, project bool) {
+	rest, ok := strings.CutPrefix(r.URL.Path, prefix)
+	if !ok {
+		return false, false, false
 	}
-	parts := strings.Split(rest, "/")
-	if len(parts) < 3 || parts[0] == "" || parts[1] != "wiki" || parts[2] != "pages" {
-		return false
+	found := wikiBodyPath.FindStringSubmatch(rest)
+	if found == nil {
+		return false, false, false
+	}
+	project = strings.HasPrefix(found[1], "projects/")
+	switch found[2] {
+	case "files":
+		image = r.Method == http.MethodPost
+	case "pages":
+		page = r.Method == http.MethodPost
+	default:
+		page = r.Method == http.MethodPut
 	}
 
-	return (r.Method == http.MethodPost && len(parts) == 3) || (r.Method == http.MethodPut && len(parts) == 4)
+	return page, image, project
+}
+
+// isWikiBody matches the requests to the wikis the instance has that take a larger body
+func (s *Service) isWikiBody(r *http.Request, prefix string) bool {
+	page, image, project := wikiBody(r, prefix)
+
+	return (page || (image && s.Config.FeatureProjectImageUploads)) &&
+		s.Config.FeatureWiki && (!project || s.Config.FeatureProject)
 }
 
 // decodeWikiPage reads and validates a request that saves a page, answering for itself when it can't
@@ -84,51 +109,118 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiParentInvalid.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
-			zap.String("project_id", r.PathValue("projectId")), zap.String("page_id", r.PathValue("pageId")))
+			zap.String("path", sanitizeUserInputForLogs(r.URL.Path)))
 		s.Failure(w, r, http.StatusInternalServerError, err)
 	}
 }
 
-// projectWikiPage gets the project's wiki and the page the path names, answering for itself when it can't
-func (s *Service) projectWikiPage(w http.ResponseWriter, r *http.Request) (wikiID string, pageID string, ok bool) {
-	ids, ok := s.pathIDs(w, r, "projectId", "pageId")
+// wikiAccess is whose wiki a request is about, and what whoever is asking may do with it
+type wikiAccess struct {
+	scope thunderdome.WikiScope
+	// viewer may only read
+	viewer bool
+	// admin may delete and restore pages that others made
+	admin bool
+}
+
+// wikiRequest reads the owner of the wiki from the route, and what the user's role there lets them do, answering for
+// itself when it can't or they may not. The routes are behind the owner's own check that they may be there.
+func (s *Service) wikiRequest(w http.ResponseWriter, r *http.Request, pathName string) (wikiAccess, bool) {
+	var access wikiAccess
+	ids, ok := s.pathIDs(w, r, pathName)
 	if !ok {
-		return "", "", false
+		return access, false
 	}
-	wikiID, err := s.WikiDataSvc.ProjectWikiID(r.Context(), ids[0])
+	ctx := r.Context()
+	userType, _ := ctx.Value(contextKeyUserType).(string)
+
+	// the role that decides, admins of what the owner is in are its admins too
+	var role string
+	switch pathName {
+	case "projectId":
+		access.scope.ProjectID = ids[0]
+		role, _ = ctx.Value(contextKeyUserProjectRole).(string)
+	case "teamId":
+		access.scope.TeamID = ids[0]
+		if roles, found := ctx.Value(contextKeyUserTeamRoles).(*thunderdome.UserTeamRoleInfo); found && roles != nil {
+			role = roles.EffectiveRole()
+		}
+	case "departmentId":
+		access.scope.DepartmentID = ids[0]
+		role, _ = ctx.Value(contextKeyDepartmentRole).(string)
+		if orgRole, _ := ctx.Value(contextKeyOrgRole).(string); orgRole == thunderdome.AdminUserType {
+			role = orgRole
+		}
+	default:
+		access.scope.OrganizationID = ids[0]
+		role, _ = ctx.Value(contextKeyOrgRole).(string)
+	}
+	access.admin = userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
+	access.viewer = !access.admin && role == thunderdome.EntityViewerUserType
+
+	// not every owner's middleware holds viewers to reading
+	if access.viewer && !isReadRequest(r) {
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
+		return access, false
+	}
+
+	return access, true
+}
+
+// wikiPage gets the owner's wiki and the page the path names, answering for itself when it can't
+func (s *Service) wikiPage(w http.ResponseWriter, r *http.Request, pathName string) (access wikiAccess, wikiID string,
+	pageID string, ok bool,
+) {
+	access, ok = s.wikiRequest(w, r, pathName)
+	if !ok {
+		return access, "", "", false
+	}
+	ids, ok := s.pathIDs(w, r, "pageId")
+	if !ok {
+		return access, "", "", false
+	}
+	wikiID, err := s.WikiDataSvc.WikiID(r.Context(), access.scope)
 	if err == nil && wikiID == "" {
 		err = thunderdome.ErrWikiPageNotFound
 	}
 	if err != nil {
-		s.wikiFailure(w, r, "get project wiki", err)
-		return "", "", false
+		s.wikiFailure(w, r, "get wiki", err)
+		return access, "", "", false
 	}
 
-	return wikiID, ids[1], true
+	return access, wikiID, ids[0], true
 }
 
-// handleGetWikiPages gets the pages of a project's wiki
+// handleGetWikiPages gets the pages of a wiki
 //
 //	@Summary		Get Wiki Pages
-//	@Description	get where each page of a project's wiki is in its tree, for everyone who can open the project
+//	@Description	get where each page of a wiki is in its tree, for everyone who can see its owner
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiPageSummary}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiPageSummary}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages [get]
-func (s *Service) handleGetWikiPages() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages [get]
+//	@Router			/organizations/{orgId}/wiki/pages [get]
+func (s *Service) handleGetWikiPages(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		access, ok := s.wikiRequest(w, r, pathName)
 		if !ok {
 			return
 		}
 
 		pages := make([]*thunderdome.WikiPageSummary, 0)
-		wikiID, err := s.WikiDataSvc.ProjectWikiID(r.Context(), ids[0])
+		wikiID, err := s.WikiDataSvc.WikiID(r.Context(), access.scope)
 		if err == nil && wikiID != "" {
 			pages, err = s.WikiDataSvc.ListPages(r.Context(), wikiID)
 		}
@@ -141,24 +233,32 @@ func (s *Service) handleGetWikiPages() http.HandlerFunc {
 	}
 }
 
-// handleGetWikiPage gets a page of a project's wiki
+// handleGetWikiPage gets a page of a wiki
 //
 //	@Summary		Get Wiki Page
-//	@Description	get a page of a project's wiki, for everyone who can open the project
+//	@Description	get a page of a wiki, for everyone who can see its owner
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			pageId		path		string	true	"the page ID"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.WikiPage}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiPage}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages/{pageId} [get]
-func (s *Service) handleGetWikiPage() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages/{pageId} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId} [get]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId} [get]
+func (s *Service) handleGetWikiPage(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -173,10 +273,10 @@ func (s *Service) handleGetWikiPage() http.HandlerFunc {
 	}
 }
 
-// handleWikiPageCreate adds a page to a project's wiki
+// handleWikiPageCreate adds a page to a wiki
 //
 //	@Summary		Create Wiki Page
-//	@Description	adds a page to a project's wiki, after those under the parent. The body is HTML, which is sanitized,
+//	@Description	adds a page to a wiki, after those under the parent. The body is HTML, which is sanitized,
 //	@Description	and the request at most 1 MB. Viewers and archived projects are read only.
 //	@Tags			wiki
 //	@Accept			json
@@ -191,9 +291,14 @@ func (s *Service) handleGetWikiPage() http.HandlerFunc {
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages [post]
-func (s *Service) handleWikiPageCreate() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages [post]
+//	@Router			/organizations/{orgId}/wiki/pages [post]
+func (s *Service) handleWikiPageCreate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		access, ok := s.wikiRequest(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -209,7 +314,7 @@ func (s *Service) handleWikiPageCreate() http.HandlerFunc {
 		ctx := r.Context()
 		userID, _ := ctx.Value(contextKeyUserID).(string)
 
-		wikiID, err := s.WikiDataSvc.EnsureProjectWiki(ctx, ids[0])
+		wikiID, err := s.WikiDataSvc.EnsureWiki(ctx, access.scope)
 		if err != nil {
 			s.wikiFailure(w, r, "create wiki", err)
 			return
@@ -229,7 +334,7 @@ func (s *Service) handleWikiPageCreate() http.HandlerFunc {
 	}
 }
 
-// handleWikiPageUpdate saves a page of a project's wiki
+// handleWikiPageUpdate saves a page of a wiki
 //
 //	@Summary		Update Wiki Page
 //	@Description	saves a page's title and body, saying the version the changes were made to. When the page has been
@@ -249,9 +354,14 @@ func (s *Service) handleWikiPageCreate() http.HandlerFunc {
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages/{pageId} [put]
-func (s *Service) handleWikiPageUpdate() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages/{pageId} [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId} [put]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId} [put]
+func (s *Service) handleWikiPageUpdate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -281,7 +391,7 @@ func (s *Service) handleWikiPageUpdate() http.HandlerFunc {
 	}
 }
 
-// handleWikiPageMove moves a page within a project's wiki
+// handleWikiPageMove moves a page within a wiki
 //
 //	@Summary		Move Wiki Page
 //	@Description	puts a page under another, or at the top without a parent, as that one of its siblings counting from 0
@@ -299,9 +409,14 @@ func (s *Service) handleWikiPageUpdate() http.HandlerFunc {
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages/{pageId}/position [put]
-func (s *Service) handleWikiPageMove() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages/{pageId}/position [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/position [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/position [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/position [put]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId}/position [put]
+func (s *Service) handleWikiPageMove(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -319,33 +434,41 @@ func (s *Service) handleWikiPageMove() http.HandlerFunc {
 	}
 }
 
-// handleWikiPageDelete moves a page of a project's wiki to the trash
+// handleWikiPageDelete moves a page of a wiki to the trash
 //
 //	@Summary		Delete Wiki Page
-//	@Description	moves a page and those below it to the trash. Project admins may delete any page, others only when
+//	@Description	moves a page and those below it to the trash. Admins of the owner may delete any page, others only when
 //	@Description	they made every page that would go.
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			pageId		path		string	true	"the page ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages/{pageId} [delete]
-func (s *Service) handleWikiPageDelete() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages/{pageId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId} [delete]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId} [delete]
+func (s *Service) handleWikiPageDelete(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		access, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
 		ctx := r.Context()
 		userID, _ := ctx.Value(contextKeyUserID).(string)
 
-		if err := s.WikiDataSvc.DeletePage(ctx, wikiID, pageID, userID, isProjectAdmin(ctx)); err != nil {
+		if err := s.WikiDataSvc.DeletePage(ctx, wikiID, pageID, userID, access.admin); err != nil {
 			s.wikiFailure(w, r, "delete wiki page", err)
 			return
 		}
@@ -356,26 +479,34 @@ func (s *Service) handleWikiPageDelete() http.HandlerFunc {
 
 const wikiVersionsLimitMax = 100
 
-// handleGetWikiPageVersions gets the history of a page of a project's wiki
+// handleGetWikiPageVersions gets the history of a page of a wiki
 //
 //	@Summary		Get Wiki Page Versions
-//	@Description	get who saved a page and when, newest first, for everyone who can open the project
+//	@Description	get who saved a page and when, newest first, for everyone who can see its owner
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			pageId		path		string	true	"the page ID"
-//	@Param			limit		query		int		false	"Max number of results to return, at most 100"
-//	@Param			offset		query		int		false	"Starting point to return rows from"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiPageVersionSummary}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Param			limit			query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset			query		int		false	"Starting point to return rows from"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiPageVersionSummary}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages/{pageId}/versions [get]
-func (s *Service) handleGetWikiPageVersions() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages/{pageId}/versions [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/versions [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/versions [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/versions [get]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId}/versions [get]
+func (s *Service) handleGetWikiPageVersions(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -391,25 +522,33 @@ func (s *Service) handleGetWikiPageVersions() http.HandlerFunc {
 	}
 }
 
-// handleGetWikiPageVersion gets a page of a project's wiki as it was saved
+// handleGetWikiPageVersion gets a page of a wiki as it was saved
 //
 //	@Summary		Get Wiki Page Version
 //	@Description	get a page as it was saved. To restore it, save its title and body over the page.
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			pageId		path		string	true	"the page ID"
-//	@Param			version		path		int		true	"the version"
-//	@Success		200			{object}	standardJsonResponse{data=thunderdome.WikiPageVersion}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Param			version			path		int		true	"the version"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiPageVersion}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/pages/{pageId}/versions/{version} [get]
-func (s *Service) handleGetWikiPageVersion() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/pages/{pageId}/versions/{version} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/versions/{version} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/versions/{version} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/versions/{version} [get]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId}/versions/{version} [get]
+func (s *Service) handleGetWikiPageVersion(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -429,35 +568,42 @@ func (s *Service) handleGetWikiPageVersion() http.HandlerFunc {
 	}
 }
 
-// handleGetWikiTrash gets the deleted pages of a project's wiki
+// handleGetWikiTrash gets the deleted pages of a wiki
 //
 //	@Summary		Get Wiki Trash
 //	@Description	get the deleted pages, the last deleted first. Pages deleted along with one above them are counted
 //	@Description	with it. Viewers can't see the trash.
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiTrashedPage}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiTrashedPage}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/trash [get]
-func (s *Service) handleGetWikiTrash() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/trash [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/trash [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/trash [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/trash [get]
+//	@Router			/organizations/{orgId}/wiki/trash [get]
+func (s *Service) handleGetWikiTrash(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		access, ok := s.wikiRequest(w, r, pathName)
 		if !ok {
 			return
 		}
-		// projectUser lets viewers make any request that reads
-		role, _ := r.Context().Value(contextKeyUserProjectRole).(string)
-		if role == thunderdome.EntityViewerUserType && !isProjectAdmin(r.Context()) {
+		// viewers may make any request that reads, and the trash is for those who can use it
+		if access.viewer {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
 			return
 		}
 
 		pages := make([]*thunderdome.WikiTrashedPage, 0)
-		wikiID, err := s.WikiDataSvc.ProjectWikiID(r.Context(), ids[0])
+		wikiID, err := s.WikiDataSvc.WikiID(r.Context(), access.scope)
 		if err == nil && wikiID != "" {
 			pages, err = s.WikiDataSvc.ListTrash(r.Context(), wikiID)
 		}
@@ -470,34 +616,42 @@ func (s *Service) handleGetWikiTrash() http.HandlerFunc {
 	}
 }
 
-// handleWikiPageRestore takes a page of a project's wiki out of the trash
+// handleWikiPageRestore takes a page of a wiki out of the trash
 //
 //	@Summary		Restore Wiki Page
 //	@Description	takes a page and those deleted with it out of the trash. It goes back where it was, or to the top when
-//	@Description	the page above is still deleted. Project admins may restore any page, others only when they made
+//	@Description	the page above is still deleted. Admins of the owner may restore any page, others only when they made
 //	@Description	every page that would come back.
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			pageId		path		string	true	"the page ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/trash/{pageId}/restore [post]
-func (s *Service) handleWikiPageRestore() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/trash/{pageId}/restore [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/trash/{pageId}/restore [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/trash/{pageId}/restore [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/trash/{pageId}/restore [post]
+//	@Router			/organizations/{orgId}/wiki/trash/{pageId}/restore [post]
+func (s *Service) handleWikiPageRestore(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		access, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
 		ctx := r.Context()
 		userID, _ := ctx.Value(contextKeyUserID).(string)
 
-		if err := s.WikiDataSvc.RestorePage(ctx, wikiID, pageID, userID, isProjectAdmin(ctx)); err != nil {
+		if err := s.WikiDataSvc.RestorePage(ctx, wikiID, pageID, userID, access.admin); err != nil {
 			s.wikiFailure(w, r, "restore wiki page", err)
 			return
 		}
@@ -506,25 +660,33 @@ func (s *Service) handleWikiPageRestore() http.HandlerFunc {
 	}
 }
 
-// handleWikiPagePurge removes a page of a project's wiki from the trash for good
+// handleWikiPagePurge removes a page of a wiki from the trash for good
 //
 //	@Summary		Delete Wiki Page Forever
-//	@Description	removes a page in the trash, its history and the pages deleted with it. Project admins only.
+//	@Description	removes a page in the trash, its history and the pages deleted with it. Admins of the owner only.
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			pageId		path		string	true	"the page ID"
-//	@Success		200			{object}	standardJsonResponse{}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/trash/{pageId} [delete]
-func (s *Service) handleWikiPagePurge() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/trash/{pageId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/trash/{pageId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/trash/{pageId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/trash/{pageId} [delete]
+//	@Router			/organizations/{orgId}/wiki/trash/{pageId} [delete]
+func (s *Service) handleWikiPagePurge(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -538,38 +700,59 @@ func (s *Service) handleWikiPagePurge() http.HandlerFunc {
 	}
 }
 
-// isWikiImageUpload matches the route that uploads an image to a wiki
-func isWikiImageUpload(r *http.Request, prefix string) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
-	if !ok || r.Method != http.MethodPost {
-		return false
+// wikiImagesLimit is the most the images counting towards the same total as the wiki's may take up
+func (s *Service) wikiImagesLimit(r *http.Request, scope thunderdome.WikiScope) (int64, error) {
+	ctx := r.Context()
+	if scope.ProjectID != "" {
+		return s.projectImagesLimit(ctx, scope.ProjectID)
 	}
-	projectID, ok := strings.CutSuffix(rest, "/wiki/files")
 
-	return ok && projectID != "" && !strings.Contains(projectID, "/")
+	paid := !s.Config.SubscriptionsEnabled
+	var err error
+	if !paid {
+		if scope.TeamID != "" {
+			paid, err = s.TeamDataSvc.TeamIsSubscribed(ctx, scope.TeamID)
+		} else {
+			// a department is covered by its organization's subscription
+			paid, err = s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
+		}
+	}
+	if err != nil || !paid {
+		return thunderdome.ProjectImagesMaxFreeBytes, err
+	}
+
+	return thunderdome.ProjectImagesMaxTotalBytes, nil
 }
 
-// handleWikiImageUpload stores an image for use in the pages of a project's wiki
+// handleWikiImageUpload stores an image for use in the pages of a wiki
 //
 //	@Summary		Upload Wiki Image
 //	@Description	stores a PNG, JPEG, GIF or WebP image sent as the request body, as for work item descriptions. The
-//	@Description	images of a project's wiki count towards the same total as those of its work items.
+//	@Description	images of a wiki count towards the same total as those of its work items.
 //	@Tags			wiki
 //	@Accept			png,jpeg,gif
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			image		body		string	true	"the image file"
-//	@Success		200			{object}	standardJsonResponse{data=projectImageResponse}
-//	@Failure		400			{object}	standardJsonResponse{}
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		409			{object}	standardJsonResponse{}
-//	@Failure		413			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			image			body		string	true	"the image file"
+//	@Success		200				{object}	standardJsonResponse{data=projectImageResponse}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		413				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/files [post]
-func (s *Service) handleWikiImageUpload() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/files [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/files [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/files [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/files [post]
+//	@Router			/organizations/{orgId}/wiki/files [post]
+func (s *Service) handleWikiImageUpload(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		access, ok := s.wikiRequest(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -580,18 +763,18 @@ func (s *Service) handleWikiImageUpload() http.HandlerFunc {
 		}
 
 		ctx := r.Context()
-		maxTotal, err := s.projectImagesLimit(ctx, ids[0])
+		maxTotal, err := s.wikiImagesLimit(r, access.scope)
 		if err != nil {
 			s.workItemFailure(w, r, "upload wiki image", err)
 			return
 		}
-		wikiID, err := s.WikiDataSvc.EnsureProjectWiki(ctx, ids[0])
+		wikiID, err := s.WikiDataSvc.EnsureWiki(ctx, access.scope)
 		if err != nil {
 			s.wikiFailure(w, r, "create wiki", err)
 			return
 		}
 		userID, _ := ctx.Value(contextKeyUserID).(string)
-		id, err := s.WikiDataSvc.CreateProjectImage(ctx, ids[0], wikiID, userID, image, maxTotal)
+		id, err := s.WikiDataSvc.CreateImage(ctx, access.scope, wikiID, userID, image, maxTotal)
 		if err != nil {
 			s.workItemFailure(w, r, "upload wiki image", err)
 			return
@@ -601,34 +784,46 @@ func (s *Service) handleWikiImageUpload() http.HandlerFunc {
 	}
 }
 
-// handleGetWikiImage serves an image of a project's wiki
+// handleGetWikiImage serves an image of a wiki
 //
 //	@Summary		Get Wiki Image
-//	@Description	get an image uploaded to the project's wiki, for everyone who can open the project
+//	@Description	get an image uploaded to the wiki, for everyone who can see its owner
 //	@Tags			wiki
 //	@Produce		png,jpeg,gif
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			imageId		path		string	true	"the image ID"
-//	@Success		200			{file}		file
-//	@Failure		403			{object}	standardJsonResponse{}
-//	@Failure		404			{object}	standardJsonResponse{}
-//	@Failure		500			{object}	standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			imageId			path		string	true	"the image ID"
+//	@Success		200				{file}		file
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/wiki/files/{imageId} [get]
-func (s *Service) handleGetWikiImage() http.HandlerFunc {
+//	@Router			/teams/{teamId}/wiki/files/{imageId} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/files/{imageId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/files/{imageId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/files/{imageId} [get]
+//	@Router			/organizations/{orgId}/wiki/files/{imageId} [get]
+func (s *Service) handleGetWikiImage(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId", "imageId")
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "imageId")
 		if !ok {
 			return
 		}
 
-		wikiID, err := s.WikiDataSvc.ProjectWikiID(r.Context(), ids[0])
+		wikiID, err := s.WikiDataSvc.WikiID(r.Context(), access.scope)
 		if err == nil && wikiID == "" {
 			err = thunderdome.ErrImageNotFound
 		}
 		var image *thunderdome.ProjectImage
 		if err == nil {
-			image, err = s.WikiDataSvc.GetImage(r.Context(), wikiID, ids[1])
+			image, err = s.WikiDataSvc.GetImage(r.Context(), wikiID, ids[0])
 		}
 		if err != nil {
 			s.workItemFailure(w, r, "get wiki image", err)
@@ -636,5 +831,28 @@ func (s *Service) handleGetWikiImage() http.HandlerFunc {
 		}
 
 		serveImage(w, image)
+	}
+}
+
+// wikiRoutes registers a wiki under its owner's path. member lets in those who may see the owner, admin only its admins.
+func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string,
+	member func(http.HandlerFunc) http.HandlerFunc, admin func(http.HandlerFunc) http.HandlerFunc,
+) {
+	pages, trash, files := path+"/pages", path+"/trash", path+"/files"
+	router.Handle("GET "+pages, member(s.handleGetWikiPages(pathName)))
+	router.Handle("POST "+pages, member(s.handleWikiPageCreate(pathName)))
+	router.Handle("GET "+pages+"/{pageId}", member(s.handleGetWikiPage(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/position", member(s.handleWikiPageMove(pathName)))
+	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
+	router.Handle("GET "+pages+"/{pageId}/versions", member(s.handleGetWikiPageVersions(pathName)))
+	router.Handle("GET "+pages+"/{pageId}/versions/{version}", member(s.handleGetWikiPageVersion(pathName)))
+	router.Handle("GET "+trash, member(s.handleGetWikiTrash(pathName)))
+	router.Handle("POST "+trash+"/{pageId}/restore", member(s.handleWikiPageRestore(pathName)))
+	router.Handle("DELETE "+trash+"/{pageId}", admin(s.handleWikiPagePurge(pathName)))
+	// images already uploaded stay readable when uploads are turned off
+	router.Handle("GET "+files+"/{imageId}", member(s.handleGetWikiImage(pathName)))
+	if s.Config.FeatureProjectImageUploads {
+		router.Handle("POST "+files, member(s.handleWikiImageUpload(pathName)))
 	}
 }

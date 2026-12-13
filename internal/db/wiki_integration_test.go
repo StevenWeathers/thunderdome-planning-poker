@@ -20,15 +20,15 @@ func TestWikiPages(t *testing.T) {
 	f := newProjectFixture(insert)
 	author, other := insertUser(t, d), insertUser(t, d)
 
-	empty, err := svc.ProjectWikiID(ctx, f.teamProject)
+	empty, err := svc.WikiID(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
 	require.NoError(t, err)
 	assert.Empty(t, empty, "reading makes no wiki")
-	wikiID, err := svc.EnsureProjectWiki(ctx, f.teamProject)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
 	require.NoError(t, err)
-	again, err := svc.EnsureProjectWiki(ctx, f.teamProject)
+	again, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
 	require.NoError(t, err)
 	assert.Equal(t, wikiID, again)
-	elsewhere, err := svc.EnsureProjectWiki(ctx, f.soloProject)
+	elsewhere, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.soloProject})
 	require.NoError(t, err)
 
 	create := func(wikiID string, userID string, parent *string, title string) string {

@@ -563,6 +563,24 @@
     });
   }
 
+  // the wikis of a team (on each of its paths), a department and an organization, which don't need projects
+  if (AppConfig.FeatureWiki) {
+    for (const owner of [
+      `${appRoutes.team}/:teamId`,
+      `${appRoutes.organization}/:organizationId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId`,
+      `${appRoutes.organization}/:organizationId`,
+    ]) {
+      router.on(`${owner}/wiki`, params => {
+        showPage(() => import('./pages/wiki/OwnerWiki.svelte'), params, 'owner-wiki');
+      });
+      router.on(`${owner}/wiki/:pageId`, params => {
+        showPage(() => import('./pages/wiki/OwnerWiki.svelte'), params, 'owner-wiki');
+      });
+    }
+  }
+
   if (FeatureHealthCheck) {
     const teamRoutes = [
       `${appRoutes.team}/:teamId`,

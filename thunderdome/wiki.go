@@ -31,6 +31,14 @@ var (
 	ErrWikiPageForbidden = errors.New("WIKI_PAGE_FORBIDDEN")
 )
 
+// WikiScope says whose wiki it is, which is one of these
+type WikiScope struct {
+	ProjectID      string
+	TeamID         string
+	DepartmentID   string
+	OrganizationID string
+}
+
 // WikiPageInput is what a save of a page holds
 type WikiPageInput struct {
 	Title    string

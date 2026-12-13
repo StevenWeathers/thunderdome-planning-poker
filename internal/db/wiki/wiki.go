@@ -25,29 +25,45 @@ type Service struct {
 	Storage *storage.Store
 }
 
-// ProjectWikiID gets the ID of the project's wiki, empty when nothing has been written in it yet
-func (s *Service) ProjectWikiID(ctx context.Context, projectID string) (string, error) {
+// owner is the column that says whose wiki it is, and the owner's ID
+func owner(scope thunderdome.WikiScope) (column string, id string) {
+	switch {
+	case scope.ProjectID != "":
+		return "project_id", scope.ProjectID
+	case scope.TeamID != "":
+		return "team_id", scope.TeamID
+	case scope.DepartmentID != "":
+		return "department_id", scope.DepartmentID
+	default:
+		return "organization_id", scope.OrganizationID
+	}
+}
+
+// WikiID gets the ID of the owner's wiki, empty when nothing has been written in it yet
+func (s *Service) WikiID(ctx context.Context, scope thunderdome.WikiScope) (string, error) {
+	column, ownerID := owner(scope)
 	var id string
-	err := s.DB.QueryRowContext(ctx, `SELECT id FROM thunderdome.wiki WHERE project_id = $1`, projectID).Scan(&id)
+	err := s.DB.QueryRowContext(ctx, `SELECT id FROM thunderdome.wiki WHERE `+column+` = $1`, ownerID).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", nil
 	}
 	if err != nil {
-		return "", fmt.Errorf("get project wiki error: %w", err)
+		return "", fmt.Errorf("get wiki error: %w", err)
 	}
 
 	return id, nil
 }
 
-// EnsureProjectWiki gets the ID of the project's wiki, making it if there is none
-func (s *Service) EnsureProjectWiki(ctx context.Context, projectID string) (string, error) {
+// EnsureWiki gets the ID of the owner's wiki, making it if there is none
+func (s *Service) EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error) {
+	column, ownerID := owner(scope)
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.wiki (project_id) VALUES ($1) ON CONFLICT (project_id) DO NOTHING`, projectID,
+		`INSERT INTO thunderdome.wiki (`+column+`) VALUES ($1) ON CONFLICT (`+column+`) DO NOTHING`, ownerID,
 	); err != nil {
-		return "", fmt.Errorf("create project wiki error: %w", err)
+		return "", fmt.Errorf("create wiki error: %w", err)
 	}
 
-	return s.ProjectWikiID(ctx, projectID)
+	return s.WikiID(ctx, scope)
 }
 
 // ListPages gets the wiki's pages, in order among their siblings

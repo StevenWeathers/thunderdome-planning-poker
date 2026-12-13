@@ -15,7 +15,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-func (s *wikiStub) CreateProjectImage(_ context.Context, _ string, _ string, _ string, image thunderdome.ProjectImage,
+func (s *wikiStub) CreateImage(_ context.Context, _ thunderdome.WikiScope, _ string, _ string, image thunderdome.ProjectImage,
 	maxTotal int64,
 ) (string, error) {
 	s.calls++

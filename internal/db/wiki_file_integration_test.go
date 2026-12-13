@@ -24,15 +24,15 @@ func TestWikiImages(t *testing.T) {
 	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
 	f := newProjectFixture(insert)
 	author := insertUser(t, d)
-	wikiID, err := svc.EnsureProjectWiki(ctx, f.teamProject)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
 	require.NoError(t, err)
-	otherWiki, err := svc.EnsureProjectWiki(ctx, f.soloProject)
+	otherWiki, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.soloProject})
 	require.NoError(t, err)
 
 	picture := thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("pixels")}
 	size := int64(len(picture.Data))
 	upload := func(maxTotal int64) (string, error) {
-		return svc.CreateProjectImage(ctx, f.teamProject, wikiID, author, picture, maxTotal)
+		return svc.CreateImage(ctx, thunderdome.WikiScope{ProjectID: f.teamProject}, wikiID, author, picture, maxTotal)
 	}
 	itemUpload := func(maxTotal int64) (string, error) {
 		return items.CreateImage(ctx, f.teamProject, author, picture, maxTotal)
@@ -72,7 +72,7 @@ func TestWikiImages(t *testing.T) {
 		_, err = upload(3*size - 1)
 		assert.ErrorIs(t, err, thunderdome.ErrImageQuotaReached)
 		assert.Equal(t, 1, filesIn(t, dir), "a refused image leaves no file behind")
-		_, err = svc.CreateProjectImage(ctx, f.soloProject, otherWiki, author, picture, size)
+		_, err = svc.CreateImage(ctx, thunderdome.WikiScope{ProjectID: f.soloProject}, otherWiki, author, picture, size)
 		assert.NoError(t, err, "another project has its own total")
 	})
 

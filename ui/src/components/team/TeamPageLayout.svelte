@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Package, Route, HeartPulse, Settings } from '@lucide/svelte';
+  import { Users, User, Package, Route, HeartPulse, BookOpen, Settings } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
 
@@ -16,7 +16,7 @@
 
   let { activePage = 'Team', children, teamId, organizationId, departmentId }: Props = $props();
 
-  const { FeatureProject, FeatureHealthCheck } = AppConfig;
+  const { FeatureProject, FeatureHealthCheck, FeatureWiki } = AppConfig;
 
   let routePrefix = $derived(
     departmentId
@@ -57,6 +57,13 @@
             path: `${routePrefix}/roadmaps`,
             icon: Route,
             enabled: FeatureProject,
+          },
+          {
+            name: 'Wiki',
+            label: $LL.wiki(),
+            path: `${routePrefix}/wiki`,
+            icon: BookOpen,
+            enabled: !!FeatureWiki,
           },
           {
             name: 'Health Checks',

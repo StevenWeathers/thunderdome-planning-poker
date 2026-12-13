@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Building, User, Users, Package, Route, Network, Settings } from '@lucide/svelte';
+  import { Building, User, Users, Package, Route, Network, BookOpen, Settings } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -12,7 +12,7 @@
 
   let { activePage = 'Organization', children, organizationId }: Props = $props();
 
-  const { FeatureProject } = AppConfig;
+  const { FeatureProject, FeatureWiki } = AppConfig;
 
   // Organization pages configuration
   let organizationPages: PageItem[] = $derived(
@@ -59,6 +59,13 @@
             path: `${appRoutes.organization}/${organizationId}/roadmaps`,
             icon: Route,
             enabled: FeatureProject,
+          },
+          {
+            name: 'Wiki',
+            label: $LL.wiki(),
+            path: `${appRoutes.organization}/${organizationId}/wiki`,
+            icon: BookOpen,
+            enabled: !!FeatureWiki,
           },
           {
             name: 'Settings',

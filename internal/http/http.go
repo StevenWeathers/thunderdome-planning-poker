@@ -896,6 +896,25 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle(prefix+"/api/mcp", a.userOnly(a.subscribedUserOnly(a.handleMCP(router))))
 	}
 
+	// the wikis of organizations, departments and teams (on each of its paths), which don't need projects
+	if a.Config.FeatureWiki {
+		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
+		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/departments/{departmentId}/wiki", "departmentId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
+		for _, teamPath := range []string{
+			"/api/teams/{teamId}",
+			"/api/organizations/{orgId}/teams/{teamId}",
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+		} {
+			a.wikiRoutes(router, prefix+teamPath+"/wiki", "teamId",
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) },
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
+		}
+	}
+
 	if a.Config.FeatureProject {
 		// Projects
 		// Organization projects
@@ -1100,25 +1119,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/features", projectAdmin(a.handleSetProjectFeatures()))
 		if a.Config.FeatureWiki {
 			// viewers read, and an archived project's pages can't be changed
-			wikiPages := prefix + "/api/projects/{projectId}/wiki/pages"
-			router.Handle("GET "+wikiPages, projectUser(a.handleGetWikiPages()))
-			router.Handle("POST "+wikiPages, projectUser(a.handleWikiPageCreate()))
-			router.Handle("GET "+wikiPages+"/{pageId}", projectUser(a.handleGetWikiPage()))
-			router.Handle("PUT "+wikiPages+"/{pageId}", projectUser(a.handleWikiPageUpdate()))
-			router.Handle("PUT "+wikiPages+"/{pageId}/position", projectUser(a.handleWikiPageMove()))
-			router.Handle("DELETE "+wikiPages+"/{pageId}", projectUser(a.handleWikiPageDelete()))
-			router.Handle("GET "+wikiPages+"/{pageId}/versions", projectUser(a.handleGetWikiPageVersions()))
-			router.Handle("GET "+wikiPages+"/{pageId}/versions/{version}", projectUser(a.handleGetWikiPageVersion()))
-			wikiTrash := prefix + "/api/projects/{projectId}/wiki/trash"
-			router.Handle("GET "+wikiTrash, projectUser(a.handleGetWikiTrash()))
-			router.Handle("POST "+wikiTrash+"/{pageId}/restore", projectUser(a.handleWikiPageRestore()))
-			router.Handle("DELETE "+wikiTrash+"/{pageId}", projectAdmin(a.handleWikiPagePurge()))
-			// images already uploaded stay readable when uploads are turned off
-			wikiFiles := prefix + "/api/projects/{projectId}/wiki/files"
-			router.Handle("GET "+wikiFiles+"/{imageId}", projectUser(a.handleGetWikiImage()))
-			if a.Config.FeatureProjectImageUploads {
-				router.Handle("POST "+wikiFiles, projectUser(a.handleWikiImageUpload()))
-			}
+			a.wikiRoutes(router, prefix+"/api/projects/{projectId}/wiki", "projectId", projectUser, projectAdmin)
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))
