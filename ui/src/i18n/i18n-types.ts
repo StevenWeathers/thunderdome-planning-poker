@@ -13889,6 +13889,166 @@ type RootTranslation = {
 	 * T​h​a​t​ ​t​o​o​k​ ​t​o​o​ ​l​o​n​g​.​ ​S​i​g​n​ ​i​n​ ​a​g​a​i​n​ ​t​o​ ​l​i​n​k​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
 	 */
 	orgSSOLinkPassExpired: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O
+	 */
+	adminPageOrganizationSSO: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O
+	 */
+	adminOrgSSOTitle: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​i​s​ ​a​v​a​i​l​a​b​l​e​ ​o​n​ ​t​h​i​s​ ​i​n​s​t​a​n​c​e​.
+	 */
+	adminOrgSSOAvailable: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​i​s​ ​u​n​a​v​a​i​l​a​b​l​e​ ​o​n​ ​t​h​i​s​ ​i​n​s​t​a​n​c​e​.​ ​F​i​x​ ​t​h​e​ ​f​o​l​l​o​w​i​n​g​,​ ​t​h​e​n​ ​r​e​s​t​a​r​t​:
+	 */
+	adminOrgSSOUnavailable: string
+	/**
+	 * I​t​ ​i​s​ ​s​w​i​t​c​h​e​d​ ​o​f​f​ ​(​a​u​t​h​.​o​r​g​_​s​s​o​.​e​n​a​b​l​e​d​)​.
+	 */
+	adminOrgSSOReasonDisabled: string
+	/**
+	 * T​h​e​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​ ​m​e​t​h​o​d​ ​i​s​ ​n​o​t​ ​"​n​o​r​m​a​l​"​.
+	 */
+	adminOrgSSOReasonAuthMethod: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​a​r​e​ ​d​i​s​a​b​l​e​d​.
+	 */
+	adminOrgSSOReasonOrganizations: string
+	/**
+	 * T​h​e​ ​A​E​S​ ​k​e​y​ ​(​c​o​n​f​i​g​.​a​e​s​_​h​a​s​h​k​e​y​)​ ​i​s​ ​u​n​s​e​t​ ​o​r​ ​s​t​i​l​l​ ​t​h​e​ ​p​u​b​l​i​c​ ​d​e​f​a​u​l​t​.
+	 */
+	adminOrgSSOReasonAesKey: string
+	/**
+	 * T​h​i​s​ ​s​e​r​v​e​r​ ​s​e​n​d​s​ ​e​m​a​i​l​,​ ​s​o​ ​m​e​m​b​e​r​s​ ​c​a​n​ ​c​o​n​f​i​r​m​ ​t​h​e​i​r​ ​e​m​a​i​l​ ​t​o​ ​m​o​v​e​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​s​.
+	 */
+	adminOrgSSOEmailOn: string
+	/**
+	 * T​h​i​s​ ​s​e​r​v​e​r​ ​c​a​n​'​t​ ​s​e​n​d​ ​e​m​a​i​l​,​ ​s​o​ ​m​e​m​b​e​r​s​ ​c​a​n​'​t​ ​c​o​n​f​i​r​m​ ​t​h​e​i​r​ ​e​m​a​i​l​ ​t​o​ ​m​o​v​e​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​s​.
+	 */
+	adminOrgSSOEmailOff: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​s​ ​n​e​e​d​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​t​o​ ​u​s​e​ ​S​S​O​.
+	 */
+	adminOrgSSOSubscriptionRequired: string
+	/**
+	 * P​r​i​v​a​t​e​ ​n​e​t​w​o​r​k​s​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​s​ ​m​a​y​ ​b​e​ ​o​n​:​ ​{​c​o​u​n​t​}
+	 * @param {unknown} count
+	 */
+	adminOrgSSOPrivateNetworks: RequiredParams<'count'>
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	adminOrgSSOOrganization: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	adminOrgSSOStatus: string
+	/**
+	 * I​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r
+	 */
+	adminOrgSSOIssuer: string
+	/**
+	 * D​o​m​a​i​n​s
+	 */
+	adminOrgSSODomains: string
+	/**
+	 * A​c​c​o​u​n​t​s
+	 */
+	adminOrgSSOAccounts: string
+	/**
+	 * E​m​e​r​g​e​n​c​y​ ​a​c​t​i​o​n​s
+	 */
+	adminOrgSSOActions: string
+	/**
+	 * O​f​f
+	 */
+	adminOrgSSOOff: string
+	/**
+	 * O​n
+	 */
+	adminOrgSSOOn: string
+	/**
+	 * R​e​q​u​i​r​e​d
+	 */
+	adminOrgSSORequired: string
+	/**
+	 * N​o​t​ ​t​e​s​t​e​d
+	 */
+	adminOrgSSONotTested: string
+	/**
+	 * N​o​ ​s​u​b​s​c​r​i​p​t​i​o​n
+	 */
+	adminOrgSSOUnsubscribed: string
+	/**
+	 * {​v​e​r​i​f​i​e​d​}​ ​v​e​r​i​f​i​e​d​,​ ​{​f​a​i​l​i​n​g​}​ ​f​a​i​l​i​n​g​,​ ​{​p​e​n​d​i​n​g​}​ ​p​e​n​d​i​n​g
+	 * @param {unknown} failing
+	 * @param {unknown} pending
+	 * @param {unknown} verified
+	 */
+	adminOrgSSODomainsSummary: RequiredParams<'failing' | 'pending' | 'verified'>
+	/**
+	 * {​l​i​n​k​e​d​}​ ​l​i​n​k​e​d​,​ ​{​u​n​l​i​n​k​e​d​}​ ​n​o​t​ ​l​i​n​k​e​d
+	 * @param {unknown} linked
+	 * @param {unknown} unlinked
+	 */
+	adminOrgSSOAccountsSummary: RequiredParams<'linked' | 'unlinked'>
+	/**
+	 * N​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​a​s​ ​s​e​t​ ​u​p​ ​S​S​O​.
+	 */
+	adminOrgSSOEmpty: string
+	/**
+	 * S​t​o​p​ ​r​e​q​u​i​r​i​n​g
+	 */
+	adminOrgSSOUnenforce: string
+	/**
+	 * S​t​o​p​ ​r​e​q​u​i​r​i​n​g​ ​S​S​O​ ​f​o​r​ ​{​n​a​m​e​}​?​ ​M​e​m​b​e​r​s​ ​c​a​n​ ​s​i​g​n​ ​i​n​ ​a​n​o​t​h​e​r​ ​w​a​y​ ​a​g​a​i​n​,​ ​a​n​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​b​r​e​a​k​-​g​l​a​s​s​ ​a​d​m​i​n​ ​i​s​ ​c​l​e​a​r​e​d​.
+	 * @param {unknown} name
+	 */
+	adminOrgSSOUnenforceConfirm: RequiredParams<'name'>
+	/**
+	 * T​u​r​n​ ​o​f​f
+	 */
+	adminOrgSSODisable: string
+	/**
+	 * T​u​r​n​ ​o​f​f​ ​S​S​O​ ​f​o​r​ ​{​n​a​m​e​}​?​ ​I​t​s​ ​S​S​O​ ​s​e​s​s​i​o​n​s​ ​e​n​d​ ​a​n​d​ ​m​e​m​b​e​r​s​ ​s​i​g​n​ ​i​n​ ​a​n​o​t​h​e​r​ ​w​a​y​.
+	 * @param {unknown} name
+	 */
+	adminOrgSSODisableConfirm: RequiredParams<'name'>
+	/**
+	 * S​S​O​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​r​e​q​u​i​r​e​d​.
+	 */
+	adminOrgSSOUnenforced: string
+	/**
+	 * S​S​O​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f​.
+	 */
+	adminOrgSSODisabled: string
+	/**
+	 * T​h​a​t​ ​c​h​a​n​g​e​ ​w​a​s​ ​a​l​r​e​a​d​y​ ​m​a​d​e​.
+	 */
+	adminOrgSSOAlreadyStopped: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​S​S​O​.
+	 */
+	adminOrgSSOStopError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​S​S​O​ ​o​v​e​r​v​i​e​w​.
+	 */
+	adminOrgSSOLoadError: string
+	/**
+	 * C​o​n​f​i​g​u​r​e​d​ ​S​S​O
+	 */
+	ssoConfigured: string
+	/**
+	 * A​c​t​i​v​e​ ​S​S​O
+	 */
+	ssoActive: string
+	/**
+	 * R​e​q​u​i​r​e​d​ ​S​S​O
+	 */
+	ssoRequired: string
 }
 
 export type TranslationFunctions = {
@@ -27298,6 +27458,158 @@ export type TranslationFunctions = {
 	 * That took too long. Sign in again to link your account.
 	 */
 	orgSSOLinkPassExpired: () => LocalizedString
+	/**
+	 * Organization SSO
+	 */
+	adminPageOrganizationSSO: () => LocalizedString
+	/**
+	 * Organization SSO
+	 */
+	adminOrgSSOTitle: () => LocalizedString
+	/**
+	 * Organization SSO is available on this instance.
+	 */
+	adminOrgSSOAvailable: () => LocalizedString
+	/**
+	 * Organization SSO is unavailable on this instance. Fix the following, then restart:
+	 */
+	adminOrgSSOUnavailable: () => LocalizedString
+	/**
+	 * It is switched off (auth.org_sso.enabled).
+	 */
+	adminOrgSSOReasonDisabled: () => LocalizedString
+	/**
+	 * The authentication method is not "normal".
+	 */
+	adminOrgSSOReasonAuthMethod: () => LocalizedString
+	/**
+	 * Organizations are disabled.
+	 */
+	adminOrgSSOReasonOrganizations: () => LocalizedString
+	/**
+	 * The AES key (config.aes_hashkey) is unset or still the public default.
+	 */
+	adminOrgSSOReasonAesKey: () => LocalizedString
+	/**
+	 * This server sends email, so members can confirm their email to move identity providers.
+	 */
+	adminOrgSSOEmailOn: () => LocalizedString
+	/**
+	 * This server can't send email, so members can't confirm their email to move identity providers.
+	 */
+	adminOrgSSOEmailOff: () => LocalizedString
+	/**
+	 * Organizations need a subscription to use SSO.
+	 */
+	adminOrgSSOSubscriptionRequired: () => LocalizedString
+	/**
+	 * Private networks identity providers may be on: {count}
+	 */
+	adminOrgSSOPrivateNetworks: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Organization
+	 */
+	adminOrgSSOOrganization: () => LocalizedString
+	/**
+	 * Status
+	 */
+	adminOrgSSOStatus: () => LocalizedString
+	/**
+	 * Identity provider
+	 */
+	adminOrgSSOIssuer: () => LocalizedString
+	/**
+	 * Domains
+	 */
+	adminOrgSSODomains: () => LocalizedString
+	/**
+	 * Accounts
+	 */
+	adminOrgSSOAccounts: () => LocalizedString
+	/**
+	 * Emergency actions
+	 */
+	adminOrgSSOActions: () => LocalizedString
+	/**
+	 * Off
+	 */
+	adminOrgSSOOff: () => LocalizedString
+	/**
+	 * On
+	 */
+	adminOrgSSOOn: () => LocalizedString
+	/**
+	 * Required
+	 */
+	adminOrgSSORequired: () => LocalizedString
+	/**
+	 * Not tested
+	 */
+	adminOrgSSONotTested: () => LocalizedString
+	/**
+	 * No subscription
+	 */
+	adminOrgSSOUnsubscribed: () => LocalizedString
+	/**
+	 * {verified} verified, {failing} failing, {pending} pending
+	 */
+	adminOrgSSODomainsSummary: (arg: { failing: unknown, pending: unknown, verified: unknown }) => LocalizedString
+	/**
+	 * {linked} linked, {unlinked} not linked
+	 */
+	adminOrgSSOAccountsSummary: (arg: { linked: unknown, unlinked: unknown }) => LocalizedString
+	/**
+	 * No organization has set up SSO.
+	 */
+	adminOrgSSOEmpty: () => LocalizedString
+	/**
+	 * Stop requiring
+	 */
+	adminOrgSSOUnenforce: () => LocalizedString
+	/**
+	 * Stop requiring SSO for {name}? Members can sign in another way again, and the organization's break-glass admin is cleared.
+	 */
+	adminOrgSSOUnenforceConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Turn off
+	 */
+	adminOrgSSODisable: () => LocalizedString
+	/**
+	 * Turn off SSO for {name}? Its SSO sessions end and members sign in another way.
+	 */
+	adminOrgSSODisableConfirm: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * SSO is no longer required.
+	 */
+	adminOrgSSOUnenforced: () => LocalizedString
+	/**
+	 * SSO is turned off.
+	 */
+	adminOrgSSODisabled: () => LocalizedString
+	/**
+	 * That change was already made.
+	 */
+	adminOrgSSOAlreadyStopped: () => LocalizedString
+	/**
+	 * Couldn't change the organization's SSO.
+	 */
+	adminOrgSSOStopError: () => LocalizedString
+	/**
+	 * Couldn't load the SSO overview.
+	 */
+	adminOrgSSOLoadError: () => LocalizedString
+	/**
+	 * Configured SSO
+	 */
+	ssoConfigured: () => LocalizedString
+	/**
+	 * Active SSO
+	 */
+	ssoActive: () => LocalizedString
+	/**
+	 * Required SSO
+	 */
+	ssoRequired: () => LocalizedString
 }
 
 export type Formatters = {}

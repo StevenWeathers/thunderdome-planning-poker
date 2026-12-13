@@ -49,6 +49,7 @@ describe('Pricing page', () => {
       'Attach files to stories',
       'Squad Health Checks with anonymous responses and custom templates',
       'Share custom templates, tags and estimation scales across all your teams',
+      'Single sign-on: let members sign in through your own OpenID Connect identity provider, and require it for your email domains',
     ]) {
       await expect.element(page.getByText(feature)).toBeInTheDocument();
     }
@@ -117,6 +118,13 @@ describe('Pricing page', () => {
     await expect.element(premiumItem('Custom Retrospective Templates')).toHaveTextContent('Team');
     await expect
       .element(premiumItem('Share custom templates, tags and estimation scales across all your teams'))
+      .toHaveTextContent('Organization');
+    await expect
+      .element(
+        premiumItem(
+          'Single sign-on: let members sign in through your own OpenID Connect identity provider, and require it for your email domains',
+        ),
+      )
       .toHaveTextContent('Organization');
   });
 

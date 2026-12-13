@@ -49,3 +49,32 @@ export interface OrgSSOLinkOption {
   organizationName: string;
   linked: boolean;
 }
+
+/** Why organization SSO can't be used on the instance, from the server's configuration */
+export type OrgSSOUnavailableReason = 'disabled' | 'auth_method' | 'organizations' | 'aes_key';
+
+export interface OrgSSOAdminStatus {
+  available: boolean;
+  reasons: OrgSSOUnavailableReason[];
+  emailConfirmation: boolean;
+  subscriptionRequired: boolean;
+  allowedPrivateNetworks: number;
+}
+
+export interface OrgSSOOverview {
+  organizationId: string;
+  organizationName: string;
+  issuerUrl: string;
+  enabled: boolean;
+  enforced: boolean;
+  tested: boolean;
+  breakGlassName: string;
+  subscribed: boolean;
+  domainsVerified: number;
+  domainsFailing: number;
+  domainsPending: number;
+  linkedAccounts: number;
+  unlinkedAccounts: number;
+  createdAt: string;
+  updatedAt: string;
+}

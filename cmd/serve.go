@@ -371,6 +371,7 @@ func serve(embedUseOS bool) {
 			RequireVerifiedEmail:         emailVerificationRequired,
 			OrgSSOEnabled:                orgSSOEnabled,
 			OrgSSOAllowedPrefixes:        orgSSOAllowedPrefixes,
+			OrgSSOUnavailable:            c.OrgSSOUnavailableReasons(),
 			SMTPEnabled:                  c.Smtp.Enabled,
 			TrustedProxies:               trustedProxies,
 			FeaturePoker:                 c.Feature.Poker,

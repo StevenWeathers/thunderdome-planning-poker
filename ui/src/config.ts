@@ -58,6 +58,7 @@ const appRoutes = {
   adminStoryboards: `${adminPrefix}/storyboards`,
   adminTeams: `${adminPrefix}/teams`,
   adminOrganizations: `${adminPrefix}/organizations`,
+  adminOrganizationSSO: `${adminPrefix}/organization-sso`,
   adminApiKeys: `${adminPrefix}/apikeys`,
   adminAlerts: `${adminPrefix}/alerts`,
   adminUsers: `${adminPrefix}/users`,

@@ -510,6 +510,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}
 	router.Handle("PATCH "+prefix+"/api/admin/users/{userId}/password", a.userOnly(a.adminOnly(a.handleAdminUpdateUserPassword())))
 	router.Handle("GET "+prefix+"/api/admin/organizations", a.userOnly(a.adminOnly(a.handleGetOrganizations())))
+	// they change how an organization's members sign in, so need a signed in session, not an API key
+	router.Handle("GET "+prefix+"/api/admin/organization-sso", a.userOnly(a.signedInOnly(a.adminOnly(a.handleAdminGetOrgSSO()))))
+	router.Handle("POST "+prefix+"/api/admin/organizations/{orgId}/sso/unenforce", a.userOnly(a.signedInOnly(a.adminOnly(a.handleAdminOrgSSOUnenforce()))))
+	router.Handle("POST "+prefix+"/api/admin/organizations/{orgId}/sso/disable", a.userOnly(a.signedInOnly(a.adminOnly(a.handleAdminOrgSSODisable()))))
 	router.Handle("GET "+prefix+"/api/admin/teams", a.userOnly(a.adminOnly(a.handleGetTeams())))
 	router.Handle("GET "+prefix+"/api/admin/apikeys", a.userOnly(a.adminOnly(a.handleGetAPIKeys())))
 	router.Handle("GET "+prefix+"/api/admin/search/users/email", a.userOnly(a.adminOnly(a.handleSearchRegisteredUsersByEmail())))

@@ -220,8 +220,27 @@ func parsePrefixes(entries []string) ([]netip.Prefix, error) {
 // needs normal authentication and organizations, and an AES key that isn't the public default, as client secrets
 // sealed with that could be read by anyone with the database.
 func (c Config) OrgSSOEnabled() bool {
-	return c.Auth.Method == defaultAuthMethod && c.Auth.OrgSSO.Enabled && c.Config.OrganizationsEnabled &&
-		c.Config.AesHashkey != "" && !c.UsesDefaultAESHashKey()
+	return len(c.OrgSSOUnavailableReasons()) == 0
+}
+
+// OrgSSOUnavailableReasons says why organizations can't sign their members in through their own identity provider,
+// as codes for the instance admin: disabled, auth_method, organizations and aes_key. It is empty when they can.
+func (c Config) OrgSSOUnavailableReasons() []string {
+	reasons := make([]string, 0)
+	if !c.Auth.OrgSSO.Enabled {
+		reasons = append(reasons, "disabled")
+	}
+	if c.Auth.Method != defaultAuthMethod {
+		reasons = append(reasons, "auth_method")
+	}
+	if !c.Config.OrganizationsEnabled {
+		reasons = append(reasons, "organizations")
+	}
+	if c.Config.AesHashkey == "" || c.UsesDefaultAESHashKey() {
+		reasons = append(reasons, "aes_key")
+	}
+
+	return reasons
 }
 
 // OrgSSOAllowedPrefixes parses auth.org_sso.allowed_private_networks, where a bare address is a range of one. It returns

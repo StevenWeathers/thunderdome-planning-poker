@@ -139,6 +139,9 @@ const (
 	OrgSSOEventConfirmationSent   = "confirmation_sent"
 	OrgSSOEventSessionsRevoked    = "sessions_revoked"
 	OrgSSOEventSubscriptionLapsed = "subscription_lapsed"
+	// OrgSSOEventAdminAction records an instance admin stopping an organization's SSO or its requirement, with the
+	// action in its detail, next to the usual disabled or unenforced event
+	OrgSSOEventAdminAction = "admin_action"
 )
 
 // Organization SSO domain states
@@ -273,6 +276,29 @@ type OrgSSORoute struct {
 	OrganizationID string `json:"organizationId"`
 	// Required is whether the organization requires its SSO for the address
 	Required bool `json:"required"`
+}
+
+// OrgSSOOverview is an organization with SSO set up as an instance admin sees it, without its secret
+type OrgSSOOverview struct {
+	OrganizationID   string `json:"organizationId"`
+	OrganizationName string `json:"organizationName"`
+	IssuerURL        string `json:"issuerUrl"`
+	Enabled          bool   `json:"enabled"`
+	Enforced         bool   `json:"enforced"`
+	Tested           bool   `json:"tested"`
+	// BreakGlassName is who can still sign in with a password while it is required, empty when no one is set
+	BreakGlassName string `json:"breakGlassName"`
+	// Subscribed is whether the organization may use SSO, which on the hosted service needs a subscription
+	Subscribed bool `json:"subscribed"`
+	// DomainsVerified are passing their checks, DomainsFailing lost their DNS record, DomainsPending aren't verified yet
+	DomainsVerified int `json:"domainsVerified"`
+	DomainsFailing  int `json:"domainsFailing"`
+	DomainsPending  int `json:"domainsPending"`
+	// LinkedAccounts have an identity of the SSO, UnlinkedAccounts are in its verified domains and don't
+	LinkedAccounts   int       `json:"linkedAccounts"`
+	UnlinkedAccounts int       `json:"unlinkedAccounts"`
+	CreatedAt        time.Time `json:"createdAt"`
+	UpdatedAt        time.Time `json:"updatedAt"`
 }
 
 // OrgSSOLinkOption is an organization whose SSO a user may link their account to, or already has

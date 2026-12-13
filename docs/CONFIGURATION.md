@@ -437,6 +437,10 @@ auth:
 - **Rate limits.** Sign in, callback, domain discovery, confirmation and link passes are limited to 30 requests a minute per client
   address. Saving, testing and verifying are limited to 20 every 15 minutes per admin.
 - Changes, domain claims, sign ins and refused sign ins are recorded in the organization's SSO audit log.
+- **Instance admin page.** Admins see every organization's SSO status at `/admin/organization-sso`, and why the feature
+  is unavailable when it is. They can stop requiring SSO or turn it off for an organization (`POST
+  /api/admin/organizations/{orgId}/sso/unenforce` and `/disable`), but never turn it on or change its identity
+  provider. These need a signed-in session, not an API key, and are audited as `admin_action`.
 - Register `https://<your domain><path prefix>/oauth/org/<organization id>/callback` with the identity provider. The
   settings page shows the exact URL.
 

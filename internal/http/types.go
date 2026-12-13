@@ -95,6 +95,8 @@ type Config struct {
 	OrgSSOEnabled bool
 	// OrgSSOAllowedPrefixes are private ranges identity providers may be reached at
 	OrgSSOAllowedPrefixes []netip.Prefix
+	// OrgSSOUnavailable is why organizations can't set up SSO, for the instance admin, empty when they can
+	OrgSSOUnavailable []string
 	// Whether email is sent, which confirming an email an identity provider didn't verify needs
 	SMTPEnabled bool
 	// Feature flag for Poker Planning
@@ -362,6 +364,7 @@ type OrgSSODataSvc interface {
 	ClearLinkPassMFA(ctx context.Context, token string) error
 	ConsumeLinkPass(ctx context.Context, token string) (*thunderdome.OrgSSOLinkPass, error)
 	CountUnlinked(ctx context.Context, orgID string) (int, error)
+	ListOverview(ctx context.Context, limit int, offset int) ([]*thunderdome.OrgSSOOverview, int, error)
 }
 
 type CheckinDataSvc interface {

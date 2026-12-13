@@ -300,6 +300,9 @@
   router.on(`${appRoutes.adminUsers}`, () => {
     showPage(() => import('./pages/admin/user/Users.svelte'), {}, 'admin-users');
   });
+  router.on(`${appRoutes.adminOrganizationSSO}`, () => {
+    showPage(() => import('./pages/admin/team/OrganizationSSO.svelte'), {}, 'admin-organization-sso');
+  });
   router.on(`${appRoutes.adminOrganizations}`, () => {
     showPage(() => import('./pages/admin/team/Organizations.svelte'), {}, 'admin-organizations');
   });

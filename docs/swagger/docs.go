@@ -612,6 +612,69 @@ const docTemplate = `{
                 ]
             }
         },
+        "/admin/organization-sso": {
+            "get": {
+                "description": "Gets whether organizations can set up SSO on this server, and why not, and the organizations that\ndid, with whether it is on and required, their domains and how many accounts have linked. Admins\nonly, from a signed in session.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get Organization SSO Overview",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from, should be multiplied by limit or 0",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.orgSSOAdminResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/admin/organizations": {
             "get": {
                 "description": "Get a list of organizations",
@@ -656,6 +719,158 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/organizations/{orgId}/sso/disable": {
+            "post": {
+                "description": "Turns an organization's SSO off and ends the sessions that came through it, for when its identity\nprovider can't be fixed by its admins. Its configuration, domains and linked accounts are kept, and\nso are API keys made in SSO sessions. Recorded in the organization's SSO audit log. Admins only,\nfrom a signed in session.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Turn Off Organization SSO",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.OrgSSOConfig"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/admin/organizations/{orgId}/sso/unenforce": {
+            "post": {
+                "description": "Stops an organization requiring its SSO, so its members can sign in other ways again, for when its\nidentity provider is down and no break-glass admin can sign in. SSO stays on and the organization's\nbreak-glass admin is cleared. Recorded in the organization's SSO audit log. Admins only, from a signed\nin session.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Stop Requiring Organization SSO",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.OrgSSOConfig"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -55689,6 +55904,48 @@ const docTemplate = `{
                 }
             }
         },
+        "http.orgSSOAdminResponse": {
+            "type": "object",
+            "properties": {
+                "organizations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrgSSOOverview"
+                    }
+                },
+                "status": {
+                    "$ref": "#/definitions/http.orgSSOAdminStatus"
+                }
+            }
+        },
+        "http.orgSSOAdminStatus": {
+            "type": "object",
+            "properties": {
+                "allowedPrivateNetworks": {
+                    "description": "AllowedPrivateNetworks is how many private address ranges identity providers may be reached at",
+                    "type": "integer"
+                },
+                "available": {
+                    "description": "Available is whether organizations can set up SSO on this server",
+                    "type": "boolean"
+                },
+                "emailConfirmation": {
+                    "description": "EmailConfirmation is whether the server sends email, which confirming an email the identity provider didn't\nverify, and moving identities to another identity provider, need",
+                    "type": "boolean"
+                },
+                "reasons": {
+                    "description": "Reasons are why it isn't: disabled, auth_method, organizations or aes_key",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "subscriptionRequired": {
+                    "description": "SubscriptionRequired is whether an organization needs a subscription to use SSO",
+                    "type": "boolean"
+                }
+            }
+        },
         "http.orgSSOConfigRequestBody": {
             "type": "object",
             "required": [
@@ -57688,6 +57945,15 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "openSupportTicketCount": {
+                    "type": "integer"
+                },
+                "orgSSOActiveCount": {
+                    "type": "integer"
+                },
+                "orgSSOConfiguredCount": {
+                    "type": "integer"
+                },
+                "orgSSORequiredCount": {
                     "type": "integer"
                 },
                 "orgSubscriptionActiveCount": {
@@ -60286,6 +60552,60 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "organizationName": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.OrgSSOOverview": {
+            "type": "object",
+            "properties": {
+                "breakGlassName": {
+                    "description": "BreakGlassName is who can still sign in with a password while it is required, empty when no one is set",
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "domainsFailing": {
+                    "type": "integer"
+                },
+                "domainsPending": {
+                    "type": "integer"
+                },
+                "domainsVerified": {
+                    "description": "DomainsVerified are passing their checks, DomainsFailing lost their DNS record, DomainsPending aren't verified yet",
+                    "type": "integer"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "enforced": {
+                    "type": "boolean"
+                },
+                "issuerUrl": {
+                    "type": "string"
+                },
+                "linkedAccounts": {
+                    "description": "LinkedAccounts have an identity of the SSO, UnlinkedAccounts are in its verified domains and don't",
+                    "type": "integer"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "subscribed": {
+                    "description": "Subscribed is whether the organization may use SSO, which on the hosted service needs a subscription",
+                    "type": "boolean"
+                },
+                "tested": {
+                    "type": "boolean"
+                },
+                "unlinkedAccounts": {
+                    "type": "integer"
+                },
+                "updatedAt": {
                     "type": "string"
                 }
             }

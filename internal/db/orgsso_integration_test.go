@@ -714,3 +714,53 @@ func TestOrgSSOFlowsAreSingleUse(t *testing.T) {
 		assert.Equal(t, "pending@example.org", got.Assertion.Email)
 	})
 }
+
+func TestOrgSSOListOverview(t *testing.T) {
+	f := newOrgSSOFixture(t)
+	ctx := context.Background()
+
+	// a second organization that sorts first, with SSO saved but never tested, and a domain still pending
+	earlyOrg := insertID(t, f.d, `INSERT INTO thunderdome.organization (name) VALUES ('aaa') RETURNING id`)
+	_, err := f.sso.SaveConfig(ctx, earlyOrg, f.adminID, "https://other.example.test", "client", "secret")
+	require.NoError(t, err)
+	_, err = f.sso.AddDomain(ctx, earlyOrg, f.adminID, "pending.example")
+	require.NoError(t, err)
+
+	// example.org has the admin already; add one linked member, one unlinked member, a guest and a disabled account
+	linked := insertAccount(t, f.d, "linked@example.org")
+	f.exec(t, `INSERT INTO thunderdome.auth_identity (user_id, provider, sub, email, verified, issuer)		VALUES ($1, 'org:' || $2, 'sub-linked', 'linked@example.org', true, $3)`, linked, f.orgID, testIssuer)
+	insertAccount(t, f.d, "unlinked@example.org")
+	guest := insertAccount(t, f.d, "guest@example.org")
+	f.exec(t, `UPDATE thunderdome.users SET type = $2 WHERE id = $1`, guest, thunderdome.GuestUserType)
+	off := insertAccount(t, f.d, "off@example.org")
+	f.exec(t, `UPDATE thunderdome.users SET disabled = true WHERE id = $1`, off)
+	f.exec(t, `UPDATE thunderdome.org_sso_config SET break_glass_user_id = $2 WHERE organization_id = $1`, f.orgID, f.adminID)
+
+	list, count, err := f.sso.ListOverview(ctx, 10, 0)
+	require.NoError(t, err)
+	require.Equal(t, 2, count)
+	require.Len(t, list, 2)
+
+	assert.Equal(t, "aaa", list[0].OrganizationName, "ordered by name")
+	assert.False(t, list[0].Enabled)
+	assert.False(t, list[0].Tested)
+	assert.Equal(t, 1, list[0].DomainsPending)
+	assert.Equal(t, 0, list[0].DomainsVerified)
+
+	sso := list[1]
+	assert.Equal(t, f.orgID, sso.OrganizationID)
+	assert.True(t, sso.Enabled)
+	assert.True(t, sso.Tested)
+	assert.Equal(t, 1, sso.DomainsVerified)
+	assert.Equal(t, 1, sso.LinkedAccounts)
+	assert.Equal(t, 2, sso.UnlinkedAccounts, "the admin and the unlinked member; not the guest or disabled account")
+	assert.NotEmpty(t, sso.BreakGlassName)
+
+	t.Run("pages and still counts every organization", func(t *testing.T) {
+		page, total, err := f.sso.ListOverview(ctx, 1, 1)
+		require.NoError(t, err)
+		assert.Equal(t, 2, total)
+		require.Len(t, page, 1)
+		assert.Equal(t, f.orgID, page[0].OrganizationID)
+	})
+}

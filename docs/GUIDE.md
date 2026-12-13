@@ -1143,6 +1143,13 @@ new provider. This needs the server to send email.
 Turning SSO off ends the sessions that came through it. API keys created in those sessions keep working unless you
 also choose to revoke them.
 
+Instance admins have an **Organization SSO** page in the admin sidebar. It shows whether the feature is available on the
+instance and, if not, why; and every organization with SSO set up: whether it is on or required, its identity provider,
+domains and linked accounts. If an organization is locked out, for example when its identity provider is down, an
+instance admin can **Stop requiring** SSO (which also clears its break-glass admin) or **Turn off** SSO. These only
+turn things off, need a signed-in session rather than an API key, and are recorded in the organization's SSO audit log
+as `admin_action`.
+
 ### Departments
 
 ![Department](img/department.png)

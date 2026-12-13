@@ -3563,6 +3563,50 @@ const fr: Translation = {
   orgSSOLinkPassStart: 'Lier et se connecter',
   orgSSOLinkPassCancel: 'Retour à la connexion',
   orgSSOLinkPassExpired: 'Le délai est dépassé. Reconnectez-vous pour lier votre compte.',
+  adminPageOrganizationSSO: 'SSO des organisations',
+  adminOrgSSOTitle: 'SSO des organisations',
+  adminOrgSSOAvailable: 'Le SSO des organisations est disponible sur cette instance.',
+  adminOrgSSOUnavailable:
+    "Le SSO des organisations n'est pas disponible sur cette instance. Corrigez ce qui suit, puis redémarrez :",
+  adminOrgSSOReasonDisabled: 'Il est désactivé (auth.org_sso.enabled).',
+  adminOrgSSOReasonAuthMethod: "La méthode d'authentification n'est pas « normal ».",
+  adminOrgSSOReasonOrganizations: 'Les organisations sont désactivées.',
+  adminOrgSSOReasonAesKey:
+    "La clé AES (config.aes_hashkey) n'est pas définie ou est encore la valeur publique par défaut.",
+  adminOrgSSOEmailOn:
+    "Ce serveur envoie des e-mails : les membres peuvent donc confirmer leur e-mail lors d'un changement de fournisseur d'identité.",
+  adminOrgSSOEmailOff:
+    "Ce serveur ne peut pas envoyer d'e-mails : les membres ne peuvent donc pas confirmer leur e-mail lors d'un changement de fournisseur d'identité.",
+  adminOrgSSOSubscriptionRequired: 'Les organisations ont besoin d’un abonnement pour utiliser le SSO.',
+  adminOrgSSOPrivateNetworks: "Réseaux privés autorisés pour les fournisseurs d'identité : {count}",
+  adminOrgSSOOrganization: 'Organisation',
+  adminOrgSSOStatus: 'Statut',
+  adminOrgSSOIssuer: "Fournisseur d'identité",
+  adminOrgSSODomains: 'Domaines',
+  adminOrgSSOAccounts: 'Comptes',
+  adminOrgSSOActions: "Actions d'urgence",
+  adminOrgSSOOff: 'Désactivé',
+  adminOrgSSOOn: 'Activé',
+  adminOrgSSORequired: 'Obligatoire',
+  adminOrgSSONotTested: 'Non testé',
+  adminOrgSSOUnsubscribed: 'Aucun abonnement',
+  adminOrgSSODomainsSummary: '{verified} vérifiés, {failing} en échec, {pending} en attente',
+  adminOrgSSOAccountsSummary: '{linked} liés, {unlinked} non liés',
+  adminOrgSSOEmpty: "Aucune organisation n'a configuré le SSO.",
+  adminOrgSSOUnenforce: 'Ne plus exiger',
+  adminOrgSSOUnenforceConfirm:
+    "Ne plus exiger le SSO pour {name} ? Les membres pourront se connecter autrement et l'administrateur d'urgence de l'organisation sera retiré.",
+  adminOrgSSODisable: 'Désactiver',
+  adminOrgSSODisableConfirm:
+    'Désactiver le SSO pour {name} ? Ses sessions SSO prennent fin et les membres se connectent autrement.',
+  adminOrgSSOUnenforced: "Le SSO n'est plus obligatoire.",
+  adminOrgSSODisabled: 'Le SSO est désactivé.',
+  adminOrgSSOAlreadyStopped: 'Ce changement a déjà été fait.',
+  adminOrgSSOStopError: "Impossible de modifier le SSO de l'organisation.",
+  adminOrgSSOLoadError: "Impossible de charger l'aperçu du SSO.",
+  ssoConfigured: 'SSO configuré',
+  ssoActive: 'SSO actif',
+  ssoRequired: 'SSO obligatoire',
 };
 
 export default fr;
