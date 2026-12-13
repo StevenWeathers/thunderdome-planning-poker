@@ -79,6 +79,8 @@ jobs:
           COOKIE_SECURE: "false"
           SMTP_ENABLED: "false"
           FEATURE_PROJECT: "true"
+          # organization SSO stays off with the public default key
+          CONFIG_AES_HASHKEY: "e2e-only-aes-key-not-for-real-use"
           # passkeys are bound to the address the browser uses, not the cookie domain above
           AUTH_PASSKEY_RP_ID: "localhost"
           AUTH_PASSKEY_ORIGINS: "http://localhost:8080"

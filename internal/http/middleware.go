@@ -125,6 +125,7 @@ func (s *Service) userOnly(h http.HandlerFunc) http.HandlerFunc {
 		ctx = context.WithValue(ctx, contextKeyUserID, user.ID)
 		ctx = context.WithValue(ctx, contextKeyUserType, user.Type)
 		ctx = context.WithValue(ctx, contextKeyAPIKeyAuth, apiKey != "" && s.Config.ExternalAPIEnabled)
+		ctx = context.WithValue(ctx, contextKeySSOOrganizationID, user.SSOOrganizationID)
 
 		h(w, r.WithContext(ctx))
 	}

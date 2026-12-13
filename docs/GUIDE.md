@@ -42,6 +42,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Teams, Organizations, and Departments](#teams-organizations-and-departments)
   - [Organizations](#organizations)
   - [Create Organization](#create-organization)
+  - [Organization SSO](#organization-sso)
   - [Departments](#departments)
   - [Create Department](#create-department)
   - [Teams](#teams)
@@ -1108,6 +1109,46 @@ Teams can be simple, or they can be within Organizations and Departments.
 #### Create Organization
 
 - Name
+
+#### Organization SSO
+
+Organization admins can let members sign in through the organization's own identity provider (OpenID Connect) from
+the organization's settings page. On the hosted service this needs a subscribed organization.
+
+1. Register Thunderdome as an application with your identity provider, using the redirect URI shown on the settings
+   page, then enter its issuer URL, client ID and client secret. The secret can't be read back, only replaced.
+2. Add your email domains and publish the DNS TXT record shown for each, then select **Verify**.
+3. Select **Test sign in** and sign in at your identity provider. SSO can only be turned on after a test passes, and
+   again after the issuer or client changes.
+4. Turn SSO on. People with an email in a verified domain then see **Sign in with SSO** on the login page.
+5. Optionally require SSO for your domains. Choose an organization admin who has a password and two-factor
+   authentication as the break-glass account, which can still sign in if the identity provider is down.
+
+People who already have a Thunderdome account link it from their profile, under **Organization SSO**, while signed in.
+New people get an account the first time they sign in, with the lowest organization role. When SSO is required,
+people who haven't linked yet are asked to link the next time they sign in with their password. The settings page
+shows how many haven't.
+
+An organization can verify several domains for one identity provider. Each subdomain is added and verified on its
+own. When your email domain changes, verify the new domain too and keep the old one until everyone has linked: an
+account under the old domain can link an identity under the new one, as long as no other account uses the new
+address. To finish, the member opens a link Thunderdome emails to the account's old address, in the same browser, so
+the old addresses must still receive mail and the server must send email. The account keeps its own email until the
+member changes it in their profile.
+
+To move to another identity provider, turn SSO off, change the issuer URL, client ID and client secret, and test
+again. Each member then confirms their email once, from a link sent to it, the first time they sign in through the
+new provider. This needs the server to send email.
+
+Turning SSO off ends the sessions that came through it. API keys created in those sessions keep working unless you
+also choose to revoke them.
+
+Instance admins have an **Organization SSO** page in the admin sidebar. It shows whether the feature is available on the
+instance and, if not, why; and every organization with SSO set up: whether it is on or required, its identity provider,
+domains and linked accounts. If an organization is locked out, for example when its identity provider is down, an
+instance admin can **Stop requiring** SSO (which also clears its break-glass admin) or **Turn off** SSO. These only
+turn things off, need a signed-in session rather than an API key, and are recorded in the organization's SSO audit log
+as `admin_action`.
 
 ### Departments
 

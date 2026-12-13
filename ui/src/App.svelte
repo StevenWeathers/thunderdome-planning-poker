@@ -39,6 +39,7 @@
     FeatureHealthCheck,
     SubscriptionsEnabled,
     MagicLinkEnabled,
+    OrgSSOEnabled,
     DefaultLocale,
     AppVersion,
   } = AppConfig;
@@ -159,6 +160,11 @@
   if (MagicLinkEnabled) {
     router.on(`${appRoutes.magicLink}/:token`, params => {
       showPage(() => import('./pages/user/MagicLink.svelte'), params, 'magic-link');
+    });
+  }
+  if (OrgSSOEnabled) {
+    router.on(`${appRoutes.orgSSOConfirm}/:token`, params => {
+      showPage(() => import('./pages/user/OrgSSOConfirm.svelte'), params, 'org-sso-confirm');
     });
   }
   router.on(appRoutes.profile, params => {
@@ -293,6 +299,9 @@
   });
   router.on(`${appRoutes.adminUsers}`, () => {
     showPage(() => import('./pages/admin/user/Users.svelte'), {}, 'admin-users');
+  });
+  router.on(`${appRoutes.adminOrganizationSSO}`, () => {
+    showPage(() => import('./pages/admin/team/OrganizationSSO.svelte'), {}, 'admin-organization-sso');
   });
   router.on(`${appRoutes.adminOrganizations}`, () => {
     showPage(() => import('./pages/admin/team/Organizations.svelte'), {}, 'admin-organizations');

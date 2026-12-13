@@ -18,33 +18,35 @@ type SubscriptionConfig struct {
 }
 
 type AppConfig struct {
-	AllowedPointValues           []string
-	DefaultPointValues           []string
-	ShowWarriorRank              bool
-	AvatarService                string
-	ToastTimeout                 int
-	AllowGuests                  bool
-	AllowRegistration            bool
-	AllowJiraImport              bool
-	AllowCsvImport               bool
-	DefaultLocale                string
-	OrganizationsEnabled         bool
-	AppVersion                   string
-	CookieName                   string
-	PathPrefix                   string
-	ExternalAPIEnabled           bool
-	UserAPIKeyLimit              int
-	CleanupGuestsDaysOld         int
-	CleanupBattlesDaysOld        int
-	CleanupRetrosDaysOld         int
-	CleanupStoryboardsDaysOld    int
-	ShowActiveCountries          bool
-	LdapEnabled                  bool
-	HeaderAuthEnabled            bool
-	MagicLinkEnabled             bool
-	MagicLinkRequired            bool
-	PasskeyEnabled               bool
-	RequireVerifiedEmail         bool
+	AllowedPointValues        []string
+	DefaultPointValues        []string
+	ShowWarriorRank           bool
+	AvatarService             string
+	ToastTimeout              int
+	AllowGuests               bool
+	AllowRegistration         bool
+	AllowJiraImport           bool
+	AllowCsvImport            bool
+	DefaultLocale             string
+	OrganizationsEnabled      bool
+	AppVersion                string
+	CookieName                string
+	PathPrefix                string
+	ExternalAPIEnabled        bool
+	UserAPIKeyLimit           int
+	CleanupGuestsDaysOld      int
+	CleanupBattlesDaysOld     int
+	CleanupRetrosDaysOld      int
+	CleanupStoryboardsDaysOld int
+	ShowActiveCountries       bool
+	LdapEnabled               bool
+	HeaderAuthEnabled         bool
+	MagicLinkEnabled          bool
+	MagicLinkRequired         bool
+	PasskeyEnabled            bool
+	RequireVerifiedEmail      bool
+	// OrgSSOEnabled is whether organizations may sign their members in through their own identity provider
+	OrgSSOEnabled                bool
 	GoogleAuthEnabled            bool
 	OIDCAuthEnabled              bool
 	OIDCProviderName             string

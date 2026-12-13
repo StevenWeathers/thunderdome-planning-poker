@@ -207,8 +207,8 @@ func (s *Service) handlePasskeyLoginFinish() http.HandlerFunc {
 		if errors.Is(err, thunderdome.ErrPasskeyInvalid) {
 			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, thunderdome.ErrPasskeyInvalid.Error()))
 			return
-		} else if errors.Is(err, thunderdome.ErrEmailNotVerified) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrEmailNotVerified.Error()))
+		} else if errors.Is(err, thunderdome.ErrEmailNotVerified) || errors.Is(err, thunderdome.ErrSSORequired) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, errorCodeOf(err)))
 			return
 		} else if err != nil {
 			// whatever is wrong with the response, the person only learns that the passkey wasn't accepted

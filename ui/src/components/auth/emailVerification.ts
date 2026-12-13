@@ -12,7 +12,7 @@ export async function isEmailNotVerified(error: any): Promise<boolean> {
   }
 
   try {
-    return (await response.json())?.error === EMAIL_NOT_VERIFIED;
+    return (await response.clone().json())?.error === EMAIL_NOT_VERIFIED;
   } catch {
     return false;
   }

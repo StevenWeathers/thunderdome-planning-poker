@@ -55,9 +55,10 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
       await expect(nav.nth(5)).toHaveText("Retros");
       await expect(nav.nth(6)).toHaveText("Storyboards");
       await expect(nav.nth(7)).toHaveText("Organizations");
-      await expect(nav.nth(8)).toHaveText("Teams");
-      await expect(nav.nth(9)).toHaveText("Users");
-      await expect(nav.nth(10)).toHaveText("API Keys");
+      await expect(nav.nth(8)).toHaveText("Organization SSO");
+      await expect(nav.nth(9)).toHaveText("Teams");
+      await expect(nav.nth(10)).toHaveText("Users");
+      await expect(nav.nth(11)).toHaveText("API Keys");
     });
   });
 });

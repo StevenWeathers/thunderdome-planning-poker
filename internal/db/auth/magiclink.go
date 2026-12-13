@@ -157,6 +157,14 @@ func (d *Service) CreateMagicLink(ctx context.Context, userEmail string, include
 	if disabled.Bool {
 		return nil, nil
 	}
+	// a link would only be refused when opened, for an account its organization requires to use SSO
+	if userID.Valid {
+		if err := d.refuseSSORequired(ctx, userID.String); errors.Is(err, thunderdome.ErrSSORequired) {
+			return nil, nil
+		} else if err != nil {
+			return nil, err
+		}
+	}
 
 	request := &thunderdome.MagicLinkRequest{Email: email}
 	if userID.Valid {

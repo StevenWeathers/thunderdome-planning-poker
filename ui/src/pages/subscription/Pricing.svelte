@@ -10,6 +10,7 @@
     CircleUser,
     FolderKanban,
     HeartPulse,
+    KeyRound,
     Map as MapIcon,
     Plug,
     RefreshCw,
@@ -229,8 +230,12 @@
           tier: 'organization',
         },
         { text: 'Share custom templates, tags and estimation scales across all your teams', tier: 'organization' },
+        {
+          text: 'Single sign-on: let members sign in through your own OpenID Connect identity provider, and require it for your email domains',
+          tier: 'organization',
+        },
       ],
-      why: 'Set things up once and every team starts from the same templates, scales and defaults.',
+      why: 'Set things up once and every team starts from the same templates, scales and defaults, and your people sign in with the identity provider you already run.',
     },
   ];
 
@@ -428,6 +433,7 @@
             {@render planItem(Zap, 'Team features for every team in the organization, plus', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300', true)}
             {@render planItem(Settings, 'Organization default settings', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
             {@render planItem(SwatchBook, 'Templates, tags and scales shared across all your teams', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
+            {@render planItem(KeyRound, 'Single sign-on with your identity provider', 'bg-green-100 text-green-600 dark:bg-green-800 dark:text-green-300')}
           </ul>
         </PlanBox>
       {/if}

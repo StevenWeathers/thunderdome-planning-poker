@@ -24,7 +24,7 @@ func TestDisabledUsersLoseAccess(t *testing.T) {
 
 	guestID := insertID(t, d, `INSERT INTO thunderdome.users (name, email, type)
 		VALUES ('integration', 'disabled@example.com', 'GUEST') RETURNING id`)
-	key, err := keys.GenerateAPIKey(ctx, guestID, "integration")
+	key, err := keys.GenerateAPIKey(ctx, guestID, "integration", "")
 	require.NoError(t, err)
 	_, err = d.DB.Exec(`UPDATE thunderdome.api_key SET active = TRUE WHERE user_id = $1`, guestID)
 	require.NoError(t, err)

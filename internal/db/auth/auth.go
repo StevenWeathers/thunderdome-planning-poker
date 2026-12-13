@@ -26,6 +26,8 @@ type Service struct {
 	// RequireVerifiedEmail refuses sign in by password or passkey to accounts made since it was first turned on whose
 	// email isn't verified
 	RequireVerifiedEmail bool
+	// OrgSSOEnabled applies organizations' requirements to sign in through their SSO
+	OrgSSOEnabled bool
 }
 
 // AuthUser authenticate the user
@@ -92,6 +94,10 @@ func (d *Service) AuthUser(ctx context.Context, userEmail string, userPassword s
 	}
 
 	sessionID, sessErr := d.CreateSession(ctx, user.ID, !cred.MFAEnabled)
+	if errors.Is(sessErr, thunderdome.ErrSSORequired) {
+		// the password was right, so its owner may be offered linking to the SSO instead of a session
+		return nil, nil, "", &thunderdome.SSORequiredError{UserID: user.ID, Email: user.Email, MFARequired: cred.MFAEnabled}
+	}
 	if sessErr != nil {
 		return nil, nil, "", sessErr
 	}
@@ -101,6 +107,16 @@ func (d *Service) AuthUser(ctx context.Context, userEmail string, userPassword s
 
 // UserResetRequest inserts a new user reset request
 func (d *Service) UserResetRequest(ctx context.Context, userEmail string) (resetID string, userName string, resetErr error) {
+	// an account its organization requires to use SSO has no password to reset, its break-glass admin excepted
+	var credentialUserID string
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT user_id FROM thunderdome.auth_credential WHERE email = $1`, db.SanitizeEmail(userEmail),
+	).Scan(&credentialUserID); err == nil {
+		if err := d.refuseSSORequired(ctx, credentialUserID); err != nil {
+			return "", "", err
+		}
+	}
+
 	var resetIDVal sql.NullString
 	var userID sql.NullString
 	var name sql.NullString
@@ -156,6 +172,12 @@ func (d *Service) UserResetPassword(ctx context.Context, resetID string, userPas
         LEFT JOIN thunderdome.users w ON w.id = wr.user_id
         WHERE wr.reset_id = $1 AND NOW() < wr.expire_date
     `, resetID).Scan(&matchedUserID, &name, &email)
+	if err == nil {
+		// a link sent before the organization required SSO can't set a password it wouldn't let them use
+		if ssoErr := d.refuseSSORequired(ctx, matchedUserID); ssoErr != nil {
+			return "", "", ssoErr
+		}
+	}
 
 	if err == sql.ErrNoRows {
 		// Attempt to delete in case reset record expired

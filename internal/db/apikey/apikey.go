@@ -19,10 +19,14 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+	// OrgSSOEnabled applies organizations' requirements to sign in through their SSO
+	OrgSSOEnabled bool
 }
 
-// GenerateAPIKey generates a new API key for a User
-func (d *Service) GenerateAPIKey(ctx context.Context, userID string, keyName string) (*thunderdome.APIKey, error) {
+// GenerateAPIKey generates a new API key for a User. ssoOrgID is the organization whose SSO the session or key
+// making it came through, empty for none: the key carries it, so it works where that SSO is required and ends with
+// it.
+func (d *Service) GenerateAPIKey(ctx context.Context, userID string, keyName string, ssoOrgID string) (*thunderdome.APIKey, error) {
 	apiPrefix, prefixErr := db.RandomString(8)
 	if prefixErr != nil {
 		return nil, fmt.Errorf("error generating api prefix: %v", prefixErr)
@@ -48,10 +52,12 @@ func (d *Service) GenerateAPIKey(ctx context.Context, userID string, keyName str
 	}
 
 	err := d.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.api_key (id, name, user_id) VALUES ($1, $2, $3) RETURNING created_date;`,
+		`INSERT INTO thunderdome.api_key (id, name, user_id, sso_organization_id)
+			VALUES ($1, $2, $3, NULLIF($4, '')::uuid) RETURNING created_date;`,
 		keyID,
 		keyName,
 		userID,
+		ssoOrgID,
 	).Scan(&apiKey.CreatedDate)
 	if err != nil {
 		return nil, fmt.Errorf("error creating api key: %v", err)
@@ -135,11 +141,12 @@ func (d *Service) GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdom
 	keyID := splitKey[0] + "." + hashedKey
 
 	err := d.DB.QueryRowContext(ctx, `
-		SELECT u.id, u.name, u.email, u.type, u.avatar, u.verified, u.notifications_enabled, COALESCE(u.country, ''), COALESCE(u.locale, ''), COALESCE(u.company, ''), COALESCE(u.job_title, ''), u.created_date, u.updated_date, u.last_active
+		SELECT u.id, u.name, u.email, u.type, u.avatar, u.verified, u.notifications_enabled, COALESCE(u.country, ''), COALESCE(u.locale, ''), COALESCE(u.company, ''), COALESCE(u.job_title, ''), u.created_date, u.updated_date, u.last_active,
+			COALESCE(ak.sso_organization_id::text, '')
 		FROM thunderdome.api_key ak
-		LEFT JOIN thunderdome.users u ON u.id = ak.user_id
+		JOIN thunderdome.users u ON u.id = ak.user_id
 		WHERE ak.id = $1 AND ak.active = true AND COALESCE(u.disabled, FALSE) = FALSE
-`,
+			AND NOT `+db.SSOBlockedSQL(d.OrgSSOEnabled, "u.id", "u.email", "ak.sso_organization_id"),
 		keyID,
 	).Scan(
 		&user.ID,
@@ -155,7 +162,8 @@ func (d *Service) GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdom
 		&user.JobTitle,
 		&user.CreatedDate,
 		&user.UpdatedDate,
-		&user.LastActive)
+		&user.LastActive,
+		&user.SSOOrganizationID)
 	if err != nil {
 		return nil, fmt.Errorf("active API Key match not found: %v", err)
 	}

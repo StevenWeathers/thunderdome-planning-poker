@@ -6,6 +6,7 @@
   import { takeTargetPage } from '../../components/auth/magicLinkTarget';
   import { appRoutes, PathPrefix } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { isSSORequired } from '../../components/auth/orgSSO';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -45,10 +46,12 @@
           finishLogin(sessionUser, theme);
         }
       })
-      .catch(function (error) {
+      .catch(async function (error) {
         loggingIn = false;
         if (error?.[1]?.status === 401) {
           invalidLink = true;
+        } else if (await isSSORequired(error)) {
+          notifications.danger($LL.orgSSORequired());
         } else {
           notifications.danger($LL.authError());
         }

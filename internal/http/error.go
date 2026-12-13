@@ -3,6 +3,8 @@ package http
 import (
 	"errors"
 	"fmt"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // Application error codes.
@@ -45,6 +47,17 @@ func ErrorCode(err error) string {
 		return e.Code
 	}
 	return EINTERNAL
+}
+
+// errorCodeOf is the code of the first sign in refusal the error is, for telling the client which
+func errorCodeOf(err error) string {
+	for _, sentinel := range []error{thunderdome.ErrEmailNotVerified, thunderdome.ErrSSORequired} {
+		if errors.Is(err, sentinel) {
+			return sentinel.Error()
+		}
+	}
+
+	return err.Error()
 }
 
 // ErrorMessage unwraps an application error and returns its message.

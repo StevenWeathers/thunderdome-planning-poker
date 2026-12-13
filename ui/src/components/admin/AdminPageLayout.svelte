@@ -21,6 +21,7 @@
     Package,
     InboxIcon,
     HeartPulse,
+    KeyRound,
   } from '@lucide/svelte';
 
   interface Props {
@@ -98,6 +99,13 @@
             label: $LL.adminPageOrganizations(),
             path: appRoutes.adminOrganizations,
             icon: Building,
+            enabled: OrganizationsEnabled,
+          },
+          {
+            name: 'OrganizationSSO',
+            label: $LL.adminPageOrganizationSSO(),
+            path: appRoutes.adminOrganizationSSO,
+            icon: KeyRound,
             enabled: OrganizationsEnabled,
           },
           {

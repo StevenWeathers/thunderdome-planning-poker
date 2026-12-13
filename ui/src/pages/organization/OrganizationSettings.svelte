@@ -3,7 +3,7 @@
 
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { ChevronRight } from '@lucide/svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -11,6 +11,7 @@
   import CreateOrganization from '../../components/team/CreateOrganization.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
+  import OrgSSOSettings from '../../components/organization/OrgSSOSettings.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -29,6 +30,8 @@
   let organization = $state({ id: '', name: '', subscribed: false });
   let role = $state('MEMBER');
   const isAdmin = $derived(role === 'ADMIN');
+  // on the hosted service organization SSO is for subscribed organizations
+  const orgSSOAvailable = $derived(!AppConfig.SubscriptionsEnabled || organization.subscribed);
 
   function getOrganization() {
     xfetch(orgPrefix)
@@ -126,6 +129,16 @@
     apiPrefix={orgPrefix}
     {organizationId}
   />
+
+  {#if isAdmin && AppConfig.OrgSSOEnabled && organization.id}
+    {#if orgSSOAvailable}
+      <OrgSSOSettings {xfetch} {notifications} {organizationId} />
+    {:else}
+      <p class="mt-8 text-sm text-gray-600 dark:text-gray-400" data-testid="org-sso-subscription">
+        {$LL.orgSSOSubscriptionRequired()}
+      </p>
+    {/if}
+  {/if}
 
   {#if isAdmin}
     <div class="w-full text-center mt-8">

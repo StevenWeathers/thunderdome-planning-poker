@@ -55,6 +55,9 @@ func (c Config) Validate() []ValidationIssue {
 	if _, err := c.TrustedProxyPrefixes(); err != nil {
 		issues = append(issues, ValidationIssue{Key: "http.trusted_proxies", Message: err.Error()})
 	}
+	if _, err := c.OrgSSOAllowedPrefixes(); err != nil {
+		issues = append(issues, ValidationIssue{Key: "auth.org_sso.allowed_private_networks", Message: err.Error()})
+	}
 
 	switch strings.ToLower(strings.TrimSpace(c.Auth.Method)) {
 	case "", defaultAuthMethod:
@@ -185,9 +188,15 @@ func (c Config) MagicLinkEnabled() bool {
 // TrustedProxyPrefixes parses http.trusted_proxies, where a bare address is a range of one. It returns the entries
 // that parse, along with an error naming any that don't.
 func (c Config) TrustedProxyPrefixes() ([]netip.Prefix, error) {
-	prefixes := make([]netip.Prefix, 0, len(c.Http.TrustedProxies))
+	return parsePrefixes(c.Http.TrustedProxies)
+}
+
+// parsePrefixes parses addresses and CIDR ranges, where a bare address is a range of one. It returns the entries that
+// parse, along with an error naming any that don't.
+func parsePrefixes(entries []string) ([]netip.Prefix, error) {
+	prefixes := make([]netip.Prefix, 0, len(entries))
 	invalid := make([]string, 0)
-	for _, entry := range c.Http.TrustedProxies {
+	for _, entry := range entries {
 		entry = strings.TrimSpace(entry)
 		if entry == "" {
 			continue
@@ -205,6 +214,39 @@ func (c Config) TrustedProxyPrefixes() ([]netip.Prefix, error) {
 	}
 
 	return prefixes, nil
+}
+
+// OrgSSOEnabled reports whether organizations may sign their members in through their own identity provider. It
+// needs normal authentication and organizations, and an AES key that isn't the public default, as client secrets
+// sealed with that could be read by anyone with the database.
+func (c Config) OrgSSOEnabled() bool {
+	return len(c.OrgSSOUnavailableReasons()) == 0
+}
+
+// OrgSSOUnavailableReasons says why organizations can't sign their members in through their own identity provider,
+// as codes for the instance admin: disabled, auth_method, organizations and aes_key. It is empty when they can.
+func (c Config) OrgSSOUnavailableReasons() []string {
+	reasons := make([]string, 0)
+	if !c.Auth.OrgSSO.Enabled {
+		reasons = append(reasons, "disabled")
+	}
+	if c.Auth.Method != defaultAuthMethod {
+		reasons = append(reasons, "auth_method")
+	}
+	if !c.Config.OrganizationsEnabled {
+		reasons = append(reasons, "organizations")
+	}
+	if c.Config.AesHashkey == "" || c.UsesDefaultAESHashKey() {
+		reasons = append(reasons, "aes_key")
+	}
+
+	return reasons
+}
+
+// OrgSSOAllowedPrefixes parses auth.org_sso.allowed_private_networks, where a bare address is a range of one. It returns
+// the entries that parse, along with an error naming any that don't.
+func (c Config) OrgSSOAllowedPrefixes() ([]netip.Prefix, error) {
+	return parsePrefixes(c.Auth.OrgSSO.AllowedPrivateNetworks)
 }
 
 // PasskeyEnabled reports whether login with a passkey is offered. It needs normal authentication, and is off when

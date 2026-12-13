@@ -33,6 +33,9 @@ type ApplicationStats struct {
 	UserSubscriptionActiveCount          int `json:"userSubscriptionActiveCount"`
 	TeamSubscriptionActiveCount          int `json:"teamSubscriptionActiveCount"`
 	OrgSubscriptionActiveCount           int `json:"orgSubscriptionActiveCount"`
+	OrgSSOConfiguredCount                int `json:"orgSSOConfiguredCount"`
+	OrgSSOActiveCount                    int `json:"orgSSOActiveCount"`
+	OrgSSORequiredCount                  int `json:"orgSSORequiredCount"`
 	RetroTemplateCount                   int `json:"retroTemplateCount"`
 	OrganizationRetroTemplateCount       int `json:"organizationRetroTemplateCount"`
 	TeamRetroTemplateCount               int `json:"teamRetroTemplateCount"`

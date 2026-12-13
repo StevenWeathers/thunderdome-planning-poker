@@ -566,6 +566,19 @@ func (s *Service) handleOrganizationRemoveUser() http.HandlerFunc {
 		}
 
 		s.disconnectFormerTeamMembers(ctx)
+		// what they got through the organization's SSO goes with their membership
+		if s.OrgSSODataSvc != nil {
+			revoked, err := s.OrgSSODataSvc.RevokeMemberAccess(ctx, orgID, userID, sessionUserID)
+			if err != nil {
+				s.Logger.Ctx(ctx).Error("handleOrganizationRemoveUser sso revoke error", zap.Error(err),
+					zap.String("user_id", userID), zap.String("organization_id", orgID))
+				s.Failure(w, r, http.StatusInternalServerError, err)
+				return
+			}
+			if revoked {
+				s.disconnectUser(userID)
+			}
+		}
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }

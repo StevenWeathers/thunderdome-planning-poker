@@ -28,6 +28,7 @@ located in one of:
   - [Email Magic Link Login](#email-magic-link-login)
   - [Require Verified Email](#require-verified-email)
   - [Passkey Login](#passkey-login)
+  - [Organization SSO](#organization-sso)
 - [HTTP Configuration](#http-configuration)
 - [Open Telemetry Tracing](#open-telemetry-tracing)
 - [File storage](#file-storage)
@@ -363,6 +364,85 @@ auth:
   `http.trusted_proxies`, and IPv6 addresses are counted by their /64.
 - Guests, users who only sign in with Google (they have no email and password account), and users who sign in with
   LDAP, header or OpenID Connect can't use passkeys.
+
+### Organization SSO
+
+With `auth.method` set to `normal`, organization admins can sign their members in through their own OpenID Connect
+identity provider, such as Okta, Microsoft Entra ID, Google Workspace or Keycloak. Each organization sets up its own
+provider from its settings page. SAML, SCIM and mapping identity provider claims to roles aren't supported.
+
+It's on by default, but only works when all of these hold:
+
+- `auth.method` is `normal`
+- `config.organizations_enabled` is `true`
+- `config.aes_hashkey` is set to your own value. Client secrets are encrypted with it, and the default key is public,
+  so organization SSO stays off and a warning is logged while the default is in use.
+
+On the hosted service it needs a subscribed organization. Self-hosted instances have every check without a subscription.
+
+| Option                                   | Environment Variable                   | Description                                                                                                                                                       | Default Value |
+|------------------------------------------|----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
+| `auth.org_sso.enabled`                   | AUTH_ORG_SSO_ENABLED                   | Whether organizations may set up SSO                                                                                                                              | true          |
+| `auth.org_sso.allowed_private_networks`  | AUTH_ORG_SSO_ALLOWED_PRIVATE_NETWORKS  | Private address ranges (CIDR, or single addresses) that identity providers may be reached at, for one on your own network, comma separated in the environment variable | []            |
+
+```yaml
+auth:
+  method: normal
+  org_sso:
+    enabled: true
+    # an identity provider on your own network
+    allowed_private_networks:
+      - 10.20.0.0/16
+```
+
+- **Outbound calls.** The issuer URL is typed by an organization admin, so the server only calls identity providers over
+  HTTPS, without a proxy, with short timeouts and a response size limit. Every address is checked when connecting,
+  after DNS has answered, so a name that resolves to an internal address is refused. Loopback, private, link local and
+  cloud metadata addresses are refused unless listed in `allowed_private_networks`. Link local addresses, where cloud
+  metadata services answer, can't be allowed. Up to 3 redirects are followed, each to the same host over HTTPS.
+- **Domains.** An organization claims email domains by adding a DNS TXT record. Only verified domains route people to
+  its SSO or get accounts made for them. A domain can be verified by one organization at a time, and public mail
+  domains such as gmail.com can't be claimed. Verified domains are checked again every day. One whose record is gone
+  stops routing and making accounts at once, and is released after 30 days. A DNS outage doesn't count as a failure.
+  An organization can verify up to 20 domains for its one identity provider. A domain covers exactly that domain, not
+  its subdomains.
+- **Accounts.** An identity is the organization and the provider's subject, and is never matched to an existing account
+  by email. People signing in for the first time get an account, with the lowest organization role, only when their
+  email is in a verified domain and no other account has it. People who already have an account link it from their
+  profile while signed in. The provider's email must be the account's, or, for a renamed domain, an address in
+  another of the organization's verified domains when the account's is in one too and no other account uses it. Only
+  linking allows that, signing in never does, and only once the link Thunderdome emails to the account's own address
+  is opened in the same browser. The password isn't enough, as anyone holding it could link their own identity of
+  the organization; the email names the identity and tells the owner to change their password if it wasn't them.
+  When the provider doesn't say the email is verified, Thunderdome emails a link to that email that has to be opened
+  in the same browser. Without [SMTP](#smtp-mail-server-configuration) those sign ins are refused. A removed
+  member can still sign in to their own account through the organization's SSO, but isn't made a member again.
+- **Changing identity provider.** The issuer URL and client can only change while SSO is off, and a new issuer needs a
+  new client secret and a new test sign in. Each member's identity from the previous issuer moves to the new one the
+  first time they sign in through it, when the new provider asserts their account's email, in a verified domain, and
+  they open the link Thunderdome emails them in the same browser. The provider saying the email is verified isn't
+  enough for a move. Without SMTP members can't move, so they'd need new accounts.
+- **Requiring SSO.** An organization can require its SSO for its verified domains, after a successful test sign in by
+  an admin. Password, magic link, passkey, Google and OpenID Connect sign ins, password resets and registration are then
+  refused for those accounts, and their other sessions and API keys stop working. One organization admin with a
+  password and two-factor authentication is kept as a break-glass account, and loses that the moment either is removed.
+  The settings page shows how many accounts in the verified domains haven't linked yet.
+- **Link passes.** A member who hasn't linked yet and signs in with the right password (and two-factor code, if they
+  have one) gets no session. They get a single use pass, valid for 10 minutes, that only starts linking their account
+  to the organization's SSO. Once the identity provider asserts an email that can link (see Accounts), they're signed
+  in through SSO; for an email that isn't their account's, only after the link sent to the account's address is opened. A member whose identity is from the organization's previous identity provider gets one too.
+- **Ending access.** Removing a member, deleting the configuration or a lapsed subscription ends the sessions and API
+  keys that came through that organization's SSO. Turning SSO off ends those sessions, and the API keys too only when
+  the admin chooses to revoke them.
+- **Rate limits.** Sign in, callback, domain discovery, confirmation and link passes are limited to 30 requests a minute per client
+  address. Saving, testing and verifying are limited to 20 every 15 minutes per admin.
+- Changes, domain claims, sign ins and refused sign ins are recorded in the organization's SSO audit log.
+- **Instance admin page.** Admins see every organization's SSO status at `/admin/organization-sso`, and why the feature
+  is unavailable when it is. They can stop requiring SSO or turn it off for an organization (`POST
+  /api/admin/organizations/{orgId}/sso/unenforce` and `/disable`), but never turn it on or change its identity
+  provider. These need a signed-in session, not an API key, and are audited as `admin_action`.
+- Register `https://<your domain><path prefix>/oauth/org/<organization id>/callback` with the identity provider. The
+  settings page shows the exact URL.
 
 ### Two-factor authentication limits
 

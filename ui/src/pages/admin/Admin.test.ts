@@ -9,7 +9,13 @@ vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
   return {
     ...config,
-    AppConfig: { ...config.AppConfig, FeatureHealthCheck: true, FeatureRetro: true, FeatureStoryboard: true },
+    AppConfig: {
+      ...config.AppConfig,
+      FeatureHealthCheck: true,
+      OrganizationsEnabled: true,
+      FeatureRetro: true,
+      FeatureStoryboard: true,
+    },
   };
 });
 
@@ -25,6 +31,9 @@ describe('Admin dashboard', () => {
       activeBattleUserCount: 0,
       planCount: 0,
       organizationCount: 0,
+      orgSSOConfiguredCount: 7,
+      orgSSOActiveCount: 5,
+      orgSSORequiredCount: 3,
       departmentCount: 0,
       teamCount: 0,
       teamCheckinsCount: 0,
@@ -85,5 +94,8 @@ describe('Admin dashboard', () => {
     expect(labelFor('19')).toBe('Retro Item Groups');
     expect(labelFor('23')).toBe('Storyboard Story Comments');
     expect(labelFor('29')).toBe('Team Health Check Templates');
+    expect(labelFor('7')).toBe('Configured SSO');
+    expect(labelFor('5')).toBe('Active SSO');
+    expect(labelFor('3')).toBe('Required SSO');
   });
 });

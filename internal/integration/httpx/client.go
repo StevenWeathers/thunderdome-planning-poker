@@ -2,6 +2,7 @@
 package httpx
 
 import (
+	"crypto/tls"
 	"errors"
 	"io"
 	"net"
@@ -18,7 +19,7 @@ const (
 	DefaultTimeout = 30 * time.Second
 	// DefaultMaxResponseBytes is generous because Jira Data Center sends every field of every issue
 	DefaultMaxResponseBytes = 25 << 20
-	maxRedirects            = 10
+	defaultMaxRedirects     = 10
 )
 
 var (
@@ -28,6 +29,8 @@ var (
 	ErrRedirectNotAllowed = errors.New("REDIRECT_NOT_ALLOWED")
 	// ErrResponseTooLarge is returned when reading more than the response size limit
 	ErrResponseTooLarge = errors.New("RESPONSE_TOO_LARGE")
+	// ErrSchemeNotAllowed is returned for a plain HTTP request from a client that only makes HTTPS ones
+	ErrSchemeNotAllowed = errors.New("SCHEME_NOT_ALLOWED")
 )
 
 // ranges that netip's own checks don't cover, or that can carry a request to a private IPv4 address
@@ -48,8 +51,17 @@ type Options struct {
 	// BlockPrivateAddresses refuses private, loopback and link local addresses. Self hosted tools are often on
 	// such addresses, so it is off unless the server admin turns it on.
 	BlockPrivateAddresses bool
-	Timeout               time.Duration
-	MaxResponseBytes      int64
+	// AllowedPrefixes are private ranges reached despite BlockPrivateAddresses, for a server admin's own services.
+	// Link local (where cloud metadata services are), multicast and unspecified addresses are never reached.
+	AllowedPrefixes []netip.Prefix
+	// HTTPSOnly refuses plain HTTP, on the first request and every redirect
+	HTTPSOnly bool
+	// MaxRedirects is how many same origin redirects are followed, the default when zero and none when negative
+	MaxRedirects     int
+	Timeout          time.Duration
+	MaxResponseBytes int64
+	// TLSConfig replaces the default TLS settings, for tests that trust their own certificate
+	TLSConfig *tls.Config
 }
 
 // New returns a client that is safe to share between requests
@@ -61,32 +73,80 @@ func New(opts Options) *http.Client {
 		opts.MaxResponseBytes = DefaultMaxResponseBytes
 	}
 
+	maxRedirects := opts.MaxRedirects
+	if maxRedirects == 0 {
+		maxRedirects = defaultMaxRedirects
+	}
+
 	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if opts.TLSConfig != nil {
+		transport.TLSClientConfig = opts.TLSConfig
+	}
 	if opts.BlockPrivateAddresses {
-		dialer := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: refusePrivate}
+		dialer := &net.Dialer{
+			Timeout: 10 * time.Second, KeepAlive: 30 * time.Second, Control: refusePrivate(opts.AllowedPrefixes),
+		}
 		transport.DialContext = dialer.DialContext
 		// through a proxy only the proxy's address would be checked
 		transport.Proxy = nil
 	}
 
+	var next http.RoundTripper = &limitedTransport{next: transport, max: opts.MaxResponseBytes}
+	if opts.HTTPSOnly {
+		next = httpsOnlyTransport{next: next}
+	}
+
 	return &http.Client{
-		Timeout:       opts.Timeout,
-		Transport:     &limitedTransport{next: transport, max: opts.MaxResponseBytes},
-		CheckRedirect: sameOriginOnly,
+		Timeout:   opts.Timeout,
+		Transport: next,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) > maxRedirects {
+				return ErrRedirectNotAllowed
+			}
+			return sameOriginOnly(req, via)
+		},
 	}
 }
 
-// refusePrivate checks the address actually being connected to, after DNS has resolved it
-func refusePrivate(_ string, address string, _ syscall.RawConn) error {
-	addrPort, err := netip.ParseAddrPort(address)
-	if err != nil {
-		return ErrAddressNotAllowed
+// refusePrivate checks the address actually being connected to, after DNS has resolved it. Checking here, and not
+// the name before the request, means a name that resolves differently the second time can't get around it.
+func refusePrivate(allowed []netip.Prefix) func(string, string, syscall.RawConn) error {
+	return func(_ string, address string, _ syscall.RawConn) error {
+		addrPort, err := netip.ParseAddrPort(address)
+		if err != nil {
+			return ErrAddressNotAllowed
+		}
+		if !isPublic(addrPort.Addr()) && !isAllowed(addrPort.Addr(), allowed) {
+			return ErrAddressNotAllowed
+		}
+
+		return nil
 	}
-	if !isPublic(addrPort.Addr()) {
-		return ErrAddressNotAllowed
+}
+
+// isAllowed reports whether a server admin allowed the address. Link local addresses, where cloud metadata
+// services answer, and addresses that aren't one host, can't be allowed.
+func isAllowed(addr netip.Addr, allowed []netip.Prefix) bool {
+	addr = addr.Unmap().WithZone("")
+	if addr.IsLinkLocalUnicast() || addr.IsLinkLocalMulticast() || addr.IsMulticast() || addr.IsUnspecified() ||
+		addr.IsInterfaceLocalMulticast() {
+		return false
 	}
 
-	return nil
+	return slices.ContainsFunc(allowed, func(p netip.Prefix) bool { return p.Contains(addr) })
+}
+
+// httpsOnlyTransport refuses plain HTTP, which a redirect or a discovered address could otherwise lead to
+type httpsOnlyTransport struct {
+	next http.RoundTripper
+}
+
+func (t httpsOnlyTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.URL.Scheme != "https" {
+		return nil, ErrSchemeNotAllowed
+	}
+
+	return t.next.RoundTrip(req)
 }
 
 func isPublic(addr netip.Addr) bool {
@@ -99,7 +159,7 @@ func isPublic(addr netip.Addr) bool {
 // sameOriginOnly stops redirects to anywhere but the same host and port, or its HTTPS equivalent. Credentials added by
 // a transport are sent on every request, and Go only drops the Authorization header when the host name changes.
 func sameOriginOnly(req *http.Request, via []*http.Request) error {
-	if len(via) >= maxRedirects {
+	if len(via) >= defaultMaxRedirects {
 		return ErrRedirectNotAllowed
 	}
 

@@ -104,6 +104,9 @@ func (s *Service) handleMagicLinkLogin() http.HandlerFunc {
 		if errors.Is(err, thunderdome.ErrMagicLinkInvalid) {
 			s.Failure(w, r, http.StatusUnauthorized, Errorf(EINVALID, err.Error()))
 			return
+		} else if errors.Is(err, thunderdome.ErrSSORequired) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+			return
 		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("handleMagicLinkLogin error", zap.Error(err))
 			s.Failure(w, r, http.StatusInternalServerError, err)

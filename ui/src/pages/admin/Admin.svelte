@@ -38,6 +38,9 @@
     Package,
     Palette,
     Activity,
+    KeyRound,
+    ShieldCheck,
+    Lock,
   } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -71,6 +74,9 @@
     battleCount: 0,
     planCount: 0,
     organizationCount: 0,
+    orgSSOConfiguredCount: 0,
+    orgSSOActiveCount: 0,
+    orgSSORequiredCount: 0,
     departmentCount: 0,
     teamCount: 0,
     apikeyCount: 0,
@@ -283,6 +289,24 @@
           count: appStats.orgSubscriptionActiveCount,
           icon: CreditCard,
           active: AppConfig.SubscriptionsEnabled,
+        },
+        {
+          name: 'ssoConfigured',
+          count: appStats.orgSSOConfiguredCount,
+          icon: KeyRound,
+          active: OrganizationsEnabled,
+        },
+        {
+          name: 'ssoActive',
+          count: appStats.orgSSOActiveCount,
+          icon: ShieldCheck,
+          active: OrganizationsEnabled,
+        },
+        {
+          name: 'ssoRequired',
+          count: appStats.orgSSORequiredCount,
+          icon: Lock,
+          active: OrganizationsEnabled,
         },
       ],
     },
