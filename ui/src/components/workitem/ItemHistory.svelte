@@ -82,6 +82,8 @@
     links: '',
     attachments: '',
     webLinks: '',
+    checklist: '',
+    checklistChecked: '',
     codeLinks: '',
     statusSkipped: '',
     flag: '',
@@ -210,6 +212,12 @@
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'webLinks'}
                   {entry.to.length ? $LL.workItemHistoryWebLinkAdded() : $LL.workItemHistoryWebLinkRemoved()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'checklist'}
+                  {entry.to.length ? $LL.workItemHistoryChecklistAdded() : $LL.workItemHistoryChecklistRemoved()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'checklistChecked'}
+                  {entry.to.length ? $LL.workItemHistoryChecklistChecked() : $LL.workItemHistoryChecklistUnchecked()}:
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'codeLinks'}
                   {$LL.workItemHistoryCodeLinked()}:

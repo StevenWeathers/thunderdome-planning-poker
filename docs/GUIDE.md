@@ -60,6 +60,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Work Items](#work-items)
   - [Comments](#comments)
   - [Attachments](#attachments)
+  - [Checklists](#checklists)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -1494,8 +1495,8 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   renewing it for 10 seconds. Viewers can't hold items.
 - **Clone** makes a copy of an item, named "Clone of" and its title, and opens it. The copy has the original's
   description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
-  status offered and goes to the end of the order. Sub-items, comments, attachments, links, sprint, release and dates are
-  not copied. An archived item can be cloned, and its copy is active.
+  status offered and goes to the end of the order. Its checklist is copied with no entry checked. Sub-items, comments, attachments, links, sprint, release
+  and dates are not copied. An archived item can be cloned, and its copy is active.
 - **Move to project** (project admins) moves an item and its sub-items to another project you work in. They get the next
   keys of that project, and their old keys and links still lead to them (a link to the old project redirects, and
   searching an old key finds the item). Comments, links, attachments, web links, logged work, history, images and
@@ -2134,6 +2135,25 @@ screenshots, documents and logs. Choose **Attach file** or drop files onto the s
 - The person who attached a file and project admins can remove it. Adding and removing show in the item's history.
 - An archived item's files can be downloaded, not changed.
 
+### Checklists
+
+A work item has a **Checklist** section for the small steps inside it, such as a definition of done or a release
+checklist. Checklists are free. Type an entry and press Enter to add it. Pasting several lines adds an entry for each.
+
+- An item has up to 100 entries of up to 255 characters. Select the box to check an entry, its text to change it, or the
+  arrows or the grip to move it. Progress shows as `3/5` on the item, board cards and the work item list and table.
+- Everyone who can edit the item can add, check, move and remove entries. Viewers and archived items only read the list.
+- **Make sub-item** turns an entry into a sub-item with its text as title, of the first type offered one level below the
+  item, and removes the entry. It isn't offered by an item whose type has no level below it.
+- Changes are seen at once by others looking at the item. Adding, removing and checking show in the item's history,
+  and checking tells nobody.
+- Cloning an item copies its checklist, with no entry checked. The [project export](#export-a-project) includes the
+  entries.
+- Through the API, `GET` and `POST` `/api/projects/{projectId}/items/{itemId}/checklist`, `PUT` and `DELETE`
+  `.../checklist/{entryId}` and `POST .../checklist/{entryId}/convert`. `POST` takes `text`, which adds an entry for
+  each of its lines, and `PUT` any of `text`, `checked` and `position` (from 0). Items carry `checklistTotal` and
+  `checklistDone`.
+
 ### Web links
 
 A work item has a **Web links** section for pages that are useful for it, such as a design, a document or a pull request.
@@ -2241,8 +2261,8 @@ until a project admin turns it on again.
 
 ### Item templates
 
-A template gives a new work item a start: a title prefix, type, priority, description, labels, story points and
-sub-items. Item templates need a subscription to create or change; anyone who can open the project can use them.
+A template gives a new work item a start: a title prefix, type, priority, description, labels, story points,
+sub-items and a checklist. Item templates need a subscription to create or change; anyone who can open the project can use them.
 
 **Set it up.** A project admin opens the project's **Settings** and, under **Item templates**, chooses **Add
 template**. Only the name is required. A project can hold 50 templates, and names are unique ignoring case. If a type or
@@ -2255,6 +2275,10 @@ to yours.
 **Sub-items.** Write one title to a line, up to 20. Saving the new item also adds each as a child, as the first type
 offered one level below the item's type, in the same step. If there is no such type, the item is created without them.
 Sub-items copy nothing else from the template.
+
+**Checklist.** Write one entry to a line, up to 100 of up to 255 characters. A new item made from the template, or
+sent through its [intake form](#intake-forms), starts with them as its [checklist](#checklists), none checked. They are
+part of [saving a project as a template](#project-templates) too.
 
 ### Intake forms
 
@@ -2271,7 +2295,7 @@ the template in **Settings** links to. Anyone who can open the project can send 
 participating teams included, though they can't add work items any other way.
 
 **What it makes.** A work item with the template's type, the title prefix in front of the title, the template's
-sub-items, and the template's own values for every field the form doesn't ask for. Whatever else a request sends is
+sub-items and checklist, and the template's own values for every field the form doesn't ask for. Whatever else a request sends is
 ignored. The person who sent the form is the reporter. The item takes the first status the project offers.
 
 **Limits.** A person can send 20 forms to a project in an hour, after which they are asked to try again later. Turning

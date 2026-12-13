@@ -14,17 +14,17 @@ import (
 
 const templateColumns = `id, project_id, name, COALESCE(type_id::text, ''), COALESCE(priority_id::text, ''),
 	title_prefix, description, array_to_json(labels), story_points, array_to_json(sub_items), is_form, form_intro,
-	array_to_json(form_fields), created_at, updated_at`
+	array_to_json(form_fields), created_at, updated_at, array_to_json(checklist)`
 
 func scanTemplate(row interface{ Scan(dest ...any) error }) (*thunderdome.ItemTemplate, error) {
 	t := &thunderdome.ItemTemplate{}
-	var labels, subItems, formFields []byte
+	var labels, subItems, formFields, checklist []byte
 	if err := row.Scan(&t.ID, &t.ProjectID, &t.Name, &t.TypeID, &t.PriorityID, &t.TitlePrefix, &t.Description,
-		&labels, &t.StoryPoints, &subItems, &t.IsForm, &t.FormIntro, &formFields, &t.CreatedAt, &t.UpdatedAt); err != nil {
+		&labels, &t.StoryPoints, &subItems, &t.IsForm, &t.FormIntro, &formFields, &t.CreatedAt, &t.UpdatedAt, &checklist); err != nil {
 		return nil, err
 	}
 	if err := errors.Join(json.Unmarshal(labels, &t.Labels), json.Unmarshal(subItems, &t.SubItems),
-		json.Unmarshal(formFields, &t.FormFields)); err != nil {
+		json.Unmarshal(formFields, &t.FormFields), json.Unmarshal(checklist, &t.Checklist)); err != nil {
 		return nil, fmt.Errorf("decode item template error: %w", err)
 	}
 
@@ -108,12 +108,13 @@ func (s *Service) CreateItemTemplate(ctx context.Context, projectID string, inpu
 		var err error
 		template, err = scanTemplate(tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_item_template (project_id, name, type_id, priority_id, title_prefix,
-				description, labels, story_points, sub_items, is_form, form_intro, form_fields)
+				description, labels, story_points, sub_items, is_form, form_intro, form_fields, checklist)
 			VALUES ($1, $2, NULLIF($3, '')::uuid, NULLIF($4, '')::uuid, $5, $6, $7::text[], $8, $9::text[], $10, $11,
-				COALESCE($12::text[], '{}'))
+				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'))
 			RETURNING `+templateColumns,
 			projectID, input.Name, input.TypeID, input.PriorityID, input.TitlePrefix, s.sanitize(input.Description),
-			input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro, input.FormFields))
+			input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro, input.FormFields,
+			input.Checklist))
 		if err != nil {
 			return templateWriteError("create item template", err)
 		}
@@ -142,11 +143,11 @@ func (s *Service) UpdateItemTemplate(ctx context.Context, projectID string, temp
 			`UPDATE thunderdome.project_item_template SET name = $3, type_id = NULLIF($4, '')::uuid,
 				priority_id = NULLIF($5, '')::uuid, title_prefix = $6, description = $7, labels = $8::text[],
 				story_points = $9, sub_items = $10::text[], is_form = $11, form_intro = $12, form_fields = COALESCE($13::text[], '{}'),
-				updated_at = CURRENT_TIMESTAMP
+				checklist = COALESCE($14::text[], '{}'), updated_at = CURRENT_TIMESTAMP
 			WHERE project_id = $1 AND id = $2 RETURNING `+templateColumns,
 			projectID, templateID, input.Name, input.TypeID, input.PriorityID, input.TitlePrefix,
 			s.sanitize(input.Description), input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro,
-			input.FormFields))
+			input.FormFields, input.Checklist))
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrItemTemplateNotFound
 		}
@@ -175,6 +176,43 @@ func (s *Service) DeleteItemTemplate(ctx context.Context, projectID string, temp
 	}
 
 	return nil
+}
+
+// createTemplateChecklist gives an item just made the checklist entries of a template, none of them checked
+func createTemplateChecklist(ctx context.Context, tx *sql.Tx, projectID string, itemID string, templateID string,
+) error {
+	if templateID == "" {
+		return nil
+	}
+
+	var entries []byte
+	err := tx.QueryRowContext(ctx,
+		`SELECT array_to_json(checklist) FROM thunderdome.project_item_template WHERE project_id = $1 AND id = $2`,
+		projectID, templateID,
+	).Scan(&entries)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrItemTemplateNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("get item template error: %w", err)
+	}
+	var texts []string
+	if err := json.Unmarshal(entries, &texts); err != nil {
+		return fmt.Errorf("decode item template error: %w", err)
+	}
+	if len(texts) == 0 {
+		return nil
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_item_checklist_entry (project_id, item_id, text, position)
+		SELECT $1, $2, t.text, t.position - 1 FROM unnest($3::text[]) WITH ORDINALITY AS t(text, position)`,
+		projectID, itemID, texts,
+	); err != nil {
+		return fmt.Errorf("add template checklist error: %w", err)
+	}
+
+	return syncChecklistCounts(ctx, tx, itemID)
 }
 
 // createTemplateSubItems adds the sub-items of a template under an item just made, each of the first type offered one

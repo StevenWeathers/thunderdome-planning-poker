@@ -1112,6 +1112,12 @@ type WorkItemDataSvc interface {
 	CreateItemWebLink(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWebLinkInput) (*thunderdome.ItemWebLink, error)
 	DeleteItemWebLink(ctx context.Context, projectID string, itemID string, webLinkID string, userID string) error
 
+	ListItemChecklist(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemChecklistEntry, error)
+	AddItemChecklistEntries(ctx context.Context, projectID string, itemID string, userID string, texts []string) ([]*thunderdome.ItemChecklistEntry, error)
+	UpdateItemChecklistEntry(ctx context.Context, projectID string, itemID string, entryID string, userID string, patch thunderdome.ItemChecklistEntryPatch) (*thunderdome.ItemChecklistEntry, error)
+	DeleteItemChecklistEntry(ctx context.Context, projectID string, itemID string, entryID string, userID string) error
+	ConvertItemChecklistEntry(ctx context.Context, projectID string, itemID string, entryID string, userID string) (*thunderdome.Item, error)
+
 	ListItemCodeLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemCodeLink, error)
 	RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) (thunderdome.CodeEventResult, error)
 	GetCodeStatusRules(ctx context.Context, projectID string) (thunderdome.CodeStatusRules, error)

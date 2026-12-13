@@ -16,6 +16,7 @@ const template = {
   labels: [],
   storyPoints: '',
   subItems: ['Reproduce'],
+  checklist: ['Add a test'],
   isForm: false,
   formIntro: '',
   formFields: [],
@@ -62,6 +63,7 @@ describe('ItemTemplateSettings', () => {
     await page.getByTestId('template-prefix').fill('Bug: ');
     await userEvent.selectOptions(page.getByTestId('template-type'), 'bug');
     await page.getByTestId('template-sub-items').fill('Reproduce\nFix');
+    await page.getByTestId('template-checklist').fill('Add a test\n\nUpdate the docs');
     await page.getByTestId('template-save').click();
 
     await vi.waitFor(() =>
@@ -74,6 +76,7 @@ describe('ItemTemplateSettings', () => {
             titlePrefix: 'Bug: ',
             typeId: 'bug',
             subItems: ['Reproduce', 'Fix'],
+            checklist: ['Add a test', '', 'Update the docs'],
           }),
         }),
       ),
@@ -105,6 +108,7 @@ describe('ItemTemplateSettings', () => {
     await page.getByTestId('item-template-edit').click();
     await expect.element(page.getByTestId('template-name')).toHaveValue('Bug report');
     await expect.element(page.getByTestId('template-sub-items')).toHaveValue('Reproduce');
+    await expect.element(page.getByTestId('template-checklist')).toHaveValue('Add a test');
     await page.getByTestId('template-name').fill('Defect report');
     await page.getByTestId('template-save').click();
 

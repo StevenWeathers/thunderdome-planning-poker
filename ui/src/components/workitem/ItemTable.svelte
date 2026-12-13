@@ -6,6 +6,7 @@
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
+  import ChecklistBadge from './ChecklistBadge.svelte';
   import { columnSorts, groupOf, type ItemLayout, type ItemTableColumn } from './itemTable';
   import { formatHours } from './worklogTime';
   import { appRoutes } from '../../config';
@@ -184,6 +185,7 @@
                 {#if item.flag}
                   <ItemFlagBadge reason={item.flag.reason} />
                 {/if}
+                <ChecklistBadge done={item.checklistDone} total={item.checklistTotal} />
               {:else if column === 'type'}
                 <ItemBadge entry={find('types', item.typeId)} kind="types" />
               {:else if column === 'status'}

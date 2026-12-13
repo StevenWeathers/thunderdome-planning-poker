@@ -105,6 +105,11 @@
                 >
               </div>
             {/if}
+            {#if template.checklist?.length}
+              <div class="text-sm text-gray-600 dark:text-gray-400">
+                {$LL.workItemTemplateChecklist({ count: template.checklist.length })}
+              </div>
+            {/if}
             {#if template.subItems.length}
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 {$LL.workItemTemplateSubItems({ count: template.subItems.length })}

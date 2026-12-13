@@ -2,6 +2,7 @@ package workitem
 
 import (
 	"context"
+	"database/sql"
 	"strings"
 	"unicode/utf8"
 
@@ -13,7 +14,7 @@ const cloneTitlePrefix = "Clone of "
 
 // CloneItem makes a new item from another's title, description, type, priority, story points, labels, assignees and
 // parent, as if the person cloning had created it: they report it, it takes the first status offered and goes to the
-// end of the project's order. Its sub-items, comments, files, links, history, sprint, release and dates aren't copied.
+// end of the project's order. Its checklist is copied, with no entry checked. Its sub-items, comments, files, links, history, sprint, release and dates aren't copied.
 // An archived item can be cloned. Without a title the clone is called "Clone of" and the original's title.
 func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string, userID string, title string,
 ) (*thunderdome.Item, error) {
@@ -46,7 +47,21 @@ func (s *Service) CloneItem(ctx context.Context, projectID string, itemID string
 		return nil, err
 	}
 
-	return s.CreateItem(ctx, projectID, userID, input)
+	clone, err := s.CreateItem(ctx, projectID, userID, input)
+	if err != nil {
+		return nil, err
+	}
+	if source.ChecklistTotal == 0 {
+		return clone, nil
+	}
+	// the entries come along, none of them done
+	if err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		return copyChecklist(ctx, tx, projectID, source.ID, clone.ID)
+	}); err != nil {
+		return nil, err
+	}
+
+	return s.GetItem(ctx, projectID, clone.ID)
 }
 
 // clipTitle shortens a title to the longest one kept

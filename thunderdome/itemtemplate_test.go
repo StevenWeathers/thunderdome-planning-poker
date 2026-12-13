@@ -12,6 +12,10 @@ func TestItemTemplateInputNormalize(t *testing.T) {
 	for i := range many {
 		many[i] = "step"
 	}
+	manyEntries := make([]string, ItemChecklistMaxPerItem+1)
+	for i := range manyEntries {
+		manyEntries[i] = "entry"
+	}
 
 	tests := []struct {
 		name  string
@@ -40,6 +44,14 @@ func TestItemTemplateInputNormalize(t *testing.T) {
 		{"too many sub-items", ItemTemplateInput{Name: "a", SubItems: many}, ErrItemTemplateInvalid, nil},
 		{"a sub-item title that is too long", ItemTemplateInput{Name: "a", SubItems: []string{strings.Repeat("a", 256)}},
 			ErrItemTemplateInvalid, nil},
+		{"blank checklist entries are dropped", ItemTemplateInput{Name: "a", Checklist: []string{" write ", "", "ship"}}, nil,
+			func(t *testing.T, i ItemTemplateInput) { assert.Equal(t, []string{"write", "ship"}, i.Checklist) }},
+		{"too many checklist entries", ItemTemplateInput{Name: "a", Checklist: manyEntries},
+			ErrItemTemplateInvalid, nil},
+		{"a checklist entry that is too long", ItemTemplateInput{Name: "a", Checklist: []string{strings.Repeat("a", 256)}},
+			ErrItemTemplateInvalid, nil},
+		{"a checklist entry of two lines", ItemTemplateInput{Name: "a", Checklist: []string{"one\ntwo"}},
+			ErrItemTemplateInvalid, nil},
 		{"a description that is too long", ItemTemplateInput{Name: "a", Description: strings.Repeat("a", ItemTemplateDescriptionMaxLength+1)},
 			ErrItemTemplateInvalid, nil},
 	}
@@ -51,6 +63,7 @@ func TestItemTemplateInputNormalize(t *testing.T) {
 			if err == nil {
 				assert.NotNil(t, input.Labels)
 				assert.NotNil(t, input.SubItems)
+				assert.NotNil(t, input.Checklist)
 				if tt.check != nil {
 					tt.check(t, input)
 				}

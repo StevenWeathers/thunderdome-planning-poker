@@ -152,6 +152,7 @@ type TemplateItemTemplate struct {
 	Labels      []string `json:"labels"`
 	StoryPoints string   `json:"storyPoints"`
 	SubItems    []string `json:"subItems"`
+	Checklist   []string `json:"checklist"`
 	IsForm      bool     `json:"isForm"`
 	FormIntro   string   `json:"formIntro"`
 	FormFields  []string `json:"formFields"`

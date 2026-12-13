@@ -664,6 +664,21 @@ definitions:
     required:
     - itemIds
     type: object
+  http.itemChecklistAddRequestBody:
+    properties:
+      text:
+        description: Text is the entry to add, or one for each of its lines
+        type: string
+    type: object
+  http.itemChecklistUpdateRequestBody:
+    properties:
+      checked:
+        type: boolean
+      position:
+        type: integer
+      text:
+        type: string
+    type: object
   http.itemCloneRequestBody:
     properties:
       title:
@@ -3489,6 +3504,12 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ItemAssignee'
         type: array
+      checklistDone:
+        type: integer
+      checklistTotal:
+        description: ChecklistTotal and ChecklistDone count the entries of the item's
+          checklist, and those that are checked
+        type: integer
       createdAt:
         type: string
       createdBy:
@@ -3626,6 +3647,22 @@ definitions:
           UsedBytes is what all of the project's attachments take up, LimitBytes the most they may and MaxFileBytes the
           largest one file may be
         type: integer
+    type: object
+  thunderdome.ItemChecklistEntry:
+    properties:
+      checked:
+        type: boolean
+      createdAt:
+        type: string
+      id:
+        type: string
+      itemId:
+        type: string
+      position:
+        description: Position orders the entries of an item from 0
+        type: integer
+      text:
+        type: string
     type: object
   thunderdome.ItemCodeLink:
     properties:
@@ -4027,6 +4064,12 @@ definitions:
     type: object
   thunderdome.ItemTemplate:
     properties:
+      checklist:
+        description: Checklist is the text of the checklist entries that are added,
+          none of them checked
+        items:
+          type: string
+        type: array
       createdAt:
         type: string
       description:
@@ -4077,6 +4120,12 @@ definitions:
     type: object
   thunderdome.ItemTemplateInput:
     properties:
+      checklist:
+        description: Checklist is the text of the checklist entries that are added,
+          none of them checked
+        items:
+          type: string
+        type: array
       description:
         type: string
       formFields:
@@ -25737,6 +25786,259 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Item Attachment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/checklist:
+    get:
+      description: get the checklist of a work item in order
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemChecklistEntry'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Checklist
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an entry to the end of a work item's checklist, or one for each line of the text. An entry is up
+        to 255 characters, and an item has at most 100. Checking entries tells nobody.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the text
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemChecklistAddRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ItemChecklistEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Item Checklist Entries
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/checklist/{entryId}:
+    delete:
+      description: removes an entry from a work item's checklist
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the checklist entry ID
+        in: path
+        name: entryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Checklist Entry
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes the text of a checklist entry, checks or unchecks it, or moves it to a position, counting
+        from 0. What isn't sent stays as it is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the checklist entry ID
+        in: path
+        name: entryId
+        required: true
+        type: string
+      - description: what to change
+        in: body
+        name: entry
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemChecklistUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemChecklistEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Item Checklist Entry
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/checklist/{entryId}/convert:
+    post:
+      description: |-
+        turns a checklist entry into a sub-item with its text as title, of the first type offered one level
+        below the item, and removes the entry. Fails when the item's type has no level below it.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the checklist entry ID
+        in: path
+        name: entryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Item'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Item Checklist Entry
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/clone:

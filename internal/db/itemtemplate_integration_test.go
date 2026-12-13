@@ -43,7 +43,7 @@ func TestItemTemplates(t *testing.T) {
 	input := thunderdome.ItemTemplateInput{
 		Name: "Bug", TypeID: taskType, PriorityID: priority, TitlePrefix: "Bug: ",
 		Description: "<p>Steps</p><script>alert(1)</script>", Labels: []string{"bug"}, StoryPoints: "3",
-		SubItems: []string{"Reproduce", "Fix"},
+		SubItems: []string{"Reproduce", "Fix"}, Checklist: []string{"Add a test", "Update the docs"},
 	}
 	require.NoError(t, input.Normalize())
 
@@ -60,6 +60,7 @@ func TestItemTemplates(t *testing.T) {
 	assert.NotContains(t, template.Description, "script")
 	assert.Equal(t, []string{"bug"}, template.Labels)
 	assert.Equal(t, []string{"Reproduce", "Fix"}, template.SubItems)
+	assert.Equal(t, []string{"Add a test", "Update the docs"}, template.Checklist)
 
 	t.Run("a name is kept once, whatever its case", func(t *testing.T) {
 		again := input
@@ -112,6 +113,22 @@ func TestItemTemplates(t *testing.T) {
 		titles := []string{children[0].Title, children[1].Title}
 		assert.ElementsMatch(t, []string{"Reproduce", "Fix"}, titles)
 		assert.Equal(t, subtaskType, children[0].TypeID)
+	})
+
+	t.Run("an item made from a template starts with its checklist, none checked", func(t *testing.T) {
+		item, err := items.CreateItem(ctx, project, user, thunderdome.ItemInput{
+			Title: "Bug: list", TypeID: taskType, TemplateID: template.ID,
+		})
+		require.NoError(t, err)
+		assert.Equal(t, 2, item.ChecklistTotal)
+		assert.Equal(t, 0, item.ChecklistDone)
+
+		entries, err := items.ListItemChecklist(ctx, project, item.ID)
+		require.NoError(t, err)
+		require.Len(t, entries, 2)
+		assert.Equal(t, "Add a test", entries[0].Text)
+		assert.Equal(t, "Update the docs", entries[1].Text)
+		assert.False(t, entries[0].Checked)
 	})
 
 	t.Run("an epic's template adds sub-items of the level below", func(t *testing.T) {

@@ -91,7 +91,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
 	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields,
-	i.original_estimate_hours`
+	i.original_estimate_hours, i.checklist_total, i.checklist_done`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -122,6 +122,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
 		&item.ImportedReporter, &item.ImportedAssignee,
 		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields, &item.OriginalEstimateHours,
+		&item.ChecklistTotal, &item.ChecklistDone,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -739,6 +740,10 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 		var err error
 		itemID, err = s.createItem(ctx, tx, projectID, userID, input)
 		if err != nil {
+			return err
+		}
+
+		if err := createTemplateChecklist(ctx, tx, projectID, itemID, input.TemplateID); err != nil {
 			return err
 		}
 

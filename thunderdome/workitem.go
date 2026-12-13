@@ -233,6 +233,9 @@ type Item struct {
 	Flag *ItemFlag `json:"flag"`
 	// CustomFields holds the values of the organization's custom fields that are set, by field ID
 	CustomFields map[string]any `json:"customFields"`
+	// ChecklistTotal and ChecklistDone count the entries of the item's checklist, and those that are checked
+	ChecklistTotal int `json:"checklistTotal"`
+	ChecklistDone  int `json:"checklistDone"`
 	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`

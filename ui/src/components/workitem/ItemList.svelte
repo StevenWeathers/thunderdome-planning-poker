@@ -7,6 +7,7 @@
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
+  import ChecklistBadge from './ChecklistBadge.svelte';
   import ItemDragBadge from './ItemDragBadge.svelte';
   import { endItemDrag, itemDrags, startItemDrag } from './itemDrags';
   import { claimColor } from '../../claims.svelte';
@@ -129,6 +130,7 @@
           {#if item.flag}
             <ItemFlagBadge reason={item.flag.reason} />
           {/if}
+          <ChecklistBadge done={item.checklistDone} total={item.checklistTotal} />
           <ItemBadge entry={find('types', item.typeId)} kind="types" />
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
           <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />
