@@ -84,6 +84,8 @@ var exportQueries = []exportQuery{
 	{"links", `SELECT to_jsonb(t) FROM thunderdome.project_item_link t
 		JOIN thunderdome.project_item i ON i.id = t.source_item_id WHERE i.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"web_links", `SELECT to_jsonb(t) FROM thunderdome.project_item_web_link t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"checklist_entries", `SELECT to_jsonb(t) FROM thunderdome.project_item_checklist_entry t WHERE t.project_id = $1
+		ORDER BY t.item_id, t.position, t.id`},
 	{"code_links", `SELECT to_jsonb(t) FROM thunderdome.project_item_code_link t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"worklogs", `SELECT to_jsonb(t) FROM thunderdome.project_item_worklog t WHERE t.project_id = $1 ORDER BY t.started_at, t.id`},
 	{"attachments", `SELECT to_jsonb(t) - 'storage' - 'storage_key' FROM thunderdome.project_item_attachment t

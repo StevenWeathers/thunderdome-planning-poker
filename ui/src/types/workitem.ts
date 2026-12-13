@@ -92,6 +92,8 @@ export type ItemHistoryField =
   | 'links'
   | 'attachments'
   | 'webLinks'
+  | 'checklist'
+  | 'checklistChecked'
   | 'codeLinks'
   | 'statusSkipped'
   | 'flag'
@@ -215,6 +217,9 @@ export type WorkItem = {
   sprintName?: string;
   /** null when the item isn't flagged */
   flag?: ItemFlag | null;
+  /** how many entries the item's checklist has, and how many are checked */
+  checklistTotal?: number;
+  checklistDone?: number;
   /** the values of the organization's custom fields that are set, by field ID */
   customFields?: Record<string, string | number | boolean>;
   /** set while archived: kept with its history, left out of listings and read only */
@@ -245,6 +250,16 @@ export type ItemAttachment = {
 };
 
 /** a link to a page on the web that is useful for a work item */
+export type ItemChecklistEntry = {
+  id: string;
+  itemId: string;
+  text: string;
+  checked: boolean;
+  /** from 0 */
+  position: number;
+  createdAt: string;
+};
+
 export type ItemWebLink = {
   id: string;
   itemId: string;
@@ -424,6 +439,8 @@ export interface ItemTemplate {
   storyPoints: string;
   /** the titles of the sub-items added with the item */
   subItems: string[];
+  /** the text of the checklist entries added with the item */
+  checklist: string[];
   /** offered as an intake form, which any member of the project can fill in */
   isForm: boolean;
   formIntro: string;

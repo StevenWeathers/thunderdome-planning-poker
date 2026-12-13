@@ -46,6 +46,9 @@
   // one sub-item to a line
   // svelte-ignore state_referenced_locally
   let subItems = $state((template?.subItems ?? []).join('\n'));
+  // one checklist entry to a line
+  // svelte-ignore state_referenced_locally
+  let checklist = $state((template?.checklist ?? []).join('\n'));
   // svelte-ignore state_referenced_locally
   let isForm = $state(template?.isForm ?? false);
   // svelte-ignore state_referenced_locally
@@ -94,6 +97,7 @@
       storyPoints,
       labels: $state.snapshot(labels),
       subItems: subItems.split('\n'),
+      checklist: checklist.split('\n'),
       isForm,
       formIntro,
       formFields: $state.snapshot(formFields),
@@ -181,6 +185,18 @@
         data-testid="template-sub-items"
       ></textarea>
       <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateSubItemsHint()}</p>
+    </div>
+
+    <div>
+      <label class={labelClass} for="templateChecklist">{$LL.workItemChecklist()}</label>
+      <textarea
+        id="templateChecklist"
+        bind:value={checklist}
+        rows="4"
+        class="w-full rounded border-2 border-gray-300 bg-gray-100 p-2 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        data-testid="template-checklist"
+      ></textarea>
+      <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateChecklistHint()}</p>
     </div>
 
     <div class="space-y-3 rounded border border-gray-300 p-3 dark:border-gray-600">

@@ -12234,6 +12234,91 @@ type RootTranslation = {
 	 */
 	workItemHistoryWebLinkRemoved: string
 	/**
+	 * C​h​e​c​k​l​i​s​t
+	 */
+	workItemChecklist: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​c​h​e​c​k​l​i​s​t​ ​e​n​t​r​i​e​s​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	workItemChecklistProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * A​d​d
+	 */
+	workItemChecklistAdd: string
+	/**
+	 * A​d​d​ ​a​n​ ​e​n​t​r​y​,​ ​o​r​ ​p​a​s​t​e​ ​a​ ​l​i​s​t
+	 */
+	workItemChecklistPlaceholder: string
+	/**
+	 * M​a​r​k​ ​{​t​e​x​t​}​ ​a​s​ ​d​o​n​e
+	 * @param {string} text
+	 */
+	workItemChecklistToggle: RequiredParams<'text'>
+	/**
+	 * R​e​m​o​v​e​ ​{​t​e​x​t​}
+	 * @param {string} text
+	 */
+	workItemChecklistRemove: RequiredParams<'text'>
+	/**
+	 * M​o​v​e​ ​{​t​e​x​t​}​ ​u​p
+	 * @param {string} text
+	 */
+	workItemChecklistMoveUp: RequiredParams<'text'>
+	/**
+	 * M​o​v​e​ ​{​t​e​x​t​}​ ​d​o​w​n
+	 * @param {string} text
+	 */
+	workItemChecklistMoveDown: RequiredParams<'text'>
+	/**
+	 * M​a​k​e​ ​{​t​e​x​t​}​ ​a​ ​s​u​b​-​i​t​e​m
+	 * @param {string} text
+	 */
+	workItemChecklistConvert: RequiredParams<'text'>
+	/**
+	 * S​u​b​-​i​t​e​m​ ​c​r​e​a​t​e​d
+	 */
+	workItemChecklistConverted: string
+	/**
+	 * T​h​i​s​ ​t​y​p​e​ ​o​f​ ​i​t​e​m​ ​c​a​n​'​t​ ​h​a​v​e​ ​s​u​b​-​i​t​e​m​s
+	 */
+	workItemChecklistNoSubItemType: string
+	/**
+	 * A​ ​c​h​e​c​k​l​i​s​t​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​e​n​t​r​i​e​s
+	 * @param {number} max
+	 */
+	workItemChecklistLimit: RequiredParams<'max'>
+	/**
+	 * A​n​ ​e​n​t​r​y​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s
+	 * @param {number} max
+	 */
+	workItemChecklistTooLong: RequiredParams<'max'>
+	/**
+	 * T​h​e​ ​c​h​e​c​k​l​i​s​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d
+	 */
+	workItemChecklistError: string
+	/**
+	 * T​h​e​ ​c​h​e​c​k​l​i​s​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	workItemChecklistLoadError: string
+	/**
+	 * A​d​d​e​d​ ​c​h​e​c​k​l​i​s​t​ ​e​n​t​r​y
+	 */
+	workItemHistoryChecklistAdded: string
+	/**
+	 * R​e​m​o​v​e​d​ ​c​h​e​c​k​l​i​s​t​ ​e​n​t​r​y
+	 */
+	workItemHistoryChecklistRemoved: string
+	/**
+	 * C​h​e​c​k​e​d
+	 */
+	workItemHistoryChecklistChecked: string
+	/**
+	 * U​n​c​h​e​c​k​e​d
+	 */
+	workItemHistoryChecklistUnchecked: string
+	/**
 	 * C​o​m​m​i​t​s​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s
 	 */
 	workItemCodeLinks: string
@@ -12365,6 +12450,15 @@ type RootTranslation = {
 	 * @param {unknown} count
 	 */
 	workItemTemplateSubItems: RequiredParams<'count'>
+	/**
+	 * A​d​d​s​ ​{​c​o​u​n​t​}​ ​c​h​e​c​k​l​i​s​t​ ​e​n​t​r​i​e​s
+	 * @param {unknown} count
+	 */
+	workItemTemplateChecklist: RequiredParams<'count'>
+	/**
+	 * O​n​e​ ​e​n​t​r​y​ ​t​o​ ​a​ ​l​i​n​e​,​ ​u​p​ ​t​o​ ​1​0​0​.​ ​A​ ​n​e​w​ ​w​o​r​k​ ​i​t​e​m​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​t​h​e​m​ ​i​n​ ​i​t​s​ ​c​h​e​c​k​l​i​s​t​,​ ​n​o​n​e​ ​c​h​e​c​k​e​d​.
+	 */
+	itemTemplateChecklistHint: string
 	/**
 	 * I​t​e​m​ ​t​e​m​p​l​a​t​e​s
 	 */
@@ -25870,6 +25964,82 @@ export type TranslationFunctions = {
 	 */
 	workItemHistoryWebLinkRemoved: () => LocalizedString
 	/**
+	 * Checklist
+	 */
+	workItemChecklist: () => LocalizedString
+	/**
+	 * {done} of {total} checklist entries done
+	 */
+	workItemChecklistProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Add
+	 */
+	workItemChecklistAdd: () => LocalizedString
+	/**
+	 * Add an entry, or paste a list
+	 */
+	workItemChecklistPlaceholder: () => LocalizedString
+	/**
+	 * Mark {text} as done
+	 */
+	workItemChecklistToggle: (arg: { text: string }) => LocalizedString
+	/**
+	 * Remove {text}
+	 */
+	workItemChecklistRemove: (arg: { text: string }) => LocalizedString
+	/**
+	 * Move {text} up
+	 */
+	workItemChecklistMoveUp: (arg: { text: string }) => LocalizedString
+	/**
+	 * Move {text} down
+	 */
+	workItemChecklistMoveDown: (arg: { text: string }) => LocalizedString
+	/**
+	 * Make {text} a sub-item
+	 */
+	workItemChecklistConvert: (arg: { text: string }) => LocalizedString
+	/**
+	 * Sub-item created
+	 */
+	workItemChecklistConverted: () => LocalizedString
+	/**
+	 * This type of item can't have sub-items
+	 */
+	workItemChecklistNoSubItemType: () => LocalizedString
+	/**
+	 * A checklist has at most {max} entries
+	 */
+	workItemChecklistLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * An entry has at most {max} characters
+	 */
+	workItemChecklistTooLong: (arg: { max: number }) => LocalizedString
+	/**
+	 * The checklist could not be changed
+	 */
+	workItemChecklistError: () => LocalizedString
+	/**
+	 * The checklist could not be loaded
+	 */
+	workItemChecklistLoadError: () => LocalizedString
+	/**
+	 * Added checklist entry
+	 */
+	workItemHistoryChecklistAdded: () => LocalizedString
+	/**
+	 * Removed checklist entry
+	 */
+	workItemHistoryChecklistRemoved: () => LocalizedString
+	/**
+	 * Checked
+	 */
+	workItemHistoryChecklistChecked: () => LocalizedString
+	/**
+	 * Unchecked
+	 */
+	workItemHistoryChecklistUnchecked: () => LocalizedString
+	/**
 	 * Commits and pull requests
 	 */
 	workItemCodeLinks: () => LocalizedString
@@ -25997,6 +26167,14 @@ export type TranslationFunctions = {
 	 * Adds {count} sub-items
 	 */
 	workItemTemplateSubItems: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Adds {count} checklist entries
+	 */
+	workItemTemplateChecklist: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * One entry to a line, up to 100. A new work item starts with them in its checklist, none checked.
+	 */
+	itemTemplateChecklistHint: () => LocalizedString
 	/**
 	 * Item templates
 	 */

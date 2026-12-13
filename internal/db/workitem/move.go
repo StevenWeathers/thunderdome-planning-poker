@@ -421,7 +421,8 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		if err := moveComments(ctx, tx, ids, images); err != nil {
 			return err
 		}
-		for _, table := range []string{"project_item_attachment", "project_item_web_link", "project_item_worklog"} {
+		for _, table := range []string{"project_item_attachment", "project_item_web_link", "project_item_worklog",
+			"project_item_checklist_entry"} {
 			if _, err := tx.ExecContext(ctx,
 				`UPDATE thunderdome.`+table+` SET project_id = $1 WHERE item_id = ANY($2::text[]::uuid[])`,
 				targetProjectID, ids,

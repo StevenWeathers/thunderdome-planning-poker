@@ -62,6 +62,8 @@ type ItemTemplateInput struct {
 	StoryPoints string   `json:"storyPoints"`
 	// SubItems are the titles of the sub-items that are added, each of the first type one level below the item
 	SubItems []string `json:"subItems"`
+	// Checklist is the text of the checklist entries that are added, none of them checked
+	Checklist []string `json:"checklist"`
 	// IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form
 	// needs a type.
 	IsForm bool `json:"isForm"`
@@ -111,6 +113,22 @@ func (i *ItemTemplateInput) Normalize() error {
 		return ErrItemTemplateInvalid
 	}
 	i.SubItems = subItems
+
+	checklist := make([]string, 0, len(i.Checklist))
+	for _, text := range i.Checklist {
+		text = strings.TrimSpace(strings.ToValidUTF8(text, ""))
+		if text == "" {
+			continue
+		}
+		if utf8.RuneCountInString(text) > ItemChecklistMaxTextLength || strings.ContainsAny(text, "\r\n") {
+			return ErrItemTemplateInvalid
+		}
+		checklist = append(checklist, text)
+	}
+	if len(checklist) > ItemChecklistMaxPerItem {
+		return ErrItemTemplateInvalid
+	}
+	i.Checklist = checklist
 
 	return nil
 }
