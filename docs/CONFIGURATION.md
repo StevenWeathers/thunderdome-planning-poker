@@ -382,7 +382,7 @@ On the hosted service it needs a subscribed organization. Self-hosted instances 
 
 | Option                                   | Environment Variable                   | Description                                                                                                                                                       | Default Value |
 |------------------------------------------|----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
-| `auth.org_sso.enabled`                   | AUTH_ORG_SSO_ENABLED                   | Whether organizations may set up SSO                                                                                                                              | true          |
+| `auth.org_sso.enabled`                   | AUTH_ORG_SSO_ENABLED                   | Whether organizations may set up SSO                                                                                                                              | false          |
 | `auth.org_sso.allowed_private_networks`  | AUTH_ORG_SSO_ALLOWED_PRIVATE_NETWORKS  | Private address ranges (CIDR, or single addresses) that identity providers may be reached at, for one on your own network, comma separated in the environment variable | []            |
 
 ```yaml
