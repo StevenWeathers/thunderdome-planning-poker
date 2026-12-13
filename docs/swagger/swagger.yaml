@@ -1455,6 +1455,11 @@ definitions:
     - role
     - user_id
     type: object
+  http.projectFavoriteResponse:
+    properties:
+      favorite:
+        type: boolean
+    type: object
   http.projectImageResponse:
     properties:
       id:
@@ -4691,6 +4696,10 @@ definitions:
         type: string
       id:
         type: string
+      isFavorite:
+        description: IsFavorite is only filled in the lists made for a person, who
+          marked it as a favorite
+        type: boolean
       isPublic:
         description: IsPublic opens an organization or department project to everyone
           in it
@@ -6842,6 +6851,10 @@ definitions:
         type: string
       id:
         type: string
+      isFavorite:
+        description: IsFavorite is only filled in the lists made for a person, who
+          marked it as a favorite
+        type: boolean
       isPublic:
         description: IsPublic opens an organization or department project to everyone
           in it
@@ -14654,6 +14667,11 @@ paths:
         in: query
         name: archived
         type: boolean
+      - description: list only the session user's favorites, which come first when
+          not
+        in: query
+        name: favorites
+        type: boolean
       produces:
       - application/json
       responses:
@@ -17665,6 +17683,11 @@ paths:
         in: query
         name: archived
         type: boolean
+      - description: list only the session user's favorites, which come first when
+          not
+        in: query
+        name: favorites
+        type: boolean
       produces:
       - application/json
       responses:
@@ -20585,6 +20608,11 @@ paths:
         in: query
         name: archived
         type: boolean
+      - description: list only the session user's favorites, which come first when
+          not
+        in: query
+        name: favorites
+        type: boolean
       produces:
       - application/json
       responses:
@@ -23340,6 +23368,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Export Project
+      tags:
+      - project
+  /projects/{projectId}/favorite:
+    delete:
+      description: marks a project as a favorite of the session user, which only they
+        see and which is put first in their lists. DELETE takes it back. Viewers can,
+        and so can anyone for an archived project.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Favorite Project
+      tags:
+      - project
+    get:
+      description: gets whether the session user marked a project as a favorite
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.projectFavoriteResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Favorite
+      tags:
+      - project
+    put:
+      description: marks a project as a favorite of the session user, which only they
+        see and which is put first in their lists. DELETE takes it back. Viewers can,
+        and so can anyone for an archived project.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Favorite Project
       tags:
       - project
   /projects/{projectId}/features:
@@ -36337,6 +36459,11 @@ paths:
         in: query
         name: archived
         type: boolean
+      - description: list only the session user's favorites, which come first when
+          not
+        in: query
+        name: favorites
+        type: boolean
       produces:
       - application/json
       responses:
@@ -40587,6 +40714,10 @@ paths:
       - description: include the archived projects, which are left out by default
         in: query
         name: archived
+        type: boolean
+      - description: list only the user's favorites, which come first when not
+        in: query
+        name: favorites
         type: boolean
       produces:
       - application/json

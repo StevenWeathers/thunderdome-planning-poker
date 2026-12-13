@@ -11763,6 +11763,12 @@ const docTemplate = `{
                         "description": "include the archived projects, which are left out by default",
                         "name": "archived",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "list only the session user's favorites, which come first when not",
+                        "name": "favorites",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -16601,6 +16607,12 @@ const docTemplate = `{
                         "description": "include the archived projects, which are left out by default",
                         "name": "archived",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "list only the session user's favorites, which come first when not",
+                        "name": "favorites",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -21268,6 +21280,12 @@ const docTemplate = `{
                         "description": "include the archived projects, which are left out by default",
                         "name": "archived",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "list only the session user's favorites, which come first when not",
+                        "name": "favorites",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -25637,6 +25655,152 @@ const docTemplate = `{
                     },
                     "429": {
                         "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/favorite": {
+            "get": {
+                "description": "gets whether the session user marked a project as a favorite",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Project Favorite",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.projectFavoriteResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "marks a project as a favorite of the session user, which only they see and which is put first in their lists. DELETE takes it back. Viewers can, and so can anyone for an archived project.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Favorite Project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "marks a project as a favorite of the session user, which only they see and which is put first in their lists. DELETE takes it back. Viewers can, and so can anyone for an archived project.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Favorite Project",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -46063,6 +46227,12 @@ const docTemplate = `{
                         "description": "include the archived projects, which are left out by default",
                         "name": "archived",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "list only the session user's favorites, which come first when not",
+                        "name": "favorites",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -52892,6 +53062,12 @@ const docTemplate = `{
                         "description": "include the archived projects, which are left out by default",
                         "name": "archived",
                         "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "list only the user's favorites, which come first when not",
+                        "name": "favorites",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -56572,6 +56748,14 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                }
+            }
+        },
+        "http.projectFavoriteResponse": {
+            "type": "object",
+            "properties": {
+                "favorite": {
+                    "type": "boolean"
                 }
             }
         },
@@ -61186,6 +61370,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "isFavorite": {
+                    "description": "IsFavorite is only filled in the lists made for a person, who marked it as a favorite",
+                    "type": "boolean"
+                },
                 "isPublic": {
                     "description": "IsPublic opens an organization or department project to everyone in it",
                     "type": "boolean"
@@ -64303,6 +64491,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "isFavorite": {
+                    "description": "IsFavorite is only filled in the lists made for a person, who marked it as a favorite",
+                    "type": "boolean"
                 },
                 "isPublic": {
                     "description": "IsPublic opens an organization or department project to everyone in it",

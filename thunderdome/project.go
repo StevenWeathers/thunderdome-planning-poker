@@ -73,12 +73,25 @@ type Project struct {
 	ArchivedByName string  `json:"archivedByName,omitempty"`
 	// Health is that of the latest status update, empty when there is none
 	Health string `json:"health,omitempty"`
+	// IsFavorite is only filled in the lists made for a person, who marked it as a favorite
+	IsFavorite bool `json:"isFavorite,omitempty"`
 	// The owner names are only filled in the listing of all projects
 	OwnerName             string    `json:"ownerName,omitempty"`
 	OwnerOrganizationID   *string   `json:"ownerOrganizationId,omitempty"`
 	OwnerOrganizationName string    `json:"ownerOrganizationName,omitempty"`
 	CreatedAt             time.Time `json:"createdAt" db:"created_at"`
 	UpdatedAt             time.Time `json:"updatedAt" db:"updated_at"`
+}
+
+// ProjectListOptions are what a list of projects can be asked to leave out or put first
+type ProjectListOptions struct {
+	// IncludeArchived lists the archived projects too, which are left out by default
+	IncludeArchived bool
+	// FavoritesOnly lists only the projects FavoriteOf marked as favorites
+	FavoritesOnly bool
+	// FavoriteOf is whose favorites are put first and flagged, empty for no one's. Lists of a person's own projects
+	// use that person.
+	FavoriteOf string
 }
 
 // ProjectOwnerFilter limits a change to a project to the organization, department or team that owns it. Leave all

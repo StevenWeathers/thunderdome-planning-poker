@@ -14,6 +14,7 @@
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
   import CreateProject from './CreateProject.svelte';
+  import ProjectFavoriteButton from './ProjectFavoriteButton.svelte';
   import TableFooter from '../table/TableFooter.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { Archive, ArchiveRestore } from '@lucide/svelte';
@@ -39,6 +40,8 @@
     workloadLink?: string;
     /** whether the archived projects are listed too, which the page asks the server for */
     showArchived?: boolean;
+    /** whether only the person's favorites are listed, which the page asks the server for */
+    showFavorites?: boolean;
     changePage?: (e: CustomEvent) => void;
     getProjects?: () => void;
     /** whether the owner of the projects is subscribed, which importing issues needs */
@@ -61,6 +64,8 @@
     createdAt: string;
     archivedAt?: string | null;
     health?: RoadmapHealth;
+    /** whether the person marked it, which only the lists made for them say */
+    isFavorite?: boolean;
   }
 
   let {
@@ -77,6 +82,7 @@
     projectsPage = $bindable(1),
     projectsPageLimit = 10,
     showArchived = $bindable(false),
+    showFavorites = $bindable(false),
     workloadLink = '',
     changePage = (e: CustomEvent) => {},
     getProjects = () => {},
@@ -94,6 +100,12 @@
 
   function handleShowArchived(e: Event) {
     showArchived = (e.currentTarget as HTMLInputElement).checked;
+    projectsPage = 1;
+    getProjects();
+  }
+
+  function handleShowFavorites(e: Event) {
+    showFavorites = (e.currentTarget as HTMLInputElement).checked;
     projectsPage = 1;
     getProjects();
   }
@@ -228,15 +240,26 @@
       </div>
     {/if}
     {#if !isAdminPage}
-      <label class="flex items-center gap-2 px-4 pb-3 text-sm text-gray-700 dark:text-gray-300">
-        <input
-          type="checkbox"
-          checked={showArchived}
-          onchange={handleShowArchived}
-          data-testid="project-show-archived"
-        />
-        {$LL.projectShowArchived()}
-      </label>
+      <div class="flex flex-wrap gap-x-6 gap-y-1 px-4 pb-3 text-sm text-gray-700 dark:text-gray-300">
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={showFavorites}
+            onchange={handleShowFavorites}
+            data-testid="project-show-favorites"
+          />
+          {$LL.projectFavoritesOnly()}
+        </label>
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={showArchived}
+            onchange={handleShowArchived}
+            data-testid="project-show-archived"
+          />
+          {$LL.projectShowArchived()}
+        </label>
+      </div>
     {/if}
     <Table>
       {#snippet header()}
@@ -268,7 +291,17 @@
                 </div>
               </RowCol>
               <RowCol>
-                <div class="font-medium text-gray-900 dark:text-gray-200">
+                <div class="flex flex-wrap items-center gap-y-1 font-medium text-gray-900 dark:text-gray-200">
+                  {#if !isAdminPage}
+                    <ProjectFavoriteButton
+                      {xfetch}
+                      {notifications}
+                      projectId={project.id}
+                      projectName={project.name}
+                      favorite={project.isFavorite ?? false}
+                      onChange={() => getProjects()}
+                    />
+                  {/if}
                   <span data-testid="project-name">{project.name}</span>
                   {#if project.archivedAt}
                     <Badge label={$LL.projectArchived()} color="indigo" testId="project-archived" class="ms-2" />

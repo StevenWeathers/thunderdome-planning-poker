@@ -189,3 +189,41 @@ describe('ProjectsList workload link', () => {
     expect(page.getByTestId('project-workload-link').query()).toBeNull();
   });
 });
+
+describe('ProjectsList favorites', () => {
+  function list(extra: Record<string, unknown> = {}) {
+    config.FeatureProject = true;
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    const getProjects = vi.fn();
+    const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: {} }) })) as any;
+    render(ProjectsList, {
+      xfetch,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+      apiPrefix: '/api/teams/t1',
+      projectCount: 2,
+      getProjects,
+      projects: [
+        { id: 'p1', projectKey: 'APP', name: 'App', createdAt: '2027-01-01T00:00:00Z', isFavorite: true },
+        { id: 'p2', projectKey: 'WEB', name: 'Web', createdAt: '2027-01-01T00:00:00Z' },
+      ] as any,
+      ...extra,
+    });
+    return { getProjects, xfetch };
+  }
+
+  it('stars each project and shows which are favorites', async () => {
+    list();
+
+    await expect.element(page.getByRole('button', { name: 'Remove App from favorites' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Add Web to favorites' })).toBeVisible();
+  });
+
+  it('reloads the list when favorites only is switched', async () => {
+    const { getProjects } = list();
+
+    await page.getByTestId('project-show-favorites').click();
+
+    expect(getProjects).toHaveBeenCalled();
+  });
+});

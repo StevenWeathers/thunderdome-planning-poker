@@ -49,6 +49,7 @@
 
   let projectsPage = $state(1);
   let showArchived = $state(false);
+  let showFavorites = $state(false);
   let projects = $state([]);
 
   let organizationRole = $state('');
@@ -93,7 +94,7 @@
 
   function getProjects() {
     const projectsOffset = (projectsPage - 1) * projectsPageLimit;
-    xfetch(`${teamPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}&archived=${showArchived}`)
+    xfetch(`${teamPrefix}/projects?limit=${projectsPageLimit}&offset=${projectsOffset}&archived=${showArchived}&favorites=${showFavorites}`)
       .then(res => res.json())
       .then(function (result) {
         projects = result.data;
@@ -172,6 +173,7 @@
         apiPrefix={teamPrefix}
         {getProjects}
         bind:showArchived
+          bind:showFavorites
         workloadLink={`${organizationId ? `${appRoutes.organization}/${organizationId}${departmentId ? `/department/${departmentId}` : ''}/team/${teamId}` : `${appRoutes.team}/${teamId}`}/workload`}
         changePage={changeProjectsPage}
         {projectCount}

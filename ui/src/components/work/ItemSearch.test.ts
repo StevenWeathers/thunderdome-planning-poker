@@ -24,9 +24,13 @@ const result = (id: string, matchedIn: string, snippet = '') => ({
 function setup({
   results = [result('1', 'title'), result('2', 'comment', '…the zebra herd')],
   count = results.length,
+  favorites = [] as { id: string; name: string }[],
 } = {}) {
-  const xfetch = vi.fn((_: string) =>
-    Promise.resolve({ json: () => Promise.resolve({ data: results, meta: { count } }) } as Response),
+  const xfetch = vi.fn((url: string) =>
+    Promise.resolve({
+      json: () =>
+        Promise.resolve(url.includes('favorites=true') ? { data: favorites } : { data: results, meta: { count } }),
+    } as Response),
   );
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   const router = { route: vi.fn() };
@@ -82,7 +86,7 @@ describe('ItemSearch', () => {
 
     await userEvent.fill(input, '   ');
     await new Promise(resolve => setTimeout(resolve, 300));
-    expect(xfetch).not.toHaveBeenCalled();
+    expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('item-search'));
 
     await userEvent.fill(input, 'giraffe');
     await expect.element(page.getByText('No matching work items.')).toBeVisible();
@@ -107,5 +111,16 @@ describe('ItemSearch', () => {
     await userEvent.keyboard('{Enter}');
     expect(run).toHaveBeenCalledTimes(1);
     remove();
+  });
+
+  it('offers favorite projects by name', async () => {
+    const { xfetch, router, input } = setup({ favorites: [{ id: 'p9', name: 'Mobile app' }] });
+
+    await expect.element(page.getByRole('option', { name: 'Go to Mobile app' })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/projects?favorites=true&limit=20');
+
+    await userEvent.fill(input, 'mobile');
+    await userEvent.keyboard('{Enter}');
+    expect(router.route).toHaveBeenCalledWith('/projects/p9');
   });
 });

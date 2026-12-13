@@ -24,8 +24,8 @@ import (
 func (s *Service) handleGetDepartmentProjects() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		s.listProjectsFor(w, r, "departmentId",
-			func(id string, viewerID string, limit int, offset int, archived bool) ([]*thunderdome.Project, int, error) {
-				return s.ProjectDataSvc.GetProjectsByDepartment(r.Context(), id, viewerID, limit, offset, archived)
+			func(id string, viewerID string, limit int, offset int, opts thunderdome.ProjectListOptions) ([]*thunderdome.Project, int, error) {
+				return s.ProjectDataSvc.GetProjectsByDepartment(r.Context(), id, viewerID, limit, offset, opts)
 			})
 	}
 }

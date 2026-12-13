@@ -8,6 +8,7 @@
   import ProjectDetails from '../../components/project/ProjectDetails.svelte';
   import ProjectOverviewWork from '../../components/project/ProjectOverviewWork.svelte';
   import ProjectHealth from '../../components/project/ProjectHealth.svelte';
+  import ProjectFavoriteButton from '../../components/project/ProjectFavoriteButton.svelte';
   import ProjectIntakeForms from '../../components/project/ProjectIntakeForms.svelte';
   import ProjectSessionList from '../../components/project/ProjectSessionList.svelte';
   import { loadSessionTeams, type SessionKind } from '../../components/project/projectSessions';
@@ -87,6 +88,9 @@
     <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
       {$LL.project()}
       {project.name}
+      {#if ready}
+        <ProjectFavoriteButton {xfetch} {notifications} {projectId} projectName={project.name} />
+      {/if}
     </h1>
     <ProjectDetails {meta} description={project.description} />
     {#if viewOnly}

@@ -604,6 +604,7 @@ func (s *Service) handleRejectUserProjectInvite() http.HandlerFunc {
 //	@Param			limit		query		int		false	"Max number of results to return"
 //	@Param			offset		query		int		false	"Starting point to return rows from, should be multiplied by limit or 0"
 //	@Param			archived	query		bool	false	"include the archived projects, which are left out by default"
+//	@Param			favorites	query		bool	false	"list only the user's favorites, which come first when not"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.UserProject}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/projects [get]
@@ -615,7 +616,7 @@ func (s *Service) handleGetUserProjects() http.HandlerFunc {
 		}
 		limit, offset := getLimitOffsetFromRequest(r)
 
-		projects, count, err := s.ProjectDataSvc.GetUserProjects(r.Context(), ids[0], limit, offset, includeArchived(r))
+		projects, count, err := s.ProjectDataSvc.GetUserProjects(r.Context(), ids[0], limit, offset, projectListOptions(r, ids[0]))
 		if err != nil {
 			s.projectFailure(w, r, "get user projects", err, zap.String("entity_user_id", ids[0]))
 			return

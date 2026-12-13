@@ -33,7 +33,7 @@ func TestProjectUpdates(t *testing.T) {
 	outsider := insertUser(t, d)
 
 	t.Run("the latest update is the health, shown on lists, and none means none", func(t *testing.T) {
-		list, _, err := projects.GetProjectsByTeam(ctx, f.team, "", 50, 0, false)
+		list, _, err := projects.GetProjectsByTeam(ctx, f.team, "", 50, 0, thunderdome.ProjectListOptions{})
 		require.NoError(t, err)
 		require.NotEmpty(t, list)
 		assert.Empty(t, list[0].Health)
@@ -49,7 +49,7 @@ func TestProjectUpdates(t *testing.T) {
 		p, err := projects.GetProjectByID(ctx, f.teamProject)
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.RoadmapHealthOnHold, p.Health)
-		mine, _, err := projects.GetUserProjects(ctx, member, 50, 0, false)
+		mine, _, err := projects.GetUserProjects(ctx, member, 50, 0, thunderdome.ProjectListOptions{})
 		require.NoError(t, err)
 		require.NotEmpty(t, mine)
 		assert.Equal(t, thunderdome.RoadmapHealthOnHold, mine[0].Health)
