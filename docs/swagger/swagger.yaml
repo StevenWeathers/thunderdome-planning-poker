@@ -7070,6 +7070,47 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.WikiPageVersion:
+    properties:
+      bodyHtml:
+        description: BodyHTML is sanitized
+        type: string
+      createdAt:
+        type: string
+      createdByName:
+        type: string
+      title:
+        type: string
+      version:
+        type: integer
+    type: object
+  thunderdome.WikiPageVersionSummary:
+    properties:
+      createdAt:
+        type: string
+      createdByName:
+        type: string
+      title:
+        type: string
+      version:
+        type: integer
+    type: object
+  thunderdome.WikiTrashedPage:
+    properties:
+      createdById:
+        type: string
+      deletedAt:
+        type: string
+      deletedByName:
+        type: string
+      id:
+        type: string
+      pages:
+        description: Pages counts it and those deleted with it
+        type: integer
+      title:
+        type: string
+    type: object
   thunderdome.Workload:
     properties:
       granularity:
@@ -31682,6 +31723,255 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/versions:
+    get:
+      description: get who saved a page and when, newest first, for everyone who can
+        open the project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiPageVersionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Versions
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/versions/{version}:
+    get:
+      description: get a page as it was saved. To restore it, save its title and body
+        over the page.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version
+        in: path
+        name: version
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPageVersion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/trash:
+    get:
+      description: |-
+        get the deleted pages, the last deleted first. Pages deleted along with one above them are counted
+        with it. Viewers can't see the trash.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTrashedPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Trash
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/trash/{pageId}:
+    delete:
+      description: removes a page in the trash, its history and the pages deleted
+        with it. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Forever
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/trash/{pageId}/restore:
+    post:
+      description: |-
+        takes a page and those deleted with it out of the trash. It goes back where it was, or to the top when
+        the page above is still deleted. Project admins may restore any page, others only when they made
+        every page that would come back.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Wiki Page
       tags:
       - wiki
   /projects/{projectId}/work-summary:

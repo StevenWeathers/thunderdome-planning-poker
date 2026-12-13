@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Plus } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Plus, Trash2 } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
+  import WikiHistory from './WikiHistory.svelte';
+  import WikiTrash from './WikiTrash.svelte';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -14,7 +16,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiPage, WikiPageSummary } from '../../types/wiki';
+  import type { WikiPage, WikiPageSummary, WikiPageVersion } from '../../types/wiki';
 
   interface Props {
     /** the API of whose wiki it is, such as /api/projects/{id} */
@@ -34,6 +36,8 @@
   let { apiPrefix, basePath, pageId, canWrite, isAdmin, router, xfetch, notifications }: Props = $props();
 
   const pagesPath = $derived(`${apiPrefix}/wiki/pages`);
+  // the trash has the address of a page, whose IDs can't be this
+  const inTrash = $derived(pageId === 'trash');
 
   let pages = $state<WikiPageSummary[] | null>(null);
   let page = $state<WikiPage | null>(null);
@@ -48,6 +52,7 @@
   let theirs = $state<WikiPage | null>(null);
   let leaving = $state<(() => void) | null>(null);
   let deleting = $state(false);
+  let history = $state(false);
   // loaded when first needed, so that reading doesn't download the editor
   let editor = $state<Promise<typeof import('../forms/RichTextEditor.svelte')> | null>(null);
 
@@ -71,7 +76,8 @@
     missing = false;
     form = null;
     theirs = null;
-    if (!id) {
+    history = false;
+    if (!id || id === 'trash') {
       return;
     }
     data(`${pagesPath}/${id}`)
@@ -160,6 +166,35 @@
     saving = false;
   }
 
+  // restoring saves the old title and body over the page, which keeps what it has now in its history
+  async function restore(version: WikiPageVersion) {
+    const id = page?.id;
+    try {
+      const saved: WikiPage = await data(`${pagesPath}/${id}`, {
+        method: 'PUT',
+        body: { title: version.title, bodyHtml: version.bodyHtml, version: page?.version },
+      });
+      notifications.success($LL.wikiRestored());
+      loadPages();
+      if (id === pageId) {
+        page = saved;
+        history = false;
+      }
+    } catch (error: any) {
+      if (error?.[1]?.status === 409) {
+        notifications.danger($LL.wikiRestoreChanged());
+        loadPage(pageId);
+      } else {
+        notifications.danger($LL.wikiRestoreError());
+      }
+    }
+  }
+
+  function restored(id: string) {
+    loadPages();
+    router.route(`${basePath}/${id}`);
+  }
+
   function move(parentId: string | null, position: number) {
     const id = page?.id;
     xfetch(`${pagesPath}/${id}/position`, { method: 'PUT', body: { parentId, position } })
@@ -231,10 +266,30 @@
         <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiNone()}</p>
       {/if}
     {/if}
+    {#if canWrite}
+      <a
+        class="mt-4 flex items-center gap-1 rounded px-2 py-1 {inTrash
+          ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+          : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+        href="{basePath}/trash"
+        aria-current={inTrash ? 'page' : undefined}
+      >
+        <Trash2 class="h-4 w-4" aria-hidden="true" />
+        {$LL.wikiTrash()}
+      </a>
+    {/if}
   </nav>
 
   <article class="min-w-0 flex-1">
-    {#if form && editor}
+    {#if inTrash && canWrite && !form}
+      <WikiTrash
+        trashPath="{apiPrefix}/wiki/trash"
+        {isAdmin}
+        {xfetch}
+        {notifications}
+        onRestored={restored}
+      />
+    {:else if form && editor}
       <form
         class="space-y-3"
         onsubmit={event => {
@@ -285,13 +340,23 @@
           {/if}
         </div>
       </form>
+    {:else if page && history}
+      <WikiHistory
+        pagePath="{pagesPath}/{page.id}"
+        current={page}
+        canRestore={canWrite}
+        {xfetch}
+        {notifications}
+        onRestore={restore}
+        onClose={() => (history = false)}
+      />
     {:else if page}
       <div class="mb-2 flex flex-wrap items-start justify-between gap-2">
         <h2 class="min-w-0 break-words text-3xl font-semibold dark:text-white" data-testid="wiki-page-title">
           {page.title}
         </h2>
-        {#if canWrite}
-          <div class="flex flex-wrap items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1">
+          {#if canWrite}
             <button
               type="button"
               class={moveClass}
@@ -340,9 +405,12 @@
                 {$LL.delete()}
               </HollowButton>
             {/if}
+          {/if}
+          <HollowButton onClick={() => (history = true)} testid="wiki-history-open">{$LL.wikiHistory()}</HollowButton>
+          {#if canWrite}
             <SolidButton onClick={edit} testid="wiki-edit">{$LL.edit()}</SolidButton>
-          </div>
-        {/if}
+          {/if}
+        </div>
       </div>
       <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
@@ -352,7 +420,7 @@
       {:else}
         <p class="text-gray-500 dark:text-gray-400">{$LL.wikiPageEmpty()}</p>
       {/if}
-    {:else if missing}
+    {:else if missing || inTrash}
       <p data-testid="wiki-missing">{$LL.wikiPageMissing()}</p>
     {:else if !pageId && pages?.length}
       <p class="text-gray-500 dark:text-gray-400">{$LL.wikiChoosePage()}</p>
@@ -370,5 +438,6 @@
     handleDelete={remove}
     confirmText={$LL.wikiDeleteConfirm()}
     confirmBtnText={$LL.delete()}
+    permanent={false}
   />
 {/if}

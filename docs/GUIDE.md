@@ -1373,10 +1373,16 @@ is new and still being built, so it is off unless the `feature.wiki` setting is 
   project is [archived](#archive-a-project).
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
   the editor, to save over theirs or to copy what you need before cancelling.
-- Deleting a page also deletes the pages under it. Project admins can delete any page, others only pages they created,
-  and only when they also created everything under them.
+- **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs
+  from the page now, or the page as it was. The comparison is of the text; a change of formatting alone is only pointed
+  out. **Restore this version** saves the old title and text as a new version, so nothing is lost.
+- Deleting a page moves it and the pages under it to the **Trash**, below the page list. Project admins can delete any
+  page, others only pages they created, and only when they also created everything under them.
+- Restoring from the trash brings back what was deleted together, where it was, or at the top if the page above is still
+  deleted. Who can restore follows who can delete. Only project admins can **Delete forever**, which removes the pages
+  and their history. Viewers can read history, but not the trash.
 - Each project can turn the wiki off with its [features](#turn-off-features-a-project-doesnt-use).
-- A page holds up to 1 MB, and a wiki up to 2,000 pages, deleted ones included.
+- A page holds up to 1 MB, and a wiki up to 2,000 pages, those in the trash included.
 
 ### Turn off features a Project doesn't use
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"go.uber.org/zap"
@@ -343,12 +344,193 @@ func (s *Service) handleWikiPageDelete() http.HandlerFunc {
 		}
 		ctx := r.Context()
 		userID, _ := ctx.Value(contextKeyUserID).(string)
-		role, _ := ctx.Value(contextKeyUserProjectRole).(string)
-		userType, _ := ctx.Value(contextKeyUserType).(string)
-		admin := role == thunderdome.AdminUserType || userType == thunderdome.AdminUserType
 
-		if err := s.WikiDataSvc.DeletePage(ctx, wikiID, pageID, userID, admin); err != nil {
+		if err := s.WikiDataSvc.DeletePage(ctx, wikiID, pageID, userID, isProjectAdmin(ctx)); err != nil {
 			s.wikiFailure(w, r, "delete wiki page", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+const wikiVersionsLimitMax = 100
+
+// handleGetWikiPageVersions gets the history of a page of a project's wiki
+//
+//	@Summary		Get Wiki Page Versions
+//	@Description	get who saved a page and when, newest first, for everyone who can open the project
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			pageId		path		string	true	"the page ID"
+//	@Param			limit		query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset		query		int		false	"Starting point to return rows from"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiPageVersionSummary}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/pages/{pageId}/versions [get]
+func (s *Service) handleGetWikiPageVersions() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		if !ok {
+			return
+		}
+		limit, offset := getLimitOffsetFromRequest(r)
+
+		versions, err := s.WikiDataSvc.ListVersions(r.Context(), wikiID, pageID, min(limit, wikiVersionsLimitMax), offset)
+		if err != nil {
+			s.wikiFailure(w, r, "list wiki page versions", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, versions, nil)
+	}
+}
+
+// handleGetWikiPageVersion gets a page of a project's wiki as it was saved
+//
+//	@Summary		Get Wiki Page Version
+//	@Description	get a page as it was saved. To restore it, save its title and body over the page.
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			pageId		path		string	true	"the page ID"
+//	@Param			version		path		int		true	"the version"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.WikiPageVersion}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/pages/{pageId}/versions/{version} [get]
+func (s *Service) handleGetWikiPageVersion() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		if !ok {
+			return
+		}
+		number, err := strconv.ParseInt(r.PathValue("version"), 10, 32)
+		if err != nil || number < 1 {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_VERSION"))
+			return
+		}
+
+		version, err := s.WikiDataSvc.GetVersion(r.Context(), wikiID, pageID, int(number))
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki page version", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, version, nil)
+	}
+}
+
+// handleGetWikiTrash gets the deleted pages of a project's wiki
+//
+//	@Summary		Get Wiki Trash
+//	@Description	get the deleted pages, the last deleted first. Pages deleted along with one above them are counted
+//	@Description	with it. Viewers can't see the trash.
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiTrashedPage}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/trash [get]
+func (s *Service) handleGetWikiTrash() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		// projectUser lets viewers make any request that reads
+		role, _ := r.Context().Value(contextKeyUserProjectRole).(string)
+		if role == thunderdome.EntityViewerUserType && !isProjectAdmin(r.Context()) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
+			return
+		}
+
+		pages := make([]*thunderdome.WikiTrashedPage, 0)
+		wikiID, err := s.WikiDataSvc.ProjectWikiID(r.Context(), ids[0])
+		if err == nil && wikiID != "" {
+			pages, err = s.WikiDataSvc.ListTrash(r.Context(), wikiID)
+		}
+		if err != nil {
+			s.wikiFailure(w, r, "list wiki trash", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, pages, nil)
+	}
+}
+
+// handleWikiPageRestore takes a page of a project's wiki out of the trash
+//
+//	@Summary		Restore Wiki Page
+//	@Description	takes a page and those deleted with it out of the trash. It goes back where it was, or to the top when
+//	@Description	the page above is still deleted. Project admins may restore any page, others only when they made
+//	@Description	every page that would come back.
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			pageId		path		string	true	"the page ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/trash/{pageId}/restore [post]
+func (s *Service) handleWikiPageRestore() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		if !ok {
+			return
+		}
+		ctx := r.Context()
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+
+		if err := s.WikiDataSvc.RestorePage(ctx, wikiID, pageID, userID, isProjectAdmin(ctx)); err != nil {
+			s.wikiFailure(w, r, "restore wiki page", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleWikiPagePurge removes a page of a project's wiki from the trash for good
+//
+//	@Summary		Delete Wiki Page Forever
+//	@Description	removes a page in the trash, its history and the pages deleted with it. Project admins only.
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			pageId		path		string	true	"the page ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/trash/{pageId} [delete]
+func (s *Service) handleWikiPagePurge() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		wikiID, pageID, ok := s.projectWikiPage(w, r)
+		if !ok {
+			return
+		}
+
+		if err := s.WikiDataSvc.PurgePage(r.Context(), wikiID, pageID); err != nil {
+			s.wikiFailure(w, r, "purge wiki page", err)
 			return
 		}
 

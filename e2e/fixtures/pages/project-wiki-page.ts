@@ -3,6 +3,7 @@ import { expect, Locator, Page } from "@playwright/test";
 export class ProjectWikiPage {
   readonly page: Page;
   readonly pages: Locator;
+  readonly treeLinks: Locator;
   readonly addPageButton: Locator;
   readonly addSubpageButton: Locator;
   readonly editButton: Locator;
@@ -16,6 +17,8 @@ export class ProjectWikiPage {
   constructor(page: Page) {
     this.page = page;
     this.pages = page.getByRole("navigation", { name: "Pages" });
+    // the pages themselves, without the link to the trash under them
+    this.treeLinks = this.pages.locator("li > a");
     this.addPageButton = page.getByTestId("wiki-add-page");
     this.addSubpageButton = page.getByTestId("wiki-add-subpage");
     this.editButton = page.getByTestId("wiki-edit");

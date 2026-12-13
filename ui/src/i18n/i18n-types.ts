@@ -8163,7 +8163,7 @@ type RootTranslation = {
 	 */
 	wikiDeleteForbidden: string
 	/**
-	 * D​e​l​e​t​e​ ​t​h​i​s​ ​p​a​g​e​ ​a​n​d​ ​t​h​e​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​i​t​?
+	 * M​o​v​e​ ​t​h​i​s​ ​p​a​g​e​ ​a​n​d​ ​t​h​e​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​i​t​ ​t​o​ ​t​h​e​ ​t​r​a​s​h​?
 	 */
 	wikiDeleteConfirm: string
 	/**
@@ -8194,6 +8194,106 @@ type RootTranslation = {
 	 * M​o​v​e​ ​o​u​t​ ​a​ ​l​e​v​e​l
 	 */
 	wikiMoveOut: string
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	wikiHistory: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​p​a​g​e
+	 */
+	wikiHistoryClose: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	wikiVersionNumber: RequiredParams<'number'>
+	/**
+	 * C​u​r​r​e​n​t
+	 */
+	wikiVersionCurrent: string
+	/**
+	 * P​a​g​e
+	 */
+	wikiViewPage: string
+	/**
+	 * C​h​a​n​g​e​s​ ​i​n​ ​t​h​i​s​ ​s​a​v​e
+	 */
+	wikiViewChanges: string
+	/**
+	 * C​o​m​p​a​r​e​d​ ​w​i​t​h​ ​n​o​w
+	 */
+	wikiViewCompare: string
+	/**
+	 * N​o​ ​c​h​a​n​g​e​s​.
+	 */
+	wikiNoChanges: string
+	/**
+	 * T​h​e​ ​t​e​x​t​ ​i​s​ ​t​h​e​ ​s​a​m​e​,​ ​o​n​l​y​ ​t​h​e​ ​f​o​r​m​a​t​t​i​n​g​ ​d​i​f​f​e​r​s​.
+	 */
+	wikiFormattingOnly: string
+	/**
+	 * A​d​d​e​d​:
+	 */
+	wikiAdded: string
+	/**
+	 * R​e​m​o​v​e​d​:
+	 */
+	wikiRemoved: string
+	/**
+	 * R​e​s​t​o​r​e​ ​t​h​i​s​ ​v​e​r​s​i​o​n
+	 */
+	wikiRestoreVersion: string
+	/**
+	 * T​h​e​ ​v​e​r​s​i​o​n​ ​w​a​s​ ​r​e​s​t​o​r​e​d​.
+	 */
+	wikiRestored: string
+	/**
+	 * S​o​m​e​o​n​e​ ​s​a​v​e​d​ ​t​h​i​s​ ​p​a​g​e​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​r​e​s​t​o​r​e​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​h​i​s​t​o​r​y​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	wikiRestoreChanged: string
+	/**
+	 * I​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​s​t​o​r​e​d​.
+	 */
+	wikiRestoreError: string
+	/**
+	 * S​h​o​w​ ​o​l​d​e​r​ ​v​e​r​s​i​o​n​s
+	 */
+	wikiLoadMore: string
+	/**
+	 * T​r​a​s​h
+	 */
+	wikiTrash: string
+	/**
+	 * T​h​e​ ​t​r​a​s​h​ ​i​s​ ​e​m​p​t​y​.
+	 */
+	wikiTrashEmpty: string
+	/**
+	 * D​e​l​e​t​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	wikiDeletedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​p​a​g​e​s
+	 * @param {number} count
+	 */
+	wikiTrashPages: RequiredParams<'count'>
+	/**
+	 * R​e​s​t​o​r​e
+	 */
+	wikiRestore: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​r​e​s​t​o​r​e​ ​p​a​g​e​s​ ​t​h​a​t​ ​o​t​h​e​r​s​ ​m​a​d​e​.
+	 */
+	wikiRestoreForbidden: string
+	/**
+	 * D​e​l​e​t​e​ ​f​o​r​e​v​e​r
+	 */
+	wikiPurge: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​p​a​g​e​,​ ​t​h​e​ ​p​a​g​e​s​ ​d​e​l​e​t​e​d​ ​w​i​t​h​ ​i​t​ ​a​n​d​ ​t​h​e​i​r​ ​h​i​s​t​o​r​y​ ​f​o​r​e​v​e​r​?
+	 */
+	wikiPurgeConfirm: string
 	/**
 	 * Q​u​o​t​e
 	 */
@@ -22183,7 +22283,7 @@ export type TranslationFunctions = {
 	 */
 	wikiDeleteForbidden: () => LocalizedString
 	/**
-	 * Delete this page and the pages under it?
+	 * Move this page and the pages under it to the trash?
 	 */
 	wikiDeleteConfirm: () => LocalizedString
 	/**
@@ -22214,6 +22314,102 @@ export type TranslationFunctions = {
 	 * Move out a level
 	 */
 	wikiMoveOut: () => LocalizedString
+	/**
+	 * History
+	 */
+	wikiHistory: () => LocalizedString
+	/**
+	 * Back to page
+	 */
+	wikiHistoryClose: () => LocalizedString
+	/**
+	 * Version {number}
+	 */
+	wikiVersionNumber: (arg: { number: number }) => LocalizedString
+	/**
+	 * Current
+	 */
+	wikiVersionCurrent: () => LocalizedString
+	/**
+	 * Page
+	 */
+	wikiViewPage: () => LocalizedString
+	/**
+	 * Changes in this save
+	 */
+	wikiViewChanges: () => LocalizedString
+	/**
+	 * Compared with now
+	 */
+	wikiViewCompare: () => LocalizedString
+	/**
+	 * No changes.
+	 */
+	wikiNoChanges: () => LocalizedString
+	/**
+	 * The text is the same, only the formatting differs.
+	 */
+	wikiFormattingOnly: () => LocalizedString
+	/**
+	 * Added:
+	 */
+	wikiAdded: () => LocalizedString
+	/**
+	 * Removed:
+	 */
+	wikiRemoved: () => LocalizedString
+	/**
+	 * Restore this version
+	 */
+	wikiRestoreVersion: () => LocalizedString
+	/**
+	 * The version was restored.
+	 */
+	wikiRestored: () => LocalizedString
+	/**
+	 * Someone saved this page, so nothing was restored. Check the history and try again.
+	 */
+	wikiRestoreChanged: () => LocalizedString
+	/**
+	 * It could not be restored.
+	 */
+	wikiRestoreError: () => LocalizedString
+	/**
+	 * Show older versions
+	 */
+	wikiLoadMore: () => LocalizedString
+	/**
+	 * Trash
+	 */
+	wikiTrash: () => LocalizedString
+	/**
+	 * The trash is empty.
+	 */
+	wikiTrashEmpty: () => LocalizedString
+	/**
+	 * Deleted by {name} on {date}
+	 */
+	wikiDeletedBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * {count} pages
+	 */
+	wikiTrashPages: (arg: { count: number }) => LocalizedString
+	/**
+	 * Restore
+	 */
+	wikiRestore: () => LocalizedString
+	/**
+	 * Only admins can restore pages that others made.
+	 */
+	wikiRestoreForbidden: () => LocalizedString
+	/**
+	 * Delete forever
+	 */
+	wikiPurge: () => LocalizedString
+	/**
+	 * Delete this page, the pages deleted with it and their history forever?
+	 */
+	wikiPurgeConfirm: () => LocalizedString
 	/**
 	 * Quote
 	 */

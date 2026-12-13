@@ -312,10 +312,171 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 			return thunderdome.ErrWikiPageForbidden
 		}
 		if _, err := tx.ExecContext(ctx,
-			subtree+`UPDATE thunderdome.wiki_page SET deleted_at = CURRENT_TIMESTAMP
-			WHERE wiki_id = $1 AND id IN (SELECT id FROM subtree)`, wikiID, pageID,
+			subtree+`UPDATE thunderdome.wiki_page SET deleted_at = CURRENT_TIMESTAMP, deleted_by = NULLIF($3, '')::uuid
+			WHERE wiki_id = $1 AND id IN (SELECT id FROM subtree)`, wikiID, pageID, userID,
 		); err != nil {
 			return fmt.Errorf("delete wiki page error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// ListVersions gets the saves of one of the wiki's pages, newest first
+func (s *Service) ListVersions(ctx context.Context, wikiID string, pageID string, limit int, offset int) (
+	[]*thunderdome.WikiPageVersionSummary, error,
+) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT v.version, v.title, COALESCE(u.name, ''), v.created_at
+		FROM thunderdome.wiki_page_version v
+		JOIN thunderdome.wiki_page p ON p.id = v.page_id
+		LEFT JOIN thunderdome.users u ON u.id = v.created_by
+		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL
+		ORDER BY v.version DESC LIMIT $3 OFFSET $4`, wikiID, pageID, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("list wiki page versions error: %w", err)
+	}
+	defer rows.Close()
+
+	versions := make([]*thunderdome.WikiPageVersionSummary, 0)
+	for rows.Next() {
+		version := &thunderdome.WikiPageVersionSummary{}
+		if err := rows.Scan(&version.Version, &version.Title, &version.CreatedByName, &version.CreatedAt); err != nil {
+			return nil, fmt.Errorf("scan wiki page version error: %w", err)
+		}
+		versions = append(versions, version)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list wiki page versions error: %w", err)
+	}
+
+	return versions, nil
+}
+
+// GetVersion gets one of the wiki's pages as it was saved
+func (s *Service) GetVersion(ctx context.Context, wikiID string, pageID string, number int) (
+	*thunderdome.WikiPageVersion, error,
+) {
+	version := &thunderdome.WikiPageVersion{}
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT v.version, v.title, COALESCE(u.name, ''), v.created_at, v.body_html
+		FROM thunderdome.wiki_page_version v
+		JOIN thunderdome.wiki_page p ON p.id = v.page_id
+		LEFT JOIN thunderdome.users u ON u.id = v.created_by
+		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL AND v.version = $3`, wikiID, pageID, number,
+	).Scan(&version.Version, &version.Title, &version.CreatedByName, &version.CreatedAt, &version.BodyHTML)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrWikiPageNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get wiki page version error: %w", err)
+	}
+
+	return version, nil
+}
+
+// deleted selects a page in the trash and those deleted along with it, which share its time of deletion
+const deleted = `WITH RECURSIVE deleted AS (
+	SELECT id, created_by, deleted_at FROM thunderdome.wiki_page
+	WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NOT NULL
+	UNION SELECT c.id, c.created_by, c.deleted_at FROM thunderdome.wiki_page c
+	JOIN deleted d ON c.parent_id = d.id AND c.deleted_at = d.deleted_at
+) `
+
+// ListTrash gets the wiki's deleted pages, the last deleted first. Those deleted along with one above them are counted
+// with it rather than listed.
+func (s *Service) ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.WikiTrashedPage, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`WITH RECURSIVE deleted AS (
+			SELECT p.id AS root, p.id, p.deleted_at FROM thunderdome.wiki_page p
+			LEFT JOIN thunderdome.wiki_page parent ON parent.id = p.parent_id
+			WHERE p.wiki_id = $1 AND p.deleted_at IS NOT NULL AND parent.deleted_at IS DISTINCT FROM p.deleted_at
+			UNION SELECT d.root, c.id, c.deleted_at FROM thunderdome.wiki_page c
+			JOIN deleted d ON c.parent_id = d.id AND c.deleted_at = d.deleted_at
+		)
+		SELECT p.id, p.title, COUNT(*), COALESCE(p.created_by::text, ''), COALESCE(u.name, ''), p.deleted_at
+		FROM deleted d
+		JOIN thunderdome.wiki_page p ON p.id = d.root
+		LEFT JOIN thunderdome.users u ON u.id = p.deleted_by
+		GROUP BY p.id, u.name
+		ORDER BY p.deleted_at DESC, p.title, p.id`, wikiID)
+	if err != nil {
+		return nil, fmt.Errorf("list wiki trash error: %w", err)
+	}
+	defer rows.Close()
+
+	pages := make([]*thunderdome.WikiTrashedPage, 0)
+	for rows.Next() {
+		page := &thunderdome.WikiTrashedPage{}
+		if err := rows.Scan(&page.ID, &page.Title, &page.Pages, &page.CreatedByID, &page.DeletedByName,
+			&page.DeletedAt); err != nil {
+			return nil, fmt.Errorf("scan wiki trash error: %w", err)
+		}
+		pages = append(pages, page)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list wiki trash error: %w", err)
+	}
+
+	return pages, nil
+}
+
+// RestorePage takes a page and those deleted with it out of the trash. It goes back where it was, or to the top when
+// the page it was under is still deleted. Unless they are an admin, all of them have to be ones the person made.
+func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error {
+	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+		var pages, others int
+		if err := tx.QueryRowContext(ctx,
+			deleted+`SELECT COUNT(*), COUNT(*) FILTER (WHERE created_by IS DISTINCT FROM NULLIF($3, '')::uuid)
+			FROM deleted`, wikiID, pageID, userID,
+		).Scan(&pages, &others); err != nil {
+			return fmt.Errorf("get wiki trash error: %w", err)
+		}
+		if pages == 0 {
+			return thunderdome.ErrWikiPageNotFound
+		}
+		if !admin && others > 0 {
+			return thunderdome.ErrWikiPageForbidden
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page p SET parent_id = NULL
+			WHERE p.wiki_id = $1 AND p.id = $2 AND EXISTS (
+				SELECT 1 FROM thunderdome.wiki_page parent WHERE parent.id = p.parent_id AND parent.deleted_at IS NOT NULL
+			)`, wikiID, pageID,
+		); err != nil {
+			return fmt.Errorf("move restored wiki page error: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			deleted+`UPDATE thunderdome.wiki_page SET deleted_at = NULL, deleted_by = NULL
+			WHERE wiki_id = $1 AND id IN (SELECT id FROM deleted)`, wikiID, pageID,
+		); err != nil {
+			return fmt.Errorf("restore wiki page error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// PurgePage removes a page in the trash for good, with its history and the pages deleted with it
+func (s *Service) PurgePage(ctx context.Context, wikiID string, pageID string) error {
+	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+		// pages under these that were deleted at another time are in the trash by themselves, and stay there
+		if _, err := tx.ExecContext(ctx,
+			deleted+`UPDATE thunderdome.wiki_page SET parent_id = NULL
+			WHERE wiki_id = $1 AND parent_id IN (SELECT id FROM deleted) AND id NOT IN (SELECT id FROM deleted)`,
+			wikiID, pageID,
+		); err != nil {
+			return fmt.Errorf("keep wiki trash error: %w", err)
+		}
+		result, err := tx.ExecContext(ctx,
+			deleted+`DELETE FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id IN (SELECT id FROM deleted)`,
+			wikiID, pageID)
+		if err != nil {
+			return fmt.Errorf("purge wiki page error: %w", err)
+		}
+		if n, err := result.RowsAffected(); err == nil && n == 0 {
+			return thunderdome.ErrWikiPageNotFound
 		}
 
 		return nil

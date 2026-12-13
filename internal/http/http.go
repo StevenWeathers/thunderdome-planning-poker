@@ -1107,6 +1107,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("PUT "+wikiPages+"/{pageId}", projectUser(a.handleWikiPageUpdate()))
 			router.Handle("PUT "+wikiPages+"/{pageId}/position", projectUser(a.handleWikiPageMove()))
 			router.Handle("DELETE "+wikiPages+"/{pageId}", projectUser(a.handleWikiPageDelete()))
+			router.Handle("GET "+wikiPages+"/{pageId}/versions", projectUser(a.handleGetWikiPageVersions()))
+			router.Handle("GET "+wikiPages+"/{pageId}/versions/{version}", projectUser(a.handleGetWikiPageVersion()))
+			wikiTrash := prefix + "/api/projects/{projectId}/wiki/trash"
+			router.Handle("GET "+wikiTrash, projectUser(a.handleGetWikiTrash()))
+			router.Handle("POST "+wikiTrash+"/{pageId}/restore", projectUser(a.handleWikiPageRestore()))
+			router.Handle("DELETE "+wikiTrash+"/{pageId}", projectAdmin(a.handleWikiPagePurge()))
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))

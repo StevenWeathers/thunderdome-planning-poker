@@ -16,3 +16,25 @@ export type WikiPage = WikiPageSummary & {
   updatedByName: string;
   updatedAt: string;
 };
+
+export type WikiPageVersionSummary = {
+  version: number;
+  title: string;
+  createdByName: string;
+  createdAt: string;
+};
+
+export type WikiPageVersion = WikiPageVersionSummary & {
+  /** HTML the server has sanitized */
+  bodyHtml: string;
+};
+
+export type WikiTrashedPage = {
+  id: string;
+  title: string;
+  /** it and those deleted with it */
+  pages: number;
+  createdById: string;
+  deletedByName: string;
+  deletedAt: string;
+};
