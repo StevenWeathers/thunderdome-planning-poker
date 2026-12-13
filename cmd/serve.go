@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	_ "embed"
+	gonet "net"
 	"time"
 
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -19,6 +20,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	jiraProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira"
 	linearProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/linear"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
@@ -33,6 +35,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	orgSSOData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retrotemplate"
@@ -119,6 +122,15 @@ func warnIfConnectionsUseDefaultKey(c config.Config, store *integrationData.Serv
 		logger.Warn("people's tokens for other tools are encrypted with the default config.aes_hashkey, which is public. " +
 			"Set your own and ask people to enter their tokens again.")
 	}
+}
+
+// says why organizations can't set up SSO when it was asked for but something it needs is missing
+func warnOrgSSOUnavailable(c config.Config, logger *otelzap.Logger) {
+	if !c.Auth.OrgSSO.Enabled || c.Auth.Method != "normal" || !c.Config.OrganizationsEnabled {
+		return
+	}
+	logger.Warn("organization SSO is off because config.aes_hashkey is the public default. " +
+		"Set your own key to let organizations use their identity provider.")
 }
 
 func serve(embedUseOS bool) {
@@ -215,10 +227,25 @@ func serve(embedUseOS bool) {
 	}, logger, true)
 
 	userService := &user.Service{DB: d.DB, Logger: logger, Storage: blobs}
-	apkService := &apikey.Service{DB: d.DB, Logger: logger}
+	orgSSOEnabled := c.OrgSSOEnabled()
+	apkService := &apikey.Service{DB: d.DB, Logger: logger, OrgSSOEnabled: orgSSOEnabled}
 	alertService := &alert.Service{DB: d.DB, Logger: logger}
 	authService := &auth.Service{
 		DB: d.DB, Logger: logger, AESHashkey: d.Config.AESHashkey, RequireVerifiedEmail: emailVerificationRequired,
+		OrgSSOEnabled: orgSSOEnabled,
+	}
+	// left nil when off, so no route or check reaches it
+	var orgSSODataSvc *orgSSOData.Service
+	var orgSSOStore http.OrgSSODataSvc
+	if orgSSOEnabled {
+		orgSSODataSvc = &orgSSOData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
+		orgSSOStore = orgSSODataSvc
+	} else {
+		warnOrgSSOUnavailable(c, logger)
+	}
+	orgSSOAllowedPrefixes, prefixErr := c.OrgSSOAllowedPrefixes()
+	if prefixErr != nil {
+		logger.Fatal("invalid auth.org_sso.allowed_private_networks", zap.Error(prefixErr))
 	}
 	// when it was first turned on is what lets accounts that already existed keep signing in. Not knowing it would
 	// lock them out, so the server doesn't start without it.
@@ -342,6 +369,9 @@ func serve(embedUseOS bool) {
 			MagicLinkRequired:            magicLinkRequired,
 			PasskeyEnabled:               passkeyEnabled,
 			RequireVerifiedEmail:         emailVerificationRequired,
+			OrgSSOEnabled:                orgSSOEnabled,
+			OrgSSOAllowedPrefixes:        orgSSOAllowedPrefixes,
+			SMTPEnabled:                  c.Smtp.Enabled,
 			TrustedProxies:               trustedProxies,
 			FeaturePoker:                 c.Feature.Poker,
 			FeatureRetro:                 c.Feature.Retro,
@@ -417,6 +447,7 @@ func serve(embedUseOS bool) {
 		Logger:                     logger,
 		UserDataSvc:                userService,
 		ApiKeyDataSvc:              apkService,
+		OrgSSODataSvc:              orgSSOStore,
 		AlertDataSvc:               alertService,
 		AuthDataSvc:                authService,
 		PokerDataSvc:               battleService,
@@ -471,6 +502,7 @@ func serve(embedUseOS bool) {
 				MagicLinkRequired:            magicLinkRequired,
 				PasskeyEnabled:               passkeyEnabled,
 				RequireVerifiedEmail:         emailVerificationRequired,
+				OrgSSOEnabled:                orgSSOEnabled,
 				GoogleAuthEnabled:            googleAuthEnabled,
 				OIDCAuthEnabled:              oidcAuthEnabled,
 				OIDCProviderName:             c.Auth.OIDC.ProviderName,
@@ -533,6 +565,16 @@ func serve(embedUseOS bool) {
 			MaxAttempts: 8, RetryDelay: time.Minute, BatchSize: 50, Keep: 30 * 24 * time.Hour,
 		}
 		go webhookSender.Run(context.Background())
+	}
+
+	// rechecks organizations' verified domains, and ends the SSO of those whose subscription lapsed
+	if orgSSODataSvc != nil {
+		ssoRunner := &orgsso.Runner{
+			Store: orgSSODataSvc, Resolver: gonet.DefaultResolver, Logger: logger,
+			SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
+			Disconnect:           h.DisconnectUsers, Forget: h.OrgSSOProviders.Forget,
+		}
+		go ssoRunner.Run(context.Background())
 	}
 
 	// archives the work of projects that asked for it once it has been done for a while

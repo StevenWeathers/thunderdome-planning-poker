@@ -1084,6 +1084,130 @@ definitions:
     required:
     - ids
     type: object
+  http.orgSSOConfigRequestBody:
+    properties:
+      clientId:
+        maxLength: 512
+        type: string
+      clientSecret:
+        description: ClientSecret is required to create a configuration, empty keeps
+          the stored one. It is never returned.
+        maxLength: 2048
+        type: string
+      issuerUrl:
+        maxLength: 2048
+        type: string
+    required:
+    - clientId
+    - issuerUrl
+    type: object
+  http.orgSSOConfirmRequestBody:
+    properties:
+      token:
+        maxLength: 128
+        type: string
+    required:
+    - token
+    type: object
+  http.orgSSOConfirmResponse:
+    properties:
+      purpose:
+        description: Purpose is login when it signed someone in, link when it linked
+          the signed in account
+        type: string
+      subscribed:
+        type: boolean
+      user:
+        $ref: '#/definitions/thunderdome.User'
+    type: object
+  http.orgSSODiscoverRequestBody:
+    properties:
+      email:
+        maxLength: 320
+        type: string
+    required:
+    - email
+    type: object
+  http.orgSSODiscoverResponse:
+    properties:
+      loginUrl:
+        description: LoginURL is where to send the browser to sign in, under the app's
+          path prefix
+        type: string
+      required:
+        description: Required is whether the organization requires it, so no other
+          way of signing in works
+        type: boolean
+      sso:
+        description: SSO is whether the email's domain signs in through an organization's
+          SSO
+        type: boolean
+    type: object
+  http.orgSSODomainRequestBody:
+    properties:
+      domain:
+        maxLength: 253
+        type: string
+    required:
+    - domain
+    type: object
+  http.orgSSOLinkPassMFARequestBody:
+    properties:
+      passcode:
+        maxLength: 16
+        type: string
+    required:
+    - passcode
+    type: object
+  http.orgSSOResponse:
+    properties:
+      config:
+        allOf:
+        - $ref: '#/definitions/thunderdome.OrgSSOConfig'
+        description: Config is null until the organization sets up SSO
+      domains:
+        items:
+          $ref: '#/definitions/thunderdome.OrgSSODomain'
+        type: array
+      emailConfirmation:
+        description: |-
+          EmailConfirmation is whether a sign in with an email the identity provider didn't verify can be confirmed by
+          email, which needs the server to send email. Without it those sign ins are refused.
+        type: boolean
+      redirectUri:
+        description: RedirectURI is the exact address to register with the identity
+          provider
+        type: string
+      unlinkedAccounts:
+        description: |-
+          UnlinkedAccounts is how many accounts with an email in the organization's verified domains haven't linked to its
+          SSO yet. Requiring SSO leaves them to link with their password through a link pass when they next sign in.
+        type: integer
+    type: object
+  http.orgSSOStartResponse:
+    properties:
+      authorizeUrl:
+        description: AuthorizeURL is where the browser goes to sign in at the identity
+          provider
+        type: string
+    type: object
+  http.orgSSOStatusRequestBody:
+    properties:
+      breakGlassUserId:
+        description: |-
+          BreakGlassUserID is the organization admin who may still sign in another way, required to require SSO. They must
+          keep a password with two-factor authentication.
+        type: string
+      enabled:
+        type: boolean
+      enforced:
+        type: boolean
+      revokeApiKeys:
+        description: |-
+          RevokeAPIKeys, when turning SSO off, also deletes the API keys made in sessions that came through it, which are
+          otherwise kept
+        type: boolean
+    type: object
   http.orgTeamResponse:
     properties:
       organization:
@@ -4127,6 +4251,80 @@ definitions:
           the invite or team. Not every type has one.
         type: string
       type:
+        type: string
+    type: object
+  thunderdome.OrgSSOAuditEvent:
+    properties:
+      createdAt:
+        type: string
+      detail:
+        additionalProperties:
+          type: string
+        type: object
+      event:
+        type: string
+      id:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
+  thunderdome.OrgSSOConfig:
+    properties:
+      breakGlassUserId:
+        type: string
+      clientId:
+        type: string
+      clientSecretSet:
+        type: boolean
+      createdAt:
+        type: string
+      enabled:
+        type: boolean
+      enforced:
+        type: boolean
+      issuerUrl:
+        type: string
+      organizationId:
+        type: string
+      tested:
+        type: boolean
+      testedAt:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.OrgSSODomain:
+    properties:
+      createdAt:
+        type: string
+      domain:
+        type: string
+      failingSince:
+        type: string
+      id:
+        type: string
+      lastCheckedAt:
+        type: string
+      recordName:
+        description: RecordName and RecordValue are the DNS TXT record that proves
+          control of the domain
+        type: string
+      recordValue:
+        type: string
+      status:
+        type: string
+      verifiedAt:
+        type: string
+    type: object
+  thunderdome.OrgSSOLinkOption:
+    properties:
+      linked:
+        type: boolean
+      organizationId:
+        type: string
+      organizationName:
         type: string
     type: object
   thunderdome.Organization:
@@ -9666,6 +9864,172 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Reset Password
+      tags:
+      - auth
+  /auth/sso/confirm:
+    post:
+      description: |-
+        Finishes an organization SSO sign in or account link whose email the identity provider didn't
+        verify, with the token from the emailed link. It only works in the browser that signed in, and once.
+        Limited to 30 requests a minute for each client address.
+      parameters:
+      - description: the emailed token
+        in: body
+        name: confirmation
+        required: true
+        schema:
+          $ref: '#/definitions/http.orgSSOConfirmRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.orgSSOConfirmResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Confirm Organization SSO Email
+      tags:
+      - auth
+  /auth/sso/discover:
+    post:
+      description: |-
+        Reports whether the email's domain signs in through an organization's single sign-on, and whether
+        the organization requires it. Limited to 30 requests a minute for each client address.
+      parameters:
+      - description: the email
+        in: body
+        name: email
+        required: true
+        schema:
+          $ref: '#/definitions/http.orgSSODiscoverRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.orgSSODiscoverResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Discover Organization SSO
+      tags:
+      - auth
+  /auth/sso/link-pass/mfa:
+    post:
+      description: |-
+        Checks the two-factor passcode of an account whose password sign in was refused because its
+        organization requires SSO, so its link pass can start linking. The pass is in a cookie set by the
+        refused sign in. Passcode attempts count towards the account's two-factor lockout. Limited to 30
+        requests a minute for each client address.
+      parameters:
+      - description: the two-factor passcode
+        in: body
+        name: passcode
+        required: true
+        schema:
+          $ref: '#/definitions/http.orgSSOLinkPassMFARequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Organization SSO Link Pass Passcode
+      tags:
+      - auth
+  /auth/sso/link-pass/start:
+    post:
+      description: |-
+        Uses the link pass of an account whose password sign in was refused because its organization
+        requires SSO, once its two-factor passcode was given when it has one. It starts a sign in at the
+        organization's identity provider that links the identity to that account, whose email it must
+        have, then signs in through it. The pass works once. Limited to 30 requests a minute for each
+        client address.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.orgSSOStartResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Start Organization SSO Link Pass
       tags:
       - auth
   /auth/update-password:
@@ -18550,6 +18914,431 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/sso:
+    delete:
+      description: |-
+        Removes the organization's SSO configuration, releases its domains, and ends the sessions and API
+        keys that came through it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization SSO
+      tags:
+      - organization
+    get:
+      description: Gets the organization's single sign-on configuration, without its
+        client secret, and its domains
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.orgSSOResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization SSO
+      tags:
+      - organization
+    put:
+      description: |-
+        Creates the organization's OpenID Connect configuration, checking the issuer answers discovery, or
+        changes it. The issuer and client can only change while SSO is off, and a new issuer must answer
+        discovery and needs a new clientSecret. Members' identities of the previous issuer move to the new
+        one when they next sign in and open a link emailed to them. clientSecret is required to create,
+        empty keeps the stored one, and is never returned. Any change but a new secret needs a new test
+        login before SSO can be turned on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the identity provider
+        in: body
+        name: config
+        required: true
+        schema:
+          $ref: '#/definitions/http.orgSSOConfigRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrgSSOConfig'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Organization SSO
+      tags:
+      - organization
+  /organizations/{orgId}/sso/audit:
+    get:
+      description: |-
+        Gets what happened to the organization's SSO, newest first: configuration changes, domain claims,
+        SSO logins and refused ones
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrgSSOAuditEvent'
+                  type: array
+                meta:
+                  $ref: '#/definitions/http.pagination'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization SSO Audit Log
+      tags:
+      - organization
+  /organizations/{orgId}/sso/domains:
+    post:
+      description: |-
+        Adds an email domain for the organization's SSO, with the DNS TXT record that proves control of it.
+        It routes and provisions nothing until verified. Domains of public mail services can't be added.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the domain
+        in: body
+        name: domain
+        required: true
+        schema:
+          $ref: '#/definitions/http.orgSSODomainRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrgSSODomain'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Organization SSO Domain
+      tags:
+      - organization
+  /organizations/{orgId}/sso/domains/{domainId}:
+    delete:
+      description: Removes the domain, releasing the organization's claim to it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the domain ID
+        in: path
+        name: domainId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization SSO Domain
+      tags:
+      - organization
+  /organizations/{orgId}/sso/domains/{domainId}/verify:
+    post:
+      description: |-
+        Looks up the domain's TXT record, and when it holds the domain's token, verifies the domain for the
+        organization. A domain another organization verified can't be.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the domain ID
+        in: path
+        name: domainId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrgSSODomain'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Organization SSO Domain
+      tags:
+      - organization
+  /organizations/{orgId}/sso/status:
+    patch:
+      description: |-
+        Turns the organization's SSO on, which needs a passed test login with its current configuration,
+        or off, which ends the sessions that came through it, and with revokeApiKeys the API keys made in
+        them, which are otherwise kept. Requiring SSO stops members in
+        its verified domains, and those linked to it, signing in any other way, and needs a break-glass
+        organization admin with a password and two-factor authentication, who keeps signing in as before.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the status
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/http.orgSSOStatusRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrgSSOConfig'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Organization SSO Status
+      tags:
+      - organization
+  /organizations/{orgId}/sso/test:
+    post:
+      description: |-
+        Starts a sign in through the organization's identity provider that only checks its configuration,
+        signing no one in. Passing it lets SSO be turned on.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.orgSSOStartResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Organization SSO
+      tags:
+      - organization
   /organizations/{orgId}/storyboard-templates:
     get:
       description: get list of storyboard templates for an organization
@@ -39664,6 +40453,94 @@ paths:
       summary: Create Retro
       tags:
       - retro
+  /users/{userId}/sso:
+    get:
+      description: |-
+        Gets the organizations with SSO on that verified the domain of the user's email, and those the
+        user's account is linked to
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrgSSOLinkOption'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get User Organization SSO
+      tags:
+      - user
+  /users/{userId}/sso/{orgId}/link:
+    post:
+      description: |-
+        Starts a sign in through the organization's identity provider that adds its identity to the signed
+        in user's own account. The identity's email must be the account's, in one of the organization's
+        verified domains. Only the account's owner can, from a signed in session.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.orgSSOStartResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Link Organization SSO
+      tags:
+      - user
   /users/{userId}/storyboards:
     get:
       description: get list of storyboards for the user

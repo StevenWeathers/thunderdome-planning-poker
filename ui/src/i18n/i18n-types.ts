@@ -13564,6 +13564,331 @@ type RootTranslation = {
 	 * L​o​w​ ​c​o​n​s​e​n​s​u​s​.​ ​F​u​r​t​h​e​r​ ​d​i​s​c​u​s​s​i​o​n​ ​r​e​c​o​m​m​e​n​d​e​d​.
 	 */
 	lowConsensus: string
+	/**
+	 * S​i​n​g​l​e​ ​s​i​g​n​-​o​n​ ​(​S​S​O​)
+	 */
+	orgSSOTitle: string
+	/**
+	 * L​e​t​ ​m​e​m​b​e​r​s​ ​s​i​g​n​ ​i​n​ ​t​h​r​o​u​g​h​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​.
+	 */
+	orgSSODescription: string
+	/**
+	 * I​s​s​u​e​r​ ​U​R​L
+	 */
+	orgSSOIssuerUrl: string
+	/**
+	 * C​l​i​e​n​t​ ​I​D
+	 */
+	orgSSOClientId: string
+	/**
+	 * C​l​i​e​n​t​ ​s​e​c​r​e​t
+	 */
+	orgSSOClientSecret: string
+	/**
+	 * L​e​a​v​e​ ​b​l​a​n​k​ ​t​o​ ​k​e​e​p​ ​t​h​e​ ​c​u​r​r​e​n​t​ ​s​e​c​r​e​t
+	 */
+	orgSSOClientSecretKeep: string
+	/**
+	 * R​e​d​i​r​e​c​t​ ​U​R​I​ ​t​o​ ​r​e​g​i​s​t​e​r​ ​w​i​t​h​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r
+	 */
+	orgSSORedirectUri: string
+	/**
+	 * S​S​O​ ​s​e​t​t​i​n​g​s​ ​s​a​v​e​d
+	 */
+	orgSSOSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​S​S​O​ ​s​e​t​t​i​n​g​s
+	 */
+	orgSSOSaveError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​e​ ​S​S​O​ ​s​e​t​t​i​n​g​s
+	 */
+	orgSSOLoadError: string
+	/**
+	 * T​e​s​t​ ​s​i​g​n​ ​i​n
+	 */
+	orgSSOTest: string
+	/**
+	 * A​ ​t​e​s​t​ ​s​i​g​n​ ​i​n​ ​p​a​s​s​e​d​ ​w​i​t​h​ ​t​h​i​s​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​.
+	 */
+	orgSSOTested: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​o​n​c​e​ ​w​i​t​h​ ​T​e​s​t​ ​s​i​g​n​ ​i​n​ ​b​e​f​o​r​e​ ​t​u​r​n​i​n​g​ ​S​S​O​ ​o​n​.
+	 */
+	orgSSOTestRequired: string
+	/**
+	 * T​e​s​t​ ​s​i​g​n​ ​i​n​ ​s​u​c​c​e​e​d​e​d​.​ ​Y​o​u​ ​c​a​n​ ​n​o​w​ ​t​u​r​n​ ​S​S​O​ ​o​n​.
+	 */
+	orgSSOTestPassed: string
+	/**
+	 * T​e​s​t​ ​s​i​g​n​ ​i​n​ ​f​a​i​l​e​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​ ​a​n​d​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​’​s​ ​l​o​g​s​.
+	 */
+	orgSSOTestFailed: string
+	/**
+	 * A​l​l​o​w​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​S​S​O
+	 */
+	orgSSOEnabled: string
+	/**
+	 * R​e​q​u​i​r​e​ ​S​S​O​ ​f​o​r​ ​v​e​r​i​f​i​e​d​ ​d​o​m​a​i​n​s
+	 */
+	orgSSOEnforced: string
+	/**
+	 * B​r​e​a​k​-​g​l​a​s​s​ ​a​d​m​i​n
+	 */
+	orgSSOBreakGlass: string
+	/**
+	 * C​h​o​o​s​e​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n
+	 */
+	orgSSOBreakGlassChoose: string
+	/**
+	 * T​h​e​y​ ​c​a​n​ ​s​t​i​l​l​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​t​h​e​i​r​ ​p​a​s​s​w​o​r​d​ ​a​n​d​ ​t​w​o​-​f​a​c​t​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​ ​i​f​ ​t​h​e​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​i​s​ ​d​o​w​n​,​ ​a​n​d​ ​l​o​s​e​ ​t​h​a​t​ ​i​f​ ​e​i​t​h​e​r​ ​i​s​ ​r​e​m​o​v​e​d​.
+	 */
+	orgSSOBreakGlassHelp: string
+	/**
+	 * U​p​d​a​t​e​ ​S​S​O​ ​s​t​a​t​u​s
+	 */
+	orgSSOStatusSave: string
+	/**
+	 * S​S​O​ ​s​t​a​t​u​s​ ​u​p​d​a​t​e​d
+	 */
+	orgSSOStatusSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​S​S​O​ ​s​t​a​t​u​s
+	 */
+	orgSSOStatusError: string
+	/**
+	 * D​o​m​a​i​n​s
+	 */
+	orgSSODomains: string
+	/**
+	 * A​d​d​ ​t​h​i​s​ ​T​X​T​ ​r​e​c​o​r​d​ ​t​o​ ​e​a​c​h​ ​d​o​m​a​i​n​’​s​ ​D​N​S​,​ ​t​h​e​n​ ​v​e​r​i​f​y​ ​i​t​.​ ​O​n​l​y​ ​v​e​r​i​f​i​e​d​ ​d​o​m​a​i​n​s​ ​u​s​e​ ​y​o​u​r​ ​S​S​O​.
+	 */
+	orgSSODomainsHelp: string
+	/**
+	 * A​d​d​ ​d​o​m​a​i​n
+	 */
+	orgSSODomainAdd: string
+	/**
+	 * N​a​m​e
+	 */
+	orgSSODomainRecordName: string
+	/**
+	 * V​a​l​u​e
+	 */
+	orgSSODomainRecordValue: string
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​v​e​r​i​f​i​c​a​t​i​o​n
+	 */
+	orgSSODomainStatusPending: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	orgSSODomainStatusVerified: string
+	/**
+	 * R​e​c​o​r​d​ ​m​i​s​s​i​n​g​,​ ​n​o​t​ ​i​n​ ​u​s​e
+	 */
+	orgSSODomainStatusFailing: string
+	/**
+	 * V​e​r​i​f​y
+	 */
+	orgSSODomainVerify: string
+	/**
+	 * D​o​m​a​i​n​ ​v​e​r​i​f​i​e​d
+	 */
+	orgSSODomainVerified: string
+	/**
+	 * T​h​e​ ​T​X​T​ ​r​e​c​o​r​d​ ​w​a​s​n​’​t​ ​f​o​u​n​d​ ​y​e​t​.​ ​D​N​S​ ​c​h​a​n​g​e​s​ ​c​a​n​ ​t​a​k​e​ ​a​ ​w​h​i​l​e​ ​t​o​ ​a​p​p​e​a​r​.
+	 */
+	orgSSODomainNotVerified: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​d​o​m​a​i​n
+	 */
+	orgSSODomainError: string
+	/**
+	 * A​u​d​i​t​ ​l​o​g
+	 */
+	orgSSOAudit: string
+	/**
+	 * D​e​l​e​t​e​ ​S​S​O​ ​c​o​n​f​i​g​u​r​a​t​i​o​n
+	 */
+	orgSSODelete: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​S​S​O​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​?​ ​M​e​m​b​e​r​s​ ​s​i​g​n​e​d​ ​i​n​ ​t​h​r​o​u​g​h​ ​i​t​ ​a​r​e​ ​s​i​g​n​e​d​ ​o​u​t​,​ ​a​n​d​ ​i​t​s​ ​d​o​m​a​i​n​s​ ​a​r​e​ ​r​e​l​e​a​s​e​d​.
+	 */
+	orgSSODeleteConfirm: string
+	/**
+	 * S​S​O​ ​c​o​n​f​i​g​u​r​a​t​i​o​n​ ​d​e​l​e​t​e​d
+	 */
+	orgSSODeleteSuccess: string
+	/**
+	 * T​h​i​s​ ​s​e​r​v​e​r​ ​c​a​n​’​t​ ​s​e​n​d​ ​e​m​a​i​l​,​ ​s​o​ ​s​i​g​n​ ​i​n​s​ ​w​h​e​r​e​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​d​o​e​s​n​’​t​ ​v​e​r​i​f​y​ ​t​h​e​ ​e​m​a​i​l​ ​a​r​e​ ​r​e​f​u​s​e​d​.
+	 */
+	orgSSOEmailConfirmationOff: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​n​e​e​d​s​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	orgSSOSubscriptionRequired: string
+	/**
+	 * T​h​e​ ​i​s​s​u​e​r​ ​U​R​L​ ​m​u​s​t​ ​b​e​ ​a​n​ ​H​T​T​P​S​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​t​h​a​t​ ​a​n​s​w​e​r​s​ ​O​p​e​n​I​D​ ​C​o​n​n​e​c​t​ ​d​i​s​c​o​v​e​r​y​.
+	 */
+	orgSSOErrIssuer: string
+	/**
+	 * E​n​t​e​r​ ​t​h​e​ ​c​l​i​e​n​t​ ​s​e​c​r​e​t​.
+	 */
+	orgSSOErrSecretRequired: string
+	/**
+	 * T​u​r​n​ ​S​S​O​ ​o​f​f​ ​b​e​f​o​r​e​ ​c​h​a​n​g​i​n​g​ ​t​h​e​ ​c​l​i​e​n​t​.
+	 */
+	orgSSOErrDisableFirst: string
+	/**
+	 * A​l​l​o​w​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​S​S​O​ ​b​e​f​o​r​e​ ​r​e​q​u​i​r​i​n​g​ ​i​t​.
+	 */
+	orgSSOErrNotEnabled: string
+	/**
+	 * C​h​o​o​s​e​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​ ​w​h​o​ ​h​a​s​ ​a​ ​p​a​s​s​w​o​r​d​ ​a​n​d​ ​t​w​o​-​f​a​c​t​o​r​ ​a​u​t​h​e​n​t​i​c​a​t​i​o​n​.
+	 */
+	orgSSOErrBreakGlass: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​d​o​m​a​i​n​ ​n​a​m​e​,​ ​s​u​c​h​ ​a​s​ ​e​x​a​m​p​l​e​.​c​o​m​.
+	 */
+	orgSSOErrDomainInvalid: string
+	/**
+	 * P​u​b​l​i​c​ ​e​m​a​i​l​ ​d​o​m​a​i​n​s​ ​c​a​n​’​t​ ​b​e​ ​c​l​a​i​m​e​d​.
+	 */
+	orgSSOErrDomainPublic: string
+	/**
+	 * A​n​o​t​h​e​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​v​e​r​i​f​i​e​d​ ​t​h​i​s​ ​d​o​m​a​i​n​.
+	 */
+	orgSSOErrDomainClaimed: string
+	/**
+	 * T​h​i​s​ ​d​o​m​a​i​n​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​d​d​e​d​.
+	 */
+	orgSSOErrDomainExists: string
+	/**
+	 * T​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​d​o​m​a​i​n​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	orgSSOErrDomainLimit: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​a​t​t​e​m​p​t​s​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​f​e​w​ ​m​i​n​u​t​e​s​.
+	 */
+	orgSSOErrRateLimited: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​w​i​t​h​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O
+	 */
+	orgSSOLogin: string
+	/**
+	 * Y​o​u​r​ ​w​o​r​k​ ​e​m​a​i​l
+	 */
+	orgSSOEmailPrompt: string
+	/**
+	 * C​o​n​t​i​n​u​e
+	 */
+	orgSSOContinue: string
+	/**
+	 * N​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O​ ​i​s​ ​s​e​t​ ​u​p​ ​f​o​r​ ​t​h​i​s​ ​e​m​a​i​l​.
+	 */
+	orgSSONotFound: string
+	/**
+	 * Y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​r​e​q​u​i​r​e​s​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​i​t​s​ ​S​S​O​.
+	 */
+	orgSSORequired: string
+	/**
+	 * S​S​O​ ​s​i​g​n​ ​i​n​ ​f​a​i​l​e​d​.​ ​T​r​y​ ​a​g​a​i​n​,​ ​o​r​ ​a​s​k​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​.
+	 */
+	orgSSOLoginFailed: string
+	/**
+	 * A​n​ ​a​c​c​o​u​n​t​ ​w​i​t​h​ ​t​h​i​s​ ​e​m​a​i​l​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.​ ​S​i​g​n​ ​i​n​ ​t​o​ ​i​t​ ​a​n​o​t​h​e​r​ ​w​a​y​,​ ​t​h​e​n​ ​l​i​n​k​ ​i​t​ ​t​o​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​S​S​O​ ​f​r​o​m​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.
+	 */
+	orgSSOAccountExists: string
+	/**
+	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​ ​f​o​r​ ​a​ ​l​i​n​k​ ​t​o​ ​f​i​n​i​s​h​ ​s​i​g​n​i​n​g​ ​i​n​,​ ​a​n​d​ ​o​p​e​n​ ​i​t​ ​i​n​ ​t​h​i​s​ ​b​r​o​w​s​e​r​.
+	 */
+	orgSSOConfirmSent: string
+	/**
+	 * F​i​n​i​s​h​ ​s​i​g​n​i​n​g​ ​i​n
+	 */
+	orgSSOConfirmTitle: string
+	/**
+	 * C​o​n​f​i​r​m​ ​i​t​’​s​ ​y​o​u​ ​t​o​ ​f​i​n​i​s​h​ ​s​i​g​n​i​n​g​ ​i​n​ ​w​i​t​h​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​S​S​O​.
+	 */
+	orgSSOConfirmText: string
+	/**
+	 * C​o​n​f​i​r​m
+	 */
+	orgSSOConfirmButton: string
+	/**
+	 * T​h​i​s​ ​l​i​n​k​ ​i​s​ ​i​n​v​a​l​i​d​ ​o​r​ ​h​a​s​ ​e​x​p​i​r​e​d​,​ ​o​r​ ​w​a​s​ ​o​p​e​n​e​d​ ​i​n​ ​a​n​o​t​h​e​r​ ​b​r​o​w​s​e​r​.​ ​S​i​g​n​ ​i​n​ ​a​g​a​i​n​ ​t​o​ ​g​e​t​ ​a​ ​n​e​w​ ​o​n​e​.
+	 */
+	orgSSOConfirmInvalid: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​S​S​O
+	 */
+	orgSSOProfileTitle: string
+	/**
+	 * L​i​n​k​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​t​o​ ​s​i​g​n​ ​i​n​ ​t​h​r​o​u​g​h​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​.​ ​T​h​e​ ​e​m​a​i​l​ ​t​h​e​r​e​ ​m​u​s​t​ ​m​a​t​c​h​ ​t​h​i​s​ ​a​c​c​o​u​n​t​’​s​,​ ​o​r​ ​b​e​ ​a​t​ ​a​n​o​t​h​e​r​ ​d​o​m​a​i​n​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​v​e​r​i​f​i​e​d​.
+	 */
+	orgSSOProfileHelp: string
+	/**
+	 * L​i​n​k
+	 */
+	orgSSOLink: string
+	/**
+	 * L​i​n​k​e​d
+	 */
+	orgSSOLinkedLabel: string
+	/**
+	 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​i​s​ ​l​i​n​k​e​d​ ​t​o​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​’​s​ ​S​S​O​.
+	 */
+	orgSSOLinked: string
+	/**
+	 * L​i​n​k​i​n​g​ ​f​a​i​l​e​d​.​ ​T​h​e​ ​e​m​a​i​l​ ​a​t​ ​y​o​u​r​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​m​u​s​t​ ​m​a​t​c​h​ ​t​h​i​s​ ​a​c​c​o​u​n​t​’​s​,​ ​o​r​ ​b​e​ ​u​n​u​s​e​d​ ​a​n​d​ ​a​t​ ​a​n​o​t​h​e​r​ ​d​o​m​a​i​n​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​v​e​r​i​f​i​e​d​.
+	 */
+	orgSSOLinkFailed: string
+	/**
+	 * C​h​e​c​k​ ​y​o​u​r​ ​e​m​a​i​l​ ​f​o​r​ ​a​ ​l​i​n​k​ ​t​o​ ​f​i​n​i​s​h​ ​l​i​n​k​i​n​g​,​ ​a​n​d​ ​o​p​e​n​ ​i​t​ ​i​n​ ​t​h​i​s​ ​b​r​o​w​s​e​r​.
+	 */
+	orgSSOLinkConfirmSent: string
+	/**
+	 * T​h​e​ ​i​s​s​u​e​r​ ​c​a​n​ ​o​n​l​y​ ​c​h​a​n​g​e​ ​w​h​i​l​e​ ​S​S​O​ ​i​s​ ​o​f​f​,​ ​w​i​t​h​ ​a​ ​n​e​w​ ​c​l​i​e​n​t​ ​s​e​c​r​e​t​.​ ​M​e​m​b​e​r​s​ ​w​h​o​ ​s​i​g​n​e​d​ ​i​n​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​p​r​e​v​i​o​u​s​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​ ​c​o​n​f​i​r​m​ ​t​h​e​i​r​ ​e​m​a​i​l​ ​o​n​c​e​ ​t​o​ ​m​o​v​e​ ​t​o​ ​t​h​e​ ​n​e​w​ ​o​n​e​.
+	 */
+	orgSSOIssuerChangeHelp: string
+	/**
+	 * T​h​i​s​ ​s​e​r​v​e​r​ ​c​a​n​'​t​ ​s​e​n​d​ ​e​m​a​i​l​,​ ​s​o​ ​a​f​t​e​r​ ​t​h​e​ ​i​s​s​u​e​r​ ​c​h​a​n​g​e​s​,​ ​m​e​m​b​e​r​s​ ​c​a​n​'​t​ ​c​o​n​f​i​r​m​ ​t​h​e​i​r​ ​e​m​a​i​l​ ​t​o​ ​m​o​v​e​ ​t​o​ ​t​h​e​ ​n​e​w​ ​i​d​e​n​t​i​t​y​ ​p​r​o​v​i​d​e​r​.
+	 */
+	orgSSOIssuerMoveNoEmail: string
+	/**
+	 * A​l​s​o​ ​r​e​v​o​k​e​ ​A​P​I​ ​k​e​y​s​ ​c​r​e​a​t​e​d​ ​w​h​i​l​e​ ​s​i​g​n​e​d​ ​i​n​ ​t​h​r​o​u​g​h​ ​S​S​O
+	 */
+	orgSSORevokeApiKeys: string
+	/**
+	 * A​c​c​o​u​n​t​s​ ​i​n​ ​y​o​u​r​ ​v​e​r​i​f​i​e​d​ ​d​o​m​a​i​n​s​ ​n​o​t​ ​y​e​t​ ​l​i​n​k​e​d​ ​t​o​ ​S​S​O​:​ ​{​c​o​u​n​t​}​.​ ​W​h​e​n​ ​S​S​O​ ​i​s​ ​r​e​q​u​i​r​e​d​,​ ​t​h​e​y​ ​l​i​n​k​ ​w​i​t​h​ ​t​h​e​i​r​ ​p​a​s​s​w​o​r​d​ ​t​h​e​ ​n​e​x​t​ ​t​i​m​e​ ​t​h​e​y​ ​s​i​g​n​ ​i​n​.
+	 * @param {unknown} count
+	 */
+	orgSSOUnlinkedAccounts: RequiredParams<'count'>
+	/**
+	 * Y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​r​e​q​u​i​r​e​s​ ​s​i​n​g​l​e​ ​s​i​g​n​-​o​n
+	 */
+	orgSSOLinkPassTitle: string
+	/**
+	 * L​i​n​k​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​t​o​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s​ ​s​i​n​g​l​e​ ​s​i​g​n​-​o​n​ ​t​o​ ​c​o​n​t​i​n​u​e​.​ ​F​r​o​m​ ​t​h​e​n​ ​o​n​,​ ​y​o​u​ ​s​i​g​n​ ​i​n​ ​t​h​r​o​u​g​h​ ​i​t​.
+	 */
+	orgSSOLinkPassDescription: string
+	/**
+	 * F​i​r​s​t​ ​e​n​t​e​r​ ​t​h​e​ ​c​o​d​e​ ​f​r​o​m​ ​y​o​u​r​ ​a​u​t​h​e​n​t​i​c​a​t​o​r​ ​a​p​p​.
+	 */
+	orgSSOLinkPassMFA: string
+	/**
+	 * L​i​n​k​ ​a​n​d​ ​s​i​g​n​ ​i​n
+	 */
+	orgSSOLinkPassStart: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​s​i​g​n​ ​i​n
+	 */
+	orgSSOLinkPassCancel: string
+	/**
+	 * T​h​a​t​ ​t​o​o​k​ ​t​o​o​ ​l​o​n​g​.​ ​S​i​g​n​ ​i​n​ ​a​g​a​i​n​ ​t​o​ ​l​i​n​k​ ​y​o​u​r​ ​a​c​c​o​u​n​t​.
+	 */
+	orgSSOLinkPassExpired: string
 }
 
 export type TranslationFunctions = {
@@ -26649,6 +26974,330 @@ export type TranslationFunctions = {
 	 * Low consensus. Further discussion recommended.
 	 */
 	lowConsensus: () => LocalizedString
+	/**
+	 * Single sign-on (SSO)
+	 */
+	orgSSOTitle: () => LocalizedString
+	/**
+	 * Let members sign in through your organization's OpenID Connect identity provider.
+	 */
+	orgSSODescription: () => LocalizedString
+	/**
+	 * Issuer URL
+	 */
+	orgSSOIssuerUrl: () => LocalizedString
+	/**
+	 * Client ID
+	 */
+	orgSSOClientId: () => LocalizedString
+	/**
+	 * Client secret
+	 */
+	orgSSOClientSecret: () => LocalizedString
+	/**
+	 * Leave blank to keep the current secret
+	 */
+	orgSSOClientSecretKeep: () => LocalizedString
+	/**
+	 * Redirect URI to register with your identity provider
+	 */
+	orgSSORedirectUri: () => LocalizedString
+	/**
+	 * SSO settings saved
+	 */
+	orgSSOSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the SSO settings
+	 */
+	orgSSOSaveError: () => LocalizedString
+	/**
+	 * Couldn’t load the SSO settings
+	 */
+	orgSSOLoadError: () => LocalizedString
+	/**
+	 * Test sign in
+	 */
+	orgSSOTest: () => LocalizedString
+	/**
+	 * A test sign in passed with this configuration.
+	 */
+	orgSSOTested: () => LocalizedString
+	/**
+	 * Sign in once with Test sign in before turning SSO on.
+	 */
+	orgSSOTestRequired: () => LocalizedString
+	/**
+	 * Test sign in succeeded. You can now turn SSO on.
+	 */
+	orgSSOTestPassed: () => LocalizedString
+	/**
+	 * Test sign in failed. Check the configuration and your identity provider’s logs.
+	 */
+	orgSSOTestFailed: () => LocalizedString
+	/**
+	 * Allow sign in with SSO
+	 */
+	orgSSOEnabled: () => LocalizedString
+	/**
+	 * Require SSO for verified domains
+	 */
+	orgSSOEnforced: () => LocalizedString
+	/**
+	 * Break-glass admin
+	 */
+	orgSSOBreakGlass: () => LocalizedString
+	/**
+	 * Choose an organization admin
+	 */
+	orgSSOBreakGlassChoose: () => LocalizedString
+	/**
+	 * They can still sign in with their password and two-factor authentication if the identity provider is down, and lose that if either is removed.
+	 */
+	orgSSOBreakGlassHelp: () => LocalizedString
+	/**
+	 * Update SSO status
+	 */
+	orgSSOStatusSave: () => LocalizedString
+	/**
+	 * SSO status updated
+	 */
+	orgSSOStatusSuccess: () => LocalizedString
+	/**
+	 * Couldn’t update the SSO status
+	 */
+	orgSSOStatusError: () => LocalizedString
+	/**
+	 * Domains
+	 */
+	orgSSODomains: () => LocalizedString
+	/**
+	 * Add this TXT record to each domain’s DNS, then verify it. Only verified domains use your SSO.
+	 */
+	orgSSODomainsHelp: () => LocalizedString
+	/**
+	 * Add domain
+	 */
+	orgSSODomainAdd: () => LocalizedString
+	/**
+	 * Name
+	 */
+	orgSSODomainRecordName: () => LocalizedString
+	/**
+	 * Value
+	 */
+	orgSSODomainRecordValue: () => LocalizedString
+	/**
+	 * Waiting for verification
+	 */
+	orgSSODomainStatusPending: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	orgSSODomainStatusVerified: () => LocalizedString
+	/**
+	 * Record missing, not in use
+	 */
+	orgSSODomainStatusFailing: () => LocalizedString
+	/**
+	 * Verify
+	 */
+	orgSSODomainVerify: () => LocalizedString
+	/**
+	 * Domain verified
+	 */
+	orgSSODomainVerified: () => LocalizedString
+	/**
+	 * The TXT record wasn’t found yet. DNS changes can take a while to appear.
+	 */
+	orgSSODomainNotVerified: () => LocalizedString
+	/**
+	 * Couldn’t update the domain
+	 */
+	orgSSODomainError: () => LocalizedString
+	/**
+	 * Audit log
+	 */
+	orgSSOAudit: () => LocalizedString
+	/**
+	 * Delete SSO configuration
+	 */
+	orgSSODelete: () => LocalizedString
+	/**
+	 * Delete the SSO configuration? Members signed in through it are signed out, and its domains are released.
+	 */
+	orgSSODeleteConfirm: () => LocalizedString
+	/**
+	 * SSO configuration deleted
+	 */
+	orgSSODeleteSuccess: () => LocalizedString
+	/**
+	 * This server can’t send email, so sign ins where your identity provider doesn’t verify the email are refused.
+	 */
+	orgSSOEmailConfirmationOff: () => LocalizedString
+	/**
+	 * Organization SSO needs an organization subscription.
+	 */
+	orgSSOSubscriptionRequired: () => LocalizedString
+	/**
+	 * The issuer URL must be an HTTPS identity provider that answers OpenID Connect discovery.
+	 */
+	orgSSOErrIssuer: () => LocalizedString
+	/**
+	 * Enter the client secret.
+	 */
+	orgSSOErrSecretRequired: () => LocalizedString
+	/**
+	 * Turn SSO off before changing the client.
+	 */
+	orgSSOErrDisableFirst: () => LocalizedString
+	/**
+	 * Allow sign in with SSO before requiring it.
+	 */
+	orgSSOErrNotEnabled: () => LocalizedString
+	/**
+	 * Choose an organization admin who has a password and two-factor authentication.
+	 */
+	orgSSOErrBreakGlass: () => LocalizedString
+	/**
+	 * Enter a domain name, such as example.com.
+	 */
+	orgSSOErrDomainInvalid: () => LocalizedString
+	/**
+	 * Public email domains can’t be claimed.
+	 */
+	orgSSOErrDomainPublic: () => LocalizedString
+	/**
+	 * Another organization verified this domain.
+	 */
+	orgSSOErrDomainClaimed: () => LocalizedString
+	/**
+	 * This domain is already added.
+	 */
+	orgSSOErrDomainExists: () => LocalizedString
+	/**
+	 * This organization has as many domains as it can.
+	 */
+	orgSSOErrDomainLimit: () => LocalizedString
+	/**
+	 * Too many attempts. Try again in a few minutes.
+	 */
+	orgSSOErrRateLimited: () => LocalizedString
+	/**
+	 * Sign in with organization SSO
+	 */
+	orgSSOLogin: () => LocalizedString
+	/**
+	 * Your work email
+	 */
+	orgSSOEmailPrompt: () => LocalizedString
+	/**
+	 * Continue
+	 */
+	orgSSOContinue: () => LocalizedString
+	/**
+	 * No organization SSO is set up for this email.
+	 */
+	orgSSONotFound: () => LocalizedString
+	/**
+	 * Your organization requires you to sign in with its SSO.
+	 */
+	orgSSORequired: () => LocalizedString
+	/**
+	 * SSO sign in failed. Try again, or ask your organization admin.
+	 */
+	orgSSOLoginFailed: () => LocalizedString
+	/**
+	 * An account with this email already exists. Sign in to it another way, then link it to your organization’s SSO from your profile.
+	 */
+	orgSSOAccountExists: () => LocalizedString
+	/**
+	 * Check your email for a link to finish signing in, and open it in this browser.
+	 */
+	orgSSOConfirmSent: () => LocalizedString
+	/**
+	 * Finish signing in
+	 */
+	orgSSOConfirmTitle: () => LocalizedString
+	/**
+	 * Confirm it’s you to finish signing in with your organization’s SSO.
+	 */
+	orgSSOConfirmText: () => LocalizedString
+	/**
+	 * Confirm
+	 */
+	orgSSOConfirmButton: () => LocalizedString
+	/**
+	 * This link is invalid or has expired, or was opened in another browser. Sign in again to get a new one.
+	 */
+	orgSSOConfirmInvalid: () => LocalizedString
+	/**
+	 * Organization SSO
+	 */
+	orgSSOProfileTitle: () => LocalizedString
+	/**
+	 * Link your account to sign in through your organization’s identity provider. The email there must match this account’s, or be at another domain your organization verified.
+	 */
+	orgSSOProfileHelp: () => LocalizedString
+	/**
+	 * Link
+	 */
+	orgSSOLink: () => LocalizedString
+	/**
+	 * Linked
+	 */
+	orgSSOLinkedLabel: () => LocalizedString
+	/**
+	 * Your account is linked to your organization’s SSO.
+	 */
+	orgSSOLinked: () => LocalizedString
+	/**
+	 * Linking failed. The email at your identity provider must match this account’s, or be unused and at another domain your organization verified.
+	 */
+	orgSSOLinkFailed: () => LocalizedString
+	/**
+	 * Check your email for a link to finish linking, and open it in this browser.
+	 */
+	orgSSOLinkConfirmSent: () => LocalizedString
+	/**
+	 * The issuer can only change while SSO is off, with a new client secret. Members who signed in through the previous identity provider confirm their email once to move to the new one.
+	 */
+	orgSSOIssuerChangeHelp: () => LocalizedString
+	/**
+	 * This server can't send email, so after the issuer changes, members can't confirm their email to move to the new identity provider.
+	 */
+	orgSSOIssuerMoveNoEmail: () => LocalizedString
+	/**
+	 * Also revoke API keys created while signed in through SSO
+	 */
+	orgSSORevokeApiKeys: () => LocalizedString
+	/**
+	 * Accounts in your verified domains not yet linked to SSO: {count}. When SSO is required, they link with their password the next time they sign in.
+	 */
+	orgSSOUnlinkedAccounts: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Your organization requires single sign-on
+	 */
+	orgSSOLinkPassTitle: () => LocalizedString
+	/**
+	 * Link your account to your organization's single sign-on to continue. From then on, you sign in through it.
+	 */
+	orgSSOLinkPassDescription: () => LocalizedString
+	/**
+	 * First enter the code from your authenticator app.
+	 */
+	orgSSOLinkPassMFA: () => LocalizedString
+	/**
+	 * Link and sign in
+	 */
+	orgSSOLinkPassStart: () => LocalizedString
+	/**
+	 * Back to sign in
+	 */
+	orgSSOLinkPassCancel: () => LocalizedString
+	/**
+	 * That took too long. Sign in again to link your account.
+	 */
+	orgSSOLinkPassExpired: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -3465,6 +3465,104 @@ const fr: Translation = {
   consensus: 'Consensus',
   agreement: 'Accord',
   lowConsensus: 'Consensus faible. Une discussion plus approfondie est recommandée.',
+  orgSSOTitle: 'Authentification unique (SSO)',
+  orgSSODescription:
+    "Permettez aux membres de se connecter via le fournisseur d'identité OpenID Connect de votre organisation.",
+  orgSSOIssuerUrl: "URL de l'émetteur",
+  orgSSOClientId: 'ID client',
+  orgSSOClientSecret: 'Secret client',
+  orgSSOClientSecretKeep: 'Laissez vide pour conserver le secret actuel',
+  orgSSORedirectUri: "URI de redirection à enregistrer auprès de votre fournisseur d'identité",
+  orgSSOSaveSuccess: 'Paramètres SSO enregistrés',
+  orgSSOSaveError: "Impossible d'enregistrer les paramètres SSO",
+  orgSSOLoadError: 'Impossible de charger les paramètres SSO',
+  orgSSOTest: 'Tester la connexion',
+  orgSSOTested: 'Une connexion de test a réussi avec cette configuration.',
+  orgSSOTestRequired: 'Connectez-vous une fois avec Tester la connexion avant d’activer le SSO.',
+  orgSSOTestPassed: 'Connexion de test réussie. Vous pouvez maintenant activer le SSO.',
+  orgSSOTestFailed:
+    "La connexion de test a échoué. Vérifiez la configuration et les journaux de votre fournisseur d'identité.",
+  orgSSOEnabled: 'Autoriser la connexion par SSO',
+  orgSSOEnforced: 'Exiger le SSO pour les domaines vérifiés',
+  orgSSOBreakGlass: "Administrateur d'urgence",
+  orgSSOBreakGlassChoose: "Choisissez un administrateur de l'organisation",
+  orgSSOBreakGlassHelp:
+    "Cette personne peut toujours se connecter avec son mot de passe et l'authentification à deux facteurs si le fournisseur d'identité est indisponible, tant qu'elle conserve les deux.",
+  orgSSOStatusSave: 'Mettre à jour le statut SSO',
+  orgSSOStatusSuccess: 'Statut SSO mis à jour',
+  orgSSOStatusError: 'Impossible de mettre à jour le statut SSO',
+  orgSSODomains: 'Domaines',
+  orgSSODomainsHelp:
+    'Ajoutez cet enregistrement TXT au DNS de chaque domaine, puis vérifiez-le. Seuls les domaines vérifiés utilisent votre SSO.',
+  orgSSODomainAdd: 'Ajouter un domaine',
+  orgSSODomainRecordName: 'Nom',
+  orgSSODomainRecordValue: 'Valeur',
+  orgSSODomainStatusPending: 'En attente de vérification',
+  orgSSODomainStatusVerified: 'Vérifié',
+  orgSSODomainStatusFailing: 'Enregistrement absent, inutilisé',
+  orgSSODomainVerify: 'Vérifier',
+  orgSSODomainVerified: 'Domaine vérifié',
+  orgSSODomainNotVerified:
+    "L'enregistrement TXT est introuvable pour l'instant. Les changements DNS peuvent prendre du temps.",
+  orgSSODomainError: 'Impossible de mettre à jour le domaine',
+  orgSSOAudit: "Journal d'audit",
+  orgSSODelete: 'Supprimer la configuration SSO',
+  orgSSODeleteConfirm:
+    'Supprimer la configuration SSO ? Les membres connectés par ce biais sont déconnectés et ses domaines libérés.',
+  orgSSODeleteSuccess: 'Configuration SSO supprimée',
+  orgSSOEmailConfirmationOff:
+    "Ce serveur ne peut pas envoyer d'e-mails : les connexions dont l'e-mail n'est pas vérifié par votre fournisseur d'identité sont refusées.",
+  orgSSOSubscriptionRequired: "Le SSO d'organisation nécessite un abonnement d'organisation.",
+  orgSSOErrIssuer:
+    "L'URL de l'émetteur doit être un fournisseur d'identité HTTPS qui répond à la découverte OpenID Connect.",
+  orgSSOErrSecretRequired: 'Saisissez le secret client.',
+  orgSSOErrDisableFirst: 'Désactivez le SSO avant de changer le client.',
+  orgSSOErrNotEnabled: "Autorisez la connexion par SSO avant de l'exiger.",
+  orgSSOErrBreakGlass:
+    "Choisissez un administrateur de l'organisation avec un mot de passe et l'authentification à deux facteurs.",
+  orgSSOErrDomainInvalid: 'Saisissez un nom de domaine, comme example.com.',
+  orgSSOErrDomainPublic: 'Les domaines de messagerie publics ne peuvent pas être revendiqués.',
+  orgSSOErrDomainClaimed: 'Une autre organisation a vérifié ce domaine.',
+  orgSSOErrDomainExists: 'Ce domaine est déjà ajouté.',
+  orgSSOErrDomainLimit: 'Cette organisation a atteint le nombre maximal de domaines.',
+  orgSSOErrRateLimited: 'Trop de tentatives. Réessayez dans quelques minutes.',
+  orgSSOLogin: "Se connecter avec le SSO de l'organisation",
+  orgSSOEmailPrompt: 'Votre e-mail professionnel',
+  orgSSOContinue: 'Continuer',
+  orgSSONotFound: "Aucun SSO d'organisation n'est configuré pour cet e-mail.",
+  orgSSORequired: 'Votre organisation exige la connexion via son SSO.',
+  orgSSOLoginFailed: "La connexion SSO a échoué. Réessayez ou contactez l'administrateur de votre organisation.",
+  orgSSOAccountExists:
+    'Un compte avec cet e-mail existe déjà. Connectez-vous autrement, puis liez-le au SSO de votre organisation depuis votre profil.',
+  orgSSOConfirmSent: 'Consultez vos e-mails pour le lien qui termine la connexion, et ouvrez-le dans ce navigateur.',
+  orgSSOConfirmTitle: 'Terminer la connexion',
+  orgSSOConfirmText: "Confirmez qu'il s'agit bien de vous pour terminer la connexion via le SSO de votre organisation.",
+  orgSSOConfirmButton: 'Confirmer',
+  orgSSOConfirmInvalid:
+    'Ce lien est invalide, expiré ou ouvert dans un autre navigateur. Reconnectez-vous pour en recevoir un nouveau.',
+  orgSSOProfileTitle: "SSO de l'organisation",
+  orgSSOProfileHelp:
+    "Liez votre compte pour vous connecter via le fournisseur d'identité de votre organisation. L'e-mail doit correspondre à celui de ce compte, ou appartenir à un autre domaine vérifié par votre organisation.",
+  orgSSOLink: 'Lier',
+  orgSSOLinkedLabel: 'Liée',
+  orgSSOLinked: 'Votre compte est lié au SSO de votre organisation.',
+  orgSSOLinkFailed:
+    "La liaison a échoué. L'e-mail chez votre fournisseur d'identité doit correspondre à celui de ce compte, ou être inutilisé et appartenir à un autre domaine vérifié par votre organisation.",
+  orgSSOLinkConfirmSent: 'Consultez vos e-mails pour le lien qui termine la liaison, et ouvrez-le dans ce navigateur.',
+  orgSSOIssuerChangeHelp:
+    "L'émetteur ne peut changer que lorsque le SSO est désactivé, avec un nouveau secret client. Les membres connectés via le fournisseur d'identité précédent confirment une fois leur e-mail pour passer au nouveau.",
+  orgSSOIssuerMoveNoEmail:
+    "Ce serveur ne peut pas envoyer d'e-mails : après un changement d'émetteur, les membres ne pourront pas confirmer leur e-mail pour passer au nouveau fournisseur d'identité.",
+  orgSSORevokeApiKeys: "Révoquer aussi les clés d'API créées lors d'une connexion via SSO",
+  orgSSOUnlinkedAccounts:
+    'Comptes de vos domaines vérifiés pas encore liés au SSO : {count}. Lorsque le SSO est obligatoire, ils se lient avec leur mot de passe à leur prochaine connexion.',
+  orgSSOLinkPassTitle: "Votre organisation exige l'authentification unique",
+  orgSSOLinkPassDescription:
+    "Liez votre compte à l'authentification unique de votre organisation pour continuer. Vous vous connecterez ensuite par ce biais.",
+  orgSSOLinkPassMFA: "Saisissez d'abord le code de votre application d'authentification.",
+  orgSSOLinkPassStart: 'Lier et se connecter',
+  orgSSOLinkPassCancel: 'Retour à la connexion',
+  orgSSOLinkPassExpired: 'Le délai est dépassé. Reconnectez-vous pour lier votre compte.',
 };
 
 export default fr;

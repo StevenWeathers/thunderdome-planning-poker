@@ -3463,6 +3463,104 @@ const de: Translation = {
   consensus: 'Konsens',
   agreement: 'Übereinstimmung',
   lowConsensus: 'Geringer Konsens. Weitere Diskussion empfohlen.',
+  orgSSOTitle: 'Single Sign-On (SSO)',
+  orgSSODescription: 'Mitglieder melden sich über den OpenID-Connect-Identitätsanbieter Ihrer Organisation an.',
+  orgSSOIssuerUrl: 'Aussteller-URL',
+  orgSSOClientId: 'Client-ID',
+  orgSSOClientSecret: 'Client-Secret',
+  orgSSOClientSecretKeep: 'Leer lassen, um das aktuelle Secret zu behalten',
+  orgSSORedirectUri: 'Weiterleitungs-URI für Ihren Identitätsanbieter',
+  orgSSOSaveSuccess: 'SSO-Einstellungen gespeichert',
+  orgSSOSaveError: 'SSO-Einstellungen konnten nicht gespeichert werden',
+  orgSSOLoadError: 'SSO-Einstellungen konnten nicht geladen werden',
+  orgSSOTest: 'Anmeldung testen',
+  orgSSOTested: 'Eine Testanmeldung mit dieser Konfiguration war erfolgreich.',
+  orgSSOTestRequired: 'Melden Sie sich einmal über „Anmeldung testen“ an, bevor Sie SSO einschalten.',
+  orgSSOTestPassed: 'Testanmeldung erfolgreich. Sie können SSO jetzt einschalten.',
+  orgSSOTestFailed:
+    'Testanmeldung fehlgeschlagen. Prüfen Sie die Konfiguration und die Protokolle Ihres Identitätsanbieters.',
+  orgSSOEnabled: 'Anmeldung mit SSO erlauben',
+  orgSSOEnforced: 'SSO für verifizierte Domains vorschreiben',
+  orgSSOBreakGlass: 'Notfall-Administrator',
+  orgSSOBreakGlassChoose: 'Organisationsadministrator wählen',
+  orgSSOBreakGlassHelp:
+    'Diese Person kann sich bei einem Ausfall des Identitätsanbieters weiter mit Passwort und Zwei-Faktor-Authentifizierung anmelden, solange beides eingerichtet bleibt.',
+  orgSSOStatusSave: 'SSO-Status aktualisieren',
+  orgSSOStatusSuccess: 'SSO-Status aktualisiert',
+  orgSSOStatusError: 'SSO-Status konnte nicht aktualisiert werden',
+  orgSSODomains: 'Domains',
+  orgSSODomainsHelp:
+    'Fügen Sie diesen TXT-Eintrag zum DNS jeder Domain hinzu und verifizieren Sie sie. Nur verifizierte Domains nutzen Ihr SSO.',
+  orgSSODomainAdd: 'Domain hinzufügen',
+  orgSSODomainRecordName: 'Name',
+  orgSSODomainRecordValue: 'Wert',
+  orgSSODomainStatusPending: 'Wartet auf Verifizierung',
+  orgSSODomainStatusVerified: 'Verifiziert',
+  orgSSODomainStatusFailing: 'Eintrag fehlt, nicht in Gebrauch',
+  orgSSODomainVerify: 'Verifizieren',
+  orgSSODomainVerified: 'Domain verifiziert',
+  orgSSODomainNotVerified: 'Der TXT-Eintrag wurde noch nicht gefunden. DNS-Änderungen können etwas dauern.',
+  orgSSODomainError: 'Domain konnte nicht aktualisiert werden',
+  orgSSOAudit: 'Audit-Protokoll',
+  orgSSODelete: 'SSO-Konfiguration löschen',
+  orgSSODeleteConfirm:
+    'SSO-Konfiguration löschen? Darüber angemeldete Mitglieder werden abgemeldet und die Domains freigegeben.',
+  orgSSODeleteSuccess: 'SSO-Konfiguration gelöscht',
+  orgSSOEmailConfirmationOff:
+    'Dieser Server kann keine E-Mails senden. Anmeldungen, bei denen Ihr Identitätsanbieter die E-Mail nicht bestätigt, werden abgelehnt.',
+  orgSSOSubscriptionRequired: 'Organisations-SSO erfordert ein Organisationsabonnement.',
+  orgSSOErrIssuer: 'Die Aussteller-URL muss ein HTTPS-Identitätsanbieter mit OpenID-Connect-Discovery sein.',
+  orgSSOErrSecretRequired: 'Geben Sie das Client-Secret ein.',
+  orgSSOErrDisableFirst: 'Schalten Sie SSO aus, bevor Sie den Client ändern.',
+  orgSSOErrNotEnabled: 'Erlauben Sie die Anmeldung mit SSO, bevor Sie sie vorschreiben.',
+  orgSSOErrBreakGlass: 'Wählen Sie einen Organisationsadministrator mit Passwort und Zwei-Faktor-Authentifizierung.',
+  orgSSOErrDomainInvalid: 'Geben Sie einen Domainnamen ein, z. B. example.com.',
+  orgSSOErrDomainPublic: 'Öffentliche E-Mail-Domains können nicht beansprucht werden.',
+  orgSSOErrDomainClaimed: 'Eine andere Organisation hat diese Domain verifiziert.',
+  orgSSOErrDomainExists: 'Diese Domain wurde bereits hinzugefügt.',
+  orgSSOErrDomainLimit: 'Diese Organisation hat bereits die maximale Anzahl an Domains.',
+  orgSSOErrRateLimited: 'Zu viele Versuche. Versuchen Sie es in einigen Minuten erneut.',
+  orgSSOLogin: 'Mit Organisations-SSO anmelden',
+  orgSSOEmailPrompt: 'Ihre geschäftliche E-Mail',
+  orgSSOContinue: 'Weiter',
+  orgSSONotFound: 'Für diese E-Mail ist kein Organisations-SSO eingerichtet.',
+  orgSSORequired: 'Ihre Organisation verlangt die Anmeldung über ihr SSO.',
+  orgSSOLoginFailed:
+    'SSO-Anmeldung fehlgeschlagen. Versuchen Sie es erneut oder wenden Sie sich an Ihren Organisationsadministrator.',
+  orgSSOAccountExists:
+    'Ein Konto mit dieser E-Mail existiert bereits. Melden Sie sich anders an und verknüpfen Sie es in Ihrem Profil mit dem SSO Ihrer Organisation.',
+  orgSSOConfirmSent:
+    'Sie erhalten eine E-Mail mit einem Link zum Abschließen der Anmeldung. Öffnen Sie ihn in diesem Browser.',
+  orgSSOConfirmTitle: 'Anmeldung abschließen',
+  orgSSOConfirmText:
+    'Bestätigen Sie, dass Sie es sind, um die Anmeldung über das SSO Ihrer Organisation abzuschließen.',
+  orgSSOConfirmButton: 'Bestätigen',
+  orgSSOConfirmInvalid:
+    'Dieser Link ist ungültig, abgelaufen oder wurde in einem anderen Browser geöffnet. Melden Sie sich erneut an, um einen neuen zu erhalten.',
+  orgSSOProfileTitle: 'Organisations-SSO',
+  orgSSOProfileHelp:
+    'Verknüpfen Sie Ihr Konto, um sich über den Identitätsanbieter Ihrer Organisation anzumelden. Die E-Mail dort muss mit der dieses Kontos übereinstimmen oder zu einer anderen von Ihrer Organisation verifizierten Domain gehören.',
+  orgSSOLink: 'Verknüpfen',
+  orgSSOLinkedLabel: 'Verknüpft',
+  orgSSOLinked: 'Ihr Konto ist mit dem SSO Ihrer Organisation verknüpft.',
+  orgSSOLinkFailed:
+    'Verknüpfung fehlgeschlagen. Die E-Mail bei Ihrem Identitätsanbieter muss mit der dieses Kontos übereinstimmen oder ungenutzt sein und zu einer anderen von Ihrer Organisation verifizierten Domain gehören.',
+  orgSSOLinkConfirmSent:
+    'Sie erhalten eine E-Mail mit einem Link zum Abschließen der Verknüpfung. Öffnen Sie ihn in diesem Browser.',
+  orgSSOIssuerChangeHelp:
+    'Der Aussteller kann nur bei ausgeschaltetem SSO und mit einem neuen Client-Secret geändert werden. Mitglieder, die sich über den bisherigen Identitätsanbieter angemeldet haben, bestätigen einmal ihre E-Mail, um zum neuen zu wechseln.',
+  orgSSOIssuerMoveNoEmail:
+    'Dieser Server kann keine E-Mails senden. Nach einem Wechsel des Ausstellers können Mitglieder ihre E-Mail daher nicht bestätigen, um zum neuen Identitätsanbieter zu wechseln.',
+  orgSSORevokeApiKeys: 'Auch API-Schlüssel widerrufen, die während einer SSO-Anmeldung erstellt wurden',
+  orgSSOUnlinkedAccounts:
+    'Konten in Ihren verifizierten Domains, die noch nicht mit SSO verknüpft sind: {count}. Wenn SSO erforderlich ist, verknüpfen sie sich bei der nächsten Anmeldung mit ihrem Passwort.',
+  orgSSOLinkPassTitle: 'Ihre Organisation verlangt Single Sign-On',
+  orgSSOLinkPassDescription:
+    'Verknüpfen Sie Ihr Konto mit dem Single Sign-On Ihrer Organisation, um fortzufahren. Danach melden Sie sich darüber an.',
+  orgSSOLinkPassMFA: 'Geben Sie zuerst den Code aus Ihrer Authenticator-App ein.',
+  orgSSOLinkPassStart: 'Verknüpfen und anmelden',
+  orgSSOLinkPassCancel: 'Zurück zur Anmeldung',
+  orgSSOLinkPassExpired: 'Das hat zu lange gedauert. Melden Sie sich erneut an, um Ihr Konto zu verknüpfen.',
 };
 
 export default de;

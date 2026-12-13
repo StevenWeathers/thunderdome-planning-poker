@@ -12,6 +12,9 @@
   import ForgotPasswordForm from './ForgotPasswordForm.svelte';
   import MagicLinkForm from './MagicLinkForm.svelte';
   import UnverifiedEmailNotice from './UnverifiedEmailNotice.svelte';
+  import OrgSSOLogin from './OrgSSOLogin.svelte';
+  import OrgSSOLinkPass from './OrgSSOLinkPass.svelte';
+  import { isSSORequired, linkPassOffered } from './orgSSO';
   import { isEmailNotVerified } from './emailVerification';
   import { startSession, toSessionUser } from './session';
   import { getPasskey, passkeyPromptDismissed, passkeysSupported } from './passkey';
@@ -48,7 +51,9 @@
     MagicLinkEnabled,
     MagicLinkRequired,
     PasskeyEnabled,
+    OrgSSOEnabled,
   } = AppConfig;
+  const orgSSOOffered = !!OrgSSOEnabled && !LdapEnabled && !HeaderAuthEnabled;
   const passkeyLoginOffered = !!PasskeyEnabled && !LdapEnabled && !HeaderAuthEnabled && passkeysSupported();
   const authEndpoint = LdapEnabled ? '/api/auth/ldap' : '/api/auth';
 
@@ -58,6 +63,10 @@
   let magicLink = $state(!!MagicLinkRequired);
   // set when the server refused the sign in for want of a verified email, which they can ask to be sent again
   let emailNotVerified = $state(false);
+  // set when the server refused the sign in because an organization requires its SSO for the account
+  let ssoRequired = $state(false);
+  // set when the password was right but its organization requires SSO, so the account can link to it instead
+  let linkPass = $state<'link' | 'mfa' | ''>('');
 
   let mfaRequired = $state(false);
   let mfaUser: any = null;
@@ -78,6 +87,7 @@
   function handleLoginSubmit(e: Event) {
     e.preventDefault();
     emailNotVerified = false;
+    ssoRequired = false;
 
     const body = {
       email,
@@ -102,6 +112,15 @@
           emailNotVerified = true;
           return;
         }
+        const offered = await linkPassOffered(error);
+        if (offered !== '') {
+          linkPass = offered;
+          return;
+        }
+        if (await isSSORequired(error)) {
+          ssoRequired = true;
+          return;
+        }
         notifications.danger($LL.authError());
       });
   }
@@ -114,6 +133,7 @@
     }
     passkeyBusy = true;
     emailNotVerified = false;
+    ssoRequired = false;
 
     try {
       const begin = await xfetch('/api/auth/passkey/login/begin', { method: 'POST', skip401Redirect: true }).then(
@@ -131,6 +151,8 @@
     } catch (error) {
       if (await isEmailNotVerified(error)) {
         emailNotVerified = true;
+      } else if (await isSSORequired(error)) {
+        ssoRequired = true;
       } else if (!passkeyPromptDismissed(error)) {
         notifications.danger($LL.passkeyLoginFailed());
       }
@@ -196,7 +218,19 @@
   </button>
 {/if}
 
-{#if !OIDCAuthEnabled && !forgotPassword && !mfaRequired}
+{#if linkPass !== ''}
+  <OrgSSOLinkPass
+    {xfetch}
+    {notifications}
+    mfaRequired={linkPass === 'mfa'}
+    onDone={() => {
+      linkPass = '';
+      password = '';
+    }}
+  />
+{/if}
+
+{#if !OIDCAuthEnabled && !forgotPassword && !mfaRequired && linkPass === ''}
   {#if emailNotVerified}
     <UnverifiedEmailNotice {xfetch} {notifications} initialEmail={email} />
   {/if}
@@ -278,6 +312,9 @@
       <Fingerprint class="h-5 w-5" aria-hidden="true" />
       {$LL.passkeyLogin()}
     </button>
+  {/if}
+  {#if orgSSOOffered}
+    <OrgSSOLogin {xfetch} {notifications} initialEmail={email} required={ssoRequired} />
   {/if}
   {#if GoogleAuthEnabled && !HeaderAuthEnabled && !LdapEnabled}
     <div class="w-full space-y-4 mt-4">

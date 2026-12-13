@@ -104,7 +104,13 @@ func (s *Service) handleAPIKeyGenerate() http.HandlerFunc {
 			return
 		}
 
-		apiKey, keyErr := s.ApiKeyDataSvc.GenerateAPIKey(ctx, userID, k.Name)
+		// a key made by the user carries the SSO their session came through, one an admin makes for them carries none
+		ssoOrgID := ""
+		if userID == sessionUserID {
+			ssoOrgID, _ = ctx.Value(contextKeySSOOrganizationID).(string)
+		}
+
+		apiKey, keyErr := s.ApiKeyDataSvc.GenerateAPIKey(ctx, userID, k.Name, ssoOrgID)
 		if keyErr != nil {
 			s.Logger.Ctx(ctx).Error("handleAPIKeyGenerate error", zap.Error(keyErr),
 				zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))

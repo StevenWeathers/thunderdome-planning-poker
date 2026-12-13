@@ -184,6 +184,16 @@ type Auth struct {
 	MagicLink         AuthMagicLink         `mapstructure:"magic_link"`
 	Passkey           AuthPasskey           `mapstructure:"passkey"`
 	EmailVerification AuthEmailVerification `mapstructure:"email_verification"`
+	OrgSSO            AuthOrgSSO            `mapstructure:"org_sso"`
+}
+
+// AuthOrgSSO is the configuration of organizations signing their members in through their own identity provider,
+// only used with normal authentication
+type AuthOrgSSO struct {
+	Enabled bool
+	// AllowedPrivateNetworks are private address ranges identity providers may be reached at, for self hosted ones.
+	// Link local addresses, where cloud metadata services are, can't be allowed.
+	AllowedPrivateNetworks []string `mapstructure:"allowed_private_networks"`
 }
 
 // AuthEmailVerification is the email verification configuration, only used with normal authentication

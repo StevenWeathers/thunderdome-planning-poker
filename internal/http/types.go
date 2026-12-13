@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
@@ -25,6 +26,8 @@ const (
 	contextKeyOrgRole         contextKey = "orgRole"
 	contextKeyDepartmentRole  contextKey = "departmentRole"
 	contextKeyUserProjectRole contextKey = "userProjectRole"
+	// contextKeySSOOrganizationID is the organization whose SSO the session or API key in use came through
+	contextKeySSOOrganizationID contextKey = "ssoOrganizationId"
 )
 
 var validate *validator.Validate
@@ -87,6 +90,13 @@ type Config struct {
 	RequireVerifiedEmail bool
 	// TrustedProxies are the proxies whose X-Forwarded-For entries name the client, for per-address limits
 	TrustedProxies []netip.Prefix
+	// Whether organizations may sign their members in through their own identity provider, only with normal
+	// authentication and organizations
+	OrgSSOEnabled bool
+	// OrgSSOAllowedPrefixes are private ranges identity providers may be reached at
+	OrgSSOAllowedPrefixes []netip.Prefix
+	// Whether email is sent, which confirming an email an identity provider didn't verify needs
+	SMTPEnabled bool
 	// Feature flag for Poker Planning
 	FeaturePoker bool
 	// Feature flag for Retrospectives
@@ -172,6 +182,18 @@ type Service struct {
 	passwordChangeLimiter *ipLimiter
 	// verifyResendLimiter bounds the public requests for a verification email, by client address, set by New
 	verifyResendLimiter *ipLimiter
+	// orgSSOPublicLimiter bounds the public requests of organization SSO sign ins, by client address, set by New
+	orgSSOPublicLimiter *ipLimiter
+	// orgSSOAdminLimiter bounds the requests an organization admin makes the server send to an identity provider or
+	// DNS, by user, set by New
+	orgSSOAdminLimiter *ipLimiter
+
+	// OrgSSODataSvc stores organizations' SSO, nil when it is off
+	OrgSSODataSvc OrgSSODataSvc
+	// OrgSSOProviders discovers organizations' identity providers, made by New when not set
+	OrgSSOProviders *orgsso.Providers
+	// OrgSSOResolver looks up domains' verification records, net.DefaultResolver when not set
+	OrgSSOResolver orgsso.TXTResolver
 
 	// WebAuthn verifies passkey ceremonies, nil when passkeys are off
 	WebAuthn *webauthn.WebAuthn
@@ -263,7 +285,7 @@ type AlertDataSvc interface {
 }
 
 type APIKeyDataSvc interface {
-	GenerateAPIKey(ctx context.Context, userID string, keyName string) (*thunderdome.APIKey, error)
+	GenerateAPIKey(ctx context.Context, userID string, keyName string, ssoOrgID string) (*thunderdome.APIKey, error)
 	GetUserAPIKeys(ctx context.Context, userID string) ([]*thunderdome.APIKey, error)
 	GetAPIKeyUser(ctx context.Context, apiKey string) (*thunderdome.User, error)
 	GetAPIKeys(ctx context.Context, limit int, offset int) []*thunderdome.UserAPIKey
@@ -288,6 +310,7 @@ type AuthDataSvc interface {
 	MFASetupValidate(ctx context.Context, userID string, secret string, passcode string) error
 	MFARemove(ctx context.Context, userID string) error
 	MFATokenValidate(ctx context.Context, sessionId string, passcode string) error
+	CheckMFAPasscode(ctx context.Context, userID string, passcode string) error
 	CreateSession(ctx context.Context, userId string, enabled bool) (string, error)
 	EnableSession(ctx context.Context, sessionId string) error
 	GetSessionUserByID(ctx context.Context, sessionId string) (*thunderdome.User, error)
@@ -307,6 +330,38 @@ type AuthDataSvc interface {
 	AddUserPasskey(ctx context.Context, userID string, name string, credentialID []byte, credential []byte) (*thunderdome.Passkey, error)
 	DeleteUserPasskey(ctx context.Context, userID string, passkeyID string) error
 	AuthUserPasskey(ctx context.Context, userID string, credentialID []byte, credential []byte) (*thunderdome.User, *thunderdome.Credential, string, error)
+}
+
+// OrgSSODataSvc stores organizations' single sign-on
+type OrgSSODataSvc interface {
+	GetConfig(ctx context.Context, orgID string) (*thunderdome.OrgSSOConfig, error)
+	GetProviderConfig(ctx context.Context, orgID string) (*thunderdome.OrgSSOProviderConfig, error)
+	SaveConfig(ctx context.Context, orgID string, actorID string, issuerURL string, clientID string, clientSecret string) (*thunderdome.OrgSSOConfig, error)
+	DeleteConfig(ctx context.Context, orgID string, actorID string) ([]string, error)
+	SetStatus(ctx context.Context, orgID string, actorID string, enabled bool, enforced bool, breakGlassID string, revokeKeys bool) ([]string, error)
+	RecordTest(ctx context.Context, orgID string, actorID string, version int) error
+	RevokeMemberAccess(ctx context.Context, orgID string, userID string, actorID string) (bool, error)
+	Audit(ctx context.Context, orgID string, userID string, event string, detail map[string]string) error
+	ListAudit(ctx context.Context, orgID string, limit int, offset int) ([]*thunderdome.OrgSSOAuditEvent, int, error)
+	ListDomains(ctx context.Context, orgID string) ([]*thunderdome.OrgSSODomain, error)
+	GetDomain(ctx context.Context, orgID string, domainID string) (*thunderdome.OrgSSODomain, string, error)
+	AddDomain(ctx context.Context, orgID string, actorID string, domain string) (*thunderdome.OrgSSODomain, error)
+	MarkDomainVerified(ctx context.Context, orgID string, domainID string, actorID string) ([]string, error)
+	DeleteDomain(ctx context.Context, orgID string, domainID string, actorID string) error
+	RouteEmail(ctx context.Context, email string) (*thunderdome.OrgSSORoute, error)
+	LinkOptions(ctx context.Context, userID string) ([]*thunderdome.OrgSSOLinkOption, error)
+	EmailHasIdentity(ctx context.Context, email string) (bool, error)
+	CreateFlow(ctx context.Context, state string, flow thunderdome.OrgSSOFlow) error
+	ConsumeFlow(ctx context.Context, state string) (*thunderdome.OrgSSOFlow, error)
+	Login(ctx context.Context, orgID string, version int, a thunderdome.OrgSSOAssertion, emailConfirmed bool, mailboxConfirmed bool) (*thunderdome.User, string, bool, error)
+	Link(ctx context.Context, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool) error
+	CreatePending(ctx context.Context, token string, browserSecret string, p thunderdome.OrgSSOPending) (bool, error)
+	ConsumePending(ctx context.Context, token string, browserSecret string) (*thunderdome.OrgSSOPending, error)
+	CreateLinkPass(ctx context.Context, token string, userID string, orgID string, mfaPending bool) (bool, error)
+	GetLinkPass(ctx context.Context, token string) (*thunderdome.OrgSSOLinkPass, error)
+	ClearLinkPassMFA(ctx context.Context, token string) error
+	ConsumeLinkPass(ctx context.Context, token string) (*thunderdome.OrgSSOLinkPass, error)
+	CountUnlinked(ctx context.Context, orgID string) (int, error)
 }
 
 type CheckinDataSvc interface {
@@ -895,6 +950,7 @@ type EmailService interface {
 	SendPasskeyAdded(userName string, userEmail string, passkeyName string, addedAt time.Time) error
 	SendPasskeyCloneWarning(userName string, userEmail string, passkeyName string) error
 	SendMagicLink(userName string, userEmail string, token string) error
+	SendOrgSSOConfirmation(userName string, userEmail string, organizationName string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error

@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/oauth"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
 
@@ -51,6 +53,17 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.reauthLimiter = newIPLimiter(5, 15*time.Minute)
 	a.passwordChangeLimiter = newIPLimiter(5, 15*time.Minute)
 	a.verifyResendLimiter = newIPLimiter(10, 15*time.Minute)
+	a.orgSSOPublicLimiter = newIPLimiter(30, time.Minute)
+	a.orgSSOAdminLimiter = newIPLimiter(20, 15*time.Minute)
+	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
+		a.OrgSSOProviders = &orgsso.Providers{Client: orgsso.NewClient(a.Config.OrgSSOAllowedPrefixes, nil)}
+	}
+	if a.OrgSSOProviders != nil && a.OrgSSOProviders.BaseURL == "" {
+		a.OrgSSOProviders.BaseURL = a.baseURL()
+	}
+	if a.OrgSSOResolver == nil {
+		a.OrgSSOResolver = net.DefaultResolver
+	}
 	authProviderConfigs := make([]thunderdome.AuthProviderConfig, 0)
 	connectSrcCsp := []string{
 		"'self'",
@@ -209,6 +222,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("POST "+prefix+"/api/auth/verify/resend", a.handleVerificationResend())
 		}
 		router.Handle("POST "+prefix+"/api/auth/register", a.handleUserRegistration())
+		if a.Config.OrgSSOEnabled && a.OrgSSODataSvc != nil {
+			a.registerOrgSSORoutes(router, prefix)
+		}
 		router.Handle("GET "+prefix+"/api/auth/invite/team/{inviteId}", a.inviteByCode(thunderdome.InviteKindTeam, true, a.handleGetTeamInviteByID()))
 		router.Handle("GET "+prefix+"/api/auth/invite/department/{inviteId}", a.inviteByCode(thunderdome.InviteKindDepartment, true, a.handleGetDepartmentInviteByID()))
 		router.Handle("GET "+prefix+"/api/auth/invite/organization/{inviteId}", a.inviteByCode(thunderdome.InviteKindOrganization, true, a.handleGetOrganizationInviteByID()))
@@ -1328,6 +1344,36 @@ func (s *Service) baseURL() string {
 // workItemURL is the address of a work item's page
 func (s *Service) workItemURL(projectID string, itemID string) string {
 	return fmt.Sprintf("%s/projects/%s/items/%s", s.baseURL(), projectID, itemID)
+}
+
+// registerOrgSSORoutes serves organizations' single sign-on. Its admin routes need an organization admin's signed in
+// session, as they change how the organization's members sign in.
+func (s *Service) registerOrgSSORoutes(router *http.ServeMux, prefix string) {
+	router.Handle("POST "+prefix+"/api/auth/sso/discover", s.handleOrgSSODiscover())
+	router.Handle("POST "+prefix+"/api/auth/sso/confirm", s.handleOrgSSOConfirm())
+	router.Handle("POST "+prefix+"/api/auth/sso/link-pass/mfa", s.handleOrgSSOLinkPassMFA())
+	router.Handle("POST "+prefix+"/api/auth/sso/link-pass/start", s.handleOrgSSOLinkPassStart())
+	router.Handle("GET "+prefix+"/oauth/org/{orgId}/login", s.handleOrgSSOLogin())
+	router.Handle("GET "+prefix+"/oauth/org/{orgId}/callback", s.handleOrgSSOCallback())
+
+	admin := func(h http.HandlerFunc) http.HandlerFunc {
+		return s.userOnly(s.signedInOnly(s.orgAdminOnly(s.subscribedOrgOnly(h))))
+	}
+	sso := prefix + "/api/organizations/{orgId}/sso"
+	router.Handle("GET "+sso, admin(s.handleGetOrgSSO()))
+	router.Handle("PUT "+sso, admin(s.handleSaveOrgSSO()))
+	router.Handle("DELETE "+sso, admin(s.handleDeleteOrgSSO()))
+	router.Handle("PATCH "+sso+"/status", admin(s.handleOrgSSOStatus()))
+	router.Handle("POST "+sso+"/test", admin(s.handleOrgSSOTest()))
+	router.Handle("GET "+sso+"/audit", admin(s.handleGetOrgSSOAudit()))
+	router.Handle("POST "+sso+"/domains", admin(s.handleOrgSSODomainAdd()))
+	router.Handle("POST "+sso+"/domains/{domainId}/verify", admin(s.handleOrgSSODomainVerify()))
+	router.Handle("DELETE "+sso+"/domains/{domainId}", admin(s.handleOrgSSODomainDelete()))
+
+	router.Handle("GET "+prefix+"/api/users/{userId}/sso",
+		s.userOnly(s.signedInOnly(s.entityUserOnly(s.registeredUserOnly(s.handleGetUserOrgSSO())))))
+	router.Handle("POST "+prefix+"/api/users/{userId}/sso/{orgId}/link",
+		s.userOnly(s.signedInOnly(s.registeredUserOnly(s.handleOrgSSOLinkStart()))))
 }
 
 func (s *Service) registerOauthProviderEndpoints(router *http.ServeMux, prefix string, providers []thunderdome.AuthProviderConfig) {

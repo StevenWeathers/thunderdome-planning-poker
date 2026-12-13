@@ -70,6 +70,10 @@ func (d *Service) OauthAuthUser(ctx context.Context, provider string, sub string
 		&user.Picture,
 	)
 	if err != nil && errors.Is(err, sql.ErrNoRows) {
+		// an account for an email whose organization requires its SSO could never sign in this way
+		if ssoErr := d.emailRequiresSSO(ctx, email); ssoErr != nil {
+			return nil, "", ssoErr
+		}
 		tx, txErr := d.DB.BeginTx(ctx, nil)
 		if txErr != nil {
 			return nil, "", txErr
@@ -148,6 +152,10 @@ func (d *Service) OauthUpsertUser(ctx context.Context, provider string, sub stri
 		&user.Picture,
 	)
 	if err != nil && errors.Is(err, sql.ErrNoRows) {
+		// an account for an email whose organization requires its SSO could never sign in this way
+		if ssoErr := d.emailRequiresSSO(ctx, email); ssoErr != nil {
+			return nil, "", ssoErr
+		}
 		tx, txErr := d.DB.BeginTx(ctx, nil)
 		if txErr != nil {
 			return nil, "", txErr

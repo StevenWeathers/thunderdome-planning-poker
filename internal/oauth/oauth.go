@@ -188,6 +188,9 @@ func (s *Service) HandleOAuth2Callback() http.HandlerFunc {
 			if errors.Is(userErr, thunderdome.ErrOauthEmailNotVerified) {
 				http.Error(w, "Verify your email with your identity provider, then sign in again. ("+
 					userErr.Error()+")", http.StatusForbidden)
+			} else if errors.Is(userErr, thunderdome.ErrSSORequired) {
+				// the organization requires its own SSO, which the login page offers for the email
+				http.Redirect(w, r, s.config.UIRedirectURL+"login?ssoError=required", http.StatusFound)
 			} else if userErr.Error() == "USER_DISABLED" {
 				w.WriteHeader(http.StatusUnauthorized)
 			} else {

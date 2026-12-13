@@ -132,3 +132,91 @@ func TestTimeout(t *testing.T) {
 
 	assert.Error(t, err)
 }
+
+func TestAllowedPrefixes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer server.Close()
+
+	allowed := []netip.Prefix{netip.MustParsePrefix("127.0.0.0/8")}
+	res, err := New(Options{BlockPrivateAddresses: true, AllowedPrefixes: allowed}).Get(server.URL)
+	require.NoError(t, err, "a range the server admin allowed is reached")
+	require.NoError(t, res.Body.Close())
+
+	other := []netip.Prefix{netip.MustParsePrefix("10.0.0.0/8")}
+	_, err = New(Options{BlockPrivateAddresses: true, AllowedPrefixes: other}).Get(server.URL)
+	assert.ErrorIs(t, err, ErrAddressNotAllowed, "only the allowed ranges are")
+}
+
+func TestIsAllowed(t *testing.T) {
+	everything := []netip.Prefix{netip.MustParsePrefix("0.0.0.0/0"), netip.MustParsePrefix("::/0")}
+	tests := []struct {
+		address string
+		want    bool
+	}{
+		{"10.1.2.3", true},
+		{"127.0.0.1", true},
+		{"::ffff:10.1.2.3", true},
+		// cloud metadata services answer on link local addresses, which can't be allowed
+		{"169.254.169.254", false},
+		{"fe80::1", false},
+		{"0.0.0.0", false},
+		{"::", false},
+		{"224.0.0.1", false},
+		{"ff02::1", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.address, func(t *testing.T) {
+			assert.Equal(t, tt.want, isAllowed(netip.MustParseAddr(tt.address), everything))
+		})
+	}
+	assert.False(t, isAllowed(netip.MustParseAddr("10.1.2.3"), nil), "nothing is allowed by default")
+}
+
+func TestHTTPSOnly(t *testing.T) {
+	plain := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	defer plain.Close()
+	_, err := New(Options{HTTPSOnly: true}).Get(plain.URL)
+	assert.ErrorIs(t, err, ErrSchemeNotAllowed)
+
+	// a redirect from HTTPS down to HTTP is refused too
+	secure := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, plain.URL, http.StatusFound)
+	}))
+	defer secure.Close()
+	client := New(Options{HTTPSOnly: true, TLSConfig: secure.Client().Transport.(*http.Transport).TLSClientConfig})
+	_, err = client.Get(secure.URL)
+	assert.Error(t, err)
+}
+
+func TestMaxRedirects(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hops := len(r.URL.Query().Get("h"))
+		if hops < 4 {
+			http.Redirect(w, r, "/?h="+strings.Repeat("x", hops+1), http.StatusFound)
+		}
+	}))
+	defer server.Close()
+
+	// four redirects before the answer
+	tests := []struct {
+		name string
+		max  int
+		ok   bool
+	}{
+		{"enough", 4, true},
+		{"too few", 3, false},
+		{"none", -1, false},
+		{"default", 0, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			res, err := New(Options{MaxRedirects: tt.max}).Get(server.URL + "/")
+			if tt.ok {
+				require.NoError(t, err)
+				require.NoError(t, res.Body.Close())
+				return
+			}
+			assert.ErrorIs(t, err, ErrRedirectNotAllowed)
+		})
+	}
+}

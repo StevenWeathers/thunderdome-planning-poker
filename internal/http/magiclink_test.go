@@ -138,6 +138,8 @@ func TestHandleMagicLinkLogin(t *testing.T) {
 		{name: "MFA user gets no cookie yet", body: `{"token":"abc"}`, mfa: true, wantStatus: http.StatusOK},
 		{name: "invalid token", body: `{"token":"abc"}`, err: thunderdome.ErrMagicLinkInvalid,
 			wantStatus: http.StatusUnauthorized},
+		{name: "an organization requiring its SSO is told so", body: `{"token":"abc"}`, err: thunderdome.ErrSSORequired,
+			wantStatus: http.StatusForbidden},
 		{name: "missing token", body: `{}`, wantStatus: http.StatusBadRequest},
 		{name: "data error", body: `{"token":"abc"}`, err: errors.New("db down"),
 			wantStatus: http.StatusInternalServerError},

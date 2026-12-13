@@ -155,6 +155,8 @@ func TestHandleLoginEmailNotVerified(t *testing.T) {
 			wantStatus: http.StatusForbidden, wantCode: "EMAIL_NOT_VERIFIED"},
 		{name: "wrapped unverified is told so", err: errors.Join(errors.New("context"), thunderdome.ErrEmailNotVerified),
 			wantStatus: http.StatusForbidden, wantCode: "EMAIL_NOT_VERIFIED"},
+		{name: "an organization requiring its SSO is told so", err: thunderdome.ErrSSORequired,
+			wantStatus: http.StatusForbidden, wantCode: "SSO_REQUIRED"},
 		{name: "wrong password is unchanged", err: errors.New("INVALID_PASSWORD"), wantStatus: http.StatusUnauthorized,
 			wantCode: "INVALID_LOGIN"},
 		{name: "unknown user is unchanged", err: errors.New("USER_NOT_FOUND"), wantStatus: http.StatusUnauthorized,

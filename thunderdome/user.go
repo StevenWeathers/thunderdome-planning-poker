@@ -42,4 +42,7 @@ type User struct {
 	Disabled             bool      `json:"disabled"`
 	Theme                string    `json:"theme"`
 	Picture              string    `json:"picture"`
+	// SSOOrganizationID is the organization whose SSO the session or API key in use came through, set only by
+	// session and API key lookups, so that keys made with it carry the same origin
+	SSOOrganizationID string `json:"-"`
 }

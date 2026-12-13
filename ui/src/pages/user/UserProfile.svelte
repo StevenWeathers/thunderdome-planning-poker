@@ -12,6 +12,7 @@
   import McpConnection from '../../components/user/McpConnection.svelte';
   import SecuritySettings, { securityPasswordAvailable } from '../../components/user/SecuritySettings.svelte';
   import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
+  import OrgSSOLinks from '../../components/user/OrgSSOLinks.svelte';
   import Connections from '../../components/integration/Connections.svelte';
   import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
   import { dir, user } from '../../stores';
@@ -328,6 +329,9 @@
           {/if}
         {/if}
         <Connections {xfetch} {notifications} />
+        {#if AppConfig.OrgSSOEnabled && !isGuest}
+          <OrgSSOLinks {xfetch} {notifications} userId={$user.id} />
+        {/if}
       </div>
     {:else if activeTab === 'security'}
       <div class="max-w-3xl">

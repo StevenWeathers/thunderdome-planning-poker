@@ -38,6 +38,7 @@ const appRoutes = {
   resetPwd: `${PathPrefix}/reset-password`,
   verifyAct: `${PathPrefix}/verify-account`,
   magicLink: `${PathPrefix}/magic-link`,
+  orgSSOConfirm: `${PathPrefix}/sso/confirm`,
   profile: `${PathPrefix}/profile`,
   battles: `${PathPrefix}/battles`,
   battle: `${PathPrefix}/battle`,

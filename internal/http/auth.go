@@ -61,8 +61,13 @@ func (s *Service) handleLogin() http.HandlerFunc {
 		}
 
 		authedUser, credential, sessionID, err := s.AuthDataSvc.AuthUser(ctx, u.Email, u.Password)
-		if errors.Is(err, thunderdome.ErrEmailNotVerified) {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrEmailNotVerified.Error()))
+		var ssoRequired *thunderdome.SSORequiredError
+		if errors.As(err, &ssoRequired) {
+			s.offerOrgSSOLinkPass(w, r, ssoRequired)
+			return
+		}
+		if errors.Is(err, thunderdome.ErrEmailNotVerified) || errors.Is(err, thunderdome.ErrSSORequired) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, errorCodeOf(err)))
 			return
 		}
 		if err != nil {
@@ -472,6 +477,27 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 			return
 		}
 
+		// an organization that requires its SSO for the domain makes its members' accounts, and those it made or
+		// linked can't be shadowed by another account with their email
+		if s.OrgSSODataSvc != nil {
+			if route, err := s.OrgSSODataSvc.RouteEmail(ctx, userEmail); err != nil {
+				s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err))
+				s.Failure(w, r, http.StatusInternalServerError, err)
+				return
+			} else if route != nil && route.Required {
+				s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+				return
+			}
+			if exists, err := s.OrgSSODataSvc.EmailHasIdentity(ctx, userEmail); err != nil {
+				s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err))
+				s.Failure(w, r, http.StatusInternalServerError, err)
+				return
+			} else if exists {
+				s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, "ACCOUNT_EXISTS"))
+				return
+			}
+		}
+
 		blocked, blockedErr := s.googleAccountBlocksRegistration(ctx, userEmail)
 		if blockedErr != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(blockedErr))
@@ -531,7 +557,10 @@ func (s *Service) handleUserRegistration() http.HandlerFunc {
 		}
 
 		sessionID, err := s.AuthDataSvc.CreateSession(ctx, newUser.ID, true)
-		if err != nil {
+		if errors.Is(err, thunderdome.ErrSSORequired) {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrSSORequired.Error()))
+			return
+		} else if err != nil {
 			s.Logger.Ctx(ctx).Error("handleUserRegistration error", zap.Error(err),
 				zap.String("session_user_id", newUser.ID))
 			s.Failure(w, r, http.StatusInternalServerError, err)

@@ -26,3 +26,10 @@ func (s *Service) disconnectFormerTeamMembers(ctx context.Context) {
 		sockets.DisconnectNonMembers(context.WithoutCancel(ctx))
 	}
 }
+
+// DisconnectUsers closes every websocket the users have open, for work outside requests that ends their sessions
+func (s *Service) DisconnectUsers(userIDs []string) {
+	for _, userID := range userIDs {
+		s.disconnectUser(userID)
+	}
+}
