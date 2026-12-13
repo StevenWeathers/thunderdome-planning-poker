@@ -95,6 +95,8 @@ type exportFields struct {
 	storyPoints string
 	epicLink    string
 	sprint      string
+	// other are the custom fields nothing else reads
+	other []jiraField
 	// priorities are the places priorities have in the site's own order, 1 being the highest
 	priorities map[string]int
 }
@@ -121,6 +123,9 @@ func (c *client) Export(ctx context.Context, projectKey string, cursor string) (
 		if id != "" {
 			fields = append(fields, id)
 		}
+	}
+	for _, field := range custom.other {
+		fields = append(fields, field.ID)
 	}
 	query := url.Values{
 		"jql":        {fmt.Sprintf(`project = "%s" ORDER BY created ASC, key ASC`, projectKey)},
@@ -205,6 +210,8 @@ func (c *client) exportFields(ctx context.Context, jira api) (exportFields, erro
 			}
 		}
 	}
+
+	found.other = otherFields(all, map[string]bool{found.storyPoints: true, found.epicLink: true, found.sprint: true})
 
 	return found, nil
 }
@@ -306,6 +313,7 @@ func (c *client) importItem(issue jiraIssue, custom exportFields) thunderdome.Im
 	}
 
 	c.setAttachments(&item, read)
+	item.Fields = importedFields(issue, custom.other)
 
 	var moment string
 	if read("created", &moment) {

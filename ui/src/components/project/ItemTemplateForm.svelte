@@ -6,11 +6,14 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import LabelInput from '../workitem/LabelInput.svelte';
   import { apiErrorCode, itemLookupName } from '../workitem/itemLookups';
+  import CustomFieldInputs from '../workitem/CustomFieldInputs.svelte';
+  import { customFieldAppliesTo } from '../workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
+  import { onMount } from 'svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { ItemFormField, ItemLookup, ItemTemplate } from '../../types/workitem';
+  import type { CustomField, CustomFieldValue, ItemFormField, ItemLookup, ItemTemplate } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -55,8 +58,33 @@
   let formIntro = $state(template?.formIntro ?? '');
   // svelte-ignore state_referenced_locally
   let formFields = $state<ItemFormField[]>(template?.formFields ?? []);
+  // the project's custom fields, and the values a new item starts with
+  let allCustomFields = $state<CustomField[]>([]);
+  // a field limited to some item types is only for templates of those, and for any without a type
+  const customFields = $derived(allCustomFields.filter(field => !typeId || customFieldAppliesTo(field, typeId)));
+  // svelte-ignore state_referenced_locally
+  let customValues = $state<Record<string, CustomFieldValue>>({ ...template?.customFields });
   let saving = $state(false);
 
+  onMount(() => {
+    xfetch(`/api/projects/${projectId}/custom-fields`)
+      .then(res => res.json())
+      .then(result => {
+        allCustomFields = Array.isArray(result.data) ? result.data : [];
+        // values of fields since taken away would only be refused
+        const known = new Set(allCustomFields.map(field => field.id));
+        customValues = Object.fromEntries(Object.entries(customValues).filter(([id]) => known.has(id)));
+        formFields = formFields.filter(field => !field.startsWith('cf.') || known.has(field.slice(3)));
+      })
+      .catch(() => {
+        // a template can be saved without them
+      });
+  });
+
+  // what was typed for a field the chosen type doesn't have is left out
+  const customValuesSent = $derived(
+    Object.fromEntries(Object.entries(customValues).filter(([id]) => customFields.some(field => field.id === id))),
+  );
   const url = $derived(`/api/projects/${projectId}/item-templates`);
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
   const formFieldChoices: { field: ItemFormField; label: () => string }[] = [
@@ -101,6 +129,7 @@
       isForm,
       formIntro,
       formFields: $state.snapshot(formFields),
+      customFields: $state.snapshot(customValuesSent),
     };
     xfetch(template ? `${url}/${template.id}` : url, { method: template ? 'PUT' : 'POST', body })
       .then(() => {
@@ -199,6 +228,17 @@
       <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateChecklistHint()}</p>
     </div>
 
+    {#if customFields.length}
+      <div class="space-y-4" data-testid="template-custom-fields">
+        <CustomFieldInputs
+          fields={customFields}
+          values={customValues}
+          idPrefix="templateCustom"
+          onChange={next => (customValues = next)}
+        />
+      </div>
+    {/if}
+
     <div class="space-y-3 rounded border border-gray-300 p-3 dark:border-gray-600">
       <label class="flex items-center gap-2 font-bold text-gray-700 dark:text-gray-400">
         <input type="checkbox" bind:checked={isForm} data-testid="template-is-form" />
@@ -234,6 +274,18 @@
                   data-testid="template-field-{choice.field}"
                 />
                 {choice.label()}
+              </label>
+            {/each}
+            <!-- a person is one the project knows, which the people who fill in a form may not be -->
+            {#each customFields.filter(field => field.type !== 'person') as field (field.id)}
+              <label class="flex items-center gap-2 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  value={'cf.' + field.id}
+                  bind:group={formFields}
+                  data-testid="template-field-cf.{field.id}"
+                />
+                {field.name}
               </label>
             {/each}
           </div>

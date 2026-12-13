@@ -23,6 +23,8 @@ const (
 	ItemFormIntroMaxLength = 1000
 	// ItemFormSubmissionsPerHour is the most work items one person makes through a project's intake forms in an hour
 	ItemFormSubmissionsPerHour = 20
+	// ItemFormCustomFieldsMax is the most custom fields an intake form asks for
+	ItemFormCustomFieldsMax = 10
 )
 
 var (
@@ -64,12 +66,15 @@ type ItemTemplateInput struct {
 	SubItems []string `json:"subItems"`
 	// Checklist is the text of the checklist entries that are added, none of them checked
 	Checklist []string `json:"checklist"`
+	// CustomFields are the values of custom fields a new item starts with, by field ID
+	CustomFields map[string]any `json:"customFields"`
 	// IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form
 	// needs a type.
 	IsForm bool `json:"isForm"`
 	// FormIntro is the plain text shown above the form
 	FormIntro string `json:"formIntro"`
-	// FormFields are the fields besides the title that the form asks for, the rest keep the template's values
+	// FormFields are the fields besides the title that the form asks for, the rest keep the template's values. A custom
+	// field is asked for by its reference, cf.<fieldId>.
 	FormFields []string `json:"formFields"`
 }
 
@@ -130,6 +135,13 @@ func (i *ItemTemplateInput) Normalize() error {
 	}
 	i.Checklist = checklist
 
+	if len(i.CustomFields) > CustomFieldsMaxPerOwner {
+		return ErrItemTemplateInvalid
+	}
+	if i.CustomFields == nil {
+		i.CustomFields = map[string]any{}
+	}
+
 	return nil
 }
 
@@ -159,14 +171,25 @@ func (i *ItemTemplateInput) normalizeForm() error {
 	if i.TypeID == "" || utf8.RuneCountInString(i.FormIntro) > ItemFormIntroMaxLength {
 		return ErrItemTemplateInvalid
 	}
+	var custom []string
 	for _, field := range i.FormFields {
+		if id, ok := ParseCustomFieldRef(field); ok {
+			// each once, as the project's fields have them
+			if ref := CustomFieldRef(id); !slices.Contains(custom, ref) {
+				custom = append(custom, ref)
+			}
+			continue
+		}
 		if !slices.Contains(ItemFormFields, field) {
 			return ErrItemTemplateInvalid
 		}
 	}
-	i.FormFields = slices.DeleteFunc(slices.Clone(ItemFormFields), func(field string) bool {
+	if len(custom) > ItemFormCustomFieldsMax {
+		return ErrItemTemplateInvalid
+	}
+	i.FormFields = append(slices.DeleteFunc(slices.Clone(ItemFormFields), func(field string) bool {
 		return !slices.Contains(i.FormFields, field)
-	})
+	}), custom...)
 
 	return nil
 }
@@ -183,6 +206,8 @@ type ItemFormSubmission struct {
 	PriorityID  string   `json:"priorityId"`
 	Labels      []string `json:"labels"`
 	StoryPoints string   `json:"storyPoints"`
+	// CustomFields are the values of the custom fields the form asks for, by field ID
+	CustomFields map[string]any `json:"customFields"`
 }
 
 // ItemInput makes the work item a submission asks for: the template gives the type, the title prefix and what the form
@@ -217,6 +242,19 @@ func (t *ItemTemplate) ItemInput(submission ItemFormSubmission) (ItemInput, erro
 	}
 	if t.Asks(ItemFormFieldStoryPoints) && strings.TrimSpace(submission.StoryPoints) != "" {
 		input.StoryPoints = submission.StoryPoints
+	}
+
+	for _, field := range t.FormFields {
+		id, ok := ParseCustomFieldRef(field)
+		if !ok || !t.Asks(field) {
+			continue
+		}
+		if value, given := submission.CustomFields[id]; given {
+			if input.CustomFields == nil {
+				input.CustomFields = make(map[string]any)
+			}
+			input.CustomFields[id] = value
+		}
 	}
 
 	return input, input.Normalize()

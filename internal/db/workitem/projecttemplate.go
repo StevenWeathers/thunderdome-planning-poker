@@ -692,6 +692,11 @@ func applyTemplateItemTemplates(ctx context.Context, tx *sql.Tx, projectID strin
 		typeID := ids.types[t.Type]
 		// a form needs a type to make its items of
 		isForm := t.IsForm && typeID != ""
+		// the custom fields of the project this was saved from are not those of this one
+		formFields := slices.DeleteFunc(slices.Clone(t.FormFields), func(field string) bool {
+			_, custom := thunderdome.ParseCustomFieldRef(field)
+			return custom
+		})
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.project_item_template (project_id, name, type_id, priority_id, title_prefix,
 				description, labels, story_points, sub_items, is_form, form_intro, form_fields,
@@ -701,7 +706,7 @@ func applyTemplateItemTemplates(ctx context.Context, tx *sql.Tx, projectID strin
 				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'))
 			ON CONFLICT DO NOTHING`,
 			projectID, t.Name, typeID, ids.priorities[t.Priority], t.TitlePrefix,
-			t.Description, t.Labels, t.StoryPoints, t.SubItems, isForm, t.FormIntro, t.FormFields, t.Checklist,
+			t.Description, t.Labels, t.StoryPoints, t.SubItems, isForm, t.FormIntro, formFields, t.Checklist,
 		); err != nil {
 			return fmt.Errorf("create template item template error: %w", err)
 		}

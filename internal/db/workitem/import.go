@@ -301,6 +301,9 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 			return "", "", false, err
 		}
 	}
+	if err := s.importFields(ctx, tx, imp.ProjectID, itemID, typeID, mapping, issue.Fields); err != nil {
+		return "", "", false, err
+	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.external_link (provider, base_url, container_key, external_id, external_key, url, origin,
 			created_by, project_item_id)
@@ -317,6 +320,37 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 	}
 
 	return itemID, rank, false, nil
+}
+
+// importFields puts the values an issue had for the other tool's fields in the custom fields the mapping chose for
+// them. A value that doesn't suit its field, or a field that doesn't apply to the item's type, is left out.
+func (s *Service) importFields(ctx context.Context, tx *sql.Tx, projectID string, itemID string, typeID string,
+	mapping thunderdome.ImportMapping, given []thunderdome.ImportField,
+) error {
+	if len(given) == 0 || len(mapping.Fields) == 0 {
+		return nil
+	}
+	fields, err := s.projectCustomFields(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
+
+	values := map[string]any{}
+	for _, value := range given {
+		i := slices.IndexFunc(fields, func(f *thunderdome.CustomField) bool { return f.ID == mapping.Fields[value.Name] })
+		if i < 0 || !fields[i].AppliesTo(typeID) {
+			continue
+		}
+		if normal, ok := fields[i].ImportValue(value.Value); ok {
+			values[fields[i].ID] = normal
+		}
+	}
+	if len(values) == 0 {
+		return nil
+	}
+	_, _, err = storeCustomFields(ctx, tx, itemID, values)
+
+	return err
 }
 
 // nextNumber is the number of the next work item. The number an issue had is kept when the project hadn't issued it

@@ -232,6 +232,18 @@ func TestWorkItemHandlers(t *testing.T) {
 				assert.Equal(t, "updated", s.filter.Sort)
 				assert.False(t, s.filter.RecentFirst)
 			}},
+		{name: "filters, sorts and groups by custom fields", handler: (*Service).handleGetProjectItems,
+			query: "cf.0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D=%20High%20&cf.nope=x&sort=cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d&groupBy=cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, map[string]string{"cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d": "High"}, s.filter.CustomFields)
+				assert.Equal(t, "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", s.filter.Sort)
+				assert.Equal(t, "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", s.filter.GroupBy)
+			}},
+		{name: "an empty custom field filter is left out", handler: (*Service).handleGetProjectItems,
+			query: "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d=%20", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) { assert.Empty(t, s.filter.CustomFields) }},
+		{name: "a custom field the project lacks", handler: (*Service).handleGetProjectItems,
+			query: "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d=x", status: http.StatusBadRequest, err: thunderdome.ErrCustomFieldInvalid},
 		{name: "unknown order", handler: (*Service).handleGetProjectItems, query: "sort=title&order=up",
 			status: http.StatusBadRequest},
 		{name: "unknown group", handler: (*Service).handleGetProjectItems, query: "groupBy=title",

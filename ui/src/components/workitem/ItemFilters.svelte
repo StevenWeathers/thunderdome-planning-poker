@@ -9,7 +9,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import ItemViews from './ItemViews.svelte';
   import ParentSelect, { type ParentChoice } from './ParentSelect.svelte';
-  import { emptyItemFilters, type ItemFilterValues } from './itemFilters';
+  import { emptyItemFilters, fieldRef, type ItemFilterName, type ItemFilterValues } from './itemFilters';
   import type { ItemLayout } from './itemTable';
   import LL from '../../i18n/i18n-svelte';
   import { itemLookupName } from './itemLookups';
@@ -17,7 +17,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookupKind, ItemLookups } from '../../types/workitem';
+  import type { CustomField, ItemAssignee, ItemLookupKind, ItemLookups } from '../../types/workitem';
 
   interface Props {
     filters: ItemFilterValues;
@@ -27,9 +27,11 @@
     labels?: string[];
     releases?: Release[];
     sprints?: Sprint[];
+    /** the project's custom fields, which can be filtered by */
+    customFields?: CustomField[];
     onChange: (filters: ItemFilterValues) => void;
     /** which filters to offer, all of them when left out */
-    fields?: (keyof ItemFilterValues)[];
+    fields?: ItemFilterName[];
     /** with these the parent can be searched for, and views are saved and chosen */
     projectPrefix?: string;
     /** how the items are shown, saved and chosen along with the views */
@@ -46,6 +48,7 @@
     labels = [],
     releases = [],
     sprints = [],
+    customFields = [],
     onChange,
     fields,
     projectPrefix,
@@ -55,7 +58,7 @@
     onApplyLayout,
   }: Props = $props();
 
-  const offers = (field: keyof ItemFilterValues) => !fields || fields.includes(field);
+  const offers = (field: ItemFilterName) => !fields || fields.includes(field);
 
   let search = $state(untrack(() => filters.search));
 
@@ -90,6 +93,25 @@
         });
     }
   });
+
+  // what a custom field is filtered by is kept under its name for lists, and left out when empty
+  function setField(ref: `cf.${string}`, value: string) {
+    const next: ItemFilterValues = { ...filters, search: search.trim(), [ref]: value.trim() };
+    if (value.trim() === '') {
+      delete next[ref];
+    }
+    onChange(next);
+  }
+
+  // a number or date is one value, or a range from one to another that may be left open
+  const rangeOf = (value: string) => {
+    const [from = '', to = ''] = value.includes('..') ? value.split('..') : [value, value];
+    return { from, to };
+  };
+
+  function setRange(ref: `cf.${string}`, from: string, to: string) {
+    setField(ref, from === '' && to === '' ? '' : from === to ? from : `${from}..${to}`);
+  }
 
   function handleSearch(event: Event) {
     event.preventDefault();
@@ -230,6 +252,74 @@
     </SelectInput>
     </div>
   {/if}
+
+  {#each customFields as field (field.id)}
+    {@const ref = fieldRef(field.id)}
+    {@const current = filters[ref] ?? ''}
+    {#if field.type === 'person'}
+      <SelectInput
+        value={current}
+        aria-label={field.name}
+        onchange={(event: Event) => setField(ref, (event.target as HTMLSelectElement).value)}
+        data-testid="item-filter-field-{field.id}"
+      >
+        <option value="">{field.name}</option>
+        {#each users as person (person.id)}
+          <option value={person.id}>{person.name}</option>
+        {/each}
+      </SelectInput>
+    {:else if field.type === 'select' || field.type === 'multiselect'}
+      <SelectInput
+        value={current}
+        aria-label={field.name}
+        onchange={(event: Event) => setField(ref, (event.target as HTMLSelectElement).value)}
+        data-testid="item-filter-field-{field.id}"
+      >
+        <option value="">{field.name}</option>
+        {#each field.options as option (option)}
+          <option value={option}>{option}</option>
+        {/each}
+      </SelectInput>
+    {:else if field.type === 'checkbox'}
+      <SelectInput
+        value={current}
+        aria-label={field.name}
+        onchange={(event: Event) => setField(ref, (event.target as HTMLSelectElement).value)}
+        data-testid="item-filter-field-{field.id}"
+      >
+        <option value="">{field.name}</option>
+        <option value="true">{field.name}: {$LL.yes()}</option>
+        <option value="false">{field.name}: {$LL.no()}</option>
+      </SelectInput>
+    {:else if field.type === 'number' || field.type === 'date'}
+      {@const range = rangeOf(current)}
+      <div class="grid grid-cols-2 gap-2 lg:col-span-2" data-testid="item-filter-field-{field.id}">
+        <TextInput
+          type={field.type}
+          value={range.from}
+          aria-label={$LL.customFieldFilterFrom({ name: field.name })}
+          placeholder={$LL.customFieldFilterFrom({ name: field.name })}
+          onchange={(event: Event) => setRange(ref, (event.target as HTMLInputElement).value, range.to)}
+        />
+        <TextInput
+          type={field.type}
+          value={range.to}
+          aria-label={$LL.customFieldFilterTo({ name: field.name })}
+          placeholder={$LL.customFieldFilterTo({ name: field.name })}
+          onchange={(event: Event) => setRange(ref, range.from, (event.target as HTMLInputElement).value)}
+        />
+      </div>
+    {:else}
+      <TextInput
+        value={current}
+        aria-label={field.name}
+        placeholder={field.name}
+        maxlength={255}
+        onchange={(event: Event) => setField(ref, (event.target as HTMLInputElement).value)}
+        data-testid="item-filter-field-{field.id}"
+      />
+    {/if}
+  {/each}
 
   {#if Object.values(filters).some(value => value !== '')}
     <div class="sm:col-span-2 lg:col-span-6">

@@ -12,10 +12,12 @@
   import type { NotificationService } from '../../types/notifications';
   import type {
     ItemHistoryEntry,
+    ItemHistoryBuiltInField,
     ItemHistoryField,
     ItemHistoryValue,
     ItemLookupKind,
     ItemRelationType,
+    CustomField,
   } from '../../types/workitem';
 
   interface Props {
@@ -34,6 +36,7 @@
   let entries = $state<ItemHistoryEntry[]>([]);
   let total = $state(0);
   let loaded = $state(false);
+  let customFields = $state<CustomField[]>([]);
   // only the answer to the latest request is used
   let latest = 0;
 
@@ -57,6 +60,18 @@
       });
   }
 
+  // names the custom fields the history mentions, which it can do without
+  $effect(() => {
+    untrack(() => {
+      xfetch(`${projectPrefix}/custom-fields`)
+        .then(res => res.json())
+        .then(result => {
+          customFields = Array.isArray(result.data) ? result.data : [];
+        })
+        .catch(() => {});
+    });
+  });
+
   $effect(() => {
     version;
     untrack(() => getHistory(0));
@@ -76,7 +91,7 @@
     }, []),
   );
 
-  const fieldNames = $derived<Record<ItemHistoryField, string>>({
+  const fieldNames = $derived<Record<ItemHistoryBuiltInField, string>>({
     created: '',
     imported: '',
     links: '',
@@ -110,6 +125,14 @@
     externalReferenceLink: $LL.workItemReferenceLink(),
   });
 
+  const isCustom = (field: ItemHistoryField): field is `cf.${string}` => field.startsWith('cf.');
+
+  // a field since deleted has no name to show
+  const customFieldOf = (field: ItemHistoryField) => customFields.find(have => 'cf.' + have.id === field.toLowerCase());
+
+  const fieldName = (field: ItemHistoryField) =>
+    isCustom(field) ? (customFieldOf(field)?.name ?? $LL.customFieldDeleted()) : fieldNames[field];
+
   const lookupKinds: Partial<Record<ItemHistoryField, ItemLookupKind>> = {
     type: 'types',
     status: 'statuses',
@@ -117,6 +140,15 @@
   };
 
   function valueName(field: ItemHistoryField, value: ItemHistoryValue): string {
+    if (isCustom(field)) {
+      const type = customFieldOf(field)?.type;
+      const text = value.name ?? '';
+      if (type === 'checkbox') {
+        return text === 'true' ? $LL.yes() : $LL.no();
+      }
+
+      return type === 'date' ? new Date(text).toLocaleDateString(undefined, { timeZone: 'UTC' }) : text;
+    }
     const kind = field === 'created' ? 'statuses' : lookupKinds[field];
     if (kind) {
       return itemLookupName(
@@ -242,7 +274,7 @@
                 {:else if entry.field === 'description'}
                   {$LL.workItemHistoryDescription()}
                 {:else}
-                  <span class="font-semibold text-gray-600 dark:text-gray-400">{fieldNames[entry.field]}:</span>
+                  <span class="font-semibold text-gray-600 dark:text-gray-400">{fieldName(entry.field)}:</span>
                   {#if entry.field === 'assignees' || entry.field === 'labels'}
                     {@const added = without(entry.to, entry.from)}
                     {@const removed = without(entry.from, entry.to)}

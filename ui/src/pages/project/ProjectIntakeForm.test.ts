@@ -30,6 +30,11 @@ const priorities = [
   { id: 'old', name: 'Old', key: 'old', hidden: true, isGlobal: false },
 ];
 
+const projectFields = [
+  { id: 'f-customer', name: 'Customer', type: 'text', options: [], sortOrder: 0, createdAt: '' },
+  { id: 'f-internal', name: 'Internal', type: 'text', options: [], sortOrder: 1, createdAt: '' },
+];
+
 function setup(options: { templates?: object[]; paid?: boolean; failWith?: { status: number; error: string } } = {}) {
   user.create({ id: 'u1', name: 'Viewer', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((url: string, init?: { method?: string; body?: any }) => {
@@ -46,6 +51,7 @@ function setup(options: { templates?: object[]; paid?: boolean; failWith?: { sta
       return json({ id: 'p1', name: 'Mobile' }, { role: 'VIEWER', paid: options.paid ?? true });
     }
     if (url === '/api/projects/p1/item-templates') return json(options.templates ?? [form]);
+    if (url === '/api/projects/p1/custom-fields') return json(projectFields);
     if (url === '/api/projects/p1/item-options') return json({ types: [], statuses: [], priorities });
     return json(null);
   });
@@ -94,6 +100,23 @@ describe('ProjectIntakeForm', () => {
 
     await page.getByTestId('item-form-another').click();
     await expect.element(page.getByTestId('item-form-title')).toHaveValue('');
+  });
+
+  it('asks for the custom fields the form names, and sends what was given for them', async () => {
+    const { xfetch } = setup({ templates: [{ ...form, formFields: ['priority', 'cf.f-customer'] }] });
+
+    await page.getByTestId('item-form-title').fill('Crash');
+    await page.getByLabelText('Customer').fill('Acme');
+    // a field the form doesn't name isn't asked for
+    expect(page.getByLabelText('Internal').query()).toBeNull();
+    await page.getByTestId('item-form-submit').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-forms/t1', {
+        method: 'POST',
+        body: { title: 'Crash', priorityId: '', customFields: { 'f-customer': 'Acme' } },
+      }),
+    );
   });
 
   it('says so when too many forms were sent', async () => {

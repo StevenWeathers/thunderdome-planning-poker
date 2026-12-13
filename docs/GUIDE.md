@@ -1850,7 +1850,13 @@ What the import makes:
   50, or when what arrived isn't what its name says. A file Jira won't give is counted as failed. If your connection stops
   working meanwhile, the work items stay and the rest of the files are counted as failed. Files that were copied are
   not copied again when the project is imported again.
-- Jira's custom fields aren't imported.
+- **Custom fields**: the other fields of Jira's issues, and any column of a CSV file that isn't one of an issue's own,
+  are listed in the match step. Each can go to a custom field of the project, or be left out. Those who can make
+  entries can choose **Make a text field named ...**, which makes a field of the project. Values are read as the
+  field holds them: numbers may have thousands commas, dates are taken from the day, a choice is matched ignoring
+  case, several choices are separated by commas or semicolons and a checkbox is on for yes or true. A value that
+  doesn't suit its field is left out, and the preview counts them. A person field can't be imported into, and Jira's
+  own boards' fields, rich text fields and those beyond the first 40 are not read.
 
 An issue that fails is skipped and counted in the report, and the rest go on. **Cancel import** stops it at any point
 and keeps the items already made. Importing the same Jira project again adds only issues that are new: those imported
@@ -2254,7 +2260,8 @@ Importing work items sends nothing.
 **What is sent.** The body is JSON with the event, when it happened (`createdAt`), the `project`, the `actor` (null when
 it isn't known or no one did it) and, for work items, the `item` (its `key`, `title`, `type`, `status`,
 `statusCategory` and `priority`). `item.updated` and `item.status_changed` have `changes`, a list of `field`, `from`
-and `to`, where people are given by ID and a description change has no values. Sprint and release events have a `sprint`
+and `to`, where people are given by ID and a description change has no values. A custom field has `field` as
+`cf.{fieldId}` and a `name`. Sprint and release events have a `sprint`
 or `release`. Each request has these headers:
 
 - `X-Thunderdome-Event` is the event, and `X-Thunderdome-Delivery` is a unique ID for the delivery.
@@ -2506,9 +2513,14 @@ its departments and teams, in **Settings** › **Work items** of the organizatio
 defines its own the same way, in its own **Settings** › **Work items**, for all of its projects. Fields appear in the
 details panel of each work item, below the built in ones.
 
-- A field is text (up to 1,000 characters), a number, a date, a choice list (up to 50 choices) or a checkbox. Its name
-  is unique within the organization or team, which can have up to 50 fields. The type can't be changed once a
-  field is created. Fields are shown by their order, then their name.
+- A field is text (up to 1,000 characters), a number, a date, a choice list (up to 50 choices), a multiple choice
+  list (any of up to 50 choices), a checkbox, a person or a web address. Its name is unique within the organization or
+  team, which can have up to 50 fields. The type can't be changed once a field is created. Fields are shown by their
+  order, then their name.
+- A **person** is someone who can be assigned to the project's work, picked from the same list as assignees. It is
+  stored by user ID, shown by name, and filtered and sorted by name. A multiple choice field keeps the choices in the
+  order the field lists them, filters by one of its choices and can't be sorted or grouped. A **web address** is an http
+  or https link of up to 2,048 characters.
 - Members who can edit items change the values. Others, and archived items, show them as read only.
 - Removing a field hides the values items hold for it. Renaming a choice leaves the items that had the old one showing
   it until they are changed.
@@ -2517,10 +2529,51 @@ details panel of each work item, below the built in ones.
 - Deleting a team that isn't in an organization deletes its fields.
 - With subscriptions enabled, defining fields needs a subscription of the organization or team. Without one the
   projects offer no fields, and the values items hold are kept.
-- The API lists them at `/api/projects/{projectId}/custom-fields` and sets an item's values with
+- A project can also define fields of its own, which only its items have, in the project's **Settings** › **Work
+  items**, shown below those it takes from its organization or team. A project field can't take the name of one it
+  already has from there. Both can be limited to some **item types**, so that a bug has a Severity and a story doesn't.
+  Items of other types don't show the field, refuse values for it, and a bulk edit skips them. If every type a field is
+  limited to is deleted, it applies to nothing. Deleting the project deletes its fields.
+- A multiple choice field can't be set in a bulk edit, as it would replace each item's own choices. A person field can.
+- The API lists them at `/api/projects/{projectId}/custom-fields`, manages a project's own at
+  `POST /api/projects/{projectId}/custom-fields` (and `PUT` or `DELETE` on `.../{fieldId}`), and sets an item's values with
   `PUT /api/projects/{projectId}/items/{itemId}/custom-fields`. Items include their `customFields`, by field ID. A team's
   fields are managed at `/api/teams/{teamId}/custom-fields`, as an organization's are at
   `/api/organizations/{orgId}/custom-fields`.
+
+Custom fields also work in the project's work item lists:
+
+- **Filter** by up to 10 fields at once. Text matches part of the value, a choice matches exactly, a checkbox is
+  checked or unchecked (unchecked includes items never set), and numbers and dates match one value or a range, entered
+  as from and to.
+- **Sort** the table by a field's column header. Numbers sort as numbers and choices by the order of the choice list.
+- **Group** the table by a choice or checkbox field.
+- **Columns**: the table's **Columns** dialog lists the fields, up to 10 at a time.
+- Saved views keep these filters, sort, grouping and columns. Fields that were removed, or that the project no longer
+  offers, are ignored.
+- The API takes `cf.{fieldId}=value` on `GET /api/projects/{projectId}/items`, with ranges as `a..b`, `a..` or `..b`,
+  and `sort=cf.{fieldId}` or `groupBy=cf.{fieldId}`. Unknown fields and invalid values are refused with a 400.
+
+Custom fields are part of the rest of a work item too:
+
+- **Creating**: the create form asks for the fields that apply to the chosen type, and the API takes `customFields` by
+  field ID when creating an item. A value that doesn't suit its field refuses the whole request.
+- **History and webhooks**: changes to a field are in the item's history under the field's name, with a person shown by
+  name as they were then and several choices as a list. `item.updated` webhooks list them in `changes` with
+  `field` as `cf.{fieldId}` and the field's `name`. Fields hidden because the project isn't subscribed are not filtered from
+  the history.
+- **Export**: CSV, JSON and XML exports have a column or entry for every field of the project, with a checkbox written
+  as true or false, a person as their name and several choices joined by commas.
+- **Templates** can preset fields, and an [intake form](#intake-forms) can ask for them (up to 10), except a person,
+  which the people filling a form in may not be known to the project. A template stays usable when a field it
+  names is deleted, the value is dropped. Clearing a prefilled value in the create form lets the template fill it again.
+- **Workflow rules** can require a field to have a value before an item moves to a status, named as `cf.{fieldId}`. A
+  requirement for a deleted field, or one that doesn't apply to the item's type, is ignored. Zero is a value, an empty
+  text, an unchecked box and an empty list are not.
+- **Project templates** don't carry custom fields, so an intake form made from one doesn't ask for any.
+- **Board**: choose **Card fields** to show up to 5 fields on every card, and **Swimlanes** can be a choice or checkbox
+  field, one row for each choice in the order the field lists them, and one for the cards without a value. Both are
+  kept in the address, like the board's other views.
 
 ## Languages
 

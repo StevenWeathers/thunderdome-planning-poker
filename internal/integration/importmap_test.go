@@ -167,6 +167,22 @@ type projectsStub struct {
 	// made are the entries the import had made, and refuse names that fail
 	made   []string
 	refuse string
+	// fields are the custom fields the project has, and madeFields the names of those the import had made
+	fields     []*thunderdome.CustomField
+	madeFields []string
+}
+
+func (p *projectsStub) GetProjectCustomFields(context.Context, string) ([]*thunderdome.CustomField, error) {
+	return p.fields, nil
+}
+
+func (p *projectsStub) CreateProjectCustomField(_ context.Context, _ string, input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	p.madeFields = append(p.madeFields, input.Name)
+	field := &thunderdome.CustomField{ID: "field-" + input.Name, Name: input.Name, Type: input.Type}
+	p.fields = append(p.fields, field)
+
+	return field, nil
 }
 
 func (p *projectsStub) GetProjectItemLookups(context.Context, string) (*thunderdome.ItemLookups, error) {

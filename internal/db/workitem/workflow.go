@@ -3,6 +3,7 @@ package workitem
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"slices"
 
@@ -191,6 +192,10 @@ func setWorkflow(ctx context.Context, tx *sql.Tx, c chain, workflow thunderdome.
 		}
 	}
 
+	if err := checkWorkflowCustomFields(ctx, tx, c, workflow); err != nil {
+		return err
+	}
+
 	owner := c.owner()
 	for _, table := range []string{"item_workflow_transition", "item_workflow_requirement"} {
 		if _, err := tx.ExecContext(ctx,
@@ -256,9 +261,10 @@ func (s *Service) projectWorkflows(ctx context.Context, q querier, projectID str
 }
 
 // checkWorkflow confirms an item may enter the status: the type's workflow must allow moving from the status the item
-// has, none when creating it, and the item must have the fields it requires
-func (s *Service) checkWorkflow(ctx context.Context, tx *sql.Tx, projectID string, fromStatusID string,
-	toStatusID string, input thunderdome.ItemInput,
+// has, none when creating it, and the item must have the fields it requires. The item is the one being changed, empty
+// when creating it, which holds the custom field values the input is given.
+func (s *Service) checkWorkflow(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
+	fromStatusID string, toStatusID string, input thunderdome.ItemInput,
 ) error {
 	if fromStatusID == toStatusID {
 		return nil
@@ -276,8 +282,91 @@ func (s *Service) checkWorkflow(ctx context.Context, tx *sql.Tx, projectID strin
 	if fromStatusID != "" && !workflow.CanMove(fromStatusID, toStatusID) {
 		return thunderdome.ErrItemTransitionNotAllowed
 	}
+	workflow, input, err = s.withCustomFieldValues(ctx, tx, projectID, itemID, toStatusID, workflow, input)
+	if err != nil {
+		return err
+	}
 	if missing := workflow.Missing(toStatusID, input); len(missing) > 0 {
 		return &thunderdome.ItemFieldsRequiredError{Fields: missing}
+	}
+
+	return nil
+}
+
+// withCustomFieldValues prepares a check of the custom fields a status requires: the workflow loses the requirements of
+// fields the project doesn't offer, and the input is given the values the item holds, those it is being given
+// replacing them
+func (s *Service) withCustomFieldValues(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
+	statusID string, workflow *thunderdome.ItemWorkflow, input thunderdome.ItemInput,
+) (*thunderdome.ItemWorkflow, thunderdome.ItemInput, error) {
+	required := false
+	for _, req := range workflow.Requirements {
+		if req.StatusID != statusID {
+			continue
+		}
+		for _, field := range req.Fields {
+			_, custom := thunderdome.ParseCustomFieldRef(field)
+			required = required || custom
+		}
+	}
+	if !required {
+		return workflow, input, nil
+	}
+
+	fields, err := s.projectCustomFields(ctx, tx, projectID)
+	if err != nil {
+		return nil, input, err
+	}
+	// those that items of the type don't have couldn't be filled in either
+	ids := make([]string, 0, len(fields))
+	for _, field := range fields {
+		if field.AppliesTo(input.TypeID) {
+			ids = append(ids, field.ID)
+		}
+	}
+
+	held := make(map[string]any)
+	if itemID != "" {
+		var stored []byte
+		if err := tx.QueryRowContext(ctx,
+			`SELECT custom_fields FROM thunderdome.project_item WHERE id = $1`, itemID,
+		).Scan(&stored); err != nil {
+			return nil, input, fmt.Errorf("get item custom fields error: %w", err)
+		}
+		if err := json.Unmarshal(stored, &held); err != nil {
+			return nil, input, fmt.Errorf("read item custom fields error: %w", err)
+		}
+	}
+	for id, value := range input.CustomFields {
+		held[id] = value
+	}
+	input.CustomFields = held
+
+	return workflow.WithKnownCustomFields(ids), input, nil
+}
+
+// checkWorkflowCustomFields confirms that the custom fields a workflow requires are ones its scope has
+func checkWorkflowCustomFields(ctx context.Context, tx *sql.Tx, c chain, workflow thunderdome.ItemWorkflow) error {
+	var wanted []string
+	for _, req := range workflow.Requirements {
+		for _, field := range req.Fields {
+			if id, ok := thunderdome.ParseCustomFieldRef(field); ok {
+				wanted = append(wanted, id)
+			}
+		}
+	}
+	if len(wanted) == 0 {
+		return nil
+	}
+
+	fields, err := scopeCustomFields(ctx, tx, c)
+	if err != nil {
+		return err
+	}
+	for _, id := range wanted {
+		if !slices.ContainsFunc(fields, func(field *thunderdome.CustomField) bool { return field.ID == id }) {
+			return thunderdome.ErrItemWorkflowInvalid
+		}
 	}
 
 	return nil

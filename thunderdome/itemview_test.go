@@ -43,6 +43,11 @@ func TestItemViewInputNormalize(t *testing.T) {
 		{"an order that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"order": "up"}}, ItemViewInput{}, ErrItemViewInvalid},
 		{"a grouping that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"groupBy": "title"}}, ItemViewInput{}, ErrItemViewInvalid},
 		{"a column that doesn't exist", ItemViewInput{Name: "t", Filters: map[string]string{"columns": "key,nope"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a custom field filter, sort, grouping and columns",
+			ItemViewInput{Name: "t", Filters: map[string]string{"cf.0A1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D": "High", "layout": "table", "sort": "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "groupBy": "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "columns": "key,cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"}},
+			ItemViewInput{Name: "t", Filters: map[string]string{"cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d": "High", "layout": "table", "sort": "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "groupBy": "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", "columns": "key,cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"}}, nil},
+		{"a custom field that is no ID", ItemViewInput{Name: "t", Filters: map[string]string{"cf.nope": "x"}}, ItemViewInput{}, ErrItemViewInvalid},
+		{"a custom field column that is no ID", ItemViewInput{Name: "t", Filters: map[string]string{"columns": "key,cf.nope"}}, ItemViewInput{}, ErrItemViewInvalid},
 		{"a column twice", ItemViewInput{Name: "t", Filters: map[string]string{"columns": "key,key"}}, ItemViewInput{}, ErrItemViewInvalid},
 	}
 
