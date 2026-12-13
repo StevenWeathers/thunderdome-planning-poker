@@ -7,17 +7,21 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import ChecklistBadge from './ChecklistBadge.svelte';
-  import { columnSorts, groupOf, type ItemLayout, type ItemTableColumn } from './itemTable';
+  import { columnSorts, groupOf, type BuiltInColumn, type ItemLayout, type ItemTableColumn } from './itemTable';
+  import { isFieldRef } from './itemFilters';
+  import { customFieldDisplay } from './customFields';
   import { formatHours } from './worklogTime';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import type { ItemLookups, WorkItem } from '../../types/workitem';
+  import type { CustomField, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
     items: WorkItem[];
     lookups: ItemLookups;
     projectId: string;
     layout: ItemLayout;
+    /** the project's custom fields, which can be columns and groups */
+    fields?: CustomField[];
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
     /** the IDs of the chosen items */
@@ -33,6 +37,7 @@
     lookups,
     projectId,
     layout,
+    fields = [],
     blocked = new Set(),
     selected = [],
     maxSelected = Infinity,
@@ -42,7 +47,7 @@
 
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
 
-  const labels: Record<ItemTableColumn, () => string> = {
+  const labels: Record<BuiltInColumn, () => string> = {
     key: () => $LL.workItemTableKey(),
     title: () => $LL.workItemTitle(),
     type: () => $LL.workItemType(),
@@ -71,16 +76,25 @@
 
   const day = (moment: string) => new Date(moment).toLocaleDateString();
 
+  // a custom field column is named for the field, and is sorted by it
+  const fieldOf = (column: ItemTableColumn) =>
+    isFieldRef(column) ? fields.find(field => `cf.${field.id}` === column) : undefined;
+  const columnLabel = (column: ItemTableColumn) =>
+    isFieldRef(column) ? (fieldOf(column)?.name ?? '') : labels[column as BuiltInColumn]();
+  const sortOf = (column: ItemTableColumn) => (isFieldRef(column) ? column : columnSorts[column as BuiltInColumn]);
+
   const featureOn = useProjectFeatures();
   // what was chosen of a feature since turned off is left out, and comes back with it
-  const columns = $derived(layout.columns.filter(column => fieldEnabled(column, featureOn)));
+  const columns = $derived(
+    layout.columns.filter(column => fieldEnabled(column, featureOn) && (!isFieldRef(column) || fieldOf(column))),
+  );
   const groupBy = $derived(fieldEnabled(layout.groupBy, featureOn) ? layout.groupBy : '');
 
   // a row says which group it starts, when the items are grouped
   const rows = $derived.by(() => {
     let previous: string | null = null;
     return items.map(item => {
-      const group = groupBy ? groupOf(item, groupBy, lookups) : null;
+      const group = groupBy ? groupOf(item, groupBy, lookups, fields, $LL) : null;
       const id = group ? `${group.empty}|${group.key}` : null;
       const starts = group !== null && id !== previous;
       previous = id;
@@ -93,7 +107,7 @@
   const groupSizes = $derived.by(() => {
     const sizes = new Map<string, number>();
     for (const item of items) {
-      const group = groupOf(item, groupBy, lookups);
+      const group = groupOf(item, groupBy, lookups, fields, $LL);
       const id = `${group.empty}|${group.key}`;
       sizes.set(id, (sizes.get(id) ?? 0) + 1);
     }
@@ -102,7 +116,7 @@
   });
 
   const ariaSort = (column: ItemTableColumn) => {
-    const sort = columnSorts[column];
+    const sort = sortOf(column);
     if (!sort || layout.sort !== sort) {
       return undefined;
     }
@@ -117,17 +131,17 @@
       <tr>
         <th scope="col" class="w-10 px-4 py-2"></th>
         {#each columns as column (column)}
-          {@const sort = columnSorts[column]}
+          {@const sort = sortOf(column)}
           <th scope="col" class="whitespace-nowrap px-3 py-2 text-start" aria-sort={ariaSort(column)}>
             {#if sort}
               <button
                 type="button"
                 class="inline-flex items-center gap-1 font-semibold uppercase hover:text-gray-900 dark:hover:text-white"
                 onclick={() => onSort(sort)}
-                aria-label={$LL.workItemTableSortBy({ column: labels[column]() })}
+                aria-label={$LL.workItemTableSortBy({ column: columnLabel(column) })}
                 data-testid="sort-{column}"
               >
-                {labels[column]()}
+                {columnLabel(column)}
                 {#if layout.sort === sort}
                   {#if layout.order === 'asc'}
                     <ArrowUp class="h-3.5 w-3.5" aria-hidden="true" />
@@ -139,7 +153,7 @@
                 {/if}
               </button>
             {:else}
-              <span class="font-semibold">{labels[column]()}</span>
+              <span class="font-semibold">{columnLabel(column)}</span>
             {/if}
           </th>
         {/each}
@@ -220,6 +234,13 @@
                 {day(item.createdAt)}
               {:else if column === 'updated'}
                 {day(item.updatedAt)}
+              {:else if isFieldRef(column)}
+                {@const field = fieldOf(column)}
+                {#if field && item.customFields?.[field.id] !== undefined}
+                  <span data-testid="item-field-{field.id}" dir={field.type === 'text' ? 'auto' : undefined}>
+                    {customFieldDisplay(field, item.customFields[field.id], $LL)}
+                  </span>
+                {/if}
               {/if}
             </td>
           {/each}

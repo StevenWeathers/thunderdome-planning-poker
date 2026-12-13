@@ -418,11 +418,14 @@ type ItemFilter struct {
 	Unscheduled bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank
 	RecentFirst bool
-	// Sort is one of ItemSorts, empty for rank order
+	// CustomFields narrows the list by custom fields, each value as ParseCustomFieldFilter reads it, by the field's
+	// CustomFieldRef
+	CustomFields map[string]string
+	// Sort is one of ItemSorts or a CustomFieldRef, empty for rank order
 	Sort string
 	// Descending reverses Sort
 	Descending bool
-	// GroupBy is one of ItemGroups. The items are put in order by group first, then by Sort.
+	// GroupBy is one of ItemGroups or the CustomFieldRef of a choice or checkbox field. The items are put in order by group first, then by Sort.
 	GroupBy string
 }
 

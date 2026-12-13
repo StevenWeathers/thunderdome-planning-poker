@@ -267,18 +267,41 @@ var itemGroupTerms = map[string][]string{
 }
 
 // itemOrder is the ORDER BY of a list, the group first, then the sort, then the rank so that pages are stable
-func itemOrder(filter thunderdome.ItemFilter) string {
+//
+// A custom field's order has parameters, which are added to args after those of the conditions.
+func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.CustomField, args []any,
+) (string, []any, error) {
 	direction := "ASC"
 	if filter.Descending {
 		direction = "DESC"
 	}
 	var terms []string
-	for _, expression := range itemGroupTerms[filter.GroupBy] {
+	groupTerms := itemGroupTerms[filter.GroupBy]
+	if filter.GroupBy != "" && groupTerms == nil {
+		field, ok := fields[filter.GroupBy]
+		if !ok || !field.Type.CanGroupBy() {
+			return "", nil, thunderdome.ErrCustomFieldInvalid
+		}
+		var term string
+		term, args = customFieldOrderTerm(field, args)
+		groupTerms = []string{term}
+	}
+	for _, expression := range groupTerms {
 		terms = append(terms, expression+" ASC NULLS LAST")
 	}
 	switch {
 	case filter.Sort != "" && filter.Sort != "rank":
-		for _, expression := range itemOrderTerms[filter.Sort] {
+		sortTerms := itemOrderTerms[filter.Sort]
+		if sortTerms == nil {
+			field, ok := fields[filter.Sort]
+			if !ok {
+				return "", nil, thunderdome.ErrCustomFieldInvalid
+			}
+			var term string
+			term, args = customFieldOrderTerm(field, args)
+			sortTerms = []string{term}
+		}
+		for _, expression := range sortTerms {
 			terms = append(terms, expression+" "+direction+" NULLS LAST")
 		}
 	case filter.Sort == "rank" && filter.Descending:
@@ -287,7 +310,7 @@ func itemOrder(filter thunderdome.ItemFilter) string {
 		terms = append(terms, "i.updated_at DESC")
 	}
 
-	return strings.Join(append(terms, "i.rank", "i.id"), ", ")
+	return strings.Join(append(terms, "i.rank", "i.id"), ", "), args, nil
 }
 
 // ListItems gets a page of a project's items in rank order unless the filter asks otherwise, without their
@@ -367,6 +390,21 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		args = append(args, terms)
 		conditions = append(conditions, searchCondition(len(args)))
 	}
+	var fields map[string]*thunderdome.CustomField
+	if needsCustomFields(filter) {
+		// only the fields a project has, which is none once its subscription has ended
+		projectFields, err := s.projectCustomFields(ctx, s.DB, projectID)
+		if err != nil {
+			return nil, 0, err
+		}
+		fields = s.customFieldsByRef(projectFields)
+		extra, withFields, err := customFieldConditions(fields, filter.CustomFields, args)
+		if err != nil {
+			return nil, 0, err
+		}
+		conditions = append(conditions, extra...)
+		args = withFields
+	}
 	where := " WHERE " + strings.Join(conditions, " AND ")
 
 	items := make([]*thunderdome.Item, 0)
@@ -377,12 +415,15 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		return nil, 0, fmt.Errorf("count items error: %w", err)
 	}
 
-	order := itemOrder(filter)
+	order, listArgs, err := itemOrder(filter, fields, args)
+	if err != nil {
+		return nil, 0, err
+	}
 
 	rows, err := s.DB.QueryContext(ctx,
 		fmt.Sprintf(`SELECT %s %s %s ORDER BY %s LIMIT $%d OFFSET $%d`,
-			itemColumns, itemTables, where, order, len(args)+1, len(args)+2),
-		append(args, limit, offset)...,
+			itemColumns, itemTables, where, order, len(listArgs)+1, len(listArgs)+2),
+		append(listArgs, limit, offset)...,
 	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("list items error: %w", err)

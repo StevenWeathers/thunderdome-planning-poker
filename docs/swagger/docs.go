@@ -28535,7 +28535,13 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first",
+                        "description": "only items whose custom field has this value: a word for text, a choice, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once",
+                        "name": "cf.{fieldId}",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field",
                         "name": "sort",
                         "in": "query"
                     },
@@ -28547,7 +28553,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "type, status, priority, assignee, sprint, release or parent, listed first",
+                        "description": "type, status, priority, assignee, sprint, release or parent, listed first, or cf.{fieldId} for a choice or checkbox custom field",
                         "name": "groupBy",
                         "in": "query"
                     }

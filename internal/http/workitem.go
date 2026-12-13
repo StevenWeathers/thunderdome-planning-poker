@@ -470,9 +470,10 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			hideOldDone		query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
 //	@Param			hideBacklog		query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
 //	@Param			stage			query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
-//	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first"
+//	@Param			cf.{fieldId}	query		string	false	"only items whose custom field has this value: a word for text, a choice, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
+//	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field"
 //	@Param			order			query		string	false	"asc or desc, for the sort"
-//	@Param			groupBy			query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first"
+//	@Param			groupBy			query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first, or cf.{fieldId} for a choice or checkbox custom field"
 //	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Item}
 //	@Failure		400				{object}	standardJsonResponse{}
 //	@Failure		500				{object}	standardJsonResponse{}
@@ -501,10 +502,27 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),
 			Unscheduled: query.Get("unscheduled") == "true",
 		}
+		for name, values := range query {
+			if _, ok := thunderdome.ParseCustomFieldRef(name); ok && len(values) > 0 && strings.TrimSpace(values[0]) != "" {
+				if filter.CustomFields == nil {
+					filter.CustomFields = make(map[string]string)
+				}
+				ref, _ := thunderdome.ParseCustomFieldRef(name)
+				filter.CustomFields[thunderdome.CustomFieldRef(ref)] = strings.TrimSpace(values[0])
+			}
+		}
+		sortField, sortsByField := thunderdome.ParseCustomFieldRef(filter.Sort)
+		groupField, groupsByField := thunderdome.ParseCustomFieldRef(filter.GroupBy)
+		if sortsByField {
+			filter.Sort = thunderdome.CustomFieldRef(sortField)
+		}
+		if groupsByField {
+			filter.GroupBy = thunderdome.CustomFieldRef(groupField)
+		}
 		if !slices.Contains([]string{"", "asc", "desc"}, query.Get("order")) ||
 			!slices.Contains([]string{"", thunderdome.ItemStageBacklog, thunderdome.ItemStageReady}, filter.Stage) ||
-			(filter.Sort != "" && !slices.Contains(thunderdome.ItemSorts, filter.Sort)) ||
-			(filter.GroupBy != "" && !slices.Contains(thunderdome.ItemGroups, filter.GroupBy)) {
+			(filter.Sort != "" && !sortsByField && !slices.Contains(thunderdome.ItemSorts, filter.Sort)) ||
+			(filter.GroupBy != "" && !groupsByField && !slices.Contains(thunderdome.ItemGroups, filter.GroupBy)) {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid sort, order or groupBy"))
 			return
 		}

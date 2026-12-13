@@ -10615,6 +10615,25 @@ type RootTranslation = {
 	 */
 	workItemTableColumnsReset: string
 	/**
+	 * {​n​a​m​e​}​ ​f​r​o​m
+	 * @param {string} name
+	 */
+	customFieldFilterFrom: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​t​o
+	 * @param {string} name
+	 */
+	customFieldFilterTo: RequiredParams<'name'>
+	/**
+	 * C​u​s​t​o​m​ ​f​i​e​l​d​s
+	 */
+	customFieldColumns: string
+	/**
+	 * A​ ​t​a​b​l​e​ ​s​h​o​w​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s
+	 * @param {number} max
+	 */
+	customFieldColumnsLimit: RequiredParams<'max'>
+	/**
 	 * G​r​o​u​p​ ​b​y
 	 */
 	workItemTableGroupBy: string
@@ -24415,6 +24434,22 @@ export type TranslationFunctions = {
 	 * Use the default columns
 	 */
 	workItemTableColumnsReset: () => LocalizedString
+	/**
+	 * {name} from
+	 */
+	customFieldFilterFrom: (arg: { name: string }) => LocalizedString
+	/**
+	 * {name} to
+	 */
+	customFieldFilterTo: (arg: { name: string }) => LocalizedString
+	/**
+	 * Custom fields
+	 */
+	customFieldColumns: () => LocalizedString
+	/**
+	 * A table shows at most {max} custom fields
+	 */
+	customFieldColumnsLimit: (arg: { max: number }) => LocalizedString
 	/**
 	 * Group by
 	 */

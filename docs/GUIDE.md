@@ -2509,6 +2509,19 @@ details panel of each work item, below the built in ones.
   fields are managed at `/api/teams/{teamId}/custom-fields`, as an organization's are at
   `/api/organizations/{orgId}/custom-fields`.
 
+Custom fields also work in the project's work item lists:
+
+- **Filter** by up to 10 fields at once. Text matches part of the value, a choice matches exactly, a checkbox is
+  checked or unchecked (unchecked includes items never set), and numbers and dates match one value or a range, entered
+  as from and to.
+- **Sort** the table by a field's column header. Numbers sort as numbers and choices by the order of the choice list.
+- **Group** the table by a choice or checkbox field.
+- **Columns**: the table's **Columns** dialog lists the fields, up to 10 at a time.
+- Saved views keep these filters, sort, grouping and columns. Fields that were removed, or that the project no longer
+  offers, are ignored.
+- The API takes `cf.{fieldId}=value` on `GET /api/projects/{projectId}/items`, with ranges as `a..b`, `a..` or `..b`,
+  and `sort=cf.{fieldId}` or `groupBy=cf.{fieldId}`. Unknown fields and invalid values are refused with a 400.
+
 ## Languages
 
 🌍 Thunderdome has made every effort to be an international tool, and help developers of all nationalities unite
