@@ -3,6 +3,7 @@ module github.com/StevenWeathers/thunderdome-planning-poker
 go 1.27.0
 
 require (
+	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.2
 	github.com/XSAM/otelsql v0.44.0
 	github.com/andygrunwald/go-jira/v2 v2.0.0-20261016072037-1bd74eb708be
 	github.com/anthonynsimon/bild v0.17.1
@@ -33,6 +34,7 @@ require (
 	github.com/unrolled/secure v1.18.0
 	github.com/uptrace/opentelemetry-go-extra/otelzap v0.4.0
 	github.com/wneessen/go-mail v0.8.2
+	github.com/yuin/goldmark v1.8.7
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.47.0
@@ -57,6 +59,7 @@ require (
 	github.com/AzureAD/microsoft-authentication-library-for-go v1.10.1 // indirect
 	github.com/ClickHouse/ch-go v0.75.0 // indirect
 	github.com/ClickHouse/clickhouse-go/v2 v2.51.0 // indirect
+	github.com/JohannesKaufmann/dom v0.3.1 // indirect
 	github.com/KyleBanks/depth v1.2.1 // indirect
 	github.com/Masterminds/goutils v1.1.1 // indirect
 	github.com/Masterminds/semver v1.5.0 // indirect

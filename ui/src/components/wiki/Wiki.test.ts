@@ -12,6 +12,8 @@ const pages = [
 ];
 const handbook = {
   ...pages[0],
+  format: 'rich',
+  markdown: '',
   bodyHtml: '<p>How we work</p>',
   version: 3,
   createdById: 'me',
@@ -26,9 +28,17 @@ function setup({
   canWrite = true,
   isAdmin = false,
   save,
-}: { pageId?: string; canWrite?: boolean; isAdmin?: boolean; save?: () => Promise<any> } = {}) {
+  start = {},
+}: {
+  pageId?: string;
+  canWrite?: boolean;
+  isAdmin?: boolean;
+  save?: () => Promise<any>;
+  /** what the page is, over the usual */
+  start?: Record<string, unknown>;
+} = {}) {
   user.create({ id: 'me', name: 'Me', rank: 'REGISTERED' });
-  let current = handbook;
+  let current = { ...handbook, ...start };
   const xfetch = vi.fn((path: string, options?: any) => {
     if (options?.method || options?.body) {
       return save ? save() : ok({ ...current, ...options.body, version: current.version + 1 });
@@ -159,7 +169,7 @@ describe('Wiki', () => {
     await userEvent.click(page.getByTestId('wiki-edit'));
     await expect.element(page.getByRole('textbox', { name: 'Page content' })).toBeVisible();
     await userEvent.click(page.getByRole('button', { name: 'Insert image' }));
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const input = page.getByLabelText('Image file');
     await userEvent.upload(input, new File(['<png>'], 'chart.png', { type: 'image/png' }));
 
     await vi.waitFor(() => expect(xfetch.mock.calls.some(([path]) => path.endsWith('/wiki/files'))).toBe(true));
@@ -209,5 +219,48 @@ describe('Wiki', () => {
       expect(notifications.danger).toHaveBeenCalledWith('Only admins can delete pages that others made.'),
     );
     expect(router.route).not.toHaveBeenCalled();
+  });
+});
+
+describe('Wiki and Markdown', () => {
+  it('saves a Markdown page from its source', async () => {
+    const { xfetch } = setup({
+      pageId: 'a',
+      start: { format: 'markdown', markdown: '# source', bodyHtml: '<h1>source</h1>' },
+    });
+
+    await userEvent.click(page.getByTestId('wiki-edit'));
+    await userEvent.fill(page.getByTestId('wiki-markdown'), '# changed');
+    await userEvent.click(page.getByTestId('wiki-save'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/a', {
+        method: 'PUT',
+        body: { title: 'Handbook', format: 'markdown', bodyHtml: '', markdown: '# changed', version: 3 },
+      }),
+    );
+  });
+
+  it('imports a Markdown file as a page named after it', async () => {
+    const { xfetch, router } = setup();
+
+    await userEvent.upload(
+      page.getByLabelText('Markdown file'),
+      new File(['# Notes'], 'Meeting notes.md', { type: 'text/markdown' }),
+    );
+
+    await vi.waitFor(() => expect(router.route).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages', {
+      body: { parentId: null, title: 'Meeting notes', format: 'markdown', markdown: '# Notes' },
+    });
+  });
+
+  it('offers a page as a Markdown download, to readers too', async () => {
+    setup({ pageId: 'a', canWrite: false });
+
+    await expect
+      .element(page.getByTestId('wiki-download'))
+      .toHaveAttribute('href', '/api/projects/p/wiki/pages/a/markdown');
+    expect(page.getByTestId('wiki-import').query()).toBeNull();
   });
 });

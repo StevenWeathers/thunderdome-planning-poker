@@ -8295,6 +8295,91 @@ type RootTranslation = {
 	 */
 	wikiPurgeConfirm: string
 	/**
+	 * R​i​c​h​ ​t​e​x​t
+	 */
+	wikiModeRich: string
+	/**
+	 * M​a​r​k​d​o​w​n
+	 */
+	wikiModeMarkdown: string
+	/**
+	 * E​d​i​t​o​r​ ​m​o​d​e
+	 */
+	wikiEditorMode: string
+	/**
+	 * W​r​i​t​e
+	 */
+	wikiWrite: string
+	/**
+	 * P​r​e​v​i​e​w
+	 */
+	wikiPreview: string
+	/**
+	 * S​p​l​i​t
+	 */
+	wikiSplit: string
+	/**
+	 * M​a​r​k​d​o​w​n​ ​s​o​u​r​c​e
+	 */
+	wikiMarkdownSource: string
+	/**
+	 * T​h​e​ ​p​r​e​v​i​e​w​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​h​o​w​n​.
+	 */
+	wikiPreviewError: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​n​v​e​r​t​e​d​.
+	 */
+	wikiConvertError: string
+	/**
+	 * S​w​i​t​c​h​i​n​g​ ​w​i​l​l​ ​l​o​s​e​ ​w​h​a​t​ ​t​h​e​ ​o​t​h​e​r​ ​m​o​d​e​ ​c​a​n​n​o​t​ ​h​o​l​d​:​ ​{​l​o​s​t​}​.​ ​S​w​i​t​c​h​ ​a​n​y​w​a​y​?
+	 * @param {string} lost
+	 */
+	wikiSwitchConfirm: RequiredParams<'lost'>
+	/**
+	 * S​w​i​t​c​h
+	 */
+	wikiSwitch: string
+	/**
+	 * f​o​o​t​n​o​t​e​s
+	 */
+	wikiLostFootnotes: string
+	/**
+	 * H​T​M​L
+	 */
+	wikiLostHtml: string
+	/**
+	 * l​i​s​t​s​ ​t​h​a​t​ ​m​i​x​ ​t​a​s​k​s​ ​a​n​d​ ​o​t​h​e​r​ ​i​t​e​m​s
+	 */
+	wikiLostLists: string
+	/**
+	 * a​l​i​g​n​m​e​n​t
+	 */
+	wikiLostAlignment: string
+	/**
+	 * i​n​d​e​n​t​a​t​i​o​n
+	 */
+	wikiLostIndent: string
+	/**
+	 * I​m​p​o​r​t​ ​M​a​r​k​d​o​w​n
+	 */
+	wikiImport: string
+	/**
+	 * M​a​r​k​d​o​w​n​ ​f​i​l​e
+	 */
+	wikiMarkdownFile: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	wikiImportError: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
+	 */
+	wikiImportTooLarge: string
+	/**
+	 * D​o​w​n​l​o​a​d​ ​M​a​r​k​d​o​w​n
+	 */
+	wikiDownload: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -22497,6 +22582,90 @@ export type TranslationFunctions = {
 	 * Delete this page, the pages deleted with it and their history forever?
 	 */
 	wikiPurgeConfirm: () => LocalizedString
+	/**
+	 * Rich text
+	 */
+	wikiModeRich: () => LocalizedString
+	/**
+	 * Markdown
+	 */
+	wikiModeMarkdown: () => LocalizedString
+	/**
+	 * Editor mode
+	 */
+	wikiEditorMode: () => LocalizedString
+	/**
+	 * Write
+	 */
+	wikiWrite: () => LocalizedString
+	/**
+	 * Preview
+	 */
+	wikiPreview: () => LocalizedString
+	/**
+	 * Split
+	 */
+	wikiSplit: () => LocalizedString
+	/**
+	 * Markdown source
+	 */
+	wikiMarkdownSource: () => LocalizedString
+	/**
+	 * The preview could not be shown.
+	 */
+	wikiPreviewError: () => LocalizedString
+	/**
+	 * The page could not be converted.
+	 */
+	wikiConvertError: () => LocalizedString
+	/**
+	 * Switching will lose what the other mode cannot hold: {lost}. Switch anyway?
+	 */
+	wikiSwitchConfirm: (arg: { lost: string }) => LocalizedString
+	/**
+	 * Switch
+	 */
+	wikiSwitch: () => LocalizedString
+	/**
+	 * footnotes
+	 */
+	wikiLostFootnotes: () => LocalizedString
+	/**
+	 * HTML
+	 */
+	wikiLostHtml: () => LocalizedString
+	/**
+	 * lists that mix tasks and other items
+	 */
+	wikiLostLists: () => LocalizedString
+	/**
+	 * alignment
+	 */
+	wikiLostAlignment: () => LocalizedString
+	/**
+	 * indentation
+	 */
+	wikiLostIndent: () => LocalizedString
+	/**
+	 * Import Markdown
+	 */
+	wikiImport: () => LocalizedString
+	/**
+	 * Markdown file
+	 */
+	wikiMarkdownFile: () => LocalizedString
+	/**
+	 * The file could not be imported.
+	 */
+	wikiImportError: () => LocalizedString
+	/**
+	 * The file is too large. A page holds up to 1 MB.
+	 */
+	wikiImportTooLarge: () => LocalizedString
+	/**
+	 * Download Markdown
+	 */
+	wikiDownload: () => LocalizedString
 	/**
 	 * Quote
 	 */

@@ -2478,9 +2478,32 @@ definitions:
     required:
     - email
     type: object
+  http.wikiConversion:
+    properties:
+      lost:
+        description: Lost is what of the rich text Markdown couldn't hold
+        items:
+          type: string
+        type: array
+      markdown:
+        type: string
+    type: object
+  http.wikiConvertRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+    type: object
   http.wikiPageCreateRequestBody:
     properties:
       bodyHtml:
+        type: string
+      format:
+        description: Format is rich, the default, or markdown
+        enum:
+        - rich
+        - markdown
+        type: string
+      markdown:
         type: string
       parentId:
         type: string
@@ -2501,6 +2524,13 @@ definitions:
     properties:
       bodyHtml:
         type: string
+      format:
+        enum:
+        - rich
+        - markdown
+        type: string
+      markdown:
+        type: string
       title:
         type: string
       version:
@@ -2509,6 +2539,28 @@ definitions:
     required:
     - title
     - version
+    type: object
+  http.wikiPreview:
+    properties:
+      bodyHtml:
+        type: string
+      lost:
+        description: Lost is what of the Markdown the rich text editor couldn't hold
+        items:
+          type: string
+        type: array
+    type: object
+  http.wikiPreviewRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+      format:
+        enum:
+        - rich
+        - markdown
+        type: string
+      markdown:
+        type: string
     type: object
   integration.Descriptor:
     properties:
@@ -7115,7 +7167,14 @@ definitions:
       createdById:
         description: CreatedByID is empty when their account is gone
         type: string
+      format:
+        description: Format is rich or markdown
+        type: string
       id:
+        type: string
+      markdown:
+        description: Markdown is the source of a Markdown page, empty for a rich text
+          one
         type: string
       parentId:
         description: ParentID is nil for a page at the top
@@ -7153,6 +7212,10 @@ definitions:
       createdAt:
         type: string
       createdByName:
+        type: string
+      format:
+        type: string
+      markdown:
         type: string
       title:
         type: string
@@ -16386,6 +16449,57 @@ paths:
       summary: Add Department Team User
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/convert:
+    post:
+      description: write a rich text body as Markdown
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the rich text
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConvertRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiConversion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/files:
     post:
       consumes:
@@ -16764,6 +16878,51 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/markdown:
+    get:
+      description: download a page as a Markdown file named after it
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - text/markdown
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -16937,6 +17096,58 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/preview:
+    post:
+      description: get the HTML a page written as rich text or Markdown would show
+        once saved
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page as written
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPreviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/trash:
@@ -17296,6 +17507,53 @@ paths:
       summary: Update Department User
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/wiki/convert:
+    post:
+      description: write a rich text body as Markdown
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the rich text
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConvertRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiConversion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/files:
     post:
       consumes:
@@ -17654,6 +17912,47 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/markdown:
+    get:
+      description: download a page as a Markdown file named after it
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - text/markdown
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -17819,6 +18118,54 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/preview:
+    post:
+      description: get the HTML a page written as rich text or Markdown would show
+        once saved
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page as written
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPreviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/trash:
@@ -23707,6 +24054,53 @@ paths:
       summary: Add Org Team User
       tags:
       - organization
+  /organizations/{orgId}/teams/{teamId}/wiki/convert:
+    post:
+      description: write a rich text body as Markdown
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the rich text
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConvertRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiConversion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/files:
     post:
       consumes:
@@ -24065,6 +24459,47 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/markdown:
+    get:
+      description: download a page as a Markdown file named after it
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - text/markdown
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -24230,6 +24665,54 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/preview:
+    post:
+      description: get the HTML a page written as rich text or Markdown would show
+        once saved
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page as written
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPreviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/trash:
@@ -24701,6 +25184,49 @@ paths:
       summary: Update Org User
       tags:
       - organization
+  /organizations/{orgId}/wiki/convert:
+    post:
+      description: write a rich text body as Markdown
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the rich text
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConvertRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiConversion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/files:
     post:
       consumes:
@@ -25039,6 +25565,43 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/markdown:
+    get:
+      description: download a page as a Markdown file named after it
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - text/markdown
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -25196,6 +25759,50 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/preview:
+    post:
+      description: get the HTML a page written as rich text or Markdown would show
+        once saved
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page as written
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPreviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/wiki/trash:
@@ -34337,6 +34944,49 @@ paths:
       summary: Receive Code Webhook
       tags:
       - workItem
+  /projects/{projectId}/wiki/convert:
+    post:
+      description: write a rich text body as Markdown
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the rich text
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConvertRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiConversion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
   /projects/{projectId}/wiki/files:
     post:
       consumes:
@@ -34685,6 +35335,43 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/markdown:
+    get:
+      description: download a page as a Markdown file named after it
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - text/markdown
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -34847,6 +35534,50 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/preview:
+    post:
+      description: get the HTML a page written as rich text or Markdown would show
+        once saved
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page as written
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPreviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Wiki Page
       tags:
       - wiki
   /projects/{projectId}/wiki/trash:
@@ -42577,6 +43308,49 @@ paths:
       summary: Create Storyboard
       tags:
       - storyboard
+  /teams/{teamId}/wiki/convert:
+    post:
+      description: write a rich text body as Markdown
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the rich text
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConvertRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiConversion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
   /teams/{teamId}/wiki/files:
     post:
       consumes:
@@ -42915,6 +43689,43 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/markdown:
+    get:
+      description: download a page as a Markdown file named after it
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - text/markdown
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -43072,6 +43883,50 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Page Version
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/preview:
+    post:
+      description: get the HTML a page written as rich text or Markdown would show
+        once saved
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page as written
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPreviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiPreview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Preview Wiki Page
       tags:
       - wiki
   /teams/{teamId}/wiki/trash:

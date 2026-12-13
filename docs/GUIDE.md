@@ -1367,8 +1367,8 @@ organization, department, team and project has one of its own. It is new and sti
 `feature.wiki` setting is enabled, see [Configuration](CONFIGURATION.md). It is free.
 
 - Open **Wiki** in the sidebar of an organization, team or project, or from a department's page. **Add page** starts a
-  page at the top, and **Add subpage** one under the page you are reading. A page has a title and a body written in
-  [the text editor](#writing-in-the-text-editor).
+  page at the top, and **Add subpage** one under the page you are reading. A page has a title and a body, written as
+  rich text in [the text editor](#writing-in-the-text-editor) or as [Markdown](#markdown-pages).
 - Paste, drag in or choose an image, which only people who can read the wiki can see. It works as for work item
   descriptions, including the `feature.project_image_uploads` setting. A project's wiki images count towards the same
   total as its work item images; every other wiki has a total of its own. An image is removed a day or more after no
@@ -1398,6 +1398,28 @@ organization, department, team and project has one of its own. It is new and sti
 - Each project can turn its wiki off with its [features](#turn-off-features-a-project-doesnt-use).
 - A page holds up to 1 MB, and a wiki up to 2,000 pages, those in the trash included.
 - Removing an organization, department, team or project removes its wiki.
+
+#### Markdown pages
+
+Choose **Rich text** or **Markdown** above the body while writing a page.
+
+- Markdown is CommonMark with GitHub's tables, task lists, strikethrough and bare links, and footnotes. HTML in it is
+  kept as far as it is safe. Mention someone with `[@Name](mention:their-user-id)`.
+- **Write**, **Preview** and **Split** show the source, what it will look like once saved, or both. Rich text has a
+  **Preview** too. Images can be pasted, dropped or chosen in both.
+- A Markdown page keeps your source exactly as written. Markdown that would take far too much to render, such as a table
+  of over 100,000 cells or quotes nested more than 100 deep, is turned down.
+- Switching between the two converts the page. Switching back without changing anything gives you what you had, and
+  saving without changing anything keeps how the page was written. Once you write in the other mode, the page is saved
+  that way.
+- What the other mode can't hold is listed before you switch. Rich text loses footnotes, other HTML, table column
+  alignment, and the difference between tasks and other items in one list. Markdown loses alignment and indentation.
+  Underline, colors, subscript, superscript and resized images are kept in Markdown as HTML.
+- **Import Markdown**, above the page list, makes a page of a `.md` file of up to 1 MB, named after the file. Images the
+  file refers to by a relative path aren't brought along.
+- The download button on a page gives you it as a `.md` file, converted first if it is rich text. Anyone who can read the
+  page can download it. Images stay addresses in your Thunderdome, which only those with access can open.
+- History keeps each save as it was written, so restoring a Markdown version brings its source back.
 
 ### Turn off features a Project doesn't use
 

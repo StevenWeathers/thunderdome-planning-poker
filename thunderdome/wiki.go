@@ -21,6 +21,8 @@ var (
 	ErrWikiPageNotFound = errors.New("WIKI_PAGE_NOT_FOUND")
 	// ErrWikiPageInvalid is returned when a page has no title, or one that is too long
 	ErrWikiPageInvalid = errors.New("WIKI_PAGE_INVALID")
+	// ErrWikiPageTooComplex is returned for Markdown that would take too much to render
+	ErrWikiPageTooComplex = errors.New("WIKI_PAGE_TOO_COMPLEX")
 	// ErrWikiPageChanged is returned when a page was saved by someone else since the version being saved over
 	ErrWikiPageChanged = errors.New("WIKI_PAGE_CHANGED")
 	// ErrWikiParentInvalid is returned when a page is put under itself, one below it, or one that isn't in the wiki
@@ -29,6 +31,12 @@ var (
 	ErrWikiFull = errors.New("WIKI_FULL")
 	// ErrWikiPageForbidden is returned when someone other than an admin deletes or restores pages that others made
 	ErrWikiPageForbidden = errors.New("WIKI_PAGE_FORBIDDEN")
+)
+
+// How a wiki page is written
+const (
+	WikiFormatRich     = "rich"
+	WikiFormatMarkdown = "markdown"
 )
 
 // WikiScope says whose wiki it is, which is one of these
@@ -41,15 +49,31 @@ type WikiScope struct {
 
 // WikiPageInput is what a save of a page holds
 type WikiPageInput struct {
-	Title    string
+	Title string
+	// Format is how the page is written, rich text when empty
+	Format string
+	// BodyHTML is a rich text page's body
 	BodyHTML string
+	// Markdown is a Markdown page's source
+	Markdown string
 }
 
-// Normalize tidies and validates the title, the body is sanitized where it is stored
+// Normalize tidies and validates the input, keeping the body of the format it is written in. The body is rendered and
+// sanitized where it is stored.
 func (p *WikiPageInput) Normalize() error {
 	p.Title = strings.TrimSpace(strings.ToValidUTF8(p.Title, ""))
 	p.BodyHTML = strings.ToValidUTF8(p.BodyHTML, "")
 	if p.Title == "" || utf8.RuneCountInString(p.Title) > WikiPageTitleMaxLength {
+		return ErrWikiPageInvalid
+	}
+	switch p.Format {
+	case "", WikiFormatRich:
+		p.Format, p.Markdown = WikiFormatRich, ""
+	case WikiFormatMarkdown:
+		p.BodyHTML = ""
+		// NUL can't be stored, the rest of the source is kept as it is
+		p.Markdown = strings.ReplaceAll(strings.ToValidUTF8(p.Markdown, ""), "\x00", "")
+	default:
 		return ErrWikiPageInvalid
 	}
 
@@ -68,6 +92,10 @@ type WikiPageSummary struct {
 // WikiPage is a page as it was last saved
 type WikiPage struct {
 	WikiPageSummary
+	// Format is rich or markdown
+	Format string `json:"format"`
+	// Markdown is the source of a Markdown page, empty for a rich text one
+	Markdown string `json:"markdown"`
 	// BodyHTML is sanitized
 	BodyHTML string `json:"bodyHtml"`
 	// Version goes up with each save, which must say the one it started from
@@ -89,6 +117,8 @@ type WikiPageVersionSummary struct {
 // WikiPageVersion is a page as it was saved
 type WikiPageVersion struct {
 	WikiPageVersionSummary
+	Format   string `json:"format"`
+	Markdown string `json:"markdown"`
 	// BodyHTML is sanitized
 	BodyHTML string `json:"bodyHtml"`
 }
