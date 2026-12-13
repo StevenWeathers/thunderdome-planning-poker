@@ -75,6 +75,59 @@ With [Task](https://taskfile.dev/#/) run the `task dev` command to build and run
 Or `task dev-secure` to run with HTTPS (using Caddy) then
 visit [https://thunderdome.localhost](https://thunderdome.localhost) in your browser.
 
+### Trying organization SSO locally
+
+[Organization SSO](CONFIGURATION.md#organization-sso) only talks to identity providers over HTTPS, so a local one
+needs a certificate your machine trusts. `docker-compose.sso.yml` adds [Dex](https://dexidp.io/) for that, with
+[mkcert](https://github.com/FiloSottile/mkcert) making the certificate.
+
+1. Install mkcert, then once per machine run `mkcert -install` and make the certificate Dex serves. Run the second
+   command from the repository root:
+
+   ```bash
+   mkcert -install
+   mkcert -cert-file build/dex/certs/dex.pem -key-file build/dex/certs/dex-key.pem localhost 127.0.0.1
+   ```
+
+   The certificates stay out of git. Go reads the system trust store, so after `mkcert -install` the server trusts
+   them without any setting. Restart your browser if it was open.
+2. Run `task dev-sso`, then open [https://thunderdome.localhost](https://thunderdome.localhost). It's `task dev-go-full`
+   (Caddy for HTTPS, the S3 bucket, and email sent to the mail catcher at
+   [http://localhost:8025](http://localhost:8025)) with a non-default `CONFIG_AES_HASHKEY` (Organization SSO is off
+   without one), and `127.0.0.1/32` allowed as an identity provider address (without it Thunderdome refuses to call
+   Dex on your own machine).
+3. Sign in as an admin, create an organization, and copy its ID from the address of its page.
+4. Start Dex for that organization. Dex only allows exact redirect URIs, so it needs the ID:
+
+   ```bash
+   SSO_ORG_ID=<organization id> docker compose -f docker-compose.yml -f docker-compose.sso.yml up -d dex
+   ```
+
+   Run it again with another ID for another organization. If Dex doesn't start,
+   `docker compose -f docker-compose.yml -f docker-compose.sso.yml logs dex-config` says why.
+5. In the organization's settings, open **Organization SSO** and enter:
+
+   | Field         | Value                           |
+   |---------------|---------------------------------|
+   | Issuer URL    | `https://localhost:5556/dex`    |
+   | Client ID     | `thunderdome`                   |
+   | Client secret | `thunderdome-dev-secret`        |
+
+   Add the domain `example.test` (and `example.dev` to try a renamed domain). Dex users can't be checked against
+   real DNS, so verify it by setting `verified_date` on its `org_sso_domain` row:
+
+   ```bash
+   docker compose exec db psql -U thor thunderdome -c "UPDATE thunderdome.org_sso_domain SET verified_date = NOW()"
+   ```
+
+   Then **Test sign in**, and turn SSO on.
+
+Dex has three users, all with the password `password`: `alice@example.test`, `bob@example.test` and
+`alice@example.dev`. Dex says every email is verified, so it can't show the confirmation emails; the unit and
+database tests cover those, but linking an identity of another domain (`alice@example.dev` to an account at
+`example.test`) always emails a link to the account's own address, which you'll find in the mail catcher. Stop Dex
+with `docker compose -f docker-compose.yml -f docker-compose.sso.yml rm -sf dex dex-config`.
+
 ### Format code before commit
 
 - Using the above dev Task(s) will automatically handle this for you.

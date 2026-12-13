@@ -1,0 +1,44 @@
+# Dex, a local OpenID Connect provider for trying organization SSO (see docs/DEVELOPING.md).
+# Local development only: the passwords, secret and in-memory storage here aren't for anything real.
+
+issuer: https://localhost:5556/dex
+
+storage:
+  type: memory
+
+# Thunderdome only talks to identity providers over HTTPS, so Dex serves the mkcert certificate
+web:
+  https: 0.0.0.0:5556
+  tlsCert: /etc/dex/certs/dex.pem
+  tlsKey: /etc/dex/certs/dex-key.pem
+
+oauth2:
+  skipApprovalScreen: true
+  responseTypes: [code]
+
+enablePasswordDB: true
+
+staticClients:
+  - id: thunderdome
+    name: Thunderdome
+    secret: thunderdome-dev-secret
+    # Dex only allows exact redirect URIs, so the dex-config service puts the organization's ID (SSO_ORG_ID) in
+    redirectURIs:
+      - https://thunderdome.localhost/oauth/org/__SSO_ORG_ID__/callback
+
+# Every password is "password". Dex vouches for all of these emails (email_verified is true), so try
+# the unverified email path with a unit test or another provider, not here.
+staticPasswords:
+  - email: alice@example.test
+    hash: "$2a$10$2b2cU8CPhOTaGrs1HRQuAueS7JTT5ZHsHSzYiFPm1leZck7Mc8T4W"
+    username: alice
+    userID: 3e1a6f7c-9d5b-4c1e-8a52-0f6d3b9a1c01
+  - email: bob@example.test
+    hash: "$2a$10$2b2cU8CPhOTaGrs1HRQuAueS7JTT5ZHsHSzYiFPm1leZck7Mc8T4W"
+    username: bob
+    userID: 3e1a6f7c-9d5b-4c1e-8a52-0f6d3b9a1c02
+  # at another domain of the same organization, to try linking after a domain rename
+  - email: alice@example.dev
+    hash: "$2a$10$2b2cU8CPhOTaGrs1HRQuAueS7JTT5ZHsHSzYiFPm1leZck7Mc8T4W"
+    username: alice-dev
+    userID: 3e1a6f7c-9d5b-4c1e-8a52-0f6d3b9a1c03

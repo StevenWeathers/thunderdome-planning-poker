@@ -1,0 +1,41 @@
+# Runs Dex, a local OpenID Connect provider for trying organization SSO. It needs a mkcert certificate and the ID of
+# the organization to try it with, see docs/DEVELOPING.md.
+#
+#   SSO_ORG_ID=<organization id> docker compose -f docker-compose.yml -f docker-compose.sso.yml up -d dex
+#
+# The users, password and client secret are for local development only. Dex is on https://localhost:5556/dex.
+services:
+  # Dex only allows exact redirect URIs, so this puts the organization's ID in a copy of its config
+  dex-config:
+    image: alpine:3
+    restart: "no"
+    environment:
+      SSO_ORG_ID: ${SSO_ORG_ID:-}
+    volumes:
+      - ./build/dex/config.yaml:/src/config.yaml:ro
+      - dex_config:/out
+    networks:
+      - asgard
+    command:
+      - sh
+      - -c
+      - |
+        test -n "$$SSO_ORG_ID" || { echo "set SSO_ORG_ID to the organization's ID" >&2; exit 1; }
+        sed "s/__SSO_ORG_ID__/$$SSO_ORG_ID/g" /src/config.yaml > /out/config.yaml
+  dex:
+    image: ghcr.io/dexidp/dex:v2.46.1
+    restart: unless-stopped
+    depends_on:
+      dex-config:
+        condition: service_completed_successfully
+    command: ["dex", "serve", "/etc/dex-config/config.yaml"]
+    ports:
+      - 5556:5556
+    volumes:
+      - dex_config:/etc/dex-config:ro
+      - ./build/dex/certs:/etc/dex/certs:ro
+    networks:
+      - asgard
+
+volumes:
+  dex_config:

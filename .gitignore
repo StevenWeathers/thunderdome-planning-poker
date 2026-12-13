@@ -54,6 +54,8 @@ yarn-error.log*
 
 # local config
 config.yaml
+# the local Dex provider's config is committed
+!build/dex/config.yaml
 
 # AI agent created files
 .py
