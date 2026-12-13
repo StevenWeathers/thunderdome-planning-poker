@@ -1132,7 +1132,9 @@ shows how many haven't.
 An organization can verify several domains for one identity provider. Each subdomain is added and verified on its
 own. When your email domain changes, verify the new domain too and keep the old one until everyone has linked: an
 account under the old domain can link an identity under the new one, as long as no other account uses the new
-address. The account keeps its own email until you change it in your profile.
+address. To finish, the member opens a link Thunderdome emails to the account's old address, in the same browser, so
+the old addresses must still receive mail and the server must send email. The account keeps its own email until the
+member changes it in their profile.
 
 To move to another identity provider, turn SSO off, change the issuer URL, client ID and client secret, and test
 again. Each member then confirms their email once, from a link sent to it, the first time they sign in through the

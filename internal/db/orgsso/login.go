@@ -409,8 +409,8 @@ func (d *Service) provision(ctx context.Context, tx *sql.Tx, orgID string, provi
 
 // renamedEmail reports whether an identity asserting email may link to an account whose email is another, as when the
 // organization renamed its domain: both must be in its verified domains, the domains must differ, and no other
-// account may have the asserted one. Only linking allows it, where the account's owner proved the account
-// themselves; an identity is never moved to an account of another email.
+// account may have the asserted one. Only linking allows it, and only once the account's own mailbox is proved
+// (see Link); an identity is never moved to an account of another email.
 func renamedEmail(ctx context.Context, tx *sql.Tx, orgID string, userID string, accountEmail string, email string) (bool, error) {
 	if thunderdome.EmailDomain(accountEmail) == thunderdome.EmailDomain(email) {
 		return false, nil
@@ -441,16 +441,20 @@ func renamedEmail(ctx context.Context, tx *sql.Tx, orgID string, userID string, 
 }
 
 // Link adds the identity the organization's SSO asserted to the account of the user who started linking from their
-// own session. Its email must be the account's, or another in the organization's verified domains when the
-// account's is in one too (see renamedEmail), and proved like an email for a new account. An identity the account
-// has of the organization's previous identity provider is replaced.
-// The account joins the organization with the lowest role if it isn't a member.
-func (d *Service) Link(ctx context.Context, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool) error {
+// own session, or with a link pass. emailConfirmed says the provider verified the asserted email, and mailbox is the
+// address whose emailed link was opened, empty when none was. The asserted email must be the account's, proved
+// either way. Or, as after a domain was renamed, it may be another in the organization's verified domains (see
+// renamedEmail), and then only once the link emailed to the account's own address was opened: a password, or a
+// session got with one, isn't proof enough that the identity is the account owner's, as whoever holds it could link
+// their own identity of the organization. An identity the account has of the organization's previous identity
+// provider is replaced. The account joins the organization with the lowest role if it isn't a member.
+func (d *Service) Link(ctx context.Context, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool, mailbox string) error {
 	if a.Subject == "" || a.Issuer == "" || userID == "" {
 		return thunderdome.ErrOrgSSOFlowInvalid
 	}
 	provider := thunderdome.OrgSSOIdentityProvider(orgID)
 	email := strings.ToLower(strings.TrimSpace(a.Email))
+	mailbox = strings.ToLower(strings.TrimSpace(mailbox))
 
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -505,12 +509,13 @@ func (d *Service) Link(ctx context.Context, orgID string, version int, userID st
 	if email == "" {
 		return thunderdome.ErrOrgSSOEmailMismatch
 	}
-	if email != accountEmail {
-		renamed, err := renamedEmail(ctx, tx, orgID, userID, accountEmail, email)
+	renamed := email != accountEmail
+	if renamed {
+		ok, err := renamedEmail(ctx, tx, orgID, userID, accountEmail, email)
 		if err != nil {
 			return err
 		}
-		if !renamed {
+		if !ok {
 			return thunderdome.ErrOrgSSOEmailMismatch
 		}
 	}
@@ -521,7 +526,10 @@ func (d *Service) Link(ctx context.Context, orgID string, version int, userID st
 	if !allowed {
 		return thunderdome.ErrOrgSSODomainNotAllowed
 	}
-	if !emailConfirmed {
+	switch {
+	case renamed && mailbox != accountEmail:
+		return thunderdome.ErrOrgSSOAccountEmailUnconfirmed
+	case !renamed && !emailConfirmed && mailbox != email:
 		return thunderdome.ErrOrgSSOEmailUnconfirmed
 	}
 
@@ -559,9 +567,9 @@ func (d *Service) Link(ctx context.Context, orgID string, version int, userID st
 	return nil
 }
 
-// CreatePending keeps an SSO sign in until its owner opens the link with token, emailed to the asserted address, in
-// the browser holding browserSecret. Only hashes of both are kept. A link is sent at most once in 3 minutes per
-// address, it returns false when one was.
+// CreatePending keeps an SSO sign in until the link with token, emailed to its mailbox (the asserted address when
+// none is given), is opened in the browser holding browserSecret. Only hashes of both are kept. A link is sent at
+// most once in 3 minutes per mailbox, it returns false when one was.
 func (d *Service) CreatePending(ctx context.Context, token string, browserSecret string, p thunderdome.OrgSSOPending) (bool, error) {
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -570,8 +578,12 @@ func (d *Service) CreatePending(ctx context.Context, token string, browserSecret
 	defer func() { _ = tx.Rollback() }()
 
 	email := strings.ToLower(strings.TrimSpace(p.Assertion.Email))
+	mailbox := strings.ToLower(strings.TrimSpace(p.Mailbox))
+	if mailbox == "" {
+		mailbox = email
+	}
 	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('org_sso_pending:' || $1, 0))`,
-		email); err != nil {
+		mailbox); err != nil {
 		return false, fmt.Errorf("create org sso pending lock error: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.org_sso_pending WHERE expire_date < NOW()`); err != nil {
@@ -580,7 +592,7 @@ func (d *Service) CreatePending(ctx context.Context, token string, browserSecret
 	var throttled bool
 	if err := tx.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 FROM thunderdome.org_sso_pending
-			WHERE email = $1 AND created_date > NOW() - INTERVAL '3 minutes')`, email,
+			WHERE mailbox = $1 AND created_date > NOW() - INTERVAL '3 minutes')`, mailbox,
 	).Scan(&throttled); err != nil {
 		return false, fmt.Errorf("create org sso pending throttle query error: %w", err)
 	}
@@ -590,10 +602,11 @@ func (d *Service) CreatePending(ctx context.Context, token string, browserSecret
 
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.org_sso_pending (token_hash, browser_hash, organization_id, purpose, user_id, issuer,
-				sub, email, name, config_version, expire_date)
-			VALUES ($1, $2, $3, $4, NULLIF($5, '')::uuid, $6, $7, $8, $9, $10, NOW() + make_interval(secs => $11))`,
+				sub, email, name, config_version, expire_date, mailbox)
+			VALUES ($1, $2, $3, $4, NULLIF($5, '')::uuid, $6, $7, $8, $9, $10, NOW() + make_interval(secs => $11), $12)`,
 		db.HashString(token), db.HashString(browserSecret), p.OrganizationID, p.Purpose, p.UserID, p.Assertion.Issuer,
 		p.Assertion.Subject, email, p.Assertion.Name, p.ConfigVersion, thunderdome.OrgSSOConfirmationTTL.Seconds(),
+		mailbox,
 	); err != nil {
 		return false, fmt.Errorf("create org sso pending query error: %w", err)
 	}
@@ -612,10 +625,10 @@ func (d *Service) ConsumePending(ctx context.Context, token string, browserSecre
 	var userID sql.NullString
 	err := d.DB.QueryRowContext(ctx,
 		`DELETE FROM thunderdome.org_sso_pending WHERE token_hash = $1 AND expire_date > NOW()
-			RETURNING browser_hash, organization_id, purpose, user_id, issuer, sub, email, name, config_version`,
+			RETURNING browser_hash, organization_id, purpose, user_id, issuer, sub, email, name, config_version, mailbox`,
 		db.HashString(token),
 	).Scan(&browserHash, &p.OrganizationID, &p.Purpose, &userID, &p.Assertion.Issuer, &p.Assertion.Subject,
-		&p.Assertion.Email, &p.Assertion.Name, &p.ConfigVersion)
+		&p.Assertion.Email, &p.Assertion.Name, &p.ConfigVersion, &p.Mailbox)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrOrgSSOConfirmationInvalid
 	} else if err != nil {

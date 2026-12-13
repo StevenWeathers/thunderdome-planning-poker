@@ -51,7 +51,8 @@ CREATE TABLE thunderdome.org_sso_flow (
 CREATE INDEX org_sso_flow_expire_idx ON thunderdome.org_sso_flow (expire_date);
 
 -- SSO sign ins waiting for their owner to prove they receive the email the identity provider didn't verify. The
--- emailed token and the cookie of the browser that signed in are both needed, only their hashes are kept.
+-- emailed token and the cookie of the browser that signed in are both needed, only their hashes are kept. mailbox is
+-- the address the link went to: the asserted email, or the account's own when linking an identity of another email.
 CREATE TABLE thunderdome.org_sso_pending (
     token_hash text PRIMARY KEY,
     browser_hash text NOT NULL,
@@ -61,6 +62,7 @@ CREATE TABLE thunderdome.org_sso_pending (
     issuer text NOT NULL,
     sub text NOT NULL,
     email character varying(320) NOT NULL,
+    mailbox character varying(320) NOT NULL,
     name character varying(64) NOT NULL,
     config_version integer NOT NULL,
     created_date timestamp with time zone NOT NULL DEFAULT now(),

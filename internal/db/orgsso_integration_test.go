@@ -196,15 +196,20 @@ func TestOrgSSOLink(t *testing.T) {
 			{"another email", assertion("sub-link", "someone@example.org"), true, thunderdome.ErrOrgSSOEmailMismatch},
 			{"not confirmed", assertion("sub-link", "linker@example.org"), false, thunderdome.ErrOrgSSOEmailUnconfirmed},
 		}
+		t.Run("a link mailed to another address proves nothing", func(t *testing.T) {
+			err := f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link", "linker@example.org"), false,
+				"someone@example.org")
+			assert.ErrorIs(t, err, thunderdome.ErrOrgSSOEmailUnconfirmed)
+		})
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
-				assert.ErrorIs(t, f.sso.Link(ctx, f.orgID, f.version, userID, tt.assertion, tt.confirmed), tt.want)
+				assert.ErrorIs(t, f.sso.Link(ctx, f.orgID, f.version, userID, tt.assertion, tt.confirmed, ""), tt.want)
 			})
 		}
 	})
 
-	require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link", "Linker@example.org"), true))
-	require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link", "linker@example.org"), true),
+	require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link", "Linker@example.org"), true, ""))
+	require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link", "linker@example.org"), true, ""),
 		"linking again is a no-op")
 
 	user, _, provisioned, err := f.sso.Login(ctx, f.orgID, f.version, assertion("sub-link", "linker@example.org"), true, false)
@@ -214,12 +219,12 @@ func TestOrgSSOLink(t *testing.T) {
 
 	t.Run("an identity links one account", func(t *testing.T) {
 		other := insertAccount(t, f.d, "second@example.org")
-		err := f.sso.Link(ctx, f.orgID, f.version, other, assertion("sub-link", "second@example.org"), true)
+		err := f.sso.Link(ctx, f.orgID, f.version, other, assertion("sub-link", "second@example.org"), true, "")
 		assert.ErrorIs(t, err, thunderdome.ErrOrgSSOIdentityTaken)
 	})
 
 	t.Run("an account links one identity per organization", func(t *testing.T) {
-		err := f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link-2", "linker@example.org"), true)
+		err := f.sso.Link(ctx, f.orgID, f.version, userID, assertion("sub-link-2", "linker@example.org"), true, "")
 		assert.ErrorIs(t, err, thunderdome.ErrOrgSSOIdentityTaken)
 	})
 
@@ -243,31 +248,37 @@ func TestOrgSSOLinkRenamedDomain(t *testing.T) {
 			name      string
 			userID    string
 			assertion thunderdome.OrgSSOAssertion
+			mailbox   string
 			want      error
 		}{
 			{"the new address is another account's", jane, assertion("sub-jane", "Taken@renamed.org"),
-				thunderdome.ErrOrgSSOEmailMismatch},
+				"jane@example.org", thunderdome.ErrOrgSSOEmailMismatch},
 			{"another address in the account's own domain", jane, assertion("sub-jane", "janet@example.org"),
-				thunderdome.ErrOrgSSOEmailMismatch},
+				"jane@example.org", thunderdome.ErrOrgSSOEmailMismatch},
 			{"the new address is outside the verified domains", jane, assertion("sub-jane", "jane@elsewhere.org"),
-				thunderdome.ErrOrgSSOEmailMismatch},
+				"jane@example.org", thunderdome.ErrOrgSSOEmailMismatch},
 			{"the account's address is outside the verified domains", outside,
-				assertion("sub-outside", "outside@renamed.org"), thunderdome.ErrOrgSSOEmailMismatch},
+				assertion("sub-outside", "outside@renamed.org"), "outside@elsewhere.org", thunderdome.ErrOrgSSOEmailMismatch},
+			{"the provider verifying the new address isn't enough", jane, assertion("sub-jane", "jane@renamed.org"),
+				"", thunderdome.ErrOrgSSOAccountEmailUnconfirmed},
+			{"proving the new address isn't enough", jane, assertion("sub-jane", "jane@renamed.org"),
+				"jane@renamed.org", thunderdome.ErrOrgSSOAccountEmailUnconfirmed},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
-				assert.ErrorIs(t, f.sso.Link(ctx, f.orgID, f.version, tt.userID, tt.assertion, true), tt.want)
+				err := f.sso.Link(ctx, f.orgID, f.version, tt.userID, tt.assertion, true, tt.mailbox)
+				assert.ErrorIs(t, err, tt.want)
 			})
 		}
+		var identities int
+		require.NoError(t, f.d.DB.QueryRow(`SELECT COUNT(*) FROM thunderdome.auth_identity WHERE user_id = $1`,
+			jane).Scan(&identities))
+		assert.Zero(t, identities)
 	})
 
-	t.Run("the new address must be proved", func(t *testing.T) {
-		err := f.sso.Link(ctx, f.orgID, f.version, jane, assertion("sub-jane", "jane@renamed.org"), false)
-		assert.ErrorIs(t, err, thunderdome.ErrOrgSSOEmailUnconfirmed)
-	})
-
-	t.Run("an account links its identity at the organization's other domain", func(t *testing.T) {
-		require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, jane, assertion("sub-jane", "jane@renamed.org"), true))
+	t.Run("an account links its identity at the organization's other domain once its own address is proved", func(t *testing.T) {
+		require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, jane, assertion("sub-jane", "jane@renamed.org"), false,
+			"Jane@example.org"))
 		user, _, provisioned, err := f.sso.Login(ctx, f.orgID, f.version, assertion("sub-jane", "jane@renamed.org"), true, false)
 		require.NoError(t, err)
 		assert.False(t, provisioned)
@@ -482,7 +493,7 @@ func TestOrgSSOIssuerMove(t *testing.T) {
 	other, _, _, err := f.sso.Login(ctx, f.orgID, f.version, assertion("other-old-sub", "other@example.org"), true, false)
 	require.NoError(t, err)
 	linker := insertAccount(t, f.d, "linker@example.org")
-	require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, linker, assertion("linker-old-sub", "linker@example.org"), true))
+	require.NoError(t, f.sso.Link(ctx, f.orgID, f.version, linker, assertion("linker-old-sub", "linker@example.org"), true, ""))
 
 	_, err = f.sso.SetStatus(ctx, f.orgID, f.adminID, false, false, "", false)
 	require.NoError(t, err)
@@ -540,7 +551,7 @@ func TestOrgSSOIssuerMove(t *testing.T) {
 	})
 
 	t.Run("a linked account relinks from its own session", func(t *testing.T) {
-		require.NoError(t, f.sso.Link(ctx, f.orgID, cfg.Version, linker, moved("linker-new-sub", "linker@example.org"), true))
+		require.NoError(t, f.sso.Link(ctx, f.orgID, cfg.Version, linker, moved("linker-new-sub", "linker@example.org"), true, ""))
 		user, _, _, err := f.sso.Login(ctx, f.orgID, cfg.Version, moved("linker-new-sub", "linker@example.org"), true, false)
 		require.NoError(t, err)
 		assert.Equal(t, linker, user.ID)
@@ -683,7 +694,23 @@ func TestOrgSSOFlowsAreSingleUse(t *testing.T) {
 	got2, err := f.sso.ConsumePending(ctx, "token-3", "browser-3")
 	require.NoError(t, err)
 	assert.Equal(t, "pending@example.org", got2.Assertion.Email)
+	assert.Equal(t, "pending@example.org", got2.Mailbox, "the link went to the asserted address")
 	assert.False(t, got2.Assertion.EmailVerified, "a pending sign in is confirmed by its link, not kept as verified")
 	_, err = f.sso.ConsumePending(ctx, "token-3", "browser-3")
 	assert.ErrorIs(t, err, thunderdome.ErrOrgSSOConfirmationInvalid)
+
+	t.Run("a link mailed to the account's own address says so", func(t *testing.T) {
+		pending.Mailbox = "Account@example.org"
+		sent, err := f.sso.CreatePending(ctx, "token-4", "browser-4", pending)
+		require.NoError(t, err)
+		assert.True(t, sent, "the limit is per mailbox, not per asserted address")
+		sent, err = f.sso.CreatePending(ctx, "token-5", "browser-5", pending)
+		require.NoError(t, err)
+		assert.False(t, sent)
+
+		got, err := f.sso.ConsumePending(ctx, "token-4", "browser-4")
+		require.NoError(t, err)
+		assert.Equal(t, "account@example.org", got.Mailbox)
+		assert.Equal(t, "pending@example.org", got.Assertion.Email)
+	})
 }

@@ -62,6 +62,9 @@ var (
 	// ErrOrgSSOEmailUnconfirmed is returned when an account would be made or linked for an email the identity provider
 	// didn't verify, until its owner opens the link emailed to it
 	ErrOrgSSOEmailUnconfirmed = errors.New("SSO_EMAIL_UNCONFIRMED")
+	// ErrOrgSSOAccountEmailUnconfirmed is returned when linking an identity whose email isn't the account's, as after
+	// a domain was renamed, until the account's owner opens the link emailed to the account's own address
+	ErrOrgSSOAccountEmailUnconfirmed = errors.New("SSO_ACCOUNT_EMAIL_UNCONFIRMED")
 	// ErrOrgSSOConfirmationInvalid is returned for an emailed SSO confirmation that is unknown, expired, used or was
 	// opened in another browser
 	ErrOrgSSOConfirmationInvalid = errors.New("SSO_CONFIRMATION_INVALID")
@@ -231,7 +234,7 @@ type OrgSSOAssertion struct {
 	Name          string
 }
 
-// OrgSSOPending is an SSO sign in waiting for its owner to prove they receive the asserted email
+// OrgSSOPending is an SSO sign in waiting for the owner of a mailbox to open the link emailed to it
 type OrgSSOPending struct {
 	OrganizationID string
 	Purpose        string
@@ -239,6 +242,9 @@ type OrgSSOPending struct {
 	UserID        string
 	ConfigVersion int
 	Assertion     OrgSSOAssertion
+	// Mailbox is the address the link was emailed to: the asserted email, or the account's own when linking an
+	// identity of another email
+	Mailbox string
 }
 
 // OrgSSOLinkPass lets an account whose password was right, but that its organization's SSO is required for, start

@@ -411,8 +411,11 @@ auth:
   email is in a verified domain and no other account has it. People who already have an account link it from their
   profile while signed in. The provider's email must be the account's, or, for a renamed domain, an address in
   another of the organization's verified domains when the account's is in one too and no other account uses it. Only
-  linking allows that, as the account's owner proves the account; signing in never does. When the provider doesn't
-  say the email is verified, Thunderdome emails a link that has to be opened in the same browser. Without [SMTP](#smtp-mail-server-configuration) those sign ins are refused. A removed
+  linking allows that, signing in never does, and only once the link Thunderdome emails to the account's own address
+  is opened in the same browser. The password isn't enough, as anyone holding it could link their own identity of
+  the organization; the email names the identity and tells the owner to change their password if it wasn't them.
+  When the provider doesn't say the email is verified, Thunderdome emails a link to that email that has to be opened
+  in the same browser. Without [SMTP](#smtp-mail-server-configuration) those sign ins are refused. A removed
   member can still sign in to their own account through the organization's SSO, but isn't made a member again.
 - **Changing identity provider.** The issuer URL and client can only change while SSO is off, and a new issuer needs a
   new client secret and a new test sign in. Each member's identity from the previous issuer moves to the new one the
@@ -427,7 +430,7 @@ auth:
 - **Link passes.** A member who hasn't linked yet and signs in with the right password (and two-factor code, if they
   have one) gets no session. They get a single use pass, valid for 10 minutes, that only starts linking their account
   to the organization's SSO. Once the identity provider asserts an email that can link (see Accounts), they're signed
-  in through SSO. A member whose identity is from the organization's previous identity provider gets one too.
+  in through SSO; for an email that isn't their account's, only after the link sent to the account's address is opened. A member whose identity is from the organization's previous identity provider gets one too.
 - **Ending access.** Removing a member, deleting the configuration or a lapsed subscription ends the sessions and API
   keys that came through that organization's SSO. Turning SSO off ends those sessions, and the API keys too only when
   the admin chooses to revoke them.

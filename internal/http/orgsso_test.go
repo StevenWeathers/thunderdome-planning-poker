@@ -22,6 +22,9 @@ import (
 
 const ssoOrgID = "55555555-5555-4555-8555-555555555555"
 
+// ssoAccountEmail is the address of the account ssoUserStub returns
+const ssoAccountEmail = "owner@old.example.org"
+
 type ssoDataStub struct {
 	OrgSSODataSvc
 	flow     *thunderdome.OrgSSOFlow
@@ -35,6 +38,7 @@ type ssoDataStub struct {
 	logins   []bool
 	mailbox  []bool
 	links    []string
+	linked   []string
 	pass     *thunderdome.OrgSSOLinkPass
 	passes   []thunderdome.OrgSSOLinkPass
 	cleared  int
@@ -67,8 +71,9 @@ func (s *ssoDataStub) Login(_ context.Context, _ string, _ int, a thunderdome.Or
 	return &thunderdome.User{ID: ownerUserID, Email: a.Email}, "session-id", true, nil
 }
 
-func (s *ssoDataStub) Link(_ context.Context, _ string, _ int, userID string, _ thunderdome.OrgSSOAssertion, _ bool) error {
+func (s *ssoDataStub) Link(_ context.Context, _ string, _ int, userID string, _ thunderdome.OrgSSOAssertion, _ bool, mailbox string) error {
 	s.links = append(s.links, userID)
+	s.linked = append(s.linked, mailbox)
 	return s.linkErr
 }
 
@@ -173,6 +178,14 @@ func (s *ssoCookieStub) DeleteCookie(_ http.ResponseWriter, name string) {
 type ssoEmailStub struct {
 	EmailService
 	sent []string
+	// identities are the identity emails named in mails sent to an account's own address
+	identities []string
+}
+
+func (s *ssoEmailStub) SendOrgSSOLinkConfirmation(_ string, email string, _ string, identityEmail string, _ string) error {
+	s.sent = append(s.sent, email)
+	s.identities = append(s.identities, identityEmail)
+	return nil
 }
 
 func (s *ssoEmailStub) SendOrgSSOConfirmation(_ string, email string, _ string, _ string) error {
@@ -201,7 +214,7 @@ func (s ssoOrgStub) OrganizationIsSubscribed(context.Context, string) (bool, err
 type ssoUserStub struct{ UserDataSvc }
 
 func (ssoUserStub) GetUserByID(context.Context, string) (*thunderdome.User, error) {
-	return &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType}, nil
+	return &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType, Email: ssoAccountEmail}, nil
 }
 
 func TestHandleOrgSSOCallback(t *testing.T) {
@@ -234,6 +247,7 @@ func TestHandleOrgSSOCallback(t *testing.T) {
 		query        string
 		shape        func(idp *orgssotest.IdP)
 		loginErr     error
+		linkErr      error
 		smtp         bool
 		subscription bool
 		orgRole      string
@@ -243,6 +257,8 @@ func TestHandleOrgSSOCallback(t *testing.T) {
 		wantPending  bool
 		wantTests    int
 		wantLinks    int
+		// wantMailbox is the address a confirmation is mailed to, the asserted one when empty
+		wantMailbox string
 	}{
 		{name: "signs in", flow: newFlow(thunderdome.OrgSSOPurposeLogin, ""), wantLocation: "/", wantLogins: 1,
 			wantSession: true},
@@ -291,6 +307,17 @@ func TestHandleOrgSSOCallback(t *testing.T) {
 			wantLocation: "/", wantLinks: 1, wantLogins: 1, wantSession: true},
 		{name: "link pass signing in someone else is refused", flow: newFlow(thunderdome.OrgSSOPurposeLinkLogin, otherUserID),
 			wantLocation: loginFailed, wantLinks: 1, wantLogins: 1},
+		{name: "link of another email is confirmed at the account's address",
+			flow: newFlow(thunderdome.OrgSSOPurposeLink, ownerUserID), smtp: true,
+			linkErr: thunderdome.ErrOrgSSOAccountEmailUnconfirmed, wantLocation: "/profile?tab=connections&ssoLink=confirm",
+			wantLinks: 1, wantPending: true, wantMailbox: ssoAccountEmail},
+		{name: "link pass of another email is confirmed at the account's address, with no session",
+			flow: newFlow(thunderdome.OrgSSOPurposeLinkLogin, ownerUserID), smtp: true,
+			linkErr: thunderdome.ErrOrgSSOAccountEmailUnconfirmed, wantLocation: "/login?sso=confirm",
+			wantLinks: 1, wantPending: true, wantMailbox: ssoAccountEmail},
+		{name: "link pass of another email is refused without mail",
+			flow:    newFlow(thunderdome.OrgSSOPurposeLinkLogin, ownerUserID),
+			linkErr: thunderdome.ErrOrgSSOAccountEmailUnconfirmed, wantLocation: loginFailed, wantLinks: 1},
 	}
 
 	for _, tt := range tests {
@@ -304,7 +331,7 @@ func TestHandleOrgSSOCallback(t *testing.T) {
 				tt.cfg(cfg)
 			}
 			providers.Forget(ssoOrgID)
-			data := &ssoDataStub{flow: tt.flow, flowErr: tt.flowErr, cfg: cfg, loginErr: tt.loginErr}
+			data := &ssoDataStub{flow: tt.flow, flowErr: tt.flowErr, cfg: cfg, loginErr: tt.loginErr, linkErr: tt.linkErr}
 			cookie := &ssoCookieStub{stateErr: tt.stateErr}
 			email := &ssoEmailStub{}
 			s := &Service{
@@ -334,6 +361,17 @@ func TestHandleOrgSSOCallback(t *testing.T) {
 			assert.Equal(t, tt.wantPending, cookie.cookies[orgSSOConfirmCookie] != "")
 			assert.Len(t, data.tests, tt.wantTests)
 			assert.Len(t, data.links, tt.wantLinks)
+			for _, mailbox := range data.linked {
+				assert.Empty(t, mailbox, "signing in at the identity provider proves no mailbox")
+			}
+			if tt.wantMailbox != "" {
+				assert.Equal(t, []string{tt.wantMailbox}, email.sent, "the account's owner is asked, not the identity's")
+				assert.Equal(t, tt.wantMailbox, data.created[0].Mailbox)
+				assert.NotEqual(t, tt.wantMailbox, email.identities[0], "the mail names the identity's address")
+			} else if tt.wantPending {
+				assert.Equal(t, data.created[0].Assertion.Email, data.created[0].Mailbox)
+				assert.Empty(t, email.identities)
+			}
 			if tt.flow != nil && tt.flow.Purpose == thunderdome.OrgSSOPurposeLogin {
 				for _, mailbox := range data.mailbox {
 					assert.False(t, mailbox, "only an opened emailed link proves the mailbox")
@@ -349,11 +387,26 @@ func TestHandleOrgSSOConfirm(t *testing.T) {
 	login := &thunderdome.OrgSSOPending{
 		OrganizationID: ssoOrgID, Purpose: thunderdome.OrgSSOPurposeLogin, ConfigVersion: 1,
 		Assertion: thunderdome.OrgSSOAssertion{Issuer: "https://idp.test", Subject: "sub", Email: "a@example.org"},
+		Mailbox:   "A@example.org",
 	}
 
 	linkLogin := &thunderdome.OrgSSOPending{
 		OrganizationID: ssoOrgID, Purpose: thunderdome.OrgSSOPurposeLinkLogin, UserID: ownerUserID, ConfigVersion: 1,
-		Assertion: login.Assertion,
+		Assertion: login.Assertion, Mailbox: login.Mailbox,
+	}
+	// mailed to the account's own address, for an identity of another email
+	renamedLinkLogin := &thunderdome.OrgSSOPending{
+		OrganizationID: ssoOrgID, Purpose: thunderdome.OrgSSOPurposeLinkLogin, UserID: ownerUserID, ConfigVersion: 1,
+		Assertion: login.Assertion, Mailbox: ssoAccountEmail,
+	}
+	renamedLink := &thunderdome.OrgSSOPending{
+		OrganizationID: ssoOrgID, Purpose: thunderdome.OrgSSOPurposeLink, UserID: ownerUserID, ConfigVersion: 1,
+		Assertion: login.Assertion, Mailbox: ssoAccountEmail,
+	}
+	// a link mailed anywhere but the asserted address proves nothing for a sign in
+	loginElsewhere := &thunderdome.OrgSSOPending{
+		OrganizationID: ssoOrgID, Purpose: thunderdome.OrgSSOPurposeLogin, ConfigVersion: 1,
+		Assertion: login.Assertion, Mailbox: ssoAccountEmail,
 	}
 
 	tests := []struct {
@@ -361,24 +414,35 @@ func TestHandleOrgSSOConfirm(t *testing.T) {
 		pending     *thunderdome.OrgSSOPending
 		browser     string
 		loginErr    error
+		linkErr     error
 		wantStatus  int
 		wantSession bool
 		wantLinks   int
+		// wantLogins are whether each sign in was told its asserted email is proved
+		wantLogins []bool
 	}{
 		{name: "signs in from the browser that started", pending: login, browser: "browser-secret",
-			wantStatus: http.StatusOK, wantSession: true},
+			wantStatus: http.StatusOK, wantSession: true, wantLogins: []bool{true}},
 		{name: "link pass links then signs in", pending: linkLogin, browser: "browser-secret",
-			wantStatus: http.StatusOK, wantSession: true, wantLinks: 1},
+			wantStatus: http.StatusOK, wantSession: true, wantLinks: 1, wantLogins: []bool{true}},
+		{name: "link pass of another email links once the account's address is proved", pending: renamedLinkLogin,
+			browser: "browser-secret", wantStatus: http.StatusOK, wantSession: true, wantLinks: 1, wantLogins: []bool{true}},
+		{name: "link pass whose link is refused doesn't sign in", pending: renamedLinkLogin, browser: "browser-secret",
+			linkErr: thunderdome.ErrOrgSSOAccountEmailUnconfirmed, wantStatus: http.StatusForbidden, wantLinks: 1},
+		{name: "link of another email", pending: renamedLink, browser: "browser-secret", wantStatus: http.StatusOK,
+			wantLinks: 1},
+		{name: "sign in isn't proved by a link mailed elsewhere", pending: loginElsewhere, browser: "browser-secret",
+			wantStatus: http.StatusForbidden, wantLogins: []bool{false}},
 		{name: "another browser", pending: login, browser: "", wantStatus: http.StatusBadRequest},
 		{name: "unknown token", browser: "browser-secret", wantStatus: http.StatusBadRequest},
 		{name: "account exists", pending: login, browser: "browser-secret", loginErr: thunderdome.ErrOrgSSOAccountExists,
-			wantStatus: http.StatusConflict},
+			wantStatus: http.StatusConflict, wantLogins: []bool{true}},
 		{name: "refused", pending: login, browser: "browser-secret", loginErr: thunderdome.ErrOrgSSODomainNotAllowed,
-			wantStatus: http.StatusForbidden},
+			wantStatus: http.StatusForbidden, wantLogins: []bool{true}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			data := &ssoDataStub{pending: tt.pending, loginErr: tt.loginErr}
+			data := &ssoDataStub{pending: tt.pending, loginErr: tt.loginErr, linkErr: tt.linkErr}
 			cookie := &ssoCookieStub{cookies: map[string]string{orgSSOConfirmCookie: tt.browser}}
 			s := &Service{
 				Config:              &Config{},
@@ -394,9 +458,10 @@ func TestHandleOrgSSOConfirm(t *testing.T) {
 			assert.Equal(t, tt.wantStatus, w.Code)
 			assert.Equal(t, tt.wantSession, cookie.sessionID != "")
 			assert.Len(t, data.links, tt.wantLinks)
-			if tt.pending != nil && tt.browser != "" {
-				assert.Equal(t, []bool{true}, data.logins, "the opened link confirms the email")
-				assert.Equal(t, []bool{true}, data.mailbox, "and proves the mailbox")
+			assert.Equal(t, tt.wantLogins, data.logins, "the opened link confirms the email it was sent to")
+			assert.Equal(t, tt.wantLogins, data.mailbox, "and proves that mailbox")
+			for _, mailbox := range data.linked {
+				assert.Equal(t, tt.pending.Mailbox, mailbox, "linking is told which mailbox was proved")
 			}
 		})
 	}

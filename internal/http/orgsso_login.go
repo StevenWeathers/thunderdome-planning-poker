@@ -123,7 +123,8 @@ func rejectionReason(err error) string {
 	for _, known := range []error{
 		thunderdome.ErrOrgSSOAccountExists, thunderdome.ErrOrgSSOIdentityTaken, thunderdome.ErrOrgSSOEmailMismatch,
 		thunderdome.ErrOrgSSODomainNotAllowed, thunderdome.ErrOrgSSOFlowInvalid, thunderdome.ErrOrgSSOUnavailable,
-		thunderdome.ErrSSORequired, thunderdome.ErrOrgSSOEmailUnconfirmed, thunderdome.ErrUserNotFound,
+		thunderdome.ErrSSORequired, thunderdome.ErrOrgSSOEmailUnconfirmed, thunderdome.ErrOrgSSOAccountEmailUnconfirmed,
+		thunderdome.ErrUserNotFound,
 	} {
 		if errors.Is(err, known) {
 			return strings.ToLower(known.Error())
@@ -318,9 +319,9 @@ func (s *Service) handleOrgSSOCallback() http.HandlerFunc {
 			s.orgSSOEnded(orgID, nil)
 			s.orgSSORedirect(w, r, flow.Purpose, orgID, "passed")
 		case thunderdome.OrgSSOPurposeLink:
-			err := s.OrgSSODataSvc.Link(ctx, orgID, flow.ConfigVersion, flow.UserID, *assertion, assertion.EmailVerified)
-			if errors.Is(err, thunderdome.ErrOrgSSOEmailUnconfirmed) {
-				s.sendOrgSSOConfirmation(w, r, flow, *assertion)
+			err := s.OrgSSODataSvc.Link(ctx, orgID, flow.ConfigVersion, flow.UserID, *assertion, assertion.EmailVerified, "")
+			if orgSSONeedsConfirmation(err) {
+				s.sendOrgSSOConfirmation(w, r, flow, *assertion, errors.Is(err, thunderdome.ErrOrgSSOAccountEmailUnconfirmed))
 				return
 			} else if err != nil {
 				fail(rejectionReason(err), err)
@@ -329,9 +330,9 @@ func (s *Service) handleOrgSSOCallback() http.HandlerFunc {
 			s.orgSSORedirect(w, r, flow.Purpose, orgID, "linked")
 		default:
 			user, sessionID, err := s.orgSSOLogin(ctx, flow.Purpose, orgID, flow.ConfigVersion, flow.UserID, *assertion,
-				assertion.EmailVerified, false)
-			if errors.Is(err, thunderdome.ErrOrgSSOEmailUnconfirmed) {
-				s.sendOrgSSOConfirmation(w, r, flow, *assertion)
+				assertion.EmailVerified, false, "")
+			if orgSSONeedsConfirmation(err) {
+				s.sendOrgSSOConfirmation(w, r, flow, *assertion, errors.Is(err, thunderdome.ErrOrgSSOAccountEmailUnconfirmed))
 				return
 			} else if err != nil {
 				fail(rejectionReason(err), err)
@@ -346,11 +347,18 @@ func (s *Service) handleOrgSSOCallback() http.HandlerFunc {
 	}
 }
 
+// orgSSONeedsConfirmation reports whether an SSO sign in or link waits on an emailed link being opened
+func orgSSONeedsConfirmation(err error) bool {
+	return errors.Is(err, thunderdome.ErrOrgSSOEmailUnconfirmed) ||
+		errors.Is(err, thunderdome.ErrOrgSSOAccountEmailUnconfirmed)
+}
+
 // orgSSOLogin signs in the asserted identity. Started with a link pass, the identity is first linked to the
-// account whose password was right, which then signs in through it.
-func (s *Service) orgSSOLogin(ctx context.Context, purpose string, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool, mailboxConfirmed bool) (*thunderdome.User, string, error) {
+// account whose password was right, which then signs in through it. mailbox is the address whose emailed link was
+// opened, empty when none was.
+func (s *Service) orgSSOLogin(ctx context.Context, purpose string, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool, mailboxConfirmed bool, mailbox string) (*thunderdome.User, string, error) {
 	if purpose == thunderdome.OrgSSOPurposeLinkLogin {
-		if err := s.OrgSSODataSvc.Link(ctx, orgID, version, userID, a, emailConfirmed); err != nil {
+		if err := s.OrgSSODataSvc.Link(ctx, orgID, version, userID, a, emailConfirmed, mailbox); err != nil {
 			return nil, "", err
 		}
 		// the identity is now the account's own, of this issuer, so signing in neither makes nor moves one
@@ -381,14 +389,26 @@ func (s *Service) orgSSOTesterIsAdmin(ctx context.Context, orgID string, userID 
 }
 
 // sendOrgSSOConfirmation emails a link to the asserted address, for a sign in whose email the identity provider
-// didn't verify. The link only works in this browser, which gets a cookie with the secret it needs. Without email the
-// sign in is refused, never let through unconfirmed.
-func (s *Service) sendOrgSSOConfirmation(w http.ResponseWriter, r *http.Request, flow *thunderdome.OrgSSOFlow, a thunderdome.OrgSSOAssertion) {
+// didn't verify. With accountMailbox it goes to the address of the account being linked instead, which an identity
+// of another email is only linked to once its owner opens it. The link only works in this browser, which gets a
+// cookie with the secret it needs. Without email the sign in is refused, never let through unconfirmed.
+func (s *Service) sendOrgSSOConfirmation(w http.ResponseWriter, r *http.Request, flow *thunderdome.OrgSSOFlow, a thunderdome.OrgSSOAssertion, accountMailbox bool) {
 	ctx := r.Context()
 	if !s.Config.SMTPEnabled {
 		s.orgSSORejected(ctx, flow.OrganizationID, flow.UserID, "email_unverified", thunderdome.ErrOrgSSOEmailUnconfirmed)
 		s.orgSSORedirect(w, r, flow.Purpose, flow.OrganizationID, "failed")
 		return
+	}
+
+	name, mailbox := a.Name, a.Email
+	if accountMailbox {
+		account, err := s.UserDataSvc.GetUserByID(ctx, flow.UserID)
+		if err != nil || account.Email == "" {
+			s.orgSSORejected(ctx, flow.OrganizationID, flow.UserID, "confirmation", err)
+			s.orgSSORedirect(w, r, flow.Purpose, flow.OrganizationID, "failed")
+			return
+		}
+		name, mailbox = account.Name, account.Email
 	}
 
 	token, browserSecret := rand.Text()+rand.Text(), rand.Text()+rand.Text()
@@ -398,6 +418,7 @@ func (s *Service) sendOrgSSOConfirmation(w http.ResponseWriter, r *http.Request,
 		UserID:         flow.UserID,
 		ConfigVersion:  flow.ConfigVersion,
 		Assertion:      a,
+		Mailbox:        mailbox,
 	})
 	if err != nil {
 		s.orgSSORejected(ctx, flow.OrganizationID, flow.UserID, "confirmation", err)
@@ -417,7 +438,12 @@ func (s *Service) sendOrgSSOConfirmation(w http.ResponseWriter, r *http.Request,
 		if org, err := s.OrganizationDataSvc.OrganizationGetByID(ctx, flow.OrganizationID); err == nil {
 			orgName = org.Name
 		}
-		if err := s.Email.SendOrgSSOConfirmation(a.Name, a.Email, orgName, token); err != nil {
+		if accountMailbox {
+			err = s.Email.SendOrgSSOLinkConfirmation(name, mailbox, orgName, a.Email, token)
+		} else {
+			err = s.Email.SendOrgSSOConfirmation(name, mailbox, orgName, token)
+		}
+		if err != nil {
 			s.Logger.Ctx(ctx).Error("org sso confirmation email error", zap.Error(err),
 				zap.String("organization_id", flow.OrganizationID))
 		}
@@ -485,9 +511,13 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 			return
 		}
 
+		// the opened link proves the mailbox it was sent to, which is the asserted address unless it went to the
+		// account being linked
+		assertedProved := pending.Mailbox != "" && strings.EqualFold(pending.Mailbox, strings.TrimSpace(pending.Assertion.Email))
+
 		if pending.Purpose == thunderdome.OrgSSOPurposeLink {
 			if err := s.OrgSSODataSvc.Link(ctx, pending.OrganizationID, pending.ConfigVersion, pending.UserID,
-				pending.Assertion, true); err != nil {
+				pending.Assertion, false, pending.Mailbox); err != nil {
 				refuse(err)
 				return
 			}
@@ -496,7 +526,7 @@ func (s *Service) handleOrgSSOConfirm() http.HandlerFunc {
 		}
 
 		user, sessionID, err := s.orgSSOLogin(ctx, pending.Purpose, pending.OrganizationID, pending.ConfigVersion,
-			pending.UserID, pending.Assertion, true, true)
+			pending.UserID, pending.Assertion, assertedProved, assertedProved, pending.Mailbox)
 		if err != nil {
 			refuse(err)
 			return

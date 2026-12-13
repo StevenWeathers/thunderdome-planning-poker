@@ -354,7 +354,7 @@ type OrgSSODataSvc interface {
 	CreateFlow(ctx context.Context, state string, flow thunderdome.OrgSSOFlow) error
 	ConsumeFlow(ctx context.Context, state string) (*thunderdome.OrgSSOFlow, error)
 	Login(ctx context.Context, orgID string, version int, a thunderdome.OrgSSOAssertion, emailConfirmed bool, mailboxConfirmed bool) (*thunderdome.User, string, bool, error)
-	Link(ctx context.Context, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool) error
+	Link(ctx context.Context, orgID string, version int, userID string, a thunderdome.OrgSSOAssertion, emailConfirmed bool, mailbox string) error
 	CreatePending(ctx context.Context, token string, browserSecret string, p thunderdome.OrgSSOPending) (bool, error)
 	ConsumePending(ctx context.Context, token string, browserSecret string) (*thunderdome.OrgSSOPending, error)
 	CreateLinkPass(ctx context.Context, token string, userID string, orgID string, mfaPending bool) (bool, error)
@@ -951,6 +951,7 @@ type EmailService interface {
 	SendPasskeyCloneWarning(userName string, userEmail string, passkeyName string) error
 	SendMagicLink(userName string, userEmail string, token string) error
 	SendOrgSSOConfirmation(userName string, userEmail string, organizationName string, token string) error
+	SendOrgSSOLinkConfirmation(userName string, userEmail string, organizationName string, identityEmail string, token string) error
 	SendMagicLinkNoAccount(userEmail string, allowRegistration bool) error
 	SendRegistrationLink(userName string, userEmail string, token string) error
 	SendMFALockout(userName string, userEmail string, minutes int, passwordLogin bool, magicLinkLogin bool) error
