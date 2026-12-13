@@ -75,6 +75,10 @@ var exportQueries = []exportQuery{
 			ELSE (to_jsonb(t) - 'search_text') || '{"content": ""}'::jsonb END
 		FROM thunderdome.project_item_comment t
 		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.created_at, t.id`},
+	{"comment_reactions", `SELECT to_jsonb(t) FROM thunderdome.project_item_comment_reaction t
+		JOIN thunderdome.project_item_comment c ON c.id = t.comment_id
+		JOIN thunderdome.project_item i ON i.id = c.item_id WHERE i.project_id = $1
+		ORDER BY t.comment_id, t.created_at, t.id`},
 	{"history", `SELECT to_jsonb(t) FROM thunderdome.project_item_history t
 		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.created_at, t.id`},
 	{"links", `SELECT to_jsonb(t) FROM thunderdome.project_item_link t
@@ -94,6 +98,9 @@ var exportQueries = []exportQuery{
 			UNION SELECT a.user_id FROM thunderdome.project_item_assignee a
 				JOIN thunderdome.project_item i ON i.id = a.item_id WHERE i.project_id = $1
 			UNION SELECT c.user_id FROM thunderdome.project_item_comment c
+				JOIN thunderdome.project_item i ON i.id = c.item_id WHERE i.project_id = $1
+			UNION SELECT r.user_id FROM thunderdome.project_item_comment_reaction r
+				JOIN thunderdome.project_item_comment c ON c.id = r.comment_id
 				JOIN thunderdome.project_item i ON i.id = c.item_id WHERE i.project_id = $1
 			UNION SELECT h.user_id FROM thunderdome.project_item_history h
 				JOIN thunderdome.project_item i ON i.id = h.item_id WHERE i.project_id = $1

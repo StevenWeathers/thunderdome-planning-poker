@@ -2130,6 +2130,7 @@ const pt: Translation = {
   commentDeleteConfirm: 'Excluir este comentário? As respostas são mantidas.',
   commentsError: 'Não foi possível carregar os comentários.',
   commentSaveError: 'Não foi possível salvar o comentário.',
+  commentReactionError: 'Não foi possível salvar a reação.',
   commentDeleteError: 'Não foi possível excluir o comentário.',
   commentEmpty: 'O comentário está vazio.',
   commentTooLarge: 'O comentário é longo demais.',

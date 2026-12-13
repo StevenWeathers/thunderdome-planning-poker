@@ -6,6 +6,8 @@ export type EmojiPickerOption = {
 
 export type EmojiPickerItem = EmojiPickerOption & {
   count: number;
+  /** shown when pointing at the emoji, such as who reacted with it */
+  title?: string;
   disabled?: boolean;
   pickerDisabled?: boolean;
   selected?: boolean;

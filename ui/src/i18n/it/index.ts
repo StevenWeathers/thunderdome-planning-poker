@@ -2139,6 +2139,7 @@ const it: Translation = {
   commentDeleteConfirm: 'Eliminare questo commento? Le risposte vengono conservate.',
   commentsError: 'Impossibile caricare i commenti.',
   commentSaveError: 'Impossibile salvare il commento.',
+  commentReactionError: 'Impossibile salvare la reazione.',
   commentDeleteError: 'Impossibile eliminare il commento.',
   commentEmpty: 'Il commento è vuoto.',
   commentTooLarge: 'Il commento è troppo lungo.',

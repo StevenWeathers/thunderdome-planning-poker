@@ -1138,6 +1138,8 @@ type WorkItemDataSvc interface {
 	CreateItemComment(ctx context.Context, projectID string, itemID string, userID string, parentID string, content string) (*thunderdome.ItemComment, error)
 	UpdateItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, content string) (*thunderdome.ItemComment, error)
 	DeleteItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, isAdmin bool) error
+	ReactToItemComment(ctx context.Context, projectID string, itemID string, commentID string, userID string, reaction string) error
+	RemoveItemCommentReaction(ctx context.Context, projectID string, itemID string, commentID string, userID string, reactionID string) error
 
 	ListItemWorklog(ctx context.Context, projectID string, itemID string) (*thunderdome.ItemWorklog, error)
 	CreateItemWorklog(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemWorklogInput) (*thunderdome.ItemWorklogEntry, error)

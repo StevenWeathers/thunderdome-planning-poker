@@ -2109,6 +2109,7 @@ const fa: Translation = {
   commentDeleteConfirm: 'این دیدگاه حذف شود؟ پاسخ‌های آن حفظ می‌شوند.',
   commentsError: 'دیدگاه‌ها بارگیری نشدند.',
   commentSaveError: 'دیدگاه ذخیره نشد.',
+  commentReactionError: 'واکنش ذخیره نشد.',
   commentDeleteError: 'دیدگاه حذف نشد.',
   commentEmpty: 'دیدگاه خالی است.',
   commentTooLarge: 'دیدگاه بیش از حد طولانی است.',

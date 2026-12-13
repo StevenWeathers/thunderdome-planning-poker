@@ -15,7 +15,20 @@ var (
 	ErrCommentReplyInvalid = errors.New("COMMENT_REPLY_INVALID")
 	// ErrCommentForbidden is returned when changing someone else's comment
 	ErrCommentForbidden = errors.New("COMMENT_FORBIDDEN")
+	// ErrCommentReactionInvalid is returned when a reaction is empty or longer than CommentReactionMaxLength
+	ErrCommentReactionInvalid = errors.New("COMMENT_REACTION_INVALID")
+	// ErrCommentReactionNotFound is returned when removing a reaction that isn't the person's own on the comment
+	ErrCommentReactionNotFound = errors.New("COMMENT_REACTION_NOT_FOUND")
 )
+
+// ItemCommentReaction is an emoji a person reacted to a work item comment with
+type ItemCommentReaction struct {
+	ID       string `json:"id"`
+	Reaction string `json:"reaction"`
+	UserID   string `json:"userId"`
+	// UserName is who reacted
+	UserName string `json:"userName"`
+}
 
 // ItemComment is a comment on a work item, or a reply to one
 type ItemComment struct {
@@ -32,6 +45,8 @@ type ItemComment struct {
 	IsDeleted bool      `json:"isDeleted"`
 	IsEdited  bool      `json:"isEdited"`
 	CreatedAt time.Time `json:"createdAt"`
+	// Reactions are oldest first, and none for a deleted comment
+	Reactions []*ItemCommentReaction `json:"reactions"`
 	// Replies are only on top level comments
 	Replies []*ItemComment `json:"replies"`
 }

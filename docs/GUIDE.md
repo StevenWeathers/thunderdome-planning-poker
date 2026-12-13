@@ -1627,7 +1627,7 @@ attachments/<attachment id>/<file name>
 images/<image id>.<extension>
 ```
 
-- **What is in it.** The work items, archived ones too, with their comments, links to other items, web links, commits and
+- **What is in it.** The work items, archived ones too, with their comments and reactions, links to other items, web links, commits and
   pull requests, history, worklogs and attachments. The pictures in descriptions and comments. Sprints and their
   capacity, releases, labels, the board and backlog settings, item types, statuses and priorities, workflow rules, custom
   fields, templates and intake forms, webhooks, status updates, members, and the sessions linked to the project.
@@ -2094,6 +2094,15 @@ Comment on a work item from its **Comments** tab. Everyone who can open the proj
 - Replies are one level deep: you reply to a comment, not to a reply.
 - Only the author can edit a comment. The author and project admins can delete it.
 - A deleted comment that has replies stays as a placeholder until the last reply is deleted.
+- **Reactions.** Choose the smiley under a comment or reply to react with an emoji, and choose your own reaction again
+  to take it back. Each emoji shows how many people reacted, and who when you point at it. You can react once with each
+  emoji. Anyone who can comment can react, imported comments included. Viewers, and archived items, only show the
+  reactions that are there. Reacting tells nobody and doesn't make you a watcher of the item, and others see it without
+  reloading. Deleting a comment that has replies removes its reactions, and a person's reactions go with their account.
+- Through the [API](#api-access), reactions are listed on each comment as `reactions`. `POST`
+  `/api/projects/{projectId}/items/{itemId}/comments/{commentId}/reactions` with a `reaction` adds the emoji, up to 32
+  characters, and `DELETE` `.../reactions/{reactionId}` takes back your own. The [project export](#export-a-project)
+  has them in `comment_reactions.jsonl`.
 
 ### Attachments
 

@@ -2150,6 +2150,7 @@ const de: Translation = {
   commentDeleteConfirm: 'Diesen Kommentar löschen? Antworten darauf bleiben erhalten.',
   commentsError: 'Die Kommentare konnten nicht geladen werden.',
   commentSaveError: 'Der Kommentar konnte nicht gespeichert werden.',
+  commentReactionError: 'Die Reaktion konnte nicht gespeichert werden.',
   commentDeleteError: 'Der Kommentar konnte nicht gelöscht werden.',
   commentEmpty: 'Der Kommentar ist leer.',
   commentTooLarge: 'Der Kommentar ist zu lang.',

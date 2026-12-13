@@ -105,3 +105,83 @@ test.describe("Project work item comments", { tag: ["@project"] }, () => {
     );
   });
 });
+
+test.describe("Project work item comment reactions", { tag: ["@project"] }, () => {
+  test("a teammate reacts to a comment and takes it back, and an archived item's stay as they were", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${uniqueSuffix()}`;
+    const first = await seeder.createUser(`RA ${run}`, `react-a-${run}@thunderdome.dev`);
+    const second = await seeder.createUser(`RB ${run}`, `react-b-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1)", [
+      [first.id, second.id],
+    ]);
+    const team = await seeder.createUserTeam(`React Team ${run}`, first.id);
+    await seeder.addUserToTeam(second.id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('REA', $1, $2) RETURNING id`,
+      [`Reactions ${run}`, team.id],
+    );
+
+    const signIn = async (target: Page, email: string) => {
+      const login = new LoginPage(target);
+      await login.goto();
+      await login.login(email, password);
+      await expect(target.locator("h1")).toContainText("Welcome back");
+    };
+
+    await signIn(page, first.email);
+    const items = new ProjectItemsPage(page);
+    await items.goto(rows[0].id);
+    await items.create("React to me");
+    await items.openPage("React to me");
+    await page.getByTestId("comment-add").click();
+    const box = page.getByRole("textbox", { name: "Comment", exact: true });
+    await expect(box).toBeFocused();
+    await page.keyboard.type("Ship it?");
+    await page.getByTestId("comment-submit").click();
+    await expect(page.getByTestId("comment-editor")).toHaveCount(0);
+    const itemUrl = page.url();
+
+    const context = await browser.newContext();
+    const other = await context.newPage();
+    await signIn(other, second.email);
+    await other.goto(itemUrl);
+    const theirs = other.getByRole("article", { name: `Comment by ${first.name}` });
+    await expect(theirs).toContainText("Ship it?");
+
+    await theirs.getByTestId("comment-reaction-picker-toggle").click();
+    await theirs.getByTestId("reaction-picker-option-thumbsup").click();
+    const thumbs = theirs.getByTestId("reaction-thumbsup");
+    await expect(thumbs).toContainText("1");
+    await expect(thumbs).toHaveAttribute("title", second.name);
+
+    // the author sees it, with who it is from, and reacts too
+    await page.reload();
+    const mine = page.getByRole("article", { name: `Comment by ${first.name}` });
+    await expect(mine.getByTestId("reaction-thumbsup")).toContainText("1");
+    await expect(mine.getByTestId("reaction-thumbsup")).toHaveAttribute("title", second.name);
+    await mine.getByTestId("reaction-thumbsup").click();
+    await expect(mine.getByTestId("reaction-thumbsup")).toContainText("2");
+
+    // choosing one's own again takes it back
+    await other.reload();
+    await theirs.getByTestId("reaction-thumbsup").click();
+    await expect(theirs.getByTestId("reaction-thumbsup")).toContainText("1");
+    await page.reload();
+    await expect(mine.getByTestId("reaction-thumbsup")).toContainText("1");
+
+    // an archived item's comments show their reactions and take no more
+    await pool.query(
+      `UPDATE thunderdome.project_item SET archived_at = now() WHERE project_id = $1`,
+      [rows[0].id],
+    );
+    await page.reload();
+    await expect(mine.getByTestId("reaction-thumbsup")).toBeDisabled();
+    await expect(mine.getByTestId("comment-reaction-picker-toggle")).toBeDisabled();
+    await context.close();
+  });
+});

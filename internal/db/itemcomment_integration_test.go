@@ -2,8 +2,10 @@ package db_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -161,6 +163,125 @@ func TestItemComments(t *testing.T) {
 		require.NoError(t, items.DeleteItemComment(ctx, f.teamProject, itemID, c.ID, author, false))
 		_, err = items.GetImage(ctx, f.teamProject, image)
 		assert.ErrorIs(t, err, thunderdome.ErrImageNotFound)
+	})
+
+	t.Run("reactions are one of each emoji by a person, oldest first, and only their own come back", func(t *testing.T) {
+		parent := comment(author, "", "<p>parent</p>")
+		reply := comment(other, parent.ID, "<p>reply</p>")
+
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, author, "👍"))
+		// the same again, and with spaces round it, adds nothing
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, author, " 👍 "))
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, other, "👍"))
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, author, "🎉"))
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, reply.ID, author, "👀"))
+
+		got := list()
+		require.Len(t, got, 1)
+		require.Len(t, got[0].Reactions, 3)
+		assert.Equal(t, "👍", got[0].Reactions[0].Reaction)
+		assert.Equal(t, author, got[0].Reactions[0].UserID)
+		assert.Equal(t, "integration", got[0].Reactions[0].UserName)
+		assert.Equal(t, "👍", got[0].Reactions[1].Reaction)
+		assert.Equal(t, other, got[0].Reactions[1].UserID)
+		assert.Equal(t, "🎉", got[0].Reactions[2].Reaction)
+		require.Len(t, got[0].Replies[0].Reactions, 1)
+		assert.Equal(t, "👀", got[0].Replies[0].Reactions[0].Reaction)
+
+		// a comment nobody reacted to has an empty list, not null
+		bare := comment(author, "", "<p>bare</p>")
+		assert.NotNil(t, bare.Reactions)
+		assert.Empty(t, bare.Reactions)
+
+		// taking back is for one's own reaction only, in its own comment, item and project
+		mine := got[0].Reactions[0].ID
+		theirs := got[0].Reactions[1].ID
+		assert.ErrorIs(t, items.RemoveItemCommentReaction(ctx, f.teamProject, itemID, parent.ID, author, theirs),
+			thunderdome.ErrCommentReactionNotFound)
+		assert.ErrorIs(t, items.RemoveItemCommentReaction(ctx, f.teamProject, itemID, reply.ID, author, mine),
+			thunderdome.ErrCommentReactionNotFound)
+		assert.ErrorIs(t, items.RemoveItemCommentReaction(ctx, f.teamProject, newItem(f.teamProject), parent.ID, author,
+			mine), thunderdome.ErrCommentReactionNotFound)
+		assert.ErrorIs(t, items.RemoveItemCommentReaction(ctx, f.soloProject, itemID, parent.ID, author, mine),
+			thunderdome.ErrItemNotFound)
+		require.NoError(t, items.RemoveItemCommentReaction(ctx, f.teamProject, itemID, parent.ID, author, mine))
+		assert.ErrorIs(t, items.RemoveItemCommentReaction(ctx, f.teamProject, itemID, parent.ID, author, mine),
+			thunderdome.ErrCommentReactionNotFound)
+		assert.Len(t, list()[0].Reactions, 2)
+
+		// a reaction can be made again once taken back
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, author, "👍"))
+		assert.Len(t, list()[0].Reactions, 3)
+		clear()
+	})
+
+	t.Run("a reaction needs an emoji, and a comment of the item that can still be reacted to", func(t *testing.T) {
+		c := comment(author, "", "<p>here</p>")
+		for _, reaction := range []string{"", "   ", strings.Repeat("a", thunderdome.CommentReactionMaxLength+1)} {
+			assert.ErrorIs(t, items.ReactToItemComment(ctx, f.teamProject, itemID, c.ID, author, reaction),
+				thunderdome.ErrCommentReactionInvalid, reaction)
+		}
+		assert.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, c.ID, author,
+			strings.Repeat("a", thunderdome.CommentReactionMaxLength)))
+
+		assert.ErrorIs(t, items.ReactToItemComment(ctx, f.teamProject, itemID, uuid.NewString(), author, "👍"),
+			thunderdome.ErrCommentNotFound)
+		assert.ErrorIs(t, items.ReactToItemComment(ctx, f.teamProject, newItem(f.teamProject), c.ID, author, "👍"),
+			thunderdome.ErrCommentNotFound)
+		assert.ErrorIs(t, items.ReactToItemComment(ctx, f.soloProject, itemID, c.ID, author, "👍"),
+			thunderdome.ErrItemNotFound)
+
+		// imported comments take reactions too
+		exec(`UPDATE thunderdome.project_item_comment SET user_id = NULL, imported_author = 'Someone' WHERE id = $1`, c.ID)
+		assert.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, c.ID, author, "👍"))
+
+		// an archived item's comments are read only
+		require.NoError(t, items.ArchiveItem(ctx, f.teamProject, itemID, author))
+		assert.ErrorIs(t, items.ReactToItemComment(ctx, f.teamProject, itemID, c.ID, author, "🎉"),
+			thunderdome.ErrItemArchived)
+		got := list()[0].Reactions
+		require.Len(t, got, 2)
+		assert.ErrorIs(t, items.RemoveItemCommentReaction(ctx, f.teamProject, itemID, c.ID, author, got[1].ID),
+			thunderdome.ErrItemArchived)
+		require.NoError(t, items.RestoreItem(ctx, f.teamProject, itemID, author))
+		clear()
+	})
+
+	t.Run("an emptied comment loses its reactions, and a deleted one and a leaving person's go too", func(t *testing.T) {
+		count := func() (n int) {
+			require.NoError(t, d.DB.QueryRow(
+				`SELECT COUNT(*) FROM thunderdome.project_item_comment_reaction`).Scan(&n))
+			return n
+		}
+		parent := comment(author, "", "<p>parent</p>")
+		reply := comment(other, parent.ID, "<p>reply</p>")
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, other, "👍"))
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, reply.ID, author, "👍"))
+		assert.Equal(t, 2, count())
+
+		// emptied to hold its reply, it can't be reacted to and keeps none
+		require.NoError(t, items.DeleteItemComment(ctx, f.teamProject, itemID, parent.ID, author, false))
+		got := list()
+		require.Len(t, got, 1)
+		assert.True(t, got[0].IsDeleted)
+		assert.Empty(t, got[0].Reactions)
+		assert.Len(t, got[0].Replies[0].Reactions, 1)
+		assert.ErrorIs(t, items.ReactToItemComment(ctx, f.teamProject, itemID, parent.ID, author, "🎉"),
+			thunderdome.ErrCommentNotFound)
+		assert.Equal(t, 1, count())
+
+		// the last reply takes the comment and the reactions with it
+		require.NoError(t, items.DeleteItemComment(ctx, f.teamProject, itemID, reply.ID, other, false))
+		assert.Zero(t, count())
+
+		// someone who leaves takes their reactions
+		leaving := insertUser(t, d)
+		c := comment(author, "", "<p>stays</p>")
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, c.ID, leaving, "👍"))
+		require.NoError(t, items.ReactToItemComment(ctx, f.teamProject, itemID, c.ID, author, "👍"))
+		exec(`DELETE FROM thunderdome.users WHERE id = $1`, leaving)
+		assert.Equal(t, 1, count())
+		clear()
 	})
 
 	t.Run("comments go with their item, and outlive their author", func(t *testing.T) {

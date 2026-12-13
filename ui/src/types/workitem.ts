@@ -33,6 +33,14 @@ export type ItemAssignee = {
   pictureUrl: string;
 };
 
+export type ItemCommentReaction = {
+  id: string;
+  /** the emoji */
+  reaction: string;
+  userId: string;
+  userName: string;
+};
+
 export type ItemComment = {
   id: string;
   itemId: string;
@@ -46,6 +54,8 @@ export type ItemComment = {
   isDeleted: boolean;
   isEdited: boolean;
   createdAt: string;
+  /** oldest first, none for a deleted comment */
+  reactions: ItemCommentReaction[];
   /** only on top level comments */
   replies: ItemComment[];
 };
