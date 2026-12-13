@@ -1314,10 +1314,10 @@ type RoadmapDataSvc interface {
 }
 
 type WikiDataSvc interface {
-	// ProjectWikiID gets the ID of the project's wiki, empty when nothing has been written in it yet
-	ProjectWikiID(ctx context.Context, projectID string) (string, error)
-	// EnsureProjectWiki gets the ID of the project's wiki, making it if there is none
-	EnsureProjectWiki(ctx context.Context, projectID string) (string, error)
+	// WikiID gets the ID of the owner's wiki, empty when nothing has been written in it yet
+	WikiID(ctx context.Context, scope thunderdome.WikiScope) (string, error)
+	// EnsureWiki gets the ID of the owner's wiki, making it if there is none
+	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error)
 	GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error)
 	CreatePage(ctx context.Context, wikiID string, userID string, parentID *string, input thunderdome.WikiPageInput) (string, error)
@@ -1329,6 +1329,6 @@ type WikiDataSvc interface {
 	ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.WikiTrashedPage, error)
 	RestorePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
 	PurgePage(ctx context.Context, wikiID string, pageID string) error
-	CreateProjectImage(ctx context.Context, projectID string, wikiID string, userID string, image thunderdome.ProjectImage, maxTotalBytes int64) (string, error)
+	CreateImage(ctx context.Context, scope thunderdome.WikiScope, wikiID string, userID string, image thunderdome.ProjectImage, maxTotalBytes int64) (string, error)
 	GetImage(ctx context.Context, wikiID string, imageID string) (*thunderdome.ProjectImage, error)
 }

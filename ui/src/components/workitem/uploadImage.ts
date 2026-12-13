@@ -11,7 +11,8 @@ const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * How a rich text editor stores an image in a project, or undefined when uploads are turned off. Failures are
- * reported before being thrown on. The images of a project's wiki are kept apart from its work items'.
+ * reported before being thrown on. The images of a wiki are kept apart from a project's work items', and the wiki may
+ * be a team's, department's or organization's, whose API the prefix then names.
  */
 export function projectImageUploader(
   xfetch: ApiClient,

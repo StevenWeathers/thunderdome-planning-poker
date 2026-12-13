@@ -1296,6 +1296,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 |---|---|---|
 | Projects, work items, board, backlog, sprints, releases and reports | Yes | Yes |
 | Images per project, in descriptions and the wiki | 100 MB | 200 MB |
+| Images in the [wiki](#wiki) of an organization, department or team, each | 100 MB | 200 MB |
 | [Automation](#automation) | Yes | Yes |
 | [Attaching files](#attachments) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
@@ -1361,31 +1362,42 @@ project's **Settings**, name it and save. Saving needs a subscription of the tea
   project. `disabledFeatures` then takes the place of the template's own list when it is sent, even when empty.
 ### Wiki
 
-A project's wiki is for writing that outlasts a sprint: decisions, how the team works, notes on the thing being built. It
-is new and still being built, so it is off unless the `feature.wiki` setting is enabled, see
-[Configuration](CONFIGURATION.md). It is free.
+A wiki is for writing that outlasts a sprint: decisions, how the team works, notes on the thing being built. Every
+organization, department, team and project has one of its own. It is new and still being built, so it is off unless the
+`feature.wiki` setting is enabled, see [Configuration](CONFIGURATION.md). It is free.
 
-- Open **Wiki** in the project's sidebar. **Add page** starts a page at the top, and **Add subpage** one under the page
-  you are reading. A page has a title and a body written in [the text editor](#writing-in-the-text-editor).
-- Paste, drag in or choose an image, which only people who can open the project can see. It works as for work item
-  descriptions, including the `feature.project_image_uploads` setting, and counts towards the same total for the
-  project. An image is removed a day or more after no page, earlier version or work item shows it. Pages can't hold other
-  files yet.
+- Open **Wiki** in the sidebar of an organization, team or project, or from a department's page. **Add page** starts a
+  page at the top, and **Add subpage** one under the page you are reading. A page has a title and a body written in
+  [the text editor](#writing-in-the-text-editor).
+- Paste, drag in or choose an image, which only people who can read the wiki can see. It works as for work item
+  descriptions, including the `feature.project_image_uploads` setting. A project's wiki images count towards the same
+  total as its work item images; every other wiki has a total of its own. An image is removed a day or more after no
+  page or earlier version shows it (for a project, no work item either). Pages can't hold other files yet.
 - Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
-- Everyone who can open the project reads its wiki. Members write; viewers only read, and so does everyone once the
-  project is [archived](#archive-a-project).
+- Who reads and writes depends on whose wiki it is. Viewers only ever read.
+
+  | Wiki of | Who reads | Who writes |
+  |---|---|---|
+  | A project | Everyone who can open the project | Its members, until the project is [archived](#archive-a-project) |
+  | A team | The team, and admins of its department or organization | The same, apart from viewers |
+  | A department | The department, and admins of its organization | The same, apart from viewers |
+  | An organization | Everyone in the organization | The same, apart from viewers |
+
+  Being in one of a team's projects doesn't open the team's wiki.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
   the editor, to save over theirs or to copy what you need before cancelling.
 - **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs
   from the page now, or the page as it was. The comparison is of the text; a change of formatting alone is only pointed
   out. **Restore this version** saves the old title and text as a new version, so nothing is lost.
-- Deleting a page moves it and the pages under it to the **Trash**, below the page list. Project admins can delete any
-  page, others only pages they created, and only when they also created everything under them.
+- Deleting a page moves it and the pages under it to the **Trash**, below the page list. Admins of whose wiki it is, and
+  admins above them, can delete any page, others only pages they created, and only when they also created everything
+  under them.
 - Restoring from the trash brings back what was deleted together, where it was, or at the top if the page above is still
-  deleted. Who can restore follows who can delete. Only project admins can **Delete forever**, which removes the pages
-  and their history. Viewers can read history, but not the trash.
-- Each project can turn the wiki off with its [features](#turn-off-features-a-project-doesnt-use).
+  deleted. Who can restore follows who can delete. Only admins can **Delete forever**, which removes the pages and their
+  history. Viewers can read history, but not the trash.
+- Each project can turn its wiki off with its [features](#turn-off-features-a-project-doesnt-use).
 - A page holds up to 1 MB, and a wiki up to 2,000 pages, those in the trash included.
+- Removing an organization, department, team or project removes its wiki.
 
 ### Turn off features a Project doesn't use
 

@@ -25,11 +25,18 @@ type wikiStub struct {
 	limit    int
 	image    thunderdome.ProjectImage
 	maxTotal int64
+	scope    thunderdome.WikiScope
 }
 
-func (s *wikiStub) ProjectWikiID(context.Context, string) (string, error) { return s.wikiID, nil }
+func (s *wikiStub) WikiID(_ context.Context, scope thunderdome.WikiScope) (string, error) {
+	s.scope = scope
+	return s.wikiID, nil
+}
 
-func (s *wikiStub) EnsureProjectWiki(context.Context, string) (string, error) { return "w1", nil }
+func (s *wikiStub) EnsureWiki(_ context.Context, scope thunderdome.WikiScope) (string, error) {
+	s.scope = scope
+	return "w1", nil
+}
 
 func (s *wikiStub) GetPage(context.Context, string, string) (*thunderdome.WikiPage, error) {
 	return &thunderdome.WikiPage{BodyHTML: "<p>saved</p>"}, nil
@@ -113,9 +120,9 @@ func TestWikiPageSaves(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &wikiStub{wikiID: tt.wikiID, err: tt.err}
-			handler, method := wikiService(stub).handleWikiPageUpdate(), http.MethodPut
+			handler, method := wikiService(stub).handleWikiPageUpdate("projectId"), http.MethodPut
 			if tt.create {
-				handler, method = wikiService(stub).handleWikiPageCreate(), http.MethodPost
+				handler, method = wikiService(stub).handleWikiPageCreate("projectId"), http.MethodPost
 			}
 
 			rec := serveProject(handler, method, tt.body, "REGISTERED", "MEMBER", path)
@@ -135,14 +142,14 @@ func TestWikiPageDelete(t *testing.T) {
 
 	for role, admin := range map[string]bool{"ADMIN": true, "MEMBER": false} {
 		stub := &wikiStub{wikiID: "w1"}
-		rec := serveProject(wikiService(stub).handleWikiPageDelete(), http.MethodDelete, "", "REGISTERED", role, path)
+		rec := serveProject(wikiService(stub).handleWikiPageDelete("projectId"), http.MethodDelete, "", "REGISTERED", role, path)
 
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, admin, stub.admin, role)
 	}
 
 	stub := &wikiStub{wikiID: "w1", err: thunderdome.ErrWikiPageForbidden}
-	rec := serveProject(wikiService(stub).handleWikiPageDelete(), http.MethodDelete, "", "REGISTERED", "MEMBER", path)
+	rec := serveProject(wikiService(stub).handleWikiPageDelete("projectId"), http.MethodDelete, "", "REGISTERED", "MEMBER", path)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 }
 
@@ -154,13 +161,13 @@ func TestWikiHistoryAndTrash(t *testing.T) {
 		return serveProject(handler, http.MethodGet, "", "REGISTERED", role, path)
 	}
 
-	rec := get(svc.handleGetWikiPageVersion(), "VIEWER", path)
+	rec := get(svc.handleGetWikiPageVersion("projectId"), "VIEWER", path)
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Contains(t, rec.Body.String(), "then")
 	assert.Equal(t, 2, stub.version)
 
 	for _, version := range []string{"0", "-1", "x", "9999999999"} {
-		rec = get(svc.handleGetWikiPageVersion(), "MEMBER",
+		rec = get(svc.handleGetWikiPageVersion("projectId"), "MEMBER",
 			map[string]string{"projectId": testProjectID, "pageId": testPageID, "version": version})
 		assert.Equal(t, http.StatusBadRequest, rec.Code, version)
 	}
@@ -169,40 +176,49 @@ func TestWikiHistoryAndTrash(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/?limit=5000", nil)
 	req.SetPathValue("projectId", testProjectID)
 	req.SetPathValue("pageId", testPageID)
-	svc.handleGetWikiPageVersions()(rec, req)
+	svc.handleGetWikiPageVersions("projectId")(rec, req)
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, wikiVersionsLimitMax, stub.limit)
 
-	rec = get(svc.handleGetWikiTrash(), "VIEWER", path)
+	rec = get(svc.handleGetWikiTrash("projectId"), "VIEWER", path)
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 	assert.Zero(t, stub.calls)
-	rec = get(svc.handleGetWikiTrash(), "MEMBER", path)
+	rec = get(svc.handleGetWikiTrash("projectId"), "MEMBER", path)
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, 1, stub.calls)
 
 	for role, admin := range map[string]bool{"ADMIN": true, "MEMBER": false} {
-		rec = serveProject(svc.handleWikiPageRestore(), http.MethodPost, "", "REGISTERED", role, path)
+		rec = serveProject(svc.handleWikiPageRestore("projectId"), http.MethodPost, "", "REGISTERED", role, path)
 		assert.Equal(t, http.StatusOK, rec.Code)
 		assert.Equal(t, admin, stub.admin, role)
 	}
 }
 
-func TestIsWikiPageWrite(t *testing.T) {
+func TestWikiBody(t *testing.T) {
 	tests := []struct {
-		method string
-		path   string
-		want   bool
+		method  string
+		path    string
+		page    bool
+		image   bool
+		project bool
 	}{
-		{http.MethodPost, "/p/api/projects/1/wiki/pages", true},
-		{http.MethodPut, "/p/api/projects/1/wiki/pages/2", true},
-		{http.MethodPut, "/p/api/projects/1/wiki/pages/2/position", false},
-		{http.MethodPost, "/p/api/projects/1/wiki/pages/2", false},
-		{http.MethodPatch, "/p/api/projects/1/wiki/pages/2", false},
-		{http.MethodPost, "/p/api/projects/1/items", false},
-		{http.MethodPost, "/p/api/teams/1/wiki/pages", false},
+		{http.MethodPost, "/p/api/projects/1/wiki/pages", true, false, true},
+		{http.MethodPut, "/p/api/projects/1/wiki/pages/2", true, false, true},
+		{http.MethodPost, "/p/api/projects/1/wiki/files", false, true, true},
+		{http.MethodPut, "/p/api/teams/1/wiki/pages/2", true, false, false},
+		{http.MethodPost, "/p/api/organizations/1/wiki/files", false, true, false},
+		{http.MethodPost, "/p/api/organizations/1/departments/2/wiki/pages", true, false, false},
+		{http.MethodPost, "/p/api/organizations/1/teams/2/wiki/pages", true, false, false},
+		{http.MethodPost, "/p/api/organizations/1/departments/2/teams/3/wiki/files", false, true, false},
+		{http.MethodPut, "/p/api/projects/1/wiki/pages/2/position", false, false, false},
+		{http.MethodPost, "/p/api/projects/1/wiki/pages/2", false, false, true},
+		{http.MethodPatch, "/p/api/projects/1/wiki/pages/2", false, false, true},
+		{http.MethodPost, "/p/api/projects/1/items", false, false, false},
+		{http.MethodPost, "/p/api/teams/1/users/wiki/pages", false, false, false},
+		{http.MethodPost, "/api/teams/1/wiki/pages", false, false, false},
 	}
 	for _, tt := range tests {
-		req := httptest.NewRequest(tt.method, tt.path, nil)
-		assert.Equal(t, tt.want, isWikiPageWrite(req, "/p"), tt.method+" "+tt.path)
+		page, image, project := wikiBody(httptest.NewRequest(tt.method, tt.path, nil), "/p")
+		assert.Equal(t, []bool{tt.page, tt.image, tt.project}, []bool{page, image, project}, tt.method+" "+tt.path)
 	}
 }

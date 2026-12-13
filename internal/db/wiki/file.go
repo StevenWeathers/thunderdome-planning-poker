@@ -13,12 +13,12 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// pruneProjectFiles removes the images of a project's wiki that nothing shows. An earlier save of a page counts, so
-// that restoring it brings its images back, as does the project's other rich text, which an image can be pasted into.
-// Uploads are kept for a day, so that one added to a page that hasn't been saved yet survives.
-const pruneProjectFiles = `DELETE FROM thunderdome.wiki_file f
+// pruneFiles removes the images of a wiki that nothing shows. An earlier save of a page counts, so that restoring it
+// brings its images back, as does a project's other rich text for its wiki, which an image can be pasted into. Uploads
+// are kept for a day, so that one added to a page that hasn't been saved yet survives.
+const pruneFiles = `DELETE FROM thunderdome.wiki_file f
 	USING thunderdome.wiki w
-	WHERE w.id = f.wiki_id AND w.project_id = $1 AND f.created_at < NOW() - INTERVAL '1 day'
+	WHERE w.id = f.wiki_id AND f.created_at < NOW() - INTERVAL '1 day'
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.wiki_page p
 			JOIN thunderdome.wiki_page_version v ON v.page_id = p.id
 			WHERE p.wiki_id = f.wiki_id AND strpos(v.body_html, f.id::text) > 0)
@@ -32,21 +32,67 @@ const pruneProjectFiles = `DELETE FROM thunderdome.wiki_file f
 
 // PruneProjectFiles removes the unused images of a project's wiki, which count towards the project's images
 func PruneProjectFiles(ctx context.Context, tx *sql.Tx, projectID string) error {
-	if _, err := tx.ExecContext(ctx, pruneProjectFiles, projectID); err != nil {
+	if _, err := tx.ExecContext(ctx, pruneFiles+` AND w.project_id = $1`, projectID); err != nil {
 		return fmt.Errorf("prune wiki images error: %w", err)
 	}
 
 	return nil
 }
 
-// CreateProjectImage stores an image in a project's wiki, returning its ID, unless the project's images, those of its
-// work items included, would then take up more than maxTotalBytes. The content type must already be checked.
-func (s *Service) CreateProjectImage(ctx context.Context, projectID string, wikiID string, userID string,
+// lockImages holds back other uploads that count towards the same total, until the transaction ends. A project's is the
+// lock work item images take too.
+func lockImages(ctx context.Context, tx *sql.Tx, scope thunderdome.WikiScope, wikiID string) error {
+	if scope.ProjectID == "" {
+		if _, err := tx.ExecContext(ctx,
+			`SELECT 1 FROM thunderdome.wiki WHERE id = $1 FOR NO KEY UPDATE`, wikiID,
+		); err != nil {
+			return fmt.Errorf("lock wiki error: %w", err)
+		}
+		return nil
+	}
+
+	var archived bool
+	err := tx.QueryRowContext(ctx,
+		`SELECT archived_at IS NOT NULL FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, scope.ProjectID,
+	).Scan(&archived)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrProjectNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("lock project error: %w", err)
+	}
+	if archived {
+		return thunderdome.ErrProjectArchived
+	}
+
+	return nil
+}
+
+// imagesSize is how much the images that count towards the same total take up. A project's are those of its work items
+// and its wiki, any other owner's are those of its wiki.
+func imagesSize(ctx context.Context, tx *sql.Tx, scope thunderdome.WikiScope, wikiID string) (int64, error) {
+	var total int64
+	query, id := `SELECT COALESCE(SUM(size), 0) FROM thunderdome.wiki_file WHERE wiki_id = $1`, wikiID
+	if scope.ProjectID != "" {
+		query, id = `SELECT (SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_image WHERE project_id = $1)
+			+ (SELECT COALESCE(SUM(f.size), 0) FROM thunderdome.wiki_file f
+				JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1)`, scope.ProjectID
+	}
+	if err := tx.QueryRowContext(ctx, query, id).Scan(&total); err != nil {
+		return 0, fmt.Errorf("get images size error: %w", err)
+	}
+
+	return total, nil
+}
+
+// CreateImage stores an image in the owner's wiki, returning its ID, unless the images counting towards the same total
+// would then take up more than maxTotalBytes. The content type must already be checked.
+func (s *Service) CreateImage(ctx context.Context, scope thunderdome.WikiScope, wikiID string, userID string,
 	image thunderdome.ProjectImage, maxTotalBytes int64,
 ) (string, error) {
 	var id string
 
-	// where the bytes go. They are kept before the project is locked, which is for as long as keeping them takes, and
+	// where the bytes go. They are kept before anything is locked, which is for as long as keeping them takes, and
 	// taken away again if the image isn't saved.
 	var place, key string
 	data := image.Data
@@ -72,31 +118,15 @@ func (s *Service) CreateProjectImage(ctx context.Context, projectID string, wiki
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	// the lock work item images take too, which keeps simultaneous uploads from passing the total together
-	var archived bool
-	err = tx.QueryRowContext(ctx,
-		`SELECT archived_at IS NOT NULL FROM thunderdome.project WHERE id = $1 FOR NO KEY UPDATE`, projectID,
-	).Scan(&archived)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", thunderdome.ErrProjectNotFound
-	}
-	if err != nil {
-		return "", fmt.Errorf("lock project error: %w", err)
-	}
-	if archived {
-		return "", thunderdome.ErrProjectArchived
-	}
-	if err := PruneProjectFiles(ctx, tx, projectID); err != nil {
+	if err := lockImages(ctx, tx, scope, wikiID); err != nil {
 		return "", err
 	}
-
-	var total int64
-	if err := tx.QueryRowContext(ctx,
-		`SELECT (SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_image WHERE project_id = $1)
-			+ (SELECT COALESCE(SUM(f.size), 0) FROM thunderdome.wiki_file f
-				JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1)`, projectID,
-	).Scan(&total); err != nil {
-		return "", fmt.Errorf("get project images size error: %w", err)
+	if _, err := tx.ExecContext(ctx, pruneFiles+` AND f.wiki_id = $1`, wikiID); err != nil {
+		return "", fmt.Errorf("prune wiki images error: %w", err)
+	}
+	total, err := imagesSize(ctx, tx, scope, wikiID)
+	if err != nil {
+		return "", err
 	}
 	if total+int64(len(image.Data)) > maxTotalBytes {
 		return "", thunderdome.ErrImageQuotaReached

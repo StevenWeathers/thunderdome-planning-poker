@@ -22,6 +22,8 @@
   interface Props {
     /** the API of whose wiki it is, such as /api/projects/{id} */
     apiPrefix: string;
+    /** the API images are sent to and read from, when that isn't the wiki's */
+    imagePrefix?: string;
     /** the address of the wiki, a page's is under it */
     basePath: string;
     /** the page to show */
@@ -34,7 +36,7 @@
     notifications: NotificationService;
   }
 
-  let { apiPrefix, basePath, pageId, canWrite, isAdmin, router, xfetch, notifications }: Props = $props();
+  let { apiPrefix, imagePrefix, basePath, pageId, canWrite, isAdmin, router, xfetch, notifications }: Props = $props();
 
   const pagesPath = $derived(`${apiPrefix}/wiki/pages`);
   // the trash has the address of a page, whose IDs can't be this
@@ -57,7 +59,7 @@
   // loaded when first needed, so that reading doesn't download the editor
   let editor = $state<Promise<typeof import('../forms/RichTextEditor.svelte')> | null>(null);
 
-  const uploadImage = $derived(projectImageUploader(xfetch, notifications, apiPrefix, 'wiki/files'));
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, imagePrefix ?? apiPrefix, 'wiki/files'));
   // images being sent, which the page isn't saved without
   let uploading = $state(false);
 
