@@ -1325,4 +1325,6 @@ type WikiDataSvc interface {
 	ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.WikiTrashedPage, error)
 	RestorePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
 	PurgePage(ctx context.Context, wikiID string, pageID string) error
+	CreateProjectImage(ctx context.Context, projectID string, wikiID string, userID string, image thunderdome.ProjectImage, maxTotalBytes int64) (string, error)
+	GetImage(ctx context.Context, wikiID string, imageID string) (*thunderdome.ProjectImage, error)
 }

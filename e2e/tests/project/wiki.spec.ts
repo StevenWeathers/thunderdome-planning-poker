@@ -3,6 +3,12 @@ import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectWikiPage } from "@fixtures/pages/project-wiki-page";
 import { uniqueSuffix } from "@fixtures/random";
 
+// a single black pixel, a real image as the browser reads it before sending it
+const pixel = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 // users seeded by createUser have this password
 const password = "kentRules!";
 
@@ -31,6 +37,20 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await wiki.addPageButton.click();
     await wiki.write("Handbook", "How we work");
     await expect(wiki.body).toContainText("How we work");
+
+    // an image, which the wiki keeps and serves
+    await wiki.editButton.click();
+    await page.getByRole("button", { name: "Insert image" }).click();
+    await page
+      .getByLabel("Image file")
+      .setInputFiles({ name: "pixel.png", mimeType: "image/png", buffer: pixel });
+    const picture = page.getByRole("img", { name: "pixel" });
+    await expect(picture).toHaveAttribute(
+      "src",
+      new RegExp(`/api/projects/${projectId}/wiki/files/`),
+    );
+    await wiki.saveButton.click();
+    await expect(wiki.body.getByRole("img", { name: "pixel" })).toHaveJSProperty("naturalWidth", 1);
 
     await wiki.addSubpageButton.click();
     await wiki.write("Onboarding", "Your first day");
@@ -102,6 +122,7 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await wiki.goto(projectId);
     await wiki.link("Handbook").click();
     await expect(wiki.body).toContainText("How we work");
+    await expect(wiki.body.getByRole("img", { name: "pixel" })).toHaveJSProperty("naturalWidth", 1);
     await expect(wiki.addPageButton).toHaveCount(0);
     await expect(wiki.editButton).toHaveCount(0);
   });

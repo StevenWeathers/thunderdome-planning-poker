@@ -11,6 +11,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -20,6 +21,8 @@ type Service struct {
 	DB                  *sql.DB
 	Logger              *otelzap.Logger
 	HTMLSanitizerPolicy *bluemonday.Policy
+	// Storage keeps images outside the database when the site is set to
+	Storage *storage.Store
 }
 
 // ProjectWikiID gets the ID of the project's wiki, empty when nothing has been written in it yet

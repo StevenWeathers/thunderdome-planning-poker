@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"errors"
 	"io"
 	"mime"
@@ -19,8 +20,8 @@ type projectImageResponse struct {
 	ID string `json:"id"`
 }
 
-// isImageUpload matches the one API route that takes a larger body than JSON requests, it applies its own limit
-// after confirming who is asking
+// isImageUpload matches the route that uploads a project's image, which takes a larger body than JSON requests and
+// applies its own limit after confirming who is asking
 func isImageUpload(r *http.Request, prefix string) bool {
 	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
 	if !ok || r.Method != http.MethodPost {
@@ -56,41 +57,16 @@ func (s *Service) handleProjectImageUpload() http.HandlerFunc {
 			return
 		}
 
-		// other sites can't send an image content type without the browser asking first
-		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || !strings.HasPrefix(mediaType, "image/") {
-			s.workItemFailure(w, r, "upload image", thunderdome.ErrImageInvalid)
-			return
-		}
-
-		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(imageTransferTimeout))
-		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, thunderdome.ProjectImageMaxBytes))
-		if err != nil {
-			var tooLarge *http.MaxBytesError
-			if errors.As(err, &tooLarge) {
-				err = thunderdome.ErrImageTooLarge
-			} else {
-				err = thunderdome.ErrImageInvalid
-			}
-			s.workItemFailure(w, r, "upload image", err)
-			return
-		}
-
-		// the bytes decide the type, not what the request claims, and the dimensions are checked without decoding
-		image, err := thunderdome.NewProjectImage(data)
+		image, err := readImageUpload(w, r)
 		if err != nil {
 			s.workItemFailure(w, r, "upload image", err)
 			return
 		}
 
-		paid, err := s.projectIsPaid(r.Context(), ids[0])
+		maxTotal, err := s.projectImagesLimit(r.Context(), ids[0])
 		if err != nil {
 			s.workItemFailure(w, r, "upload image", err)
 			return
-		}
-		var maxTotal int64 = thunderdome.ProjectImagesMaxFreeBytes
-		if paid {
-			maxTotal = thunderdome.ProjectImagesMaxTotalBytes
 		}
 
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
@@ -130,13 +106,51 @@ func (s *Service) handleGetProjectImage() http.HandlerFunc {
 			return
 		}
 
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
-		w.Header().Set("Content-Type", image.ContentType)
-		w.Header().Set("Content-Length", strconv.Itoa(len(image.Data)))
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-		// only the viewer's browser may keep it, and not for so long that lost access goes unnoticed
-		w.Header().Set("Cache-Control", "private, max-age=3600")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(image.Data)
+		serveImage(w, image)
 	}
+}
+
+// readImageUpload reads an image sent as the request body and checks that it is one that can be kept
+func readImageUpload(w http.ResponseWriter, r *http.Request) (thunderdome.ProjectImage, error) {
+	var none thunderdome.ProjectImage
+
+	// other sites can't send an image content type without the browser asking first
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || !strings.HasPrefix(mediaType, "image/") {
+		return none, thunderdome.ErrImageInvalid
+	}
+
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(imageTransferTimeout))
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, thunderdome.ProjectImageMaxBytes))
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return none, thunderdome.ErrImageTooLarge
+		}
+		return none, thunderdome.ErrImageInvalid
+	}
+
+	// the bytes decide the type, not what the request claims, and the dimensions are checked without decoding
+	return thunderdome.NewProjectImage(data)
+}
+
+// projectImagesLimit is the most the project's images may take up together
+func (s *Service) projectImagesLimit(ctx context.Context, projectID string) (int64, error) {
+	paid, err := s.projectIsPaid(ctx, projectID)
+	if err != nil || !paid {
+		return thunderdome.ProjectImagesMaxFreeBytes, err
+	}
+
+	return thunderdome.ProjectImagesMaxTotalBytes, nil
+}
+
+func serveImage(w http.ResponseWriter, image *thunderdome.ProjectImage) {
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
+	w.Header().Set("Content-Type", image.ContentType)
+	w.Header().Set("Content-Length", strconv.Itoa(len(image.Data)))
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	// only the viewer's browser may keep it, and not for so long that lost access goes unnoticed
+	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(image.Data)
 }

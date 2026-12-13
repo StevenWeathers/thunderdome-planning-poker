@@ -16,13 +16,15 @@ import (
 
 type wikiStub struct {
 	WikiDataSvc
-	wikiID  string
-	err     error
-	input   thunderdome.WikiPageInput
-	version int
-	admin   bool
-	calls   int
-	limit   int
+	wikiID   string
+	err      error
+	input    thunderdome.WikiPageInput
+	version  int
+	admin    bool
+	calls    int
+	limit    int
+	image    thunderdome.ProjectImage
+	maxTotal int64
 }
 
 func (s *wikiStub) ProjectWikiID(context.Context, string) (string, error) { return s.wikiID, nil }

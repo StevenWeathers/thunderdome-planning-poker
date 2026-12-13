@@ -471,7 +471,7 @@ func serve(embedUseOS bool) {
 		UserTitleDataSvc:           organizationService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
-		WikiDataSvc:                &wiki.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy},
+		WikiDataSvc:                &wiki.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs},
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
 		InviteCodeDataSvc:          inviteCodeDataSvc,

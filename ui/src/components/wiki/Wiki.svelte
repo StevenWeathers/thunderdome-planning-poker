@@ -10,6 +10,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import { projectImageUploader } from '../workitem/uploadImage';
   import { guardLeaving } from '../../leaveGuard';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
@@ -56,7 +57,12 @@
   // loaded when first needed, so that reading doesn't download the editor
   let editor = $state<Promise<typeof import('../forms/RichTextEditor.svelte')> | null>(null);
 
-  const dirty = () => form !== null && (title !== form.title || body !== form.body);
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, apiPrefix, 'wiki/files'));
+  // images being sent, which the page isn't saved without
+  let uploading = $state(false);
+
+  // an image on its way isn't in the body yet, but would be lost all the same
+  const dirty = () => form !== null && (uploading || title !== form.title || body !== form.body);
 
   const siblings = $derived(pages?.filter(other => other.parentId === page?.parentId) ?? []);
   const index = $derived(siblings.findIndex(other => other.id === page?.id));
@@ -75,6 +81,7 @@
     page = null;
     missing = false;
     form = null;
+    uploading = false;
     theirs = null;
     history = false;
     if (!id || id === 'trash') {
@@ -115,6 +122,7 @@
 
   function close() {
     form = null;
+    uploading = false;
     theirs = null;
   }
 
@@ -134,7 +142,7 @@
   }
 
   async function save(version = form?.version ?? 0) {
-    if (!form || !title.trim()) {
+    if (!form || !title.trim() || uploading) {
       return;
     }
     saving = true;
@@ -312,6 +320,8 @@
             content={form.body}
             label={$LL.wikiPageBody()}
             fullPage={true}
+            {uploadImage}
+            onBusy={(busy: boolean) => (uploading = busy)}
             onChange={(value: string) => (body = value)}
           />
         {/await}
@@ -319,7 +329,7 @@
         {#if theirs}
           <div class="rounded-lg border border-amber-400 p-3" role="alert">
             <p class="mb-2">{$LL.wikiChanged()}</p>
-            <SolidButton onClick={() => save(theirs!.version)} disabled={saving} testid="wiki-save-over">
+            <SolidButton onClick={() => save(theirs!.version)} disabled={saving || uploading} testid="wiki-save-over">
               {$LL.wikiSaveOver()}
             </SolidButton>
           </div>
@@ -336,7 +346,7 @@
         <div class="flex justify-end gap-2">
           <HollowButton onClick={cancel} testid="wiki-cancel">{$LL.cancel()}</HollowButton>
           {#if !theirs}
-            <SolidButton type="submit" disabled={saving || !title.trim()} testid="wiki-save">{$LL.save()}</SolidButton>
+            <SolidButton type="submit" disabled={saving || uploading || !title.trim()} testid="wiki-save">{$LL.save()}</SolidButton>
           {/if}
         </div>
       </form>
