@@ -500,6 +500,14 @@
     router.on(`${appRoutes.projects}/:projectId/timeline`, params => {
       showPage(() => import('./pages/project/ProjectTimeline.svelte'), params, 'project-timeline');
     });
+    if (AppConfig.FeatureWiki) {
+      router.on(`${appRoutes.projects}/:projectId/wiki`, params => {
+        showPage(() => import('./pages/project/ProjectWiki.svelte'), params, 'project-wiki');
+      });
+      router.on(`${appRoutes.projects}/:projectId/wiki/:pageId`, params => {
+        showPage(() => import('./pages/project/ProjectWiki.svelte'), params, 'project-wiki');
+      });
+    }
     router.on(`${appRoutes.projects}/:projectId/releases`, params => {
       showPage(() => import('./pages/project/ProjectReleases.svelte'), params, 'project-releases');
     });

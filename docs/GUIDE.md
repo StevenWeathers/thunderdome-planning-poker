@@ -1359,10 +1359,29 @@ project's **Settings**, name it and save. Saving needs a subscription of the tea
 - Through the API, list the templates at `/project-templates` of an organization, department or team, and save from a
   project with `POST /api/projects/{projectId}/project-templates`. Pass a template's ID as `templateId` when creating a
   project. `disabledFeatures` then takes the place of the template's own list when it is sent, even when empty.
+### Wiki
+
+A project's wiki is for writing that outlasts a sprint: decisions, how the team works, notes on the thing being built. It
+is new and still being built, so it is off unless the `feature.wiki` setting is enabled, see
+[Configuration](CONFIGURATION.md). It is free.
+
+- Open **Wiki** in the project's sidebar. **Add page** starts a page at the top, and **Add subpage** one under the page
+  you are reading. A page has a title and a body written in [the text editor](#writing-in-the-text-editor). Pages can't
+  hold images or files yet.
+- Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
+- Everyone who can open the project reads its wiki. Members write; viewers only read, and so does everyone once the
+  project is [archived](#archive-a-project).
+- If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
+  the editor, to save over theirs or to copy what you need before cancelling.
+- Deleting a page also deletes the pages under it. Project admins can delete any page, others only pages they created,
+  and only when they also created everything under them.
+- Each project can turn the wiki off with its [features](#turn-off-features-a-project-doesnt-use).
+- A page holds up to 1 MB, and a wiki up to 2,000 pages, deleted ones included.
+
 ### Turn off features a Project doesn't use
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
-Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros and Storyboards. Everything is on to begin with.
+Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros, Storyboards and Wiki. Everything is on to begin with.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
   items have no release field, and without Time tracking there is no logging work or original estimate.

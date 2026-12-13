@@ -30,6 +30,7 @@ runs:
         FEATURE_PROJECT_IMAGE_UPLOADS: "true"
         FEATURE_PROJECT_ATTACHMENTS: "true"
         FEATURE_PROJECT_OUTBOUND_WEBHOOKS: "true"
+        FEATURE_WIKI: "true"
         FEATURE_USER_AVATAR_UPLOADS: "true"
         AUTH_ORG_SSO_ENABLED: "true"
         # files are attached to work items only where they are kept outside the database

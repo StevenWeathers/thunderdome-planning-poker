@@ -26,7 +26,8 @@ export type ProjectFeature =
   | 'timeTracking'
   | 'poker'
   | 'retros'
-  | 'storyboards';
+  | 'storyboards'
+  | 'wiki';
 
 export type ProjectMeta = {
   disabledFeatures?: ProjectFeature[];

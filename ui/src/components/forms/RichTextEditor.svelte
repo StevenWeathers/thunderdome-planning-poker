@@ -52,9 +52,11 @@
     flush?: boolean;
     /** who can be mentioned by typing @ */
     people?: { id: string; name: string }[];
+    /** grows with what is written instead of scrolling within itself, keeping the toolbar in view */
+    fullPage?: boolean;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, flush = false, people = [] }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, flush = false, people = [], fullPage = false }: Props = $props();
 
   const listId = $props.id();
   // what follows the @ or / at the cursor, null when there is none
@@ -358,7 +360,9 @@
     : 'rounded-lg border border-gray-300 dark:border-gray-600'}"
 >
   <div
-    class="flex flex-wrap items-center gap-1 border-b border-gray-300 p-1 dark:border-gray-600"
+    class="flex flex-wrap items-center gap-1 border-b border-gray-300 p-1 dark:border-gray-600 {fullPage
+      ? 'sticky top-0 z-10 rounded-t-lg bg-white dark:bg-gray-900'
+      : ''}"
     role="toolbar"
     aria-label={$LL.richTextToolbar()}
   >
@@ -545,7 +549,9 @@
     <div
       bind:this={root}
       {id}
-      class="rich-text max-h-96 min-h-32 overflow-y-auto break-words px-3 py-2 focus:outline-none"
+      class="rich-text break-words px-3 py-2 focus:outline-none {fullPage
+        ? 'min-h-[50vh]'
+        : 'max-h-96 min-h-32 overflow-y-auto'}"
       contenteditable="true"
       role="textbox"
       tabindex="0"

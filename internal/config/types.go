@@ -152,6 +152,8 @@ type Feature struct {
 	StoryboardAttachments bool `mapstructure:"storyboard_attachments"`
 	// ProjectOutboundWebhooks allows projects to tell addresses of what happens in them
 	ProjectOutboundWebhooks bool `mapstructure:"project_outbound_webhooks"`
+	// Wiki gives projects a wiki
+	Wiki bool `mapstructure:"wiki"`
 	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories
 	StoryImageImport bool `mapstructure:"story_image_import"`
 }

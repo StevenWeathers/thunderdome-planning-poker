@@ -1098,6 +1098,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/board-settings", projectUser(a.handleGetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/board-settings", projectAdmin(a.handleSetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/features", projectAdmin(a.handleSetProjectFeatures()))
+		if a.Config.FeatureWiki {
+			// viewers read, and an archived project's pages can't be changed
+			wikiPages := prefix + "/api/projects/{projectId}/wiki/pages"
+			router.Handle("GET "+wikiPages, projectUser(a.handleGetWikiPages()))
+			router.Handle("POST "+wikiPages, projectUser(a.handleWikiPageCreate()))
+			router.Handle("GET "+wikiPages+"/{pageId}", projectUser(a.handleGetWikiPage()))
+			router.Handle("PUT "+wikiPages+"/{pageId}", projectUser(a.handleWikiPageUpdate()))
+			router.Handle("PUT "+wikiPages+"/{pageId}/position", projectUser(a.handleWikiPageMove()))
+			router.Handle("DELETE "+wikiPages+"/{pageId}", projectUser(a.handleWikiPageDelete()))
+		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))
 		// saved views are the person's own, so viewers keep theirs as they follow items
