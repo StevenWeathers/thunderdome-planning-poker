@@ -308,7 +308,7 @@ func isProjectImportFileUpload(r *http.Request, prefix string) bool {
 // handleProjectImportFileStart starts an import of the issues in an uploaded file
 //
 //	@Summary		Start Project Import From File
-//	@Description	starts importing the issues of a CSV file, or of a Jira XML export, into a project. The file is
+//	@Description	starts importing the issues of a CSV file, of a Jira XML export or of a Trello board's JSON export. The file is
 //	@Description	the request body, up to 10 MB, and the issues are staged to be looked at before anything is written.
 //	@Description	A project has one import at a time. Needs the project's owner to be subscribed. API keys can't be
 //	@Description	used.
@@ -316,7 +316,7 @@ func isProjectImportFileUpload(r *http.Request, prefix string) bool {
 //	@Accept			octet-stream
 //	@Produce		json
 //	@Param			projectId	path	string	true	"the project ID"
-//	@Param			format		query	string	true	"the kind of file"	Enums(csv, jira_xml)
+//	@Param			format		query	string	true	"the kind of file"	Enums(csv, jira_xml, trello_json)
 //	@Success		201			object	standardJsonResponse{data=thunderdome.ProjectImport}
 //	@Failure		400			object	standardJsonResponse{}
 //	@Failure		403			object	standardJsonResponse{}
@@ -331,19 +331,26 @@ func (s *Service) handleProjectImportFileStart() http.HandlerFunc {
 		}
 
 		var parse func([]byte) ([]thunderdome.ImportItem, error)
-		var provider string
+		var source thunderdome.ProjectImport
 		switch r.URL.Query().Get("format") {
 		case "csv":
-			provider, parse = thunderdome.ImportProviderCSV, importfile.ParseCSV
+			source.Provider, parse = thunderdome.ImportProviderCSV, importfile.ParseCSV
 			if !s.Config.AllowCsvImport {
 				s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileDisabled)
 				return
 			}
 		case "jira_xml":
-			provider, parse = thunderdome.ImportProviderJiraXML, importfile.ParseJiraXML
+			source.Provider, parse = thunderdome.ImportProviderJiraXML, importfile.ParseJiraXML
 			if !s.Config.AllowJiraImport {
 				s.connectionFailure(w, r, "handleProjectImportFileStart", thunderdome.ErrImportFileDisabled)
 				return
+			}
+		case "trello_json":
+			source.Provider, source.BaseURL = thunderdome.ImportProviderTrello, thunderdome.ImportTrelloBaseURL
+			parse = func(data []byte) ([]thunderdome.ImportItem, error) {
+				board, items, err := importfile.ParseTrelloJSON(data)
+				source.ContainerKey = board
+				return items, err
 			}
 		default:
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrImportFileInvalid.Error()))
@@ -370,7 +377,7 @@ func (s *Service) handleProjectImportFileStart() http.HandlerFunc {
 		}
 
 		started, err := s.IntegrationSvc.StartFileImport(r.Context(), integrationActor(r.Context()),
-			r.PathValue("projectId"), provider, items)
+			r.PathValue("projectId"), source, items)
 		if err != nil {
 			s.connectionFailure(w, r, "handleProjectImportFileStart", err)
 			return

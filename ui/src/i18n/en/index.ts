@@ -3143,6 +3143,21 @@ const en: BaseTranslation = {
   projectImportStatePlanned: 'planned',
   projectImportStateReleased: 'released',
   projectImportStateUpcoming: 'upcoming',
+  projectImportSourceTrello: 'Trello board file',
+  projectImportTrelloIntro:
+    'A JSON export of a Trello board, up to 10 MB: in the board menu choose Print, export, and share, then Export as JSON. Files attached to cards become web links, and archived cards can be left out.',
+  projectImportFileTrello: 'Trello board JSON file',
+  projectImportArchived: 'Archived cards',
+  projectImportArchivedInclude: 'Import the {count} archived cards as archived work items',
+  projectImportFindingCommentsMissing:
+    '{count} cards have more comments than the export holds. Trello only exports the latest activity of a board.',
+  projectImportFindingChecklistCut: '{count} cards have checklist items over 255 characters, which are cut short.',
+  projectImportFindingChecklistOver: '{count} cards have more than 100 checklist items. Only the first 100 are kept.',
+  projectImportFindingWebLinksOver:
+    '{count} cards have attachments that cannot become web links, or more than 50. They are left out.',
+  projectImportFindingFilesLinked:
+    '{count} cards have uploaded files. They are linked to Trello rather than copied, and opening them needs access there.',
+  projectImportFindingCustomFields: '{count} cards have custom field values, which are not imported.',
   projectImportFindingReleasesDropped:
     '{count} issues are to be fixed in more than one version. A work item has one release, so each is put in the latest.',
   projectImportFindingSprintsNotStarted:

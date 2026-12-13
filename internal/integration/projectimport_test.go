@@ -451,7 +451,7 @@ func TestStartingAFileImport(t *testing.T) {
 	t.Run("stages the issues as ready, with what they hold", func(t *testing.T) {
 		service, imports := importService(httptest.NewServer(http.NotFoundHandler()), true)
 
-		started, err := service.StartFileImport(ctx, me, "project", thunderdome.ImportProviderCSV, items)
+		started, err := service.StartFileImport(ctx, me, "project", thunderdome.ProjectImport{Provider: thunderdome.ImportProviderCSV}, items)
 
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.ImportStateReady, started.State)
@@ -468,7 +468,7 @@ func TestStartingAFileImport(t *testing.T) {
 		service, imports := importService(httptest.NewServer(http.NotFoundHandler()), true)
 		imports.imp.ID = "going"
 
-		_, err := service.StartFileImport(ctx, me, "project", thunderdome.ImportProviderCSV, items)
+		_, err := service.StartFileImport(ctx, me, "project", thunderdome.ProjectImport{Provider: thunderdome.ImportProviderCSV}, items)
 
 		assert.ErrorIs(t, err, thunderdome.ErrImportActive)
 	})
@@ -476,10 +476,10 @@ func TestStartingAFileImport(t *testing.T) {
 	t.Run("needs issues, and no more than an import reads", func(t *testing.T) {
 		service, _ := importService(httptest.NewServer(http.NotFoundHandler()), true)
 
-		_, err := service.StartFileImport(ctx, me, "project", thunderdome.ImportProviderCSV, nil)
+		_, err := service.StartFileImport(ctx, me, "project", thunderdome.ProjectImport{Provider: thunderdome.ImportProviderCSV}, nil)
 		assert.ErrorIs(t, err, thunderdome.ErrImportFileEmpty)
 
-		_, err = service.StartFileImport(ctx, me, "project", thunderdome.ImportProviderCSV,
+		_, err = service.StartFileImport(ctx, me, "project", thunderdome.ProjectImport{Provider: thunderdome.ImportProviderCSV},
 			make([]thunderdome.ImportItem, thunderdome.ImportMaxItems+1))
 		assert.ErrorIs(t, err, thunderdome.ErrImportFileTooMany)
 	})

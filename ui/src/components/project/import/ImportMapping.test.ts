@@ -146,6 +146,7 @@ describe('ImportMapping', () => {
       people: { a: 'user-ada' },
       fields: {},
       includeAttachments: false,
+      includeArchived: false,
     });
 
     await userEvent.click(page.getByTestId('import-run'));
@@ -583,5 +584,34 @@ describe('ImportMapping custom fields', () => {
 
     const [save] = calls(xfetch, 'PUT');
     expect(save[1].body.fields).toEqual(expect.objectContaining({ Customer: 'create' }));
+  });
+});
+
+describe('ImportMapping archived cards', () => {
+  const board = imported({
+    containerKey: 'Product board',
+    summary: {
+      ...imported().summary!,
+      archived: 2,
+      statuses: [
+        { name: 'Backlog', count: 5, category: 'todo' },
+        { name: 'Old', count: 2, category: 'todo', archivedOnly: true },
+      ],
+    },
+  });
+
+  it('includes them unless asked not to, and needs no match for a list only they are in', async () => {
+    const { xfetch } = setup({}, board);
+
+    await expect.element(page.getByTestId('import-include-archived')).toBeChecked();
+    await expect.element(page.getByTestId('map-status-Old')).toBeInTheDocument();
+    await expect.element(page.getByTestId('import-preview-button')).toBeDisabled();
+
+    await userEvent.click(page.getByTestId('import-include-archived'));
+
+    await expect.element(page.getByTestId('map-status-Old')).not.toBeInTheDocument();
+    await userEvent.click(page.getByTestId('import-preview-button'));
+    await vi.waitFor(() => expect(calls(xfetch, 'PUT')).toHaveLength(1));
+    expect(calls(xfetch, 'PUT')[0][1].body.includeArchived).toBe(false);
   });
 });

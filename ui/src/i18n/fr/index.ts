@@ -3194,6 +3194,24 @@ const fr: Translation = {
   projectImportStatePlanned: 'planifié',
   projectImportStateReleased: 'publiée',
   projectImportStateUpcoming: 'à venir',
+  projectImportSourceTrello: 'Fichier de tableau Trello',
+  projectImportTrelloIntro:
+    "Un export JSON d'un tableau Trello, jusqu'à 10 Mo : dans le menu du tableau, choisissez Imprimer, exporter et partager, puis Exporter en JSON. Les fichiers joints aux cartes deviennent des liens web, et les cartes archivées peuvent être laissées de côté.",
+  projectImportFileTrello: 'Fichier JSON du tableau Trello',
+  projectImportArchived: 'Cartes archivées',
+  projectImportArchivedInclude: 'Importer les {count} cartes archivées comme éléments de travail archivés',
+  projectImportFindingCommentsMissing:
+    "{count} cartes ont plus de commentaires que l'export n'en contient. Trello n'exporte que l'activité la plus récente d'un tableau.",
+  projectImportFindingChecklistCut:
+    '{count} cartes ont des éléments de checklist de plus de 255 caractères, qui sont tronqués.',
+  projectImportFindingChecklistOver:
+    '{count} cartes ont plus de 100 éléments de checklist. Seuls les 100 premiers sont conservés.',
+  projectImportFindingWebLinksOver:
+    '{count} cartes ont des pièces jointes qui ne peuvent pas devenir des liens web, ou plus de 50. Elles sont laissées de côté.',
+  projectImportFindingFilesLinked:
+    "{count} cartes ont des fichiers téléversés. Ils sont liés à Trello au lieu d'être copiés, et les ouvrir nécessite un accès là-bas.",
+  projectImportFindingCustomFields:
+    '{count} cartes ont des valeurs de champs personnalisés, qui ne sont pas importées.',
   projectImportFindingReleasesDropped:
     '{count} tickets doivent être corrigés dans plus d’une version. Un élément de travail a une version, chacun est donc mis dans la plus récente.',
   projectImportFindingSprintsNotStarted:

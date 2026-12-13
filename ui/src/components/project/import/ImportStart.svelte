@@ -20,7 +20,7 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'csv' | 'jira_xml';
+  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'csv' | 'jira_xml' | 'trello_json';
 
   // what can be imported from, besides a connection to Jira, GitHub, GitLab, Forgejo or Linear, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
@@ -31,6 +31,7 @@
     { id: 'linear', label: $LL.projectImportSourceLinear() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
     ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
+    { id: 'trello_json', label: $LL.projectImportSourceTrello() },
   ]);
 
   let source = $state<Source>('jira');
@@ -73,7 +74,7 @@
     </fieldset>
   {/if}
 
-  {#if source === 'csv' || source === 'jira_xml'}
+  {#if source === 'csv' || source === 'jira_xml' || source === 'trello_json'}
     {#key source}
       <ImportFileStart {projectId} format={source} {onstarted} {xfetch} {notifications} />
     {/key}

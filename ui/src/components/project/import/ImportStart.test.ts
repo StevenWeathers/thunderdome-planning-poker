@@ -189,6 +189,21 @@ describe('ImportStart Jira XML source', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/imports/file?format=jira_xml', expect.anything());
   });
 
+  it('offers a Trello board file, and sends it as one', async () => {
+    const { xfetch, onstarted } = setup();
+
+    await userEvent.click(page.getByRole('radio', { name: 'Trello board file' }));
+    await expect.element(page.getByText(/JSON export of a Trello board/)).toBeInTheDocument();
+    await userEvent.upload(
+      page.getByTestId('import-file-input'),
+      new File(['{}'], 'board.json', { type: 'application/json' }),
+    );
+    await userEvent.click(page.getByTestId('import-file-read'));
+
+    await vi.waitFor(() => expect(onstarted).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/imports/file?format=trello_json', expect.anything());
+  });
+
   it('forgets the file chosen when the source is changed', async () => {
     AppConfig.AllowCsvImport = true;
     AppConfig.AllowJiraImport = true;

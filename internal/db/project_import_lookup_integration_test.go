@@ -34,7 +34,7 @@ func TestMakingTheEntriesAnImportAsksForInTheProjectsOwner(t *testing.T) {
 	}
 
 	makeEntry := func(kind thunderdome.ItemLookupKind, name string, category string, order int) (*thunderdome.ItemLookup, error) {
-		entry := &thunderdome.ItemLookup{Name: name, Description: "Made by an import from Jira", Category: category, SortOrder: order}
+		entry := &thunderdome.ItemLookup{Name: name, Description: "Made by an import", Category: category, SortOrder: order}
 		require.NoError(t, thunderdome.NormalizeItemLookup(entry))
 
 		return entry, items.CreateImportLookup(ctx, projectID, kind, entry)

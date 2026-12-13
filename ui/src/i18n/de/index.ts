@@ -3193,6 +3193,24 @@ const de: Translation = {
   projectImportStatePlanned: 'geplant',
   projectImportStateReleased: 'veröffentlicht',
   projectImportStateUpcoming: 'bevorstehend',
+  projectImportSourceTrello: 'Trello-Board-Datei',
+  projectImportTrelloIntro:
+    'Ein JSON-Export eines Trello-Boards, bis zu 10 MB: Wähle im Board-Menü Drucken, exportieren und teilen und dann Als JSON exportieren. An Karten angehängte Dateien werden zu Weblinks, und archivierte Karten können ausgelassen werden.',
+  projectImportFileTrello: 'JSON-Datei des Trello-Boards',
+  projectImportArchived: 'Archivierte Karten',
+  projectImportArchivedInclude: 'Die {count} archivierten Karten als archivierte Arbeitselemente importieren',
+  projectImportFindingCommentsMissing:
+    '{count} Karten haben mehr Kommentare, als der Export enthält. Trello exportiert nur die neuesten Aktivitäten eines Boards.',
+  projectImportFindingChecklistCut:
+    '{count} Karten haben Checklistenpunkte mit mehr als 255 Zeichen, die gekürzt werden.',
+  projectImportFindingChecklistOver:
+    '{count} Karten haben mehr als 100 Checklistenpunkte. Nur die ersten 100 werden übernommen.',
+  projectImportFindingWebLinksOver:
+    '{count} Karten haben Anhänge, die nicht zu Weblinks werden können, oder mehr als 50. Sie werden ausgelassen.',
+  projectImportFindingFilesLinked:
+    '{count} Karten haben hochgeladene Dateien. Sie werden zu Trello verlinkt statt kopiert, und zum Öffnen ist dort Zugriff nötig.',
+  projectImportFindingCustomFields:
+    '{count} Karten haben Werte in benutzerdefinierten Feldern, die nicht importiert werden.',
   projectImportFindingReleasesDropped:
     '{count} Vorgänge sollen in mehr als einer Version behoben werden. Ein Arbeitselement hat ein Release, daher kommt jedes in das neueste.',
   projectImportFindingSprintsNotStarted:

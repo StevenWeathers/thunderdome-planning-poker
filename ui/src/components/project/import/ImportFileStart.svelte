@@ -14,7 +14,7 @@
   interface Props {
     projectId: string;
     /** the kind of file, as the server names it */
-    format: 'csv' | 'jira_xml';
+    format: 'csv' | 'jira_xml' | 'trello_json';
     /** called with the import once it has started */
     onstarted: (started: ProjectImport) => void;
     xfetch: ApiClient;
@@ -26,7 +26,22 @@
   let file = $state<File | null>(null);
   let starting = $state(false);
 
-  const accept = $derived(format === 'csv' ? '.csv,text/csv' : '.xml,text/xml,application/xml');
+  // what each kind of file is picked by, and how it is introduced
+  const kind = $derived(
+    {
+      csv: { accept: '.csv,text/csv', intro: $LL.projectImportCsvIntro(), label: $LL.projectImportFile() },
+      jira_xml: {
+        accept: '.xml,text/xml,application/xml',
+        intro: $LL.projectImportJiraXmlIntro(),
+        label: $LL.projectImportFileXml(),
+      },
+      trello_json: {
+        accept: '.json,application/json',
+        intro: $LL.projectImportTrelloIntro(),
+        label: $LL.projectImportFileTrello(),
+      },
+    }[format],
+  );
 
   function pick(event: Event) {
     const chosen = (event.currentTarget as HTMLInputElement).files?.[0] ?? null;
@@ -59,7 +74,7 @@
 
 <form onsubmit={start} class="space-y-4" data-testid="import-file-start">
   <p class="text-gray-700 dark:text-gray-300">
-    {format === 'csv' ? $LL.projectImportCsvIntro() : $LL.projectImportJiraXmlIntro()}
+    {kind.intro}
   </p>
 
   <div class="flex items-center gap-3">
@@ -69,9 +84,9 @@
         type="file"
         id="project-import-file"
         class="hidden"
-        {accept}
+        accept={kind.accept}
         onchange={pick}
-        aria-label={format === 'csv' ? $LL.projectImportFile() : $LL.projectImportFileXml()}
+        aria-label={kind.label}
         data-testid="import-file-input"
       />
     </HollowButton>

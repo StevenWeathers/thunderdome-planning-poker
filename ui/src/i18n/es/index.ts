@@ -3168,6 +3168,23 @@ const es: Translation = {
   projectImportStatePlanned: 'planificado',
   projectImportStateReleased: 'publicada',
   projectImportStateUpcoming: 'próxima',
+  projectImportSourceTrello: 'Archivo de tablero de Trello',
+  projectImportTrelloIntro:
+    'Una exportación JSON de un tablero de Trello, de hasta 10 MB: en el menú del tablero elige Imprimir, exportar y compartir y después Exportar como JSON. Los archivos adjuntos a las tarjetas pasan a ser enlaces web, y las tarjetas archivadas se pueden omitir.',
+  projectImportFileTrello: 'Archivo JSON del tablero de Trello',
+  projectImportArchived: 'Tarjetas archivadas',
+  projectImportArchivedInclude: 'Importar las {count} tarjetas archivadas como elementos de trabajo archivados',
+  projectImportFindingCommentsMissing:
+    '{count} tarjetas tienen más comentarios de los que contiene la exportación. Trello solo exporta la actividad más reciente de un tablero.',
+  projectImportFindingChecklistCut:
+    '{count} tarjetas tienen elementos de lista de control de más de 255 caracteres, que se recortan.',
+  projectImportFindingChecklistOver:
+    '{count} tarjetas tienen más de 100 elementos de lista de control. Solo se conservan los 100 primeros.',
+  projectImportFindingWebLinksOver:
+    '{count} tarjetas tienen adjuntos que no pueden ser enlaces web, o más de 50. Se omiten.',
+  projectImportFindingFilesLinked:
+    '{count} tarjetas tienen archivos subidos. Se enlazan a Trello en lugar de copiarse, y para abrirlos hace falta acceso allí.',
+  projectImportFindingCustomFields: '{count} tarjetas tienen valores en campos personalizados, que no se importan.',
   projectImportFindingReleasesDropped:
     '{count} incidencias se corregirán en más de una versión. Un elemento de trabajo tiene una versión, así que cada uno va a la más reciente.',
   projectImportFindingSprintsNotStarted:

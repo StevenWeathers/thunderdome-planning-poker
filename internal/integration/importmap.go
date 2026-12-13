@@ -129,7 +129,7 @@ func newEntry(name string, category string) (*thunderdome.ItemLookup, bool) {
 }
 
 // importedDescription says where an entry the import made came from
-const importedDescription = "Made by an import from Jira"
+const importedDescription = "Made by an import"
 
 // keyTaken says whether an entry with the key exists, hidden or not, as a new one couldn't be made
 func keyTaken(entries []*thunderdome.ItemLookup, key string) bool {
@@ -157,6 +157,8 @@ func ValidateMapping(summary thunderdome.ImportSummary, mapping thunderdome.Impo
 		for _, c := range counts {
 			names[c.Name] = true
 			id, ok := chosen[c.Name]
+			// nothing is written with a status that only the issues being left out have
+			optional := optional || leftOut(c, mapping)
 			switch {
 			case id == thunderdome.ImportMappingCreate:
 				category, can := makeable(c)
@@ -310,6 +312,11 @@ func (s *Service) createFields(ctx context.Context, projectID string, mapping th
 	return mapping, nil
 }
 
+// leftOut says whether only issues that aren't imported use the name
+func leftOut(c thunderdome.ImportCount, mapping thunderdome.ImportMapping) bool {
+	return c.ArchivedOnly && !mapping.IncludeArchived
+}
+
 // categoryOf is the category a status made for a name of Jira's has
 func categoryOf(c thunderdome.ImportCount) string {
 	switch c.Category {
@@ -334,6 +341,9 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 		level[item.Key] = levels[mapping.Types[item.Type]]
 	}
 
+	if !mapping.IncludeArchived {
+		items = slices.DeleteFunc(slices.Clone(items), func(i thunderdome.ImportItem) bool { return i.Archived })
+	}
 	preview := thunderdome.ImportPreview{Create: len(items)}
 	if mapping.IncludeAttachments {
 		preview.Pictures = summary.Pictures
@@ -375,6 +385,11 @@ func PreviewMapping(items []thunderdome.ImportItem, summary thunderdome.ImportSu
 	preview.NewTypes, preview.NewStatuses, preview.NewPriorities = count(mapping.Types), count(mapping.Statuses),
 		count(mapping.Priorities)
 	preview.NewFields = count(mapping.Fields)
+	for _, status := range summary.Statuses {
+		if leftOut(status, mapping) && mapping.Statuses[status.Name] == thunderdome.ImportMappingCreate {
+			preview.NewStatuses--
+		}
+	}
 
 	return preview
 }
@@ -434,7 +449,7 @@ func (s *Service) createEntries(ctx context.Context, projectID string, summary t
 		}
 	}
 	for _, c := range statuses {
-		if mapping.Statuses[c.Name] != thunderdome.ImportMappingCreate {
+		if mapping.Statuses[c.Name] != thunderdome.ImportMappingCreate || leftOut(c, mapping) {
 			continue
 		}
 		if err := makeEntry(thunderdome.ItemLookupStatus, mapping.Statuses, c, categoryOf(c), nextStatus()); err != nil {
@@ -632,6 +647,7 @@ func withoutCreating(mapping *thunderdome.ImportMapping, canCreate bool) *thunde
 	return &thunderdome.ImportMapping{
 		Types: clean(mapping.Types), Statuses: clean(mapping.Statuses), Priorities: clean(mapping.Priorities),
 		People: mapping.People, Fields: clean(mapping.Fields),
+		IncludeAttachments: mapping.IncludeAttachments, IncludeArchived: mapping.IncludeArchived,
 	}
 }
 
