@@ -67,7 +67,10 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await expect(other.projectPage.row("Open work")).toBeVisible();
     await expect(other.projectPage.row("Hidden work")).toHaveCount(0);
     await expect(other.projectPage.createButton).toHaveCount(0);
-    await expect(other.projectPage.row("Open work").getByRole("button")).toHaveCount(0);
+    // the favorite star is the only button, none that change the project
+    await expect(other.projectPage.row("Open work").getByRole("button")).toHaveAccessibleName(
+      "Add Open work to favorites",
+    );
     await other.context.close();
   });
 
@@ -112,14 +115,18 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await expect(projectPage.row("Own work").getByTestId("project-visibility")).toHaveCount(0);
     // the organization's project is changed through the organization
     await expect(projectPage.row("Shared work")).toBeVisible();
-    await expect(projectPage.row("Shared work").getByRole("button")).toHaveCount(0);
+    await expect(projectPage.row("Shared work").getByRole("button")).toHaveAccessibleName(
+      "Add Shared work to favorites",
+    );
 
     const other = await signInAs(browser, member.email);
     await other.page.goto(projectsPath);
     await expect(other.projectPage.row("Own work")).toBeVisible();
     await expect(other.projectPage.row("Shared work")).toBeVisible();
     await expect(other.projectPage.createButton).toHaveCount(0);
-    await expect(other.projectPage.row("Own work").getByRole("button")).toHaveCount(0);
+    await expect(other.projectPage.row("Own work").getByRole("button")).toHaveAccessibleName(
+      "Add Own work to favorites",
+    );
     await other.context.close();
   });
 
