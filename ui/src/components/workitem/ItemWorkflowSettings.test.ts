@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import ItemWorkflowSettings from './ItemWorkflowSettings.svelte';
 import { canMoveStatus, workflowErrorMessage } from './itemLookups';
 import LL from '../../i18n/i18n-svelte';
-import type { ItemLookup, ItemLookups, ItemWorkflow } from '../../types/workitem';
+import { rememberCustomFields } from './customFields';
+import type { CustomField, ItemLookup, ItemLookups, ItemWorkflow } from '../../types/workitem';
 
 function entry(overrides: Partial<ItemLookup>): ItemLookup {
   return {
@@ -36,12 +37,28 @@ const lookups: ItemLookups = {
   priorities: [],
 };
 
-function setup(workflows: ItemWorkflow[], canManage = true) {
+const severity = {
+  id: 'sev',
+  name: 'Severity',
+  type: 'select',
+  options: ['Low'],
+  sortOrder: 0,
+  createdAt: '',
+} as const;
+
+function setup(workflows: ItemWorkflow[], canManage = true, customFields: CustomField[] = []) {
   const xfetch = vi.fn((url: string, config?: any) =>
     Promise.resolve({ json: () => Promise.resolve({ data: config?.method ? {} : workflows }) } as Response),
   );
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  render(ItemWorkflowSettings, { xfetch, notifications, apiPrefix: '/api/teams/1', lookups, canManage });
+  render(ItemWorkflowSettings, {
+    xfetch,
+    notifications,
+    apiPrefix: '/api/teams/1',
+    lookups,
+    canManage,
+    customFields,
+  });
 
   return { xfetch, notifications };
 }
@@ -63,6 +80,42 @@ describe('ItemWorkflowSettings', () => {
     await expect.element(summary).toHaveTextContent('Needs Story points');
     expect(page.getByRole('checkbox').query()).toBeNull();
     expect(page.getByTestId('workflow-save').query()).toBeNull();
+  });
+
+  it('lets a status need a custom field, and names it in the summary', async () => {
+    const { xfetch } = setup(
+      [
+        {
+          typeId: 'story',
+          transitions: [],
+          requirements: [{ statusId: 'done', fields: ['cf.sev'] }],
+          inherited: false,
+        },
+      ],
+      true,
+      [severity],
+    );
+    await expect.element(page.getByTestId('workflow-summary')).toHaveTextContent('Needs Severity');
+
+    await page.getByTestId('workflow-edit').click();
+    const needs = page.getByRole('group', { name: 'Doing: Needs before entering' });
+    await needs.getByRole('checkbox', { name: 'Severity' }).click();
+    await page.getByTestId('workflow-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        '/api/teams/1/item-workflow/story',
+        expect.objectContaining({
+          method: 'PUT',
+          body: expect.objectContaining({
+            requirements: [
+              { statusId: 'doing', fields: ['cf.sev'] },
+              { statusId: 'done', fields: ['cf.sev'] },
+            ],
+          }),
+        }),
+      ),
+    );
   });
 
   it('says when a type has no rules', async () => {
@@ -218,6 +271,10 @@ describe('workflow helpers', () => {
     );
     expect(workflowErrorMessage('ITEM_FIELDS_REQUIRED:assignee,storyPoints', text)).toBe(
       'Fill in Assignees, Story points before moving to this status.',
+    );
+    rememberCustomFields([severity]);
+    expect(workflowErrorMessage('ITEM_FIELDS_REQUIRED:assignee,cf.sev,cf.gone', text)).toBe(
+      'Fill in Assignees, Severity, Deleted custom field before moving to this status.',
     );
     expect(workflowErrorMessage('ITEM_INVALID', text)).toBe('');
   });

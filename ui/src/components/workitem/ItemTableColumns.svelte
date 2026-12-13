@@ -4,20 +4,27 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
-  import { defaultColumns, tableColumns, type ItemTableColumn } from './itemTable';
+  import { defaultColumns, tableColumns, type BuiltInColumn, type ItemTableColumn } from './itemTable';
+  import { isFieldRef } from './itemFilters';
   import LL from '../../i18n/i18n-svelte';
+  import type { CustomField } from '../../types/workitem';
+
+  // as many as the server shows in a view
+  const maxFieldColumns = 10;
 
   interface Props {
+    /** the project's custom fields, which can be columns */
+    fields?: CustomField[];
     columns: ItemTableColumn[];
     toggleClose: () => void;
     onSave: (columns: ItemTableColumn[]) => void;
   }
 
-  let { columns, toggleClose, onSave }: Props = $props();
+  let { fields = [], columns, toggleClose, onSave }: Props = $props();
 
   let chosen = $state<ItemTableColumn[]>(untrack(() => [...columns]));
 
-  const label = (column: ItemTableColumn): string =>
+  const label = (column: BuiltInColumn): string =>
     ({
       key: $LL.workItemTableKey(),
       title: $LL.workItemTitle(),
@@ -44,11 +51,12 @@
 
   function onSubmit(event: Event) {
     event.preventDefault();
-    // always in the table's order, whichever was chosen first
-    onSave(tableColumns.filter(column => chosen.includes(column)));
+    // the table's order, whichever was chosen first, then the fields as they were chosen
+    onSave([...tableColumns.filter(column => chosen.includes(column)), ...chosen.filter(isFieldRef)]);
   }
 
   const featureOn = useProjectFeatures();
+  const chosenFields = $derived(chosen.filter(isFieldRef).length);
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={$LL.workItemTableColumns()} widthClasses="md:w-1/2">
@@ -71,6 +79,30 @@
         </li>
       {/each}
     </ul>
+    {#if fields.length}
+      <p class="font-semibold" id="table-field-columns">{$LL.customFieldColumns()}</p>
+      <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2" aria-labelledby="table-field-columns">
+        {#each fields as field (field.id)}
+          {@const column = `cf.${field.id}` as const}
+          <li>
+            <label class="flex cursor-pointer items-center gap-2">
+              <input
+                type="checkbox"
+                class="h-4 w-4"
+                checked={chosen.includes(column)}
+                disabled={!chosen.includes(column) && chosenFields >= maxFieldColumns}
+                onchange={event => toggle(column, event.currentTarget.checked)}
+                data-testid="table-column-{column}"
+              />
+              {field.name}
+            </label>
+          </li>
+        {/each}
+      </ul>
+      {#if chosenFields >= maxFieldColumns}
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.customFieldColumnsLimit({ max: maxFieldColumns })}</p>
+      {/if}
+    {/if}
     <div class="flex flex-wrap justify-between gap-2">
       <HollowButton onClick={() => (chosen = [...defaultColumns])} testid="table-columns-reset">
         {$LL.workItemTableColumnsReset()}

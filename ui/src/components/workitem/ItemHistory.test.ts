@@ -101,7 +101,10 @@ describe('ItemHistory', () => {
 
     await view.rerender({ version: 'v2' });
 
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledTimes(2));
+    // the custom fields, which name what changed, are read once
+    await vi.waitFor(() =>
+      expect(xfetch.mock.calls.filter(([url]) => String(url).includes('/history'))).toHaveLength(2),
+    );
   });
 
   it('reports a failure', async () => {
@@ -197,5 +200,40 @@ describe('ItemHistory', () => {
     expect(bare).not.toContain('Cleared flag:');
     // flags cleared before reasons were asked for keep reading as they did
     await expect.element(changes().nth(2)).toHaveTextContent(/Cleared flag:\s*Waiting/);
+  });
+});
+
+describe('ItemHistory custom fields', () => {
+  const fields = [
+    { id: 'abc', name: 'Severity', type: 'select', options: ['Low', 'High'], sortOrder: 0, createdAt: '' },
+    { id: 'dne', name: 'Urgent', type: 'checkbox', options: [], sortOrder: 1, createdAt: '' },
+  ];
+
+  const setup = (entries: any[]) => {
+    const xfetch = vi.fn((url: string) =>
+      url.endsWith('/custom-fields')
+        ? Promise.resolve({ json: () => Promise.resolve({ data: fields }) } as Response)
+        : respond(entries, entries.length),
+    );
+    render(ItemHistory, {
+      xfetch,
+      notifications: { danger: vi.fn() } as any,
+      projectPrefix: '/api/projects/p1',
+      itemId: 'i1',
+      version: 'v1',
+    });
+  };
+
+  it('names the field, shows checkboxes as yes and no, and a field since deleted as such', async () => {
+    setup([
+      entry(3, 'cf.gone', [{ name: 'a' }], [{ name: 'b' }]),
+      entry(2, 'cf.dne', [], [{ name: 'true' }]),
+      entry(1, 'cf.abc', [{ name: 'Low' }], [{ name: 'High' }]),
+    ]);
+
+    const changes = page.getByTestId('history-change');
+    await expect.element(changes.nth(0)).toHaveTextContent(/Deleted custom field: a\s*to\s*b/);
+    await expect.element(changes.nth(0)).toHaveTextContent(/Urgent: None\s*to\s*Yes/);
+    await expect.element(changes.nth(0)).toHaveTextContent(/Severity: Low\s*to\s*High/);
   });
 });

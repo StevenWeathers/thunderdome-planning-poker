@@ -181,6 +181,7 @@ func xmlIssue(raw xmlItem) thunderdome.ImportItem {
 
 	var sprints []string
 	acceptance := ""
+	var extras []thunderdome.ImportField
 	for _, field := range raw.Custom {
 		values := make([]string, 0, len(field.Values))
 		for _, v := range field.Values {
@@ -202,9 +203,12 @@ func xmlIssue(raw xmlItem) thunderdome.ImportItem {
 			}
 		case "acceptance criteria":
 			acceptance = values[0]
+		default:
+			extras = appendField(extras, field.Name, strings.Join(values, ", "))
 		}
 	}
 	item.Sprints = sprintsOf(sprints)
+	item.Fields = extras
 
 	item.DescriptionHTML = withoutImages(raw.Description)
 	if acceptance != "" {

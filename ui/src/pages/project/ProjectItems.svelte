@@ -23,6 +23,7 @@
     layoutFromAddress,
     layoutQuery,
     nextSort,
+    withoutUnknownFields as layoutWithoutUnknownFields,
     writeLayoutToAddress,
     type ItemLayout,
     type ItemTableColumn,
@@ -32,6 +33,7 @@
     clearScheduleFromAddress,
     filtersFromAddress,
     scheduleFromAddress,
+    withoutUnknownFields,
     writeFiltersToAddress,
   } from '../../components/workitem/itemFilters';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -47,6 +49,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
+  import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
 
@@ -55,7 +58,7 @@
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { CustomField, ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -79,6 +82,9 @@
   let releases = $state<Release[]>([]);
   let sprints = $state<Sprint[]>([]);
   let items = $state<WorkItem[]>([]);
+  // the fields to filter, sort, group and show columns by, none without a subscription
+  let customFields = $state<CustomField[]>([]);
+  const groupableFields = $derived(customFields.filter(field => field.type === 'select' || field.type === 'checkbox'));
   let itemCount = $state(0);
   let currentPage = $state(1);
   // the filters are in the address, so the list can be shared and reloaded as it is
@@ -198,16 +204,28 @@
       });
   }
 
+  // what an address or a view names of a field the project doesn't have would be refused
+  function keepKnownFields() {
+    filters = withoutUnknownFields(
+      filters,
+      customFields.map(field => field.id),
+    );
+    layout = layoutWithoutUnknownFields(layout, customFields);
+  }
+
   function handleFilter(values: ItemFilterValues) {
-    filters = values;
-    writeFiltersToAddress(values);
+    filters = withoutUnknownFields(
+      values,
+      customFields.map(field => field.id),
+    );
+    writeFiltersToAddress(filters);
     currentPage = 1;
     getItems();
   }
 
   // the items are asked for again in the new layout, from the first page
   function changeLayout(next: ItemLayout) {
-    layout = next;
+    layout = layoutWithoutUnknownFields(next, customFields);
     writeLayoutToAddress(next);
     currentPage = 1;
     getItems();
@@ -215,7 +233,7 @@
 
   // a view brings its layout, and its filters then ask for the items
   function applyLayout(next: ItemLayout) {
-    layout = next;
+    layout = layoutWithoutUnknownFields(next, customFields);
     writeLayoutToAddress(next);
   }
 
@@ -310,8 +328,18 @@
     }
 
     loadProjectItemContext(xfetch, projectPrefix)
-      .then(context => {
+      .then(async context => {
         ({ projectName, meta, lookups, users, labels, releases, sprints } = context);
+        rememberPeople(users);
+        // the list is useful without them
+        customFields = await xfetch(`${projectPrefix}/custom-fields`)
+          .then(res => res.json())
+          .then(result => result.data as CustomField[])
+          .catch(() => []);
+        rememberCustomFields(customFields);
+        keepKnownFields();
+        writeFiltersToAddress(filters);
+        writeLayoutToAddress(layout);
         getItems();
       })
       .catch(function () {
@@ -366,6 +394,7 @@
         {xfetch}
         {notifications}
         {layout}
+        {customFields}
         onApplyLayout={applyLayout}
         onChange={handleFilter}
       />
@@ -397,6 +426,9 @@
               <option value="">{$LL.workItemTableGroupNone()}</option>
               {#each groupings.filter(grouping => fieldEnabled(grouping, featureOn)) as grouping (grouping)}
                 <option value={grouping}>{$LL.workItemTableGroupBy()}: {groupingLabel(grouping)}</option>
+              {/each}
+              {#each groupableFields as field (field.id)}
+                <option value="cf.{field.id}">{$LL.workItemTableGroupBy()}: {field.name}</option>
               {/each}
             </SelectInput>
           </div>
@@ -454,6 +486,7 @@
             {lookups}
             {projectId}
             {layout}
+            fields={customFields}
             {blocked}
             selected={chosenIds}
             maxSelected={exportMaxItems}
@@ -482,7 +515,7 @@
     </TableContainer>
 
     {#if showColumns}
-      <ItemTableColumns columns={layout.columns} toggleClose={() => (showColumns = false)} onSave={saveColumns} />
+      <ItemTableColumns fields={customFields} columns={layout.columns} toggleClose={() => (showColumns = false)} onSave={saveColumns} />
     {/if}
     {#if showBulkEdit}
       <BulkEditItems

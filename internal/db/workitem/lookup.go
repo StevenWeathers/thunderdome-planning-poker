@@ -2,10 +2,12 @@
 package workitem
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
@@ -268,7 +270,44 @@ func (s *Service) GetItemLookups(ctx context.Context, scope thunderdome.ItemScop
 		return nil, err
 	}
 
-	return allLookups(ctx, s.DB, c)
+	lookups, err := allLookups(ctx, s.DB, c)
+	if err != nil {
+		return nil, err
+	}
+	if lookups.CustomFields, err = scopeCustomFields(ctx, s.DB, c); err != nil {
+		return nil, err
+	}
+
+	return lookups, nil
+}
+
+// scopeCustomFields lists the custom fields the items of a scope have, whether or not it is subscribed: those of the
+// organization or team that owns it, and of the project itself
+func scopeCustomFields(ctx context.Context, q querier, c chain) ([]*thunderdome.CustomField, error) {
+	var fields []*thunderdome.CustomField
+	var err error
+	switch {
+	case c.organizationID != "":
+		fields, err = listCustomFields(ctx, q, organizationFields(c.organizationID))
+	case c.teamID != "":
+		fields, err = listCustomFields(ctx, q, teamFields(c.teamID))
+	default:
+		fields = make([]*thunderdome.CustomField, 0)
+	}
+	if err != nil || c.projectID == "" {
+		return fields, err
+	}
+
+	own, err := listCustomFields(ctx, q, projectFields(c.projectID))
+	if err != nil {
+		return nil, err
+	}
+	fields = append(fields, own...)
+	slices.SortStableFunc(fields, func(a, b *thunderdome.CustomField) int {
+		return cmp.Or(cmp.Compare(a.SortOrder, b.SortOrder), strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)))
+	})
+
+	return fields, nil
 }
 
 // changeLookups runs a change to the entries of a scope in a transaction. Changes are serialized so that checks across

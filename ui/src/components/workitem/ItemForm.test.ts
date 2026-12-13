@@ -44,10 +44,16 @@ const bugTemplate = {
   updatedAt: '',
 };
 
-function setup(templates: unknown[]) {
+function setup(templates: unknown[], fields: unknown[] = []) {
   user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
   const xfetch = vi.fn((url: string, _config?: any) => {
-    const data = url.endsWith('/item-templates') ? templates : url.endsWith('/item-labels') ? [] : { id: 'new' };
+    const data = url.endsWith('/item-templates')
+      ? templates
+      : url.endsWith('/custom-fields')
+        ? fields
+        : url.endsWith('/item-labels')
+          ? []
+          : { id: 'new' };
     return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
@@ -113,5 +119,64 @@ describe('ItemForm templates', () => {
     await userEvent.click(page.getByTestId('item-save'));
     const body = xfetch.mock.calls.find(call => call[1]?.method === 'POST')![1].body;
     expect(body).not.toHaveProperty('templateId');
+  });
+
+  const customFields = [
+    { id: 'f-area', name: 'Area', type: 'select', options: ['Backend', 'Frontend'], sortOrder: 0, createdAt: '' },
+    { id: 'f-points', name: 'Effort', type: 'number', options: [], sortOrder: 1, createdAt: '' },
+    { id: 'f-urgent', name: 'Urgent', type: 'checkbox', options: [], sortOrder: 2, createdAt: '' },
+  ];
+
+  it('offers the custom fields and creates the item with their values', async () => {
+    const { xfetch } = setup([], customFields);
+
+    await userEvent.fill(page.getByLabelText('Title'), 'With fields');
+    await userEvent.selectOptions(page.getByLabelText('Area'), 'Frontend');
+    await userEvent.fill(page.getByLabelText('Effort'), '3.5');
+    await userEvent.click(page.getByLabelText('Urgent'));
+    await userEvent.click(page.getByTestId('item-save'));
+
+    const body = xfetch.mock.calls.find(call => call[1]?.method === 'POST')![1].body;
+    expect(body.customFields).toEqual({ 'f-area': 'Frontend', 'f-points': 3.5, 'f-urgent': true });
+  });
+
+  it('starts from the values a template holds for fields the project has', async () => {
+    const { xfetch } = setup([{ ...bugTemplate, customFields: { 'f-area': 'Backend', 'f-gone': 'x' } }], customFields);
+    await expect.element(page.getByLabelText('Area')).toBeVisible();
+
+    await userEvent.fill(page.getByLabelText('Title'), 'Preset');
+    await userEvent.selectOptions(page.getByTestId('item-template'), 't1');
+    await expect.element(page.getByLabelText('Area')).toHaveValue('Backend');
+    await userEvent.click(page.getByTestId('item-save'));
+
+    const body = xfetch.mock.calls.find(call => call[1]?.method === 'POST')![1].body;
+    expect(body.customFields).toEqual({ 'f-area': 'Backend' });
+  });
+
+  it('only asks for the fields the chosen type has, and sends nothing typed for others', async () => {
+    const limited = [{ ...customFields[0], typeIds: ['bug'] }, customFields[1]];
+    const { xfetch } = setup([], limited);
+    await expect.element(page.getByLabelText('Effort')).toBeVisible();
+    expect(page.getByLabelText('Area').query()).toBeNull();
+
+    await userEvent.fill(page.getByLabelText('Title'), 'Typed');
+    await userEvent.selectOptions(page.getByLabelText('Type'), 'bug');
+    await userEvent.selectOptions(page.getByLabelText('Area'), 'Backend');
+    await userEvent.selectOptions(page.getByLabelText('Type'), 'story');
+    expect(page.getByLabelText('Area').query()).toBeNull();
+    await userEvent.click(page.getByTestId('item-save'));
+
+    const body = xfetch.mock.calls.find(call => call[1]?.method === 'POST')![1].body;
+    expect(body).not.toHaveProperty('customFields');
+  });
+
+  it('sends no custom fields when none was given', async () => {
+    const { xfetch } = setup([], customFields);
+
+    await userEvent.fill(page.getByLabelText('Title'), 'Plain');
+    await userEvent.click(page.getByTestId('item-save'));
+
+    const body = xfetch.mock.calls.find(call => call[1]?.method === 'POST')![1].body;
+    expect(body).not.toHaveProperty('customFields');
   });
 });

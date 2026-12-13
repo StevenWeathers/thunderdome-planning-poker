@@ -44,6 +44,7 @@
     statuses: {},
     priorities: {},
     people: {},
+    fields: {},
     includeAttachments: false,
   });
   // what saving the choices says importing would do, until a choice is changed
@@ -100,6 +101,7 @@
           statuses: { ...chosen.statuses },
           priorities: { ...chosen.priorities },
           people: { ...chosen.people },
+          fields: { ...chosen.fields },
           // chosen before, or on where there are files to copy
           includeAttachments: canCopyFiles ? (options.saved?.includeAttachments ?? true) : false,
         };
@@ -248,6 +250,33 @@
       </section>
     {/if}
 
+    {#if (summary.fields ?? []).length > 0}
+      <section data-testid="import-fields">
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportFields()}</h3>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectImportFieldsHint()}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
+          {#each summary.fields ?? [] as field (field.name)}
+            <label class="flex flex-col gap-1 text-gray-700 dark:text-gray-300">
+              <span>{field.name} <span class="text-sm">({$LL.projectImportIssues({ count: field.count })})</span></span>
+              <SelectInput
+                bind:value={mapping.fields![field.name]}
+                onchange={choose}
+                data-testid="map-field-{field.name}"
+              >
+                <option value="">{$LL.projectImportFieldSkip()}</option>
+                {#each (options.fields ?? []).filter(own => own.type !== 'person') as own (own.id)}
+                  <option value={own.id}>{own.name}</option>
+                {/each}
+                {#if options.canCreate && !(options.fields ?? []).some(own => own.name.trim().toLowerCase() === field.name.trim().toLowerCase())}
+                  <option value="create">{$LL.projectImportFieldCreate({ name: field.name })}</option>
+                {/if}
+              </SelectInput>
+            </label>
+          {/each}
+        </div>
+      </section>
+    {/if}
+
     {#if canCopyFiles}
       <section data-testid="import-attachments">
         <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportAttachments()}</h3>
@@ -350,6 +379,11 @@
         <p class="text-gray-700 dark:text-gray-300">
           {$LL.projectImportPreviewPeople({ matched: preview.peopleMatched, text: preview.peopleAsText })}
         </p>
+        {#if (preview.newFields ?? 0) + (preview.fieldValuesDropped ?? 0) > 0}
+          <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-fields">
+            {$LL.projectImportPreviewFields({ made: preview.newFields ?? 0, dropped: preview.fieldValuesDropped ?? 0 })}
+          </p>
+        {/if}
         {#if preview.newTypes + preview.newStatuses + preview.newPriorities > 0}
           <p class="text-gray-700 dark:text-gray-300" data-testid="import-preview-made">
             {$LL.projectImportPreviewMade({

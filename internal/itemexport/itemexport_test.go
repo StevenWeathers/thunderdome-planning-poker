@@ -20,6 +20,11 @@ func TestWrite(t *testing.T) {
 	items := []*thunderdome.ExportedItem{{
 		Key: "APP-1", Title: `=HYPERLINK("x")`, Description: "<p>One, \"two\"</p>\n<p>سلام</p>",
 		Assignees: []string{"Sam", "Alex"}, Labels: []string{"api"}, CreatedAt: created, UpdatedAt: created,
+		CustomFields: []thunderdome.ExportedCustomField{
+			{Name: "Customer", Type: thunderdome.CustomFieldText, Value: "=Acme"},
+			{Name: "Delta", Type: thunderdome.CustomFieldNumber, Value: "-5"},
+			{Name: "Urgent", Type: thunderdome.CustomFieldCheckbox, Value: "false"},
+		},
 	}}
 	write := func(t *testing.T, format Format) string {
 		var out bytes.Buffer
@@ -43,6 +48,9 @@ func TestWrite(t *testing.T) {
 		assert.Equal(t, `'=HYPERLINK("x")`, values["Title"], "formulas are defused")
 		assert.Equal(t, items[0].Description, values["Description"])
 		assert.Equal(t, "Sam; Alex", values["Assignees"])
+		assert.Equal(t, "'=Acme", values["Customer"], "text is defused")
+		assert.Equal(t, "-5", values["Delta"], "numbers are not")
+		assert.Equal(t, "false", values["Urgent"])
 		assert.Equal(t, "2026-03-04T05:06:07Z", values["Created"])
 		assert.Empty(t, values["Archived"])
 	})

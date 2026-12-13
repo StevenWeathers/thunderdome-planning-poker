@@ -160,6 +160,9 @@ type ItemLookups struct {
 	Types      []*ItemLookup `json:"types"`
 	Statuses   []*ItemLookup `json:"statuses"`
 	Priorities []*ItemLookup `json:"priorities"`
+	// CustomFields are the custom fields the scope has, which its settings offer to a workflow. Only a scope's own
+	// lookups include them.
+	CustomFields []*CustomField `json:"customFields,omitempty"`
 }
 
 // ItemAssignee is a person a work item is assigned to, or could be
@@ -285,6 +288,9 @@ type ItemInput struct {
 	SkipDefaultAssignee bool
 	// TemplateID is the item template a new item is made from, which adds its sub-items. Only creating reads it.
 	TemplateID string
+	// CustomFields are the values of the custom fields a new item is given, by field ID, which creating checks against
+	// the project's fields. Updating ignores them.
+	CustomFields map[string]any
 }
 
 // ItemPatch changes some of a work item's fields, the nil ones stay as they are
@@ -418,11 +424,14 @@ type ItemFilter struct {
 	Unscheduled bool
 	// RecentFirst orders by when the items last changed, newest first, instead of by rank
 	RecentFirst bool
-	// Sort is one of ItemSorts, empty for rank order
+	// CustomFields narrows the list by custom fields, each value as ParseCustomFieldFilter reads it, by the field's
+	// CustomFieldRef
+	CustomFields map[string]string
+	// Sort is one of ItemSorts or a CustomFieldRef, empty for rank order
 	Sort string
 	// Descending reverses Sort
 	Descending bool
-	// GroupBy is one of ItemGroups. The items are put in order by group first, then by Sort.
+	// GroupBy is one of ItemGroups or the CustomFieldRef of a choice or checkbox field. The items are put in order by group first, then by Sort.
 	GroupBy string
 }
 

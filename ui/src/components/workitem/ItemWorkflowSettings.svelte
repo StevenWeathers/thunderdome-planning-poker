@@ -9,7 +9,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { ItemLookups, ItemWorkflow, ItemWorkflowField } from '../../types/workitem';
+  import type { CustomField, ItemLookups, ItemWorkflow, ItemWorkflowField } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -17,9 +17,11 @@
     apiPrefix: string;
     lookups: ItemLookups;
     canManage?: boolean;
+    /** the custom fields of the scope, which a status can need */
+    customFields?: CustomField[];
   }
 
-  let { xfetch, notifications, apiPrefix, lookups, canManage = false }: Props = $props();
+  let { xfetch, notifications, apiPrefix, lookups, canManage = false, customFields = [] }: Props = $props();
 
   let workflows = $state<ItemWorkflow[]>([]);
   let typeId = $state('');
@@ -30,6 +32,11 @@
   // the checkboxes are only shown while editing, a summary of the saved rules is shown otherwise
   let editing = $state(false);
 
+  // what a status can need, the custom fields following the others
+  const requirable = $derived<ItemWorkflowField[]>([
+    ...workflowFields,
+    ...customFields.map(field => `cf.${field.id}` as const),
+  ]);
   const types = $derived(lookups.types.filter(entry => !entry.hidden));
   const statuses = $derived(lookups.statuses.filter(entry => !entry.hidden));
   const selected = $derived(workflows.find(workflow => workflow.typeId === typeId));
@@ -82,7 +89,7 @@
       requirements: statuses
         .map(status => ({
           statusId: status.id,
-          fields: workflowFields.filter(field => needs.includes(`${status.id}:${field}`)),
+          fields: requirable.filter(field => needs.includes(`${status.id}:${field}`)),
         }))
         .filter(req => req.fields.length),
     };
@@ -156,7 +163,7 @@
               {#if row.needs.length}
                 <span class="text-gray-600 dark:text-gray-400">
                   · {$LL.workItemWorkflowNeeds()}
-                  {row.needs.map(field => workflowFieldName(field as ItemWorkflowField, $LL)).join(', ')}
+                  {row.needs.map(field => workflowFieldName(field as ItemWorkflowField, $LL, customFields)).join(', ')}
                 </span>
               {/if}
             </li>
@@ -200,7 +207,7 @@
                 {$LL.workItemWorkflowRequires()}
               </div>
               <div class="flex flex-wrap gap-x-4 gap-y-1">
-                {#each workflowFields as field (field)}
+                {#each requirable as field (field)}
                   <label class="flex items-center gap-2 text-gray-800 dark:text-gray-200">
                     <input
                       type="checkbox"
@@ -209,7 +216,7 @@
                       onchange={event =>
                         (needs = toggle(needs, `${status.id}:${field}`, (event.target as HTMLInputElement).checked))}
                     />
-                    {workflowFieldName(field as ItemWorkflowField, $LL)}
+                    {workflowFieldName(field, $LL, customFields)}
                   </label>
                 {/each}
               </div>

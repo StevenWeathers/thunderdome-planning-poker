@@ -23,6 +23,7 @@ type customFieldStub struct {
 	values map[string]any
 	org    string
 	team   string
+	proj   string
 }
 
 func (s *customFieldStub) CreateOrganizationCustomField(_ context.Context, org string, input thunderdome.CustomFieldInput,
@@ -69,11 +70,29 @@ func (s *customFieldStub) ListTeamCustomFields(_ context.Context, team string) (
 	return []*thunderdome.CustomField{}, s.err
 }
 
+func (s *customFieldStub) CreateProjectCustomField(_ context.Context, project string, input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	s.proj, s.input = project, input
+	return &thunderdome.CustomField{Name: input.Name}, s.err
+}
+
+func (s *customFieldStub) UpdateProjectCustomField(_ context.Context, project string, _ string,
+	input thunderdome.CustomFieldInput,
+) (*thunderdome.CustomField, error) {
+	s.proj, s.input = project, input
+	return &thunderdome.CustomField{Name: input.Name}, s.err
+}
+
+func (s *customFieldStub) DeleteProjectCustomField(_ context.Context, project string, _ string) error {
+	s.proj = project
+	return s.err
+}
+
 func (s *customFieldStub) GetProjectCustomFields(context.Context, string) ([]*thunderdome.CustomField, error) {
 	return []*thunderdome.CustomField{}, s.err
 }
 
-func (s *customFieldStub) SetItemCustomFields(_ context.Context, _ string, _ string, values map[string]any,
+func (s *customFieldStub) SetItemCustomFields(_ context.Context, _ string, _ string, _ string, values map[string]any,
 ) (map[string]any, error) {
 	s.values = values
 	return values, s.err
@@ -134,6 +153,22 @@ func TestCustomFieldHandlers(t *testing.T) {
 		{name: "lists the fields of a team", status: http.StatusOK, handler: (*Service).handleGetTeamCustomFields,
 			check: func(t *testing.T, s *customFieldStub) { assert.Equal(t, scopeOrgID, s.team) }},
 		{name: "lists the fields of a project", status: http.StatusOK, handler: (*Service).handleGetProjectCustomFields},
+		{
+			name: "creates a project's field limited to types", status: http.StatusCreated,
+			handler: (*Service).handleProjectCustomFieldCreate, body: `{"name":"Severity","type":"text","typeIds":["` + scopeLookupID + `"]}`,
+			check: func(t *testing.T, s *customFieldStub) {
+				assert.Equal(t, scopeProjectID, s.proj)
+				assert.Equal(t, []string{scopeLookupID}, s.input.TypeIDs)
+			},
+		},
+		{name: "a project's name taken", status: http.StatusConflict, err: thunderdome.ErrCustomFieldExists,
+			handler: (*Service).handleProjectCustomFieldCreate, body: `{"name":"a","type":"text"}`},
+		{name: "updates a project's field", status: http.StatusOK, handler: (*Service).handleProjectCustomFieldUpdate,
+			body:  `{"name":"Client","type":"text"}`,
+			check: func(t *testing.T, s *customFieldStub) { assert.Equal(t, scopeProjectID, s.proj) }},
+		{name: "deleting a project's field that is gone", status: http.StatusNotFound, err: thunderdome.ErrCustomFieldNotFound,
+			handler: (*Service).handleProjectCustomFieldDelete},
+		{name: "deletes a project's field", status: http.StatusOK, handler: (*Service).handleProjectCustomFieldDelete},
 		{
 			name: "sets values", status: http.StatusOK, handler: (*Service).handleItemCustomFieldsSet,
 			body: `{"values":{"` + scopeLookupID + `":"Acme","other":null}}`,

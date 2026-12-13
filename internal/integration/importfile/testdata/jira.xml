@@ -78,6 +78,12 @@
             <customfieldvalue>PRJ-1</customfieldvalue>
           </customfieldvalues>
         </customfield>
+        <customfield id="customfield_10040" key="com.atlassian.jira.plugin.system.customfieldtypes:textfield">
+          <customfieldname>Customer</customfieldname>
+          <customfieldvalues>
+            <customfieldvalue>Acme</customfieldvalue>
+          </customfieldvalues>
+        </customfield>
       </customfields>
     </item>
     <item>

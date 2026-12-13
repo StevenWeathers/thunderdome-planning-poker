@@ -24,12 +24,18 @@ func (s *Service) ChangeItems(ctx context.Context, projectID string, itemIDs []s
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		if change.Edits() {
 			// checked once for all the items, and before any is changed
-			customFields, err := s.normalizeCustomFields(ctx, tx, projectID, change.CustomFields)
+			customFields, err := s.normalizeCustomFields(ctx, tx, projectID, "", change.CustomFields)
 			if err != nil {
 				return err
 			}
+			var fields []*thunderdome.CustomField
+			if len(customFields) > 0 {
+				if fields, err = s.projectCustomFields(ctx, tx, projectID); err != nil {
+					return err
+				}
+			}
 			for _, itemID := range itemIDs {
-				if err := s.editItem(ctx, tx, projectID, itemID, change, customFields); err != nil {
+				if err := s.editItem(ctx, tx, projectID, itemID, change, customFields, fields); err != nil {
 					return err
 				}
 			}
@@ -56,7 +62,7 @@ func (s *Service) ChangeItems(ctx context.Context, projectID string, itemIDs []s
 
 // editItem applies the field changes of a bulk change to one active item, leaving one they don't differ from untouched
 func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
-	change thunderdome.ItemBulkChange, customFields map[string]any,
+	change thunderdome.ItemBulkChange, customFields map[string]any, fields []*thunderdome.CustomField,
 ) error {
 	if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
 		return err
@@ -109,16 +115,28 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 		input.OriginalEstimateHours == before.OriginalEstimateHours &&
 		(change.ReleaseID == nil || *change.ReleaseID == releaseID) &&
 		(change.SprintID == nil || *change.SprintID == sprintID)
-	if !unchanged {
-		if err := s.updateItem(ctx, tx, projectID, itemID, input, description); err != nil {
+	// first, so that a status the workflow lets an item enter once its fields are filled in can be given with them. A
+	// field that items of the type don't have is left out, so that a mixed selection can still be changed.
+	if values := customFieldsOfType(fields, input.TypeID, customFields); len(values) > 0 {
+		if _, err := writeCustomFields(ctx, tx, itemID, change.ActorID, values); err != nil {
 			return err
 		}
 	}
-	if len(customFields) == 0 {
+	if unchanged {
 		return nil
 	}
 
-	_, err = writeCustomFields(ctx, tx, itemID, customFields)
+	return s.updateItem(ctx, tx, projectID, itemID, input, description)
+}
 
-	return err
+// customFieldsOfType gives the values for the fields that items of the type have
+func customFieldsOfType(fields []*thunderdome.CustomField, typeID string, values map[string]any) map[string]any {
+	kept := make(map[string]any, len(values))
+	for _, field := range fields {
+		if value, ok := values[field.ID]; ok && field.AppliesTo(typeID) {
+			kept[field.ID] = value
+		}
+	}
+
+	return kept
 }

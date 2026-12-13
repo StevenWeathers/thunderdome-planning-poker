@@ -22,12 +22,15 @@
   import { boardColumns, type BoardColumn } from './boardColumns';
   import { canMoveStatus, itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
   import { appRoutes } from '../../config';
+  import { customFieldDisplay } from './customFields';
+  import { isFieldSwimlane } from './boardView';
   import LL from '../../i18n/i18n-svelte';
   import type { CardAges } from '../../types/report';
   import type {
     BoardColumnMode,
     BoardLimits,
     BoardSwimlane,
+    CustomField,
     ItemCategory,
     ItemLookups,
     ItemWorkflow,
@@ -55,6 +58,10 @@
     swimlane?: BoardSwimlane;
     /** a column for each category of status, or for each status */
     columnMode?: BoardColumnMode;
+    /** the project's custom fields, which name the rows of a board by one and are shown on the cards */
+    customFields?: CustomField[];
+    /** the IDs of the custom fields the cards show */
+    cardFields?: string[];
     /** the IDs of the cards chosen, a checkbox is on each card when given */
     selected?: string[];
     onSelect?: (item: WorkItem, checked: boolean) => void;
@@ -73,6 +80,8 @@
     limits = {},
     swimlane = '',
     columnMode = 'category',
+    customFields = [],
+    cardFields = [],
     selected,
     onSelect = () => {},
   }: Props = $props();
@@ -113,10 +122,18 @@
     return offered.find(status => !backlogStatusIds.includes(status.id)) ?? offered[0];
   };
 
+  // whether the board has rows, which a field the project doesn't have can't make
+  const rows = $derived(
+    Boolean(swimlane) && (!isFieldSwimlane(swimlane) || customFields.some(field => `cf.${field.id}` === swimlane)),
+  );
+
   // a card with more than one assignee is in the row of the first, the rest that of nobody or of no epic
   const lanes = $derived.by((): Lane[] => {
-    if (!swimlane) {
+    if (!rows) {
       return [{ key: '', name: '', items }];
+    }
+    if (isFieldSwimlane(swimlane)) {
+      return fieldLanes(swimlane.slice(3));
     }
     const groups = new Map<string, Lane>();
     const none: Lane = { key: 'none', name: '', items: [] };
@@ -138,6 +155,30 @@
 
     return none.items.length ? [...named, none] : named;
   });
+
+  // the rows of a board by a choice or checkbox field: a row for each choice in the order the field lists them, and
+  // one for the cards that have none
+  function fieldLanes(fieldId: string): Lane[] {
+    const field = customFields.find(entry => entry.id === fieldId);
+    if (!field) {
+      return [{ key: '', name: '', items }];
+    }
+    const choices = field.type === 'checkbox' ? ['true'] : field.options;
+    const groups = new Map<string, Lane>();
+    for (const choice of choices) {
+      groups.set(choice, { key: choice, name: field.type === 'checkbox' ? $LL.yes() : choice, items: [] });
+    }
+    const none: Lane = { key: 'none', name: $LL.workItemBoardLaneNoField({ name: field.name }), items: [] };
+    for (const item of items) {
+      const value = item.customFields?.[fieldId];
+      const lane = value === undefined || value === null ? undefined : groups.get(String(value));
+      (lane ?? none).items.push(item);
+    }
+    // a choice nobody has takes no room
+    const filled = [...groups.values()].filter(lane => lane.items.length > 0);
+
+    return none.items.length ? [...filled, none] : filled;
+  }
 
   // dragging shows its own arrangement until the saved one is loaded
   let cardsByColumn = $derived(
@@ -164,6 +205,18 @@
 
     return count > limit ? 'over' : count === limit ? 'at' : '';
   };
+
+  // the custom fields a card shows, in the order they were chosen, those it has a value for
+  const cardFieldValues = (item: WorkItem) =>
+    cardFields.flatMap(id => {
+      const field = customFields.find(entry => entry.id === id);
+      const value = item.customFields?.[id];
+      if (!field || value === undefined || value === null || value === '') {
+        return [];
+      }
+
+      return [{ id, name: field.name, text: customFieldDisplay(field, value, $LL) }];
+    });
 
   // the card being dragged, so that the columns it can't go to can say so
   let dragged = $state<WorkItem | null>(null);
@@ -369,6 +422,16 @@
     {#if item.labels?.length}
       <div class="mt-2"><ItemLabels labels={item.labels} /></div>
     {/if}
+    {#if cardFieldValues(item).length}
+      <dl class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-300" data-testid="card-fields">
+        {#each cardFieldValues(item) as shown (shown.id)}
+          <div class="flex gap-1" data-testid="card-field-{shown.id}">
+            <dt class="font-medium">{shown.name}:</dt>
+            <dd class="break-words">{shown.text}</dd>
+          </div>
+        {/each}
+      </dl>
+    {/if}
     <div class="mt-2 text-sm">
       <SelectInput
         disabled={viewOnly()}
@@ -395,7 +458,7 @@
   <!-- a card can only be dropped in its own row, as moving it between rows would change who or what it belongs to -->
   <ul
     class="flex min-h-24 flex-1 flex-col gap-2 rounded p-1 {refused ? 'opacity-40' : ''}"
-    aria-label={swimlane ? `${lane.name}: ${column.name}` : column.name}
+    aria-label={rows ? `${lane.name}: ${column.name}` : column.name}
     data-disallowed={refused ? 'true' : undefined}
     use:dndzone={{
       items: cardsByColumn[`${lane.key}|${column.key}`] ?? [],
@@ -417,7 +480,7 @@
 <!-- on a board by status the columns scroll across as one, with the rows, so that they stay in line -->
 <div class="flex flex-1 flex-col {byStatus ? 'overflow-x-auto pb-2' : ''}" data-testid="board-scroll">
   <div class="flex flex-1 flex-col" style={boardStyle}>
-    {#if !swimlane}
+    {#if !rows}
       <div class="{gridClass} flex-1" style={gridStyle}>
         {#each columnList as column (column.key)}
           <section

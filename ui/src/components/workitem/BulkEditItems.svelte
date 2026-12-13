@@ -95,7 +95,7 @@
     const values: Record<string, string | number | boolean | null> = {};
     for (const field of customFields) {
       const typed = customValues[field.id];
-      const explicit = field.type === 'select' || field.type === 'checkbox';
+      const explicit = field.type === 'select' || field.type === 'checkbox' || field.type === 'person';
       if (customClear[field.id] || (explicit && typed === '')) {
         values[field.id] = null;
       } else if (typed !== undefined && typed !== KEEP && typed !== '') {
@@ -159,7 +159,8 @@
     xfetch(`${projectPrefix}/custom-fields`)
       .then(res => res.json())
       .then(result => {
-        customFields = Array.isArray(result.data) ? result.data : [];
+        // several choices can't be set for many items at once, as they'd replace each item's own
+        customFields = Array.isArray(result.data) ? result.data.filter((field: CustomField) => field.type !== 'multiselect') : [];
       })
       .catch(() => {
         // the other fields can still be changed
@@ -303,7 +304,7 @@
         {#each customFields as field (field.id)}
           <div>
             <label class="block text-gray-700 mb-1 dark:text-gray-400" for="bulkCustom-{field.id}">{field.name}</label>
-            {#if field.type === 'select' || field.type === 'checkbox'}
+            {#if field.type === 'select' || field.type === 'checkbox' || field.type === 'person'}
               <SelectInput
                 id="bulkCustom-{field.id}"
                 value={customValues[field.id] ?? KEEP}
@@ -314,6 +315,10 @@
                 {#if field.type === 'checkbox'}
                   <option value="true">{$LL.yes()}</option>
                   <option value="false">{$LL.no()}</option>
+                {:else if field.type === 'person'}
+                  {#each users as person (person.id)}
+                    <option value={person.id}>{person.name}</option>
+                  {/each}
                 {:else}
                   {#each field.options as option (option)}
                     <option value={option}>{option}</option>
