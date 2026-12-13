@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -162,6 +163,90 @@ func (s *Service) handleItemCommentDelete() http.HandlerFunc {
 
 		if err := s.WorkItemDataSvc.DeleteItemComment(ctx, ids[0], ids[1], ids[2], userID, isAdmin); err != nil {
 			s.workItemFailure(w, r, "delete item comment", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+type itemCommentReactionRequestBody struct {
+	// Reaction is an emoji of at most thunderdome.CommentReactionMaxLength characters
+	Reaction string `json:"reaction" validate:"required"`
+}
+
+// handleItemCommentReactionAdd adds the user's reaction to a comment
+//
+//	@Summary		Add Item Comment Reaction
+//	@Description	adds the user's emoji reaction to a comment or reply, ignoring one they already made. Viewers can't.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string							true	"the project ID"
+//	@Param			itemId		path		string							true	"the item ID"
+//	@Param			commentId	path		string							true	"the comment ID"
+//	@Param			reaction	body		itemCommentReactionRequestBody	true	"the reaction"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/comments/{commentId}/reactions [post]
+func (s *Service) handleItemCommentReactionAdd() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId", "commentId")
+		if !ok {
+			return
+		}
+		var body itemCommentReactionRequestBody
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		body.Reaction = strings.TrimSpace(body.Reaction)
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.ReactToItemComment(r.Context(), ids[0], ids[1], ids[2], userID,
+			body.Reaction); err != nil {
+			s.workItemFailure(w, r, "react to item comment", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleItemCommentReactionDelete takes back the user's own reaction to a comment
+//
+//	@Summary		Delete Item Comment Reaction
+//	@Description	removes the user's own emoji reaction from a comment or reply
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Param			commentId	path		string	true	"the comment ID"
+//	@Param			reactionId	path		string	true	"the reaction ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/comments/{commentId}/reactions/{reactionId} [delete]
+func (s *Service) handleItemCommentReactionDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId", "commentId", "reactionId")
+		if !ok {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+		if err := s.WorkItemDataSvc.RemoveItemCommentReaction(r.Context(), ids[0], ids[1], ids[2], userID,
+			ids[3]); err != nil {
+			s.workItemFailure(w, r, "remove item comment reaction", err)
 			return
 		}
 

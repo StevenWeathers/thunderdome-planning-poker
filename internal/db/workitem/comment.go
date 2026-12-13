@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/microcosm-cc/bluemonday"
 
@@ -35,7 +36,9 @@ const commentTables = `FROM thunderdome.project_item_comment c
 	LEFT JOIN thunderdome.users u ON u.id = c.user_id`
 
 func scanComment(row interface{ Scan(dest ...any) error }) (*thunderdome.ItemComment, error) {
-	c := &thunderdome.ItemComment{Replies: make([]*thunderdome.ItemComment, 0)}
+	c := &thunderdome.ItemComment{
+		Replies: make([]*thunderdome.ItemComment, 0), Reactions: make([]*thunderdome.ItemCommentReaction, 0),
+	}
 	var authorID sql.NullString
 	var author thunderdome.ItemAssignee
 	var email string
@@ -90,11 +93,13 @@ func (s *Service) ListItemComments(ctx context.Context, projectID string, itemID
 
 	comments := make([]*thunderdome.ItemComment, 0)
 	byID := make(map[string]*thunderdome.ItemComment)
+	all := make(map[string]*thunderdome.ItemComment)
 	for rows.Next() {
 		c, err := scanComment(rows)
 		if err != nil {
 			return nil, fmt.Errorf("scan item comment error: %w", err)
 		}
+		all[c.ID] = c
 		if c.ParentID == nil {
 			comments = append(comments, c)
 			byID[c.ID] = c
@@ -105,8 +110,47 @@ func (s *Service) ListItemComments(ctx context.Context, projectID string, itemID
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list item comments error: %w", err)
 	}
+	// the rows are read before the next query, as a connection holds one at a time
+	rows.Close()
+
+	if err := s.attachReactions(ctx, `c.item_id = $1`, itemID, all); err != nil {
+		return nil, err
+	}
 
 	return comments, nil
+}
+
+// attachReactions puts the reactions of the comments a condition selects on those of them in comments
+func (s *Service) attachReactions(ctx context.Context, condition string, arg string,
+	comments map[string]*thunderdome.ItemComment,
+) error {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT r.id, r.comment_id, r.user_id, COALESCE(u.name, ''), r.reaction
+		FROM thunderdome.project_item_comment_reaction r
+		JOIN thunderdome.project_item_comment c ON c.id = r.comment_id
+		JOIN thunderdome.users u ON u.id = r.user_id
+		WHERE `+condition+` ORDER BY r.created_at, r.id`, arg)
+	if err != nil {
+		return fmt.Errorf("list item comment reactions error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var commentID string
+		var reaction thunderdome.ItemCommentReaction
+		if err := rows.Scan(&reaction.ID, &commentID, &reaction.UserID, &reaction.UserName,
+			&reaction.Reaction); err != nil {
+			return fmt.Errorf("scan item comment reaction error: %w", err)
+		}
+		if c := comments[commentID]; c != nil {
+			c.Reactions = append(c.Reactions, &reaction)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list item comment reactions error: %w", err)
+	}
+
+	return nil
 }
 
 func (s *Service) getComment(ctx context.Context, commentID string) (*thunderdome.ItemComment, error) {
@@ -117,6 +161,10 @@ func (s *Service) getComment(ctx context.Context, commentID string) (*thunderdom
 	}
 	if err != nil {
 		return nil, fmt.Errorf("get item comment error: %w", err)
+	}
+	if err := s.attachReactions(ctx, `c.id = $1`, commentID,
+		map[string]*thunderdome.ItemComment{c.ID: c}); err != nil {
+		return nil, err
 	}
 
 	return c, nil
@@ -268,7 +316,17 @@ func (s *Service) DeleteItemComment(ctx context.Context, projectID string, itemI
 			return fmt.Errorf("empty item comment error: %w", err)
 		}
 		if count, err := emptied.RowsAffected(); err != nil || count > 0 {
-			return err
+			if err != nil {
+				return err
+			}
+			// what is left of it can't be reacted to
+			if _, err := tx.ExecContext(ctx,
+				`DELETE FROM thunderdome.project_item_comment_reaction WHERE comment_id = $1`, commentID,
+			); err != nil {
+				return fmt.Errorf("delete item comment reactions error: %w", err)
+			}
+
+			return nil
 		}
 
 		if _, err := tx.ExecContext(ctx,
@@ -293,4 +351,63 @@ func (s *Service) DeleteItemComment(ctx context.Context, projectID string, itemI
 	s.pruneAfterChange(ctx, projectID)
 
 	return nil
+}
+
+// ReactToItemComment adds the person's reaction to a comment of an item that isn't archived, ignoring one they
+// already made. It tells nobody and doesn't make them a watcher.
+func (s *Service) ReactToItemComment(ctx context.Context, projectID string, itemID string, commentID string,
+	userID string, reaction string,
+) error {
+	reaction = strings.TrimSpace(reaction)
+	if reaction == "" || utf8.RuneCountInString(reaction) > thunderdome.CommentReactionMaxLength {
+		return thunderdome.ErrCommentReactionInvalid
+	}
+
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+		if _, err := findComment(ctx, tx, projectID, itemID, commentID); err != nil {
+			return err
+		}
+
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_comment_reaction (comment_id, user_id, reaction)
+			VALUES ($1, $2, $3) ON CONFLICT (comment_id, user_id, reaction) DO NOTHING`,
+			commentID, userID, reaction,
+		); err != nil {
+			return fmt.Errorf("add item comment reaction error: %w", err)
+		}
+
+		return nil
+	})
+}
+
+// RemoveItemCommentReaction takes back the person's own reaction to a comment of an item that isn't archived
+func (s *Service) RemoveItemCommentReaction(ctx context.Context, projectID string, itemID string, commentID string,
+	userID string, reactionID string,
+) error {
+	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := ensureActive(ctx, tx, projectID, itemID); err != nil {
+			return err
+		}
+
+		result, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_item_comment_reaction r USING thunderdome.project_item_comment c
+			WHERE r.id = $4 AND r.user_id = $3 AND r.comment_id = c.id AND c.id = $2 AND c.item_id = $1`,
+			itemID, commentID, userID, reactionID,
+		)
+		if err != nil {
+			return fmt.Errorf("remove item comment reaction error: %w", err)
+		}
+		count, err := result.RowsAffected()
+		if err != nil {
+			return fmt.Errorf("remove item comment reaction error: %w", err)
+		}
+		if count == 0 {
+			return thunderdome.ErrCommentReactionNotFound
+		}
+
+		return nil
+	})
 }

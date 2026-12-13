@@ -4,6 +4,8 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import RichText from './RichText.svelte';
   import CommentEditor from './CommentEditor.svelte';
+  import EmojiPicker from '../global/EmojiPicker.svelte';
+  import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem } from '../global/emoji-picker';
   import { projectImageUploader } from './uploadImage';
   import { apiErrorCode } from './itemLookups';
   import { formatAge } from '../../dateUtils';
@@ -110,6 +112,40 @@
       .catch(() => {});
   }
 
+  type ReactionOption = EmojiPickerItem & { currentUserReactionId?: string };
+
+  // the emoji offered, and any others that were reacted with through the API, each counted with who reacted
+  function reactionOptions(comment: ItemComment): ReactionOption[] {
+    const offered = DEVELOPER_REACTION_OPTIONS.map(option => option.value);
+    const others = [...new Set(comment.reactions.map(reaction => reaction.reaction))]
+      .filter(value => !offered.includes(value))
+      .map((value, index) => ({ key: `other-${index}`, value, label: value }));
+
+    return [...DEVELOPER_REACTION_OPTIONS, ...others].map(option => {
+      const matching = comment.reactions.filter(reaction => reaction.reaction === option.value);
+      const own = matching.find(reaction => reaction.userId === $user.id);
+
+      return {
+        ...option,
+        count: matching.length,
+        title: matching.map(reaction => reaction.userName).join(', '),
+        selected: own !== undefined,
+        currentUserReactionId: own?.id,
+        // the picker adds, the reaction under it takes back
+        pickerDisabled: own !== undefined,
+      };
+    });
+  }
+
+  function toggleReaction(comment: ItemComment, option: ReactionOption) {
+    const url = `${commentsPrefix}/${comment.id}/reactions`;
+    const request = option.currentUserReactionId
+      ? xfetch(`${url}/${option.currentUserReactionId}`, { method: 'DELETE' })
+      : xfetch(url, { method: 'POST', body: { reaction: option.value } });
+
+    return request.catch(() => notifications.danger($LL.commentReactionError())).then(getComments);
+  }
+
   function handleDelete() {
     const id = removeId;
     removeId = null;
@@ -181,6 +217,18 @@
       </div>
     {:else if !comment.isDeleted}
       <RichText html={comment.content} testid="comment-content" />
+      {#if comment.reactions.length || !readOnly}
+        <div class="mt-2" data-testid="comment-reactions">
+          <EmojiPicker
+            options={reactionOptions(comment)}
+            disabled={readOnly}
+            onToggle={option => toggleReaction(comment, option as ReactionOption)}
+            toggleAriaLabel={$LL.commentReactionPicker()}
+            toggleTestId="comment-reaction-picker-toggle"
+            popoverTestId="comment-reaction-picker-popover"
+          />
+        </div>
+      {/if}
       <div class="flex gap-4">
         {#if !reply && !readOnly}
           <button type="button" class={actionClass} onclick={() => (replying[comment.id] = true)}>

@@ -2122,6 +2122,7 @@ const ru: Translation = {
   commentDeleteConfirm: 'Удалить этот комментарий? Ответы на него сохранятся.',
   commentsError: 'Не удалось загрузить комментарии.',
   commentSaveError: 'Не удалось сохранить комментарий.',
+  commentReactionError: 'Не удалось сохранить реакцию.',
   commentDeleteError: 'Не удалось удалить комментарий.',
   commentEmpty: 'Комментарий пуст.',
   commentTooLarge: 'Комментарий слишком длинный.',

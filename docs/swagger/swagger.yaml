@@ -672,6 +672,15 @@ definitions:
         maxLength: 255
         type: string
     type: object
+  http.itemCommentReactionRequestBody:
+    properties:
+      reaction:
+        description: Reaction is an emoji of at most thunderdome.CommentReactionMaxLength
+          characters
+        type: string
+    required:
+    - reaction
+    type: object
   http.itemCommentRequestBody:
     properties:
       content:
@@ -3671,11 +3680,28 @@ definitions:
         type: string
       parentId:
         type: string
+      reactions:
+        description: Reactions are oldest first, and none for a deleted comment
+        items:
+          $ref: '#/definitions/thunderdome.ItemCommentReaction'
+        type: array
       replies:
         description: Replies are only on top level comments
         items:
           $ref: '#/definitions/thunderdome.ItemComment'
         type: array
+    type: object
+  thunderdome.ItemCommentReaction:
+    properties:
+      id:
+        type: string
+      reaction:
+        type: string
+      userId:
+        type: string
+      userName:
+        description: UserName is who reacted
+        type: string
     type: object
   thunderdome.ItemEmailPreferences:
     properties:
@@ -25879,6 +25905,112 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Item Comment
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Item Comment Reaction
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Item Comment Reaction
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/custom-fields:

@@ -18,6 +18,7 @@ function comment(id: string, authorId: string | null, content: string, replies: 
     isDeleted: authorId === null,
     isEdited: false,
     createdAt: new Date().toISOString(),
+    reactions: [],
     replies,
   };
 }
@@ -29,7 +30,7 @@ const thread = [
 
 const url = '/api/projects/p1/items/i1/comments';
 
-function setup({ isAdmin = false, failure = '', comments = thread } = {}) {
+function setup({ isAdmin = false, failure = '', comments = thread, readOnly = false } = {}) {
   const xfetch = vi.fn((_: string, config?: any) => {
     if (config?.method && failure) {
       return Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: failure }) }]);
@@ -38,7 +39,7 @@ function setup({ isAdmin = false, failure = '', comments = thread } = {}) {
     return Promise.resolve({ json: () => Promise.resolve({ data: comments }) } as Response);
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  render(ItemComments, { xfetch, notifications, projectPrefix: '/api/projects/p1', itemId: 'i1', isAdmin });
+  render(ItemComments, { xfetch, notifications, projectPrefix: '/api/projects/p1', itemId: 'i1', isAdmin, readOnly });
 
   return { xfetch, notifications };
 }
@@ -166,5 +167,82 @@ describe('ItemComments', () => {
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('The comment is empty.'));
     await expect.element(textbox('Comment')).toHaveTextContent('x');
+  });
+
+  describe('reactions', () => {
+    const reacted = [
+      {
+        ...comment('c1', 'other', '<p>Looks broken</p>'),
+        reactions: [
+          { id: 'x1', reaction: '👍', userId: 'other', userName: 'Alex' },
+          { id: 'x2', reaction: '👍', userId: 'me', userName: 'Sam' },
+          { id: 'x3', reaction: '🪲', userId: 'other', userName: 'Alex' },
+        ],
+      },
+    ];
+
+    it('counts each emoji, says who reacted, and keeps ones the picker does not offer', async () => {
+      setup({ comments: reacted });
+
+      const thumbs = page.getByTestId('reaction-thumbsup');
+      await expect.element(thumbs).toHaveTextContent('2');
+      await expect.element(thumbs).toHaveAttribute('title', 'Alex, Sam');
+      await expect.element(page.getByTestId('reaction-other-0')).toHaveTextContent('🪲');
+      expect(page.getByTestId('reaction-rocket').elements()).toHaveLength(0);
+    });
+
+    it('adds a reaction from the picker', async () => {
+      const { xfetch } = setup({ comments: reacted });
+
+      await userEvent.click(page.getByTestId('comment-reaction-picker-toggle').first());
+      await userEvent.click(page.getByTestId('reaction-picker-option-rocket'));
+
+      expect(xfetch).toHaveBeenCalledWith(`${url}/c1/reactions`, { method: 'POST', body: { reaction: '🚀' } });
+    });
+
+    it('takes back their own reaction by choosing it again, and adds one to a reaction of others', async () => {
+      const { xfetch } = setup({ comments: reacted });
+
+      await userEvent.click(page.getByTestId('reaction-thumbsup'));
+      expect(xfetch).toHaveBeenCalledWith(`${url}/c1/reactions/x2`, { method: 'DELETE' });
+
+      await userEvent.click(page.getByTestId('reaction-other-0'));
+      expect(xfetch).toHaveBeenCalledWith(`${url}/c1/reactions`, { method: 'POST', body: { reaction: '🪲' } });
+    });
+
+    it('reads the comments again after reacting, and says when it failed', async () => {
+      const { xfetch, notifications } = setup({ comments: reacted, failure: 'COMMENT_NOT_FOUND' });
+      const reads = () => xfetch.mock.calls.filter(([, config]) => !config).length;
+      await expect.element(page.getByTestId('reaction-thumbsup')).toBeVisible();
+      const before = reads();
+
+      await userEvent.click(page.getByTestId('reaction-thumbsup'));
+
+      await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith("Couldn't save the reaction."));
+      await vi.waitFor(() => expect(reads()).toBeGreaterThan(before));
+    });
+
+    it('offers no reacting to deleted comments', async () => {
+      setup();
+
+      await expect.element(page.getByText('This comment was deleted.')).toBeVisible();
+      // the deleted comment has none, the two replies and the other comment do
+      expect(page.getByTestId('comment-reactions').elements()).toHaveLength(3);
+    });
+
+    it('only shows the reactions on an archived item, which can not be changed', async () => {
+      setup({ comments: reacted, readOnly: true });
+
+      await expect.element(page.getByTestId('reaction-thumbsup')).toBeDisabled();
+      expect(page.getByTestId('comment-reaction-picker-toggle').elements()).toHaveLength(1);
+      await expect.element(page.getByTestId('comment-reaction-picker-toggle')).toBeDisabled();
+    });
+
+    it('shows no reactions on the comments of an archived item that have none', async () => {
+      setup({ readOnly: true });
+
+      await expect.element(page.getByText('Looks broken')).toBeVisible();
+      expect(page.getByTestId('comment-reactions').elements()).toHaveLength(0);
+    });
   });
 });

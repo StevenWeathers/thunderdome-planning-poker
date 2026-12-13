@@ -2149,6 +2149,7 @@ const fr: Translation = {
   commentDeleteConfirm: 'Supprimer ce commentaire ? Ses réponses sont conservées.',
   commentsError: 'Impossible de charger les commentaires.',
   commentSaveError: "Impossible d'enregistrer le commentaire.",
+  commentReactionError: "Impossible d'enregistrer la réaction.",
   commentDeleteError: 'Impossible de supprimer le commentaire.',
   commentEmpty: 'Le commentaire est vide.',
   commentTooLarge: 'Le commentaire est trop long.',

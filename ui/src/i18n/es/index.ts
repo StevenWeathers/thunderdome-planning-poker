@@ -2132,6 +2132,7 @@ const es: Translation = {
   commentDeleteConfirm: '¿Borrar este comentario? Sus respuestas se conservan.',
   commentsError: 'No se pudieron cargar los comentarios.',
   commentSaveError: 'No se pudo guardar el comentario.',
+  commentReactionError: 'No se pudo guardar la reacción.',
   commentDeleteError: 'No se pudo borrar el comentario.',
   commentEmpty: 'El comentario está vacío.',
   commentTooLarge: 'El comentario es demasiado largo.',

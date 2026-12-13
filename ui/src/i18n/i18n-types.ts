@@ -8482,6 +8482,10 @@ type RootTranslation = {
 	 */
 	commentSaveError: string
 	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​r​e​a​c​t​i​o​n​.
+	 */
+	commentReactionError: string
+	/**
 	 * C​o​u​l​d​n​'​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​c​o​m​m​e​n​t​.
 	 */
 	commentDeleteError: string
@@ -22262,6 +22266,10 @@ export type TranslationFunctions = {
 	 * Couldn't save the comment.
 	 */
 	commentSaveError: () => LocalizedString
+	/**
+	 * Couldn't save the reaction.
+	 */
+	commentReactionError: () => LocalizedString
 	/**
 	 * Couldn't delete the comment.
 	 */

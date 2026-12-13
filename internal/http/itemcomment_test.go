@@ -18,11 +18,14 @@ import (
 
 type commentStub struct {
 	WorkItemDataSvc
-	err      error
-	userID   string
-	parentID string
-	content  string
-	isAdmin  bool
+	err        error
+	userID     string
+	parentID   string
+	content    string
+	isAdmin    bool
+	commentID  string
+	reaction   string
+	reactionID string
 }
 
 func (s *commentStub) ListItemComments(context.Context, string, string) ([]*thunderdome.ItemComment, error) {
@@ -144,6 +147,127 @@ func TestItemCommentRoutes(t *testing.T) {
 				rec := httptest.NewRecorder()
 				handler.ServeHTTP(rec, httptest.NewRequest(route.method, route.path, strings.NewReader(`{"content":"a"}`)))
 				assert.Equal(t, want, rec.Code, rec.Body.String())
+			})
+		}
+	}
+}
+
+func (s *commentStub) ReactToItemComment(_ context.Context, _ string, _ string, commentID string, userID string,
+	reaction string,
+) error {
+	s.userID, s.commentID, s.reaction = userID, commentID, reaction
+	return s.err
+}
+
+func (s *commentStub) RemoveItemCommentReaction(_ context.Context, _ string, _ string, commentID string,
+	userID string, reactionID string,
+) error {
+	s.userID, s.commentID, s.reactionID = userID, commentID, reactionID
+	return s.err
+}
+
+func TestItemCommentReactionHandlers(t *testing.T) {
+	validate = validator.New()
+
+	tests := []struct {
+		name    string
+		handler func(*Service) http.HandlerFunc
+		body    string
+		reactID string
+		err     error
+		status  int
+		check   func(*testing.T, *commentStub)
+	}{
+		{name: "reacts as the session user", handler: (*Service).handleItemCommentReactionAdd,
+			body: `{"reaction":" 👍 "}`, status: http.StatusOK,
+			check: func(t *testing.T, s *commentStub) {
+				assert.Equal(t, ownerUserID, s.userID)
+				assert.Equal(t, scopeLookupID, s.commentID)
+				assert.Equal(t, "👍", s.reaction)
+			}},
+		{name: "needs a reaction", handler: (*Service).handleItemCommentReactionAdd, body: `{}`,
+			status: http.StatusBadRequest},
+		{name: "a reaction of only spaces is none", handler: (*Service).handleItemCommentReactionAdd,
+			body: `{"reaction":"   "}`, status: http.StatusBadRequest},
+		{name: "reaction too long", handler: (*Service).handleItemCommentReactionAdd, body: `{"reaction":"a"}`,
+			err: thunderdome.ErrCommentReactionInvalid, status: http.StatusBadRequest},
+		{name: "missing comment", handler: (*Service).handleItemCommentReactionAdd, body: `{"reaction":"a"}`,
+			err: thunderdome.ErrCommentNotFound, status: http.StatusNotFound},
+		{name: "archived item", handler: (*Service).handleItemCommentReactionAdd, body: `{"reaction":"a"}`,
+			err: thunderdome.ErrItemArchived, status: http.StatusConflict},
+		{name: "takes back their own", handler: (*Service).handleItemCommentReactionDelete,
+			reactID: scopeItemID, status: http.StatusOK,
+			check: func(t *testing.T, s *commentStub) {
+				assert.Equal(t, ownerUserID, s.userID)
+				assert.Equal(t, scopeItemID, s.reactionID)
+			}},
+		{name: "reaction must be an id", handler: (*Service).handleItemCommentReactionDelete, reactID: "x",
+			status: http.StatusBadRequest},
+		{name: "not their reaction", handler: (*Service).handleItemCommentReactionDelete, reactID: scopeItemID,
+			err: thunderdome.ErrCommentReactionNotFound, status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &commentStub{err: tt.err}
+			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), WorkItemDataSvc: stub}
+			ctx := context.WithValue(context.Background(), contextKeyUserID, ownerUserID)
+			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
+			req.SetPathValue("projectId", scopeProjectID)
+			req.SetPathValue("itemId", scopeItemID)
+			req.SetPathValue("commentId", scopeLookupID)
+			req.SetPathValue("reactionId", tt.reactID)
+			rec := httptest.NewRecorder()
+
+			tt.handler(s)(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.check != nil {
+				tt.check(t, stub)
+			}
+		})
+	}
+}
+
+type reactionViewerProjectStub struct{ routeProjectStub }
+
+func (reactionViewerProjectStub) IsUserProjectMember(context.Context, string, string) (bool, string, error) {
+	return true, thunderdome.EntityViewerUserType, nil
+}
+
+func TestItemCommentReactionRoutes(t *testing.T) {
+	base := "/api/projects/" + scopeProjectID + "/items/" + scopeItemID + "/comments/" + scopeLookupID + "/reactions"
+	routes := []struct{ method, path, body string }{
+		{http.MethodPost, base, `{"reaction":"👍"}`},
+		{http.MethodDelete, base + "/" + scopeItemID, ""},
+	}
+
+	for name, tt := range map[string]struct {
+		projects ProjectDataSvc
+		want     int
+	}{
+		"member":   {routeProjectStub{member: true}, http.StatusOK},
+		"viewer":   {reactionViewerProjectStub{}, http.StatusForbidden},
+		"outsider": {routeProjectStub{member: false}, http.StatusForbidden},
+	} {
+		handler := New(Service{
+			Config:            &Config{FeatureProject: true},
+			Logger:            otelzap.New(zap.NewNop()),
+			Cookie:            routeCookieStub{},
+			AuthDataSvc:       routeAuthStub{},
+			AlertDataSvc:      routeAlertStub{},
+			PokerDataSvc:      routePokerStub{},
+			RetroDataSvc:      routeRetroStub{},
+			StoryboardDataSvc: routeStoryboardStub{},
+			ProjectDataSvc:    tt.projects,
+			WorkItemDataSvc:   &commentStub{},
+		}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+
+		for _, route := range routes {
+			t.Run(name+" "+route.method, func(t *testing.T) {
+				rec := httptest.NewRecorder()
+				handler.ServeHTTP(rec, httptest.NewRequest(route.method, route.path, strings.NewReader(route.body)))
+				assert.Equal(t, tt.want, rec.Code, rec.Body.String())
 			})
 		}
 	}

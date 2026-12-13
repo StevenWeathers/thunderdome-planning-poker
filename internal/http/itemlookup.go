@@ -47,6 +47,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrCommentEmpty, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCommentForbidden, http.StatusForbidden, EUNAUTHORIZED},
+	{thunderdome.ErrCommentReactionInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrCommentReactionNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrImageInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrImageTooLarge, http.StatusRequestEntityTooLarge, EINVALID},
 	{thunderdome.ErrImageDimensions, http.StatusBadRequest, EINVALID},

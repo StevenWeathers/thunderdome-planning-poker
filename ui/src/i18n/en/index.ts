@@ -2122,6 +2122,7 @@ const en: BaseTranslation = {
   commentDeleteConfirm: 'Delete this comment? Replies to it are kept.',
   commentsError: "Couldn't load the comments.",
   commentSaveError: "Couldn't save the comment.",
+  commentReactionError: "Couldn't save the reaction.",
   commentDeleteError: "Couldn't delete the comment.",
   commentEmpty: 'The comment is empty.',
   commentTooLarge: 'The comment is too long.',

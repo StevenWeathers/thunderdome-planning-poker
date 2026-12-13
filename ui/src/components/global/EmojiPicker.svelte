@@ -85,6 +85,7 @@
       class={getReactionClasses(Boolean(option.selected))}
       class:cursor-not-allowed={disabled}
       aria-label="{option.selected ? 'Remove' : 'Add'} {option.label} reaction"
+      title={option.title}
       data-testid="reaction-{option.key}"
       onclick={() => handleToggle(option)}
       {disabled}
