@@ -7,6 +7,7 @@
   import WikiEditor from './WikiEditor.svelte';
   import { wikiFileUploader } from './uploadFile';
   import { linkItemKeys } from './itemLinks';
+  import PageContents from './PageContents.svelte';
   import { draftKey, readDraft, removeDraft, writeDraft, type WikiDraft } from './drafts';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
@@ -720,6 +721,7 @@
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
       </p>
       {#if page.bodyHtml}
+        <PageContents root={shownBody} html={page.bodyHtml} />
         <div bind:this={shownBody}>
           <RichText html={page.bodyHtml} testid="wiki-body" />
         </div>

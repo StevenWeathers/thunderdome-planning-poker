@@ -2123,6 +2123,7 @@ const es: Translation = {
   wikiDraftRestored: 'Estos son tus cambios sin guardar del {date:string}.',
   wikiDraftStale: 'La página se ha guardado desde entonces, así que al guardar verás primero esa versión.',
   wikiBacklinks: 'Páginas que enlazan aquí',
+  wikiContents: 'En esta página',
   workItemWikiPages: 'Páginas de la wiki',
   searchWithWiki: 'Buscar elementos de trabajo y páginas de la wiki',
   searchWithWikiNone: 'No hay elementos de trabajo ni páginas de la wiki que coincidan.',

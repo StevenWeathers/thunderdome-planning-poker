@@ -1394,6 +1394,7 @@ organization, department, team and project has one of its own. It is new and sti
 - Type `@` in rich text to mention someone who can read the wiki. In Markdown, a mention is written
   `[@Name](mention:their-user-id)`. Whoever a save newly mentions is notified, and emailed if they choose to be emailed
   about mentions.
+- A page with three or more headings lists them under **On this page**, above its text.
 - Selecting text in rich text shows a small bar over it with bold, italic, underline, strikethrough and link.
 - Type `[[` in rich text to link to another page of the wiki by its title. In Markdown, a link to a page is an
   ordinary link to its address. Each page lists the pages of its wiki that link to it.
