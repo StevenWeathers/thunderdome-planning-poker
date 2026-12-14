@@ -2115,6 +2115,8 @@ const pt: Translation = {
   wikiDraftStale: 'A página foi guardada entretanto, por isso ao guardar verá primeiro essa versão.',
   wikiBacklinks: 'Páginas com ligação para aqui',
   workItemWikiPages: 'Páginas da wiki',
+  searchWithWiki: 'Pesquisar itens de trabalho e páginas da wiki',
+  searchWithWikiNone: 'Nenhum item de trabalho ou página da wiki correspondente.',
   richTextQuote: 'Citação',
   richTextCode: 'Bloco de código',
   richTextBold: 'Negrito',

@@ -8431,6 +8431,14 @@ type RootTranslation = {
 	 */
 	workItemWikiPages: string
 	/**
+	 * S​e​a​r​c​h​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	searchWithWiki: string
+	/**
+	 * N​o​ ​m​a​t​c​h​i​n​g​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​r​ ​w​i​k​i​ ​p​a​g​e​s​.
+	 */
+	searchWithWikiNone: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -22769,6 +22777,14 @@ export type TranslationFunctions = {
 	 * Wiki pages
 	 */
 	workItemWikiPages: () => LocalizedString
+	/**
+	 * Search work items and wiki pages
+	 */
+	searchWithWiki: () => LocalizedString
+	/**
+	 * No matching work items or wiki pages.
+	 */
+	searchWithWikiNone: () => LocalizedString
 	/**
 	 * Quote
 	 */

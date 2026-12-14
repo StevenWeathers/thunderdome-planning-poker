@@ -2107,6 +2107,8 @@ const en: BaseTranslation = {
   wikiDraftStale: 'The page has been saved since, so saving will show you that version first.',
   wikiBacklinks: 'Pages linking here',
   workItemWikiPages: 'Wiki pages',
+  searchWithWiki: 'Search work items and wiki pages',
+  searchWithWikiNone: 'No matching work items or wiki pages.',
   richTextQuote: 'Quote',
   richTextCode: 'Code block',
   richTextBold: 'Bold',

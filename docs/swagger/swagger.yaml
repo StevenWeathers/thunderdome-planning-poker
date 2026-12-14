@@ -7307,6 +7307,27 @@ definitions:
       version:
         type: integer
     type: object
+  thunderdome.WikiSearchResult:
+    properties:
+      departmentId:
+        type: string
+      id:
+        type: string
+      organizationId:
+        type: string
+      ownerName:
+        type: string
+      projectId:
+        type: string
+      snippet:
+        description: Snippet is the text around a word found in the page, when the
+          title doesn't have them all
+        type: string
+      teamId:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.WikiTrashedPage:
     properties:
       createdById:
@@ -48034,6 +48055,57 @@ paths:
       summary: Get User Teams Non Org
       tags:
       - team
+  /users/{userId}/wiki-search:
+    get:
+      description: |-
+        search the titles and text of the pages of every wiki the user can read, for pages holding all the words,
+        those with them in the title first
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the words to search for
+        in: query
+        name: q
+        required: true
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search User Wiki Pages
+      tags:
+      - wiki
   /users/{userId}/work-items:
     get:
       description: |-

@@ -2118,6 +2118,8 @@ const es: Translation = {
   wikiDraftStale: 'La página se ha guardado desde entonces, así que al guardar verás primero esa versión.',
   wikiBacklinks: 'Páginas que enlazan aquí',
   workItemWikiPages: 'Páginas de la wiki',
+  searchWithWiki: 'Buscar elementos de trabajo y páginas de la wiki',
+  searchWithWikiNone: 'No hay elementos de trabajo ni páginas de la wiki que coincidan.',
   richTextQuote: 'Cita',
   richTextCode: 'Bloque de código',
   richTextBold: 'Negrita',

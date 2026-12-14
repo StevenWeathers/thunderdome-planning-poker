@@ -206,3 +206,16 @@ func MentionedItemKeys(html string, max int) []string {
 
 	return keys
 }
+
+// WikiSearchResult is a wiki page found by a search, with the IDs that say where it is
+type WikiSearchResult struct {
+	ID             string `json:"id"`
+	Title          string `json:"title"`
+	OwnerName      string `json:"ownerName"`
+	ProjectID      string `json:"projectId"`
+	TeamID         string `json:"teamId"`
+	DepartmentID   string `json:"departmentId"`
+	OrganizationID string `json:"organizationId"`
+	// Snippet is the text around a word found in the page, when the title doesn't have them all
+	Snippet string `json:"snippet"`
+}

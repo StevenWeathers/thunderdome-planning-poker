@@ -898,6 +898,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	// the wikis of organizations, departments and teams (on each of its paths), which don't need projects
 	if a.Config.FeatureWiki {
+		router.Handle("GET "+prefix+"/api/users/{userId}/wiki-search",
+			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSearchUserWikiPages()))))
 		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId",
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
