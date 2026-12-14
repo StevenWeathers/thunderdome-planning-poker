@@ -8105,6 +8105,10 @@ type RootTranslation = {
 	 */
 	richTextInsertDivider: string
 	/**
+	 * I​n​s​e​r​t​ ​t​o​g​g​l​e​ ​s​e​c​t​i​o​n
+	 */
+	richTextInsertToggle: string
+	/**
 	 * I​n​s​e​r​t​ ​b​l​o​c​k
 	 */
 	richTextCommands: string
@@ -22505,6 +22509,10 @@ export type TranslationFunctions = {
 	 * Insert divider
 	 */
 	richTextInsertDivider: () => LocalizedString
+	/**
+	 * Insert toggle section
+	 */
+	richTextInsertToggle: () => LocalizedString
 	/**
 	 * Insert block
 	 */

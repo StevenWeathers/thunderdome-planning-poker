@@ -31,6 +31,10 @@
 
   // the address is left alone, the router would take a change to it as going somewhere
   function show(heading: HTMLHeadingElement) {
+    // a heading in a closed toggle is nowhere to scroll to
+    for (let fold = heading.closest('details'); fold; fold = fold.parentElement?.closest('details') ?? null) {
+      fold.open = true;
+    }
     heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ block: 'start' });

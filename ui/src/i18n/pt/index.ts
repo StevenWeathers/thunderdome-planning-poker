@@ -2036,6 +2036,7 @@ const pt: Translation = {
   richTextParagraph: 'Normal',
   richTextHeadingLevel: 'Título {level}',
   richTextInsertDivider: 'Inserir divisor',
+  richTextInsertToggle: 'Inserir seção recolhível',
   richTextCommands: 'Inserir bloco',
   richTextCodeLanguage: 'Linguagem do código',
   richTextPlainText: 'Texto simples',

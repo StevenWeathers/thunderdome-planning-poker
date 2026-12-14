@@ -2028,6 +2028,7 @@ const en: BaseTranslation = {
   richTextParagraph: 'Normal',
   richTextHeadingLevel: 'Heading {level:number}',
   richTextInsertDivider: 'Insert divider',
+  richTextInsertToggle: 'Insert toggle section',
   richTextCommands: 'Insert block',
   richTextCodeLanguage: 'Code language',
   richTextPlainText: 'Plain text',

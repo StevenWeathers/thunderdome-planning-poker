@@ -593,3 +593,38 @@ test.describe("Wiki callouts", { tag: ["@project"] }, () => {
     );
   });
 });
+
+test.describe("Wiki toggles", { tag: ["@project"] }, () => {
+  test("are written in the editor and opened by readers", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `g${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WG ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Toggle Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKG', $1, $2) RETURNING id`,
+      [`Toggles ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id);
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Runbook");
+    await wiki.bodyField.click();
+    await page.getByRole("button", { name: "Insert toggle section" }).click();
+    await page.keyboard.type("If the deploy fails");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Roll back first");
+    await wiki.saveButton.click();
+
+    const hidden = wiki.body.getByText("Roll back first");
+    await expect(hidden).toBeHidden();
+    await wiki.body.getByText("If the deploy fails").click();
+    await expect(hidden).toBeVisible();
+  });
+});

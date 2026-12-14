@@ -2055,6 +2055,7 @@ const de: Translation = {
   richTextParagraph: 'Normal',
   richTextHeadingLevel: 'Überschrift {level}',
   richTextInsertDivider: 'Trennlinie einfügen',
+  richTextInsertToggle: 'Aufklappbaren Abschnitt einfügen',
   richTextCommands: 'Block einfügen',
   richTextCodeLanguage: 'Programmiersprache',
   richTextPlainText: 'Nur Text',
