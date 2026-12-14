@@ -51,6 +51,7 @@ type cardDetail struct {
 type board struct {
 	lists   map[string]importfile.TrelloList
 	members map[string]importfile.TrelloMember
+	fields  []importfile.TrelloCustomField
 	// cards are all of them, in the order they are imported in, with only what that order and their keys need
 	cards []importfile.TrelloCard
 	keys  []string
@@ -108,7 +109,7 @@ func (c *client) Export(ctx context.Context, key string, cursor string) (thunder
 	return page, nil
 }
 
-// board reads the lists, members and cards of a board
+// board reads the lists, members, custom fields and cards of a board
 func (c *client) board(ctx context.Context, key string) (board, error) {
 	found := board{
 		lists: map[string]importfile.TrelloList{}, members: map[string]importfile.TrelloMember{},
@@ -130,6 +131,11 @@ func (c *client) board(ctx context.Context, key string) (board, error) {
 	}
 	for _, member := range members {
 		found.members[member.ID] = member
+	}
+
+	// empty for a board without Custom Fields
+	if err := c.get(ctx, "/boards/"+key+"/customFields", url.Values{}, &found.fields); err != nil {
+		return found, err
 	}
 
 	seen := map[string]bool{}
@@ -211,7 +217,7 @@ func (c *client) card(ctx context.Context, found board, at int) (*thunderdome.Im
 		})
 	}
 
-	item := importfile.TrelloItem(card.TrelloCard, found.keys[at], found.lists[card.IDList], members, card.Checklists,
+	item := importfile.TrelloItem(card.TrelloCard, found.keys[at], found.lists[card.IDList], members, found.fields, card.Checklists,
 		comments)
 	addFiles(&item, uploads, found.members)
 	c.addPictures(&item, card.Desc, comments)

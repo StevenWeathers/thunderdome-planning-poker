@@ -1953,13 +1953,13 @@ What the import makes:
   50, or when what arrived isn't what its name says. A file Jira won't give is counted as failed. If your connection stops
   working meanwhile, the work items stay and the rest of the files are counted as failed. Files that were copied are
   not copied again when the project is imported again.
-- **Custom fields**: the other fields of Jira's issues, and any column of a CSV file that isn't one of an issue's own,
-  are listed in the match step. Each can go to a custom field of the project, or be left out. Those who can make
-  entries can choose **Make a text field named ...**, which makes a field of the project. Values are read as the
-  field holds them: numbers may have thousands commas, dates are taken from the day, a choice is matched ignoring
-  case, several choices are separated by commas or semicolons and a checkbox is on for yes or true. A value that
-  doesn't suit its field is left out, and the preview counts them. A person field can't be imported into, and Jira's
-  own boards' fields, rich text fields and those beyond the first 40 are not read.
+- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards, and any column of a CSV file
+  that isn't one of an issue's own, are listed in the match step. Each can go to a custom field of the project, or be
+  left out. Those who can make entries can choose **Make a text field named ...**, which makes a field of the project.
+  Values are read as the field holds them: numbers may have thousands commas, dates are taken from the day, a choice is
+  matched ignoring case, several choices are separated by commas or semicolons and a checkbox is on for yes or true. A
+  value that doesn't suit its field is left out, and the preview counts them. A person field can't be imported into,
+  and Jira's own boards' fields, rich text fields and those beyond the first 40 are not read.
 
 An issue that fails is skipped and counted in the report, and the rest go on. **Cancel import** stops it at any point
 and keeps the items already made. Importing the same Jira project again adds only issues that are new: those imported
@@ -2044,8 +2044,9 @@ Files uploaded to cards are copied only with a connection, where the server keep
 Jira, and so are the pictures uploaded to Trello that descriptions and comments show. From a file they stay in Trello as
 web links, and opening one needs access to the board.
 
-A card's place in its list gives its rank. Custom fields aren't imported. Trello's export holds only the latest activity
-of a board, so older comments of a busy board may be missing from a file. The preview step says how many cards this and
+Custom fields are matched by name in step 2 to the project's [custom fields](#custom-fields), or become new text fields,
+and those left unmatched aren't imported. A card's place in its list gives its rank. Trello's export holds only the latest
+activity of a board, so older comments of a busy board may be missing from a file. The preview step says how many cards this and
 the limits of work items affect. Importing the same board again, either way, adds only the cards that are new.
 
 ### My Work and Search

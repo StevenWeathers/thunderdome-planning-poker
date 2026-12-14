@@ -3162,7 +3162,6 @@ const fa: Translation = {
     '{count} کارت پیوست‌هایی دارند که نمی‌توانند پیوند وب شوند، یا بیش از ۵۰ پیوست دارند. این موارد کنار گذاشته می‌شوند.',
   projectImportFindingFilesLinked:
     '{count} کارت فایل بارگذاری‌شده دارند. این فایل‌ها کپی نمی‌شوند و به Trello پیوند داده می‌شوند و باز کردن آن‌ها به دسترسی در آنجا نیاز دارد.',
-  projectImportFindingCustomFields: '{count} کارت مقدار فیلد سفارشی دارند که وارد نمی‌شوند.',
   projectImportFindingReleasesDropped:
     '{count} مسئله باید در بیش از یک نسخه رفع شوند. هر آیتم کاری یک انتشار دارد، پس هرکدام در جدیدترین قرار می‌گیرد.',
   projectImportFindingSprintsNotStarted:

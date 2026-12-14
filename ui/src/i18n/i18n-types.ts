@@ -12668,11 +12668,6 @@ type RootTranslation = {
 	 */
 	projectImportFindingFilesLinked: RequiredParams<'count'>
 	/**
-	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​ ​v​a​l​u​e​s​,​ ​w​h​i​c​h​ ​a​r​e​ ​n​o​t​ ​i​m​p​o​r​t​e​d​.
-	 * @param {unknown} count
-	 */
-	projectImportFindingCustomFields: RequiredParams<'count'>
-	/**
 	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​a​r​e​ ​t​o​ ​b​e​ ​f​i​x​e​d​ ​i​n​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​v​e​r​s​i​o​n​.​ ​A​ ​w​o​r​k​ ​i​t​e​m​ ​h​a​s​ ​o​n​e​ ​r​e​l​e​a​s​e​,​ ​s​o​ ​e​a​c​h​ ​i​s​ ​p​u​t​ ​i​n​ ​t​h​e​ ​l​a​t​e​s​t​.
 	 * @param {unknown} count
 	 */
@@ -26932,10 +26927,6 @@ export type TranslationFunctions = {
 	 * {count} cards have uploaded files. They are linked to Trello rather than copied, and opening them needs access there.
 	 */
 	projectImportFindingFilesLinked: (arg: { count: unknown }) => LocalizedString
-	/**
-	 * {count} cards have custom field values, which are not imported.
-	 */
-	projectImportFindingCustomFields: (arg: { count: unknown }) => LocalizedString
 	/**
 	 * {count} issues are to be fixed in more than one version. A work item has one release, so each is put in the latest.
 	 */

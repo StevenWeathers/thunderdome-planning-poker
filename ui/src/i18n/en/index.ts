@@ -3177,7 +3177,6 @@ const en: BaseTranslation = {
     '{count} cards have attachments that cannot become web links, or more than 50. They are left out.',
   projectImportFindingFilesLinked:
     '{count} cards have uploaded files. They are linked to Trello rather than copied, and opening them needs access there.',
-  projectImportFindingCustomFields: '{count} cards have custom field values, which are not imported.',
   projectImportFindingReleasesDropped:
     '{count} issues are to be fixed in more than one version. A work item has one release, so each is put in the latest.',
   projectImportFindingSprintsNotStarted:

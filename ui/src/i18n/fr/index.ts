@@ -3230,8 +3230,6 @@ const fr: Translation = {
     '{count} cartes ont des pièces jointes qui ne peuvent pas devenir des liens web, ou plus de 50. Elles sont laissées de côté.',
   projectImportFindingFilesLinked:
     "{count} cartes ont des fichiers téléversés. Ils sont liés à Trello au lieu d'être copiés, et les ouvrir nécessite un accès là-bas.",
-  projectImportFindingCustomFields:
-    '{count} cartes ont des valeurs de champs personnalisés, qui ne sont pas importées.',
   projectImportFindingReleasesDropped:
     '{count} tickets doivent être corrigés dans plus d’une version. Un élément de travail a une version, chacun est donc mis dans la plus récente.',
   projectImportFindingSprintsNotStarted:

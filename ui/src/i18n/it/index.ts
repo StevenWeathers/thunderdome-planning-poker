@@ -3214,7 +3214,6 @@ const it: Translation = {
     '{count} schede hanno allegati che non possono diventare link web, o più di 50. Vengono esclusi.',
   projectImportFindingFilesLinked:
     "{count} schede hanno file caricati. Vengono collegati a Trello invece di essere copiati, e per aprirli serve l'accesso lì.",
-  projectImportFindingCustomFields: '{count} schede hanno valori di campi personalizzati, che non vengono importati.',
   projectImportFindingReleasesDropped:
     '{count} ticket devono essere risolti in più di una versione. Un elemento di lavoro ha una release, quindi ognuno va nella più recente.',
   projectImportFindingSprintsNotStarted:

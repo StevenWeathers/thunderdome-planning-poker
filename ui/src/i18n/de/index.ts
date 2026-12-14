@@ -3231,8 +3231,6 @@ const de: Translation = {
     '{count} Karten haben Anhänge, die nicht zu Weblinks werden können, oder mehr als 50. Sie werden ausgelassen.',
   projectImportFindingFilesLinked:
     '{count} Karten haben hochgeladene Dateien. Sie werden zu Trello verlinkt statt kopiert, und zum Öffnen ist dort Zugriff nötig.',
-  projectImportFindingCustomFields:
-    '{count} Karten haben Werte in benutzerdefinierten Feldern, die nicht importiert werden.',
   projectImportFindingReleasesDropped:
     '{count} Vorgänge sollen in mehr als einer Version behoben werden. Ein Arbeitselement hat ein Release, daher kommt jedes in das neueste.',
   projectImportFindingSprintsNotStarted:
