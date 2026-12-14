@@ -6,6 +6,7 @@
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
   import { wikiFileUploader } from './uploadFile';
+  import { draftKey, readDraft, removeDraft, writeDraft, type WikiDraft } from './drafts';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -51,7 +52,9 @@
 
   // what is being written: a page as it was opened, or a new one when there is no version
   type Form = { parentId: string | null; version: number; title: string; content: WikiContent };
-  let form = $state.raw<Form | null>(null);
+  // as it was opened, with where its draft is kept and, when it starts from one, what that holds
+  type Writing = Form & { key: string; start: WikiContent; restored: WikiDraft | null };
+  let form = $state.raw<Writing | null>(null);
   let title = $state('');
   let content = $state.raw<WikiContent>({ format: 'rich', bodyHtml: '', markdown: '' });
   let saving = $state(false);
@@ -100,6 +103,67 @@
   const data = (path: string, options?: Parameters<ApiClient>[1]) =>
     xfetch(path, options).then(res => res.json().then((result: any) => result.data));
 
+  // drafts are one for a wiki however its API is reached, which is how its images are
+  const keyFor = (id: string | null) => draftKey($user.id ?? '', imagePrefix ?? apiPrefix, id);
+
+  // storage isn't watched, this counts its changes
+  let draftsChanged = $state(0);
+  // what waits to be kept as a draft, which is a pause after it was typed
+  let unkept: (() => void) | null = null;
+
+  function keep() {
+    unkept?.();
+    unkept = null;
+  }
+
+  function forget(key: string) {
+    unkept = null;
+    removeDraft(key);
+    draftsChanged += 1;
+  }
+
+  $effect(() => {
+    if (!form) {
+      return;
+    }
+    const { key, parentId, version } = form;
+    const typed = { title, content, version, parentId };
+    const changed =
+      title !== form.title ||
+      content.format !== form.content.format ||
+      content.bodyHtml !== form.content.bodyHtml ||
+      content.markdown !== form.content.markdown;
+    // typed back to what it was leaves nothing to keep
+    if (!changed) {
+      untrack(() => forget(key));
+      return;
+    }
+    unkept = () => {
+      writeDraft(key, { ...typed, savedAt: Date.now() });
+      draftsChanged += 1;
+    };
+    const timer = setTimeout(keep, 500);
+
+    return () => clearTimeout(timer);
+  });
+
+  // what was left unsaved of the page being read, and of a new one
+  const drafts = $derived.by(() => {
+    void draftsChanged;
+    if (!canWrite || form) {
+      return [];
+    }
+
+    return [page?.id, null]
+      .filter(id => id !== undefined)
+      .map(id => ({ id, key: keyFor(id), draft: readDraft(keyFor(id)) }))
+      .filter((found): found is { id: string | null; key: string; draft: WikiDraft } => found.draft !== null);
+  });
+  // the draft asked to be thrown away, until that is confirmed
+  let discarding = $state<string | null>(null);
+
+  const when = (time: number) => new Date(time).toLocaleString();
+
   function loadPages() {
     data(pagesPath)
       .then(result => (pages = result))
@@ -107,6 +171,7 @@
   }
 
   function loadPage(id: string | undefined) {
+    keep();
     page = null;
     missing = false;
     form = null;
@@ -137,28 +202,53 @@
     untrack(() => loadPage(id));
   });
 
-  function write(next: Form) {
-    form = next;
-    title = next.title;
-    content = next.content;
+  // opens the form, with the unsaved draft of it when there is one
+  function write(next: Form, id: string | null) {
+    keep();
+    const key = keyFor(id);
+    const restored = readDraft(key);
+    // a draft keeps the version it was written over, so that a page saved since is shown before it is saved over
+    const version = restored && next.version ? restored.version : next.version;
+    form = { ...next, version, key, restored, start: restored?.content ?? next.content };
+    title = restored?.title ?? next.title;
+    content = restored?.content ?? next.content;
     theirs = null;
   }
 
   const addPage = (parentId: string | null) =>
-    write({ parentId, version: 0, title: '', content: { format: 'rich', bodyHtml: '', markdown: '' } });
+    write({ parentId, version: 0, title: '', content: { format: 'rich', bodyHtml: '', markdown: '' } }, null);
 
   // a Markdown page is written from its source, what it renders to is made again when saved
   const edit = () =>
     page &&
-    write({
-      parentId: page.parentId,
-      version: page.version,
-      title: page.title,
-      content:
-        page.format === 'markdown'
-          ? { format: 'markdown', bodyHtml: '', markdown: page.markdown }
-          : { format: 'rich', bodyHtml: page.bodyHtml, markdown: '' },
-    });
+    write(
+      {
+        parentId: page.parentId,
+        version: page.version,
+        title: page.title,
+        content:
+          page.format === 'markdown'
+            ? { format: 'markdown', bodyHtml: '', markdown: page.markdown }
+            : { format: 'rich', bodyHtml: page.bodyHtml, markdown: '' },
+      },
+      page.id,
+    );
+
+  // a new page goes where it was going, unless the page above it has gone
+  const resume = (id: string | null, draft: WikiDraft) =>
+    id ? edit() : addPage(pages?.some(other => other.id === draft.parentId) ? draft.parentId : null);
+
+  // throws away the draft the form started from, leaving the page as it is saved
+  function startOver() {
+    const { parentId, restored, version } = form!;
+    forget(form!.key);
+    form = null;
+    if (version && restored) {
+      edit();
+    } else {
+      addPage(parentId);
+    }
+  }
 
   // the largest request that saves a page
   const IMPORT_MAX_BYTES = 1 << 20;
@@ -194,7 +284,11 @@
     }
   }
 
+  // ends the writing, which was saved or given up, so there is no draft of it
   function close() {
+    if (form) {
+      forget(form.key);
+    }
     form = null;
     uploading = false;
     theirs = null;
@@ -221,11 +315,19 @@
     }
     saving = true;
     const creating = form.version === 0;
+    const written = form.key;
     try {
       const saved: WikiPage = creating
         ? await data(pagesPath, { body: { parentId: form.parentId, title, ...content } })
         : await data(`${pagesPath}/${page?.id}`, { method: 'PUT', body: { title, ...content, version } });
-      close();
+      // even if another page has been chosen meanwhile
+      // unless something else has been opened for writing meanwhile
+      if (form?.key === written) {
+        close();
+      } else {
+        removeDraft(written);
+        draftsChanged += 1;
+      }
       loadPages();
       if (creating) {
         router.route(`${basePath}/${saved.id}`);
@@ -314,6 +416,7 @@
     deleting = false;
     xfetch(`${pagesPath}/${page?.id}`, { method: 'DELETE' })
       .then(() => {
+        forget(keyFor(page?.id ?? null));
         loadPages();
         router.route(basePath);
       })
@@ -325,10 +428,18 @@
   onMount(() => {
     loadPages();
 
-    return guardLeaving({
+    const unguard = guardLeaving({
       holds: to => dirty() && (!to || to.pathname !== window.location.pathname),
       ask: proceed => (leaving = proceed),
     });
+    // closing the browser doesn't wait for the pause
+    window.addEventListener('pagehide', keep);
+
+    return () => {
+      keep();
+      window.removeEventListener('pagehide', keep);
+      unguard();
+    };
   });
 
   const moveClass =
@@ -388,6 +499,24 @@
   </nav>
 
   <article class="min-w-0 flex-1">
+    {#each drafts as found (found.key)}
+      <div
+        class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-amber-400 p-3"
+        data-testid="wiki-draft"
+      >
+        <p class="min-w-0 flex-1">
+          {found.id
+            ? $LL.wikiDraftFound({ date: when(found.draft.savedAt) })
+            : $LL.wikiDraftNewFound({ date: when(found.draft.savedAt) })}
+        </p>
+        <HollowButton onClick={() => resume(found.id, found.draft)} testid="wiki-draft-continue">
+          {$LL.wikiDraftContinue()}
+        </HollowButton>
+        <HollowButton color="red" onClick={() => (discarding = found.key)} testid="wiki-draft-discard">
+          {$LL.wikiDraftDiscard()}
+        </HollowButton>
+      </div>
+    {/each}
     {#if inTrash && canWrite && !form}
       <WikiTrash
         trashPath="{apiPrefix}/wiki/trash"
@@ -412,9 +541,26 @@
           required
           data-testid="wiki-title"
         />
+        {#if form.restored}
+          <div
+            class="flex flex-wrap items-center gap-3 rounded-lg border border-amber-400 p-3"
+            role="status"
+            data-testid="wiki-draft-restored"
+          >
+            <p class="min-w-0 flex-1">
+              {$LL.wikiDraftRestored({ date: when(form.restored.savedAt) })}
+              {#if page && form.version && form.version !== page.version}
+                {$LL.wikiDraftStale()}
+              {/if}
+            </p>
+            <HollowButton color="red" onClick={() => (discarding = form!.key)} testid="wiki-draft-start-over">
+              {$LL.wikiDraftDiscard()}
+            </HollowButton>
+          </div>
+        {/if}
         {#key form}
           <WikiEditor
-            content={form.content}
+            content={form.start}
             {apiPrefix}
             {xfetch}
             {notifications}
@@ -551,6 +697,21 @@
 
 {#if leaving}
   <DiscardConfirmation onKeep={() => (leaving = null)} onDiscard={discard} />
+{/if}
+
+{#if discarding}
+  <DiscardConfirmation
+    onKeep={() => (discarding = null)}
+    onDiscard={() => {
+      const key = discarding!;
+      discarding = null;
+      if (form?.key === key) {
+        startOver();
+      } else {
+        forget(key);
+      }
+    }}
+  />
 {/if}
 
 {#if deleting}
