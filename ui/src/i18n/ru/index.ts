@@ -186,6 +186,10 @@ const ru: Translation = {
   retroPublishNotice: 'Отзывы и действия этой ретроспективы отправляются в Confluence/GitLab Wiki как новая страница.',
   retroPublishSubmit: 'Опубликовать',
   retroPublished: 'Опубликовано в Confluence/GitLab Wiki',
+  retroPublishWiki: 'Опубликовать в вики команды',
+  retroPublishedWiki: 'Опубликовано в вики команды',
+  retroPublishWikiNotice: 'Добавляет в вики команды страницу с отзывами и задачами без указания авторов карточек.',
+  retroPublishWikiForbidden: 'Публиковать в вики команды могут только те, кто может её редактировать.',
   retroPublishErrorInvalid:
     'Эту страницу нельзя опубликовать. Проверьте пространство, родительскую страницу и название.',
   retroPublishErrorUnknown:

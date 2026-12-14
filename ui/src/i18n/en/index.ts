@@ -186,6 +186,11 @@ const en: BaseTranslation = {
   retroPublishNotice: 'The feedback and action items of this retro are sent to Confluence/GitLab Wiki as a new page.',
   retroPublishSubmit: 'Publish',
   retroPublished: 'Published to Confluence/GitLab Wiki',
+  retroPublishWiki: 'Publish to team wiki',
+  retroPublishedWiki: 'Published to the team wiki',
+  retroPublishWikiNotice:
+    "Adds a page of the feedback and action items to the team's wiki, without who wrote each card.",
+  retroPublishWikiForbidden: "Only those who can edit the team's wiki can publish to it.",
   retroPublishErrorInvalid: 'That page can’t be published. Check the space, parent page and title.',
   retroPublishErrorUnknown:
     'Confluence/GitLab Wiki did not answer, so the page may have been made. Check the space before trying again.',

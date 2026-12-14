@@ -1150,7 +1150,7 @@
     <RotiPrompt roti={retro.roti} onScore={submitRoti} />
   {/if}
   {#if showExport}
-    <Export {retro} {notifications} {retroId} {xfetch} {isFacilitator} />
+    <Export {retro} {notifications} {retroId} {xfetch} {isFacilitator} teamId={retro.teamId} />
   {/if}
   {#if !showExport}
     <div class="w-full p-4 flex flex-col flex-grow">

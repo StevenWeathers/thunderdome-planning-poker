@@ -691,6 +691,8 @@ are shown under the list, and the templates you used in your latest retros are l
    by votes, the most voted first, and how many cards each holds. Action items show their comments too. The Markdown
    download, **Copy Markdown** and the print view (**Export PDF**) all carry it. Who wrote a card or a comment is left
    out of a retro that is anonymous. Publishing to Confluence or a GitLab wiki still has the cards and action items only.
+   Where the wiki is on, a facilitator of a team's retro who can edit the team's wiki can also **Publish to team wiki**,
+   which adds a page of the cards and action items there, without who wrote them.
    Everyone scores how worthwhile the retro was, the return on time invested (ROTI), from 1, the time was not worth
    it, to 5, very much worth it. Each person has one score and can change it. Everyone sees how the scores add up, the
    average and how many gave each, but not who gave which. The result is in the export. A facilitator can **Start next

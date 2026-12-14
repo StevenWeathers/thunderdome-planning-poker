@@ -1323,6 +1323,7 @@ type WikiDataSvc interface {
 	// ItemPages gets the pages that name a work item, of those the viewer can read
 	SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int) (
 		[]*thunderdome.WikiSearchResult, int, error)
+	PageLocation(ctx context.Context, pageID string) (*thunderdome.WikiItemPage, error)
 	ItemPages(ctx context.Context, projectID string, itemID string, viewerID string) ([]*thunderdome.WikiItemPage, error)
 	// Mentionable gets the people who can be mentioned in the wiki's pages: those who can read it
 	Mentionable(ctx context.Context, scope thunderdome.WikiScope) ([]*thunderdome.WikiMentionable, error)

@@ -187,6 +187,11 @@ const de: Translation = {
     'Das Feedback und die Aktionspunkte dieser Retro werden als neue Seite an Confluence/GitLab Wiki gesendet.',
   retroPublishSubmit: 'Veröffentlichen',
   retroPublished: 'In Confluence/GitLab Wiki veröffentlicht',
+  retroPublishWiki: 'Im Team-Wiki veröffentlichen',
+  retroPublishedWiki: 'Im Team-Wiki veröffentlicht',
+  retroPublishWikiNotice:
+    'Fügt dem Wiki des Teams eine Seite mit dem Feedback und den Maßnahmen hinzu, ohne die Verfasser der Karten.',
+  retroPublishWikiForbidden: 'Nur wer das Wiki des Teams bearbeiten darf, kann darin veröffentlichen.',
   retroPublishErrorInvalid:
     'Diese Seite kann nicht veröffentlicht werden. Prüfen Sie Space, übergeordnete Seite und Titel.',
   retroPublishErrorUnknown:

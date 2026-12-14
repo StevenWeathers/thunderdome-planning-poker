@@ -187,6 +187,11 @@ const it: Translation = {
     'I feedback e le azioni di questa retrospettiva vengono inviati a Confluence/GitLab Wiki come nuova pagina.',
   retroPublishSubmit: 'Pubblica',
   retroPublished: 'Pubblicato su Confluence/GitLab Wiki',
+  retroPublishWiki: 'Pubblica nel wiki del team',
+  retroPublishedWiki: 'Pubblicato nel wiki del team',
+  retroPublishWikiNotice:
+    'Aggiunge al wiki del team una pagina con i feedback e le azioni, senza gli autori delle schede.',
+  retroPublishWikiForbidden: 'Solo chi può modificare il wiki del team può pubblicarvi.',
   retroPublishErrorInvalid: 'Questa pagina non può essere pubblicata. Controlla spazio, pagina padre e titolo.',
   retroPublishErrorUnknown:
     'Confluence/GitLab Wiki non ha risposto, quindi la pagina potrebbe essere stata creata. Controlla lo spazio prima di riprovare.',

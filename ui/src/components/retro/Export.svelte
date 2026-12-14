@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Copy, Download, FileUp, Printer, Square, SquareCheck } from '@lucide/svelte';
+  import { BookOpen, Copy, Download, FileUp, Printer, Square, SquareCheck } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import PublishPage from './PublishPage.svelte';
+  import PublishWikiPage from './PublishWikiPage.svelte';
   import { AppConfig } from '../../config';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
@@ -20,14 +21,21 @@
     retroId?: string;
     xfetch?: ApiClient;
     isFacilitator?: boolean;
+    /** of a team's retro, whose wiki the results can be added to */
+    teamId?: string;
   }
 
-  let { retro, notifications, retroId, xfetch, isFacilitator = false }: Props = $props();
+  let { retro, notifications, retroId, xfetch, isFacilitator = false, teamId }: Props = $props();
 
   let publishing = $state(false);
   const canPublish = $derived(
     isFacilitator && Boolean(retroId && xfetch) && $user.rank !== 'GUEST' &&
       (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
+  );
+
+  let publishingWiki = $state(false);
+  const canPublishWiki = $derived(
+    Boolean(AppConfig.FeatureWiki && teamId && isFacilitator && retroId && xfetch) && $user.rank !== 'GUEST',
   );
 
   const markdown = () => retroToMarkdown(retro, $LL.actionItems(), {
@@ -82,6 +90,12 @@
       <Printer class="w-4 h-4 me-2" aria-hidden="true" />
       {$LL.exportPdf()}
     </SolidButton>
+    {#if canPublishWiki}
+      <SolidButton color="blue" onClick={() => (publishingWiki = true)} testid="retro-export-wiki">
+        <BookOpen class="w-4 h-4 me-2" aria-hidden="true" />
+        {$LL.retroPublishWiki()}
+      </SolidButton>
+    {/if}
     {#if canPublish}
       <SolidButton color="blue" onClick={() => (publishing = true)} testid="retro-export-confluence">
         <FileUp class="w-4 h-4 me-2" aria-hidden="true" />
@@ -177,6 +191,16 @@
     </div>
   {/each}
 {/snippet}
+
+{#if publishingWiki && retroId && xfetch}
+  <PublishWikiPage
+    {retroId}
+    retroName={retro.name}
+    {xfetch}
+    {notifications}
+    closeModal={() => (publishingWiki = false)}
+  />
+{/if}
 
 {#if publishing && retroId && xfetch}
   <PublishPage

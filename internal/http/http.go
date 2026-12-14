@@ -338,6 +338,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// the next retro of a completed one, started by a facilitator
 		router.Handle("POST "+prefix+"/api/retros/{retroId}/next", a.userOnly(a.retroUserOnly(a.handleRetroNext())))
 		router.Handle("POST "+prefix+"/api/retros/{retroId}/pages", connections(a.retroUserOnly(a.handlePublishRetroPage())))
+		if a.Config.FeatureWiki {
+			router.Handle("POST "+prefix+"/api/retros/{retroId}/wiki-page",
+				a.userOnly(a.retroUserOnly(a.handlePublishRetroWikiPage())))
+		}
 	}
 	issueRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", a.Config.FeatureStoryboard,
 		a.storyboardUserOnly, storyboardSession)
