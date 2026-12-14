@@ -47,7 +47,7 @@ func (c *client) authorization(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if !apiKey.MatchString(token) {
+	if !apiToken.MatchString(token) {
 		return "", thunderdome.ErrConnectionUnauthorized
 	}
 

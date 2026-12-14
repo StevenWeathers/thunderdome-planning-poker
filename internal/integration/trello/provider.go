@@ -25,7 +25,12 @@ const (
 	defaultRateWait = 10 * time.Second
 )
 
-var apiKey = regexp.MustCompile(`^[A-Za-z0-9]{1,64}$`)
+// what the key and token have to be to go in a header. A token is longer than a key, and Trello has changed its form
+// before, so only what would end the value it is put in is refused.
+var (
+	apiKey   = regexp.MustCompile(`^[A-Za-z0-9]{1,64}$`)
+	apiToken = regexp.MustCompile(`^[^"\\\s]+$`)
+)
 
 // Provider provides Trello. Trello is only served from its own site, so the address a connection is given is only
 // checked to be it, and the key and token are never sent anywhere else. A connection's account is the person's API key,

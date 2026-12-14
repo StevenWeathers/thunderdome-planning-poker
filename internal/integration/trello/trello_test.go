@@ -80,6 +80,24 @@ func TestVerify(t *testing.T) {
 	assert.ErrorIs(t, err, thunderdome.ErrConnectionUnauthorized)
 }
 
+func TestTokenForms(t *testing.T) {
+	// a token as Trello makes them now, which is longer than an API key
+	long := "ATTA" + strings.Repeat("0a1b2c3d", 9)
+	for token, taken := range map[string]bool{
+		long: true, "abc_DEF-123.=": true, "": false, `a", oauth_consumer_key="b`: false, "two words": false,
+		"line\nbreak": false, `back\slash`: false,
+	} {
+		c := &client{key: "apikey", credentials: integration.StaticToken(token)}
+		header, err := c.authorization(context.Background())
+		if !taken {
+			assert.ErrorIs(t, err, thunderdome.ErrConnectionUnauthorized, token)
+			continue
+		}
+		require.NoError(t, err, token)
+		assert.Equal(t, `OAuth oauth_consumer_key="apikey", oauth_token="`+token+`"`, header)
+	}
+}
+
 func TestProjects(t *testing.T) {
 	c, _ := serve(t, map[string]http.HandlerFunc{
 		"/1/members/me/boards": answer(200, `[
