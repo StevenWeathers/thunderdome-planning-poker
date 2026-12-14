@@ -2111,6 +2111,7 @@ const ru: Translation = {
   wikiDraftRestored: 'Это ваши несохранённые изменения от {date:string}.',
   wikiDraftStale: 'С тех пор страницу сохраняли, поэтому при сохранении сначала будет показана та версия.',
   wikiBacklinks: 'Страницы, ссылающиеся сюда',
+  wikiContents: 'На этой странице',
   workItemWikiPages: 'Страницы вики',
   searchWithWiki: 'Поиск рабочих элементов и страниц вики',
   searchWithWikiNone: 'Подходящие рабочие элементы и страницы вики не найдены.',

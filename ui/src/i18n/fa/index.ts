@@ -2099,6 +2099,7 @@ const fa: Translation = {
   wikiDraftRestored: 'این‌ها تغییرات ذخیره‌نشده شما از {date:string} است.',
   wikiDraftStale: 'صفحه پس از آن ذخیره شده است، بنابراین هنگام ذخیره ابتدا آن نسخه را می‌بینید.',
   wikiBacklinks: 'صفحه‌هایی که به اینجا پیوند دارند',
+  wikiContents: 'در این صفحه',
   workItemWikiPages: 'صفحه‌های ویکی',
   searchWithWiki: 'جستجوی موارد کاری و صفحه‌های ویکی',
   searchWithWikiNone: 'هیچ مورد کاری یا صفحه ویکی منطبقی یافت نشد.',
