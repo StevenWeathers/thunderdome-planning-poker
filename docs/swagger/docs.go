@@ -6208,7 +6208,7 @@ const docTemplate = `{
         },
         "/mcp": {
             "post": {
-                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features\non, poker games, retros, storyboards and health checks, and create and update project work items. Needs\nfeature.mcp and an API key, session cookies are refused (API_KEY_REQUIRED). Guests and global admins are\nrefused, and with subscriptions enabled an active subscription is required (REQUIRES_SUBSCRIBED_USER).",
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features\non, poker games, retros, storyboards, health checks and wikis, and create and update project work items. Needs\nfeature.mcp and an API key, session cookies are refused (API_KEY_REQUIRED). Guests and global admins are\nrefused, and with subscriptions enabled an active subscription is required (REQUIRES_SUBSCRIBED_USER).",
                 "consumes": [
                     "application/json"
                 ],

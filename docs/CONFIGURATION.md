@@ -744,6 +744,7 @@ Which tools there are follows the features that are on:
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |
 | `list_team_health_checks`, `get_team_health_check`                                                             | `feature.health_check` |
+| `search_wiki`, `list_wiki_pages`, `get_wiki_page`                                                              | `feature.wiki`        |
 
 Only the work item tools change anything, and work items can't be deleted. The rest only read, so agents can see what
 teams are doing but not take part. The list tools for games, retros and storyboards take a `teamId` to show only one
