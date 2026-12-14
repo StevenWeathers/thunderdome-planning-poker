@@ -2,6 +2,7 @@
   import { AppConfig, appRoutes } from '../config';
   import { user } from '../stores';
   import {
+    BookOpen,
     Bot,
     CalendarCheck,
     FolderKanban,
@@ -30,8 +31,15 @@
 
   let { xfetch }: Props = $props();
 
-  const { ShowActiveCountries, RepoURL, FeatureHealthCheck, FeatureProject, FeatureMCP, SubscriptionsEnabled } =
-    AppConfig;
+  const {
+    ShowActiveCountries,
+    RepoURL,
+    FeatureHealthCheck,
+    FeatureProject,
+    FeatureWiki,
+    FeatureMCP,
+    SubscriptionsEnabled,
+  } = AppConfig;
 
   const slogans = [
     'Empower Your Agile Teams',
@@ -49,7 +57,8 @@
   const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
   const paidPlans = SubscriptionsEnabled ? 'Included in every paid plan' : undefined;
   // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
-  const mcpIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 1 : 0);
+  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 1 : 0);
+  const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
 
   const randomSlogan = slogans[Math.floor(Math.random() * slogans.length)];
 
@@ -91,7 +100,19 @@
             id: 'projects',
             icon: FolderKanban,
             name: 'Projects',
-            summary: 'Track the work itself with boards, sprints and reports.',
+            summary: FeatureWiki
+              ? 'Track the work itself with boards, sprints, reports and a wiki.'
+              : 'Track the work itself with boards, sprints and reports.',
+          },
+        ]
+      : []),
+    ...(FeatureWiki
+      ? [
+          {
+            id: 'wiki',
+            icon: BookOpen,
+            name: 'Wiki',
+            summary: 'Write down how your team, department and organization work.',
           },
         ]
       : []),
@@ -258,16 +279,42 @@
           title="Projects That Keep Work Moving"
           description="Track the work your ceremonies plan, from backlog to done, without leaving the arena."
           features={[
-            '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees',
-            '<strong>Sprints, releases and roadmaps:</strong> Plan ahead, then follow progress on the timeline',
+            '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees, on as many boards as your teams need',
+            '<strong>Sprints, releases and roadmaps:</strong> Run a sprint for each team at once, then follow progress on the timeline',
             '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
             '<strong>Connected ceremonies:</strong> Point work items in Poker Planning and link retros and story maps',
+            ...(FeatureWiki
+              ? ['<strong>A wiki beside the work:</strong> Write specs, decisions and how-tos, and link them to work items by key']
+              : []),
             ...(SubscriptionsEnabled
-              ? ['<strong>Free to start:</strong> Boards, sprints and reports are free, with custom workflows, forms and imports on paid plans']
+              ? [
+                  `<strong>Free to start:</strong> ${FeatureWiki ? 'Boards, sprints, reports and the wiki' : 'Boards, sprints and reports'} are free, with custom workflows, forms and imports on paid plans`,
+                ]
               : []),
           ]}
           shot={{ name: 'project_board', alt: 'A sprint board with progress, quick filters and cards for each work item' }}
           cta={{ label: $user.id ? 'Open Projects' : 'Try Projects', href: appRoutes.projects }}
+        />
+      </div>
+    {/if}
+
+    {#if FeatureWiki}
+      <div id="wiki" class="scroll-mt-8" data-testid="landing-wiki">
+        <FeatureSection
+          index={wikiIndex}
+          title="A Wiki for Every Team, Department and Organization"
+          description="Keep how you work in writing, where the people it is for will find it, instead of in a document nobody can locate."
+          features={[
+            '<strong>One wiki for each group:</strong> A team, a department and an organization each have their own, with the same access as the group itself',
+            '<strong>Working agreements and runbooks:</strong> Write team charters, onboarding notes, decisions and how-tos in a tree of pages',
+            '<strong>Rich text or Markdown:</strong> Write the way you like, import Markdown files, and keep every earlier version of a page',
+            '<strong>Edit together:</strong> Work on a page at the same time, and comment on it without leaving the wiki',
+            '<strong>Project wikis stay with the project:</strong> People invited to a project read its wiki and nothing else',
+          ]}
+          badge={SubscriptionsEnabled ? 'Free, with files and templates on paid plans' : undefined}
+          badgeHref={SubscriptionsEnabled ? appRoutes.subscriptionPricing : undefined}
+          shot={{ name: 'team_wiki', alt: 'A team wiki page with a tree of pages and the text of a working agreement' }}
+          cta={{ label: $user.id ? 'Open Your Team Wiki' : 'Get Started', href: $user.id ? appRoutes.teams : appRoutes.register }}
         />
       </div>
     {/if}

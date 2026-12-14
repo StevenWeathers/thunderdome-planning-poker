@@ -11,6 +11,7 @@
   onMount(() => window.scrollTo(0, 0));
 
   // self-hosted instances without subscriptions include everything
+  const { FeatureWiki } = AppConfig;
   const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
 
   const heroData = {
@@ -53,6 +54,7 @@
         '<strong>Quick filters:</strong> My items, unassigned, blocked and flagged, plus filters by type, label, release, assignee and parent',
         '<strong>See who is dragging:</strong> A card someone is moving stays put for everyone else until they drop it',
         '<strong>Swimlanes and limits:</strong> Group the board and set work in progress limits per column',
+        '<strong>A board for every team:</strong> Add boards with their own columns, limits and filters, and tie one to a team to show that team\'s sprint',
       ],
       shot: { name: 'project_board', alt: 'A sprint board with progress, quick filters and cards for each work item' },
     },
@@ -63,6 +65,7 @@
       features: [
         '<strong>Backlog and sprints on one page:</strong> Drag work between them, or move it from a menu on a touch screen',
         '<strong>Goals and progress:</strong> Each sprint has a goal and a bar showing the items and points done',
+        '<strong>A sprint for each team:</strong> Teams working on the same project run their own sprints at the same time',
         '<strong>Capacity per person:</strong> Set what each person can take on, and see what is planned against it',
         '<strong>Finish cleanly:</strong> Move unfinished work to the next sprint, back to the backlog, or drop it',
       ],
@@ -80,6 +83,22 @@
       ],
       shot: { name: 'project_item', alt: 'A work item with a description, child items, a link and a comment' },
     },
+    ...(FeatureWiki
+      ? [
+          {
+            title: 'Write It Down Where the Work Is',
+            description:
+              'Keep specs, decisions and how-tos in a wiki next to the work they explain, instead of in a tool nobody opens.',
+            features: [
+              '<strong>Pages in a tree:</strong> Write in the rich text editor or in Markdown, and reorder pages as the project grows',
+              '<strong>History and live editing:</strong> Compare and restore earlier versions, and edit a page together at the same time',
+              '<strong>Linked to the work:</strong> Type a work item key to link it, mention people, and find pages with search',
+              `<strong>Files and templates:</strong> Attach files, start pages from templates and share a page by a read only link${planNote}`,
+            ],
+            shot: { name: 'project_wiki', alt: 'A project wiki page with a tree of pages and the text of a decision' },
+          },
+        ]
+      : []),
     {
       title: 'Roadmaps You Can Drag Around',
       description: 'Show stakeholders what is coming, and change the plan by moving a bar.',

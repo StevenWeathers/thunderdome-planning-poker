@@ -15,11 +15,12 @@ export const previewStamps: Record<string, string> = {
   poker_results: '20261212',
   poker_summary: '20261212',
   project_backlog: '20261212',
-  project_board: '20261212',
+  project_board: '20261214',
   project_form: '20261212',
   project_item: '20261212',
   project_reports: '20261212',
   project_timeline: '20261212',
+  project_wiki: '20261214',
   retro_actions: '20261208',
   retro_brainstorm: '20261208',
   retro_comments: '20261208',
@@ -33,6 +34,7 @@ export const previewStamps: Record<string, string> = {
   storyboard_overview: '20261207',
   storyboard_story: '20261207',
   storyboard_users: '20261207',
+  team_wiki: '20261214',
 };
 
 export interface Shot {

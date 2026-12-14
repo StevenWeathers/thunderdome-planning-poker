@@ -3,6 +3,7 @@
   import { AppConfig } from '../../config';
   import {
     ArrowDown,
+    BookOpen,
     Bot,
     Building,
     CalendarCheck,
@@ -31,7 +32,8 @@
   import PlanBox from '../../components/pricing/PlanBox.svelte';
   import GithubIcon from '../../components/icons/Github.svelte';
 
-  const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureMCP, FeatureUserAvatarUploads, Subscription } = AppConfig;
+  const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureWiki, FeatureMCP, FeatureUserAvatarUploads, Subscription } =
+    AppConfig;
 
   type Tier = 'individual' | 'team' | 'organization';
 
@@ -181,7 +183,7 @@
             name: 'Projects',
             summary: 'Track the work itself, from backlog to done, alongside your agile sessions.',
             free: [
-              { text: 'Projects with work items, boards, backlogs, sprints, releases and a timeline' },
+              { text: 'Projects with work items, several boards, backlogs, a sprint for each team, releases and a timeline' },
               { text: 'Velocity, burndown, throughput and cycle time reports, and roadmaps' },
               { text: 'Automation, time tracking, and commits and pull requests on work items' },
               { text: '100 MB of images per project' },
@@ -197,6 +199,29 @@
               { text: '200 MB of images per project, twice the free amount', tier: 'team' as Tier },
             ],
             why: 'Everyday tracking and reports are free. Pay when you want to bring an existing backlog over, model your own workflow, let others send in requests, connect other tools, or invite the people outside your organization who need to see the work.',
+          },
+        ]
+      : []),
+    ...(FeatureWiki
+      ? [
+          {
+            id: 'wiki',
+            icon: BookOpen,
+            name: 'Wiki',
+            summary: 'Keep how you work, what you decided and what you are building in writing, beside the work.',
+            free: [
+              { text: 'A wiki for every organization, team and project, with pages in a tree' },
+              { text: 'Rich text or Markdown, page history with restore, and live editing together' },
+              { text: 'Links to work items, mentions, search, and Markdown import and export' },
+              { text: 'Images in pages, counted in the 100 MB of images per project' },
+            ],
+            premium: [
+              { text: 'Attach files to wiki pages', tier: 'team' as Tier },
+              { text: 'Page templates', tier: 'team' as Tier },
+              { text: 'Read only public links to single pages', tier: 'team' as Tier },
+              { text: 'Import from Confluence', tier: 'team' as Tier },
+            ],
+            why: 'Writing and keeping a wiki is free. Pay for files, templates, sharing a page outside the app, and bringing over an existing Confluence space.',
           },
         ]
       : []),
@@ -342,6 +367,9 @@
           {#if FeatureProject}
             {@render planItem(FolderKanban, 'Projects', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
+          {#if FeatureWiki}
+            {@render planItem(BookOpen, 'Wiki', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {/if}
           {@render planItem(Users, 'No User Limits', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
         </ul>
       </PlanBox>
@@ -406,6 +434,9 @@
             {/if}
             {#if FeatureProject}
               {@render planItem(FolderKanban, 'Project imports, custom workflows, forms, webhooks, attachments and outside collaborators', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+            {/if}
+            {#if FeatureWiki}
+              {@render planItem(BookOpen, 'Wiki files, page templates, public page links and Confluence import', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
           </ul>
         </PlanBoxRecommended>

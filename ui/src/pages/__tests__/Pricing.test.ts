@@ -19,6 +19,7 @@ vi.mock('../../config', async importOriginal => {
       FeatureHealthCheck: true,
       FeatureMCP: true,
       FeatureProject: true,
+      FeatureWiki: true,
       Subscription: subscription,
     },
   };
@@ -31,6 +32,28 @@ describe('Pricing page', () => {
     subscription.Individual.Enabled = true;
     subscription.Team.Enabled = true;
     subscription.Organization.Enabled = true;
+  });
+
+  it('lists the wiki, with what is free and what is paid', async () => {
+    render(Pricing);
+
+    await expect
+      .element(page.getByText('Rich text or Markdown, page history with restore, and live editing together'))
+      .toBeInTheDocument();
+    await expect.element(premiumItem('Attach files to wiki pages')).toBeInTheDocument();
+    await expect.element(premiumItem('Import from Confluence')).toBeInTheDocument();
+  });
+
+  it('lists several boards and a sprint for each team among the free project features', async () => {
+    render(Pricing);
+
+    await expect
+      .element(
+        page.getByText(
+          'Projects with work items, several boards, backlogs, a sprint for each team, releases and a timeline',
+        ),
+      )
+      .toBeInTheDocument();
   });
 
   it('offers both voting modes for free', async () => {

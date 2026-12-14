@@ -851,6 +851,42 @@ test("team check-ins", async () => {
   await capture(page, "team_checkins", { height: 900 });
 });
 
+// the team's own wiki, which belongs to no project
+test("team wiki", async () => {
+  const facilitator = p("avery");
+  const wiki = `/api/teams/${teamId}/wiki/pages`;
+  await api(facilitator, "POST", wiki, { title: "Team charter", bodyHtml: "<p>Why we exist.</p>" });
+  const practices = await api(facilitator, "POST", wiki, {
+    title: "How we work",
+    bodyHtml: "<p>The habits that keep Phoenix Squad moving.</p>",
+  });
+  await api(facilitator, "POST", wiki, {
+    title: "On-call rota",
+    bodyHtml: "<p>Who is on call.</p>",
+  });
+  const agreement = await api(facilitator, "POST", wiki, {
+    title: "Working agreement",
+    parentId: practices.id,
+    bodyHtml:
+      "<h2>Our agreement</h2><p>We keep the team's habits in one place, so a new teammate can read them on day one.</p>" +
+      "<ul><li>Estimate together in Poker Planning, and keep the reasoning</li><li>Retros end with an action item someone owns</li>" +
+      "<li>Decisions are written down in the wiki, with the date and who was there</li><li>Check in async, and meet only when we need to talk</li></ul>" +
+      "<h2>Reviewing it</h2><p>We read this page at the start of every quarter and change what no longer fits.</p>",
+  });
+  await api(facilitator, "POST", wiki, {
+    title: "Definition of done",
+    parentId: practices.id,
+    bodyHtml: "<p>What done means.</p>",
+  });
+
+  const page = facilitator.page;
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`/team/${teamId}/wiki/${agreement.id}`);
+  await expect(page.getByText("We keep the team's habits in one place")).toBeVisible();
+  await page.waitForTimeout(800);
+  await capture(page, "team_wiki", { height: 640 });
+});
+
 test("squad health checks", async () => {
   const facilitator = p("avery");
   const templates = await api(
@@ -1187,6 +1223,43 @@ test("projects", async () => {
     formFields: ["description", "priority"],
   });
 
+  // a second board, so the board page offers the picker
+  await api(facilitator, "POST", `${base}/boards`, {
+    name: "Payments",
+    teamId: "",
+    filters: { label: "payments" },
+  });
+
+  // the project's wiki: a few pages in a tree, the open one a decision linking the work
+  const wiki = `${base}/wiki/pages`;
+  const home = await api(facilitator, "POST", wiki, {
+    title: "Storefront handbook",
+    bodyHtml: "<p>How the Storefront team works, what we decided and why.</p>",
+  });
+  const specs = await api(facilitator, "POST", wiki, {
+    title: "Specs",
+    bodyHtml: "<p>What we are building.</p>",
+  });
+  await api(facilitator, "POST", wiki, {
+    title: "Onboarding",
+    bodyHtml: "<p>Your first week on the team.</p>",
+  });
+  await api(facilitator, "POST", wiki, {
+    title: "Checkout 2.0 spec",
+    parentId: specs.id,
+    bodyHtml: "<p>Scope for the release.</p>",
+  });
+  const decision = await api(facilitator, "POST", wiki, {
+    title: "Decision: saved cards",
+    parentId: specs.id,
+    bodyHtml:
+      "<h2>Context</h2><p>Shoppers retype their card on every order, and repeat purchases drop at the payment step.</p>" +
+      "<h2>Decision</h2><p>Saved cards will be tokenized by the payment provider, so we never store card numbers. " +
+      "The provider upgrade has to land first, see <strong>SHOP-1</strong>.</p>" +
+      "<ul><li>Shoppers choose to save a card at checkout</li><li>Tokens are removed when an account is deleted</li><li>Wallets follow in Sprint 25</li></ul>",
+  });
+  void home;
+
   const page = facilitator.page;
   // taller than the other previews, to show the whole of a board or a plan
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -1197,6 +1270,7 @@ test("projects", async () => {
     await capture(page, name, { height });
   };
   await shoot("/board", "project_board", "Save card for repeat purchases");
+  await shoot(`/wiki/${decision.id}`, "project_wiki", "Saved cards will be tokenized", 580);
   await shoot(`/items/${star.id}`, "project_item", "Tokens come from the new SDK", 1130);
   await shoot("/backlog", "project_backlog", "Gift cards at checkout");
   await shoot("/timeline", "project_timeline", "Faster, calmer checkout", 720);
