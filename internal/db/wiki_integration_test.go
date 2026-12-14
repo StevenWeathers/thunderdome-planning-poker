@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -274,4 +275,48 @@ func TestWikiPageFavorites(t *testing.T) {
 
 	require.NoError(t, svc.SetPageFavorite(ctx, author, "", id, false))
 	assert.Empty(t, titles(author, ""))
+}
+
+func TestWikiPageTemplates(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author := insertUser(t, d)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
+	require.NoError(t, err)
+	otherWiki, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.orgProject})
+	require.NoError(t, err)
+	pageID, err := svc.CreatePage(ctx, wikiID, author, nil,
+		thunderdome.WikiPageInput{Title: "Retro notes", BodyHTML: "<p>What went well</p>"})
+	require.NoError(t, err)
+
+	_, err = svc.CreateTemplate(ctx, otherWiki, pageID, "Notes")
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "only of the wiki's own pages")
+	id, err := svc.CreateTemplate(ctx, wikiID, pageID, "Notes")
+	require.NoError(t, err)
+	_, err = svc.CreateTemplate(ctx, wikiID, pageID, "NOTES")
+	assert.ErrorIs(t, err, thunderdome.ErrWikiTemplateNameTaken)
+
+	templates, err := svc.ListTemplates(ctx, wikiID)
+	require.NoError(t, err)
+	assert.Equal(t, []*thunderdome.WikiTemplateSummary{{ID: id, Name: "Notes"}}, templates)
+	template, err := svc.GetTemplate(ctx, wikiID, id)
+	require.NoError(t, err)
+	assert.Equal(t, "<p>What went well</p>", template.BodyHTML)
+	assert.Equal(t, "rich", template.Format)
+	_, err = svc.GetTemplate(ctx, otherWiki, id)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiTemplateNotFound)
+	assert.ErrorIs(t, svc.DeleteTemplate(ctx, otherWiki, id), thunderdome.ErrWikiTemplateNotFound)
+
+	for i := 1; i < thunderdome.WikiTemplatesMax; i++ {
+		_, err = svc.CreateTemplate(ctx, wikiID, pageID, fmt.Sprintf("Notes %d", i))
+		require.NoError(t, err)
+	}
+	_, err = svc.CreateTemplate(ctx, wikiID, pageID, "One more")
+	assert.ErrorIs(t, err, thunderdome.ErrWikiTemplatesFull)
+
+	require.NoError(t, svc.DeleteTemplate(ctx, wikiID, id))
+	_, err = svc.GetTemplate(ctx, wikiID, id)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiTemplateNotFound)
 }

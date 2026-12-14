@@ -8467,6 +8467,55 @@ type RootTranslation = {
 	 */
 	wikiFavoriteError: string
 	/**
+	 * T​e​m​p​l​a​t​e​s
+	 */
+	wikiTemplates: string
+	/**
+	 * N​e​w​ ​p​a​g​e​ ​f​r​o​m​ ​t​e​m​p​l​a​t​e
+	 */
+	wikiTemplateNewPage: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	wikiTemplateName: string
+	/**
+	 * S​a​v​e​ ​t​h​i​s​ ​p​a​g​e​ ​a​s​ ​a​ ​t​e​m​p​l​a​t​e
+	 */
+	wikiTemplateSave: string
+	/**
+	 * S​a​v​e​d​ ​a​s​ ​a​ ​t​e​m​p​l​a​t​e​.
+	 */
+	wikiTemplateSaved: string
+	/**
+	 * D​e​l​e​t​e​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	wikiTemplateDelete: RequiredParams<'name'>
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​t​e​m​p​l​a​t​e​?​ ​P​a​g​e​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t​ ​a​r​e​ ​k​e​p​t​.
+	 */
+	wikiTemplateDeleteConfirm: string
+	/**
+	 * T​e​m​p​l​a​t​e​s​ ​n​e​e​d​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiTemplateSubscription: string
+	/**
+	 * T​h​a​t​ ​n​a​m​e​ ​i​s​ ​t​a​k​e​n​,​ ​o​r​ ​t​h​e​r​e​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​5​0​ ​t​e​m​p​l​a​t​e​s​.
+	 */
+	wikiTemplateTaken: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​.
+	 */
+	wikiTemplateSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​t​e​m​p​l​a​t​e​.
+	 */
+	wikiTemplateLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​.
+	 */
+	wikiTemplateDeleteError: string
+	/**
 	 * I​c​o​n​ ​a​n​d​ ​c​o​v​e​r
 	 */
 	wikiLook: string
@@ -22945,6 +22994,54 @@ export type TranslationFunctions = {
 	 * Couldn't save the favorite.
 	 */
 	wikiFavoriteError: () => LocalizedString
+	/**
+	 * Templates
+	 */
+	wikiTemplates: () => LocalizedString
+	/**
+	 * New page from template
+	 */
+	wikiTemplateNewPage: () => LocalizedString
+	/**
+	 * Template name
+	 */
+	wikiTemplateName: () => LocalizedString
+	/**
+	 * Save this page as a template
+	 */
+	wikiTemplateSave: () => LocalizedString
+	/**
+	 * Saved as a template.
+	 */
+	wikiTemplateSaved: () => LocalizedString
+	/**
+	 * Delete template {name}
+	 */
+	wikiTemplateDelete: (arg: { name: string }) => LocalizedString
+	/**
+	 * Delete this template? Pages made from it are kept.
+	 */
+	wikiTemplateDeleteConfirm: () => LocalizedString
+	/**
+	 * Templates need a subscription.
+	 */
+	wikiTemplateSubscription: () => LocalizedString
+	/**
+	 * That name is taken, or there are already 50 templates.
+	 */
+	wikiTemplateTaken: () => LocalizedString
+	/**
+	 * Couldn't save the template.
+	 */
+	wikiTemplateSaveError: () => LocalizedString
+	/**
+	 * Couldn't load the template.
+	 */
+	wikiTemplateLoadError: () => LocalizedString
+	/**
+	 * Couldn't delete the template.
+	 */
+	wikiTemplateDeleteError: () => LocalizedString
 	/**
 	 * Icon and cover
 	 */

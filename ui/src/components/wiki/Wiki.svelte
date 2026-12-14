@@ -3,6 +3,7 @@
   import { ArrowDown, ArrowUp, ImagePlus,
     Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
+  import WikiTemplates from './WikiTemplates.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
@@ -58,7 +59,8 @@
   // what is being written: a page as it was opened, or a new one when there is no version
   type Form = { parentId: string | null; version: number; title: string; content: WikiContent };
   // as it was opened, with where its draft is kept and, when it starts from one, what that holds
-  type Writing = Form & { key: string; start: WikiContent; restored: WikiDraft | null };
+  // asked is what was asked to be written, whatever draft was found instead
+  type Writing = Form & { key: string; start: WikiContent; restored: WikiDraft | null; asked: Form };
   let form = $state.raw<Writing | null>(null);
   let title = $state('');
   let content = $state.raw<WikiContent>({ format: 'rich', bodyHtml: '', markdown: '' });
@@ -263,7 +265,7 @@
     const restored = readDraft(key);
     // a draft keeps the version it was written over, so that a page saved since is shown before it is saved over
     const version = restored && next.version ? restored.version : next.version;
-    form = { ...next, version, key, restored, start: restored?.content ?? next.content };
+    form = { ...next, version, key, restored, start: restored?.content ?? next.content, asked: next };
     title = restored?.title ?? next.title;
     content = restored?.content ?? next.content;
     theirs = null;
@@ -271,6 +273,20 @@
 
   const addPage = (parentId: string | null) =>
     write({ parentId, version: 0, title: '', content: { format: 'rich', bodyHtml: '', markdown: '' } }, null);
+
+  const fromTemplate = (template: { format: string; markdown: string; bodyHtml: string }) =>
+    write(
+      {
+        parentId: null,
+        version: 0,
+        title: '',
+        content:
+          template.format === 'markdown'
+            ? { format: 'markdown', bodyHtml: '', markdown: template.markdown }
+            : { format: 'rich', bodyHtml: template.bodyHtml, markdown: '' },
+      },
+      null,
+    );
 
   // a Markdown page is written from its source, what it renders to is made again when saved
   const edit = () =>
@@ -294,13 +310,13 @@
 
   // throws away the draft the form started from, leaving the page as it is saved
   function startOver() {
-    const { parentId, restored, version } = form!;
+    const { parentId, restored, version, asked } = form!;
     forget(form!.key);
     form = null;
     if (version && restored) {
       edit();
     } else {
-      addPage(parentId);
+      write({ ...asked, parentId }, null);
     }
   }
 
@@ -550,6 +566,15 @@
         class="hidden"
         aria-label={$LL.wikiMarkdownFile()}
         onchange={importFile}
+      />
+      <WikiTemplates
+        path="{apiPrefix}/wiki/templates"
+        page={page && !form && page.id === pageId ? page : null}
+        {isAdmin}
+        disabled={form !== null}
+        {xfetch}
+        {notifications}
+        onUse={fromTemplate}
       />
     {/if}
     {#if pages}
