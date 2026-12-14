@@ -2072,6 +2072,8 @@ const fr: Translation = {
   wikiSavedBy: 'Dernier enregistrement par {name} le {date}',
   wikiLoadError: 'Impossible de charger le wiki.',
   wikiSaveError: "Impossible d'enregistrer la page.",
+  wikiImagesElsewhere:
+    'Cette page affiche des images conservées ailleurs dans Thunderdome : certains lecteurs risquent de ne pas les voir. Importez-les ici pour corriger cela.',
   wikiMoveError: 'Impossible de déplacer la page.',
   wikiDeleteError: 'Impossible de supprimer la page.',
   wikiDeleteForbidden: "Seuls les administrateurs peuvent supprimer les pages créées par d'autres.",

@@ -26,6 +26,7 @@
   import { projectImageUploader } from '../workitem/uploadImage';
   import { guardLeaving } from '../../leaveGuard';
   import { AppConfig } from '../../config';
+  import { hasImagesFromElsewhere } from './wikiPath';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -404,6 +405,9 @@
         draftsChanged += 1;
       }
       loadPages();
+      if (hasImagesFromElsewhere(saved.bodyHtml, imagePrefix ?? apiPrefix)) {
+        notifications.warning($LL.wikiImagesElsewhere(), 8000);
+      }
       if (creating) {
         router.route(`${basePath}/${saved.id}`);
       } else if (saved.id === pageId) {

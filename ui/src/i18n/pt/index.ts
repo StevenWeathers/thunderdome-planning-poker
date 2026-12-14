@@ -2053,6 +2053,8 @@ const pt: Translation = {
   wikiSavedBy: 'Salva pela última vez por {name} em {date}',
   wikiLoadError: 'Não foi possível carregar a wiki.',
   wikiSaveError: 'Não foi possível salvar a página.',
+  wikiImagesElsewhere:
+    'Esta página mostra imagens guardadas em outro lugar do Thunderdome, então alguns leitores podem não vê-las. Envie-as aqui para corrigir.',
   wikiMoveError: 'Não foi possível mover a página.',
   wikiDeleteError: 'Não foi possível excluir a página.',
   wikiDeleteForbidden: 'Só administradores podem excluir páginas criadas por outros.',

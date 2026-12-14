@@ -8175,6 +8175,10 @@ type RootTranslation = {
 	 */
 	wikiSaveError: string
 	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​s​h​o​w​s​ ​i​m​a​g​e​s​ ​k​e​p​t​ ​e​l​s​e​w​h​e​r​e​ ​i​n​ ​T​h​u​n​d​e​r​d​o​m​e​,​ ​s​o​ ​s​o​m​e​ ​r​e​a​d​e​r​s​ ​m​a​y​ ​n​o​t​ ​s​e​e​ ​t​h​e​m​.​ ​U​p​l​o​a​d​ ​t​h​e​m​ ​h​e​r​e​ ​t​o​ ​f​i​x​ ​i​t​.
+	 */
+	wikiImagesElsewhere: string
+	/**
 	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​o​v​e​d​.
 	 */
 	wikiMoveError: string
@@ -22861,6 +22865,10 @@ export type TranslationFunctions = {
 	 * The page could not be saved.
 	 */
 	wikiSaveError: () => LocalizedString
+	/**
+	 * This page shows images kept elsewhere in Thunderdome, so some readers may not see them. Upload them here to fix it.
+	 */
+	wikiImagesElsewhere: () => LocalizedString
 	/**
 	 * The page could not be moved.
 	 */

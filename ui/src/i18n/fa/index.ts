@@ -2031,6 +2031,8 @@ const fa: Translation = {
   wikiSavedBy: 'آخرین ذخیره توسط {name} در {date}',
   wikiLoadError: 'بارگیری ویکی ممکن نشد.',
   wikiSaveError: 'ذخیرهٔ صفحه ممکن نشد.',
+  wikiImagesElsewhere:
+    'این صفحه تصویرهایی را نشان می‌دهد که در جای دیگری از Thunderdome نگهداری می‌شوند، پس شاید برخی خوانندگان آن‌ها را نبینند. برای رفع آن، تصویرها را همین‌جا بارگذاری کنید.',
   wikiMoveError: 'جابه‌جایی صفحه ممکن نشد.',
   wikiDeleteError: 'حذف صفحه ممکن نشد.',
   wikiDeleteForbidden: 'فقط مدیران می‌توانند صفحه‌های ساختهٔ دیگران را حذف کنند.',

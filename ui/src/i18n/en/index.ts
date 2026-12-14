@@ -2045,6 +2045,8 @@ const en: BaseTranslation = {
   wikiSavedBy: 'Last saved by {name:string} on {date:string}',
   wikiLoadError: 'The wiki could not be loaded.',
   wikiSaveError: 'The page could not be saved.',
+  wikiImagesElsewhere:
+    'This page shows images kept elsewhere in Thunderdome, so some readers may not see them. Upload them here to fix it.',
   wikiMoveError: 'The page could not be moved.',
   wikiDeleteError: 'The page could not be deleted.',
   wikiDeleteForbidden: 'Only admins can delete pages that others made.',

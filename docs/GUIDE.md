@@ -1409,6 +1409,7 @@ organization, department, team and project has one of its own. It is new and sti
 - Give a page an emoji icon and a cover, a color or an uploaded image, with the **Icon and cover** button above it. They are not part of the page's history.
 - While writing a page, drag the grip beside a paragraph, list, table or other block to move it, or press Alt+Shift+Up or Down with the cursor in it.
 - Click an image on a page being written to choose its width and give it a caption. In Markdown the caption is the image's title, `![description](address "caption")`.
+- Saving a page that shows an image from elsewhere in Thunderdome warns you, as some of its readers may not be able to see it.
 - A toggle is a section that folds away under its title. Add one with its button or by typing `/toggle`. It is open while being written, and closed to readers. In Markdown it is written as HTML, `<details>` with a `<summary>`.
 - A callout points something out as a note, tip, important, warning or caution. Choose one from the style list, or type `/` and its name. In Markdown it is written as GitHub writes it, a quote that opens with `> [!NOTE]`.
 - A page with three or more headings lists them under **On this page**, above its text.
