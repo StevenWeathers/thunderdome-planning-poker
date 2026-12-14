@@ -5,15 +5,17 @@
 
   interface Props {
     toggleClose: () => void;
+    /** whether there is a command palette, and search, which come with Projects */
+    palette?: boolean;
   }
 
-  let { toggleClose }: Props = $props();
+  let { toggleClose, palette = true }: Props = $props();
 
   /** what a row's keys do, with each way of pressing for it */
   type Row = { label: string; keys: string[][] };
 
   // keys that type no character work with single keys turned off
-  const works = (keys: string[], key?: string) => $singleKeysEnabled || (key ?? keys[0]).split(' ')[0].length > 1;
+  const works = (keys: string[], key?: string) => $singleKeysEnabled || (key ?? keys[0]).replace('Shift+', '').split(' ')[0].length > 1;
 
   function rowsOf(actions: PageAction[]) {
     const rows: Row[] = [];
@@ -34,9 +36,12 @@
 
   // only what the page offers is listed, so no one is told of what they can't do
   const groups = $derived.by(() => {
-    const anywhere: Row[] = [{ label: $LL.shortcutPalette(), keys: [['Ctrl', 'K']] }];
+    const anywhere: Row[] = palette ? [{ label: $LL.shortcutPalette(), keys: [['Ctrl', 'K']] }] : [];
     if ($singleKeysEnabled) {
-      anywhere.push({ label: $LL.shortcutSearch(), keys: [['/']] }, { label: $LL.shortcutHelp(), keys: [['?']] });
+      if (palette) {
+        anywhere.push({ label: $LL.shortcutSearch(), keys: [['/']] });
+      }
+      anywhere.push({ label: $LL.shortcutHelp(), keys: [['?']] });
     }
     const list = rowsOf($pageActions.filter(action => action.group === 'list'));
     if ($pageActions.some(action => action.group === 'list')) {

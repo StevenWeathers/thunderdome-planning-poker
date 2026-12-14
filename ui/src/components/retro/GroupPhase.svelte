@@ -194,6 +194,7 @@
   <div
     class="relative p-3 rounded-lg flex flex-col flex-wrap text-gray-800 dark:text-white bg-white dark:bg-gray-800 shadow-lg"
     data-testid="retro-group"
+    data-retro-lane
   >
     <div class="mb-4">
       <GroupNameForm

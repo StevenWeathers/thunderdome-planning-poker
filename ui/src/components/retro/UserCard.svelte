@@ -85,6 +85,7 @@
             title={$LL.retroDoneBrainstormingQuestion()}
             aria-label={$LL.retroDoneBrainstormingQuestion()}
             aria-pressed={userReady}
+            data-retro-ready
           >
             <ThumbsUp class="inline-block w-8 h-8" />
           </button>

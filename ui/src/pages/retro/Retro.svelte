@@ -1,7 +1,18 @@
 <script lang="ts">
   import Sockette from '../../lib/sockette';
   import { untrack, onDestroy, onMount } from 'svelte';
-  import { Check, ChevronRight, Crown, ExternalLink, LogOut, Pencil, Settings, Trash, Users } from '@lucide/svelte';
+  import {
+    Check,
+    ChevronRight,
+    Crown,
+    ExternalLink,
+    Keyboard,
+    LogOut,
+    Pencil,
+    Settings,
+    Trash,
+    Users,
+  } from '@lucide/svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import EditRetro from '../../components/retro/EditRetro.svelte';
@@ -25,6 +36,8 @@
   import RotiPrompt from '../../components/retro/RotiPrompt.svelte';
   import DiscussPhase from '../../components/retro/DiscussPhase.svelte';
   import RetroActionForm from '../../components/retro/RetroActionForm.svelte';
+  import RetroShortcuts from '../../components/retro/RetroShortcuts.svelte';
+  import { showShortcutHelp } from '../../components/work/shortcuts';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
@@ -837,6 +850,18 @@
     setPhase(phase)();
   };
 
+  const previousPhase = () => {
+    const at = phaseSteps.findIndex(step => step.phase === retro.phase);
+    if (at > 0) {
+      requestPhase(phaseSteps[at - 1].phase)();
+    }
+  };
+
+  const openShortcuts = (toggleSubmenu?: () => void) => () => {
+    toggleSubmenu?.();
+    $showShortcutHelp = true;
+  };
+
   const confirmGoBack = () => {
     const phase = confirmBackPhase;
     confirmBackPhase = null;
@@ -1071,6 +1096,12 @@
         {#if !viewOnly}
         <SubMenu label={$LL.retroSettings()} icon={Settings} testId="retro-settings">
           {#snippet children({ toggleSubmenu })}
+            <SubMenuItem
+              onClickHandler={openShortcuts(toggleSubmenu)}
+              testId="retro-shortcuts"
+              icon={Keyboard}
+              label={$LL.shortcutsTitle()}
+            />
             {#if isFacilitator}
               <SubMenuItem
                 onClickHandler={toggleEditRetro(toggleSubmenu)}
@@ -1153,7 +1184,7 @@
     <Export {retro} {notifications} {retroId} {xfetch} {isFacilitator} teamId={retro.teamId} />
   {/if}
   {#if !showExport}
-    <div class="w-full p-4 flex flex-col flex-grow">
+    <div class="w-full p-4 flex flex-col flex-grow" data-retro-board>
       {#if viewOnly}
         <ViewOnlyNotice />
       {/if}
@@ -1378,6 +1409,18 @@
     </div>
   {/if}
 </div>
+
+{#if !isLoading && !JoinPassRequired && !socketError}
+  <RetroShortcuts
+    phase={retro.phase}
+    {isFacilitator}
+    {viewOnly}
+    boardShown={!showExport}
+    columnCount={retro.template.format.columns.length}
+    onNextPhase={setPhase(null)}
+    onPreviousPhase={previousPhase}
+  />
+{/if}
 
 {#if showEditRetro}
   <EditRetro

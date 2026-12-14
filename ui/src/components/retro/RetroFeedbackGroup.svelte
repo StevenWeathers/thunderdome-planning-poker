@@ -79,6 +79,8 @@
     ? 'border-blue-500 dark:border-blue-400 ring-1 ring-blue-500 dark:ring-blue-400'
     : 'border-gray-200 dark:border-gray-700'}"
   role="article"
+  tabindex="-1"
+  data-retro-stop="group"
   aria-labelledby="group-title-{group.id || 'default'}"
 >
   <!-- Header -->
@@ -125,6 +127,7 @@
             type="button"
             onclick={() => handleVoteSubtract(group.id)}
             disabled={!hasVoted}
+            data-vote="remove"
             class={stepButtonClasses}
             aria-label={removeVoteLabel}
             title={$LL.retroRemoveVoteTitle()}
@@ -141,6 +144,7 @@
             type="button"
             onclick={() => handleVote(group.id)}
             disabled={voteLimitReached}
+            data-vote="add"
             class={stepButtonClasses}
             aria-label={addVoteLabel}
             title={voteLimitReached ? $LL.retroNoVotesRemaining() : $LL.retroAddVoteTitle()}
@@ -153,6 +157,7 @@
           type="button"
           onclick={handleToggleVoteClick}
           disabled={!hasVoted && voteLimitReached}
+          data-vote={hasVoted ? 'remove' : 'add'}
           class="w-full min-h-[44px] px-3 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-lg border-2 font-semibold transition-colors duration-200 {hasVoted
             ? 'bg-blue-600 border-blue-600 text-white hover:bg-blue-700 hover:border-blue-700'
             : 'bg-white dark:bg-gray-800 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 enabled:hover:bg-blue-50 dark:enabled:hover:bg-blue-900/40 disabled:cursor-not-allowed disabled:border-gray-200 dark:disabled:border-gray-600 disabled:text-gray-400 dark:disabled:text-gray-500'}"

@@ -14437,6 +14437,58 @@ type RootTranslation = {
 	 */
 	shortcutFlag: string
 	/**
+	 * A​d​d​ ​f​e​e​d​b​a​c​k
+	 */
+	retroShortcutAddFeedback: string
+	/**
+	 * A​d​d​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​a​ ​c​o​l​u​m​n
+	 */
+	retroShortcutColumn: string
+	/**
+	 * M​a​r​k​ ​y​o​u​r​s​e​l​f​ ​r​e​a​d​y​,​ ​o​r​ ​n​o​t​ ​r​e​a​d​y
+	 */
+	retroShortcutReady: string
+	/**
+	 * N​e​x​t​ ​c​a​r​d​ ​o​r​ ​g​r​o​u​p
+	 */
+	retroShortcutNext: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​c​a​r​d​ ​o​r​ ​g​r​o​u​p
+	 */
+	retroShortcutPrevious: string
+	/**
+	 * N​e​x​t​ ​g​r​o​u​p
+	 */
+	retroShortcutNextGroup: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​g​r​o​u​p
+	 */
+	retroShortcutPreviousGroup: string
+	/**
+	 * A​d​d​ ​a​ ​v​o​t​e​ ​t​o​ ​t​h​e​ ​g​r​o​u​p
+	 */
+	retroShortcutVote: string
+	/**
+	 * R​e​m​o​v​e​ ​y​o​u​r​ ​v​o​t​e​ ​f​r​o​m​ ​t​h​e​ ​g​r​o​u​p
+	 */
+	retroShortcutUnvote: string
+	/**
+	 * A​d​d​ ​a​n​ ​a​c​t​i​o​n​ ​i​t​e​m
+	 */
+	retroShortcutAddAction: string
+	/**
+	 * L​e​a​v​e​ ​t​h​e​ ​t​e​x​t​ ​b​o​x
+	 */
+	retroShortcutLeaveField: string
+	/**
+	 * N​e​x​t​ ​p​h​a​s​e
+	 */
+	retroShortcutNextPhase: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​p​h​a​s​e
+	 */
+	retroShortcutPreviousPhase: string
+	/**
 	 * R​e​c​e​n​t​l​y​ ​o​p​e​n​e​d
 	 */
 	shortcutRecent: string
@@ -29304,6 +29356,58 @@ export type TranslationFunctions = {
 	 * Flag the item
 	 */
 	shortcutFlag: () => LocalizedString
+	/**
+	 * Add feedback
+	 */
+	retroShortcutAddFeedback: () => LocalizedString
+	/**
+	 * Add feedback to a column
+	 */
+	retroShortcutColumn: () => LocalizedString
+	/**
+	 * Mark yourself ready, or not ready
+	 */
+	retroShortcutReady: () => LocalizedString
+	/**
+	 * Next card or group
+	 */
+	retroShortcutNext: () => LocalizedString
+	/**
+	 * Previous card or group
+	 */
+	retroShortcutPrevious: () => LocalizedString
+	/**
+	 * Next group
+	 */
+	retroShortcutNextGroup: () => LocalizedString
+	/**
+	 * Previous group
+	 */
+	retroShortcutPreviousGroup: () => LocalizedString
+	/**
+	 * Add a vote to the group
+	 */
+	retroShortcutVote: () => LocalizedString
+	/**
+	 * Remove your vote from the group
+	 */
+	retroShortcutUnvote: () => LocalizedString
+	/**
+	 * Add an action item
+	 */
+	retroShortcutAddAction: () => LocalizedString
+	/**
+	 * Leave the text box
+	 */
+	retroShortcutLeaveField: () => LocalizedString
+	/**
+	 * Next phase
+	 */
+	retroShortcutNextPhase: () => LocalizedString
+	/**
+	 * Previous phase
+	 */
+	retroShortcutPreviousPhase: () => LocalizedString
 	/**
 	 * Recently opened
 	 */
