@@ -15,7 +15,7 @@
   type Row = { label: string; keys: string[][] };
 
   // keys that type no character work with single keys turned off
-  const works = (keys: string[], key?: string) => $singleKeysEnabled || (key ?? keys[0]).replace('Shift+', '').split(' ')[0].length > 1;
+  const works = (keys: string[], key?: string) => $singleKeysEnabled || (key ?? keys[0]).replace(/Shift\+|Ctrl\+/, '').split(' ')[0].length > 1;
 
   function rowsOf(actions: PageAction[]) {
     const rows: Row[] = [];

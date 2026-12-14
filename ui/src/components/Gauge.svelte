@@ -203,6 +203,7 @@
     >
       <div
         role="dialog"
+        data-popover
         id={`gauge-details-${text}`}
         bind:this={detailsPanelElem}
         tabindex="-1"

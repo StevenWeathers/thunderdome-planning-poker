@@ -78,7 +78,9 @@ export function isTyping(target: EventTarget | null): boolean {
   return ['TEXTAREA', 'SELECT'].includes(element?.tagName ?? '');
 }
 
-const openDialogs = () => document.querySelectorAll('[role="dialog"], [role="alertdialog"]');
+// a popover, such as a gauge's list of who is who, opens under a passing pointer and is not in the way
+const openDialogs = () =>
+  Array.from(document.querySelectorAll('[role="dialog"]:not([data-popover]), [role="alertdialog"]'));
 
 /** whether another dialog has the person's attention */
 export const dialogOpen = () => openDialogs().length > 0;
@@ -98,7 +100,7 @@ export function reachable(within?: PageAction['within']): boolean {
   }
   const element = within?.();
 
-  return Boolean(element) && topDialog([...dialogs]).contains(element!);
+  return Boolean(element) && topDialog(dialogs).contains(element!);
 }
 
 // the keys of a US keyboard, for layouts that type other alphabets
@@ -210,11 +212,12 @@ const keyNames: Record<string, string> = {
   ArrowDown: '↓',
   ArrowLeft: '←',
   ArrowRight: '→',
+  Backspace: 'BACKSPACE',
 };
 
 /** a shortcut's keys as they are shown, in the order they are pressed */
 export const keyLabels = (key: string) =>
-  key.split(/ |(?<=Shift)\+/).map(part => keyNames[part] ?? (part === 'Shift' ? part : part.toUpperCase()));
+  key.split(/ |(?<=Shift|Ctrl)\+/).map(part => keyNames[part] ?? (part.length > 1 ? part : part.toUpperCase()));
 
 export async function copyText(text: string): Promise<boolean> {
   try {
