@@ -701,3 +701,39 @@ test.describe("Wiki blocks", { tag: ["@project"] }, () => {
     await expect(wiki.body.locator(":scope > *").first()).toHaveText("Ship it");
   });
 });
+
+test.describe("Wiki page looks", { tag: ["@project"] }, () => {
+  test("are an icon and a cover chosen for a page", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `k${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WK ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Look Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKK', $1, $2) RETURNING id`,
+      [`Looks ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Launch", bodyHtml: "<p>Soon</p>" },
+    });
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await page.getByRole("button", { name: "Icon and cover" }).click();
+    await page.getByRole("button", { name: "🚀" }).click();
+    await page.getByRole("button", { name: "Purple" }).click();
+    await page.getByTestId("wiki-look-save").click();
+    await expect(page.getByTestId("wiki-cover")).toBeVisible();
+
+    await page.reload();
+
+    await expect(wiki.title).toContainText("🚀");
+    await expect(page.getByTestId("wiki-cover")).toBeVisible();
+    await expect(wiki.treeLinks.first()).toContainText("🚀");
+  });
+});

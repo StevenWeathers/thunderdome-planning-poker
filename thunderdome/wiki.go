@@ -89,6 +89,8 @@ type WikiPageSummary struct {
 	ParentID *string `json:"parentId"`
 	Title    string  `json:"title"`
 	Position int     `json:"position"`
+	// Icon is an emoji shown with the title, empty for none
+	Icon string `json:"icon"`
 }
 
 // WikiPage is a page as it was last saved
@@ -100,6 +102,8 @@ type WikiPage struct {
 	Markdown string `json:"markdown"`
 	// BodyHTML is sanitized
 	BodyHTML string `json:"bodyHtml"`
+	// Cover is what is across the top of the page, as WikiPageLook has it
+	Cover string `json:"cover"`
 	// Version goes up with each save, which must say the one it started from
 	Version int `json:"version"`
 	// CreatedByID is empty when their account is gone

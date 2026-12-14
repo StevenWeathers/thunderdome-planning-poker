@@ -70,7 +70,7 @@ func (s *Service) EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (
 // ListPages gets the wiki's pages, in order among their siblings
 func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, parent_id, title, position FROM thunderdome.wiki_page
+		`SELECT id, parent_id, title, position, icon FROM thunderdome.wiki_page
 		WHERE wiki_id = $1 AND deleted_at IS NULL ORDER BY position, created_at, id`, wikiID)
 	if err != nil {
 		return nil, fmt.Errorf("list wiki pages error: %w", err)
@@ -80,7 +80,7 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 	pages := make([]*thunderdome.WikiPageSummary, 0)
 	for rows.Next() {
 		page := &thunderdome.WikiPageSummary{}
-		if err := rows.Scan(&page.ID, &page.ParentID, &page.Title, &page.Position); err != nil {
+		if err := rows.Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Icon); err != nil {
 			return nil, fmt.Errorf("scan wiki page error: %w", err)
 		}
 		pages = append(pages, page)
@@ -97,13 +97,13 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 	page := &thunderdome.WikiPage{}
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT p.id, p.parent_id, p.title, p.position, p.format, p.markdown, p.body_html, p.version, COALESCE(p.created_by::text, ''),
-			COALESCE(u.name, ''), p.updated_at
+			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL`, wikiID, pageID,
 	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Format, &page.Markdown, &page.BodyHTML,
 		&page.Version, &page.CreatedByID,
-		&page.UpdatedByName, &page.UpdatedAt)
+		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}

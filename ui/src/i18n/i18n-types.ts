@@ -8455,6 +8455,54 @@ type RootTranslation = {
 	 */
 	wikiContents: string
 	/**
+	 * I​c​o​n​ ​a​n​d​ ​c​o​v​e​r
+	 */
+	wikiLook: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​i​c​o​n​ ​a​n​d​ ​c​o​v​e​r
+	 */
+	wikiLookError: string
+	/**
+	 * I​c​o​n
+	 */
+	wikiIcon: string
+	/**
+	 * C​o​v​e​r
+	 */
+	wikiCover: string
+	/**
+	 * N​o​n​e
+	 */
+	wikiCoverNone: string
+	/**
+	 * C​o​v​e​r​ ​i​m​a​g​e​ ​f​i​l​e
+	 */
+	wikiCoverUpload: string
+	/**
+	 * B​l​u​e
+	 */
+	wikiCoverBlue: string
+	/**
+	 * G​r​e​e​n
+	 */
+	wikiCoverGreen: string
+	/**
+	 * P​u​r​p​l​e
+	 */
+	wikiCoverPurple: string
+	/**
+	 * A​m​b​e​r
+	 */
+	wikiCoverAmber: string
+	/**
+	 * R​e​d
+	 */
+	wikiCoverRed: string
+	/**
+	 * G​r​a​y
+	 */
+	wikiCoverGray: string
+	/**
 	 * W​i​k​i​ ​p​a​g​e​s
 	 */
 	workItemWikiPages: string
@@ -22955,6 +23003,54 @@ export type TranslationFunctions = {
 	 * On this page
 	 */
 	wikiContents: () => LocalizedString
+	/**
+	 * Icon and cover
+	 */
+	wikiLook: () => LocalizedString
+	/**
+	 * Error saving the icon and cover
+	 */
+	wikiLookError: () => LocalizedString
+	/**
+	 * Icon
+	 */
+	wikiIcon: () => LocalizedString
+	/**
+	 * Cover
+	 */
+	wikiCover: () => LocalizedString
+	/**
+	 * None
+	 */
+	wikiCoverNone: () => LocalizedString
+	/**
+	 * Cover image file
+	 */
+	wikiCoverUpload: () => LocalizedString
+	/**
+	 * Blue
+	 */
+	wikiCoverBlue: () => LocalizedString
+	/**
+	 * Green
+	 */
+	wikiCoverGreen: () => LocalizedString
+	/**
+	 * Purple
+	 */
+	wikiCoverPurple: () => LocalizedString
+	/**
+	 * Amber
+	 */
+	wikiCoverAmber: () => LocalizedString
+	/**
+	 * Red
+	 */
+	wikiCoverRed: () => LocalizedString
+	/**
+	 * Gray
+	 */
+	wikiCoverGray: () => LocalizedString
 	/**
 	 * Wiki pages
 	 */

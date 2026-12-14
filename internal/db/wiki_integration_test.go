@@ -215,3 +215,30 @@ func TestWikiPages(t *testing.T) {
 		assert.Zero(t, pages)
 	})
 }
+
+func TestWikiPageLooks(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author := insertUser(t, d)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
+	require.NoError(t, err)
+	id, err := svc.CreatePage(ctx, wikiID, author, nil, thunderdome.WikiPageInput{Title: "Plan"})
+	require.NoError(t, err)
+
+	require.NoError(t, svc.SetPageLook(ctx, wikiID, id, thunderdome.WikiPageLook{Icon: "🚀", Cover: "color:blue"}))
+
+	page, err := svc.GetPage(ctx, wikiID, id)
+	require.NoError(t, err)
+	assert.Equal(t, "🚀", page.Icon)
+	assert.Equal(t, "color:blue", page.Cover)
+	assert.Equal(t, 1, page.Version, "it isn't a save")
+	pages, err := svc.ListPages(ctx, wikiID)
+	require.NoError(t, err)
+	assert.Equal(t, "🚀", pages[0].Icon)
+
+	other, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.soloProject})
+	require.NoError(t, err)
+	assert.ErrorIs(t, svc.SetPageLook(ctx, other, id, thunderdome.WikiPageLook{}), thunderdome.ErrWikiPageNotFound)
+}

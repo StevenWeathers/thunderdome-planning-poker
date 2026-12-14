@@ -25,7 +25,7 @@
           href="{basePath}/{page.id}"
           aria-current={page.id === selected ? 'page' : undefined}
         >
-          {page.title}
+          {#if page.icon}<span class="me-1" aria-hidden="true">{page.icon}</span>{/if}{page.title}
         </a>
         {#if children(page.id).length}
           {@render level(page.id)}

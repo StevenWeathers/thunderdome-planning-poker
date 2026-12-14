@@ -7250,11 +7250,18 @@ definitions:
       bodyHtml:
         description: BodyHTML is sanitized
         type: string
+      cover:
+        description: Cover is what is across the top of the page, as WikiPageLook
+          has it
+        type: string
       createdById:
         description: CreatedByID is empty when their account is gone
         type: string
       format:
         description: Format is rich or markdown
+        type: string
+      icon:
+        description: Icon is an emoji shown with the title, empty for none
         type: string
       id:
         type: string
@@ -7291,8 +7298,21 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.WikiPageLook:
+    properties:
+      cover:
+        description: 'Cover is color: and a name, or the path of an uploaded image,
+          empty for none'
+        type: string
+      icon:
+        description: Icon is an emoji shown with the title, empty for none
+        type: string
+    type: object
   thunderdome.WikiPageSummary:
     properties:
+      icon:
+        description: Icon is an emoji shown with the title, empty for none
+        type: string
       id:
         type: string
       parentId:
@@ -17206,6 +17226,53 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/appearance:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+        the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the icon and cover
+        in: body
+        name: look
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageLook'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/markdown:
     get:
       description: download a page as a Markdown file named after it
@@ -18430,6 +18497,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/appearance:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+        the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the icon and cover
+        in: body
+        name: look
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageLook'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/markdown:
@@ -25171,6 +25285,53 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/appearance:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+        the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the icon and cover
+        in: body
+        name: look
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageLook'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/markdown:
     get:
       description: download a page as a Markdown file named after it
@@ -26451,6 +26612,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/appearance:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+        the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the icon and cover
+        in: body
+        name: look
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageLook'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/markdown:
@@ -36446,6 +36654,58 @@ paths:
       summary: Update Wiki Page
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/appearance:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+        the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the icon and cover
+        in: body
+        name: look
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageLook'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/markdown:
     get:
       description: download a page as a Markdown file named after it
@@ -45024,6 +45284,53 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Page
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/appearance:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+        the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the icon and cover
+        in: body
+        name: look
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageLook'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/markdown:

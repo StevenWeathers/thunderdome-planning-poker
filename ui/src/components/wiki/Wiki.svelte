@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, ImagePlus, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
@@ -8,6 +8,8 @@
   import { wikiFileUploader } from './uploadFile';
   import { linkItemKeys } from './itemLinks';
   import PageContents from './PageContents.svelte';
+  import PageLook from './PageLook.svelte';
+  import { COVER_COLORS } from './covers';
   import { draftKey, readDraft, removeDraft, writeDraft, type WikiDraft } from './drafts';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
@@ -65,6 +67,8 @@
   let leaving = $state<(() => void) | null>(null);
   let deleting = $state(false);
   let history = $state(false);
+  // whether the icon and cover are being chosen
+  let dressing = $state(false);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, imagePrefix ?? apiPrefix, 'wiki/files'));
 
   // whether files can be added is up to the instance and the owner's subscription
@@ -214,6 +218,7 @@
     uploading = false;
     theirs = null;
     history = false;
+    dressing = false;
     if (!id || id === 'trash') {
       return;
     }
@@ -434,6 +439,20 @@
       .catch(() => notifications.danger($LL.wikiMoveError()));
   }
 
+  function saveLook(look: { icon: string; cover: string }) {
+    const id = page?.id;
+    xfetch(`${pagesPath}/${id}/appearance`, { method: 'PUT', body: look })
+      .then(() => {
+        if (page && page.id === id) {
+          page.icon = look.icon;
+          page.cover = look.cover;
+          dressing = false;
+        }
+        loadPages();
+      })
+      .catch(() => notifications.danger($LL.wikiLookError()));
+  }
+
   function moveOut() {
     const parent = pages?.find(other => other.id === page?.parentId);
     if (!parent) {
@@ -644,9 +663,18 @@
         onClose={() => (history = false)}
       />
     {:else if page}
+      {#if page.cover?.startsWith('color:')}
+        <div
+          class="mb-4 h-32 rounded-lg"
+          style="background: {COVER_COLORS[page.cover.slice('color:'.length)]}"
+          data-testid="wiki-cover"
+        ></div>
+      {:else if page.cover}
+        <img src={page.cover} alt="" class="mb-4 h-48 w-full rounded-lg object-cover" data-testid="wiki-cover" />
+      {/if}
       <div class="mb-2 flex flex-wrap items-start justify-between gap-2">
         <h2 class="min-w-0 break-words text-3xl font-semibold dark:text-white" data-testid="wiki-page-title">
-          {page.title}
+          {#if page.icon}<span class="me-2" aria-hidden="true">{page.icon}</span>{/if}{page.title}
         </h2>
         <div class="flex flex-wrap items-center gap-1">
           {#if canWrite}
@@ -690,6 +718,16 @@
             >
               <IndentDecrease class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
             </button>
+            <button
+              type="button"
+              class={moveClass}
+              aria-label={$LL.wikiLook()}
+              title={$LL.wikiLook()}
+              aria-expanded={dressing}
+              onclick={() => (dressing = !dressing)}
+            >
+              <ImagePlus class="h-4 w-4" aria-hidden="true" />
+            </button>
             <HollowButton onClick={() => addPage(page!.id)} testid="wiki-add-subpage">
               {$LL.wikiAddSubpage()}
             </HollowButton>
@@ -720,6 +758,15 @@
       <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
       </p>
+      {#if dressing}
+        <PageLook
+          icon={page.icon ?? ''}
+          cover={page.cover ?? ''}
+          {uploadImage}
+          onSave={saveLook}
+          onClose={() => (dressing = false)}
+        />
+      {/if}
       {#if page.bodyHtml}
         <PageContents root={shownBody} html={page.bodyHtml} />
         <div bind:this={shownBody}>
