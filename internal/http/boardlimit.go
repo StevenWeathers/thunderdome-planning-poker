@@ -21,12 +21,12 @@ import (
 //	@Router			/projects/{projectId}/board-limits [get]
 func (s *Service) handleGetBoardLimits() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		projectID, boardID, ok := s.boardIDs(w, r)
 		if !ok {
 			return
 		}
 
-		limits, err := s.WorkItemDataSvc.GetBoardLimits(r.Context(), ids[0])
+		limits, err := s.WorkItemDataSvc.GetBoardLimits(r.Context(), projectID, boardID)
 		if err != nil {
 			s.workItemFailure(w, r, "get board limits", err)
 			return
@@ -54,7 +54,7 @@ func (s *Service) handleGetBoardLimits() http.HandlerFunc {
 //	@Router			/projects/{projectId}/board-limits [put]
 func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		projectID, boardID, ok := s.boardIDs(w, r)
 		if !ok {
 			return
 		}
@@ -67,7 +67,7 @@ func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 			return
 		}
 
-		if err := s.WorkItemDataSvc.SetBoardLimits(r.Context(), ids[0], limits); err != nil {
+		if err := s.WorkItemDataSvc.SetBoardLimits(r.Context(), projectID, boardID, limits); err != nil {
 			s.workItemFailure(w, r, "set board limits", err)
 			return
 		}
@@ -91,12 +91,12 @@ func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 //	@Router			/projects/{projectId}/board-settings [get]
 func (s *Service) handleGetBoardSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		projectID, boardID, ok := s.boardIDs(w, r)
 		if !ok {
 			return
 		}
 
-		settings, err := s.WorkItemDataSvc.GetBoardSettings(r.Context(), ids[0])
+		settings, err := s.WorkItemDataSvc.GetBoardSettings(r.Context(), projectID, boardID)
 		if err != nil {
 			s.workItemFailure(w, r, "get board settings", err)
 			return
@@ -127,7 +127,7 @@ func (s *Service) handleGetBoardSettings() http.HandlerFunc {
 //	@Router			/projects/{projectId}/board-settings [put]
 func (s *Service) handleSetBoardSettings() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := s.pathIDs(w, r, "projectId")
+		projectID, boardID, ok := s.boardIDs(w, r)
 		if !ok {
 			return
 		}
@@ -140,7 +140,7 @@ func (s *Service) handleSetBoardSettings() http.HandlerFunc {
 			return
 		}
 
-		if err := s.WorkItemDataSvc.SetBoardSettings(r.Context(), ids[0], settings); err != nil {
+		if err := s.WorkItemDataSvc.SetBoardSettings(r.Context(), projectID, boardID, settings); err != nil {
 			s.workItemFailure(w, r, "set board settings", err)
 			return
 		}

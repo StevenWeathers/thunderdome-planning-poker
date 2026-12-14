@@ -2698,8 +2698,22 @@ of the columns the board shows, from 1 to 999. A column shows its cards against 
 limit and in red over it. Limits are a warning only: cards can still be moved into a full column. The limit counts the
 cards the board shows, so a filter that hides cards also changes the count. A board by category and a board by status
 each have their own limits, and changing the columns keeps the other's. The limit of a status goes when the status is
-deleted. The limits are for the whole project and are available through `GET` and `PUT
-/api/projects/{projectId}/board-limits`, by `todo`, `in_progress` or `done`, or by a status's ID.
+deleted. The limits are of a board, and are available through `GET` and `PUT /api/projects/{projectId}/boards/{boardId}/limits`,
+by `todo`, `in_progress` or `done`, or by a status's ID.
+
+**Boards.** A project has one or more named boards, and the first is the one it had before. Each has its own columns,
+WIP limits, backlog statuses and how long done cards show, set in the project's **Settings** under **Boards**, where
+project admins create, rename and delete boards and choose the default. The default board can't be deleted until
+another is the default. A board is for the whole project or for one of its teams, and a team's board shows that team's
+running sprint. The board picker is on the board page when there is more than one, and is kept in the address
+(`?board=`), so a link opens the same board. The default board is the address without one.
+
+Through the API, `/api/projects/{projectId}/boards` lists and creates boards, `/boards/{boardId}` gets, updates and
+deletes one, `/boards/{boardId}/default` makes it the default, and `/boards/{boardId}/settings` and `/limits` read and
+write its settings and limits. A board can also hold `filters`, in the shape of a saved view's. The older
+`board-settings` and `board-limits` endpoints keep reading and writing the default board. `GET
+/api/projects/{projectId}/items` takes `boardId`, for the board whose settings `hideOldDone`, `hideBacklog` and `stage`
+follow.
 
 ### Item Types, Statuses and Priorities
 

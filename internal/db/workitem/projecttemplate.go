@@ -294,11 +294,11 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 		content.Workflows = append(content.Workflows, workflow)
 	}
 
-	board, err := s.GetBoardSettings(ctx, projectID)
+	board, err := s.GetBoardSettings(ctx, projectID, "")
 	if err != nil {
 		return nil, 0, err
 	}
-	limits, err := s.GetBoardLimits(ctx, projectID)
+	limits, err := s.GetBoardLimits(ctx, projectID, "")
 	if err != nil {
 		return nil, 0, err
 	}
@@ -862,16 +862,24 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 	if mode != thunderdome.BoardColumnModeStatus {
 		mode = thunderdome.BoardColumnModeCategory
 	}
+	boardID, err := resolveBoard(ctx, tx, projectID, "")
+	if err != nil {
+		return err
+	}
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO thunderdome.project_setting (project_id, board_column_mode, board_hide_done_after_days,
-			archive_done_after_days, close_parent_when_done)
-		VALUES ($1, $2, COALESCE($3::int, $4), $5, $6)
-		ON CONFLICT (project_id) DO UPDATE SET board_column_mode = EXCLUDED.board_column_mode,
-			board_hide_done_after_days = EXCLUDED.board_hide_done_after_days,
-			archive_done_after_days = EXCLUDED.archive_done_after_days,
+		`UPDATE thunderdome.project_board SET column_mode = $2, hide_done_after_days = COALESCE($3::int, $4),
+			updated_at = NOW()
+		WHERE id = $1`,
+		boardID, mode, content.Board.HideDoneAfterDays, thunderdome.BoardHideDoneDefaultDays,
+	); err != nil {
+		return fmt.Errorf("set template board settings error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_setting (project_id, archive_done_after_days, close_parent_when_done)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (project_id) DO UPDATE SET archive_done_after_days = EXCLUDED.archive_done_after_days,
 			close_parent_when_done = EXCLUDED.close_parent_when_done, updated_at = NOW()`,
-		projectID, mode, content.Board.HideDoneAfterDays, thunderdome.BoardHideDoneDefaultDays,
-		content.Automation.ArchiveDoneAfterDays, content.Automation.CloseParentWhenDone,
+		projectID, content.Automation.ArchiveDoneAfterDays, content.Automation.CloseParentWhenDone,
 	); err != nil {
 		return fmt.Errorf("set template settings error: %w", err)
 	}
@@ -889,14 +897,14 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 	}
 	if len(backlog) > 0 {
 		// a status the new project can't hold back, or the last one to start from, is left as it is
-		if err := s.setBacklogStatuses(ctx, tx, projectID, backlog); err != nil &&
+		if err := s.setBacklogStatuses(ctx, tx, projectID, boardID, backlog); err != nil &&
 			!errors.Is(err, thunderdome.ErrBoardBacklogStatusInvalid) {
 			return err
 		}
 	}
 
 	for column, limit := range content.Board.Limits {
-		query := `INSERT INTO thunderdome.project_board_limit (project_id, category, wip_limit) VALUES ($1, $2, $3)
+		query := `INSERT INTO thunderdome.project_board_limit (board_id, category, wip_limit) VALUES ($1, $2, $3)
 			ON CONFLICT DO NOTHING`
 		target := column
 		if key, isStatus := strings.CutPrefix(column, templateStatusLimit); isStatus {
@@ -904,12 +912,12 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 			if target == "" {
 				continue
 			}
-			query = `INSERT INTO thunderdome.project_board_status_limit (project_id, status_id, wip_limit)
+			query = `INSERT INTO thunderdome.project_board_status_limit (board_id, status_id, wip_limit)
 				VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`
 		} else if !slices.Contains(thunderdome.BoardColumns, column) {
 			continue
 		}
-		if _, err := tx.ExecContext(ctx, query, projectID, target, limit); err != nil {
+		if _, err := tx.ExecContext(ctx, query, boardID, target, limit); err != nil {
 			return fmt.Errorf("set template board limit error: %w", err)
 		}
 	}

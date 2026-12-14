@@ -1091,10 +1091,16 @@ type WorkItemDataSvc interface {
 	UpdateProjectLabel(ctx context.Context, projectID string, labelID string, userID string, input thunderdome.ProjectLabelInput) (*thunderdome.ProjectLabel, error)
 	DeleteProjectLabel(ctx context.Context, projectID string, labelID string, userID string) error
 	MergeProjectLabels(ctx context.Context, projectID string, targetID string, sourceIDs []string, userID string) (*thunderdome.ProjectLabel, error)
-	GetBoardLimits(ctx context.Context, projectID string) (thunderdome.BoardLimits, error)
-	SetBoardLimits(ctx context.Context, projectID string, limits thunderdome.BoardLimits) error
-	GetBoardSettings(ctx context.Context, projectID string) (thunderdome.BoardSettings, error)
-	SetBoardSettings(ctx context.Context, projectID string, settings thunderdome.BoardSettings) error
+	ListBoards(ctx context.Context, projectID string) ([]*thunderdome.Board, error)
+	GetBoard(ctx context.Context, projectID string, boardID string) (*thunderdome.Board, error)
+	CreateBoard(ctx context.Context, projectID string, input thunderdome.BoardInput) (*thunderdome.Board, error)
+	UpdateBoard(ctx context.Context, projectID string, boardID string, input thunderdome.BoardInput) (*thunderdome.Board, error)
+	SetDefaultBoard(ctx context.Context, projectID string, boardID string) error
+	DeleteBoard(ctx context.Context, projectID string, boardID string) error
+	GetBoardLimits(ctx context.Context, projectID string, boardID string) (thunderdome.BoardLimits, error)
+	SetBoardLimits(ctx context.Context, projectID string, boardID string, limits thunderdome.BoardLimits) error
+	GetBoardSettings(ctx context.Context, projectID string, boardID string) (thunderdome.BoardSettings, error)
+	SetBoardSettings(ctx context.Context, projectID string, boardID string, settings thunderdome.BoardSettings) error
 	GetProjectAutomation(ctx context.Context, projectID string) (thunderdome.ProjectAutomation, error)
 	SetProjectAutomation(ctx context.Context, projectID string, automation thunderdome.ProjectAutomation) error
 	ListItemViews(ctx context.Context, projectID string, userID string) ([]*thunderdome.ItemView, error)

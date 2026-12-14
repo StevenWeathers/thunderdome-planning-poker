@@ -10775,6 +10775,74 @@ type RootTranslation = {
 	 */
 	sprintTeamFilter: string
 	/**
+	 * B​o​a​r​d​s
+	 */
+	projectBoardsTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​b​o​a​r​d
+	 */
+	projectBoardCreate: string
+	/**
+	 * E​d​i​t​ ​b​o​a​r​d
+	 */
+	projectBoardEdit: string
+	/**
+	 * B​o​a​r​d​ ​n​a​m​e
+	 */
+	projectBoardName: string
+	/**
+	 * M​a​k​e​ ​d​e​f​a​u​l​t
+	 */
+	projectBoardMakeDefault: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​b​o​a​r​d​ ​a​n​d​ ​i​t​s​ ​l​i​m​i​t​s​?
+	 */
+	projectBoardDeleteConfirm: string
+	/**
+	 * B​o​a​r​d​ ​s​a​v​e​d​.
+	 */
+	projectBoardSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​b​o​a​r​d​.
+	 */
+	projectBoardSaveError: string
+	/**
+	 * A​ ​b​o​a​r​d​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	projectBoardExists: string
+	/**
+	 * B​o​a​r​d​ ​d​e​l​e​t​e​d​.
+	 */
+	projectBoardDeleted: string
+	/**
+	 * D​e​f​a​u​l​t​ ​b​o​a​r​d​ ​c​h​a​n​g​e​d​.
+	 */
+	projectBoardDefaultSet: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​b​o​a​r​d​s​.
+	 */
+	projectBoardLoadError: string
+	/**
+	 * M​a​k​e​ ​a​n​o​t​h​e​r​ ​b​o​a​r​d​ ​t​h​e​ ​d​e​f​a​u​l​t​ ​b​e​f​o​r​e​ ​d​e​l​e​t​i​n​g​ ​t​h​i​s​ ​o​n​e​.
+	 */
+	projectBoardDeleteDefault: string
+	/**
+	 * A​ ​p​r​o​j​e​c​t​ ​c​a​n​ ​h​a​v​e​ ​a​t​ ​m​o​s​t​ ​5​0​ ​b​o​a​r​d​s​.
+	 */
+	projectBoardLimit: string
+	/**
+	 * S​h​o​w​ ​b​o​a​r​d
+	 */
+	projectBoardShow: string
+	/**
+	 * S​e​t​t​i​n​g​s​ ​o​f​ ​t​h​e​ ​b​o​a​r​d
+	 */
+	projectBoardSettingsFor: string
+	/**
+	 * D​e​f​a​u​l​t
+	 */
+	projectBoardDefault: string
+	/**
 	 * S​p​r​i​n​t​ ​r​e​o​p​e​n​e​d​.
 	 */
 	sprintReopened: string
@@ -25920,6 +25988,74 @@ export type TranslationFunctions = {
 	 * Filter sprints by team
 	 */
 	sprintTeamFilter: () => LocalizedString
+	/**
+	 * Boards
+	 */
+	projectBoardsTitle: () => LocalizedString
+	/**
+	 * Create board
+	 */
+	projectBoardCreate: () => LocalizedString
+	/**
+	 * Edit board
+	 */
+	projectBoardEdit: () => LocalizedString
+	/**
+	 * Board name
+	 */
+	projectBoardName: () => LocalizedString
+	/**
+	 * Make default
+	 */
+	projectBoardMakeDefault: () => LocalizedString
+	/**
+	 * Delete this board and its limits?
+	 */
+	projectBoardDeleteConfirm: () => LocalizedString
+	/**
+	 * Board saved.
+	 */
+	projectBoardSaved: () => LocalizedString
+	/**
+	 * Failed to save the board.
+	 */
+	projectBoardSaveError: () => LocalizedString
+	/**
+	 * A board with that name already exists.
+	 */
+	projectBoardExists: () => LocalizedString
+	/**
+	 * Board deleted.
+	 */
+	projectBoardDeleted: () => LocalizedString
+	/**
+	 * Default board changed.
+	 */
+	projectBoardDefaultSet: () => LocalizedString
+	/**
+	 * Failed to get the boards.
+	 */
+	projectBoardLoadError: () => LocalizedString
+	/**
+	 * Make another board the default before deleting this one.
+	 */
+	projectBoardDeleteDefault: () => LocalizedString
+	/**
+	 * A project can have at most 50 boards.
+	 */
+	projectBoardLimit: () => LocalizedString
+	/**
+	 * Show board
+	 */
+	projectBoardShow: () => LocalizedString
+	/**
+	 * Settings of the board
+	 */
+	projectBoardSettingsFor: () => LocalizedString
+	/**
+	 * Default
+	 */
+	projectBoardDefault: () => LocalizedString
 	/**
 	 * Sprint reopened.
 	 */

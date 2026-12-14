@@ -202,14 +202,18 @@ func (s *Service) addAssignees(ctx context.Context, items []*thunderdome.Item) e
 // unfinished is the condition for an item not having a status that finishes it
 const unfinished = `NOT EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'done')`
 
+// boardIs is the condition for a project_board row pb being the board asked for, its ID the parameter ? that is empty
+// for the project's default board
+const boardIs = `(CASE WHEN ?::text = '' THEN pb.is_default ELSE pb.id::text = ?::text END)`
+
 // notOldDone is the condition for an item not being done work a board hides: that of a completed sprint, or, when it
-// isn't in the running one, done longer ago than the project says. Done since the last move into a done status, or
+// isn't in the running one, done longer ago than the board says. Done since the last move into a done status, or
 // since the item was created when history doesn't say, as for imported items.
 var notOldDone = fmt.Sprintf(`NOT EXISTS (
 	SELECT 1 FROM thunderdome.item_status s
 	LEFT JOIN thunderdome.project_sprint sp ON sp.id = i.sprint_id
-	LEFT JOIN thunderdome.project_setting ps ON ps.project_id = i.project_id
-	CROSS JOIN LATERAL (SELECT COALESCE(ps.board_hide_done_after_days, %d) AS days) hide
+	LEFT JOIN thunderdome.project_board pb ON pb.project_id = i.project_id AND `+boardIs+`
+	CROSS JOIN LATERAL (SELECT COALESCE(pb.hide_done_after_days, %d) AS days) hide
 	WHERE s.id = i.status_id AND s.category = 'done' AND (sp.completed_at IS NOT NULL
 		OR (sp.started_at IS NULL AND hide.days > 0 AND COALESCE((
 			SELECT MAX(h.created_at) FROM thunderdome.project_item_history h
@@ -218,11 +222,12 @@ var notOldDone = fmt.Sprintf(`NOT EXISTS (
 		), i.created_at) < NOW() - make_interval(days => hide.days))))`,
 	thunderdome.BoardHideDoneDefaultDays, thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus)
 
-// inBacklog is the condition for an item being in one of its project's backlog statuses. One whose category has since
+// inBacklog is the condition for an item being in one of a board's backlog statuses. One whose category has since
 // changed no longer counts.
 const inBacklog = `EXISTS (SELECT 1 FROM thunderdome.project_backlog_status b
 	JOIN thunderdome.item_status s ON s.id = b.status_id AND s.category = 'todo'
-	WHERE b.project_id = i.project_id AND b.status_id = i.status_id)`
+	JOIN thunderdome.project_board pb ON pb.id = b.board_id
+	WHERE pb.project_id = i.project_id AND ` + boardIs + ` AND b.status_id = i.status_id)`
 
 // toDo is the condition for an item not having been started
 const toDo = `EXISTS (SELECT 1 FROM thunderdome.item_status s WHERE s.id = i.status_id AND s.category = 'todo')`
@@ -363,19 +368,25 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	if filter.Open || filter.Backlog {
 		conditions = append(conditions, unfinished)
 	}
+	// the board whose settings the filters on done work and the backlog follow, its default when none is named
+	boardBound := func(condition string) string {
+		args = append(args, filter.BoardID)
+
+		return strings.ReplaceAll(condition, "?", fmt.Sprintf("$%d", len(args)))
+	}
 	if filter.HideOldDone {
-		conditions = append(conditions, notOldDone)
+		conditions = append(conditions, boardBound(notOldDone))
 	}
 	// work put in a sprint is committed to, so a sprint shows all of its own
 	oneSprint := filter.SprintID != "" && filter.SprintID != thunderdome.ItemFilterNoSprint
 	if filter.HideBacklog && !oneSprint {
-		conditions = append(conditions, "NOT "+inBacklog)
+		conditions = append(conditions, "NOT "+boardBound(inBacklog))
 	}
 	switch filter.Stage {
 	case thunderdome.ItemStageBacklog:
-		conditions = append(conditions, inBacklog)
+		conditions = append(conditions, boardBound(inBacklog))
 	case thunderdome.ItemStageReady:
-		conditions = append(conditions, toDo, "NOT "+inBacklog)
+		conditions = append(conditions, toDo, "NOT "+boardBound(inBacklog))
 	}
 	if filter.Backlog {
 		conditions = append(conditions,

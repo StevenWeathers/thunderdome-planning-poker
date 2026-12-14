@@ -13,6 +13,7 @@
   import ProjectAutomation from '../../components/project/ProjectAutomation.svelte';
   import ProjectWorkItemSettings from '../../components/project/ProjectWorkItemSettings.svelte';
   import ProjectBoardSettings from '../../components/project/ProjectBoardSettings.svelte';
+  import ProjectBoards from '../../components/project/ProjectBoards.svelte';
   import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
   import SaveProjectTemplate from '../../components/project/SaveProjectTemplate.svelte';
@@ -40,6 +41,8 @@
   // shows the stored values again after a save, the server normalizes the key
   let formVersion = $state(0);
   let showDelete = $state(false);
+  // the board whose settings are edited
+  let settingsBoardId = $state('');
   let showArchive = $state(false);
 
   // a project is changed through the entity that owns it
@@ -197,7 +200,10 @@
       <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
       {#if featureEnabled(meta.disabledFeatures, 'board') || featureEnabled(meta.disabledFeatures, 'backlog')}
-        <ProjectBoardSettings {xfetch} {notifications} {projectId} />
+        <ProjectBoards {xfetch} {notifications} {projectId} bind:selectedId={settingsBoardId} />
+        {#key settingsBoardId}
+          <ProjectBoardSettings {xfetch} {notifications} {projectId} boardId={settingsBoardId} />
+        {/key}
       {/if}
       <ProjectAutomation {xfetch} {notifications} {projectId} />
 

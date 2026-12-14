@@ -23,22 +23,22 @@ type boardLimitStub struct {
 	called   bool
 }
 
-func (s *boardLimitStub) GetBoardLimits(context.Context, string) (thunderdome.BoardLimits, error) {
+func (s *boardLimitStub) GetBoardLimits(context.Context, string, string) (thunderdome.BoardLimits, error) {
 	s.called = true
 	return thunderdome.BoardLimits{"in_progress": 3}, s.err
 }
 
-func (s *boardLimitStub) GetBoardSettings(context.Context, string) (thunderdome.BoardSettings, error) {
+func (s *boardLimitStub) GetBoardSettings(context.Context, string, string) (thunderdome.BoardSettings, error) {
 	s.called = true
 	return thunderdome.BoardSettings{ColumnMode: thunderdome.BoardColumnModeStatus}, s.err
 }
 
-func (s *boardLimitStub) SetBoardSettings(_ context.Context, _ string, settings thunderdome.BoardSettings) error {
+func (s *boardLimitStub) SetBoardSettings(_ context.Context, _ string, _ string, settings thunderdome.BoardSettings) error {
 	s.called, s.settings = true, settings
 	return s.err
 }
 
-func (s *boardLimitStub) SetBoardLimits(_ context.Context, _ string, limits thunderdome.BoardLimits) error {
+func (s *boardLimitStub) SetBoardLimits(_ context.Context, _ string, _ string, limits thunderdome.BoardLimits) error {
 	s.called, s.limits = true, limits
 	return s.err
 }

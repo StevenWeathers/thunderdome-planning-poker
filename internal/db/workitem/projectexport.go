@@ -60,9 +60,13 @@ var exportQueries = []exportQuery{
 		JOIN thunderdome.project_sprint s ON s.id = t.sprint_id WHERE s.project_id = $1 ORDER BY t.sprint_id, t.item_id`},
 	{"sprint_drops", `SELECT to_jsonb(t) FROM thunderdome.project_sprint_drop t
 		JOIN thunderdome.project_sprint s ON s.id = t.sprint_id WHERE s.project_id = $1 ORDER BY t.sprint_id, t.item_id`},
-	{"backlog_statuses", `SELECT to_jsonb(t) FROM thunderdome.project_backlog_status t WHERE t.project_id = $1`},
-	{"board_limits", `SELECT to_jsonb(t) FROM thunderdome.project_board_limit t WHERE t.project_id = $1`},
-	{"board_status_limits", `SELECT to_jsonb(t) FROM thunderdome.project_board_status_limit t WHERE t.project_id = $1`},
+	{"boards", `SELECT to_jsonb(t) FROM thunderdome.project_board t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"backlog_statuses", `SELECT to_jsonb(t) FROM thunderdome.project_backlog_status t
+		JOIN thunderdome.project_board b ON b.id = t.board_id WHERE b.project_id = $1 ORDER BY t.board_id, t.status_id`},
+	{"board_limits", `SELECT to_jsonb(t) FROM thunderdome.project_board_limit t
+		JOIN thunderdome.project_board b ON b.id = t.board_id WHERE b.project_id = $1 ORDER BY t.board_id, t.category`},
+	{"board_status_limits", `SELECT to_jsonb(t) FROM thunderdome.project_board_status_limit t
+		JOIN thunderdome.project_board b ON b.id = t.board_id WHERE b.project_id = $1 ORDER BY t.board_id, t.status_id`},
 	{"code_status_rules", `SELECT to_jsonb(t) FROM thunderdome.project_code_status_rule t WHERE t.project_id = $1`},
 	{"webhooks", `SELECT to_jsonb(t) - 'secret' - 'secret_version' FROM thunderdome.project_webhook t
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},

@@ -1170,6 +1170,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/board-limits", projectAdmin(a.handleSetBoardLimits()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/board-settings", projectUser(a.handleGetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/board-settings", projectAdmin(a.handleSetBoardSettings()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/boards", projectUser(a.handleGetProjectBoards()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/boards", projectAdmin(a.handleProjectBoardCreate()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/boards/{boardId}", projectUser(a.handleGetProjectBoard()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/boards/{boardId}", projectAdmin(a.handleProjectBoardUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/boards/{boardId}", projectAdmin(a.handleProjectBoardDelete()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/boards/{boardId}/default", projectAdmin(a.handleProjectBoardDefault()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/boards/{boardId}/limits", projectUser(a.handleGetBoardLimits()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/boards/{boardId}/limits", projectAdmin(a.handleSetBoardLimits()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/boards/{boardId}/settings", projectUser(a.handleGetBoardSettings()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/boards/{boardId}/settings", projectAdmin(a.handleSetBoardSettings()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/features", projectAdmin(a.handleSetProjectFeatures()))
 		if a.Config.FeatureWiki {
 			// viewers read, and an archived project's pages can't be changed

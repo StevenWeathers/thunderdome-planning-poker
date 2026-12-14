@@ -472,6 +472,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			unscheduled		query		bool	false	"only items with no start or end date"
 //	@Param			hideOldDone		query		bool	false	"leave out the done items the board hides: those of completed sprints, and others done longer than the board settings say"
 //	@Param			hideBacklog		query		bool	false	"leave out the items in a backlog status of the board settings, unless one sprint's items are asked for"
+//	@Param			boardId			query		string	false	"the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given"
 //	@Param			stage			query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
 //	@Param			cf.{fieldId}	query		string	false	"only items whose custom field has this value: a word for text or a web address, a choice or one of several choices, a user ID for a person, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
 //	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field"
@@ -493,7 +494,8 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 
 		query := r.URL.Query()
 		filter := thunderdome.ItemFilter{
-			TypeID: query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
+			BoardID: query.Get("boardId"),
+			TypeID:  query.Get("typeId"), StatusID: query.Get("statusId"), PriorityID: query.Get("priorityId"),
 			AssigneeID: query.Get("assigneeId"), ParentID: query.Get("parentId"), ReporterID: query.Get("reporterId"),
 			Label: strings.TrimSpace(query.Get("label")), Search: strings.TrimSpace(query.Get("search")),
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),

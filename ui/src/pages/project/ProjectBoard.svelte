@@ -49,6 +49,7 @@
   import type { Release } from '../../types/release';
   import type { CardAges } from '../../types/report';
   import type { Sprint, SprintCompletion } from '../../types/sprint';
+  import type { Board } from '../../types/board';
   import type {
     BoardColumnMode,
     BoardLimits,
@@ -84,6 +85,11 @@
   let labels = $state<string[]>([]);
   let releases = $state<Release[]>([]);
   let sprints = $state<Sprint[]>([]);
+  // the project's boards, and the one asked for in the address
+  let boards = $state<Board[]>([]);
+  let boardId = $state(new URLSearchParams(window.location.search).get('board') ?? '');
+  const board = $derived(boards.find(found => found.id === boardId) ?? boards.find(found => found.isDefault));
+  const boardApi = $derived(board ? `${projectPrefix}/boards/${board.id}` : '');
   let items = $state<WorkItem[]>([]);
   let customFields = $state<CustomField[]>([]);
   // the fields that can be the rows of the board, those with a few choices to share
@@ -131,7 +137,15 @@
 
   const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
   const shown = $derived(openSprints.find(sprint => sprint.id === view));
-  const activeId = () => sprints.find(sprint => sprint.state === 'active')?.id ?? '';
+  // a team's board shows its running sprint, and the others the one of the whole project, else any that is running
+  const activeId = () => {
+    const running = sprints.filter(sprint => sprint.state === 'active');
+    const found = board?.teamId
+      ? running.find(sprint => sprint.teamId === board!.teamId)
+      : (running.find(sprint => !sprint.teamId) ?? running[0]);
+
+    return found?.id ?? '';
+  };
 
   // a slower, older response must not replace a newer one
   let request = 0;
@@ -200,6 +214,9 @@
     if (view) {
       query.set('sprintId', view);
     }
+    if (board) {
+      query.set('boardId', board.id);
+    }
     for (const [key, value] of Object.entries(filters)) {
       if (value !== '') {
         query.set(key, value);
@@ -222,7 +239,7 @@
   }
 
   function getLimits() {
-    xfetch(`${projectPrefix}/board-limits`)
+    xfetch(boardApi ? `${boardApi}/limits` : `${projectPrefix}/board-limits`)
       .then(res => res.json())
       .then(result => {
         limits = result.data ?? {};
@@ -230,7 +247,7 @@
       .catch(() => {
         notifications.danger($LL.workItemBoardLimitsError());
       });
-    xfetch(`${projectPrefix}/board-settings`)
+    xfetch(boardApi ? `${boardApi}/settings` : `${projectPrefix}/board-settings`)
       .then(res => res.json())
       .then(result => {
         settings = result.data ?? { columnMode: 'category' };
@@ -249,7 +266,10 @@
   // for everyone who opens the board, not only this person
   function saveColumnMode() {
     const chosen = columnMode;
-    xfetch(`${projectPrefix}/board-settings`, { method: 'PUT', body: { columnMode: chosen } })
+    xfetch(boardApi ? `${boardApi}/settings` : `${projectPrefix}/board-settings`, {
+      method: 'PUT',
+      body: { columnMode: chosen },
+    })
       .then(res => res.json())
       .then(result => {
         // only what was sent comes back
@@ -263,7 +283,7 @@
   }
 
   function saveLimits(values: BoardLimits) {
-    xfetch(`${projectPrefix}/board-limits`, { method: 'PUT', body: values })
+    xfetch(boardApi ? `${boardApi}/limits` : `${projectPrefix}/board-limits`, { method: 'PUT', body: values })
       .then(res => res.json())
       .then(result => {
         limits = result.data ?? {};
@@ -351,6 +371,20 @@
       });
   }
 
+  // the default board is the address without a board
+  function handleBoard(event: Event) {
+    boardId = (event.target as HTMLSelectElement).value;
+    const url = new URL(window.location.href);
+    if (board?.isDefault) {
+      url.searchParams.delete('board');
+    } else {
+      url.searchParams.set('board', boardId);
+    }
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    view = activeId();
+    getItems();
+  }
+
   function handleView(event: Event) {
     view = (event.target as HTMLSelectElement).value;
     getItems();
@@ -428,6 +462,12 @@
         ({ projectName, meta, lookups, workflows, users, labels, releases, sprints } = context);
         rememberPeople(users);
         loadCustomFields();
+        return xfetch(`${projectPrefix}/boards`)
+          .then(res => res.json())
+          .then(result => (boards = result.data ?? []))
+          .catch(() => notifications.danger($LL.projectBoardLoadError()));
+      })
+      .then(() => {
         view = activeId();
         getItems();
       })
@@ -455,6 +495,15 @@
       </h1>
       {#if ready}
         <div class="flex flex-wrap items-center gap-3">
+          {#if boards.length > 1}
+            <div class="min-w-40">
+              <SelectInput value={board?.id ?? ''} aria-label={$LL.projectBoardShow()} onchange={handleBoard}>
+                {#each boards as found (found.id)}
+                  <option value={found.id}>{found.name}</option>
+                {/each}
+              </SelectInput>
+            </div>
+          {/if}
           {#if openSprints.length}
             <div class="min-w-48">
               <SelectInput value={view} aria-label={$LL.sprintBoardShow()} onchange={handleView}>

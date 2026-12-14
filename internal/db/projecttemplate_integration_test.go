@@ -58,8 +58,8 @@ func TestProjectTemplates(t *testing.T) {
 	require.NoError(t, items.SetProjectAutomation(ctx, source, thunderdome.ProjectAutomation{
 		ArchiveDoneAfterDays: &days, CloseParentWhenDone: true,
 	}))
-	require.NoError(t, items.SetBoardLimits(ctx, source, thunderdome.BoardLimits{"in_progress": 3, review.ID: 2}))
-	require.NoError(t, items.SetBoardSettings(ctx, source, thunderdome.BoardSettings{
+	require.NoError(t, items.SetBoardLimits(ctx, source, "", thunderdome.BoardLimits{"in_progress": 3, review.ID: 2}))
+	require.NoError(t, items.SetBoardSettings(ctx, source, "", thunderdome.BoardSettings{
 		ColumnMode: thunderdome.BoardColumnModeStatus,
 	}))
 	_, err = items.CreateProjectLabel(ctx, source, thunderdome.ProjectLabelInput{Name: "backend", Color: "red"})
@@ -144,10 +144,10 @@ func TestProjectTemplates(t *testing.T) {
 		assert.True(t, automation.CloseParentWhenDone)
 		assert.Empty(t, automation.DefaultAssigneeID)
 
-		board, err := items.GetBoardSettings(ctx, id)
+		board, err := items.GetBoardSettings(ctx, id, "")
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.BoardColumnModeStatus, board.ColumnMode)
-		limits, err := items.GetBoardLimits(ctx, id)
+		limits, err := items.GetBoardLimits(ctx, id, "")
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.BoardLimits{"in_progress": 3, copied.ID: 2}, limits)
 
