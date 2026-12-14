@@ -160,6 +160,14 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageTooComplex.Error()))
 	case errors.Is(err, thunderdome.ErrWikiLookInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiLookInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiTemplateNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiTemplateNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrWikiTemplateInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiTemplateInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiTemplateNameTaken):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiTemplateNameTaken.Error()))
+	case errors.Is(err, thunderdome.ErrWikiTemplatesFull):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiTemplatesFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiParentInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiParentInvalid.Error()))
 	default:
@@ -920,9 +928,9 @@ func (s *Service) wikiIsPaid(r *http.Request, scope thunderdome.WikiScope) (bool
 	}
 }
 
-// canAttachWikiFiles reports whether the wiki may take new files, which needs a subscription when subscriptions are on.
-// Global admins always may, as with work item attachments.
-func (s *Service) canAttachWikiFiles(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
+// hasPaidWikiFeatures reports whether the wiki may take new files and templates, which need a subscription when
+// subscriptions are on. Global admins always may, as with work item attachments.
+func (s *Service) hasPaidWikiFeatures(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
 	if userType, _ := r.Context().Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
 		return true, nil
 	}
@@ -957,7 +965,7 @@ func (s *Service) handleGetWikiAttachments(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		canUpload, err := s.canAttachWikiFiles(r, access.scope)
+		canUpload, err := s.hasPaidWikiFeatures(r, access.scope)
 		if err != nil {
 			s.wikiFailure(w, r, "get wiki file settings", err)
 			return
@@ -1006,7 +1014,7 @@ func (s *Service) handleWikiAttachmentUpload(pathName string) http.HandlerFunc {
 			return
 		}
 		// before reading the body, which can be large
-		canUpload, err := s.canAttachWikiFiles(r, access.scope)
+		canUpload, err := s.hasPaidWikiFeatures(r, access.scope)
 		if err != nil {
 			s.wikiFailure(w, r, "upload wiki file", err)
 			return
@@ -1378,6 +1386,11 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("POST "+path+"/convert", member(s.handleWikiConvert(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions", member(s.handleGetWikiPageVersions(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions/{version}", member(s.handleGetWikiPageVersion(pathName)))
+	templates := path + "/templates"
+	router.Handle("GET "+templates, member(s.handleGetWikiTemplates(pathName)))
+	router.Handle("POST "+templates, admin(s.handleWikiTemplateCreate(pathName)))
+	router.Handle("GET "+templates+"/{templateId}", member(s.handleGetWikiTemplate(pathName)))
+	router.Handle("DELETE "+templates+"/{templateId}", admin(s.handleWikiTemplateDelete(pathName)))
 	router.Handle("GET "+trash, member(s.handleGetWikiTrash(pathName)))
 	router.Handle("POST "+trash+"/{pageId}/restore", member(s.handleWikiPageRestore(pathName)))
 	router.Handle("DELETE "+trash+"/{pageId}", admin(s.handleWikiPagePurge(pathName)))

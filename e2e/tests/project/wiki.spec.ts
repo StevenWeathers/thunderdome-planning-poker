@@ -771,3 +771,39 @@ test.describe("Wiki favorites", { tag: ["@project"] }, () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Wiki templates", { tag: ["@project"] }, () => {
+  test("start a new page from a saved one", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `m${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WM ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Template Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKM', $1, $2) RETURNING id`,
+      [`Templates ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Standup", bodyHtml: "<p>What is in the way</p>" },
+    });
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await page.getByTestId("wiki-templates").getByText("Templates", { exact: true }).click();
+    await page.getByRole("button", { name: "Save this page as a template" }).click();
+
+    await page
+      .getByRole("combobox", { name: "New page from template" })
+      .selectOption({ label: "Standup" });
+    await wiki.titleField.fill("Monday");
+    await wiki.saveButton.click();
+
+    await expect(wiki.title).toHaveText("Monday");
+    await expect(wiki.body).toContainText("What is in the way");
+  });
+});
