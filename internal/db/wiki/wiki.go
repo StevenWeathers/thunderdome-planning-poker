@@ -110,8 +110,40 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 	if err != nil {
 		return nil, fmt.Errorf("get wiki page error: %w", err)
 	}
+	if page.Backlinks, err = s.backlinks(ctx, wikiID, page.ID); err != nil {
+		return nil, err
+	}
 
 	return page, nil
+}
+
+// backlinks gets the other pages of the wiki with a link to the page, which is told by where the link ends. Only its
+// own wiki is looked in, as whoever reads the page may not be able to read any other.
+func (s *Service) backlinks(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiPageLink, error) {
+	// quotes in what is written are escaped, so only a link's address matches
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT id, title FROM thunderdome.wiki_page
+		WHERE wiki_id = $1 AND id <> $2 AND deleted_at IS NULL
+			AND body_html ~ ('href="[^"]*/wiki/' || $2::uuid::text || '["#?]')
+		ORDER BY title, id`, wikiID, pageID)
+	if err != nil {
+		return nil, fmt.Errorf("get wiki backlinks error: %w", err)
+	}
+	defer rows.Close()
+
+	links := make([]*thunderdome.WikiPageLink, 0)
+	for rows.Next() {
+		link := &thunderdome.WikiPageLink{}
+		if err := rows.Scan(&link.ID, &link.Title); err != nil {
+			return nil, fmt.Errorf("scan wiki backlink error: %w", err)
+		}
+		links = append(links, link)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get wiki backlinks rows error: %w", err)
+	}
+
+	return links, nil
 }
 
 // changeTree makes a change to where pages are, one at a time for a wiki so that two can't make a loop between them

@@ -375,3 +375,43 @@ test.describe("Wiki mentions", { tag: ["@project", "@notifications"] }, () => {
     await expect(wiki.title).toHaveText("Onboarding");
   });
 });
+
+test.describe("Wiki page links", { tag: ["@project"] }, () => {
+  test("are made by typing [[, followed, and listed on the page linked to", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `l${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WL ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Link Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WIKI', $1, $2) RETURNING id`,
+      [`Links ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Release checklist", "Tag, then build.");
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Onboarding");
+    await wiki.bodyField.click();
+    await page.keyboard.type("Read [[rel");
+    await page.getByRole("option", { name: "Release checklist" }).click();
+    await wiki.saveButton.click();
+
+    await wiki.body.getByRole("link", { name: "Release checklist" }).click();
+    await expect(wiki.title).toHaveText("Release checklist");
+
+    await page.getByTestId("wiki-backlinks").getByRole("link", { name: "Onboarding" }).click();
+    await expect(wiki.title).toHaveText("Onboarding");
+  });
+});

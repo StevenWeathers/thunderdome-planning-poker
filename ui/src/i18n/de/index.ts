@@ -2134,6 +2134,7 @@ const de: Translation = {
   wikiDraftDiscard: 'Entwurf verwerfen',
   wikiDraftRestored: 'Dies sind deine ungespeicherten Änderungen vom {date:string}.',
   wikiDraftStale: 'Die Seite wurde seitdem gespeichert, beim Speichern siehst du daher zuerst diese Version.',
+  wikiBacklinks: 'Seiten, die hierher verlinken',
   richTextQuote: 'Zitat',
   richTextCode: 'Codeblock',
   richTextBold: 'Fett',
@@ -2337,6 +2338,7 @@ const de: Translation = {
   workItemUnwatch: 'Nicht mehr beobachten',
   workItemWatchError: 'Beobachtung konnte nicht geladen oder geändert werden.',
   richTextMention: 'Person erwähnen',
+  richTextPageLink: 'Auf eine Seite verlinken',
   notificationItemAssigned: '{actor:string} hat Ihnen ein Arbeitselement zugewiesen',
   itemEmailTitle: 'E-Mail-Benachrichtigungen',
   itemEmailDescription:

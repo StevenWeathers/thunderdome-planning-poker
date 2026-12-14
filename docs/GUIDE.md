@@ -1392,6 +1392,8 @@ organization, department, team and project has one of its own. It is new and sti
 - Type `@` in rich text to mention someone who can read the wiki. In Markdown, a mention is written
   `[@Name](mention:their-user-id)`. Whoever a save newly mentions is notified, and emailed if they choose to be emailed
   about mentions.
+- Type `[[` in rich text to link to another page of the wiki by its title. In Markdown, a link to a page is an
+  ordinary link to its address. Each page lists the pages of its wiki that link to it.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
   the editor, to save over theirs or to copy what you need before cancelling.
 - **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs

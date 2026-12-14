@@ -2134,6 +2134,7 @@ const fr: Translation = {
   wikiDraftDiscard: 'Abandonner le brouillon',
   wikiDraftRestored: 'Voici vos modifications non enregistrées du {date:string}.',
   wikiDraftStale: "La page a été enregistrée depuis : l'enregistrement vous montrera d'abord cette version.",
+  wikiBacklinks: 'Pages qui mènent ici',
   richTextQuote: 'Citation',
   richTextCode: 'Bloc de code',
   richTextBold: 'Gras',
@@ -2336,6 +2337,7 @@ const fr: Translation = {
   workItemUnwatch: 'Ne plus suivre',
   workItemWatchError: 'Impossible de charger ou modifier le suivi.',
   richTextMention: 'Mentionner une personne',
+  richTextPageLink: 'Lier à une page',
   notificationItemAssigned: '{actor:string} vous a attribué un élément de travail',
   itemEmailTitle: 'Notifications par e-mail',
   itemEmailDescription:

@@ -104,6 +104,14 @@ type WikiPage struct {
 	CreatedByID   string    `json:"createdById"`
 	UpdatedByName string    `json:"updatedByName"`
 	UpdatedAt     time.Time `json:"updatedAt"`
+	// Backlinks are the other pages of the wiki that link to this one, by title
+	Backlinks []*WikiPageLink `json:"backlinks"`
+}
+
+// WikiPageLink names a page to link to
+type WikiPageLink struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
 }
 
 // WikiPageVersionSummary is one save of a page

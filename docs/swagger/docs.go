@@ -74777,6 +74777,13 @@ const docTemplate = `{
         "thunderdome.WikiPage": {
             "type": "object",
             "properties": {
+                "backlinks": {
+                    "description": "Backlinks are the other pages of the wiki that link to this one, by title",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiPageLink"
+                    }
+                },
                 "bodyHtml": {
                     "description": "BodyHTML is sanitized",
                     "type": "string"
@@ -74815,6 +74822,17 @@ const docTemplate = `{
                 "version": {
                     "description": "Version goes up with each save, which must say the one it started from",
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.WikiPageLink": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },

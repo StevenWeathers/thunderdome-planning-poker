@@ -2093,6 +2093,7 @@ const fa: Translation = {
   wikiDraftDiscard: 'دور انداختن پیش‌نویس',
   wikiDraftRestored: 'این‌ها تغییرات ذخیره‌نشده شما از {date:string} است.',
   wikiDraftStale: 'صفحه پس از آن ذخیره شده است، بنابراین هنگام ذخیره ابتدا آن نسخه را می‌بینید.',
+  wikiBacklinks: 'صفحه‌هایی که به اینجا پیوند دارند',
   richTextQuote: 'نقل قول',
   richTextCode: 'بلوک کد',
   richTextBold: 'پررنگ',
@@ -2294,6 +2295,7 @@ const fa: Translation = {
   workItemUnwatch: 'توقف دنبال کردن',
   workItemWatchError: 'بارگیری یا تغییر دنبال کردن ناموفق بود.',
   richTextMention: 'اشاره به شخص',
+  richTextPageLink: 'پیوند به یک صفحه',
   notificationItemAssigned: '{actor:string} یک مورد کاری به شما واگذار کرد',
   itemEmailTitle: 'اعلان‌های ایمیلی',
   itemEmailDescription:

@@ -143,6 +143,9 @@ const MENTION_PATTERN = /(^|[\s(])@([^@\n]{0,30})$/;
 // a / starting a word, and what has been typed of a command after it
 const COMMAND_PATTERN = /(^|\s)\/([^\s/]{0,20})$/;
 
+// [[ and what has been typed of a page's title after it
+const PAGE_PATTERN = /(^|[^[])\[\[([^[\]\n]{0,60})$/;
+
 export type MentionKey = 'ArrowDown' | 'ArrowUp' | 'Enter' | 'Tab' | 'Escape';
 
 interface Options {
@@ -156,6 +159,8 @@ interface Options {
   onMention?: (query: string | null) => void;
   /** receives what follows a / at the cursor, null when there is none */
   onCommand?: (query: string | null) => void;
+  /** receives what follows a [[ at the cursor, null when there is none */
+  onPageLink?: (query: string | null) => void;
   /** offered the keys that move through suggestions, returns whether it used one */
   onMentionKey?: (key: MentionKey) => boolean;
 }
@@ -405,7 +410,7 @@ const KeepColorsRule = defineImportRule({
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
 export function createRichTextEditor(
   root: HTMLElement,
-  { content, onChange, onState, onFiles, onMention, onCommand, onMentionKey }: Options,
+  { content, onChange, onState, onFiles, onMention, onCommand, onPageLink, onMentionKey }: Options,
 ) {
   const editor = buildEditorFromExtensions(
     defineExtension({
@@ -460,6 +465,7 @@ export function createRichTextEditor(
         onState({ ...$readSelection(), empty });
         onMention?.($triggerAtCursor(MENTION_PATTERN)?.query ?? null);
         onCommand?.($triggerAtCursor(COMMAND_PATTERN)?.query ?? null);
+        onPageLink?.($triggerAtCursor(PAGE_PATTERN)?.query ?? null);
         // moving the cursor alone changes nothing
         if (dirtyElements.size > 0 || dirtyLeaves.size > 0) {
           onChange(empty ? '' : plainCode($generateHtmlFromNodes(editor, null)));
@@ -551,6 +557,23 @@ export function createRichTextEditor(
         parts[start === 0 ? 0 : 1].replace(mention);
         const space = $createTextNode(' ');
         mention.insertAfter(space);
+        space.select(1, 1);
+      });
+      editor.focus();
+    },
+    /** replaces the [[ and what follows it at the cursor with a link to the page, named by its title */
+    insertPageLink(url: string, title: string) {
+      editor.update(() => {
+        const found = $triggerAtCursor(PAGE_PATTERN);
+        if (!found) {
+          return;
+        }
+        const { node, start, end } = found;
+        const parts = start === 0 ? node.splitText(end) : node.splitText(start, end);
+        const link = $createLinkNode(url).append($createTextNode(title));
+        parts[start === 0 ? 0 : 1].replace(link);
+        const space = $createTextNode(' ');
+        link.insertAfter(space);
         space.select(1, 1);
       });
       editor.focus();

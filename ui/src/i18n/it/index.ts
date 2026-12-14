@@ -2122,6 +2122,7 @@ const it: Translation = {
   wikiDraftDiscard: 'Elimina bozza',
   wikiDraftRestored: 'Queste sono le tue modifiche non salvate del {date:string}.',
   wikiDraftStale: 'La pagina è stata salvata nel frattempo, quindi salvando vedrai prima quella versione.',
+  wikiBacklinks: 'Pagine che rimandano qui',
   richTextQuote: 'Citazione',
   richTextCode: 'Blocco di codice',
   richTextBold: 'Grassetto',
@@ -2325,6 +2326,7 @@ const it: Translation = {
   workItemUnwatch: 'Smetti di seguire',
   workItemWatchError: 'Impossibile caricare o modificare il monitoraggio.',
   richTextMention: 'Menziona una persona',
+  richTextPageLink: 'Collega a una pagina',
   notificationItemAssigned: '{actor:string} ti ha assegnato un elemento di lavoro',
   itemEmailTitle: 'Notifiche via email',
   itemEmailDescription:
