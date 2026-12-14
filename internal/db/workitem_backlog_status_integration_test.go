@@ -57,12 +57,12 @@ func TestWorkItemBacklogStatuses(t *testing.T) {
 		return found
 	}
 	save := func(ids []string) error {
-		return items.SetBoardSettings(ctx, f.teamProject, thunderdome.BoardSettings{
+		return items.SetBoardSettings(ctx, f.teamProject, "", thunderdome.BoardSettings{
 			ColumnMode: thunderdome.BoardColumnModeCategory, BacklogStatusIDs: ids,
 		})
 	}
 	saved := func() []string {
-		settings, err := items.GetBoardSettings(ctx, f.teamProject)
+		settings, err := items.GetBoardSettings(ctx, f.teamProject, "")
 		require.NoError(t, err)
 
 		return settings.BacklogStatusIDs

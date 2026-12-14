@@ -73,7 +73,7 @@ func TestWorkItemHideOldDone(t *testing.T) {
 		return titles
 	}
 	setDays := func(days int) {
-		require.NoError(t, items.SetBoardSettings(ctx, f.teamProject, thunderdome.BoardSettings{
+		require.NoError(t, items.SetBoardSettings(ctx, f.teamProject, "", thunderdome.BoardSettings{
 			ColumnMode: thunderdome.BoardColumnModeCategory, HideDoneAfterDays: &days,
 		}))
 	}
@@ -144,9 +144,9 @@ func TestWorkItemHideOldDone(t *testing.T) {
 		assert.Len(t, shown(true), 10, "never hides")
 
 		// saving without the days keeps them
-		require.NoError(t, items.SetBoardSettings(ctx, f.teamProject,
+		require.NoError(t, items.SetBoardSettings(ctx, f.teamProject, "",
 			thunderdome.BoardSettings{ColumnMode: thunderdome.BoardColumnModeStatus}))
-		settings, err := items.GetBoardSettings(ctx, f.teamProject)
+		settings, err := items.GetBoardSettings(ctx, f.teamProject, "")
 		require.NoError(t, err)
 		require.NotNil(t, settings.HideDoneAfterDays)
 		assert.Zero(t, *settings.HideDoneAfterDays)
@@ -174,7 +174,7 @@ func TestWorkItemHideOldDoneDefault(t *testing.T) {
 	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
 	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
 
-	settings, err := items.GetBoardSettings(ctx, f.teamProject)
+	settings, err := items.GetBoardSettings(ctx, f.teamProject, "")
 	require.NoError(t, err)
 	require.NotNil(t, settings.HideDoneAfterDays)
 	assert.Equal(t, thunderdome.BoardHideDoneDefaultDays, *settings.HideDoneAfterDays)

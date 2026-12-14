@@ -13,9 +13,11 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     projectId: string;
+    /** the board whose settings are edited, the default board when empty */
+    boardId?: string;
   }
 
-  let { xfetch, notifications, projectId }: Props = $props();
+  let { xfetch, notifications, projectId, boardId = '' }: Props = $props();
 
   const defaultDays = 14;
   const maxDays = 365;
@@ -29,7 +31,11 @@
   let backlogStatusIds = $state<string[]>([]);
   let saving = $state(false);
 
-  const url = $derived(`/api/projects/${projectId}/board-settings`);
+  const url = $derived(
+    boardId
+      ? `/api/projects/${projectId}/boards/${boardId}/settings`
+      : `/api/projects/${projectId}/board-settings`,
+  );
   const daysNumber = $derived(Number(days));
   const daysValid = $derived(!hide || (Number.isInteger(daysNumber) && daysNumber >= 1 && daysNumber <= maxDays));
   // only To do statuses can be backlog ones, and a hidden one is only listed while it is

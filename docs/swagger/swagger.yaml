@@ -161,6 +161,20 @@ definitions:
     - pointAverageRounding
     - pointValuesAllowed
     type: object
+  http.boardRequestBody:
+    properties:
+      filters:
+        description: Filters narrow what the board shows, a JSON object of BoardFilterNames
+          and the values to filter by
+        type: object
+      name:
+        type: string
+      teamId:
+        description: TeamID is a team of the project the board is for, empty for none
+        type: string
+    required:
+    - name
+    type: object
   http.changeEmailRequestBody:
     properties:
       email:
@@ -2885,6 +2899,39 @@ definitions:
         type: integer
       userSubscriptionActiveCount:
         type: integer
+    type: object
+  thunderdome.Board:
+    properties:
+      columnMode:
+        type: string
+      createdAt:
+        type: string
+      filters:
+        description: Filters narrow what the board shows, by the names in BoardFilterNames.
+          Nil for none.
+        type: object
+      hideDoneAfterDays:
+        type: integer
+      id:
+        type: string
+      isDefault:
+        description: |-
+          IsDefault is whether it is the board the project opens, and the one the board-settings and board-limits
+          endpoints read and write
+        type: boolean
+      name:
+        type: string
+      projectId:
+        type: string
+      teamId:
+        description: |-
+          TeamID is the project's team the board is for, it shows that team's running sprint. Nil for a board of the whole
+          project.
+        type: string
+      teamName:
+        type: string
+      updatedAt:
+        type: string
     type: object
   thunderdome.BoardLimits:
     additionalProperties:
@@ -29701,6 +29748,261 @@ paths:
       summary: Set Board Settings
       tags:
       - workItem
+  /projects/{projectId}/boards:
+    get:
+      description: |-
+        get a project's boards, the default one first. Each has its own column mode, work in progress
+        limits, backlog statuses and how long done cards show, and is for the whole project or one of its
+        teams, whose running sprint it shows.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Board'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Boards
+      tags:
+      - board
+    post:
+      consumes:
+      - application/json
+      description: |-
+        creates a board with the default settings, for the whole project or one of its teams. Project admins
+        only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the board
+        in: body
+        name: board
+        required: true
+        schema:
+          $ref: '#/definitions/http.boardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Board'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Project Board
+      tags:
+      - board
+  /projects/{projectId}/boards/{boardId}:
+    delete:
+      description: |-
+        deletes a board and its limits. The default board can't be deleted, make another the default first.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the board ID
+        in: path
+        name: boardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Project Board
+      tags:
+      - board
+    get:
+      description: get a board with its settings
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the board ID
+        in: path
+        name: boardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Board'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Board
+      tags:
+      - board
+    put:
+      consumes:
+      - application/json
+      description: replaces the name, team and filters of a board. Project admins
+        only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the board ID
+        in: path
+        name: boardId
+        required: true
+        type: string
+      - description: the board
+        in: body
+        name: board
+        required: true
+        schema:
+          $ref: '#/definitions/http.boardRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Board'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Project Board
+      tags:
+      - board
+  /projects/{projectId}/boards/{boardId}/default:
+    post:
+      description: |-
+        makes a board the one the project opens, and the one the board-settings and board-limits endpoints
+        read and write. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the board ID
+        in: path
+        name: boardId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Default Project Board
+      tags:
+      - board
   /projects/{projectId}/card-ages:
     get:
       description: |-
@@ -32131,6 +32433,12 @@ paths:
         in: query
         name: hideBacklog
         type: boolean
+      - description: the board whose settings hideOldDone, hideBacklog and stage follow,
+          the default board when not given. Its filters narrow the list over those
+          asked for.
+        in: query
+        name: boardId
+        type: string
       - description: backlog for the items in a backlog status, ready for the other
           To do ones
         in: query

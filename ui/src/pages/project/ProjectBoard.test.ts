@@ -71,9 +71,10 @@ function setup({
   canManage = false,
   rows = items as any[],
   ages = { ageDays: {}, slowAfterDays: null } as { ageDays: Record<string, number>; slowAfterDays: number | null },
+  boards = [] as any[],
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
-    if (config?.method === 'PUT' && (url.endsWith('/board-limits') || url.endsWith('/board-settings'))) {
+    if (config?.method === 'PUT' && /(board-limits|board-settings|\/limits|\/settings)$/.test(url)) {
       return Promise.resolve({ json: () => Promise.resolve({ data: config.body }) } as Response);
     }
     if (config?.method === 'PUT') {
@@ -90,6 +91,9 @@ function setup({
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { canManage } },
       '/api/projects/p1/board-limits': { data: limits },
+      '/api/projects/p1/boards': { data: boards },
+      '/api/projects/p1/boards/b2/limits': { data: { done: 4 } },
+      '/api/projects/p1/boards/b2/settings': { data: { columnMode: 'status', backlogStatusIds: [] } },
       '/api/projects/p1/board-settings': { data: { columnMode, backlogStatusIds } },
       '/api/projects/p1/item-options': { data: lookups },
       '/api/projects/p1/item-workflow': { data: workflows },
@@ -127,6 +131,43 @@ describe('ProjectBoard', () => {
     assignees,
     parentId: parent?.id ?? null,
     parentKey: parent?.key ?? '',
+  });
+
+  it("shows the board asked for in the address, with its own limits and its team's sprint", async () => {
+    const board = (id: string, name: string, extra = {}) => ({ id, name, isDefault: false, teamId: null, ...extra });
+    window.history.replaceState(null, '', '?board=b2');
+    const { xfetch } = setup({
+      boards: [board('b1', 'Board', { isDefault: true }), board('b2', 'Red', { teamId: 't1' })],
+      sprints: [
+        { ...sprint('s1', 'Whole', 'active'), teamId: null, teamName: '' },
+        { ...sprint('s2', 'Red 1', 'active'), teamId: 't1', teamName: 'Red' },
+      ],
+    });
+
+    await expect.element(page.getByLabelText('Show board')).toHaveValue('b2');
+    await vi.waitFor(() => {
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/boards/b2/limits');
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/boards/b2/settings');
+      expect(xfetch).toHaveBeenCalledWith(expect.stringContaining('boardId=b2'));
+      expect(xfetch).toHaveBeenCalledWith(expect.stringContaining('sprintId=s2'));
+    });
+
+    await userEvent.selectOptions(page.getByLabelText('Show board'), 'b1');
+    expect(window.location.search).not.toContain('board=');
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  it('says what its board filters by, and leaves those filters out of the page', async () => {
+    const board = (id: string, name: string, extra = {}) => ({ id, name, isDefault: false, teamId: null, ...extra });
+    window.history.replaceState(null, '', '?board=b2');
+    setup({
+      boards: [board('b1', 'Board', { isDefault: true }), board('b2', 'Red', { filters: { assigneeId: 'u1' } })],
+    });
+
+    await expect.element(page.getByTestId('board-filters')).toHaveTextContent('Filtered by this board: Sam');
+    expect(page.getByLabelText('All assignees').query()).toBeNull();
+    await expect.element(page.getByLabelText('All types')).toBeVisible();
+    window.history.replaceState(null, '', window.location.pathname);
   });
 
   it('changes the chosen cards together', async () => {

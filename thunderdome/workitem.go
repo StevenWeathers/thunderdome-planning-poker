@@ -407,6 +407,8 @@ type ItemFilter struct {
 	Level string
 	// Open lists the unfinished items
 	Open bool
+	// BoardID is the board whose settings HideOldDone, HideBacklog and Stage follow, the default board when empty
+	BoardID string
 	// HideOldDone leaves out the done items a board no longer shows, see BoardSettings.HideDoneAfterDays
 	HideOldDone bool
 	// HideBacklog leaves out the items in a backlog status, see BoardSettings.BacklogStatusIDs, unless one sprint's

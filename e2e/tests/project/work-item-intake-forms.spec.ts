@@ -37,7 +37,7 @@ test.describe("Project intake forms", { tag: ["@project"] }, () => {
 
     // an admin sets the form up
     await signIn(page, admin.email);
-    await page.goto(`/projects/${projectId}/settings`);
+    await page.goto(`/projects/${projectId}/settings?settings=work-items`);
     await page.getByTestId("item-template-add").click();
     await page.getByTestId("template-name").fill("Report a bug");
     await page.getByTestId("template-type").selectOption({ label: "Task" });

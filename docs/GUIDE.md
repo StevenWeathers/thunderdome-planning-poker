@@ -1408,7 +1408,10 @@ A project belongs to an organization, a department or a team. Open its **Project
 - The project key is 2 to 10 letters or numbers, unique within its owner. It can't be changed once the project is
   created.
 - Use **Settings** in the project's sidebar to change the name, description or visibility later, or to delete
-  the project.
+  the project. Like the team's, the project's settings are in groups shown one at a time, kept in the address as in
+  `?settings=integrations`: **General** (details, logo, features, archive and delete), **Boards** (when the project has a
+  board or backlog), **Work items** (lookups, workflow, automation, labels and templates), **Integrations** (code
+  webhook, status rules and outbound webhooks) and **Import and export**.
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
 - Pick how the team works when creating a project: **Scrum** has every feature on, **Kanban** has everything on except
@@ -2698,8 +2701,27 @@ of the columns the board shows, from 1 to 999. A column shows its cards against 
 limit and in red over it. Limits are a warning only: cards can still be moved into a full column. The limit counts the
 cards the board shows, so a filter that hides cards also changes the count. A board by category and a board by status
 each have their own limits, and changing the columns keeps the other's. The limit of a status goes when the status is
-deleted. The limits are for the whole project and are available through `GET` and `PUT
-/api/projects/{projectId}/board-limits`, by `todo`, `in_progress` or `done`, or by a status's ID.
+deleted. The limits are of a board, and are available through `GET` and `PUT /api/projects/{projectId}/boards/{boardId}/limits`,
+by `todo`, `in_progress` or `done`, or by a status's ID.
+
+**Boards.** A project has one or more named boards, and the first is the one it had before. Each has its own columns,
+WIP limits, backlog statuses and how long done cards show, set in the project's **Settings** under **Boards**, where
+project admins create, rename and delete boards and choose the default. The default board can't be deleted until
+another is the default. A board is for the whole project or for one of its teams, and a team's board shows that team's
+running sprint. The board picker is on the board page when there is more than one, and is kept in the address
+(`?board=`), so a link opens the same board. The default board is the address without one.
+
+A board can also filter what it shows, by type, priority, assignee, reporter, label, release or flagged, chosen in the
+same form. The board page applies them over the viewer's own filters, says so above the filters, and no longer offers
+the filters the board has already set.
+
+Through the API, `/api/projects/{projectId}/boards` lists and creates boards, `/boards/{boardId}` gets, updates and
+deletes one, `/boards/{boardId}/default` makes it the default, and `/boards/{boardId}/settings` and `/limits` read and
+write its settings and limits. A board's `filters` are an object of those filters by their query names (`typeId`, `priorityId`, `assigneeId`,
+`reporterId`, `label`, `releaseId`, `flagged`) and `GET .../items` applies them when given its `boardId`. The older
+`board-settings` and `board-limits` endpoints keep reading and writing the default board. `GET
+/api/projects/{projectId}/items` takes `boardId`, for the board whose settings `hideOldDone`, `hideBacklog` and `stage`
+follow.
 
 ### Item Types, Statuses and Priorities
 

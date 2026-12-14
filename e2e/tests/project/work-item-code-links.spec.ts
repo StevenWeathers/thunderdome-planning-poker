@@ -33,7 +33,7 @@ test.describe("Project work item code links", { tag: ["@project"] }, () => {
     await items.create("Has code");
 
     // the secret is only shown when it is made
-    await page.goto(`/projects/${projectId}/settings`);
+    await page.goto(`/projects/${projectId}/settings?settings=integrations`);
     await page.getByTestId("code-webhook-create").click();
     const secret = await page.getByTestId("code-webhook-secret").inputValue();
     expect(secret).toHaveLength(64);
@@ -127,7 +127,7 @@ test.describe("Project work item code links", { tag: ["@project"] }, () => {
     await expect(page.getByText("Linked commit or pull request: Votes")).toBeVisible();
 
     // a new secret stops the old one
-    await page.goto(`/projects/${projectId}/settings`);
+    await page.goto(`/projects/${projectId}/settings?settings=integrations`);
     await page.getByTestId("code-webhook-rotate").click();
     await expect(page.getByTestId("code-webhook-secret")).not.toHaveValue(secret);
     const stale = await page.request.post(`${hook}?token=${secret}`, { data: push });
@@ -167,7 +167,7 @@ test.describe("Project work item code links", { tag: ["@project"] }, () => {
     await items.create("Finish me", { status: "To do" });
     await items.create("Only mentioned", { status: "To do" });
 
-    await page.goto(`/projects/${projectId}/settings`);
+    await page.goto(`/projects/${projectId}/settings?settings=integrations`);
     await page.getByTestId("code-webhook-create").click();
     const secret = await page.getByTestId("code-webhook-secret").inputValue();
     // choosing saves at once, so wait for the save: the select already shows the choice before it is kept

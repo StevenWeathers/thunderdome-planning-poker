@@ -27,7 +27,7 @@ test.describe("Project item templates", { tag: ["@project"] }, () => {
     await login.login(user.email, password);
     await expect(page.locator("h1")).toContainText("Welcome back");
 
-    await page.goto(`/projects/${projectId}/settings`);
+    await page.goto(`/projects/${projectId}/settings?settings=work-items`);
     await page.getByTestId("item-template-add").click();
     await page.getByTestId("template-name").fill("Release checklist");
     await page.getByTestId("template-type").selectOption({ label: "Epic" });

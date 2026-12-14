@@ -318,6 +318,9 @@ const fa: Translation = {
   workloadItemsUnscheduled: 'کار باز بدون تاریخ.',
   workloadItemsClear: 'نمایش همه',
   projectSettings: 'تنظیمات',
+  projectSettingsGeneral: 'Ø¹ÙÙÙÛ',
+  projectSettingsIntegrations: 'ÛÚ©Ù¾Ø§Ø±ÚÙâØ³Ø§Ø²ÛâÙØ§',
+  projectSettingsData: 'Ø¯Ø±ÙÙâØ±ÛØ²Û Ù Ø¨Ø±ÙÙâØ¨Ø±Û',
   projectLeave: 'ترک پروژه',
   projectLeaveConfirm: 'از نقش خود در این پروژه صرف‌نظر می‌کنید؟',
   projectLeft: 'پروژه را ترک کردید.',
@@ -2676,6 +2679,27 @@ const fa: Translation = {
   sprintTeamNone: 'کل پروژه',
   sprintTeamAll: 'همه تیم‌ها',
   sprintTeamFilter: 'فیلتر اسپرینت‌ها بر اساس تیم',
+  projectBoardsTitle: 'بردها',
+  projectBoardCreate: 'ایجاد برد',
+  projectBoardEdit: 'ویرایش برد',
+  projectBoardName: 'نام برد',
+  projectBoardMakeDefault: 'تنظیم به‌عنوان پیش‌فرض',
+  projectBoardDeleteConfirm: 'این برد و محدودیت‌های آن حذف شود؟',
+  projectBoardSaved: 'برد ذخیره شد.',
+  projectBoardSaveError: 'ذخیره برد ناموفق بود.',
+  projectBoardExists: 'بردی با این نام از قبل وجود دارد.',
+  projectBoardDeleted: 'برد حذف شد.',
+  projectBoardDefaultSet: 'برد پیش‌فرض تغییر کرد.',
+  projectBoardLoadError: 'دریافت بردها ناموفق بود.',
+  projectBoardDeleteDefault: 'پیش از حذف این برد، برد دیگری را پیش‌فرض کنید.',
+  projectBoardLimit: 'یک پروژه حداکثر ۵۰ برد می‌تواند داشته باشد.',
+  projectBoardShow: 'نمایش برد',
+  projectBoardFilters: 'ÙÛÙØªØ±ÙØ§',
+  projectBoardFiltersHelp:
+    'ÙÙØ· Ø¢ÛØªÙâÙØ§Û Ú©Ø§Ø±Û ÙØ·Ø§Ø¨Ù Ø§ÛÙ ÙÛÙØªØ±ÙØ§ Ø¯Ø± Ø¨Ø±Ø¯ ÙÙØ§ÛØ´ Ø¯Ø§Ø¯Ù ÙÛâØ´ÙÙØ¯. Ø¨Ø±Ø§Û ÙÙØ§ÛØ´ ÙÙÙØ Ø¢ÙâÙØ§ Ø±Ø§ Ø®Ø§ÙÛ Ø¨Ú¯Ø°Ø§Ø±ÛØ¯.',
+  projectBoardFiltered: 'ÙÛÙØªØ± Ø´Ø¯Ù ØªÙØ³Ø· Ø§ÛÙ Ø¨Ø±Ø¯',
+  projectBoardSettingsFor: 'تنظیمات برد',
+  projectBoardDefault: 'پیش‌فرض',
   sprintReopened: 'اسپرینت بازگشایی شد.',
   sprintBoardShow: 'اسپرینت نمایش داده شده روی تخته',
   sprintBoardAll: 'همه موارد',
