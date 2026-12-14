@@ -78,7 +78,11 @@ func (s *Subscription) ReadPump(
 		}
 	}()
 
-	s.Conn.Ws.SetReadLimit(maxMessageSize)
+	limit := int64(maxMessageSize)
+	if hub.config.MaxMessageBytes > 0 {
+		limit = hub.config.MaxMessageBytes
+	}
+	s.Conn.Ws.SetReadLimit(limit)
 	_ = s.Conn.Ws.SetReadDeadline(time.Now().Add(s.Conn.PongWait))
 	s.Conn.Ws.SetPongHandler(func(string) error {
 		_ = s.Conn.Ws.SetReadDeadline(time.Now().Add(s.Conn.PongWait))

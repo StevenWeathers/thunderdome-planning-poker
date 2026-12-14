@@ -17551,6 +17551,53 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/live:
+    get:
+      description: |-
+        a websocket over which those writing a rich text page at once share their changes, for those who can
+        write the wiki. Nothing is saved to the page over it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version of the page held
+        in: query
+        name: version
+        type: integer
+      - description: the shared document held, when connecting again
+        in: query
+        name: epoch
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Join Wiki Page Editing
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/markdown:
     get:
       description: download a page as a Markdown file named after it
@@ -19228,6 +19275,49 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/live:
+    get:
+      description: |-
+        a websocket over which those writing a rich text page at once share their changes, for those who can
+        write the wiki. Nothing is saved to the page over it.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version of the page held
+        in: query
+        name: version
+        type: integer
+      - description: the shared document held, when connecting again
+        in: query
+        name: epoch
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Join Wiki Page Editing
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/markdown:
@@ -26437,6 +26527,49 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/live:
+    get:
+      description: |-
+        a websocket over which those writing a rich text page at once share their changes, for those who can
+        write the wiki. Nothing is saved to the page over it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version of the page held
+        in: query
+        name: version
+        type: integer
+      - description: the shared document held, when connecting again
+        in: query
+        name: epoch
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Join Wiki Page Editing
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/markdown:
     get:
       description: download a page as a Markdown file named after it
@@ -28138,6 +28271,45 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/live:
+    get:
+      description: |-
+        a websocket over which those writing a rich text page at once share their changes, for those who can
+        write the wiki. Nothing is saved to the page over it.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version of the page held
+        in: query
+        name: version
+        type: integer
+      - description: the shared document held, when connecting again
+        in: query
+        name: epoch
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Join Wiki Page Editing
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/markdown:
@@ -38831,6 +39003,45 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/live:
+    get:
+      description: |-
+        a websocket over which those writing a rich text page at once share their changes, for those who can
+        write the wiki. Nothing is saved to the page over it.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version of the page held
+        in: query
+        name: version
+        type: integer
+      - description: the shared document held, when connecting again
+        in: query
+        name: epoch
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Join Wiki Page Editing
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/markdown:
     get:
       description: download a page as a Markdown file named after it
@@ -48171,6 +48382,45 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/live:
+    get:
+      description: |-
+        a websocket over which those writing a rich text page at once share their changes, for those who can
+        write the wiki. Nothing is saved to the page over it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the version of the page held
+        in: query
+        name: version
+        type: integer
+      - description: the shared document held, when connecting again
+        in: query
+        name: epoch
+        type: string
+      responses:
+        "101":
+          description: Switching Protocols
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Join Wiki Page Editing
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/markdown:

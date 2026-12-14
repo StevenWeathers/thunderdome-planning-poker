@@ -11,6 +11,8 @@
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
+  import { getWebsocketAddress } from '../../websocketUtil';
+  import type { LiveSession } from './liveSession';
   import { wikiFileUploader } from './uploadFile';
   import { linkItemKeys } from './itemLinks';
   import PageContents from './PageContents.svelte';
@@ -151,6 +153,53 @@
   let uploading = $state(false);
 
   // an image on its way isn't in the body yet, but would be lost all the same
+  // the others writing the page being written, when there is a way to reach them
+  let session: LiveSession | null = null;
+
+  // a saved rich text page can be written together with others
+  function liveFor(id: string) {
+    return {
+      url: ({ version, epoch }: { version: number; epoch: string }) =>
+        `${getWebsocketAddress()}${pagesPath}/${id}/live?version=${version}&epoch=${epoch}`,
+      version: form!.version,
+      restored: Boolean(form!.restored),
+      name: $user.name,
+      onSession: (next: LiveSession | null) => (session = next),
+      // what was loaded is not a change of this writer's
+      onStart: (bodyHtml: string) => {
+        if (form && !form.restored) {
+          form.content = { format: 'rich' as const, bodyHtml, markdown: '' };
+        }
+      },
+      onVersion: (version: number) => {
+        if (!form) {
+          return;
+        }
+        const later = version > form.version;
+        form.version = version;
+        // the title isn't shared, so a later one is fetched unless this writer has their own
+        if (later) {
+          data(`${pagesPath}/${id}`)
+            .then(latest => takeTitle(latest.title))
+            .catch(() => {});
+        }
+      },
+      onSaved: (version: number, name: string, saved: string) => {
+        if (form) {
+          form.version = version;
+          takeTitle(saved);
+          notifications.success($LL.wikiLiveSaved({ name }));
+        }
+      },
+    };
+  }
+
+  function takeTitle(next: string) {
+    if (form && title === form.title) {
+      title = form.title = next;
+    }
+  }
+
   const dirty = () =>
     form !== null &&
     (uploading ||
@@ -398,6 +447,9 @@
       const saved: WikiPage = creating
         ? await data(pagesPath, { body: { parentId: form.parentId, title, ...content } })
         : await data(`${pagesPath}/${page?.id}`, { method: 'PUT', body: { title, ...content, version } });
+      if (!creating && form?.key === written) {
+        session?.saved(saved.version, saved.title);
+      }
       // even if another page has been chosen meanwhile
       // unless something else has been opened for writing meanwhile
       if (form?.key === written) {
@@ -706,6 +758,7 @@
         {#key form}
           <WikiEditor
             content={form.start}
+            live={form.version > 0 && form.start.format === 'rich' && page ? liveFor(page.id) : undefined}
             {apiPrefix}
             {xfetch}
             {notifications}

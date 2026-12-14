@@ -2052,6 +2052,11 @@ const ru: Translation = {
   wikiImportNoConnection: 'У вас нет работающего подключения к Confluence.',
   wikiImportUnavailable:
     'Сейчас не удалось прочитать данные из Confluence, поэтому ничего не импортировано. Повторите попытку позже.',
+  wikiLiveWriting: 'Также пишут: {names:string}',
+  wikiLiveReconnecting: 'Переподключение. Ваши изменения будут отправлены после восстановления связи.',
+  wikiLiveAlone:
+    'Теперь вы пишете самостоятельно. Ваш текст сохранён, а при сохранении вы получите предупреждение, если другие сохранили раньше.',
+  wikiLiveSaved: '{name:string} сохранил(а) эту страницу.',
   wikiImportConfluence: 'Импорт из Confluence',
   wikiImportConfluenceHint:
     'В Confluence экспортируйте пространство в HTML и загрузите zip сюда. Его страницы, изображения и вложения будут добавлены в эту вики рядом с уже имеющимися страницами. Макросы без аналога в Thunderdome сохраняются как текст.',

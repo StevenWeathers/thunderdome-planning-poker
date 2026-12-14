@@ -8199,6 +8199,24 @@ type RootTranslation = {
 	 */
 	wikiImportUnavailable: string
 	/**
+	 * A​l​s​o​ ​w​r​i​t​i​n​g​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	wikiLiveWriting: RequiredParams<'names'>
+	/**
+	 * R​e​c​o​n​n​e​c​t​i​n​g​.​ ​Y​o​u​r​ ​c​h​a​n​g​e​s​ ​w​i​l​l​ ​b​e​ ​s​h​a​r​e​d​ ​o​n​c​e​ ​y​o​u​ ​a​r​e​ ​b​a​c​k​.
+	 */
+	wikiLiveReconnecting: string
+	/**
+	 * Y​o​u​'​r​e​ ​n​o​w​ ​w​r​i​t​i​n​g​ ​o​n​ ​y​o​u​r​ ​o​w​n​.​ ​Y​o​u​r​ ​t​e​x​t​ ​i​s​ ​k​e​p​t​,​ ​a​n​d​ ​s​a​v​i​n​g​ ​w​a​r​n​s​ ​y​o​u​ ​i​f​ ​o​t​h​e​r​s​ ​s​a​v​e​d​ ​f​i​r​s​t​.
+	 */
+	wikiLiveAlone: string
+	/**
+	 * {​n​a​m​e​}​ ​s​a​v​e​d​ ​t​h​i​s​ ​p​a​g​e​.
+	 * @param {string} name
+	 */
+	wikiLiveSaved: RequiredParams<'name'>
+	/**
 	 * I​m​p​o​r​t​ ​f​r​o​m​ ​C​o​n​f​l​u​e​n​c​e
 	 */
 	wikiImportConfluence: string
@@ -22963,6 +22981,22 @@ export type TranslationFunctions = {
 	 * Confluence could not be read from just now, so nothing was imported. Try again later.
 	 */
 	wikiImportUnavailable: () => LocalizedString
+	/**
+	 * Also writing: {names}
+	 */
+	wikiLiveWriting: (arg: { names: string }) => LocalizedString
+	/**
+	 * Reconnecting. Your changes will be shared once you are back.
+	 */
+	wikiLiveReconnecting: () => LocalizedString
+	/**
+	 * You're now writing on your own. Your text is kept, and saving warns you if others saved first.
+	 */
+	wikiLiveAlone: () => LocalizedString
+	/**
+	 * {name} saved this page.
+	 */
+	wikiLiveSaved: (arg: { name: string }) => LocalizedString
 	/**
 	 * Import from Confluence
 	 */

@@ -1380,6 +1380,11 @@ organization, department, team and project has one of its own. It is new and sti
   total as its work item images; every other wiki has a total of its own. An image is removed a day or more after no
   page or earlier version shows it (for a project, no work item either).
 - [Files](#wiki-files) can be added to pages where the server allows it.
+- **Write together:** people editing the same rich text page see each other's changes and cursors as they type, and the
+  editor says who else is writing. Saving works as before, and saves what everyone has written into the shared page.
+  Cancelling leaves what you typed there while others are still writing. Changes nobody saved are forgotten once the
+  last writer leaves (your browser keeps your draft). [Markdown pages](#markdown-pages), and new pages, are written by
+  one person at a time. A server running several instances must send a page's writers to the same one.
 - Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 

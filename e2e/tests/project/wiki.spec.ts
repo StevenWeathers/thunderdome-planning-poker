@@ -890,6 +890,89 @@ test.describe("Wiki public links", { tag: ["@project"] }, () => {
   });
 });
 
+test.describe("Wiki co-editing", { tag: ["@project"] }, () => {
+  test("two people write a page together and either can save it", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `l${uniqueSuffix()}`;
+    const users = [];
+    for (const name of ["Ada", "Grace"]) {
+      const user = await seeder.createUser(
+        `${name} ${run}`,
+        `${name.toLowerCase()}-${run}@thunderdome.dev`,
+      );
+      await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+      users.push(user);
+    }
+    const team = await seeder.createUserTeam(`Live Team ${run}`, users[0].id);
+    await seeder.addUserToTeam(users[1].id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKL', $1, $2) RETURNING id`,
+      [`Live ${run}`, team.id],
+    );
+
+    const other = await browser.newContext();
+    const pages = [page, await other.newPage()];
+    for (const [index, each] of pages.entries()) {
+      const login = new LoginPage(each);
+      await login.goto();
+      await login.login(users[index].email, password);
+      await expect(each.locator("h1")).toContainText("Welcome back");
+    }
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Runbook", bodyHtml: "<p>Saved text</p>" },
+    });
+    const pageId = (await made.json()).data.id;
+
+    const [ada, grace] = pages.map((each) => new ProjectWikiPage(each));
+    await ada.goto(rows[0].id, pageId);
+    await ada.editButton.click();
+    await expect(ada.bodyField).toContainText("Saved text");
+    // nothing typed is nothing to lose
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(ada.editButton).toBeVisible();
+    await ada.editButton.click();
+    await expect(ada.bodyField).toContainText("Saved text");
+    await ada.bodyField.click();
+    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.type(" from Ada");
+
+    // Grace starts from what Ada has typed, and each sees the other
+    await grace.goto(rows[0].id, pageId);
+    await grace.editButton.click();
+    await expect(grace.bodyField).toHaveText("Saved text from Ada");
+    await expect(page.getByTestId("wiki-live")).toContainText(users[1].name);
+    await expect(pages[1].getByTestId("wiki-live")).toContainText(users[0].name);
+
+    await grace.bodyField.click();
+    await pages[1].keyboard.press("ControlOrMeta+End");
+    await pages[1].keyboard.type(" and Grace");
+    await expect(ada.bodyField).toHaveText("Saved text from Ada and Grace");
+
+    // undoing takes back only one's own
+    await ada.bodyField.click();
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(ada.bodyField).toHaveText("Saved text and Grace");
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect(grace.bodyField).toHaveText("Saved text from Ada and Grace");
+
+    await ada.saveButton.click();
+    await expect(ada.body).toHaveText("Saved text from Ada and Grace");
+    await expect(pages[1].getByText(`${users[0].name} saved this page.`)).toBeVisible();
+
+    // Grace carries on and saves over it without a conflict
+    await grace.bodyField.click();
+    await pages[1].keyboard.press("ControlOrMeta+End");
+    await pages[1].keyboard.type(", again");
+    await grace.saveButton.click();
+    await expect(grace.body).toHaveText("Saved text from Ada and Grace, again");
+    await other.close();
+  });
+});
+
 /** a zip of files stored as they are, which is all the import needs */
 function storedZip(files: Record<string, string>): Buffer {
   const locals: Buffer[] = [];

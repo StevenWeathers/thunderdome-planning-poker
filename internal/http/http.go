@@ -25,6 +25,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
 	httpSwagger "github.com/swaggo/http-swagger/v2"
@@ -160,6 +162,19 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.teamSockets = []membershipRevoker{checkinSvc, projectLiveSvc}
 	a.projectLive = projectLiveSvc
 	a.projectDrags = projectLiveSvc
+	if a.Config.FeatureWiki {
+		wikiLive := wikilive.New(wshub.Config{
+			WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
+			PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
+			PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
+			AppDomain:          a.Config.AppDomain,
+			WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
+			ReportEventErrors:  true,
+		}, a.Logger)
+		a.userSockets = append(a.userSockets, wikiLive)
+		a.teamSockets = append(a.teamSockets, wikiLive)
+		a.wikiLive = wikiLive
+	}
 
 	validate = validator.New()
 

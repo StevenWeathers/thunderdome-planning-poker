@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
   import RichText from '../workitem/RichText.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -8,6 +8,7 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { UploadedFile, WikiContent, WikiFormat } from '../../types/wiki';
+  import type { LiveOptions, LiveSession, LiveStatus } from './liveSession';
 
   // the body of a page being written, as rich text or Markdown, which can be switched between
   interface Props {
@@ -26,9 +27,15 @@
     onBusy?: (busy: boolean) => void;
     /** what saving the page would send */
     onChange: (content: WikiContent) => void;
+    /** how to join others writing this page, for a saved rich text page */
+    live?: Pick<LiveOptions, 'url' | 'version' | 'restored' | 'name' | 'onVersion' | 'onSaved' | 'socket'> & {
+      /** the body as it is when nothing has been written yet */
+      onStart: (bodyHtml: string) => void;
+      onSession: (session: LiveSession | null) => void;
+    };
   }
 
-  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], pageLinks = [], onBusy = () => {}, onChange }: Props = $props();
+  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], pageLinks = [], onBusy = () => {}, onChange, live }: Props = $props();
 
   const initial = untrack(() => content);
   let mode = $state<WikiFormat>(initial.format);
@@ -65,15 +72,82 @@
       : { format, bodyHtml: back?.html ?? html, markdown: '' };
   });
 
-  $effect(() => {
-    const next = value;
-    untrack(() => onChange(next));
-  });
-
   function setBusy(next: boolean) {
     busy = next;
-    onBusy(next);
   }
+
+  // the others writing this page, joined before the editor starts so that it starts as theirs
+  const joinable = untrack(() => live !== undefined) && initial.format === 'rich';
+  let joining = $state(joinable);
+  let session = $state.raw<LiveSession | null>(null);
+  let loading = $state(false);
+  let others = $state<string[]>([]);
+  let status = $state<LiveStatus>('connected');
+  let gone = false;
+
+  // saving waits for what is being uploaded, and for the page to have arrived
+  $effect(() => {
+    const waiting = busy || joining || loading;
+    untrack(() => onBusy(waiting));
+  });
+
+  function leave() {
+    session?.close();
+    session = null;
+    others = [];
+    loading = false;
+    live?.onSession(null);
+  }
+
+  onMount(() => {
+    const options = live;
+    if (!joinable || !options) {
+      return;
+    }
+    import('./liveSession')
+      .then(({ joinPage }) =>
+        joinPage({
+          ...options,
+          onPeople: names => (others = names),
+          onStatus: next => {
+            status = next;
+            // nothing arrived, so the saved page is written alone
+            if (next === 'alone' && loading) {
+              html = initial.bodyHtml;
+              leave();
+            }
+          },
+          onReady: saved => {
+            // before what is in the editor is passed on, so that opening it changes nothing
+            options.onStart(saved);
+            loading = false;
+          },
+        }),
+      )
+      .catch(() => null)
+      .then(result => {
+        if (gone || mode !== 'rich' || generation > 0) {
+          result?.close();
+        } else if (result) {
+          loading = true;
+          session = result;
+          options.onSession(result);
+        }
+        joining = false;
+      });
+  });
+  onDestroy(() => {
+    gone = true;
+    session?.close();
+  });
+
+  // what arrives from others is only passed on once it can be told from the saved page
+  $effect(() => {
+    const next = value;
+    if (!loading) {
+      untrack(() => onChange(next));
+    }
+  });
 
   const post = (path: string, body: Record<string, string>) =>
     xfetch(`${apiPrefix}/wiki/${path}`, { body }).then(res => res.json().then((result: any) => result.data));
@@ -90,6 +164,8 @@
   });
 
   function show(next: WikiFormat) {
+    // what is written after switching is written alone
+    leave();
     mode = next;
     shown = null;
     generation += 1;
@@ -208,6 +284,18 @@
     {/if}
   </div>
 
+  {#if others.length || status !== 'connected'}
+    <p class="text-sm text-gray-600 dark:text-gray-400" role="status" data-testid="wiki-live">
+      {#if status === 'alone'}
+        {$LL.wikiLiveAlone()}
+      {:else if status === 'reconnecting'}
+        {$LL.wikiLiveReconnecting()}
+      {:else}
+        {$LL.wikiLiveWriting({ names: others.join(', ') })}
+      {/if}
+    </p>
+  {/if}
+
   {#key generation}
     {#if mode === 'markdown'}
       <MarkdownEditor
@@ -224,8 +312,12 @@
         {#await editor}
           <div class="min-h-[50vh]"></div>
         {:then module}
-          {#if module}
+          {#if joining}
+            <div class="min-h-[50vh]"></div>
+          {:else if module}
+            {#key session}
             <module.default
+              collab={session ?? undefined}
               content={html}
               label={$LL.wikiPageBody()}
               fullPage={true}
@@ -236,6 +328,7 @@
               onBusy={setBusy}
               onChange={(next: string) => (html = next)}
             />
+            {/key}
           {/if}
         {/await}
       </div>

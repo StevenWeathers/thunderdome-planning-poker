@@ -2053,6 +2053,10 @@ const en: BaseTranslation = {
     'Choose a space to add its pages, images and attachments to this wiki, beside the pages already here. Macros that Thunderdome has nothing like are kept as their text.',
   wikiImportNoConnection: 'You have no working Confluence connection.',
   wikiImportUnavailable: 'Confluence could not be read from just now, so nothing was imported. Try again later.',
+  wikiLiveWriting: 'Also writing: {names:string}',
+  wikiLiveReconnecting: 'Reconnecting. Your changes will be shared once you are back.',
+  wikiLiveAlone: "You're now writing on your own. Your text is kept, and saving warns you if others saved first.",
+  wikiLiveSaved: '{name:string} saved this page.',
   wikiImportConfluence: 'Import from Confluence',
   wikiImportConfluenceHint:
     'In Confluence, export a space as HTML and upload the zip here. Its pages, images and attachments are added to this wiki, beside the pages already here. Macros that Thunderdome has nothing like are kept as their text.',
