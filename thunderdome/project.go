@@ -33,6 +33,8 @@ var (
 type ProjectTeam struct {
 	ID             string  `json:"id"`
 	Name           string  `json:"name"`
+	Color          string  `json:"color"`
+	LogoVersion    int64   `json:"logoVersion"`
 	DepartmentID   *string `json:"departmentId"`
 	DepartmentName string  `json:"departmentName"`
 	// CanUse reports whether the session user may create the project's sessions for this team
@@ -53,9 +55,13 @@ func NormalizeProjectKey(key string) (string, error) {
 
 // Project represents a project within an organization, department, or team
 type Project struct {
-	ID             string  `json:"id" db:"id"`
-	ProjectKey     string  `json:"projectKey" db:"project_key"`
-	Name           string  `json:"name" db:"name"`
+	ID         string `json:"id" db:"id"`
+	ProjectKey string `json:"projectKey" db:"project_key"`
+	Name       string `json:"name" db:"name"`
+	// Color is the color of the key tag, one of the label colors
+	Color string `json:"color" db:"color"`
+	// LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none
+	LogoVersion    int64   `json:"logoVersion" db:"logo_version"`
 	Description    string  `json:"description" db:"description"`
 	OrganizationID *string `json:"organizationId" db:"organization_id"`
 	DepartmentID   *string `json:"departmentId" db:"department_id"`
@@ -158,8 +164,10 @@ type ProjectSession struct {
 
 // ProjectOwner is an organization, department or team a project sits under
 type ProjectOwner struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Color       string `json:"color"`
+	LogoVersion int64  `json:"logoVersion"`
 	// CanView reports whether the user may open the entity's own pages
 	CanView bool `json:"canView"`
 }

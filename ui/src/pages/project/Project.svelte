@@ -15,6 +15,8 @@
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
+  import ProjectKeyTag from '../../components/global/ProjectKeyTag.svelte';
+  import { logoSrc } from '../../components/global/entityColor';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -87,6 +89,7 @@
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8">
     <h1 class="mb-2 text-3xl font-semibold font-rajdhani dark:text-white break-words" data-testid="project-title">
       {$LL.project()}
+      <ProjectKeyTag projectKey={project.projectKey} color={project.color} logo={logoSrc(`/api/projects/${projectId}`, project.logoVersion)} class="align-middle text-base" testid="project-title-key" />
       {project.name}
       {#if ready}
         <ProjectFavoriteButton {xfetch} {notifications} {projectId} projectName={project.name} />

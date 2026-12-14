@@ -17,6 +17,7 @@
   import ItemTemplateSettings from '../../components/project/ItemTemplateSettings.svelte';
   import SaveProjectTemplate from '../../components/project/SaveProjectTemplate.svelte';
   import ProjectLabels from '../../components/project/ProjectLabels.svelte';
+  import LogoUpload from '../../components/global/LogoUpload.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
@@ -60,7 +61,7 @@
           return;
         }
         meta = result.meta;
-        project = result.data;
+        project = { ...result.data, logoVersion: result.data.logoVersion ?? 0 };
         formVersion += 1;
       })
       .catch(function () {
@@ -132,6 +133,7 @@
             {projectId}
             projectKey={project.projectKey}
             projectName={project.name}
+            color={project.color}
             description={project.description}
             isPublic={project.isPublic}
             organizationId={project.teamId ? '' : (meta.organization?.id ?? '')}
@@ -143,6 +145,18 @@
           />
         {/key}
       </div>
+
+        <LogoUpload
+          {xfetch}
+          {notifications}
+          apiPath={`/api/projects/${projectId}`}
+          name={project.name}
+          color={project.color}
+          projectKey={project.projectKey}
+          bind:logoVersion={project.logoVersion}
+          canEdit={Boolean(meta.canManage)}
+          subscribed={meta.paid !== false}
+        />
 
       <!-- until the project has loaded, saving would not know what is off -->
       {#if meta.disabledFeatures}

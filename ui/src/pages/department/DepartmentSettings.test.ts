@@ -50,7 +50,9 @@ describe('DepartmentSettings', () => {
     await userEvent.fill(name, 'Core');
     await userEvent.keyboard('{Enter}');
 
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith(url, { method: 'PUT', body: { name: 'Core' } }));
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(url, { method: 'PUT', body: { name: 'Core', color: 'gray' } }),
+    );
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Department updated successfully'));
   });
 

@@ -25,6 +25,8 @@ func (d *Service) TeamGetByID(ctx context.Context, teamID string) (*thunderdome.
 		`SELECT
 			o.id,
 			o.name,
+			o.color,
+			o.logo_version,
 			COALESCE(o.organization_id::TEXT, od.organization_id::TEXT, ''),
 			COALESCE(o.department_id::TEXT, ''),
 			o.created_date,
@@ -59,6 +61,8 @@ func (d *Service) TeamGetByID(ctx context.Context, teamID string) (*thunderdome.
 	).Scan(
 		&team.ID,
 		&team.Name,
+		&team.Color,
+		&team.LogoVersion,
 		&team.OrganizationID,
 		&team.DepartmentID,
 		&team.CreatedDate,
@@ -80,6 +84,8 @@ func (d *Service) TeamListByUser(ctx context.Context, userID string, limit int, 
 		`SELECT
     t.id,
     t.name,
+    t.color,
+    t.logo_version,
     COALESCE(t.organization_id::TEXT,
              (SELECT organization_id::TEXT
               FROM thunderdome.organization_department
@@ -139,6 +145,8 @@ OFFSET $3;`,
 			if err := rows.Scan(
 				&team.ID,
 				&team.Name,
+				&team.Color,
+				&team.LogoVersion,
 				&team.OrganizationID,
 				&team.DepartmentID,
 				&team.CreatedDate,
@@ -165,6 +173,8 @@ func (d *Service) TeamListByUserNonOrg(ctx context.Context, userID string, limit
 		`SELECT
     t.id,
     t.name,
+    t.color,
+    t.logo_version,
     t.created_date,
     t.updated_date,
     tu.role,
@@ -204,6 +214,8 @@ OFFSET $3;`,
 			if err := rows.Scan(
 				&team.ID,
 				&team.Name,
+				&team.Color,
+				&team.LogoVersion,
 				&team.CreatedDate,
 				&team.UpdatedDate,
 				&team.Role,
@@ -221,14 +233,23 @@ OFFSET $3;`,
 	return teams
 }
 
-// TeamCreate creates a team with current user as an ADMIN
-func (d *Service) TeamCreate(ctx context.Context, userID string, teamName string) (*thunderdome.Team, error) {
+// TeamCreate creates a team with current user as an ADMIN, a blank color is gray
+func (d *Service) TeamCreate(ctx context.Context, userID string, teamName string, color string) (*thunderdome.Team, error) {
 	t := &thunderdome.Team{}
-	err := d.DB.QueryRowContext(ctx, `
-		SELECT id, name, created_date, updated_date FROM thunderdome.team_create($1, $2);`,
-		userID,
-		teamName,
-	).Scan(&t.ID, &t.Name, &t.CreatedDate, &t.UpdatedDate)
+	err := inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := tx.QueryRowContext(ctx, `
+			SELECT id, name, created_date, updated_date FROM thunderdome.team_create($1, $2);`,
+			userID,
+			teamName,
+		).Scan(&t.ID, &t.Name, &t.CreatedDate, &t.UpdatedDate); err != nil {
+			return err
+		}
+
+		t.Color = thunderdome.EntityColorOrDefault(color)
+		_, err := tx.ExecContext(ctx, `UPDATE thunderdome.team SET color = $2 WHERE id = $1;`, t.ID, t.Color)
+
+		return err
+	})
 
 	if err != nil {
 		return nil, fmt.Errorf("create team query error: %v", err)
@@ -237,17 +258,18 @@ func (d *Service) TeamCreate(ctx context.Context, userID string, teamName string
 	return t, nil
 }
 
-// TeamUpdate updates a team
-func (d *Service) TeamUpdate(ctx context.Context, teamID string, teamName string) (*thunderdome.Team, error) {
+// TeamUpdate updates a team, a blank color keeps the one it has
+func (d *Service) TeamUpdate(ctx context.Context, teamID string, teamName string, color string) (*thunderdome.Team, error) {
 	t := &thunderdome.Team{}
 	err := d.DB.QueryRowContext(ctx, `
 		UPDATE thunderdome.team
-		SET name = $1, updated_date = NOW()
+		SET name = $1, color = COALESCE(NULLIF($3, ''), color), updated_date = NOW()
 		WHERE id = $2
-		RETURNING id, name, created_date, updated_date;`,
+		RETURNING id, name, color, logo_version, created_date, updated_date;`,
 		teamName,
 		teamID,
-	).Scan(&t.ID, &t.Name, &t.CreatedDate, &t.UpdatedDate)
+		color,
+	).Scan(&t.ID, &t.Name, &t.Color, &t.LogoVersion, &t.CreatedDate, &t.UpdatedDate)
 
 	if err != nil {
 		return nil, fmt.Errorf("team update query error: %v", err)
@@ -298,7 +320,7 @@ func (d *Service) TeamList(ctx context.Context, limit int, offset int) ([]*thund
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT t.id, t.name, t.created_date, t.updated_date
+		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date
         FROM thunderdome.team t
         WHERE t.department_id IS NULL AND t.organization_id IS NULL
         ORDER BY t.created_date
@@ -316,6 +338,8 @@ func (d *Service) TeamList(ctx context.Context, limit int, offset int) ([]*thund
 			if err := rows.Scan(
 				&team.ID,
 				&team.Name,
+				&team.Color,
+				&team.LogoVersion,
 				&team.CreatedDate,
 				&team.UpdatedDate,
 			); err != nil {

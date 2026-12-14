@@ -33,6 +33,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/alert"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/apikey"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/auth"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/entitylogo"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
@@ -384,6 +385,7 @@ func serve(embedUseOS bool) {
 			FeatureMCP:                   c.Feature.MCP,
 			FeatureProjectImageUploads:   c.Feature.ProjectImageUploads,
 			FeatureUserAvatarUploads:     c.Feature.UserAvatarUploads,
+			FeatureLogoUploads:           c.Feature.LogoUploads,
 			FeatureStoryImageImport:      c.Feature.StoryImageImport,
 			FeatureProjectAttachments:    attachmentsEnabled,
 			FeatureStoryboardAttachments: storyboardAttachmentsEnabled,
@@ -473,6 +475,7 @@ func serve(embedUseOS bool) {
 		UserTitleDataSvc:           organizationService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
+		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},
 		WikiDataSvc:                &wiki.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs},
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
@@ -520,6 +523,7 @@ func serve(embedUseOS bool) {
 				FeatureMCP:                   c.Feature.MCP && c.Config.AllowExternalApi,
 				FeatureProjectImageUploads:   c.Feature.ProjectImageUploads,
 				FeatureUserAvatarUploads:     c.Feature.UserAvatarUploads,
+				FeatureLogoUploads:           c.Feature.LogoUploads,
 				FeatureStoryImageImport:      c.Feature.StoryImageImport,
 				FeatureProjectAttachments:    attachmentsEnabled,
 				FeatureStoryboardAttachments: storyboardAttachmentsEnabled,

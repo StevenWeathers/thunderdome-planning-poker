@@ -18,6 +18,9 @@ type scopedProjectRequestBody struct {
 	ProjectKey  string `json:"projectKey"`
 	Name        string `json:"name" validate:"required,max=255"`
 	Description string `json:"description"`
+	// Color is the color of the key tag, one of the label colors. Leaving it out makes a new project gray and keeps
+	// what an updated one has.
+	Color string `json:"color"`
 	// IsPublic opens an organization or department project to everyone in it, projects are private by default
 	// An update that leaves it out keeps the current setting
 	IsPublic *bool `json:"isPublic"`
@@ -36,10 +39,13 @@ func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project
 	if err := validate.Struct(b); err != nil {
 		return nil, Errorf(EINVALID, err.Error())
 	}
+	color, err := thunderdome.NormalizeEntityColor(b.Color)
+	if err != nil {
+		return nil, Errorf(EINVALID, err.Error())
+	}
 
 	var key string
 	if !isUpdate || strings.TrimSpace(b.ProjectKey) != "" {
-		var err error
 		if key, err = thunderdome.NormalizeProjectKey(b.ProjectKey); err != nil {
 			return nil, Errorf(EINVALID, err.Error())
 		}
@@ -58,7 +64,7 @@ func (b scopedProjectRequestBody) toProject(isUpdate bool) (*thunderdome.Project
 	}
 
 	project := &thunderdome.Project{
-		ProjectKey: key, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic != nil && *b.IsPublic,
+		ProjectKey: key, Name: b.Name, Color: color, Description: b.Description, IsPublic: b.IsPublic != nil && *b.IsPublic,
 		DisabledFeatures: disabled,
 	}
 	if !isUpdate {

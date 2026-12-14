@@ -12,6 +12,8 @@
   import ActionItemAssignees from '../../components/retro/ActionItemAssignees.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
+  import EntityTile from '../../components/global/EntityTile.svelte';
+  import { logoSrc } from '../../components/global/entityColor';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { AppConfig, appRoutes } from '../../config';
@@ -440,7 +442,7 @@
       <h1 class="text-3xl font-semibold font-rajdhani dark:text-white">
         <span class="uppercase">{$LL.team()}</span>
         <ChevronRight class="w-8 h-8 inline-block" />
-        {team.name}
+        <EntityTile name={team.name} color={team.color} logo={logoSrc(`/api/teams/${team.id}`, team.logoVersion)} size="2xl" class="align-middle me-2" />{team.name}
       </h1>
 
       {#if organizationId}

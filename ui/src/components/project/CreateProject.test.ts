@@ -33,7 +33,28 @@ describe('CreateProject', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/admin/projects/p1', {
       method: 'PUT',
-      body: { projectKey: 'ABC', name: 'Apollo', isPublic: false, teamId: 't1' },
+      body: { projectKey: 'ABC', name: 'Apollo', color: 'gray', isPublic: false, teamId: 't1' },
+    });
+  });
+
+  it('sends the key color that was chosen', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: {} }))));
+    render(CreateProject, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/teams/t1',
+      teamId: 't1',
+      projectKey: 'ABC',
+      projectName: 'Apollo',
+      color: 'teal',
+    });
+
+    await page.getByRole('radio', { name: 'Rose' }).click({ force: true });
+    await page.getByRole('button', { name: 'Create Project' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects', {
+      method: 'POST',
+      body: expect.objectContaining({ color: 'rose' }),
     });
   });
 
@@ -53,7 +74,7 @@ describe('CreateProject', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/projects', {
       method: 'POST',
-      body: { projectKey: 'ABC', name: 'Apollo', isPublic: true, organizationId: 'o1' },
+      body: { projectKey: 'ABC', name: 'Apollo', color: 'gray', isPublic: true, organizationId: 'o1' },
     });
   });
 
@@ -80,6 +101,7 @@ describe('CreateProject', () => {
         projectKey: 'ABC',
         name: 'Apollo',
         isPublic: false,
+        color: 'gray',
         teamId: 't1',
         disabledFeatures: ['sprints', 'releases'],
       },

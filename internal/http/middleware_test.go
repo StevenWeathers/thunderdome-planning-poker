@@ -49,12 +49,12 @@ func (m *MockTeamDataSvc) TeamListByUserNonOrg(ctx context.Context, UserID strin
 	panic("implement me")
 }
 
-func (m *MockTeamDataSvc) TeamCreate(ctx context.Context, UserID string, TeamName string) (*thunderdome.Team, error) {
+func (m *MockTeamDataSvc) TeamCreate(ctx context.Context, UserID string, TeamName string, color string) (*thunderdome.Team, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (m *MockTeamDataSvc) TeamUpdate(ctx context.Context, teamID string, TeamName string) (*thunderdome.Team, error) {
+func (m *MockTeamDataSvc) TeamUpdate(ctx context.Context, teamID string, TeamName string, color string) (*thunderdome.Team, error) {
 	//TODO implement me
 	panic("implement me")
 }
@@ -628,12 +628,12 @@ func (m *MockOrganizationDataService) OrganizationListByUser(ctx context.Context
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) OrganizationCreate(ctx context.Context, UserID string, OrgName string) (*thunderdome.Organization, error) {
+func (m *MockOrganizationDataService) OrganizationCreate(ctx context.Context, UserID string, OrgName string, color string) (*thunderdome.Organization, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) OrganizationUpdate(ctx context.Context, OrgID string, OrgName string) (*thunderdome.Organization, error) {
+func (m *MockOrganizationDataService) OrganizationUpdate(ctx context.Context, OrgID string, OrgName string, color string) (*thunderdome.Organization, error) {
 	//TODO implement me
 	panic("implement me")
 }
@@ -703,7 +703,7 @@ func (m *MockOrganizationDataService) OrganizationTeamList(ctx context.Context, 
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) OrganizationTeamCreate(ctx context.Context, OrgID string, TeamName string) (*thunderdome.Team, error) {
+func (m *MockOrganizationDataService) OrganizationTeamCreate(ctx context.Context, OrgID string, TeamName string, color string) (*thunderdome.Team, error) {
 	//TODO implement me
 	panic("implement me")
 }
@@ -748,12 +748,12 @@ func (m *MockOrganizationDataService) OrganizationDepartmentList(ctx context.Con
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) DepartmentCreate(ctx context.Context, OrgID string, OrgName string) (*thunderdome.Department, error) {
+func (m *MockOrganizationDataService) DepartmentCreate(ctx context.Context, OrgID string, OrgName string, color string) (*thunderdome.Department, error) {
 	//TODO implement me
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) DepartmentUpdate(ctx context.Context, deptID string, DeptName string) (*thunderdome.Department, error) {
+func (m *MockOrganizationDataService) DepartmentUpdate(ctx context.Context, deptID string, DeptName string, color string) (*thunderdome.Department, error) {
 	//TODO implement me
 	panic("implement me")
 }
@@ -768,7 +768,7 @@ func (m *MockOrganizationDataService) DepartmentTeamList(ctx context.Context, De
 	panic("implement me")
 }
 
-func (m *MockOrganizationDataService) DepartmentTeamCreate(ctx context.Context, DepartmentID string, TeamName string) (*thunderdome.Team, error) {
+func (m *MockOrganizationDataService) DepartmentTeamCreate(ctx context.Context, DepartmentID string, TeamName string, color string) (*thunderdome.Team, error) {
 	//TODO implement me
 	panic("implement me")
 }

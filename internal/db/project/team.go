@@ -17,7 +17,7 @@ func teamEligible(p string, t string) string {
 	))`, p, t)
 }
 
-// listTeams scans the teams returned by a query selecting id, name, department ID, department name and can use
+// listTeams scans the teams returned by a query selecting id, name, color, logo version, department ID, department name and can use
 func (s *Service) listTeams(ctx context.Context, query string, args ...any) ([]*thunderdome.ProjectTeam, error) {
 	teams := make([]*thunderdome.ProjectTeam, 0)
 
@@ -29,7 +29,7 @@ func (s *Service) listTeams(ctx context.Context, query string, args ...any) ([]*
 
 	for rows.Next() {
 		team := &thunderdome.ProjectTeam{}
-		if err := rows.Scan(&team.ID, &team.Name, &team.DepartmentID, &team.DepartmentName, &team.CanUse); err != nil {
+		if err := rows.Scan(&team.ID, &team.Name, &team.Color, &team.LogoVersion, &team.DepartmentID, &team.DepartmentName, &team.CanUse); err != nil {
 			return nil, fmt.Errorf("scan project team error: %w", err)
 		}
 		teams = append(teams, team)
@@ -45,7 +45,7 @@ func (s *Service) listTeams(ctx context.Context, query string, args ...any) ([]*
 // for, as a member (not a viewer) of the team or an admin of its department or organization.
 func (s *Service) GetProjectTeams(ctx context.Context, projectID string, userID string) ([]*thunderdome.ProjectTeam, error) {
 	return s.listTeams(ctx,
-		`SELECT t.id, t.name, d.id, COALESCE(d.name, ''),
+		`SELECT t.id, t.name, t.color, t.logo_version, d.id, COALESCE(d.name, ''),
 			EXISTS (SELECT 1 FROM thunderdome.team_user tu
 				WHERE tu.team_id = t.id AND tu.user_id = $2 AND tu.role <> 'VIEWER')
 			OR EXISTS (SELECT 1 FROM thunderdome.department_user du
@@ -65,7 +65,7 @@ func (s *Service) GetProjectTeams(ctx context.Context, projectID string, userID 
 // GetAvailableProjectTeams gets the teams that could be added to the project
 func (s *Service) GetAvailableProjectTeams(ctx context.Context, projectID string) ([]*thunderdome.ProjectTeam, error) {
 	return s.listTeams(ctx,
-		`SELECT t.id, t.name, d.id, COALESCE(d.name, ''), FALSE
+		`SELECT t.id, t.name, t.color, t.logo_version, d.id, COALESCE(d.name, ''), FALSE
 		FROM thunderdome.project p
 		JOIN thunderdome.team t ON `+teamEligible("p", "t")+`
 		LEFT JOIN thunderdome.organization_department d ON d.id = t.department_id

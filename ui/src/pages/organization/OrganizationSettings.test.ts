@@ -36,7 +36,10 @@ describe('OrganizationSettings', () => {
     await userEvent.keyboard('{Enter}');
 
     await vi.waitFor(() =>
-      expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1', { method: 'PUT', body: { name: 'Globex' } }),
+      expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1', {
+        method: 'PUT',
+        body: { name: 'Globex', color: 'gray' },
+      }),
     );
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Organization updated successfully'));
   });

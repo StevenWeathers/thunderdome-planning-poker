@@ -44,7 +44,7 @@ describe('TeamSettings', () => {
     await userEvent.keyboard('{Enter}');
 
     await vi.waitFor(() =>
-      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1', { method: 'PUT', body: { name: 'Comets' } }),
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1', { method: 'PUT', body: { name: 'Comets', color: 'gray' } }),
     );
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Team updated successfully'));
     await vi.waitFor(() => expect(page.getByRole('dialog').query()).toBeNull());

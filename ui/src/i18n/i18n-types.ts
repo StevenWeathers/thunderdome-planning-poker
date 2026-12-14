@@ -6712,6 +6712,10 @@ type RootTranslation = {
 	 */
 	projectKey: string
 	/**
+	 * K​e​y​ ​c​o​l​o​r
+	 */
+	projectKeyColor: string
+	/**
 	 * S​c​o​p​e
 	 */
 	scope: string
@@ -7520,6 +7524,66 @@ type RootTranslation = {
 	 * T​h​e​ ​v​o​t​e​s​ ​h​a​v​e​n​'​t​ ​b​e​e​n​ ​r​e​v​i​e​w​e​d​.​ ​I​f​ ​y​o​u​ ​e​n​d​ ​t​h​e​ ​g​a​m​e​ ​n​o​w​,​ ​t​h​e​y​ ​s​t​a​y​ ​h​i​d​d​e​n​ ​f​o​r​ ​g​o​o​d​.
 	 */
 	asyncEndGameWarning: string
+	/**
+	 * C​o​l​o​r
+	 */
+	color: string
+	/**
+	 * L​o​g​o
+	 */
+	logo: string
+	/**
+	 * U​p​l​o​a​d​ ​a​ ​l​o​g​o
+	 */
+	logoUploadPicture: string
+	/**
+	 * R​e​p​l​a​c​e​ ​l​o​g​o
+	 */
+	logoReplace: string
+	/**
+	 * R​e​m​o​v​e​ ​l​o​g​o
+	 */
+	logoRemove: string
+	/**
+	 * P​N​G​,​ ​J​P​E​G​,​ ​G​I​F​ ​o​r​ ​W​e​b​P​,​ ​u​p​ ​t​o​ ​2​ ​M​B​.​ ​A​l​l​ ​o​f​ ​i​t​ ​i​s​ ​s​h​o​w​n​,​ ​s​o​ ​a​ ​w​i​d​e​ ​l​o​g​o​ ​i​s​ ​n​o​t​ ​c​u​t​ ​o​f​f​.
+	 */
+	logoUploadHint: string
+	/**
+	 * U​s​e​ ​y​o​u​r​ ​o​w​n​ ​l​o​g​o​ ​i​n​ ​p​l​a​c​e​ ​o​f​ ​t​h​e​ ​c​o​l​o​r​ ​t​i​l​e​.
+	 */
+	logoUploadSubscribePitch: string
+	/**
+	 * T​h​e​ ​l​o​g​o​ ​w​a​s​ ​u​p​d​a​t​e​d​.
+	 */
+	logoUploadSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​l​o​a​d​ ​t​h​e​ ​l​o​g​o​.
+	 */
+	logoUploadError: string
+	/**
+	 * L​o​g​o​s​ ​c​a​n​'​t​ ​b​e​ ​l​a​r​g​e​r​ ​t​h​a​n​ ​2​ ​M​B​.
+	 */
+	logoUploadTooLarge: string
+	/**
+	 * O​n​l​y​ ​P​N​G​,​ ​J​P​E​G​,​ ​G​I​F​ ​a​n​d​ ​W​e​b​P​ ​l​o​g​o​s​ ​c​a​n​ ​b​e​ ​u​s​e​d​.
+	 */
+	logoUploadInvalid: string
+	/**
+	 * T​h​e​ ​l​o​g​o​ ​h​a​s​ ​t​o​o​ ​m​a​n​y​ ​p​i​x​e​l​s​.​ ​R​e​s​i​z​e​ ​i​t​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	logoUploadDimensions: string
+	/**
+	 * T​h​e​ ​l​o​g​o​ ​w​a​s​ ​r​e​m​o​v​e​d​.
+	 */
+	logoRemoveSuccess: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​o​g​o​.
+	 */
+	logoRemoveError: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​e​ ​l​o​g​o​?​ ​T​h​e​ ​c​o​l​o​r​ ​t​i​l​e​ ​i​s​ ​s​h​o​w​n​ ​i​n​s​t​e​a​d​.
+	 */
+	logoRemoveConfirm: string
 	/**
 	 * R​e​d
 	 */
@@ -21704,6 +21768,10 @@ export type TranslationFunctions = {
 	 */
 	projectKey: () => LocalizedString
 	/**
+	 * Key color
+	 */
+	projectKeyColor: () => LocalizedString
+	/**
 	 * Scope
 	 */
 	scope: () => LocalizedString
@@ -22491,6 +22559,66 @@ export type TranslationFunctions = {
 	 * The votes haven't been reviewed. If you end the game now, they stay hidden for good.
 	 */
 	asyncEndGameWarning: () => LocalizedString
+	/**
+	 * Color
+	 */
+	color: () => LocalizedString
+	/**
+	 * Logo
+	 */
+	logo: () => LocalizedString
+	/**
+	 * Upload a logo
+	 */
+	logoUploadPicture: () => LocalizedString
+	/**
+	 * Replace logo
+	 */
+	logoReplace: () => LocalizedString
+	/**
+	 * Remove logo
+	 */
+	logoRemove: () => LocalizedString
+	/**
+	 * PNG, JPEG, GIF or WebP, up to 2 MB. All of it is shown, so a wide logo is not cut off.
+	 */
+	logoUploadHint: () => LocalizedString
+	/**
+	 * Use your own logo in place of the color tile.
+	 */
+	logoUploadSubscribePitch: () => LocalizedString
+	/**
+	 * The logo was updated.
+	 */
+	logoUploadSuccess: () => LocalizedString
+	/**
+	 * Couldn't upload the logo.
+	 */
+	logoUploadError: () => LocalizedString
+	/**
+	 * Logos can't be larger than 2 MB.
+	 */
+	logoUploadTooLarge: () => LocalizedString
+	/**
+	 * Only PNG, JPEG, GIF and WebP logos can be used.
+	 */
+	logoUploadInvalid: () => LocalizedString
+	/**
+	 * The logo has too many pixels. Resize it and try again.
+	 */
+	logoUploadDimensions: () => LocalizedString
+	/**
+	 * The logo was removed.
+	 */
+	logoRemoveSuccess: () => LocalizedString
+	/**
+	 * Couldn't remove the logo.
+	 */
+	logoRemoveError: () => LocalizedString
+	/**
+	 * Remove the logo? The color tile is shown instead.
+	 */
+	logoRemoveConfirm: () => LocalizedString
 	/**
 	 * Red
 	 */

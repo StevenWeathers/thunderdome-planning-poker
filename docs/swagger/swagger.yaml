@@ -400,6 +400,13 @@ definitions:
     required:
     - endReason
     type: object
+  http.entityLogoResponse:
+    properties:
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          once there is none
+        type: integer
+    type: object
   http.estimateFieldRequestBody:
     properties:
       fieldId:
@@ -1558,6 +1565,8 @@ definitions:
     type: object
   http.projectRequestBody:
     properties:
+      color:
+        type: string
       departmentId:
         type: string
       description:
@@ -1930,6 +1939,11 @@ definitions:
     type: object
   http.scopedProjectRequestBody:
     properties:
+      color:
+        description: |-
+          Color is the color of the key tag, one of the label colors. Leaving it out makes a new project gray and keeps
+          what an updated one has.
+        type: string
       description:
         type: string
       disabledFeatures:
@@ -2340,6 +2354,10 @@ definitions:
     type: object
   http.teamCreateRequestBody:
     properties:
+      color:
+        description: Color is one of the label colors. Leaving it out makes a new
+          one gray and keeps what an updated one has.
+        type: string
       name:
         type: string
     required:
@@ -3177,10 +3195,18 @@ definitions:
     type: object
   thunderdome.Department:
     properties:
+      color:
+        description: Color is the color of the tile shown beside the name, one of
+          the label colors
+        type: string
       createdDate:
         type: string
       id:
         type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       organization_id:
@@ -4776,10 +4802,18 @@ definitions:
     type: object
   thunderdome.Organization:
     properties:
+      color:
+        description: Color is the color of the tile shown beside the name, one of
+          the label colors
+        type: string
       createdDate:
         type: string
       id:
         type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       subscribed:
@@ -5079,6 +5113,9 @@ definitions:
         type: string
       archivedByName:
         type: string
+      color:
+        description: Color is the color of the key tag, one of the label colors
+        type: string
       createdAt:
         type: string
       departmentId:
@@ -5099,6 +5136,10 @@ definitions:
         description: IsPublic opens an organization or department project to everyone
           in it
         type: boolean
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       organizationId:
@@ -5211,12 +5252,16 @@ definitions:
         description: CanUse reports whether the session user may create the project's
           sessions for this team
         type: boolean
+      color:
+        type: string
       departmentId:
         type: string
       departmentName:
         type: string
       id:
         type: string
+      logoVersion:
+        type: integer
       name:
         type: string
     type: object
@@ -6975,12 +7020,20 @@ definitions:
         description: CheckinTimezone is the IANA time zone check-ins default to, empty
           when the team hasn't chosen one
         type: string
+      color:
+        description: Color is the color of the tile shown beside the name, one of
+          the label colors
+        type: string
       createdDate:
         type: string
       department_id:
         type: string
       id:
         type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       organization_id:
@@ -7225,10 +7278,18 @@ definitions:
     type: object
   thunderdome.UserOrganization:
     properties:
+      color:
+        description: Color is the color of the tile shown beside the name, one of
+          the label colors
+        type: string
       createdDate:
         type: string
       id:
         type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       role:
@@ -7248,6 +7309,9 @@ definitions:
         description: ArchivedBy is who archived it, empty once they are gone
         type: string
       archivedByName:
+        type: string
+      color:
+        description: Color is the color of the key tag, one of the label colors
         type: string
       createdAt:
         type: string
@@ -7269,6 +7333,10 @@ definitions:
         description: IsPublic opens an organization or department project to everyone
           in it
         type: boolean
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       organizationId:
@@ -7295,12 +7363,20 @@ definitions:
         description: CheckinTimezone is the IANA time zone check-ins default to, empty
           when the team hasn't chosen one
         type: string
+      color:
+        description: Color is the color of the tile shown beside the name, one of
+          the label colors
+        type: string
       createdDate:
         type: string
       department_id:
         type: string
       id:
         type: string
+      logoVersion:
+        description: LogoVersion is when the logo was uploaded in milliseconds, 0
+          when there is none
+        type: integer
       name:
         type: string
       organization_id:
@@ -44956,6 +45032,133 @@ paths:
       summary: Save Team Item Workflow
       tags:
       - workItem
+  /teams/{teamId}/logo:
+    delete:
+      description: |-
+        removes the logo of a team, which puts it back to its color tile. An admin of the team can, and a
+        global admin can remove any, whether or not uploads are on or the team is subscribed. A project's,
+        organization's and department's are removed from the same paths as they are uploaded to.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.entityLogoResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Logo
+      tags:
+      - team
+    get:
+      description: |-
+        get the logo of a team, for those who can see the team. A project's, organization's and
+        department's are read from the same paths as they are uploaded to.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - image/png
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Logo Picture
+      tags:
+      - team
+    post:
+      consumes:
+      - image/png
+      - image/jpeg
+      - image/gif
+      description: |-
+        stores a PNG, JPEG, GIF or WebP picture sent as the request body, of at most 2 MB and 8000 pixels a
+        side, as the logo of a project, team, organization or department. All of it is kept, scaled down to
+        fit a square of 256 pixels with transparent padding, and nothing else of the file is. Needs
+        feature.logo_uploads, an admin of what the logo is for, and with subscriptions enabled the subscription
+        of its organization or team, or of the owner of a project. The same is done for a department and an
+        organization at `/organizations/{orgId}/logo` and `/organizations/{orgId}/departments/{departmentId}/logo`,
+        for a team at `/organizations/{orgId}/teams/{teamId}/logo` and
+        `/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/logo` as well, and for a project at
+        `/projects/{projectId}/logo`.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the picture
+        in: body
+        name: image
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.entityLogoResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Logo
+      tags:
+      - team
   /teams/{teamId}/parking-lot:
     get:
       description: Gets the open items of a team's parking lot, most severe then oldest

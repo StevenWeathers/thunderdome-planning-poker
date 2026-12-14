@@ -5,6 +5,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import FeatureSubscribeBanner from '../global/FeatureSubscribeBanner.svelte';
+  import ColorPicker from '../forms/ColorPicker.svelte';
   import ProjectFeatureList from './ProjectFeatureList.svelte';
   import { projectPatterns } from './projectPatterns';
   import { offeredFeatures } from './projectFeatures';
@@ -29,6 +30,7 @@
     projectId?: string;
     projectKey?: string;
     projectName?: string;
+    color?: string;
     description?: string;
     organizationId?: string;
     departmentId?: string;
@@ -55,6 +57,7 @@
     projectId = '',
     projectKey = $bindable(''),
     projectName = $bindable(''),
+    color = $bindable('gray'),
     description = $bindable(''),
     organizationId = '',
     departmentId = '',
@@ -159,6 +162,7 @@
       projectKey: projectKey.toUpperCase(),
       name: projectName,
       isPublic,
+      color,
     };
 
     // Only include description if it has a value
@@ -307,6 +311,10 @@
         required
         maxlength="255"
       />
+    </div>
+
+    <div class="mb-4">
+      <ColorPicker bind:value={color} name="projectColor" label={$LL.projectKeyColor()} />
     </div>
 
     <div class="mb-4">

@@ -18,6 +18,7 @@ const (
 	KindStoryImage           = "story-images"
 	KindItemAttachment       = "item-attachments"
 	KindStoryboardAttachment = "storyboard-attachments"
+	KindEntityLogo           = "entity-logos"
 	KindUserAvatar           = "user-avatars"
 	KindWikiFile             = "wiki-files"
 	kindProbe                = "probe"
@@ -25,10 +26,10 @@ const (
 
 // madeHere is what a key made here looks like. Nothing else is ever removed by a sweep, so what shares a bucket with
 // the app is left alone.
-var madeHere = regexp.MustCompile(`^(project-images|story-images|item-attachments|storyboard-attachments|user-avatars|wiki-files|probe)/[0-9a-f]{2}/[0-9a-f]{32}$`)
+var madeHere = regexp.MustCompile(`^(project-images|story-images|item-attachments|storyboard-attachments|user-avatars|entity-logos|wiki-files|probe)/[0-9a-f]{2}/[0-9a-f]{32}$`)
 
 // the places in the database a file's key is kept
-var keepers = []string{"project_image", "poker_imported_image", "project_item_attachment", "storyboard_story_attachment", "user_avatar", "wiki_file"}
+var keepers = []string{"project_image", "poker_imported_image", "project_item_attachment", "storyboard_story_attachment", "user_avatar", "entity_logo", "wiki_file"}
 
 const (
 	// a file kept this recently may be one whose row isn't saved yet

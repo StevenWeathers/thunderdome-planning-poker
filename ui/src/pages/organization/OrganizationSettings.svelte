@@ -10,6 +10,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateOrganization from '../../components/team/CreateOrganization.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
+  import LogoUpload from '../../components/global/LogoUpload.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import OrgSSOSettings from '../../components/organization/OrgSSOSettings.svelte';
 
@@ -27,7 +28,7 @@
 
   const orgPrefix = $derived(`/api/organizations/${organizationId}`);
 
-  let organization = $state({ id: '', name: '', subscribed: false });
+  let organization = $state({ id: '', name: '', color: 'gray', logoVersion: 0, subscribed: false });
   let role = $state('MEMBER');
   const isAdmin = $derived(role === 'ADMIN');
   // on the hosted service organization SSO is for subscribed organizations
@@ -69,8 +70,8 @@
     showOrganizationUpdate = !showOrganizationUpdate;
   }
 
-  function updateOrganizationHandler(name: string) {
-    xfetch(orgPrefix, { method: 'PUT', body: { name } })
+  function updateOrganizationHandler(name: string, color: string) {
+    xfetch(orgPrefix, { method: 'PUT', body: { name, color } })
       .then(res => res.json())
       .then(function () {
         toggleUpdateOrganization();
@@ -115,10 +116,22 @@
   {#if showOrganizationUpdate}
     <CreateOrganization
       organizationName={organization.name}
+      color={organization.color}
       toggleCreate={toggleUpdateOrganization}
       handleCreate={updateOrganizationHandler}
     />
   {/if}
+
+    <LogoUpload
+      {xfetch}
+      {notifications}
+      apiPath={orgPrefix}
+      name={organization.name}
+      color={organization.color}
+      bind:logoVersion={organization.logoVersion}
+      canEdit={isAdmin}
+      subscribed={organization.subscribed}
+    />
 
   <ScopeSettings
     {xfetch}

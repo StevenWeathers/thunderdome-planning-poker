@@ -145,6 +145,8 @@ type Feature struct {
 	ProjectImageUploads bool `mapstructure:"project_image_uploads"`
 	// UserAvatarUploads allows people to upload a picture to be their avatar
 	UserAvatarUploads bool `mapstructure:"user_avatar_uploads"`
+	// LogoUploads allows projects, teams, organizations and departments to upload a logo
+	LogoUploads bool `mapstructure:"logo_uploads"`
 	// ProjectAttachments allows files to be attached to work items, which also needs files kept outside the database
 	ProjectAttachments bool `mapstructure:"project_attachments"`
 	// StoryboardAttachments allows files to be attached to storyboard stories, which also needs files kept outside the

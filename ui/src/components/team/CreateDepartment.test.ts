@@ -84,7 +84,7 @@ describe('CreateDepartment component', () => {
     await userEvent.fill(input, 'Marketing');
     await button.click();
 
-    expect(handleCreate).toHaveBeenCalledWith('Marketing');
+    expect(handleCreate).toHaveBeenCalledWith('Marketing', 'gray');
     expect(handleCreate).toHaveBeenCalledTimes(1);
   });
 
@@ -101,5 +101,22 @@ describe('CreateDepartment component', () => {
     await userEvent.fill(input, 'Operations');
 
     await expect.element(input).toHaveValue('Operations');
+  });
+
+  it('sends the color that was chosen', async () => {
+    const handleCreate = vi.fn();
+    const { container } = render(CreateDepartment, { toggleCreate: vi.fn(), handleCreate });
+
+    await userEvent.fill(container.querySelector('input[name="departmentName"]') as HTMLInputElement, 'Marketing');
+    await page.getByRole('radio', { name: 'Violet' }).click({ force: true });
+    await page.getByRole('button', { name: /save/i }).click();
+
+    expect(handleCreate).toHaveBeenCalledWith('Marketing', 'violet');
+  });
+
+  it('starts from the color it has', async () => {
+    render(CreateDepartment, { toggleCreate: vi.fn(), handleCreate: vi.fn(), color: 'amber' });
+
+    await expect.element(page.getByRole('radio', { name: 'Amber' })).toBeChecked();
   });
 });

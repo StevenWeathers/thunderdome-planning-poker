@@ -58,6 +58,7 @@ type AppConfig struct {
 	FeatureMCP                   bool
 	FeatureProjectImageUploads   bool
 	FeatureUserAvatarUploads     bool
+	FeatureLogoUploads           bool
 	FeatureStoryImageImport      bool
 	FeatureProjectAttachments    bool
 	FeatureStoryboardAttachments bool
