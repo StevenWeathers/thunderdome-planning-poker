@@ -261,6 +261,7 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 		return "", err
 	}
 	s.notifyMentioned(ctx, id, userID, 1, body)
+	s.saveItemLinks(ctx, id, body)
 
 	return id, nil
 }
@@ -298,6 +299,7 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 		return thunderdome.ErrWikiPageChanged
 	}
 	s.notifyMentioned(ctx, pageID, userID, version+1, body)
+	s.saveItemLinks(ctx, pageID, body)
 
 	return nil
 }

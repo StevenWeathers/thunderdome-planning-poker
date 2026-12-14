@@ -1,0 +1,119 @@
+package wiki
+
+import (
+	"context"
+	"fmt"
+
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// ownerProjects is the condition that a project, queried as `project`, belongs to the owner of the wiki `w` or to
+// something within it. Keys are only read as these projects', as other owners may use the same ones.
+const ownerProjects = `(project.id = w.project_id OR project.team_id = w.team_id
+	OR project.department_id = w.department_id OR project.organization_id = w.organization_id
+	OR EXISTS (SELECT 1 FROM thunderdome.team t
+		LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+		WHERE t.id = project.team_id
+			AND (t.department_id = w.department_id OR t.organization_id = w.organization_id
+				OR od.organization_id = w.organization_id))
+	OR EXISTS (SELECT 1 FROM thunderdome.organization_department od
+		WHERE od.id = project.department_id AND od.organization_id = w.organization_id))`
+
+// saveItemLinks keeps which work items a page names by their key. A key two of the owner's projects share names
+// neither. The page is saved by then, so a failure is logged rather than returned.
+func (s *Service) saveItemLinks(ctx context.Context, pageID string, body string) {
+	keys := thunderdome.MentionedItemKeys(body, thunderdome.WikiMaxItemLinks)
+	if _, err := s.DB.ExecContext(ctx,
+		`WITH named AS (
+			SELECT MIN(i.id::text)::uuid AS item_id
+			FROM thunderdome.wiki_page p
+			JOIN thunderdome.wiki w ON w.id = p.wiki_id
+			JOIN thunderdome.project ON `+ownerProjects+`
+			JOIN thunderdome.project_item i ON i.project_id = project.id
+			WHERE p.id = $1 AND i.item_key = ANY($2::text[])
+			GROUP BY i.item_key HAVING COUNT(*) = 1
+		), dropped AS (
+			DELETE FROM thunderdome.wiki_page_item_link
+			WHERE page_id = $1 AND item_id NOT IN (SELECT item_id FROM named)
+		)
+		INSERT INTO thunderdome.wiki_page_item_link (page_id, item_id)
+		SELECT $1, item_id FROM named
+		ON CONFLICT DO NOTHING`, pageID, keys,
+	); err != nil {
+		s.Logger.Ctx(ctx).Error("save wiki item links error", zap.Error(err), zap.String("wiki_page_id", pageID))
+	}
+}
+
+// LinkedItems gets the work items a page names that the viewer can open. An empty viewer is a global admin.
+func (s *Service) LinkedItems(ctx context.Context, pageID string, viewerID string,
+) ([]*thunderdome.WikiLinkedItem, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT i.id, i.item_key, i.title, i.project_id
+		FROM thunderdome.wiki_page_item_link l
+		JOIN thunderdome.project_item i ON i.id = l.item_id
+		JOIN thunderdome.project ON project.id = i.project_id
+		WHERE l.page_id = $1 AND `+project.VisibleTo("$2")+`
+		ORDER BY i.item_key`, pageID, viewerID)
+	if err != nil {
+		return nil, fmt.Errorf("get wiki linked items error: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]*thunderdome.WikiLinkedItem, 0)
+	for rows.Next() {
+		item := &thunderdome.WikiLinkedItem{}
+		if err := rows.Scan(&item.ID, &item.Key, &item.Title, &item.ProjectID); err != nil {
+			return nil, fmt.Errorf("scan wiki linked item error: %w", err)
+		}
+		items = append(items, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get wiki linked items rows error: %w", err)
+	}
+
+	return items, nil
+}
+
+// ItemPages gets the wiki pages that name a work item of the project, of those the viewer can read. An empty viewer
+// is a global admin.
+func (s *Service) ItemPages(ctx context.Context, projectID string, itemID string, viewerID string,
+) ([]*thunderdome.WikiItemPage, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT wp.id, wp.title, COALESCE(r.project_id::text, ''), COALESCE(r.team_id::text, ''),
+			COALESCE(r.department_id::text, tm.department_id::text, ''),
+			COALESCE(r.organization_id::text, dep.organization_id::text, tm.organization_id::text,
+				tmdep.organization_id::text, '')
+		FROM thunderdome.wiki_page_item_link l
+		JOIN thunderdome.project_item i ON i.id = l.item_id
+		JOIN thunderdome.wiki_page wp ON wp.id = l.page_id AND wp.deleted_at IS NULL
+		JOIN thunderdome.wiki r ON r.id = wp.wiki_id
+		LEFT JOIN thunderdome.team tm ON tm.id = r.team_id
+		LEFT JOIN thunderdome.organization_department dep ON dep.id = r.department_id
+		LEFT JOIN thunderdome.organization_department tmdep ON tmdep.id = tm.department_id
+		WHERE i.project_id = $1 AND i.id = $2
+			AND ($3::text = '' OR `+notification.OwnerReader("NULLIF($3::text, '')::uuid")+`)
+		ORDER BY wp.title, wp.id`, projectID, itemID, viewerID)
+	if err != nil {
+		return nil, fmt.Errorf("get item wiki pages error: %w", err)
+	}
+	defer rows.Close()
+
+	pages := make([]*thunderdome.WikiItemPage, 0)
+	for rows.Next() {
+		page := &thunderdome.WikiItemPage{}
+		if err := rows.Scan(&page.ID, &page.Title, &page.ProjectID, &page.TeamID, &page.DepartmentID,
+			&page.OrganizationID); err != nil {
+			return nil, fmt.Errorf("scan item wiki page error: %w", err)
+		}
+		pages = append(pages, page)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get item wiki pages rows error: %w", err)
+	}
+
+	return pages, nil
+}

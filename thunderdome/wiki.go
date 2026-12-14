@@ -2,6 +2,8 @@ package thunderdome
 
 import (
 	"errors"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -106,6 +108,8 @@ type WikiPage struct {
 	UpdatedAt     time.Time `json:"updatedAt"`
 	// Backlinks are the other pages of the wiki that link to this one, by title
 	Backlinks []*WikiPageLink `json:"backlinks"`
+	// Items are the work items the page names by key, of those the reader can open
+	Items []*WikiLinkedItem `json:"items"`
 }
 
 // WikiPageLink names a page to link to
@@ -161,4 +165,44 @@ type WikiTrashedPage struct {
 	CreatedByID   string    `json:"createdById"`
 	DeletedByName string    `json:"deletedByName"`
 	DeletedAt     time.Time `json:"deletedAt"`
+}
+
+// WikiMaxItemLinks is the most work items one page links to
+const WikiMaxItemLinks = 200
+
+// WikiLinkedItem is a work item a wiki page names by its key
+type WikiLinkedItem struct {
+	ID        string `json:"id"`
+	Key       string `json:"key"`
+	Title     string `json:"title"`
+	ProjectID string `json:"projectId"`
+}
+
+// WikiItemPage is a wiki page that names a work item, with the IDs that say where it is
+type WikiItemPage struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// ProjectID or TeamID or neither is set, and DepartmentID and OrganizationID are those above the owner
+	ProjectID      string `json:"projectId"`
+	TeamID         string `json:"teamId"`
+	DepartmentID   string `json:"departmentId"`
+	OrganizationID string `json:"organizationId"`
+}
+
+var (
+	htmlTagPattern = regexp.MustCompile(`<[^>]*>`)
+	itemKeyPattern = regexp.MustCompile(`\b[A-Z0-9]{2,10}-[0-9]{1,9}\b`)
+)
+
+// MentionedItemKeys finds what reads as work item keys in the text of sanitized HTML, each once and no more than max
+// of them. Keys are written in capitals, so that words such as "utf-8" aren't taken for them.
+func MentionedItemKeys(html string, max int) []string {
+	keys := make([]string, 0)
+	for _, key := range itemKeyPattern.FindAllString(htmlTagPattern.ReplaceAllString(html, " "), -1) {
+		if len(keys) < max && !slices.Contains(keys, key) {
+			keys = append(keys, key)
+		}
+	}
+
+	return keys
 }

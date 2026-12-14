@@ -2135,6 +2135,7 @@ const fr: Translation = {
   wikiDraftRestored: 'Voici vos modifications non enregistrées du {date:string}.',
   wikiDraftStale: "La page a été enregistrée depuis : l'enregistrement vous montrera d'abord cette version.",
   wikiBacklinks: 'Pages qui mènent ici',
+  workItemWikiPages: 'Pages du wiki',
   richTextQuote: 'Citation',
   richTextCode: 'Bloc de code',
   richTextBold: 'Gras',

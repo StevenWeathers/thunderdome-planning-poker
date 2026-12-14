@@ -2123,6 +2123,7 @@ const it: Translation = {
   wikiDraftRestored: 'Queste sono le tue modifiche non salvate del {date:string}.',
   wikiDraftStale: 'La pagina è stata salvata nel frattempo, quindi salvando vedrai prima quella versione.',
   wikiBacklinks: 'Pagine che rimandano qui',
+  workItemWikiPages: 'Pagine wiki',
   richTextQuote: 'Citazione',
   richTextCode: 'Blocco di codice',
   richTextBold: 'Grassetto',

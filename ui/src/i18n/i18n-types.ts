@@ -8427,6 +8427,10 @@ type RootTranslation = {
 	 */
 	wikiBacklinks: string
 	/**
+	 * W​i​k​i​ ​p​a​g​e​s
+	 */
+	workItemWikiPages: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -22761,6 +22765,10 @@ export type TranslationFunctions = {
 	 * Pages linking here
 	 */
 	wikiBacklinks: () => LocalizedString
+	/**
+	 * Wiki pages
+	 */
+	workItemWikiPages: () => LocalizedString
 	/**
 	 * Quote
 	 */

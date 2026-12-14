@@ -7179,6 +7179,34 @@ definitions:
       size:
         type: integer
     type: object
+  thunderdome.WikiItemPage:
+    properties:
+      departmentId:
+        type: string
+      id:
+        type: string
+      organizationId:
+        type: string
+      projectId:
+        description: ProjectID or TeamID or neither is set, and DepartmentID and OrganizationID
+          are those above the owner
+        type: string
+      teamId:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.WikiLinkedItem:
+    properties:
+      id:
+        type: string
+      key:
+        type: string
+      projectId:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.WikiMentionable:
     properties:
       id:
@@ -7205,6 +7233,12 @@ definitions:
         type: string
       id:
         type: string
+      items:
+        description: Items are the work items the page names by key, of those the
+          reader can open
+        items:
+          $ref: '#/definitions/thunderdome.WikiLinkedItem'
+        type: array
       markdown:
         description: Markdown is the source of a Markdown page, empty for a rich text
           one
@@ -31791,6 +31825,52 @@ paths:
       summary: Delete Item Web Link
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/wiki-pages:
+    get:
+      description: gets the wiki pages that name the work item by its key, of those
+        the user can read
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiItemPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Wiki Pages
+      tags:
+      - wiki
   /projects/{projectId}/items/{itemId}/worklog:
     get:
       description: |-

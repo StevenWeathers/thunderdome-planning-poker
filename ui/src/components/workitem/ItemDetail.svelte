@@ -29,6 +29,7 @@
   import ItemChecklist from './ItemChecklist.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
+  import ItemWikiPages from './ItemWikiPages.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
   import ItemWorklogActivity from './ItemWorklogActivity.svelte';
   import Modal from '../global/Modal.svelte';
@@ -49,7 +50,7 @@
   import { get } from 'svelte/store';
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { provideViewOnly } from '../global/viewOnly';
   import ViewOnlyNotice from '../global/ViewOnlyNotice.svelte';
   import LL from '../../i18n/i18n-svelte';
@@ -667,6 +668,10 @@
         />
 
         <ItemCodeLinks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+
+        {#if AppConfig.FeatureWiki && featureOn('wiki')}
+          <ItemWikiPages {xfetch} {notifications} {projectPrefix} itemId={item.id} />
+        {/if}
 
         <ItemAttachments
           {xfetch}

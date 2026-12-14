@@ -233,3 +233,11 @@ func (s *wikiStub) Mentionable(context.Context, thunderdome.WikiScope) ([]*thund
 	s.calls++
 	return []*thunderdome.WikiMentionable{{ID: testPageID, Name: "Ada"}}, s.err
 }
+
+func (s *wikiStub) LinkedItems(context.Context, string, string) ([]*thunderdome.WikiLinkedItem, error) {
+	return []*thunderdome.WikiLinkedItem{}, nil
+}
+
+func (s *wikiStub) ItemPages(context.Context, string, string, string) ([]*thunderdome.WikiItemPage, error) {
+	return []*thunderdome.WikiItemPage{}, s.err
+}
