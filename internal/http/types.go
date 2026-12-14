@@ -127,6 +127,8 @@ type Config struct {
 	FeatureProjectWebhooks bool
 	// FeatureWiki gives projects a wiki
 	FeatureWiki bool
+	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
+	FeatureWikiPublicLinks bool
 
 	// Whether issues may be imported into a project from a CSV file, and from a Jira XML export
 	AllowCsvImport  bool
@@ -1320,6 +1322,10 @@ type WikiDataSvc interface {
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
 	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
+	GetPageShare(ctx context.Context, wikiID string, pageID string) (string, error)
+	CreatePageShare(ctx context.Context, wikiID string, pageID string) (string, error)
+	DeletePageShare(ctx context.Context, wikiID string, pageID string) error
+	GetSharedPage(ctx context.Context, token string) (*thunderdome.SharedWikiPage, error)
 	ListComments(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiComment, error)
 	AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string) error
 	EditComment(ctx context.Context, wikiID string, userID string, commentID string, html string, moderator bool) error

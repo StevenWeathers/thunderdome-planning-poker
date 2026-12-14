@@ -1401,6 +1401,12 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("DELETE "+comments, member(s.handleWikiCommentDelete(pathName)))
 	router.Handle("POST "+comments+"/reactions", member(s.handleWikiCommentReactionAdd(pathName)))
 	router.Handle("DELETE "+comments+"/reactions/{reactionId}", member(s.handleWikiCommentReactionDelete(pathName)))
+	if s.Config.FeatureWikiPublicLinks {
+		share := pages + "/{pageId}/share"
+		router.Handle("GET "+share, admin(s.handleGetWikiShare(pathName)))
+		router.Handle("POST "+share, admin(s.handleWikiShareCreate(pathName)))
+		router.Handle("DELETE "+share, admin(s.handleWikiShareDelete(pathName)))
+	}
 	templates := path + "/templates"
 	router.Handle("GET "+templates, member(s.handleGetWikiTemplates(pathName)))
 	router.Handle("POST "+templates, admin(s.handleWikiTemplateCreate(pathName)))

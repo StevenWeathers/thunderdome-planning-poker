@@ -847,3 +847,44 @@ test.describe("Wiki comments", { tag: ["@project"] }, () => {
     await expect(comments.getByTestId("comment-reply-item")).toContainText("Yes");
   });
 });
+
+test.describe("Wiki public links", { tag: ["@project"] }, () => {
+  test("are read without signing in, until taken away", async ({ page, browser, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `p${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WP ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Public Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKP', $1, $2) RETURNING id`,
+      [`Public ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Release notes", bodyHtml: "<p>Now with public links</p>" },
+    });
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await page.getByRole("button", { name: "Public link", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Create link" }).click();
+    const link = await dialog.getByRole("textbox", { name: "Link" }).inputValue();
+    await expect(page.getByTestId("wiki-public")).toBeVisible();
+
+    const stranger = await browser.newContext();
+    const reading = await stranger.newPage();
+    await reading.goto(link);
+    await expect(reading.getByTestId("shared-wiki-body")).toContainText("Now with public links");
+
+    await dialog.getByRole("button", { name: "Stop sharing" }).click();
+    await expect(dialog.getByRole("button", { name: "Create link" })).toBeVisible();
+    await reading.reload();
+    await expect(reading.getByTestId("shared-wiki-missing")).toBeVisible();
+    await stranger.close();
+  });
+});

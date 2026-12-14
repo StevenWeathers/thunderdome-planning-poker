@@ -154,6 +154,8 @@ type Feature struct {
 	ProjectOutboundWebhooks bool `mapstructure:"project_outbound_webhooks"`
 	// Wiki gives projects a wiki
 	Wiki bool `mapstructure:"wiki"`
+	// WikiPublicLinks lets admins give wiki pages links that anyone reads without signing in
+	WikiPublicLinks bool `mapstructure:"wiki_public_links"`
 	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories
 	StoryImageImport bool `mapstructure:"story_image_import"`
 }

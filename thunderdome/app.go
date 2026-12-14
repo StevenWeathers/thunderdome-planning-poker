@@ -63,6 +63,7 @@ type AppConfig struct {
 	FeatureStoryboardAttachments bool
 	FeatureProjectWebhooks       bool
 	FeatureWiki                  bool
+	FeatureWikiPublicLinks       bool
 	AttachmentMaxBytes           int64
 	RequireTeams                 bool
 	RepoURL                      string

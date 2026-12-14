@@ -106,6 +106,8 @@ type WikiPage struct {
 	Cover string `json:"cover"`
 	// Version goes up with each save, which must say the one it started from
 	Version int `json:"version"`
+	// Shared is whether the page has a public link, which whoever writes it needs to know
+	Shared bool `json:"shared"`
 	// CreatedByID is empty when their account is gone
 	CreatedByID   string    `json:"createdById"`
 	UpdatedByName string    `json:"updatedByName"`

@@ -97,13 +97,13 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 	page := &thunderdome.WikiPage{}
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT p.id, p.parent_id, p.title, p.position, p.format, p.markdown, p.body_html, p.version, COALESCE(p.created_by::text, ''),
-			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover
+			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover, p.share_token IS NOT NULL
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL`, wikiID, pageID,
 	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Format, &page.Markdown, &page.BodyHTML,
 		&page.Version, &page.CreatedByID,
-		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover)
+		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover, &page.Shared)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}
@@ -378,7 +378,8 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 			return thunderdome.ErrWikiPageForbidden
 		}
 		if _, err := tx.ExecContext(ctx,
-			subtree+`UPDATE thunderdome.wiki_page SET deleted_at = CURRENT_TIMESTAMP, deleted_by = NULLIF($3, '')::uuid
+			subtree+`UPDATE thunderdome.wiki_page SET deleted_at = CURRENT_TIMESTAMP, deleted_by = NULLIF($3, '')::uuid,
+				share_token = NULL
 			WHERE wiki_id = $1 AND id IN (SELECT id FROM subtree)`, wikiID, pageID, userID,
 		); err != nil {
 			return fmt.Errorf("delete wiki page error: %w", err)

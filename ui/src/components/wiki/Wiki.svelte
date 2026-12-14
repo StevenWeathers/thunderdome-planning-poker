@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, ImagePlus,
+    Globe,
     Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
+  import WikiShare from './WikiShare.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
@@ -71,6 +73,8 @@
   let leaving = $state<(() => void) | null>(null);
   let deleting = $state(false);
   let history = $state(false);
+  // whether the public link of the page is being managed
+  let sharing = $state(false);
   // the pages this person marked, of every wiki, null until they are known
   let favorites = $state.raw<string[] | null>(null);
   const favoritesPath = $derived(`/api/users/${$user.id}/wiki-favorites`);
@@ -750,6 +754,17 @@
               <Star class="h-4 w-4" fill={marked ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
           {/if}
+          {#if isAdmin && AppConfig.FeatureWikiPublicLinks}
+            <button
+              type="button"
+              class={moveClass}
+              aria-label={$LL.wikiShare()}
+              title={$LL.wikiShare()}
+              onclick={() => (sharing = true)}
+            >
+              <Globe class="h-4 w-4" aria-hidden="true" />
+            </button>
+          {/if}
           {#if canWrite}
             <button
               type="button"
@@ -828,6 +843,12 @@
           {/if}
         </div>
       </div>
+      {#if page.shared && AppConfig.FeatureWikiPublicLinks}
+        <p class="mb-2 flex items-center gap-1 text-sm font-semibold text-amber-700 dark:text-amber-400" data-testid="wiki-public">
+          <Globe class="h-4 w-4" aria-hidden="true" />
+          {$LL.wikiSharePublic()}
+        </p>
+      {/if}
       <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
       </p>
@@ -859,6 +880,15 @@
             {/each}
           </ul>
         </section>
+      {/if}
+      {#if sharing}
+        <WikiShare
+          path="{pagesPath}/{page.id}/share"
+          {xfetch}
+          {notifications}
+          onChange={shared => page && (page = { ...page, shared })}
+          toggleClose={() => (sharing = false)}
+        />
       {/if}
       {#key page.id}
         <WikiComments

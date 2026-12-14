@@ -904,6 +904,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	if a.Config.FeatureWiki {
 		router.Handle("GET "+prefix+"/api/users/{userId}/wiki-search",
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSearchUserWikiPages()))))
+		// A shared page is read by anyone with its link, the token being the secret. Turning the setting off stops
+		// every link.
+		if a.Config.FeatureWikiPublicLinks {
+			shared := prefix + "/api/shared/wiki-pages/{token}"
+			router.Handle("GET "+shared, a.handleGetSharedWikiPage())
+			router.Handle("GET "+shared+"/files/{fileId}", a.handleGetSharedWikiFile())
+		}
 		favorites := prefix + "/api/users/{userId}/wiki-favorites"
 		router.Handle("GET "+favorites,
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserWikiFavorites()))))

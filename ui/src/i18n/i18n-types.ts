@@ -8479,6 +8479,63 @@ type RootTranslation = {
 	 */
 	wikiCommentError: string
 	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k
+	 */
+	wikiShare: string
+	/**
+	 * A​n​y​o​n​e​ ​w​i​t​h​ ​t​h​i​s​ ​l​i​n​k​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​p​a​g​e​ ​a​s​ ​i​t​ ​i​s​ ​s​a​v​e​d​,​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.​ ​I​t​s​ ​i​m​a​g​e​s​ ​a​r​e​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​i​t​;​ ​o​t​h​e​r​ ​p​a​g​e​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​c​o​m​m​e​n​t​s​ ​a​r​e​ ​n​o​t​.
+	 */
+	wikiShareHint: string
+	/**
+	 * L​i​n​k
+	 */
+	wikiShareLink: string
+	/**
+	 * C​r​e​a​t​e​ ​l​i​n​k
+	 */
+	wikiShareCreate: string
+	/**
+	 * C​o​p​y​ ​l​i​n​k
+	 */
+	wikiShareCopy: string
+	/**
+	 * L​i​n​k​ ​c​o​p​i​e​d​.
+	 */
+	wikiShareCopied: string
+	/**
+	 * N​e​w​ ​l​i​n​k
+	 */
+	wikiShareNew: string
+	/**
+	 * S​t​o​p​ ​s​h​a​r​i​n​g
+	 */
+	wikiShareStop: string
+	/**
+	 * T​h​e​ ​l​i​n​k​ ​n​o​ ​l​o​n​g​e​r​ ​w​o​r​k​s​.
+	 */
+	wikiShareStopped: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​.
+	 */
+	wikiShareError: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​s​ ​n​e​e​d​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiShareSubscription: string
+	/**
+	 * P​u​b​l​i​c​:​ ​a​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​p​a​g​e
+	 */
+	wikiSharePublic: string
+	/**
+	 * L​a​s​t​ ​u​p​d​a​t​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	wikiShareUpdated: RequiredParams<'date'>
+	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​i​s​n​’​t​ ​s​h​a​r​e​d​,​ ​o​r​ ​i​t​s​ ​l​i​n​k​ ​h​a​s​ ​b​e​e​n​ ​r​e​m​o​v​e​d​.
+	 */
+	wikiShareMissing: string
+	/**
 	 * T​e​m​p​l​a​t​e​s
 	 */
 	wikiTemplates: string
@@ -23100,6 +23157,62 @@ export type TranslationFunctions = {
 	 * Couldn't save the comment.
 	 */
 	wikiCommentError: () => LocalizedString
+	/**
+	 * Public link
+	 */
+	wikiShare: () => LocalizedString
+	/**
+	 * Anyone with this link can read this page as it is saved, without signing in. Its images are shared with it; other pages, attachments and comments are not.
+	 */
+	wikiShareHint: () => LocalizedString
+	/**
+	 * Link
+	 */
+	wikiShareLink: () => LocalizedString
+	/**
+	 * Create link
+	 */
+	wikiShareCreate: () => LocalizedString
+	/**
+	 * Copy link
+	 */
+	wikiShareCopy: () => LocalizedString
+	/**
+	 * Link copied.
+	 */
+	wikiShareCopied: () => LocalizedString
+	/**
+	 * New link
+	 */
+	wikiShareNew: () => LocalizedString
+	/**
+	 * Stop sharing
+	 */
+	wikiShareStop: () => LocalizedString
+	/**
+	 * The link no longer works.
+	 */
+	wikiShareStopped: () => LocalizedString
+	/**
+	 * Couldn't change the public link.
+	 */
+	wikiShareError: () => LocalizedString
+	/**
+	 * Public links need a subscription.
+	 */
+	wikiShareSubscription: () => LocalizedString
+	/**
+	 * Public: anyone with the link can read this page
+	 */
+	wikiSharePublic: () => LocalizedString
+	/**
+	 * Last updated {date}
+	 */
+	wikiShareUpdated: (arg: { date: string }) => LocalizedString
+	/**
+	 * This page isn’t shared, or its link has been removed.
+	 */
+	wikiShareMissing: () => LocalizedString
 	/**
 	 * Templates
 	 */

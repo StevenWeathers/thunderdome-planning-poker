@@ -97,7 +97,7 @@ var exportQueries = []exportQuery{
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"images", `SELECT to_jsonb(t) - 'data' - 'storage' - 'storage_key' FROM thunderdome.project_image t
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
-	{"wiki_pages", `SELECT to_jsonb(t) - 'search_text' FROM thunderdome.wiki_page t
+	{"wiki_pages", `SELECT to_jsonb(t) - 'search_text' - 'share_token' FROM thunderdome.wiki_page t
 		JOIN thunderdome.wiki w ON w.id = t.wiki_id WHERE w.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"wiki_page_versions", `SELECT to_jsonb(t) FROM thunderdome.wiki_page_version t
 		JOIN thunderdome.wiki_page p ON p.id = t.page_id JOIN thunderdome.wiki w ON w.id = p.wiki_id
