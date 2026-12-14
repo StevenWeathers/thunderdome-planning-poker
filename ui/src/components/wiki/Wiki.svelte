@@ -6,6 +6,7 @@
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
   import { wikiFileUploader } from './uploadFile';
+  import { linkItemKeys } from './itemLinks';
   import { draftKey, readDraft, removeDraft, writeDraft, type WikiDraft } from './drafts';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
@@ -90,6 +91,15 @@
       .filter(other => !form?.version || other.id !== page?.id)
       .map(other => ({ id: other.id, title: other.title, url: `${basePath}/${other.id}` })),
   );
+
+  // the work item keys of the page read become links once it is shown
+  let shownBody = $state<HTMLDivElement>();
+  $effect(() => {
+    page?.bodyHtml;
+    if (shownBody && page?.items) {
+      linkItemKeys(shownBody, page.items);
+    }
+  });
 
   // who can be mentioned, asked for once something is being written
   let people = $state.raw<{ id: string; name: string }[]>([]);
@@ -710,7 +720,9 @@
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
       </p>
       {#if page.bodyHtml}
-        <RichText html={page.bodyHtml} testid="wiki-body" />
+        <div bind:this={shownBody}>
+          <RichText html={page.bodyHtml} testid="wiki-body" />
+        </div>
       {:else}
         <p class="text-gray-500 dark:text-gray-400">{$LL.wikiPageEmpty()}</p>
       {/if}

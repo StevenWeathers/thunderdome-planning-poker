@@ -1318,6 +1318,10 @@ type WikiDataSvc interface {
 	WikiID(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// EnsureWiki gets the ID of the owner's wiki, making it if there is none
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
+	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
+	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
+	// ItemPages gets the pages that name a work item, of those the viewer can read
+	ItemPages(ctx context.Context, projectID string, itemID string, viewerID string) ([]*thunderdome.WikiItemPage, error)
 	// Mentionable gets the people who can be mentioned in the wiki's pages: those who can read it
 	Mentionable(ctx context.Context, scope thunderdome.WikiScope) ([]*thunderdome.WikiMentionable, error)
 	// RenderPage gets the HTML a page written this way would show, and what of its Markdown rich text couldn't hold

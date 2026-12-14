@@ -38202,6 +38202,80 @@
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/wiki-pages": {
+            "get": {
+                "description": "gets the wiki pages that name the work item by its key, of those the user can read",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Wiki Pages",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the work item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiItemPage"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/worklog": {
             "get": {
                 "description": "get the work logged on a work item, the latest work first, with the time it adds up to and the latest\nestimate of the time remaining",
@@ -74755,6 +74829,47 @@
                 }
             }
         },
+        "thunderdome.WikiItemPage": {
+            "type": "object",
+            "properties": {
+                "departmentId": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "description": "ProjectID or TeamID or neither is set, and DepartmentID and OrganizationID are those above the owner",
+                    "type": "string"
+                },
+                "teamId": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiLinkedItem": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.WikiMentionable": {
             "type": "object",
             "properties": {
@@ -74790,6 +74905,13 @@
                 },
                 "id": {
                     "type": "string"
+                },
+                "items": {
+                    "description": "Items are the work items the page names by key, of those the reader can open",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiLinkedItem"
+                    }
                 },
                 "markdown": {
                     "description": "Markdown is the source of a Markdown page, empty for a rich text one",

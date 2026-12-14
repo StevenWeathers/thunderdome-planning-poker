@@ -40,6 +40,25 @@ export type WikiPage = WikiPageSummary & {
   updatedAt: string;
   /** the other pages of the wiki that link to this one */
   backlinks?: { id: string; title: string }[];
+  /** the work items the page names by key, of those the reader can open */
+  items?: WikiLinkedItem[] | null;
+};
+
+export type WikiLinkedItem = {
+  id: string;
+  key: string;
+  title: string;
+  projectId: string;
+};
+
+/** a wiki page that names a work item, with the IDs that say where it is */
+export type WikiItemPage = {
+  id: string;
+  title: string;
+  projectId: string;
+  teamId: string;
+  departmentId: string;
+  organizationId: string;
 };
 
 export type WikiPageVersionSummary = {

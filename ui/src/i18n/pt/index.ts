@@ -2114,6 +2114,7 @@ const pt: Translation = {
   wikiDraftRestored: 'Estas são as suas alterações não guardadas de {date:string}.',
   wikiDraftStale: 'A página foi guardada entretanto, por isso ao guardar verá primeiro essa versão.',
   wikiBacklinks: 'Páginas com ligação para aqui',
+  workItemWikiPages: 'Páginas da wiki',
   richTextQuote: 'Citação',
   richTextCode: 'Bloco de código',
   richTextBold: 'Negrito',

@@ -2106,6 +2106,7 @@ const en: BaseTranslation = {
   wikiDraftRestored: 'These are your unsaved changes from {date:string}.',
   wikiDraftStale: 'The page has been saved since, so saving will show you that version first.',
   wikiBacklinks: 'Pages linking here',
+  workItemWikiPages: 'Wiki pages',
   richTextQuote: 'Quote',
   richTextCode: 'Code block',
   richTextBold: 'Bold',

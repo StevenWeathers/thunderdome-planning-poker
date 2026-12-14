@@ -1,5 +1,6 @@
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
+import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
 import { ProjectWikiPage } from "@fixtures/pages/project-wiki-page";
 import { uniqueSuffix } from "@fixtures/random";
 
@@ -413,5 +414,41 @@ test.describe("Wiki page links", { tag: ["@project"] }, () => {
 
     await page.getByTestId("wiki-backlinks").getByRole("link", { name: "Onboarding" }).click();
     await expect(wiki.title).toHaveText("Onboarding");
+  });
+});
+
+test.describe("Work items in wiki pages", { tag: ["@project"] }, () => {
+  test("are linked from their keys, and list the pages that name them", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `i${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WI ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Item Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKI', $1, $2) RETURNING id`,
+      [`Items ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const items = new ProjectItemsPage(page);
+    await items.goto(projectId);
+    await items.create("Ship it");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Plans", "Waiting on WKI-1 before we start.");
+
+    await wiki.body.getByRole("link", { name: "WKI-1" }).click();
+    await page.getByTestId("item-wiki-pages").getByRole("link", { name: "Plans" }).click();
+    await expect(wiki.title).toHaveText("Plans");
   });
 });

@@ -2094,6 +2094,7 @@ const fa: Translation = {
   wikiDraftRestored: 'این‌ها تغییرات ذخیره‌نشده شما از {date:string} است.',
   wikiDraftStale: 'صفحه پس از آن ذخیره شده است، بنابراین هنگام ذخیره ابتدا آن نسخه را می‌بینید.',
   wikiBacklinks: 'صفحه‌هایی که به اینجا پیوند دارند',
+  workItemWikiPages: 'صفحه‌های ویکی',
   richTextQuote: 'نقل قول',
   richTextCode: 'بلوک کد',
   richTextBold: 'پررنگ',

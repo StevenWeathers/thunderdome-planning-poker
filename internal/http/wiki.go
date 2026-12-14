@@ -219,6 +219,30 @@ func (s *Service) wikiRequest(w http.ResponseWriter, r *http.Request, pathName s
 	return access, true
 }
 
+// viewerID is who is asking, empty for a global admin, who can open everything
+func viewerID(r *http.Request) string {
+	if userType, _ := r.Context().Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return ""
+	}
+	userID, _ := r.Context().Value(contextKeyUserID).(string)
+
+	return userID
+}
+
+// sendWikiPage answers with a page, along with the work items it names that the reader can open
+func (s *Service) sendWikiPage(w http.ResponseWriter, r *http.Request, page *thunderdome.WikiPage) {
+	if s.Config.FeatureProject {
+		items, err := s.WikiDataSvc.LinkedItems(r.Context(), page.ID, viewerID(r))
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki linked items", err)
+			return
+		}
+		page.Items = items
+	}
+
+	s.Success(w, r, http.StatusOK, page, nil)
+}
+
 // wikiPage gets the owner's wiki and the page the path names, answering for itself when it can't
 func (s *Service) wikiPage(w http.ResponseWriter, r *http.Request, pathName string) (access wikiAccess, wikiID string,
 	pageID string, ok bool,
@@ -283,6 +307,37 @@ func (s *Service) handleGetWikiMentionable(pathName string) http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, people, nil)
+	}
+}
+
+// handleGetItemWikiPages gets the wiki pages that name a work item
+//
+//	@Summary		Get Work Item Wiki Pages
+//	@Description	gets the wiki pages that name the work item by its key, of those the user can read
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the work item ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiItemPage}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/wiki-pages [get]
+func (s *Service) handleGetItemWikiPages() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+
+		pages, err := s.WikiDataSvc.ItemPages(r.Context(), ids[0], ids[1], viewerID(r))
+		if err != nil {
+			s.wikiFailure(w, r, "get item wiki pages", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, pages, nil)
 	}
 }
 
@@ -364,7 +419,7 @@ func (s *Service) handleGetWikiPage(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, page, nil)
+		s.sendWikiPage(w, r, page)
 	}
 }
 
@@ -427,7 +482,7 @@ func (s *Service) handleWikiPageCreate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, page, nil)
+		s.sendWikiPage(w, r, page)
 	}
 }
 
@@ -486,7 +541,7 @@ func (s *Service) handleWikiPageUpdate(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, page, nil)
+		s.sendWikiPage(w, r, page)
 	}
 }
 

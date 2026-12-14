@@ -1120,6 +1120,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		if a.Config.FeatureWiki {
 			// viewers read, and an archived project's pages can't be changed
 			a.wikiRoutes(router, prefix+"/api/projects/{projectId}/wiki", "projectId", projectUser, projectAdmin)
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/wiki-pages", projectUser(a.handleGetItemWikiPages()))
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))

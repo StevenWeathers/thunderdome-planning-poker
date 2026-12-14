@@ -2135,6 +2135,7 @@ const de: Translation = {
   wikiDraftRestored: 'Dies sind deine ungespeicherten Änderungen vom {date:string}.',
   wikiDraftStale: 'Die Seite wurde seitdem gespeichert, beim Speichern siehst du daher zuerst diese Version.',
   wikiBacklinks: 'Seiten, die hierher verlinken',
+  workItemWikiPages: 'Wiki-Seiten',
   richTextQuote: 'Zitat',
   richTextCode: 'Codeblock',
   richTextBold: 'Fett',

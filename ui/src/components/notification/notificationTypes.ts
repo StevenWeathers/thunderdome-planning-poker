@@ -1,6 +1,7 @@
 import { appRoutes } from '../../config';
 import { itemLookupName } from '../workitem/itemLookups';
 import { roadmapOwner } from '../roadmap/roadmapScope';
+import { wikiPagePath } from '../wiki/wikiPath';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { UserNotification } from '../../types/userNotification';
 
@@ -78,16 +79,7 @@ const retroComment = (message: (LL: TranslationFunctions, actor: string) => stri
 const wikiPage = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
     message(LL, data.actor || LL.commentDeletedUser()),
-  href: ({ referenceId, data }: UserNotification) => {
-    if (data.projectId) {
-      return `${appRoutes.projects}/${data.projectId}/wiki/${referenceId}`;
-    }
-    const department = data.departmentId ? `/department/${data.departmentId}` : '';
-    const organization = data.organizationId ? `${appRoutes.organization}/${data.organizationId}${department}` : '';
-    const team = data.teamId ? (organization ? `${organization}/team/` : `${appRoutes.team}/`) + data.teamId : '';
-
-    return `${team || organization}/wiki/${referenceId}`;
-  },
+  href: ({ referenceId, data }: UserNotification) => wikiPagePath(data, referenceId!),
 });
 
 const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>
