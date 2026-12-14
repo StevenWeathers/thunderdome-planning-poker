@@ -51,6 +51,29 @@ func TestRoadmapPath(t *testing.T) {
 	}
 }
 
+func TestWikiPagePath(t *testing.T) {
+	tests := []struct {
+		name string
+		in   thunderdome.QueuedItemEmail
+		want string
+	}{
+		{"project", thunderdome.QueuedItemEmail{PageID: "g", OwnerProjectID: "p"}, "projects/p/wiki/g"},
+		{"team of a department", thunderdome.QueuedItemEmail{PageID: "g", OwnerTeamID: "t", OwnerDepartmentID: "d",
+			OwnerOrgID: "o"}, "organization/o/department/d/team/t/wiki/g"},
+		{"team of an organization", thunderdome.QueuedItemEmail{PageID: "g", OwnerTeamID: "t", OwnerOrgID: "o"},
+			"organization/o/team/t/wiki/g"},
+		{"team", thunderdome.QueuedItemEmail{PageID: "g", OwnerTeamID: "t"}, "team/t/wiki/g"},
+		{"department", thunderdome.QueuedItemEmail{PageID: "g", OwnerDepartmentID: "d", OwnerOrgID: "o"},
+			"organization/o/department/d/wiki/g"},
+		{"organization", thunderdome.QueuedItemEmail{PageID: "g", OwnerOrgID: "o"}, "organization/o/wiki/g"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, wikiPagePath(tt.in))
+		})
+	}
+}
+
 func TestStoryboardEmail(t *testing.T) {
 	mention := thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeStoryboardMentioned, Actor: "Thor"}
 	reply := thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeStoryboardReply}

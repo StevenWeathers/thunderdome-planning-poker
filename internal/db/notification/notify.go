@@ -69,6 +69,15 @@ func projectAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
 }
 
+// wikiAudience is everyone who can read the page's wiki, and admins, unless the page is in the trash or its project
+// is archived
+func wikiAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki r ON r.id = wp.wiki_id
+		WHERE wp.id = ` + ref + ` AND wp.deleted_at IS NULL
+		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
+}
+
 // audienceOf gets who may be told of a notice of the type
 func audienceOf(notificationType string) (audience, error) {
 	switch {
@@ -82,6 +91,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return itemAudience, nil
 	case slices.Contains(thunderdome.ProjectNotificationTypes, notificationType):
 		return projectAudience, nil
+	case slices.Contains(thunderdome.WikiNotificationTypes, notificationType):
+		return wikiAudience, nil
 	default:
 		return nil, fmt.Errorf("no audience for notification type %q", notificationType)
 	}

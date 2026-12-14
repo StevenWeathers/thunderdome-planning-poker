@@ -46,6 +46,23 @@ describe('RichTextEditor', () => {
     expect(list.query()).toBeNull();
   });
 
+  it('offers them under the cursor in the page editor, which is too tall to list them below', async () => {
+    render(RichTextEditor, { label: 'Description', people, fullPage: true });
+    const textbox = page.getByRole('textbox', { name: 'Description' });
+
+    await userEvent.click(textbox);
+    await userEvent.keyboard('Ask @');
+    const list = page.getByRole('listbox', { name: 'Mention a person' });
+    await expect.element(list).toBeVisible();
+
+    await vi.waitFor(() => {
+      const line = textbox.element().querySelector('p')!.getBoundingClientRect();
+      const offered = list.element().getBoundingClientRect();
+      expect(offered.top).toBeGreaterThanOrEqual(line.top);
+      expect(offered.top - line.bottom).toBeLessThan(20);
+    });
+  });
+
   it('leaves an @ as typed once dismissed, or in an address', async () => {
     const onChange = vi.fn();
     render(RichTextEditor, { label: 'Description', onChange, people });

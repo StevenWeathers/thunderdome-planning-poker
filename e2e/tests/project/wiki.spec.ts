@@ -325,3 +325,53 @@ test.describe("Wiki drafts", { tag: ["@project"] }, () => {
     await expect.poll(drafts).toEqual([]);
   });
 });
+
+test.describe("Wiki mentions", { tag: ["@project", "@notifications"] }, () => {
+  test("notify the person named, who opens the page from the notification", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `m${uniqueSuffix()}`;
+    const author = await seeder.createUser(`WA ${run}`, `wiki-a-${run}@thunderdome.dev`);
+    const reader = await seeder.createUser(`WR ${run}`, `wiki-r-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1::uuid[])", [
+      [author.id, reader.id],
+    ]);
+    const team = await seeder.createUserTeam(`Mention Team ${run}`, author.id);
+    await seeder.addUserToTeam(reader.id, team.id, "MEMBER");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WIKI', $1, $2) RETURNING id`,
+      [`Mentions ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(author.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Onboarding");
+    await wiki.bodyField.click();
+    await page.keyboard.type(`Ask @WR ${run}`);
+    await page.getByRole("option", { name: `WR ${run}` }).click();
+    await wiki.saveButton.click();
+    await expect(wiki.body).toContainText(`Ask @WR ${run}`);
+
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+    await login.goto();
+    await login.login(reader.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    await page.getByTestId("user-notifications").click();
+    const notice = page.getByRole("dialog", { name: "Notifications" });
+    await expect(notice).toContainText(`WA ${run} mentioned you`);
+    await notice.getByRole("link", { name: /Onboarding/ }).click();
+
+    await expect(wiki.title).toHaveText("Onboarding");
+  });
+});

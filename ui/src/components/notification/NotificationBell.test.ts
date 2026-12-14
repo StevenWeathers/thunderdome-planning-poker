@@ -146,6 +146,23 @@ describe('header notifications', () => {
     await expect.element(dialog.getByRole('link', { name: /Sprint retro/ }).first()).toHaveAttribute('href', href);
   });
 
+  it.each([
+    [{ projectId: 'p1', teamId: '' }, '/projects/p1/wiki/g1'],
+    [{ teamId: 't1' }, '/team/t1/wiki/g1'],
+    [{ teamId: 't1', departmentId: 'd1', organizationId: 'o1' }, '/organization/o1/department/d1/team/t1/wiki/g1'],
+    [{ departmentId: 'd1', organizationId: 'o1' }, '/organization/o1/department/d1/wiki/g1'],
+    [{ organizationId: 'o1' }, '/organization/o1/wiki/g1'],
+  ])('leads from a mention in a wiki page to the page of %o', async (owner, href) => {
+    setup([
+      { ...invite, type: 'WIKI_MENTIONED', referenceId: 'g1', data: { name: 'Handbook', actor: 'Sam', ...owner } },
+    ]);
+    await page.getByTestId('user-notifications').click();
+
+    const dialog = page.getByRole('dialog', { name: 'Notifications' });
+    await expect.element(dialog.getByText('Sam mentioned you')).toBeVisible();
+    await expect.element(dialog.getByRole('link', { name: /Handbook/ }).first()).toHaveAttribute('href', href);
+  });
+
   it('opens the day and check-in a comment is on', async () => {
     setup([
       {

@@ -29,7 +29,11 @@ const (
 	NotificationTypeRetroReply            = "RETRO_REPLY"
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 	NotificationTypeProjectHealth         = "PROJECT_HEALTH"
+	NotificationTypeWikiMentioned         = "WIKI_MENTIONED"
 )
+
+// WikiNotificationTypes are the notifications about a wiki page, which their reference ID names
+var WikiNotificationTypes = []string{NotificationTypeWikiMentioned}
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
 var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
@@ -67,7 +71,7 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeItemAssigned:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
-		NotificationTypeRetroMentioned:
+		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply,
 		NotificationTypeRetroReply:
@@ -117,6 +121,8 @@ type QueuedItemEmail struct {
 	// RetroID and RetroName are of a retro comment. RetroItemID or RetroActionID is the feedback item or action item
 	// it is on.
 	RetroID, RetroName, RetroItemID, RetroActionID string
+	// PageID and PageTitle are of a wiki page. The IDs of the wiki's owner say where it is.
+	PageID, PageTitle string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

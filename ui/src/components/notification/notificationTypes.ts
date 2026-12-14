@@ -74,6 +74,22 @@ const retroComment = (message: (LL: TranslationFunctions, actor: string) => stri
   },
 });
 
+// about a wiki page, whose title is shown below the message
+const wikiPage = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId, data }: UserNotification) => {
+    if (data.projectId) {
+      return `${appRoutes.projects}/${data.projectId}/wiki/${referenceId}`;
+    }
+    const department = data.departmentId ? `/department/${data.departmentId}` : '';
+    const organization = data.organizationId ? `${appRoutes.organization}/${data.organizationId}${department}` : '';
+    const team = data.teamId ? (organization ? `${organization}/team/` : `${appRoutes.team}/`) + data.teamId : '';
+
+    return `${team || organization}/wiki/${referenceId}`;
+  },
+});
+
 const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>
   itemLookupName(
     { name: data.status, key: data.statusKey, isGlobal: data.statusGlobal === 'true' } as any,
@@ -113,6 +129,7 @@ export const notificationTypes: Record<string, NotificationType> = {
   // about a comment in a retro, whose name is shown below the message
   RETRO_MENTIONED: retroComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   RETRO_REPLY: retroComment((LL, actor) => LL.notificationItemReply({ actor })),
+  WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

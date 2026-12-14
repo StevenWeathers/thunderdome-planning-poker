@@ -243,6 +243,49 @@ func (s *Service) wikiPage(w http.ResponseWriter, r *http.Request, pathName stri
 	return access, wikiID, ids[0], true
 }
 
+// handleGetWikiMentionable gets the people who can be mentioned in a wiki's pages
+//
+//	@Summary		Get Wiki Mentionable People
+//	@Description	get those who can be mentioned in the pages of a wiki, which are those who can read it, for those who can write it
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiMentionable}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/mentionable [get]
+//	@Router			/teams/{teamId}/wiki/mentionable [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/mentionable [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/mentionable [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/mentionable [get]
+//	@Router			/organizations/{orgId}/wiki/mentionable [get]
+func (s *Service) handleGetWikiMentionable(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		// only those writing have a use for who there is
+		if access.viewer {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrViewerReadOnly.Error()))
+			return
+		}
+
+		people, err := s.WikiDataSvc.Mentionable(r.Context(), access.scope)
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki mentionable", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, people, nil)
+	}
+}
+
 // handleGetWikiPages gets the pages of a wiki
 //
 //	@Summary		Get Wiki Pages
@@ -1218,6 +1261,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 ) {
 	pages, trash, files := path+"/pages", path+"/trash", path+"/files"
 	router.Handle("GET "+pages, member(s.handleGetWikiPages(pathName)))
+	router.Handle("GET "+path+"/mentionable", member(s.handleGetWikiMentionable(pathName)))
 	router.Handle("POST "+pages, member(s.handleWikiPageCreate(pathName)))
 	router.Handle("GET "+pages+"/{pageId}", member(s.handleGetWikiPage(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))

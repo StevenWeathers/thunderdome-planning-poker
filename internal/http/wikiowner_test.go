@@ -163,6 +163,35 @@ func TestWikiOwnerAccess(t *testing.T) {
 	}
 }
 
+// only those who can write a wiki are told who there is to mention
+func TestWikiMentionable(t *testing.T) {
+	tests := []struct {
+		name  string
+		roles wikiOwnerRoles
+		want  int
+	}{
+		{"outsider", wikiOwnerRoles{}, http.StatusForbidden},
+		{"viewer", wikiOwnerRoles{team: "VIEWER"}, http.StatusForbidden},
+		{"member", wikiOwnerRoles{team: "MEMBER"}, http.StatusOK},
+		{"admin", wikiOwnerRoles{team: "ADMIN"}, http.StatusOK},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &wikiStub{wikiID: "w1"}
+			handler := wikiOwnerRouter(tt.roles, stub, Config{}, false)
+
+			rec := wikiOwnerDo(handler, http.MethodGet, "/api/teams/"+scopeTeamID+"/wiki/mentionable", "")
+
+			assert.Equal(t, tt.want, rec.Code, rec.Body.String())
+			if tt.want == http.StatusOK {
+				assert.Contains(t, rec.Body.String(), `"name":"Ada"`)
+			} else {
+				assert.Zero(t, stub.calls)
+			}
+		})
+	}
+}
+
 func TestWikiOwnerImages(t *testing.T) {
 	// larger than the limit on JSON requests
 	large := string(pngHeader) + strings.Repeat("x", int(2*maxJSONRequestBodyBytes))
