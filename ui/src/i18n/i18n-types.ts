@@ -8423,6 +8423,10 @@ type RootTranslation = {
 	 */
 	wikiDraftStale: string
 	/**
+	 * P​a​g​e​s​ ​l​i​n​k​i​n​g​ ​h​e​r​e
+	 */
+	wikiBacklinks: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -9233,6 +9237,10 @@ type RootTranslation = {
 	 * M​e​n​t​i​o​n​ ​a​ ​p​e​r​s​o​n
 	 */
 	richTextMention: string
+	/**
+	 * L​i​n​k​ ​t​o​ ​a​ ​p​a​g​e
+	 */
+	richTextPageLink: string
 	/**
 	 * {​a​c​t​o​r​}​ ​a​s​s​i​g​n​e​d​ ​y​o​u​ ​a​ ​w​o​r​k​ ​i​t​e​m
 	 * @param {string} actor
@@ -22750,6 +22758,10 @@ export type TranslationFunctions = {
 	 */
 	wikiDraftStale: () => LocalizedString
 	/**
+	 * Pages linking here
+	 */
+	wikiBacklinks: () => LocalizedString
+	/**
 	 * Quote
 	 */
 	richTextQuote: () => LocalizedString
@@ -23533,6 +23545,10 @@ export type TranslationFunctions = {
 	 * Mention a person
 	 */
 	richTextMention: () => LocalizedString
+	/**
+	 * Link to a page
+	 */
+	richTextPageLink: () => LocalizedString
 	/**
 	 * {actor} assigned you a work item
 	 */

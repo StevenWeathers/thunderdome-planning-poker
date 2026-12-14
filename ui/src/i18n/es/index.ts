@@ -2116,6 +2116,7 @@ const es: Translation = {
   wikiDraftDiscard: 'Descartar borrador',
   wikiDraftRestored: 'Estos son tus cambios sin guardar del {date:string}.',
   wikiDraftStale: 'La página se ha guardado desde entonces, así que al guardar verás primero esa versión.',
+  wikiBacklinks: 'Páginas que enlazan aquí',
   richTextQuote: 'Cita',
   richTextCode: 'Bloque de código',
   richTextBold: 'Negrita',
@@ -2318,6 +2319,7 @@ const es: Translation = {
   workItemUnwatch: 'Dejar de seguir',
   workItemWatchError: 'No se pudo cargar o cambiar el seguimiento.',
   richTextMention: 'Mencionar a una persona',
+  richTextPageLink: 'Enlazar a una página',
   notificationItemAssigned: '{actor:string} le asignó un elemento de trabajo',
   itemEmailTitle: 'Notificaciones por correo',
   itemEmailDescription:

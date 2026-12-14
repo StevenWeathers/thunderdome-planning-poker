@@ -54,16 +54,19 @@
     flush?: boolean;
     /** who can be mentioned by typing @ */
     people?: { id: string; name: string }[];
+    /** what can be linked to by typing [[ */
+    pageLinks?: { id: string; title: string; url: string }[];
     /** grows with what is written instead of scrolling within itself, keeping the toolbar in view */
     fullPage?: boolean;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], fullPage = false }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false }: Props = $props();
 
   const listId = $props.id();
   // what follows the @ or / at the cursor, null when there is none
   let mention = $state<string | null>(null);
   let command = $state<string | null>(null);
+  let pageQuery = $state<string | null>(null);
   let dismissed = $state(false);
   let active = $state(0);
 
@@ -101,6 +104,18 @@
   const suggestions = $derived.by((): Suggestion[] => {
     if (dismissed) {
       return [];
+    }
+    if (pageQuery !== null) {
+      const query = pageQuery.toLocaleLowerCase();
+
+      return pageLinks
+        .filter(link => link.title.toLocaleLowerCase().includes(query))
+        .slice(0, 8)
+        .map(link => ({
+          id: link.id,
+          label: link.title,
+          choose: () => editor?.insertPageLink(link.url, link.title),
+        }));
     }
     if (mention !== null) {
       const query = mention.toLocaleLowerCase();
@@ -153,6 +168,7 @@
     // moves with what is typed
     void mention;
     void command;
+    void pageQuery;
     const selection = window.getSelection();
     if (!fullPage || !list || !selection?.rangeCount) {
       return;
@@ -337,6 +353,7 @@
       onFiles: takeFiles,
       onMention: query => (mention = track(query, mention)),
       onCommand: query => (command = track(query, command)),
+      onPageLink: query => (pageQuery = track(query, pageQuery)),
       onMentionKey: handleSuggestionKey,
     });
 
@@ -670,7 +687,11 @@
       bind:this={list}
       id={listId}
       role="listbox"
-      aria-label={mention !== null ? $LL.richTextMention() : $LL.richTextCommands()}
+      aria-label={pageQuery !== null
+        ? $LL.richTextPageLink()
+        : mention !== null
+          ? $LL.richTextMention()
+          : $LL.richTextCommands()}
       class="max-h-48 overflow-y-auto border-gray-300 dark:border-gray-600 {fullPage
         ? 'absolute z-20 w-64 max-w-full rounded-lg border bg-white shadow-lg dark:bg-gray-900'
         : 'border-t'}"

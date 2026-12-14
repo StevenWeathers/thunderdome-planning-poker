@@ -2105,6 +2105,7 @@ const en: BaseTranslation = {
   wikiDraftDiscard: 'Discard draft',
   wikiDraftRestored: 'These are your unsaved changes from {date:string}.',
   wikiDraftStale: 'The page has been saved since, so saving will show you that version first.',
+  wikiBacklinks: 'Pages linking here',
   richTextQuote: 'Quote',
   richTextCode: 'Code block',
   richTextBold: 'Bold',
@@ -2305,6 +2306,7 @@ const en: BaseTranslation = {
   workItemUnwatch: 'Stop watching',
   workItemWatchError: 'Failed to load or change watching.',
   richTextMention: 'Mention a person',
+  richTextPageLink: 'Link to a page',
   notificationItemAssigned: '{actor:string} assigned you a work item',
   itemEmailTitle: 'Email notifications',
   itemEmailDescription:

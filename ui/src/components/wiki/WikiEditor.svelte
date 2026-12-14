@@ -21,12 +21,14 @@
     uploadFile?: (file: File) => Promise<UploadedFile>;
     /** who can be mentioned by typing @ in rich text */
     people?: { id: string; name: string }[];
+    /** the pages that can be linked to by typing [[ in rich text */
+    pageLinks?: { id: string; title: string; url: string }[];
     onBusy?: (busy: boolean) => void;
     /** what saving the page would send */
     onChange: (content: WikiContent) => void;
   }
 
-  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], onBusy = () => {}, onChange }: Props = $props();
+  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], pageLinks = [], onBusy = () => {}, onChange }: Props = $props();
 
   const initial = untrack(() => content);
   let mode = $state<WikiFormat>(initial.format);
@@ -230,6 +232,7 @@
               {uploadImage}
               {uploadFile}
               {people}
+              {pageLinks}
               onBusy={setBusy}
               onChange={(next: string) => (html = next)}
             />

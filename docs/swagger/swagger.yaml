@@ -7188,6 +7188,12 @@ definitions:
     type: object
   thunderdome.WikiPage:
     properties:
+      backlinks:
+        description: Backlinks are the other pages of the wiki that link to this one,
+          by title
+        items:
+          $ref: '#/definitions/thunderdome.WikiPageLink'
+        type: array
       bodyHtml:
         description: BodyHTML is sanitized
         type: string
@@ -7218,6 +7224,13 @@ definitions:
         description: Version goes up with each save, which must say the one it started
           from
         type: integer
+    type: object
+  thunderdome.WikiPageLink:
+    properties:
+      id:
+        type: string
+      title:
+        type: string
     type: object
   thunderdome.WikiPageSummary:
     properties:

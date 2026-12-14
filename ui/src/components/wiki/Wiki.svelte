@@ -84,6 +84,13 @@
       ? wikiFileUploader(xfetch, notifications, imagePrefix ?? apiPrefix, files.maxFileBytes)
       : undefined,
   );
+  // the other pages, which a new one has no ID among
+  const pageLinks = $derived(
+    (pages ?? [])
+      .filter(other => !form?.version || other.id !== page?.id)
+      .map(other => ({ id: other.id, title: other.title, url: `${basePath}/${other.id}` })),
+  );
+
   // who can be mentioned, asked for once something is being written
   let people = $state.raw<{ id: string; name: string }[]>([]);
   let asked = '';
@@ -585,6 +592,7 @@
             {uploadImage}
             {uploadFile}
             {people}
+            {pageLinks}
             onBusy={(busy: boolean) => (uploading = busy)}
             onChange={(next: WikiContent) => (content = next)}
           />
@@ -705,6 +713,18 @@
         <RichText html={page.bodyHtml} testid="wiki-body" />
       {:else}
         <p class="text-gray-500 dark:text-gray-400">{$LL.wikiPageEmpty()}</p>
+      {/if}
+      {#if page.backlinks?.length}
+        <section class="mt-8 border-t border-gray-300 pt-3 dark:border-gray-600" data-testid="wiki-backlinks">
+          <h3 class="mb-1 font-semibold dark:text-white">{$LL.wikiBacklinks()}</h3>
+          <ul>
+            {#each page.backlinks as link (link.id)}
+              <li>
+                <a class="text-blue-600 hover:underline dark:text-sky-400" href="{basePath}/{link.id}">{link.title}</a>
+              </li>
+            {/each}
+          </ul>
+        </section>
       {/if}
     {:else if missing || inTrash}
       <p data-testid="wiki-missing">{$LL.wikiPageMissing()}</p>

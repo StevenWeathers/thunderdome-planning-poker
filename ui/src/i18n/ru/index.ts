@@ -2105,6 +2105,7 @@ const ru: Translation = {
   wikiDraftDiscard: 'Удалить черновик',
   wikiDraftRestored: 'Это ваши несохранённые изменения от {date:string}.',
   wikiDraftStale: 'С тех пор страницу сохраняли, поэтому при сохранении сначала будет показана та версия.',
+  wikiBacklinks: 'Страницы, ссылающиеся сюда',
   richTextQuote: 'Цитата',
   richTextCode: 'Блок кода',
   richTextBold: 'Жирный',
@@ -2307,6 +2308,7 @@ const ru: Translation = {
   workItemUnwatch: 'Не следить',
   workItemWatchError: 'Не удалось загрузить или изменить отслеживание.',
   richTextMention: 'Упомянуть человека',
+  richTextPageLink: 'Ссылка на страницу',
   notificationItemAssigned: '{actor:string} назначает вам рабочий элемент',
   itemEmailTitle: 'Уведомления по почте',
   itemEmailDescription:

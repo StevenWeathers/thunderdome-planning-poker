@@ -38,6 +38,8 @@ export type WikiPage = WikiPageSummary & {
   createdById: string;
   updatedByName: string;
   updatedAt: string;
+  /** the other pages of the wiki that link to this one */
+  backlinks?: { id: string; title: string }[];
 };
 
 export type WikiPageVersionSummary = {
