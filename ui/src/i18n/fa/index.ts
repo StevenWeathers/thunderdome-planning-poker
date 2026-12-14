@@ -2869,6 +2869,18 @@ const fa: Translation = {
   projectImportSourceLinear: 'اتصال Linear',
   projectImportLinearTeam: 'تیم Linear',
   projectImportNoLinearConnection: 'هیچ اتصال فعال Linear ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
+  projectImportSourceTrelloConnection: 'اتصال Trello',
+  projectImportTrelloBoard: 'برد Trello',
+  projectImportNoTrelloConnection: 'هیچ اتصال فعال Trello ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره متصل کنید.',
+  trelloSearchBoardSearch: 'جستجوی بردها',
+  connectionApiKey: 'کلید API',
+  connectionApiKeyHintTrello:
+    'آن را در trello.com/power-ups/admin بسازید: یک Power-Up ایجاد کنید و سپس کلید API آن را تولید کنید',
+  connectionTokenHintTrello:
+    'توکنی که برای آن کلید API ساخته شده است. به‌صورت رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  connectionTrelloTokenLink: 'دریافت توکن فقط‌خواندنی از Trello',
+  projectImportTrelloConnectionIntro:
+    'کارت‌های یک برد Trello را همراه با فایل‌هایشان به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. کارت‌هایی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط کارت‌های جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',
   connectionName: 'نام',
   connectionNameHint: 'اختیاری، اگر خالی بماند از نشانی استفاده می‌شود',

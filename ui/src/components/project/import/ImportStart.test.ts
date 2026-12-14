@@ -221,3 +221,27 @@ describe('ImportStart Jira XML source', () => {
     await expect.element(page.getByTestId('import-file-read')).toBeDisabled();
   });
 });
+
+describe('ImportStart from Trello', () => {
+  it('offers Trello connections, and starts reading the board chosen', async () => {
+    const list = [...connections, { id: 't1', provider: 'trello', name: 'Boards', status: 'ok' }];
+    const { xfetch, onstarted } = setup(
+      { [`GET ${base}/t1/projects?query=`]: () => json([{ key: '65b000000000000000000001', name: 'Product' }]) },
+      list,
+    );
+
+    await userEvent.click(page.getByRole('radio', { name: 'Trello connection' }));
+
+    await expect.element(page.getByText('Copy the cards of a Trello board', { exact: false })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Work' }).query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 't1');
+    await expect.element(page.getByRole('option', { name: 'Product', exact: true })).toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText('Trello board', { exact: true }), '65b000000000000000000001');
+    await userEvent.click(page.getByTestId('import-read'));
+
+    await vi.waitFor(() => expect(onstarted).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/imports', {
+      body: { connectionId: 't1', containerKey: '65b000000000000000000001' },
+    });
+  });
+});

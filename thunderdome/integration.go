@@ -13,6 +13,7 @@ const (
 	ProviderGitLab               = "gitlab"
 	ProviderForgejo              = "forgejo"
 	ProviderLinear               = "linear"
+	ProviderTrello               = "trello"
 	ProviderConfluenceCloud      = "confluence_cloud"
 	ProviderConfluenceDataCenter = "confluence_data_center"
 )

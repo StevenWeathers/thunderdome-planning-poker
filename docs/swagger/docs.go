@@ -32514,7 +32514,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/imports": {
             "post": {
-                "description": "starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project, a Forgejo repository or a Linear team, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
+                "description": "starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project, a Forgejo repository, a Linear team or a Trello board, into a project, with the\nperson's own connection. The issues are read first, so that they can be looked at before anything is\nwritten. A project has one import at a time. Needs the project's owner to be subscribed. API keys\ncan't be used.",
                 "produces": [
                     "application/json"
                 ],

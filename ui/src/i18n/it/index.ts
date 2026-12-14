@@ -2911,6 +2911,17 @@ const it: Translation = {
   projectImportLinearTeam: 'Team Linear',
   projectImportNoLinearConnection:
     'Non hai nessuna connessione Linear funzionante. Prima aggiungine una o ricollegala dal tuo profilo.',
+  projectImportSourceTrelloConnection: 'Connessione Trello',
+  projectImportTrelloBoard: 'Bacheca Trello',
+  projectImportNoTrelloConnection:
+    'Non hai nessuna connessione Trello funzionante. Prima aggiungine una o ricollegala dal tuo profilo.',
+  trelloSearchBoardSearch: 'Cerca bacheche',
+  connectionApiKey: 'Chiave API',
+  connectionApiKeyHintTrello: 'Creala su trello.com/power-ups/admin: crea un Power-Up, poi genera la sua chiave API',
+  connectionTokenHintTrello: 'Un token creato per quella chiave API. Archiviato cifrato e mai più mostrato',
+  connectionTrelloTokenLink: 'Ottieni da Trello un token di sola lettura',
+  projectImportTrelloConnectionIntro:
+    'Copia le schede di una bacheca Trello, con i loro file, in questo progetto come elementi di lavoro. È una copia una tantum, non una sincronizzazione. Le schede importate in precedenza restano intatte e vengono aggiunte solo quelle nuove. Nessuno viene notificato.',
   connectionsLoginRequired: 'Accedi per collegare altri strumenti',
   connectionName: 'Nome',
   connectionNameHint: 'Facoltativo, se vuoto viene usato l’indirizzo',

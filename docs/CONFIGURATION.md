@@ -508,7 +508,7 @@ Thunderdome features [Open Telemetry](https://opentelemetry.io/) tracing to aid 
 
 ## File storage
 
-Images, such as those uploaded into work items or copied from Jira, GitHub, GitLab, Forgejo or Linear, are kept in the database unless you say otherwise,
+Images, such as those uploaded into work items or copied from Jira, GitHub, GitLab, Forgejo, Linear or Trello, are kept in the database unless you say otherwise,
 which needs nothing but PostgreSQL. A site with many images can keep them in a directory or in an S3 compatible bucket
 instead, which keeps the database small and its backups quick.
 

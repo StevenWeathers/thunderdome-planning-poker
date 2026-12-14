@@ -20,15 +20,16 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'csv' | 'jira_xml' | 'trello_json';
+  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'trello' | 'csv' | 'jira_xml' | 'trello_json';
 
-  // what can be imported from, besides a connection to Jira, GitHub, GitLab, Forgejo or Linear, is up to the instance
+  // what can be imported from, besides a connection to Jira, GitHub, GitLab, Forgejo, Linear or Trello, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
     { id: 'jira', label: $LL.projectImportSourceJira() },
     { id: 'github', label: $LL.projectImportSourceGitHub() },
     { id: 'gitlab', label: $LL.projectImportSourceGitLab() },
     { id: 'forgejo', label: $LL.projectImportSourceForgejo() },
     { id: 'linear', label: $LL.projectImportSourceLinear() },
+    { id: 'trello', label: $LL.projectImportSourceTrelloConnection() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
     ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
     { id: 'trello_json', label: $LL.projectImportSourceTrello() },
@@ -80,11 +81,13 @@
     {/key}
   {:else}
     <form onsubmit={start} class="space-y-4" data-testid="import-start">
-      <p class="text-gray-700 dark:text-gray-300">{$LL.projectImportIntro()}</p>
+      <p class="text-gray-700 dark:text-gray-300">
+        {source === 'trello' ? $LL.projectImportTrelloConnectionIntro() : $LL.projectImportIntro()}
+      </p>
 
       {#key source}
         <JiraProjectPicker
-          provider={source === 'github' || source === 'gitlab' || source === 'forgejo' || source === 'linear' ? source : 'jira'}
+          provider={source === 'github' || source === 'gitlab' || source === 'forgejo' || source === 'linear' || source === 'trello' ? source : 'jira'}
           bind:connectionId bind:containerKey {xfetch} {notifications} />
       {/key}
 

@@ -2884,6 +2884,17 @@ const en: BaseTranslation = {
   projectImportLinearTeam: 'Linear team',
   projectImportNoLinearConnection:
     'You have no Linear connection that works. Add or reconnect one on your profile first.',
+  projectImportSourceTrelloConnection: 'Trello connection',
+  projectImportTrelloBoard: 'Trello board',
+  projectImportNoTrelloConnection:
+    'You have no Trello connection that works. Add or reconnect one on your profile first.',
+  trelloSearchBoardSearch: 'Search boards',
+  connectionApiKey: 'API key',
+  connectionApiKeyHintTrello: 'Make one at trello.com/power-ups/admin: create a Power-Up, then generate its API key',
+  connectionTokenHintTrello: 'A token made for that API key. Stored encrypted and never shown again',
+  connectionTrelloTokenLink: 'Get a read only token from Trello',
+  projectImportTrelloConnectionIntro:
+    'Copy the cards of a Trello board into this project as work items, with their files. This is a one time copy, not a sync. Cards imported before are left alone and only new ones are added. Nobody is notified.',
   connectionsLoginRequired: 'Log in to connect other tools',
   connectionName: 'Name',
   connectionNameHint: 'Optional, the address is used when left empty',

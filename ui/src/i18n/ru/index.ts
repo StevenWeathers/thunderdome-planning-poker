@@ -2889,6 +2889,19 @@ const ru: Translation = {
   projectImportLinearTeam: 'Команда Linear',
   projectImportNoLinearConnection:
     'У вас нет работающего подключения к Linear. Сначала добавьте или переподключите его в своём профиле.',
+  projectImportSourceTrelloConnection: 'Подключение к Trello',
+  projectImportTrelloBoard: 'Доска Trello',
+  projectImportNoTrelloConnection:
+    'У вас нет работающего подключения к Trello. Сначала добавьте или переподключите его в своём профиле.',
+  trelloSearchBoardSearch: 'Поиск досок',
+  connectionApiKey: 'Ключ API',
+  connectionApiKeyHintTrello:
+    'Создайте его на trello.com/power-ups/admin: создайте Power-Up, затем сгенерируйте его ключ API',
+  connectionTokenHintTrello:
+    'Токен, созданный для этого ключа API. Хранится в зашифрованном виде и больше не показывается',
+  connectionTrelloTokenLink: 'Получить в Trello токен только для чтения',
+  projectImportTrelloConnectionIntro:
+    'Скопируйте карточки доски Trello вместе с файлами в этот проект в виде рабочих элементов. Это однократное копирование, а не синхронизация. Ранее импортированные карточки не трогаются, добавляются только новые. Никто не получает уведомлений.',
   connectionsLoginRequired: 'Войдите, чтобы подключить другие инструменты',
   connectionName: 'Название',
   connectionNameHint: 'Необязательно, если оставить пустым, будет использован адрес',

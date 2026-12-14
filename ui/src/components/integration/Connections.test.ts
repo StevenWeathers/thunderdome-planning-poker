@@ -16,6 +16,7 @@ const providers = [
   { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false },
   { id: 'forgejo', name: 'Forgejo / Gitea', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
+  { id: 'trello', name: 'Trello', requiresHttps: true, accountRequired: true, readOnly: true },
   { id: 'confluence_data_center', name: 'Confluence Data Center', requiresHttps: false, accountRequired: false },
 ];
 
@@ -175,6 +176,34 @@ describe('Connections component', () => {
       address: 'https://linear.app',
       token: 'lin_api_secret',
       allowWrite: true,
+    });
+  });
+
+  it('connects Trello with an API key and a token made for it', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'trello');
+
+    expect(page.getByLabelText('Address').query()).toBeNull();
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    expect(page.getByLabelText('Allow Thunderdome to update issues').query()).toBeNull();
+    await userEvent.fill(page.getByLabelText('API key'), 'trellokey');
+    await expect
+      .element(page.getByRole('link', { name: 'Get a read only token from Trello' }))
+      .toHaveAttribute(
+        'href',
+        expect.stringContaining('scope=read&response_type=token&name=Thunderdome&key=trellokey'),
+      );
+    await userEvent.fill(page.getByLabelText('Access token'), 'trellotoken');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'trello',
+      address: 'https://trello.com',
+      account: 'trellokey',
+      token: 'trellotoken',
     });
   });
 
