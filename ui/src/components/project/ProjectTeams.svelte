@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import EntityTile from '../global/EntityTile.svelte';
+  import { logoSrc } from '../global/entityColor';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import Modal from '../global/Modal.svelte';
@@ -83,9 +85,12 @@
   <ul class="flex flex-col gap-2">
     {#each teams as team (team.id)}
       <li class="flex items-center justify-between gap-4 rounded-lg bg-white dark:bg-gray-800 shadow p-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <EntityTile name={team.name} color={team.color} logo={logoSrc(`/api/teams/${team.id}`, team.logoVersion)} size="xl" />
         <span class="min-w-0 break-words font-semibold dark:text-white" data-testid="project-team-name">
           {teamLabel(team)}
         </span>
+        </div>
         {#if isAdmin}
           <HollowButton color="red" onClick={() => (removeTeamId = team.id)}>{$LL.remove()}</HollowButton>
         {/if}

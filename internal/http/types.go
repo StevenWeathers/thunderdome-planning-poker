@@ -113,7 +113,9 @@ type Config struct {
 	FeatureProjectImageUploads bool
 	// Whether people can upload a picture to be their avatar
 	FeatureUserAvatarUploads bool
-	FeatureStoryImageImport  bool
+	// Whether projects, teams, organizations and departments can upload a logo
+	FeatureLogoUploads      bool
+	FeatureStoryImageImport bool
 	// Whether files can be attached to work items, which needs them kept outside the database, and the most a file and
 	// a project's files may be, in bytes
 	FeatureProjectAttachments bool
@@ -242,6 +244,8 @@ type Service struct {
 	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
 	RoadmapDataSvc             RoadmapDataSvc
+	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
+	EntityLogoDataSvc EntityLogoDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -412,8 +416,8 @@ type OrganizationDataSvc interface {
 	OrganizationPathExists(ctx context.Context, orgID string, departmentID string, teamID string) (bool, error)
 	OrganizationUserRole(ctx context.Context, userID string, orgID string) (string, error)
 	OrganizationListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserOrganization
-	OrganizationCreate(ctx context.Context, userID string, orgName string) (*thunderdome.Organization, error)
-	OrganizationUpdate(ctx context.Context, orgID string, orgName string) (*thunderdome.Organization, error)
+	OrganizationCreate(ctx context.Context, userID string, orgName string, color string) (*thunderdome.Organization, error)
+	OrganizationUpdate(ctx context.Context, orgID string, orgName string, color string) (*thunderdome.Organization, error)
 	OrganizationUserList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.OrganizationUser
 	OrganizationAddUser(ctx context.Context, orgID string, userID string, Role string) (string, error)
 	OrganizationUpsertUser(ctx context.Context, orgID string, userID string, Role string) (string, error)
@@ -427,7 +431,7 @@ type OrganizationDataSvc interface {
 	OrganizationGetUserPendingInvites(ctx context.Context, email string) ([]thunderdome.OrganizationUserInvite, error)
 	OrganizationTeamList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.Team
 	OrganizationTeamListByUser(ctx context.Context, orgID string, userID string, limit int, offset int) []*thunderdome.Team
-	OrganizationTeamCreate(ctx context.Context, orgID string, teamName string) (*thunderdome.Team, error)
+	OrganizationTeamCreate(ctx context.Context, orgID string, teamName string, color string) (*thunderdome.Team, error)
 	OrganizationTeamUserRole(ctx context.Context, userID string, orgID string, teamID string) (string, string, error)
 	OrganizationDelete(ctx context.Context, orgID string) error
 	OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization
@@ -438,11 +442,11 @@ type OrganizationDataSvc interface {
 	DepartmentGetByID(ctx context.Context, departmentID string) (*thunderdome.Department, error)
 	OrganizationDepartmentList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.Department
 	OrganizationDepartmentListByUser(ctx context.Context, orgID string, userID string, limit int, offset int) []*thunderdome.Department
-	DepartmentCreate(ctx context.Context, orgID string, orgName string) (*thunderdome.Department, error)
-	DepartmentUpdate(ctx context.Context, deptID string, deptName string) (*thunderdome.Department, error)
+	DepartmentCreate(ctx context.Context, orgID string, orgName string, color string) (*thunderdome.Department, error)
+	DepartmentUpdate(ctx context.Context, deptID string, deptName string, color string) (*thunderdome.Department, error)
 	DepartmentTeamList(ctx context.Context, departmentID string, limit int, offset int) []*thunderdome.Team
 	DepartmentTeamListByUser(ctx context.Context, departmentID string, userID string, limit int, offset int) []*thunderdome.Team
-	DepartmentTeamCreate(ctx context.Context, departmentID string, teamName string) (*thunderdome.Team, error)
+	DepartmentTeamCreate(ctx context.Context, departmentID string, teamName string, color string) (*thunderdome.Team, error)
 	DepartmentUserList(ctx context.Context, departmentID string, limit int, offset int) []*thunderdome.DepartmentUser
 	DepartmentAddUser(ctx context.Context, departmentID string, userID string, Role string) (string, error)
 	DepartmentUpsertUser(ctx context.Context, departmentID string, userID string, Role string) (string, error)
@@ -465,8 +469,8 @@ type TeamDataSvc interface {
 	TeamGetByID(ctx context.Context, teamID string) (*thunderdome.Team, error)
 	TeamListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
 	TeamListByUserNonOrg(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserTeam
-	TeamCreate(ctx context.Context, userID string, teamName string) (*thunderdome.Team, error)
-	TeamUpdate(ctx context.Context, teamID string, teamName string) (*thunderdome.Team, error)
+	TeamCreate(ctx context.Context, userID string, teamName string, color string) (*thunderdome.Team, error)
+	TeamUpdate(ctx context.Context, teamID string, teamName string, color string) (*thunderdome.Team, error)
 	TeamUpdateCheckinTimezone(ctx context.Context, teamID string, timezone string) error
 	TeamAddUser(ctx context.Context, teamID string, userID string, role string) (string, error)
 	TeamUserList(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.TeamUser, int, error)
@@ -492,6 +496,13 @@ type TeamDataSvc interface {
 	TeamIsSubscribed(ctx context.Context, teamID string) (bool, error)
 	GetTeamMetrics(ctx context.Context, teamID string) (*thunderdome.TeamMetrics, error)
 	TeamUserRolesByUserID(ctx context.Context, userID string, teamID string) (*thunderdome.UserTeamRoleInfo, error)
+}
+
+// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
+type EntityLogoDataSvc interface {
+	SetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string, logo thunderdome.EntityLogo) (int64, error)
+	GetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) (*thunderdome.EntityLogo, error)
+	DeleteLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) error
 }
 
 type SubscriptionDataSvc interface {

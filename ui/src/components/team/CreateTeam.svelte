@@ -3,20 +3,27 @@
   import SolidButton from '../global/SolidButton.svelte';
   import LL from '../../i18n/i18n-svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import ColorPicker from '../forms/ColorPicker.svelte';
   import { onMount } from 'svelte';
 
   interface Props {
     teamName?: string;
+    color?: string;
     toggleCreate?: any;
     handleCreate?: any;
   }
 
-  let { teamName = $bindable(''), toggleCreate = () => {}, handleCreate = () => {} }: Props = $props();
+  let {
+    teamName = $bindable(''),
+    color = $bindable('gray'),
+    toggleCreate = () => {},
+    handleCreate = () => {},
+  }: Props = $props();
 
   function onSubmit(e: SubmitEvent) {
     e.preventDefault();
 
-    handleCreate(teamName);
+    handleCreate(teamName, color);
   }
 
   let createDisabled = $derived(teamName === '');
@@ -41,6 +48,10 @@
         name="teamName"
         required
       />
+    </div>
+
+    <div class="mb-4">
+      <ColorPicker bind:value={color} name="teamColor" />
     </div>
 
     <div>

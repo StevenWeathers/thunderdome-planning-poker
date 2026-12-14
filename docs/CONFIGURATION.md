@@ -37,6 +37,7 @@ located in one of:
   - [Outbound webhooks](#outbound-webhooks)
   - [MCP server](#mcp-server)
   - [Uploaded avatars](#uploaded-avatars)
+  - [Colors and logos](#colors-and-logos-for-projects-teams-organizations-and-departments)
   - [Avatar Service configuration](#avatar-service-configuration)
 
 ### Example yaml configuration file
@@ -688,6 +689,7 @@ needs.
 | `feature.wiki_public_links`             | FEATURE_WIKI_PUBLIC_LINKS             | Let admins of a wiki give a page a link that anyone who has it reads without signing in. Needs `feature.wiki`. Turning it off stops every link | false |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions and wiki pages. They are kept where [file storage](#file-storage) says. In work items it needs `feature.project`             | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |
+| `feature.logo_uploads` | FEATURE_LOGO_UPLOADS | Allow logos to be uploaded for projects, teams, organizations and departments. See [Colors and logos](#colors-and-logos-for-projects-teams-organizations-and-departments) | false |
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.
@@ -780,6 +782,22 @@ avatar service again, whatever people uploaded before.
 - With `config.subscriptions_enabled`, uploading needs an active subscription, which includes belonging to a subscribed
   team or organization. A picture already uploaded stays when a subscription ends, and the user and global admins can
   remove it. Admins remove one from the user's profile in the admin user list.
+
+### Colors and logos for projects, teams, organizations and departments
+
+Each of these has a color from the same palette as work item labels (gray and 17 others). It is gray unless set, shown
+as a tile of initials (a colored project key for projects), and can be set by whoever can edit the project, team,
+organization or department. In the API it is the `color` field; leaving it out of an update keeps the current one.
+
+With `feature.logo_uploads` on, the same people can also upload a logo to show in place of the colored tile.
+
+- The logo can be a PNG, JPEG, GIF or WebP file of at most 2 MB and 8000 pixels either way. It is scaled down to fit a
+  256 pixel square, with transparent padding so none of it is cut off, and kept as a PNG.
+- It is kept where [file storage](#file-storage) says, and is covered by the `migrate-images` command and the sweep of
+  files nothing points to. It is removed along with what it belongs to, and is not inherited by teams or projects below.
+- With `config.subscriptions_enabled`, uploading needs an active subscription of the project, team or organization. A
+  logo already uploaded stays when a subscription ends, and the editors and global admins can remove it.
+- Turning it off stops uploads only; logos already uploaded stay shown and can still be removed.
 
 ### Avatar Service configuration
 

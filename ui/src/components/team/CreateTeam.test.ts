@@ -84,7 +84,7 @@ describe('CreateTeam component', () => {
     await userEvent.fill(input, 'Product Team');
     await button.click();
 
-    expect(handleCreate).toHaveBeenCalledWith('Product Team');
+    expect(handleCreate).toHaveBeenCalledWith('Product Team', 'gray');
     expect(handleCreate).toHaveBeenCalledTimes(1);
   });
 
@@ -101,5 +101,22 @@ describe('CreateTeam component', () => {
     await userEvent.fill(input, 'Operations');
 
     await expect.element(input).toHaveValue('Operations');
+  });
+
+  it('sends the color that was chosen', async () => {
+    const handleCreate = vi.fn();
+    const { container } = render(CreateTeam, { toggleCreate: vi.fn(), handleCreate });
+
+    await userEvent.fill(container.querySelector('input[name="teamName"]') as HTMLInputElement, 'Product Team');
+    await page.getByRole('radio', { name: 'Violet' }).click({ force: true });
+    await page.getByRole('button', { name: /save/i }).click();
+
+    expect(handleCreate).toHaveBeenCalledWith('Product Team', 'violet');
+  });
+
+  it('starts from the color it has', async () => {
+    render(CreateTeam, { toggleCreate: vi.fn(), handleCreate: vi.fn(), color: 'amber' });
+
+    await expect.element(page.getByRole('radio', { name: 'Amber' })).toBeChecked();
   });
 });

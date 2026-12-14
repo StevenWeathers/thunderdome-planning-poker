@@ -14,6 +14,8 @@
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
   import CreateProject from './CreateProject.svelte';
+  import ProjectKeyTag from '../global/ProjectKeyTag.svelte';
+  import { logoSrc } from '../global/entityColor';
   import ProjectFavoriteButton from './ProjectFavoriteButton.svelte';
   import TableFooter from '../table/TableFooter.svelte';
   import { AppConfig, appRoutes } from '../../config';
@@ -53,6 +55,8 @@
     id: string;
     projectKey: string;
     name: string;
+    color?: string;
+    logoVersion?: number;
     description?: string;
     organizationId?: string;
     departmentId?: string;
@@ -282,12 +286,11 @@
             <TableRow itemIndex={i}>
               <RowCol>
                 <div class="font-medium text-gray-900 dark:text-gray-200">
-                  <span
-                    data-testid="project-key"
-                    class="font-mono text-sm bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded"
-                  >
-                    {project.projectKey}
-                  </span>
+                  <ProjectKeyTag
+                    projectKey={project.projectKey}
+                    color={project.color}
+                    logo={logoSrc(`/api/projects/${project.id}`, project.logoVersion)}
+                  />
                 </div>
               </RowCol>
               <RowCol>
@@ -425,6 +428,7 @@
       projectId={updateProject.id}
       projectKey={updateProject.projectKey}
       projectName={updateProject.name}
+      color={updateProject.color}
       description={updateProject.description}
       organizationId={updateProject.organizationId || organizationId}
       departmentId={updateProject.departmentId || departmentId}

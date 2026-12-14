@@ -12,6 +12,7 @@ type projectRequestBody struct {
 	ProjectKey     string  `json:"projectKey"`
 	Name           string  `json:"name" validate:"required,max=255"`
 	Description    string  `json:"description"`
+	Color          string  `json:"color"`
 	OrganizationID *string `json:"organizationId"`
 	DepartmentID   *string `json:"departmentId"`
 	TeamID         *string `json:"teamId"`
@@ -25,7 +26,7 @@ type projectRequestBody struct {
 // toProject validates the request, which must name at least one entity the project belongs to
 func (b projectRequestBody) toProject(isUpdate bool) (*thunderdome.Project, error) {
 	project, err := scopedProjectRequestBody{
-		ProjectKey: b.ProjectKey, Name: b.Name, Description: b.Description, IsPublic: b.IsPublic,
+		ProjectKey: b.ProjectKey, Name: b.Name, Color: b.Color, Description: b.Description, IsPublic: b.IsPublic,
 		DisabledFeatures: b.DisabledFeatures, TemplateID: b.TemplateID,
 	}.toProject(isUpdate)
 	if err != nil {

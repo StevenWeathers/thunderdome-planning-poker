@@ -3,6 +3,8 @@
 
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
+  import EntityTile from '../../components/global/EntityTile.svelte';
+  import { logoSrc } from '../../components/global/entityColor';
   import { appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import {
@@ -123,7 +125,7 @@
   <h1 class="mb-4 text-3xl font-semibold font-rajdhani dark:text-white">
     <span class="uppercase">{$LL.organization()}</span>
     <ChevronRight class="w-8 h-8 inline-block" />
-    {organization.name}
+    <EntityTile name={organization.name} color={organization.color} logo={logoSrc(`/api/organizations/${organization.id}`, organization.logoVersion)} size="2xl" class="align-middle me-2" />{organization.name}
   </h1>
 
   <div class="mb-8">

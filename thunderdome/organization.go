@@ -6,8 +6,12 @@ import (
 
 // Organization can be a company
 type Organization struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Color is the color of the tile shown beside the name, one of the label colors
+	Color string `json:"color"`
+	// LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none
+	LogoVersion int64     `json:"logoVersion"`
 	Subscribed  *bool     `json:"subscribed,omitempty"`
 	CreatedDate time.Time `json:"createdDate"`
 	UpdatedDate time.Time `json:"updatedDate"`
@@ -48,8 +52,12 @@ type OrganizationUserInvite struct {
 }
 
 type Department struct {
-	ID             string    `json:"id"`
-	Name           string    `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Color is the color of the tile shown beside the name, one of the label colors
+	Color string `json:"color"`
+	// LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none
+	LogoVersion    int64     `json:"logoVersion"`
 	OrganizationID string    `json:"organization_id"`
 	CreatedDate    time.Time `json:"createdDate"`
 	UpdatedDate    time.Time `json:"updatedDate"`

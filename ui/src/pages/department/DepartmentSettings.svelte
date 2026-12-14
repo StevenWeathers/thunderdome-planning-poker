@@ -10,6 +10,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateDepartment from '../../components/team/CreateDepartment.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
+  import LogoUpload from '../../components/global/LogoUpload.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -27,7 +28,7 @@
   const deptPrefix = $derived(`/api/organizations/${organizationId}/departments/${departmentId}`);
 
   let organization = $state({ id: '', name: '', subscribed: false });
-  let department = $state({ id: '', name: '' });
+  let department = $state({ id: '', name: '', color: 'gray', logoVersion: 0 });
   let isAdmin = $state(false);
 
   function getDepartment() {
@@ -67,8 +68,8 @@
     showDepartmentUpdate = !showDepartmentUpdate;
   }
 
-  function updateDepartmentHandler(name: string) {
-    xfetch(deptPrefix, { method: 'PUT', body: { name } })
+  function updateDepartmentHandler(name: string, color: string) {
+    xfetch(deptPrefix, { method: 'PUT', body: { name, color } })
       .then(res => res.json())
       .then(function () {
         toggleUpdateDepartment();
@@ -130,10 +131,22 @@
   {#if showDepartmentUpdate}
     <CreateDepartment
       departmentName={department.name}
+      color={department.color}
       toggleCreate={toggleUpdateDepartment}
       handleCreate={updateDepartmentHandler}
     />
   {/if}
+
+    <LogoUpload
+      {xfetch}
+      {notifications}
+      apiPath={deptPrefix}
+      name={department.name}
+      color={department.color}
+      bind:logoVersion={department.logoVersion}
+      canEdit={isAdmin}
+      subscribed={organization.subscribed}
+    />
 
   <ScopeSettings
     {xfetch}

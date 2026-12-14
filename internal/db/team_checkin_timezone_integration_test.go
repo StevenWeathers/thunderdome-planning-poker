@@ -14,9 +14,9 @@ func TestTeamCheckinTimezone(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()
 	teams := &team.Service{DB: d.DB, Logger: d.Logger}
-	created, err := teams.TeamCreate(ctx, insertUser(t, d), "integration")
+	created, err := teams.TeamCreate(ctx, insertUser(t, d), "integration", "")
 	require.NoError(t, err)
-	other, err := teams.TeamCreate(ctx, insertUser(t, d), "other")
+	other, err := teams.TeamCreate(ctx, insertUser(t, d), "other", "")
 	require.NoError(t, err)
 
 	get := func(t *testing.T, teamID string) string {

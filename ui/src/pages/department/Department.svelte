@@ -7,6 +7,8 @@
   import { ChevronRight } from '@lucide/svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
+  import EntityTile from '../../components/global/EntityTile.svelte';
+  import { logoSrc } from '../../components/global/entityColor';
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import RowCol from '../../components/table/RowCol.svelte';
@@ -119,9 +121,10 @@
       });
   }
 
-  function createTeamHandler(name: string) {
+  function createTeamHandler(name: string, color: string) {
     const body = {
       name,
+      color,
     };
 
     xfetch(`/api/organizations/${organizationId}/departments/${departmentId}/teams`, { body })
@@ -164,9 +167,10 @@
     };
   }
 
-  function updateTeamHandler(name: string) {
+  function updateTeamHandler(name: string, color: string) {
     const body = {
       name,
+      color,
     };
 
     xfetch(`/api/organizations/${organizationId}/departments/${departmentId}/teams/${selectedTeam.id}`, {
@@ -205,7 +209,7 @@
     <h1 class="text-3xl font-semibold font-rajdhani">
       <span class="uppercase">{$LL.department()}</span>
       <ChevronRight class="w-8 h-8 inline-block" />
-      {department.name}
+      <EntityTile name={department.name} color={department.color} logo={logoSrc(`/api/organizations/${organizationId}/departments/${department.id}`, department.logoVersion)} size="2xl" class="align-middle me-2" />{department.name}
     </h1>
     <div class="text-xl font-semibold font-rajdhani">
       <span class="uppercase">{$LL.organization()}</span>
@@ -282,12 +286,15 @@
             {#each teams as team, i}
               <TableRow itemIndex={i}>
                 <RowCol>
-                  <a
-                    href="{appRoutes.organization}/{organizationId}/department/{departmentId}/team/{team.id}"
-                    class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
-                  >
-                    {team.name}
-                  </a>
+                  <div class="flex items-center gap-3">
+                    <EntityTile name={team.name} color={team.color} logo={logoSrc(`/api/teams/${team.id}`, team.logoVersion)} size="xl" />
+                    <a
+                      href="{appRoutes.organization}/{organizationId}/department/{departmentId}/team/{team.id}"
+                      class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+                    >
+                      {team.name}
+                    </a>
+                  </div>
                 </RowCol>
                 <RowCol>
                   {new Date(team.createdDate).toLocaleString()}
@@ -343,6 +350,7 @@
   {#if showTeamUpdate}
     <CreateTeam
       teamName={selectedTeam.name}
+      color={selectedTeam.color}
       toggleCreate={toggleUpdateTeam(defaultTeam)}
       handleCreate={updateTeamHandler}
     />

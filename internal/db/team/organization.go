@@ -25,7 +25,7 @@ func (d *OrganizationService) OrganizationGetByID(ctx context.Context, orgID str
 	var org = &thunderdome.Organization{}
 
 	err := d.DB.QueryRowContext(ctx,
-		`SELECT o.id, o.name, o.created_date, o.updated_date,
+		`SELECT o.id, o.name, o.color, o.logo_version, o.created_date, o.updated_date,
  		CASE WHEN s.id IS NOT NULL AND s.expires > NOW() AND s.active = true THEN true ELSE false END AS is_subscribed
         FROM thunderdome.organization o
         LEFT JOIN thunderdome.subscription s ON o.id = s.organization_id
@@ -34,6 +34,8 @@ func (d *OrganizationService) OrganizationGetByID(ctx context.Context, orgID str
 	).Scan(
 		&org.ID,
 		&org.Name,
+		&org.Color,
+		&org.LogoVersion,
 		&org.CreatedDate,
 		&org.UpdatedDate,
 		&org.Subscribed,
@@ -110,7 +112,7 @@ func (d *OrganizationService) OrganizationPathExists(ctx context.Context, orgID 
 func (d *OrganizationService) OrganizationListByUser(ctx context.Context, userID string, limit int, offset int) []*thunderdome.UserOrganization {
 	var organizations = make([]*thunderdome.UserOrganization, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT o.id, o.name, o.created_date, o.updated_date, ou.role
+		`SELECT o.id, o.name, o.color, o.logo_version, o.created_date, o.updated_date, ou.role
         FROM thunderdome.organization_user ou
         LEFT JOIN thunderdome.organization o ON ou.organization_id = o.id
         WHERE ou.user_id = $1
@@ -130,6 +132,8 @@ func (d *OrganizationService) OrganizationListByUser(ctx context.Context, userID
 			if err := rows.Scan(
 				&org.ID,
 				&org.Name,
+				&org.Color,
+				&org.LogoVersion,
 				&org.CreatedDate,
 				&org.UpdatedDate,
 				&org.Role,
@@ -147,14 +151,23 @@ func (d *OrganizationService) OrganizationListByUser(ctx context.Context, userID
 }
 
 // OrganizationCreate creates an organization
-func (d *OrganizationService) OrganizationCreate(ctx context.Context, userID string, orgName string) (*thunderdome.Organization, error) {
+func (d *OrganizationService) OrganizationCreate(ctx context.Context, userID string, orgName string, color string) (*thunderdome.Organization, error) {
 	o := &thunderdome.Organization{}
 
-	err := d.DB.QueryRowContext(ctx, `
-		SELECT id, name, created_date, updated_date FROM thunderdome.organization_create($1, $2);`,
-		userID,
-		orgName,
-	).Scan(&o.ID, &o.Name, &o.CreatedDate, &o.UpdatedDate)
+	err := inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := tx.QueryRowContext(ctx, `
+			SELECT id, name, created_date, updated_date FROM thunderdome.organization_create($1, $2);`,
+			userID,
+			orgName,
+		).Scan(&o.ID, &o.Name, &o.CreatedDate, &o.UpdatedDate); err != nil {
+			return err
+		}
+
+		o.Color = thunderdome.EntityColorOrDefault(color)
+		_, err := tx.ExecContext(ctx, `UPDATE thunderdome.organization SET color = $2 WHERE id = $1;`, o.ID, o.Color)
+
+		return err
+	})
 
 	if err != nil {
 		return nil, fmt.Errorf("organization create query error :%v", err)
@@ -164,16 +177,16 @@ func (d *OrganizationService) OrganizationCreate(ctx context.Context, userID str
 }
 
 // OrganizationUpdate updates an organization
-func (d *OrganizationService) OrganizationUpdate(ctx context.Context, orgID string, orgName string) (*thunderdome.Organization, error) {
+func (d *OrganizationService) OrganizationUpdate(ctx context.Context, orgID string, orgName string, color string) (*thunderdome.Organization, error) {
 	o := &thunderdome.Organization{}
 
 	err := d.DB.QueryRowContext(ctx, `
 		UPDATE thunderdome.organization
-		SET name = $1, updated_date = NOW()
+		SET name = $1, color = COALESCE(NULLIF($3, ''), color), updated_date = NOW()
 		WHERE id = $2
-		RETURNING id, name, created_date, updated_date;`,
-		orgName, orgID,
-	).Scan(&o.ID, &o.Name, &o.CreatedDate, &o.UpdatedDate)
+		RETURNING id, name, color, logo_version, created_date, updated_date;`,
+		orgName, orgID, color,
+	).Scan(&o.ID, &o.Name, &o.Color, &o.LogoVersion, &o.CreatedDate, &o.UpdatedDate)
 	if err != nil {
 		return nil, fmt.Errorf("organization update query error :%v", err)
 	}
@@ -478,7 +491,7 @@ func (d *OrganizationService) OrganizationGetUserPendingInvites(ctx context.Cont
 func (d *OrganizationService) OrganizationTeamList(ctx context.Context, orgID string, limit int, offset int) []*thunderdome.Team {
 	var teams = make([]*thunderdome.Team, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT t.id, t.name, t.created_date, t.updated_date
+		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date
         FROM thunderdome.team t
         WHERE t.organization_id = $1
         ORDER BY t.created_date
@@ -497,6 +510,8 @@ func (d *OrganizationService) OrganizationTeamList(ctx context.Context, orgID st
 			if err := rows.Scan(
 				&team.ID,
 				&team.Name,
+				&team.Color,
+				&team.LogoVersion,
 				&team.CreatedDate,
 				&team.UpdatedDate,
 			); err != nil {
@@ -515,7 +530,7 @@ func (d *OrganizationService) OrganizationTeamList(ctx context.Context, orgID st
 // OrganizationTeamListByUser gets a list of the organization teams the user is a member of
 func (d *OrganizationService) OrganizationTeamListByUser(ctx context.Context, orgID string, userID string, limit int, offset int) []*thunderdome.Team {
 	return d.queryTeams(ctx, "OrganizationTeamListByUser",
-		`SELECT t.id, t.name, t.created_date, t.updated_date
+		`SELECT t.id, t.name, t.color, t.logo_version, t.created_date, t.updated_date
         FROM thunderdome.team t
         JOIN thunderdome.team_user tu ON tu.team_id = t.id AND tu.user_id = $2
         WHERE t.organization_id = $1
@@ -545,6 +560,8 @@ func (d *OrganizationService) queryTeams(ctx context.Context, action string, que
 		if err := rows.Scan(
 			&team.ID,
 			&team.Name,
+			&team.Color,
+			&team.LogoVersion,
 			&team.CreatedDate,
 			&team.UpdatedDate,
 		); err != nil {
@@ -561,15 +578,16 @@ func (d *OrganizationService) queryTeams(ctx context.Context, action string, que
 }
 
 // OrganizationTeamCreate creates an organization team
-func (d *OrganizationService) OrganizationTeamCreate(ctx context.Context, orgID string, teamName string) (*thunderdome.Team, error) {
+func (d *OrganizationService) OrganizationTeamCreate(ctx context.Context, orgID string, teamName string, color string) (*thunderdome.Team, error) {
 	t := &thunderdome.Team{}
 
 	err := d.DB.QueryRowContext(ctx, `
-		INSERT INTO thunderdome.team (name, organization_id)
-		VALUES ($1, $2) RETURNING id, name, created_date, updated_date;`,
+		INSERT INTO thunderdome.team (name, organization_id, color)
+		VALUES ($1, $2, $3) RETURNING id, name, color, logo_version, created_date, updated_date;`,
 		teamName,
 		orgID,
-	).Scan(&t.ID, &t.Name, &t.CreatedDate, &t.UpdatedDate)
+		thunderdome.EntityColorOrDefault(color),
+	).Scan(&t.ID, &t.Name, &t.Color, &t.LogoVersion, &t.CreatedDate, &t.UpdatedDate)
 
 	if err != nil {
 		return nil, fmt.Errorf("organization create team query error: %v", err)
@@ -620,7 +638,7 @@ func (d *OrganizationService) OrganizationDelete(ctx context.Context, orgID stri
 func (d *OrganizationService) OrganizationList(ctx context.Context, limit int, offset int) []*thunderdome.Organization {
 	var organizations = make([]*thunderdome.Organization, 0)
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT o.id, o.name, o.created_date, o.updated_date
+		`SELECT o.id, o.name, o.color, o.logo_version, o.created_date, o.updated_date
         FROM thunderdome.organization o
         ORDER BY o.created_date
 		LIMIT $1
@@ -637,6 +655,8 @@ func (d *OrganizationService) OrganizationList(ctx context.Context, limit int, o
 			if err := rows.Scan(
 				&org.ID,
 				&org.Name,
+				&org.Color,
+				&org.LogoVersion,
 				&org.CreatedDate,
 				&org.UpdatedDate,
 			); err != nil {

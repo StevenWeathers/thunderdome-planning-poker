@@ -1,6 +1,9 @@
 export type ProjectTeam = {
   id: string;
   name: string;
+  color?: string;
+  /** when the logo was uploaded in milliseconds, 0 when there is none */
+  logoVersion?: number;
   departmentId: string | null;
   departmentName: string;
   /** whether the user may create the project's sessions for this team */
@@ -10,6 +13,9 @@ export type ProjectTeam = {
 export type ProjectOwner = {
   id: string;
   name: string;
+  color?: string;
+  /** when the logo was uploaded in milliseconds, 0 when there is none */
+  logoVersion?: number;
   /** whether the user may open the entity's own pages */
   canView: boolean;
 };

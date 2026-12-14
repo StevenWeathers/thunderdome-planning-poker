@@ -154,7 +154,13 @@ func (s *Service) handleCreateOrganization() http.HandlerFunc {
 			return
 		}
 
-		organization, err := s.OrganizationDataSvc.OrganizationCreate(ctx, userID, team.Name)
+		color, colorErr := thunderdome.NormalizeEntityColor(team.Color)
+		if colorErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, colorErr.Error()))
+			return
+		}
+
+		organization, err := s.OrganizationDataSvc.OrganizationCreate(ctx, userID, team.Name, color)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error(
 				"handleCreateOrganization error", zap.Error(err), zap.String("entity_user_id", userID),
@@ -209,7 +215,13 @@ func (s *Service) handleOrganizationUpdate() http.HandlerFunc {
 			return
 		}
 
-		organization, err := s.OrganizationDataSvc.OrganizationUpdate(ctx, orgID, team.Name)
+		color, colorErr := thunderdome.NormalizeEntityColor(team.Color)
+		if colorErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, colorErr.Error()))
+			return
+		}
+
+		organization, err := s.OrganizationDataSvc.OrganizationUpdate(ctx, orgID, team.Name, color)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error(
 				"handleCreateOrganization error", zap.Error(err),
@@ -338,7 +350,13 @@ func (s *Service) handleCreateOrganizationTeam() http.HandlerFunc {
 			return
 		}
 
-		newTeam, err := s.OrganizationDataSvc.OrganizationTeamCreate(ctx, orgID, team.Name)
+		color, colorErr := thunderdome.NormalizeEntityColor(team.Color)
+		if colorErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, colorErr.Error()))
+			return
+		}
+
+		newTeam, err := s.OrganizationDataSvc.OrganizationTeamCreate(ctx, orgID, team.Name, color)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error(
 				"handleCreateOrganizationTeam error", zap.Error(err), zap.String("organization_id", orgID),

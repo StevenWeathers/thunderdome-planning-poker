@@ -173,6 +173,8 @@ func (s *Service) handleGetTeamUsers() http.HandlerFunc {
 
 type teamCreateRequestBody struct {
 	Name string `json:"name" validate:"required"`
+	// Color is one of the label colors. Leaving it out makes a new one gray and keeps what an updated one has.
+	Color string `json:"color"`
 }
 
 // handleCreateTeam handles creating a team with current user as admin
@@ -219,7 +221,13 @@ func (s *Service) handleCreateTeam() http.HandlerFunc {
 			return
 		}
 
-		newTeam, err := s.TeamDataSvc.TeamCreate(ctx, userID, team.Name)
+		color, colorErr := thunderdome.NormalizeEntityColor(team.Color)
+		if colorErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, colorErr.Error()))
+			return
+		}
+
+		newTeam, err := s.TeamDataSvc.TeamCreate(ctx, userID, team.Name, color)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleCreateTeam error", zap.Error(err), zap.String("entity_user_id", userID),
 				zap.String("session_user_id", sessionUserID))
@@ -279,7 +287,13 @@ func (s *Service) handleTeamUpdate() http.HandlerFunc {
 			return
 		}
 
-		newTeam, err := s.TeamDataSvc.TeamUpdate(ctx, teamID, team.Name)
+		color, colorErr := thunderdome.NormalizeEntityColor(team.Color)
+		if colorErr != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, colorErr.Error()))
+			return
+		}
+
+		newTeam, err := s.TeamDataSvc.TeamUpdate(ctx, teamID, team.Name, color)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handleTeamUpdate error", zap.Error(err),
 				zap.String("team_id", teamID),

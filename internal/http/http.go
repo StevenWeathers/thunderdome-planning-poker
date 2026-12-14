@@ -261,6 +261,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	if a.Config.FeatureUserAvatarUploads {
 		router.Handle("POST "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.subscribedEntityUserOnly(a.handleUserAvatarUpload())))))
 	}
+	a.registerEntityLogoRoutes(router, prefix)
 	router.Handle("GET "+prefix+"/api/users/{userId}/credential", a.userOnly(a.entityUserOnly(a.handleUserCredential())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/request-verify", a.userOnly(a.entityUserOnly(a.handleVerifyRequest())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change", a.userOnly(a.entityUserOnly(a.handleChangeEmailRequest())))
@@ -1260,6 +1261,12 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// images already uploaded stay readable when uploads are turned off
 		if a.Config.FeatureProjectImageUploads {
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/images", projectUser(a.handleProjectImageUpload()))
+		}
+		// a logo already uploaded stays readable and removable when uploads are turned off or the subscription ends
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/logo", projectUser(a.handleGetEntityLogoImage(thunderdome.EntityLogoProject)))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/logo", projectAdmin(a.handleEntityLogoDelete(thunderdome.EntityLogoProject)))
+		if a.Config.FeatureLogoUploads {
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/logo", projectAdmin(a.handleEntityLogoUpload(thunderdome.EntityLogoProject)))
 		}
 		// attachments already uploaded stay readable and removable when files go back into the database
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/attachments", projectUser(a.handleGetItemAttachments()))

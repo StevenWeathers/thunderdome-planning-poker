@@ -15,6 +15,8 @@ import (
 func (s *Service) GetProjectContext(ctx context.Context, projectID string, userID string) (*thunderdome.ProjectContext, error) {
 	var (
 		teamID, teamName, departmentID, departmentName, organizationID, organizationName sql.NullString
+		teamColor, departmentColor, organizationColor                                    sql.NullString
+		teamLogo, departmentLogo, organizationLogo                                       int64
 		teamRole, departmentRole, organizationRole                                       sql.NullString
 		isDirectMember                                                                   bool
 		archivedAt                                                                       *time.Time
@@ -22,7 +24,8 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	)
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT t.id, t.name, od.id, od.name, o.id, o.name, tu.role, du.role, ou.role,
+		`SELECT t.id, t.name, t.color, COALESCE(t.logo_version, 0), od.id, od.name, od.color, COALESCE(od.logo_version, 0),
+			o.id, o.name, o.color, COALESCE(o.logo_version, 0), tu.role, du.role, ou.role,
 			EXISTS (SELECT 1 FROM thunderdome.project_user pu WHERE pu.project_id = p.id AND pu.user_id = $2),
 			p.archived_at, COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = p.archived_by), '')
 		FROM thunderdome.project p
@@ -35,7 +38,8 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 		LEFT JOIN thunderdome.organization_user ou ON ou.organization_id = o.id AND ou.user_id = $2
 		WHERE p.id = $1`,
 		projectID, userID,
-	).Scan(&teamID, &teamName, &departmentID, &departmentName, &organizationID, &organizationName,
+	).Scan(&teamID, &teamName, &teamColor, &teamLogo, &departmentID, &departmentName, &departmentColor,
+		&departmentLogo, &organizationID, &organizationName, &organizationColor, &organizationLogo,
 		&teamRole, &departmentRole, &organizationRole, &isDirectMember, &archivedAt, &archivedByName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrProjectNotFound
@@ -53,21 +57,23 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	departmentAdmin := orgAdmin || departmentRole.String == thunderdome.AdminUserType
 	teamAdmin := departmentAdmin || teamRole.String == thunderdome.AdminUserType
 
-	owner := func(id sql.NullString, name sql.NullString, canView bool) *thunderdome.ProjectOwner {
+	owner := func(id, name, color sql.NullString, logo int64, canView bool) *thunderdome.ProjectOwner {
 		if !id.Valid {
 			return nil
 		}
 
-		return &thunderdome.ProjectOwner{ID: id.String, Name: name.String, CanView: canView}
+		return &thunderdome.ProjectOwner{
+			ID: id.String, Name: name.String, Color: thunderdome.EntityColorOrDefault(color.String), LogoVersion: logo, CanView: canView,
+		}
 	}
 
 	return &thunderdome.ProjectContext{
 		// only a team's admins can come from the team itself
 		CanManage:        orgAdmin || departmentRole.String == thunderdome.AdminUserType || (teamID.Valid && teamAdmin),
 		IsDirectMember:   isDirectMember,
-		Organization:     owner(organizationID, organizationName, organizationRole.Valid),
-		Department:       owner(departmentID, departmentName, orgAdmin || departmentRole.Valid),
-		Team:             owner(teamID, teamName, departmentAdmin || teamRole.Valid),
+		Organization:     owner(organizationID, organizationName, organizationColor, organizationLogo, organizationRole.Valid),
+		Department:       owner(departmentID, departmentName, departmentColor, departmentLogo, orgAdmin || departmentRole.Valid),
+		Team:             owner(teamID, teamName, teamColor, teamLogo, departmentAdmin || teamRole.Valid),
 		DisabledFeatures: disabled,
 		ArchivedAt:       archivedAt,
 		ArchivedByName:   archivedByName,

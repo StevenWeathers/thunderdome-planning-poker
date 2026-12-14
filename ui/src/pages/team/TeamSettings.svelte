@@ -10,6 +10,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateTeam from '../../components/team/CreateTeam.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
+  import LogoUpload from '../../components/global/LogoUpload.svelte';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -26,7 +27,7 @@
 
   let { xfetch, router, notifications, organizationId, departmentId, teamId }: Props = $props();
 
-  let team = $state({ id: '', name: '', subscribed: false });
+  let team = $state({ id: '', name: '', color: 'gray', logoVersion: 0, subscribed: false });
   let organization = $state({ id: '', name: '', subscribed: false });
   let department = $state({ id: '', name: '' });
 
@@ -88,8 +89,8 @@
     showTeamUpdate = !showTeamUpdate;
   }
 
-  function updateTeamHandler(name: string) {
-    xfetch(teamPrefix, { method: 'PUT', body: { name } })
+  function updateTeamHandler(name: string, color: string) {
+    xfetch(teamPrefix, { method: 'PUT', body: { name, color } })
       .then(res => res.json())
       .then(function () {
         toggleUpdateTeam();
@@ -159,8 +160,19 @@
   </div>
 
   {#if showTeamUpdate}
-    <CreateTeam teamName={team.name} toggleCreate={toggleUpdateTeam} handleCreate={updateTeamHandler} />
+    <CreateTeam teamName={team.name} color={team.color} toggleCreate={toggleUpdateTeam} handleCreate={updateTeamHandler} />
   {/if}
+
+    <LogoUpload
+      {xfetch}
+      {notifications}
+      apiPath={teamPrefix}
+      name={team.name}
+      color={team.color}
+      bind:logoVersion={team.logoVersion}
+      canEdit={isAdmin}
+      subscribed={team.subscribed || organization.subscribed}
+    />
 
   <ScopeSettings
     {xfetch}

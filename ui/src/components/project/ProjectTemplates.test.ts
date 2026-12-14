@@ -49,6 +49,7 @@ describe('CreateProject templates', () => {
         projectKey: 'ABC',
         name: 'Apollo',
         isPublic: false,
+        color: 'gray',
         teamId: 't1',
         templateId: 't1',
         disabledFeatures: ['sprints', 'releases'],

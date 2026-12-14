@@ -18,7 +18,7 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
-const projectColumns = `id, project_key, name, COALESCE(description, ''), organization_id, department_id, team_id,
+const projectColumns = `id, project_key, name, color, logo_version, COALESCE(description, ''), organization_id, department_id, team_id,
 	created_at, updated_at, is_public, archived_at, archived_by,
 	COALESCE((SELECT u.name FROM thunderdome.users u WHERE u.id = project.archived_by), ''),
 	COALESCE((SELECT pu.health FROM thunderdome.project_update pu WHERE pu.project_id = project.id
@@ -30,7 +30,7 @@ type rowScanner interface {
 
 func scanProject(row rowScanner, p *thunderdome.Project, extra ...any) error {
 	return row.Scan(append([]any{
-		&p.ID, &p.ProjectKey, &p.Name, &p.Description, &p.OrganizationID, &p.DepartmentID, &p.TeamID,
+		&p.ID, &p.ProjectKey, &p.Name, &p.Color, &p.LogoVersion, &p.Description, &p.OrganizationID, &p.DepartmentID, &p.TeamID,
 		&p.CreatedAt, &p.UpdatedAt, &p.IsPublic, &p.ArchivedAt, &p.ArchivedBy, &p.ArchivedByName, &p.Health,
 	}, extra...)...)
 }
@@ -289,8 +289,8 @@ func (s *Service) CreateProject(ctx context.Context, project *thunderdome.Projec
 func InsertProject(ctx context.Context, tx *sql.Tx, project *thunderdome.Project) error {
 	err := scanProject(tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project (
-			project_key, name, description, organization_id, department_id, team_id, is_public)
-		VALUES ($1, $2, $3, NULLIF($4, '')::uuid, NULLIF($5, '')::uuid, NULLIF($6, '')::uuid, $7)
+			project_key, name, description, organization_id, department_id, team_id, is_public, color)
+		VALUES ($1, $2, $3, NULLIF($4, '')::uuid, NULLIF($5, '')::uuid, NULLIF($6, '')::uuid, $7, $8)
 		RETURNING `+projectColumns,
 		project.ProjectKey,
 		project.Name,
@@ -299,6 +299,7 @@ func InsertProject(ctx context.Context, tx *sql.Tx, project *thunderdome.Project
 		project.DepartmentID,
 		project.TeamID,
 		project.IsPublic,
+		thunderdome.EntityColorOrDefault(project.Color),
 	), project)
 	if err != nil {
 		return writeError("create project", err)
@@ -388,7 +389,8 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 	err = scanProject(tx.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
 		SET name = $3, description = $4, organization_id = NULLIF($5, '')::uuid,
-			department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, is_public = $8, updated_at = NOW()
+			department_id = NULLIF($6, '')::uuid, team_id = NULLIF($7, '')::uuid, is_public = $8,
+			color = COALESCE(NULLIF($9, ''), color), updated_at = NOW()
 		WHERE id = $1 AND archived_at IS NULL AND ($2::text = '' OR project_key = $2)
 		RETURNING `+projectColumns,
 		project.ID,
@@ -399,6 +401,7 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 		project.DepartmentID,
 		project.TeamID,
 		project.IsPublic,
+		project.Color,
 	), project)
 	if err != nil {
 		_ = tx.Rollback()
@@ -418,7 +421,7 @@ func (s *Service) UpdateProject(ctx context.Context, project *thunderdome.Projec
 func (s *Service) updateScopedProject(ctx context.Context, column string, entityID *string, project *thunderdome.Project) error {
 	err := scanProject(s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.project
-		SET name = $4, description = $5, is_public = $6, updated_at = NOW()
+		SET name = $4, description = $5, is_public = $6, color = COALESCE(NULLIF($7, ''), color), updated_at = NOW()
 		WHERE id = $1 AND `+column+` = $2 AND archived_at IS NULL AND ($3::text = '' OR project_key = $3)
 		RETURNING `+projectColumns,
 		project.ID,
@@ -427,6 +430,7 @@ func (s *Service) updateScopedProject(ctx context.Context, column string, entity
 		project.Name,
 		project.Description,
 		project.IsPublic,
+		project.Color,
 	), project)
 	if err != nil {
 		return s.updateError(ctx, err, "id = $1 AND "+column+" = $2", project.ID, entityID)

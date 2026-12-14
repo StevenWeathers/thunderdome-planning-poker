@@ -5,6 +5,8 @@
   import LL from '../../i18n/i18n-svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import RoadmapHealthBadge from '../roadmap/RoadmapHealthBadge.svelte';
+  import ProjectKeyTag from '../global/ProjectKeyTag.svelte';
+  import { logoSrc } from '../global/entityColor';
   import ProjectFavoriteButton from './ProjectFavoriteButton.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -22,7 +24,7 @@
 
   const pageLimit = $derived(fullPage ? 24 : 6);
 
-  let projects = $state<{ id: string; name: string; projectKey: string; description?: string; health?: RoadmapHealth; isFavorite?: boolean }[]>([]);
+  let projects = $state<{ id: string; name: string; projectKey: string; color?: string; logoVersion?: number; description?: string; health?: RoadmapHealth; isFavorite?: boolean }[]>([]);
   let count = $state(0);
   let loaded = $state(false);
   let favoritesOnly = $state(false);
@@ -80,9 +82,12 @@
             href="{appRoutes.projects}/{project.id}"
             class="flex h-full items-start gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 p-4 pe-12 hover:shadow-md"
           >
-            <span class="font-mono text-sm rounded bg-gray-100 dark:bg-gray-800 px-2 py-1 dark:text-white">
-              {project.projectKey}
-            </span>
+            <ProjectKeyTag
+              projectKey={project.projectKey}
+              color={project.color}
+              logo={logoSrc(`/api/projects/${project.id}`, project.logoVersion)}
+              testid="my-project-key"
+            />
             <span class="min-w-0">
               <span class="block break-words font-semibold text-slate-900 dark:text-white">{project.name}</span>
               {#if project.health}

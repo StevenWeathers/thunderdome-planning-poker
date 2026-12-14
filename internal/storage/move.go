@@ -33,6 +33,7 @@ var movable = []struct {
 	{table: "project_item_attachment", kind: KindItemAttachment, maxBytes: 100 << 20},
 	{table: "storyboard_story_attachment", kind: KindStoryboardAttachment, maxBytes: 100 << 20},
 	{table: "user_avatar", kind: KindUserAvatar, maxBytes: 2 << 20},
+	{table: "entity_logo", kind: KindEntityLogo, maxBytes: 2 << 20},
 	// its images, and files of as much as an attachment may be set to be
 	{table: "wiki_file", kind: KindWikiFile, maxBytes: 100 << 20},
 }

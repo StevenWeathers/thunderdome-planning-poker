@@ -58347,6 +58347,190 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/logo": {
+            "get": {
+                "description": "get the logo of a team, for those who can see the team. A project's, organization's and\ndepartment's are read from the same paths as they are uploaded to.",
+                "produces": [
+                    "image/png"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Logo Picture",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "stores a PNG, JPEG, GIF or WebP picture sent as the request body, of at most 2 MB and 8000 pixels a\nside, as the logo of a project, team, organization or department. All of it is kept, scaled down to\nfit a square of 256 pixels with transparent padding, and nothing else of the file is. Needs\nfeature.logo_uploads, an admin of what the logo is for, and with subscriptions enabled the subscription\nof its organization or team, or of the owner of a project. The same is done for a department and an\norganization at ` + "`" + `/organizations/{orgId}/logo` + "`" + ` and ` + "`" + `/organizations/{orgId}/departments/{departmentId}/logo` + "`" + `,\nfor a team at ` + "`" + `/organizations/{orgId}/teams/{teamId}/logo` + "`" + ` and\n` + "`" + `/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/logo` + "`" + ` as well, and for a project at\n` + "`" + `/projects/{projectId}/logo` + "`" + `.",
+                "consumes": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Upload Logo",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the picture",
+                        "name": "image",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.entityLogoResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes the logo of a team, which puts it back to its color tile. An admin of the team can, and a\nglobal admin can remove any, whether or not uploads are on or the team is subscribed. A project's,\norganization's and department's are removed from the same paths as they are uploaded to.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Delete Logo",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.entityLogoResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/parking-lot": {
             "get": {
                 "description": "Gets the open items of a team's parking lot, most severe then oldest first, or with status=history its resolved and dropped items, latest first",
@@ -71336,6 +71520,15 @@ const docTemplate = `{
                 }
             }
         },
+        "http.entityLogoResponse": {
+            "type": "object",
+            "properties": {
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 once there is none",
+                    "type": "integer"
+                }
+            }
+        },
         "http.estimateFieldRequestBody": {
             "type": "object",
             "required": [
@@ -72934,6 +73127,9 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "color": {
+                    "type": "string"
+                },
                 "departmentId": {
                     "type": "string"
                 },
@@ -73458,6 +73654,10 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "color": {
+                    "description": "Color is the color of the key tag, one of the label colors. Leaving it out makes a new project gray and keeps\nwhat an updated one has.",
+                    "type": "string"
+                },
                 "description": {
                     "type": "string"
                 },
@@ -74036,6 +74236,10 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "color": {
+                    "description": "Color is one of the label colors. Leaving it out makes a new one gray and keeps what an updated one has.",
+                    "type": "string"
+                },
                 "name": {
                     "type": "string"
                 }
@@ -75233,11 +75437,19 @@ const docTemplate = `{
         "thunderdome.Department": {
             "type": "object",
             "properties": {
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -77474,11 +77686,19 @@ const docTemplate = `{
         "thunderdome.Organization": {
             "type": "object",
             "properties": {
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -77921,6 +78141,10 @@ const docTemplate = `{
                 "archivedByName": {
                     "type": "string"
                 },
+                "color": {
+                    "description": "Color is the color of the key tag, one of the label colors",
+                    "type": "string"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -77944,6 +78168,10 @@ const docTemplate = `{
                 "isPublic": {
                     "description": "IsPublic opens an organization or department project to everyone in it",
                     "type": "boolean"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -78110,6 +78338,9 @@ const docTemplate = `{
                     "description": "CanUse reports whether the session user may create the project's sessions for this team",
                     "type": "boolean"
                 },
+                "color": {
+                    "type": "string"
+                },
                 "departmentId": {
                     "type": "string"
                 },
@@ -78118,6 +78349,9 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "logoVersion": {
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -80664,6 +80898,10 @@ const docTemplate = `{
                     "description": "CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one",
                     "type": "string"
                 },
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
@@ -80672,6 +80910,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -81030,11 +81272,19 @@ const docTemplate = `{
         "thunderdome.UserOrganization": {
             "type": "object",
             "properties": {
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -81064,6 +81314,10 @@ const docTemplate = `{
                 "archivedByName": {
                     "type": "string"
                 },
+                "color": {
+                    "description": "Color is the color of the key tag, one of the label colors",
+                    "type": "string"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -81087,6 +81341,10 @@ const docTemplate = `{
                 "isPublic": {
                     "description": "IsPublic opens an organization or department project to everyone in it",
                     "type": "boolean"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"
@@ -81125,6 +81383,10 @@ const docTemplate = `{
                     "description": "CheckinTimezone is the IANA time zone check-ins default to, empty when the team hasn't chosen one",
                     "type": "string"
                 },
+                "color": {
+                    "description": "Color is the color of the tile shown beside the name, one of the label colors",
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
@@ -81133,6 +81395,10 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                },
+                "logoVersion": {
+                    "description": "LogoVersion is when the logo was uploaded in milliseconds, 0 when there is none",
+                    "type": "integer"
                 },
                 "name": {
                     "type": "string"

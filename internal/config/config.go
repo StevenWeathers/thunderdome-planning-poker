@@ -147,6 +147,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.wiki", false) // work-in-progress
 	viper.SetDefault("feature.wiki_public_links", false)
 	viper.SetDefault("feature.user_avatar_uploads", false)
+	viper.SetDefault("feature.logo_uploads", false)
 	viper.SetDefault("feature.story_image_import", false)
 
 	viper.SetDefault("auth.method", defaultAuthMethod)
