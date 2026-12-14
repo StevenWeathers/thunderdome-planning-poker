@@ -38443,7 +38443,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given",
+                        "description": "the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given. Its filters narrow the list over those asked for.",
                         "name": "boardId",
                         "in": "query"
                     },
@@ -71617,7 +71617,7 @@ const docTemplate = `{
             ],
             "properties": {
                 "filters": {
-                    "description": "Filters narrow what the board shows, a JSON object in the shape of a saved view's filters",
+                    "description": "Filters narrow what the board shows, a JSON object of BoardFilterNames and the values to filter by",
                     "type": "object"
                 },
                 "name": {
@@ -75455,7 +75455,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "filters": {
-                    "description": "Filters narrow what the board shows, in the shape of a saved view's. Nil for none.",
+                    "description": "Filters narrow what the board shows, by the names in BoardFilterNames. Nil for none.",
                     "type": "object"
                 },
                 "hideDoneAfterDays": {

@@ -2702,6 +2702,10 @@ const en: BaseTranslation = {
   projectBoardDeleteDefault: 'Make another board the default before deleting this one.',
   projectBoardLimit: 'A project can have at most 50 boards.',
   projectBoardShow: 'Show board',
+  projectBoardFilters: 'Filters',
+  projectBoardFiltersHelp:
+    'Only work items matching these filters show on the board. Leave them empty to show everything.',
+  projectBoardFiltered: 'Filtered by this board',
   projectBoardSettingsFor: 'Settings of the board',
   projectBoardDefault: 'Default',
   sprintReopened: 'Sprint reopened.',

@@ -2720,6 +2720,10 @@ const es: Translation = {
   projectBoardDeleteDefault: 'Establece otro tablero como predeterminado antes de eliminar este.',
   projectBoardLimit: 'Un proyecto puede tener como máximo 50 tableros.',
   projectBoardShow: 'Mostrar tablero',
+  projectBoardFilters: 'Filtros',
+  projectBoardFiltersHelp:
+    'Solo los elementos de trabajo que cumplan estos filtros aparecen en el tablero. DÃ©jalos vacÃ­os para mostrarlo todo.',
+  projectBoardFiltered: 'Filtrado por este tablero',
   projectBoardSettingsFor: 'Ajustes del tablero',
   projectBoardDefault: 'Predeterminado',
   sprintReopened: 'Sprint reabierto.',

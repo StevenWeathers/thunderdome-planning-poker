@@ -19,9 +19,22 @@ const board = (id: string, name: string, extra: Record<string, unknown> = {}) =>
 
 function setup() {
   const xfetch = vi.fn((url: string, _options?: { method?: string; body?: unknown }) => {
+    if (url.endsWith('/item-options')) {
+      const bug = { id: 'ty1', name: 'Bug', key: 'bug', isGlobal: false, color: 'red', sortOrder: 1 };
+
+      return Promise.resolve(new Response(JSON.stringify({ data: { types: [bug], statuses: [], priorities: [] } })));
+    }
+    if (url.endsWith('/projects/p1')) {
+      return Promise.resolve(new Response(JSON.stringify({ data: { name: 'Project' }, meta: {} })));
+    }
     const data = url.endsWith('/teams')
       ? [{ id: 't1', name: 'Red' }]
-      : [board('b1', 'Board', { isDefault: true }), board('b2', 'Red', { teamId: 't1', teamName: 'Red' })];
+      : url.endsWith('/boards')
+        ? [
+            board('b1', 'Board', { isDefault: true }),
+            board('b2', 'Red', { teamId: 't1', teamName: 'Red', filters: { typeId: 'ty1' } }),
+          ]
+        : [];
 
     return Promise.resolve(new Response(JSON.stringify({ data })));
   });
@@ -66,7 +79,35 @@ describe('ProjectBoards', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/boards/b2', {
       method: 'PUT',
-      body: { name: 'Red team', teamId: 't1', filters: null },
+      body: { name: 'Red team', teamId: 't1', filters: { typeId: 'ty1' } },
+    });
+  });
+
+  it('filters a board by what is chosen', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('board-edit').nth(0).click();
+    await vi.waitFor(() => expect(page.getByRole('dialog').getByLabelText('All types').elements()).toHaveLength(1));
+    await userEvent.selectOptions(page.getByRole('dialog').getByLabelText('All types'), 'ty1');
+    await page.getByTestId('board-save').click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/boards/b1', {
+      method: 'PUT',
+      body: { name: 'Board', teamId: '', filters: { typeId: 'ty1' } },
+    });
+  });
+
+  it('clears the filters of a board', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('board-edit').nth(1).click();
+    await vi.waitFor(() => expect(page.getByRole('dialog').getByLabelText('All types').elements()).toHaveLength(1));
+    await userEvent.selectOptions(page.getByRole('dialog').getByLabelText('All types'), '');
+    await page.getByTestId('board-save').click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/boards/b2', {
+      method: 'PUT',
+      body: { name: 'Red', teamId: 't1', filters: null },
     });
   });
 

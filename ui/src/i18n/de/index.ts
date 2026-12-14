@@ -2741,6 +2741,10 @@ const de: Translation = {
   projectBoardDeleteDefault: 'Legen Sie ein anderes Board als Standard fest, bevor Sie dieses löschen.',
   projectBoardLimit: 'Ein Projekt kann höchstens 50 Boards haben.',
   projectBoardShow: 'Board anzeigen',
+  projectBoardFilters: 'Filter',
+  projectBoardFiltersHelp:
+    'Nur Arbeitselemente, die diesen Filtern entsprechen, erscheinen auf dem Board. Leer lassen, um alles anzuzeigen.',
+  projectBoardFiltered: 'Von diesem Board gefiltert',
   projectBoardSettingsFor: 'Einstellungen des Boards',
   projectBoardDefault: 'Standard',
   sprintReopened: 'Sprint wieder geöffnet.',

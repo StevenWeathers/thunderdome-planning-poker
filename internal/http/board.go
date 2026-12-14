@@ -11,7 +11,7 @@ type boardRequestBody struct {
 	Name string `json:"name" validate:"required"`
 	// TeamID is a team of the project the board is for, empty for none
 	TeamID string `json:"teamId" validate:"omitempty,uuid"`
-	// Filters narrow what the board shows, a JSON object in the shape of a saved view's filters
+	// Filters narrow what the board shows, a JSON object of BoardFilterNames and the values to filter by
 	Filters json.RawMessage `json:"filters" swaggertype:"object"`
 }
 

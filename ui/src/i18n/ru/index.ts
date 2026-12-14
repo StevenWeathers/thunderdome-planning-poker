@@ -2707,6 +2707,10 @@ const ru: Translation = {
   projectBoardDeleteDefault: 'Назначьте основной другую доску, прежде чем удалить эту.',
   projectBoardLimit: 'В проекте может быть не более 50 досок.',
   projectBoardShow: 'Показать доску',
+  projectBoardFilters: 'Ð¤Ð¸Ð»ÑÑÑÑ',
+  projectBoardFiltersHelp:
+    'ÐÐ° Ð´Ð¾ÑÐºÐµ Ð¿Ð¾ÐºÐ°Ð·ÑÐ²Ð°ÑÑÑÑ ÑÐ¾Ð»ÑÐºÐ¾ ÑÐ°Ð±Ð¾ÑÐ¸Ðµ ÑÐ»ÐµÐ¼ÐµÐ½ÑÑ, Ð¿Ð¾Ð´ÑÐ¾Ð´ÑÑÐ¸Ðµ Ð¿Ð¾Ð´ ÑÑÐ¸ ÑÐ¸Ð»ÑÑÑÑ. ÐÑÑÐ°Ð²ÑÑÐµ Ð¿ÑÑÑÑÐ¼Ð¸, ÑÑÐ¾Ð±Ñ Ð¿Ð¾ÐºÐ°Ð·Ð°ÑÑ Ð²ÑÑ.',
+  projectBoardFiltered: 'ÐÑÑÐ¸Ð»ÑÑÑÐ¾Ð²Ð°Ð½Ð¾ ÑÑÐ¾Ð¹ Ð´Ð¾ÑÐºÐ¾Ð¹',
   projectBoardSettingsFor: 'Настройки доски',
   projectBoardDefault: 'Основная',
   sprintReopened: 'Спринт снова открыт.',

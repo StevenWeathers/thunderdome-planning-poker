@@ -2728,6 +2728,10 @@ const it: Translation = {
   projectBoardDeleteDefault: 'Imposta un altro board come predefinito prima di eliminare questo.',
   projectBoardLimit: 'Un progetto può avere al massimo 50 board.',
   projectBoardShow: 'Mostra board',
+  projectBoardFilters: 'Filtri',
+  projectBoardFiltersHelp:
+    'Sulla board compaiono solo gli elementi di lavoro che corrispondono a questi filtri. Lasciali vuoti per mostrare tutto.',
+  projectBoardFiltered: 'Filtrato da questa board',
   projectBoardSettingsFor: 'Impostazioni del board',
   projectBoardDefault: 'Predefinito',
   sprintReopened: 'Sprint riaperto.',

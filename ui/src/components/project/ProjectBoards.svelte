@@ -6,6 +6,9 @@
   import Modal from '../global/Modal.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import ItemFilters from '../workitem/ItemFilters.svelte';
+  import { emptyLookups, loadProjectItemContext } from '../workitem/projectItems';
+  import { filtersOfView, setFilters, type ItemFilterName, type ItemFilterValues } from '../workitem/itemFilters';
   import { apiErrorCode } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
@@ -13,6 +16,8 @@
   import type { NotificationService } from '../../types/notifications';
   import type { Board } from '../../types/board';
   import type { ProjectTeam } from '../../types/project';
+  import type { Release } from '../../types/release';
+  import type { ItemAssignee, ItemLookups } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -26,11 +31,25 @@
 
   const url = $derived(`/api/projects/${projectId}/boards`);
 
+  // what a board can be filtered by
+  const filterFields: ItemFilterName[] = [
+    'typeId',
+    'priorityId',
+    'assigneeId',
+    'reporterId',
+    'label',
+    'releaseId',
+    'flagged',
+  ];
+  let lookups = $state<ItemLookups>(emptyLookups());
+  let users = $state<ItemAssignee[]>([]);
+  let labels = $state<string[]>([]);
+  let releases = $state<Release[]>([]);
   let boards = $state<Board[]>([]);
   let teams = $state<ProjectTeam[]>([]);
   let loaded = $state(false);
   // the board being edited, a new one with no ID
-  let editing = $state<{ id: string; name: string; teamId: string } | null>(null);
+  let editing = $state<{ id: string; name: string; teamId: string; filters: ItemFilterValues } | null>(null);
   let deleting = $state<Board | null>(null);
   let saving = $state(false);
 
@@ -53,6 +72,9 @@
       .then(res => res.json())
       .then(result => (teams = result.data ?? []))
       .catch(() => {});
+    loadProjectItemContext(xfetch, `/api/projects/${projectId}`)
+      .then(context => ({ lookups, users, labels, releases } = context))
+      .catch(() => {});
   });
 
   async function failure(error: unknown) {
@@ -73,13 +95,12 @@
     if (!editing || saving) {
       return;
     }
-    const { id, name, teamId } = editing;
+    const { id, name, teamId, filters } = editing;
     saving = true;
-    // the filters of a board are kept as they are
-    const current = boards.find(board => board.id === id);
+    const chosen = setFilters(filters, filterFields);
     xfetch(id ? `${url}/${id}` : url, {
       method: id ? 'PUT' : 'POST',
-      body: { name, teamId, filters: current?.filters ?? null },
+      body: { name, teamId, filters: Object.keys(chosen).length ? chosen : null },
     })
       .then(() => {
         notifications.success($LL.projectBoardSaved());
@@ -117,7 +138,7 @@
 <div class="mb-8 rounded-lg bg-white p-4 shadow dark:bg-gray-800 md:p-6" data-testid="project-boards">
   <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectBoardsTitle()}</h2>
-    <SolidButton onClick={() => (editing = { id: '', name: '', teamId: '' })} testid="board-create">
+    <SolidButton onClick={() => (editing = { id: '', name: '', teamId: '', filters: filtersOfView({}, filterFields) })} testid="board-create">
       {$LL.projectBoardCreate()}
     </SolidButton>
   </div>
@@ -149,7 +170,13 @@
               </HollowButton>
             {/if}
             <HollowButton
-              onClick={() => (editing = { id: board.id, name: board.name, teamId: board.teamId ?? '' })}
+              onClick={() =>
+                (editing = {
+                  id: board.id,
+                  name: board.name,
+                  teamId: board.teamId ?? '',
+                  filters: filtersOfView(board.filters ?? {}, filterFields),
+                })}
               testid="board-edit"
             >
               {$LL.edit()}
@@ -192,6 +219,21 @@
           </SelectInput>
         </div>
       {/if}
+      <fieldset class="rounded border border-gray-300 dark:border-gray-600">
+        <legend class="px-2 font-bold text-gray-700 dark:text-gray-400">{$LL.projectBoardFilters()}</legend>
+        <p class="px-4 pt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.projectBoardFiltersHelp()}</p>
+        <ItemFilters
+          filters={editing.filters}
+          {lookups}
+          {users}
+          {labels}
+          {releases}
+          fields={filterFields}
+          onChange={values => {
+            if (editing) editing.filters = values;
+          }}
+        />
+      </fieldset>
       <div class="text-right">
         <SolidButton type="submit" disabled={saving || editing.name.trim() === ''} testid="board-save">
           {$LL.save()}

@@ -157,6 +157,19 @@ describe('ProjectBoard', () => {
     window.history.replaceState(null, '', window.location.pathname);
   });
 
+  it('says what its board filters by, and leaves those filters out of the page', async () => {
+    const board = (id: string, name: string, extra = {}) => ({ id, name, isDefault: false, teamId: null, ...extra });
+    window.history.replaceState(null, '', '?board=b2');
+    setup({
+      boards: [board('b1', 'Board', { isDefault: true }), board('b2', 'Red', { filters: { assigneeId: 'u1' } })],
+    });
+
+    await expect.element(page.getByTestId('board-filters')).toHaveTextContent('Filtered by this board: Sam');
+    expect(page.getByLabelText('All assignees').query()).toBeNull();
+    await expect.element(page.getByLabelText('All types')).toBeVisible();
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
   it('changes the chosen cards together', async () => {
     const { xfetch, notifications } = setup();
     await expect.element(page.getByRole('checkbox', { name: 'Select APP-1' })).toBeVisible();

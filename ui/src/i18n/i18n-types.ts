@@ -10835,6 +10835,18 @@ type RootTranslation = {
 	 */
 	projectBoardShow: string
 	/**
+	 * F​i​l​t​e​r​s
+	 */
+	projectBoardFilters: string
+	/**
+	 * O​n​l​y​ ​w​o​r​k​ ​i​t​e​m​s​ ​m​a​t​c​h​i​n​g​ ​t​h​e​s​e​ ​f​i​l​t​e​r​s​ ​s​h​o​w​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​.​ ​L​e​a​v​e​ ​t​h​e​m​ ​e​m​p​t​y​ ​t​o​ ​s​h​o​w​ ​e​v​e​r​y​t​h​i​n​g​.
+	 */
+	projectBoardFiltersHelp: string
+	/**
+	 * F​i​l​t​e​r​e​d​ ​b​y​ ​t​h​i​s​ ​b​o​a​r​d
+	 */
+	projectBoardFiltered: string
+	/**
 	 * S​e​t​t​i​n​g​s​ ​o​f​ ​t​h​e​ ​b​o​a​r​d
 	 */
 	projectBoardSettingsFor: string
@@ -26048,6 +26060,18 @@ export type TranslationFunctions = {
 	 * Show board
 	 */
 	projectBoardShow: () => LocalizedString
+	/**
+	 * Filters
+	 */
+	projectBoardFilters: () => LocalizedString
+	/**
+	 * Only work items matching these filters show on the board. Leave them empty to show everything.
+	 */
+	projectBoardFiltersHelp: () => LocalizedString
+	/**
+	 * Filtered by this board
+	 */
+	projectBoardFiltered: () => LocalizedString
 	/**
 	 * Settings of the board
 	 */

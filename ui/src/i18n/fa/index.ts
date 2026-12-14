@@ -2691,6 +2691,10 @@ const fa: Translation = {
   projectBoardDeleteDefault: 'پیش از حذف این برد، برد دیگری را پیش‌فرض کنید.',
   projectBoardLimit: 'یک پروژه حداکثر ۵۰ برد می‌تواند داشته باشد.',
   projectBoardShow: 'نمایش برد',
+  projectBoardFilters: 'ÙÛÙØªØ±ÙØ§',
+  projectBoardFiltersHelp:
+    'ÙÙØ· Ø¢ÛØªÙâÙØ§Û Ú©Ø§Ø±Û ÙØ·Ø§Ø¨Ù Ø§ÛÙ ÙÛÙØªØ±ÙØ§ Ø¯Ø± Ø¨Ø±Ø¯ ÙÙØ§ÛØ´ Ø¯Ø§Ø¯Ù ÙÛâØ´ÙÙØ¯. Ø¨Ø±Ø§Û ÙÙØ§ÛØ´ ÙÙÙØ Ø¢ÙâÙØ§ Ø±Ø§ Ø®Ø§ÙÛ Ø¨Ú¯Ø°Ø§Ø±ÛØ¯.',
+  projectBoardFiltered: 'ÙÛÙØªØ± Ø´Ø¯Ù ØªÙØ³Ø· Ø§ÛÙ Ø¨Ø±Ø¯',
   projectBoardSettingsFor: 'تنظیمات برد',
   projectBoardDefault: 'پیش‌فرض',
   sprintReopened: 'اسپرینت بازگشایی شد.',

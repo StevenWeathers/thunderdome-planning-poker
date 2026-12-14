@@ -2741,6 +2741,10 @@ const fr: Translation = {
   projectBoardDeleteDefault: 'Définissez un autre tableau par défaut avant de supprimer celui-ci.',
   projectBoardLimit: 'Un projet peut avoir 50 tableaux au maximum.',
   projectBoardShow: 'Afficher le tableau',
+  projectBoardFilters: 'Filtres',
+  projectBoardFiltersHelp:
+    'Seuls les Ã©lÃ©ments de travail correspondant Ã  ces filtres apparaissent sur le tableau. Laissez-les vides pour tout afficher.',
+  projectBoardFiltered: 'FiltrÃ© par ce tableau',
   projectBoardSettingsFor: 'Paramètres du tableau',
   projectBoardDefault: 'Par défaut',
   sprintReopened: 'Sprint rouvert.',

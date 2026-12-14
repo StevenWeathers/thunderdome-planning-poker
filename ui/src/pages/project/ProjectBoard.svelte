@@ -19,6 +19,7 @@
     type ItemFilterName,
   } from '../../components/workitem/itemFilters';
   import BoardLimitsForm from '../../components/workitem/BoardLimits.svelte';
+  import { itemLookupName } from '../../components/workitem/itemLookups';
   import { boardColumns } from '../../components/workitem/boardColumns';
   import BoardQuickFilters from '../../components/workitem/BoardQuickFilters.svelte';
   import {
@@ -105,6 +106,36 @@
     'releaseId',
     'flagged',
   ];
+  // what the board itself filters by, which the server applies over the filters asked for
+  const boardFilters = $derived(board?.filters ?? {});
+  // the board's filters in words, by the names of what they pick
+  const boardFilterText = $derived(
+    Object.entries(boardFilters)
+      .map(([name, value]) => {
+        const lookup = (kind: 'types' | 'priorities') => {
+          const entry = lookups[kind].find(found => found.id === value);
+          return entry ? itemLookupName(entry, kind, $LL) : value;
+        };
+        switch (name) {
+          case 'typeId':
+            return lookup('types');
+          case 'priorityId':
+            return lookup('priorities');
+          case 'assigneeId':
+          case 'reporterId':
+            return users.find(person => person.id === value)?.name ?? value;
+          case 'releaseId':
+            return value === 'none' ? $LL.releaseNoRelease() : (releases.find(r => r.id === value)?.name ?? value);
+          case 'flagged':
+            return $LL.workItemFilterFlagged();
+          default:
+            return value;
+        }
+      })
+      .join(', '),
+  );
+  // the filters that are still the viewer's to choose
+  const offeredFilterFields = $derived(filterFields.filter(name => !boardFilters[name]));
   // the filters are in the address, so the board can be shared and reloaded as it is
   let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search, filterFields));
   let blocked = $state(new Set<string>());
@@ -591,6 +622,11 @@
         onToggle={handleQuickFilter}
       />
     </div>
+    {#if Object.keys(boardFilters).length}
+      <p class="mb-2 text-sm text-gray-600 dark:text-gray-400" data-testid="board-filters">
+        {$LL.projectBoardFiltered()}: {boardFilterText}
+      </p>
+    {/if}
     <div class="mb-4 rounded-lg bg-white shadow dark:bg-gray-800">
       <ItemFilters
         {releases}
@@ -598,7 +634,7 @@
         {lookups}
         {users}
         {labels}
-        fields={filterFields}
+        fields={offeredFilterFields}
         {projectPrefix}
         {xfetch}
         {notifications}

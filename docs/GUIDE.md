@@ -2708,9 +2708,14 @@ another is the default. A board is for the whole project or for one of its teams
 running sprint. The board picker is on the board page when there is more than one, and is kept in the address
 (`?board=`), so a link opens the same board. The default board is the address without one.
 
+A board can also filter what it shows, by type, priority, assignee, reporter, label, release or flagged, chosen in the
+same form. The board page applies them over the viewer's own filters, says so above the filters, and no longer offers
+the filters the board has already set.
+
 Through the API, `/api/projects/{projectId}/boards` lists and creates boards, `/boards/{boardId}` gets, updates and
 deletes one, `/boards/{boardId}/default` makes it the default, and `/boards/{boardId}/settings` and `/limits` read and
-write its settings and limits. A board can also hold `filters`, in the shape of a saved view's. The older
+write its settings and limits. A board's `filters` are an object of those filters by their query names (`typeId`, `priorityId`, `assigneeId`,
+`reporterId`, `label`, `releaseId`, `flagged`) and `GET .../items` applies them when given its `boardId`. The older
 `board-settings` and `board-limits` endpoints keep reading and writing the default board. `GET
 /api/projects/{projectId}/items` takes `boardId`, for the board whose settings `hideOldDone`, `hideBacklog` and `stage`
 follow.

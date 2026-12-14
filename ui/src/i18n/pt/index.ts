@@ -2718,6 +2718,10 @@ const pt: Translation = {
   projectBoardDeleteDefault: 'Defina outro quadro como predefinido antes de eliminar este.',
   projectBoardLimit: 'Um projeto pode ter no máximo 50 quadros.',
   projectBoardShow: 'Mostrar quadro',
+  projectBoardFilters: 'Filtros',
+  projectBoardFiltersHelp:
+    'Apenas os itens de trabalho que correspondem a estes filtros aparecem no quadro. Deixe-os vazios para mostrar tudo.',
+  projectBoardFiltered: 'Filtrado por este quadro',
   projectBoardSettingsFor: 'Definições do quadro',
   projectBoardDefault: 'Predefinido',
   sprintReopened: 'Sprint reaberto.',

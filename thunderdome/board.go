@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -19,6 +20,9 @@ const (
 	// BoardsMax is the most boards a project can have
 	BoardsMax = 50
 )
+
+// BoardFilterNames are the filters a board can have, named as the work item list's query is
+var BoardFilterNames = []string{"typeId", "priorityId", "assigneeId", "reporterId", "label", "releaseId", "flagged"}
 
 var (
 	// ErrBoardNotFound is returned when the project has no such board
@@ -46,7 +50,7 @@ type Board struct {
 	// project.
 	TeamID   *string `json:"teamId"`
 	TeamName string  `json:"teamName"`
-	// Filters narrow what the board shows, in the shape of a saved view's. Nil for none.
+	// Filters narrow what the board shows, by the names in BoardFilterNames. Nil for none.
 	Filters           json.RawMessage `json:"filters" swaggertype:"object"`
 	ColumnMode        string          `json:"columnMode"`
 	HideDoneAfterDays int             `json:"hideDoneAfterDays"`
@@ -78,9 +82,17 @@ func (b *BoardInput) Normalize() error {
 		b.Filters = nil
 	}
 	if len(b.Filters) > 0 {
-		var object map[string]json.RawMessage
+		var object map[string]string
 		if len(b.Filters) > BoardFiltersMaxLength || json.Unmarshal(b.Filters, &object) != nil || object == nil {
 			return ErrBoardInvalid
+		}
+		for name, value := range object {
+			if !slices.Contains(BoardFilterNames, name) || strings.TrimSpace(value) == "" || len(value) > 255 {
+				return ErrBoardInvalid
+			}
+		}
+		if len(object) == 0 {
+			b.Filters = nil
 		}
 	}
 
