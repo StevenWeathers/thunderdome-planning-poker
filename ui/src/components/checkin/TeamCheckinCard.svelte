@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ChevronDown, ChevronUp, Pencil, Trash2 } from '@lucide/svelte';
+  import { ChevronDown, ChevronUp, CircleParking, Pencil, Trash2 } from '@lucide/svelte';
 
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
@@ -24,6 +24,8 @@
     // starts with the comments open, as a link to one does
     openComments?: boolean;
     userMap: Map<string, UserDisplay>;
+    // parks what is written under discuss or blockers, which isn't offered when not given
+    onPark?: (checkin: TeamCheckin, field: 'discuss' | 'blockers') => void;
     onToggleSummary: (checkin: TeamCheckin) => void;
     onEdit: (checkin: TeamCheckin) => void;
     onDelete: (checkinId: string) => void;
@@ -44,6 +46,7 @@
     isExpanded,
     openComments = false,
     userMap,
+    onPark,
     onToggleSummary,
     onEdit,
     onDelete,
@@ -62,6 +65,19 @@
 
   const canManageCheckin = $derived(!viewOnly() && (checkin.user.id === currentUserId || isAdmin));
 </script>
+
+{#snippet parkButton(field: 'discuss' | 'blockers')}
+  <button
+    type="button"
+    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+    aria-label={$LL.parkingLotParkThisLabel()}
+    data-testid="checkin-park-{field}"
+    onclick={() => onPark?.(checkin, field)}
+  >
+    <CircleParking class="h-4 w-4" aria-hidden="true" />
+    {$LL.parkingLotParkThis()}
+  </button>
+{/snippet}
 
 <article
   class="group relative overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm hover:shadow-lg dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-gray-900/10"
@@ -270,6 +286,9 @@
               {@html checkin.blockers}
             </div>
             <CheckinWorkItemList workItems={checkin.workItems} field="blockers" />
+            {#if onPark && checkin.blockers !== ''}
+              {@render parkButton('blockers')}
+            {/if}
           </section>
         {/if}
 
@@ -298,6 +317,9 @@
             >
               {@html checkin.discuss}
             </div>
+            {#if onPark}
+              {@render parkButton('discuss')}
+            {/if}
           </section>
         {/if}
       </div>

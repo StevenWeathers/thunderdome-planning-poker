@@ -6,6 +6,8 @@
   import SolidButton from '../../components/global/SolidButton.svelte';
   import Checkin from '../../components/checkin/Checkin.svelte';
   import KudosModal from '../../components/checkin/KudosModal.svelte';
+  import ParkingLot from '../../components/checkin/ParkingLot.svelte';
+  import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
   import { Calendar, ChevronRight, Gift } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
@@ -104,6 +106,10 @@
     }
   });
   let users = $state<TeamUser[]>([]);
+  // everyone on the team, who a parking lot item can be assigned to, viewers too
+  let members = $state<TeamUser[]>([]);
+  // changes when the team's parking lot did, which has it read again
+  let parkingLotVersion = $state(0);
   let userCount = $state(1);
 
   let organizationRole = $state('');
@@ -404,6 +410,7 @@
     xfetch(`${teamPrefix}/users?limit=1000&offset=0`)
       .then((res: Response) => res.json())
       .then(function (result: any) {
+        members = result.data;
         // viewers don't check in, so they aren't waited on
         users = result.data.filter((teamUser: TeamUser) => teamUser.role !== 'VIEWER');
         userCount = result.meta.count - (result.data.length - users.length);
@@ -612,6 +619,40 @@
     request.then((res: Response) => res.json()).catch(() => notifications.danger($LL.checkinCommentError()));
   }
 
+  // parks what a person wrote under discuss or blockers, which is the description of the item
+  function handleParkThis(checkin: TeamCheckin, field: 'discuss' | 'blockers') {
+    const text = checkin[field];
+    const title = titleFromText(text);
+    if (!title) {
+      return;
+    }
+
+    xfetch(`${teamPrefix}/parking-lot`, {
+      method: 'POST',
+      body: {
+        title,
+        description: text,
+        severity: field === 'blockers' ? 'high' : 'medium',
+        checkinId: checkin.id,
+      },
+    })
+      .then((res: Response) => res.json())
+      .then(() => {
+        notifications.success($LL.parkingLotParked());
+        parkingLotVersion++;
+      })
+      .catch(() => notifications.danger($LL.parkingLotSaveError()));
+  }
+
+  // opens the check-in an item was raised from, on its day
+  function openParkedCheckin(date: string, checkinId: string) {
+    linkedCheckinId = checkinId;
+    if (date !== selectedDate) {
+      selectedDate = date;
+    }
+    refreshDailyData();
+  }
+
   const onSocketMessage = function (evt: MessageEvent) {
     const parsedEvent = JSON.parse(evt.data);
 
@@ -624,6 +665,11 @@
       case 'comment_updated':
       case 'comment_deleted':
         getCheckins();
+        break;
+      case 'parking_lot_added':
+      case 'parking_lot_updated':
+      case 'parking_lot_deleted':
+        parkingLotVersion++;
         break;
       case 'kudo_added':
       case 'kudo_updated':
@@ -949,6 +995,20 @@
     </button>
   </div>
 
+  {#if teamRole !== '' || isAdmin}
+    <ParkingLot
+      {xfetch}
+      {notifications}
+      {teamPrefix}
+      {members}
+      currentUserId={$user.id}
+      {isAdmin}
+      readOnly={viewOnly}
+      version={parkingLotVersion}
+      onOpenCheckin={openParkedCheckin}
+    />
+  {/if}
+
   <div class="w-full grid gap-6 md:grid-cols-2 xl:grid-cols-2">
     {#each checkinColumns as col}
       <div class="space-y-6">
@@ -967,6 +1027,7 @@
             onEditComment={handleCheckinCommentEdit}
             onDeleteComment={handleCommentDelete}
             onCommentReaction={handleCommentReaction}
+            onPark={viewOnly ? undefined : handleParkThis}
           />
         {/each}
       </div>

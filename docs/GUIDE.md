@@ -51,6 +51,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Add User](#add-user)
   - [Checkins](#checkins)
     - [Check In](#check-in)
+    - [Parking Lot](#parking-lot)
     - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
   - [Settings](#settings)
 - [Projects](#projects)
@@ -131,7 +132,7 @@ notification names the roadmap or project and leads to it, and lasts while you c
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch), mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
+Work item notifications (assigned, mentioned, replies and changes to items you watch), parking lot topics assigned to you, mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
@@ -1261,6 +1262,36 @@ Teams spread across time zones can share a default, so everyone sees check-ins u
 department or organization admin chooses a timezone on the check-in page and selects **Set as team default**. The page
 then opens in that timezone for everyone; each person can still switch their own view. API requests that don't name a
 timezone use the team default too. Existing check-ins keep the day they were recorded under.
+
+##### Parking Lot
+
+Standups surface topics that don't belong in the meeting but mustn't be forgotten. The **Parking Lot** at the top of
+the team's check-in page keeps them, for everyone on the team, until they are dealt with. It is free to use, in teams on
+their own and in those of an organization or department.
+
+![Parking Lot](img/parking-lot.png)
+
+- Type a title, choose a severity (low, medium, high or critical) and an owner if there is one, and select **Park it**.
+  The topic is added for everyone looking at the page at once.
+- **Edit** gives a topic a description, in the same rich text editor as comments, and, where [Projects](#projects) are
+  on, links it to a work item. The severity and owner can also be changed from the list itself, such as during the
+  standup. The person who raised a topic is kept, and can't be changed.
+- Under a person's **Blockers** or **Discuss**, **Park this** makes a topic from what they wrote: its first words are
+  the title, the whole text is the description, and it links back to that check-in. Blockers are parked as high
+  severity, the rest as medium.
+- Open topics stay until they are resolved or dropped, whatever the day. They are sorted by severity, then by how long
+  they have been parked, which each shows in days.
+- **Resolve** and **Drop** take a note on what was decided. They move the topic to the **History**, with who closed it
+  and when, where it can be opened again.
+- The owner is notified when a topic is assigned to them, and emailed under **When I am assigned to a work item** when an admin has
+  turned on emails. You aren't told of what you assign to yourself.
+- The team's page shows how many topics are open and the highest severity among them.
+- Everyone on the team, viewers included, can read the parking lot, and members can add to it. The person who raised a
+  topic, its owner and team admins can change, resolve and drop it. Team admins can delete it.
+- A work item a person can't open is shown by its key only, as in a check-in.
+- API clients use `GET`, `POST`, `PUT` and `DELETE` on `.../teams/{teamId}/parking-lot` and its `/{itemId}`,
+  `/{itemId}/status` and `/summary`. The history is `GET .../parking-lot?status=history`, paged with `limit` and
+  `offset`. Leaving `workItemId` out of an update keeps the work item linked.
 
 ##### Create Games, Retros, and Storyboards
 

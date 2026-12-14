@@ -15044,6 +15044,188 @@ type RootTranslation = {
 	 * R​e​q​u​i​r​e​d​ ​S​S​O
 	 */
 	ssoRequired: string
+	/**
+	 * P​a​r​k​i​n​g​ ​L​o​t
+	 */
+	parkingLot: string
+	/**
+	 * T​o​p​i​c​s​ ​t​o​ ​t​a​k​e​ ​o​f​f​l​i​n​e​ ​a​f​t​e​r​ ​t​h​e​ ​s​t​a​n​d​u​p​.​ ​T​h​e​y​ ​s​t​a​y​ ​h​e​r​e​ ​u​n​t​i​l​ ​t​h​e​y​ ​a​r​e​ ​r​e​s​o​l​v​e​d​ ​o​r​ ​d​r​o​p​p​e​d​.
+	 */
+	parkingLotIntro: string
+	/**
+	 * N​o​t​h​i​n​g​ ​i​s​ ​p​a​r​k​e​d​.
+	 */
+	parkingLotEmpty: string
+	/**
+	 * T​i​t​l​e​ ​o​f​ ​t​h​e​ ​t​o​p​i​c​ ​t​o​ ​p​a​r​k
+	 */
+	parkingLotTitleLabel: string
+	/**
+	 * P​a​r​k​ ​a​ ​t​o​p​i​c​ ​f​o​r​ ​a​f​t​e​r​ ​t​h​e​ ​s​t​a​n​d​u​p
+	 */
+	parkingLotTitlePlaceholder: string
+	/**
+	 * P​a​r​k​ ​i​t
+	 */
+	parkingLotAdd: string
+	/**
+	 * S​e​v​e​r​i​t​y
+	 */
+	parkingLotSeverity: string
+	/**
+	 * L​o​w
+	 */
+	parkingLotSeverityLow: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	parkingLotSeverityMedium: string
+	/**
+	 * H​i​g​h
+	 */
+	parkingLotSeverityHigh: string
+	/**
+	 * C​r​i​t​i​c​a​l
+	 */
+	parkingLotSeverityCritical: string
+	/**
+	 * O​w​n​e​r
+	 */
+	parkingLotOwner: string
+	/**
+	 * N​o​ ​o​w​n​e​r
+	 */
+	parkingLotNoOwner: string
+	/**
+	 * R​a​i​s​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	parkingLotReporter: RequiredParams<'name'>
+	/**
+	 * R​a​i​s​e​d​ ​b​y​ ​a​ ​f​o​r​m​e​r​ ​m​e​m​b​e​r
+	 */
+	parkingLotReporterGone: string
+	/**
+	 * {​d​a​y​s​}​ ​{​{​d​a​y​|​d​a​y​s​}​}​ ​p​a​r​k​e​d
+	 * @param {number} days
+	 */
+	parkingLotDaysParked: RequiredParams<'days'>
+	/**
+	 * C​h​e​c​k​-​i​n​ ​o​f​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	parkingLotFromCheckin: RequiredParams<'date'>
+	/**
+	 * R​e​s​o​l​v​e
+	 */
+	parkingLotResolve: string
+	/**
+	 * D​r​o​p
+	 */
+	parkingLotDrop: string
+	/**
+	 * R​e​o​p​e​n
+	 */
+	parkingLotReopen: string
+	/**
+	 * R​e​s​o​l​u​t​i​o​n​ ​n​o​t​e
+	 */
+	parkingLotResolution: string
+	/**
+	 * W​h​a​t​ ​w​a​s​ ​d​e​c​i​d​e​d​?​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	parkingLotResolutionPlaceholder: string
+	/**
+	 * R​e​s​o​l​v​e​ ​t​h​i​s​ ​t​o​p​i​c
+	 */
+	parkingLotResolveHeading: string
+	/**
+	 * D​r​o​p​ ​t​h​i​s​ ​t​o​p​i​c
+	 */
+	parkingLotDropHeading: string
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	parkingLotHistory: string
+	/**
+	 * N​o​ ​t​o​p​i​c​ ​w​a​s​ ​r​e​s​o​l​v​e​d​ ​o​r​ ​d​r​o​p​p​e​d​ ​y​e​t​.
+	 */
+	parkingLotHistoryEmpty: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t
+	 */
+	parkingLotBack: string
+	/**
+	 * R​e​s​o​l​v​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	parkingLotResolvedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * D​r​o​p​p​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	parkingLotDroppedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * S​h​o​w​ ​m​o​r​e
+	 */
+	parkingLotLoadMore: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​?
+	 */
+	parkingLotDeleteConfirm: string
+	/**
+	 * E​d​i​t​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c
+	 */
+	parkingLotEditHeading: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	parkingLotWorkItem: string
+	/**
+	 * S​e​a​r​c​h​ ​w​o​r​k​ ​i​t​e​m​s​ ​t​o​ ​l​i​n​k
+	 */
+	parkingLotWorkItemSearch: string
+	/**
+	 * U​n​l​i​n​k​ ​{​k​e​y​}
+	 * @param {unknown} key
+	 */
+	parkingLotWorkItemRemove: RequiredParams<'key'>
+	/**
+	 * P​a​r​k​ ​t​h​i​s
+	 */
+	parkingLotParkThis: string
+	/**
+	 * P​a​r​k​ ​t​h​i​s​ ​i​n​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t
+	 */
+	parkingLotParkThisLabel: string
+	/**
+	 * P​a​r​k​e​d​ ​i​n​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​.
+	 */
+	parkingLotParked: string
+	/**
+	 * S​a​v​e​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
+	 */
+	parkingLotSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c​.
+	 */
+	parkingLotSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​p​a​r​k​i​n​g​ ​l​o​t​.
+	 */
+	parkingLotLoadError: string
+	/**
+	 * {​c​o​u​n​t​}​ ​o​p​e​n
+	 * @param {number} count
+	 */
+	parkingLotOpenCount: RequiredParams<'count'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​s​i​g​n​e​d​ ​y​o​u​ ​a​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​t​o​p​i​c
+	 * @param {unknown} actor
+	 */
+	notificationParkingLotAssigned: RequiredParams<'actor'>
 }
 
 export type TranslationFunctions = {
@@ -29553,6 +29735,178 @@ export type TranslationFunctions = {
 	 * Required SSO
 	 */
 	ssoRequired: () => LocalizedString
+	/**
+	 * Parking Lot
+	 */
+	parkingLot: () => LocalizedString
+	/**
+	 * Topics to take offline after the standup. They stay here until they are resolved or dropped.
+	 */
+	parkingLotIntro: () => LocalizedString
+	/**
+	 * Nothing is parked.
+	 */
+	parkingLotEmpty: () => LocalizedString
+	/**
+	 * Title of the topic to park
+	 */
+	parkingLotTitleLabel: () => LocalizedString
+	/**
+	 * Park a topic for after the standup
+	 */
+	parkingLotTitlePlaceholder: () => LocalizedString
+	/**
+	 * Park it
+	 */
+	parkingLotAdd: () => LocalizedString
+	/**
+	 * Severity
+	 */
+	parkingLotSeverity: () => LocalizedString
+	/**
+	 * Low
+	 */
+	parkingLotSeverityLow: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	parkingLotSeverityMedium: () => LocalizedString
+	/**
+	 * High
+	 */
+	parkingLotSeverityHigh: () => LocalizedString
+	/**
+	 * Critical
+	 */
+	parkingLotSeverityCritical: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	parkingLotOwner: () => LocalizedString
+	/**
+	 * No owner
+	 */
+	parkingLotNoOwner: () => LocalizedString
+	/**
+	 * Raised by {name}
+	 */
+	parkingLotReporter: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Raised by a former member
+	 */
+	parkingLotReporterGone: () => LocalizedString
+	/**
+	 * {days} {{day|days}} parked
+	 */
+	parkingLotDaysParked: (arg: { days: number }) => LocalizedString
+	/**
+	 * Check-in of {date}
+	 */
+	parkingLotFromCheckin: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Resolve
+	 */
+	parkingLotResolve: () => LocalizedString
+	/**
+	 * Drop
+	 */
+	parkingLotDrop: () => LocalizedString
+	/**
+	 * Reopen
+	 */
+	parkingLotReopen: () => LocalizedString
+	/**
+	 * Resolution note
+	 */
+	parkingLotResolution: () => LocalizedString
+	/**
+	 * What was decided? (optional)
+	 */
+	parkingLotResolutionPlaceholder: () => LocalizedString
+	/**
+	 * Resolve this topic
+	 */
+	parkingLotResolveHeading: () => LocalizedString
+	/**
+	 * Drop this topic
+	 */
+	parkingLotDropHeading: () => LocalizedString
+	/**
+	 * History
+	 */
+	parkingLotHistory: () => LocalizedString
+	/**
+	 * No topic was resolved or dropped yet.
+	 */
+	parkingLotHistoryEmpty: () => LocalizedString
+	/**
+	 * Back to the parking lot
+	 */
+	parkingLotBack: () => LocalizedString
+	/**
+	 * Resolved by {name} on {date}
+	 */
+	parkingLotResolvedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * Dropped by {name} on {date}
+	 */
+	parkingLotDroppedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * Show more
+	 */
+	parkingLotLoadMore: () => LocalizedString
+	/**
+	 * Delete this parking lot topic?
+	 */
+	parkingLotDeleteConfirm: () => LocalizedString
+	/**
+	 * Edit parking lot topic
+	 */
+	parkingLotEditHeading: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	parkingLotWorkItem: () => LocalizedString
+	/**
+	 * Search work items to link
+	 */
+	parkingLotWorkItemSearch: () => LocalizedString
+	/**
+	 * Unlink {key}
+	 */
+	parkingLotWorkItemRemove: (arg: { key: unknown }) => LocalizedString
+	/**
+	 * Park this
+	 */
+	parkingLotParkThis: () => LocalizedString
+	/**
+	 * Park this in the parking lot
+	 */
+	parkingLotParkThisLabel: () => LocalizedString
+	/**
+	 * Parked in the parking lot.
+	 */
+	parkingLotParked: () => LocalizedString
+	/**
+	 * Saved the parking lot topic.
+	 */
+	parkingLotSaved: () => LocalizedString
+	/**
+	 * Couldn't save the parking lot topic.
+	 */
+	parkingLotSaveError: () => LocalizedString
+	/**
+	 * Couldn't load the parking lot.
+	 */
+	parkingLotLoadError: () => LocalizedString
+	/**
+	 * {count} open
+	 */
+	parkingLotOpenCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * {actor} assigned you a parking lot topic
+	 */
+	notificationParkingLotAssigned: (arg: { actor: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

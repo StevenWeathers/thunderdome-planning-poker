@@ -42,6 +42,10 @@ type CheckinDataSvc interface {
 	KudoCreate(ctx context.Context, teamID string, userID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoUpdate(ctx context.Context, teamID string, userID string, kudoID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoDelete(ctx context.Context, teamID string, userID string, kudoID string) error
+	ParkingLotCreate(ctx context.Context, teamID string, userID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
+	ParkingLotUpdate(ctx context.Context, teamID string, userID string, itemID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
+	ParkingLotSetStatus(ctx context.Context, teamID string, userID string, itemID string, status string, resolution string) (*thunderdome.ParkingLotItem, error)
+	ParkingLotDelete(ctx context.Context, teamID string, userID string, itemID string) error
 }
 
 type AuthDataSvc interface {
@@ -106,6 +110,10 @@ func New(
 		"kudo_create":             s.KudoCreate,
 		"kudo_update":             s.KudoUpdate,
 		"kudo_delete":             s.KudoDelete,
+		"parking_lot_create":      s.ParkingLotCreate,
+		"parking_lot_update":      s.ParkingLotUpdate,
+		"parking_lot_status":      s.ParkingLotStatus,
+		"parking_lot_delete":      s.ParkingLotDelete,
 		"comment_create":          s.CommentCreate,
 		"comment_update":          s.CommentUpdate,
 		"comment_delete":          s.CommentDelete,

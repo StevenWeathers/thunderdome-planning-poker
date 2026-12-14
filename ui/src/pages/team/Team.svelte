@@ -3,7 +3,7 @@
 
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
-  import { ChevronRight, MessageSquareMore, UsersRound } from '@lucide/svelte';
+  import { ChevronRight, CircleParking, MessageSquareMore, UsersRound } from '@lucide/svelte';
   import CreateBattle from '../../components/poker/CreatePokerGame.svelte';
   import CreateRetro from '../../components/retro/CreateRetro.svelte';
   import CreateStoryboard from '../../components/storyboard/CreateStoryboard.svelte';
@@ -37,6 +37,8 @@
   import RetroTrendsView from '../../components/retro/RetroTrends.svelte';
   import type { RetroAction, RetroTrends } from '../../types/retro';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
+  import { severityClasses, severityLabel } from '../../components/checkin/parkingLotView';
+  import type { ParkingLotSummary } from '../../types/parkinglot';
 
   interface Props {
     xfetch: ApiClient;
@@ -107,6 +109,8 @@
   let isAdmin = $state(false);
   let isTeamMember = $state(false);
   let viewOnly = $state(false);
+  // what the team's parking lot comes to, which is shown once it is read
+  let parkingLot = $state<ParkingLotSummary | null>(null);
   provideViewOnly(() => viewOnly);
 
   const apiPrefix = '/api';
@@ -184,10 +188,28 @@
         getRetroTrends();
         getRetrosActions();
         getStoryboards();
+        getParkingLot();
         getUsers();
       })
       .catch(function () {
         notifications.danger($LL.teamGetError());
+      });
+  }
+
+  // only the team's people have a parking lot to see
+  function getParkingLot() {
+    if (teamRole === '' && !isAdmin) {
+      return;
+    }
+
+    xfetch(`${teamPrefix}/parking-lot/summary`)
+      .then(res => res.json())
+      .then(result => {
+        parkingLot = result.data;
+      })
+      .catch(() => {
+        // the count is a pointer to the check-ins, which are still there
+        parkingLot = null;
       });
   }
 
@@ -446,7 +468,28 @@
         </div>
       {/if}
     </div>
-    <div class="flex-1 text-right">
+    <div class="flex flex-1 flex-wrap items-center justify-end gap-3 text-right">
+      {#if parkingLot}
+        <a
+          class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
+          href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
+          data-testid="team-parking-lot"
+        >
+          <CircleParking class="h-4 w-4" aria-hidden="true" />
+          {$LL.parkingLot()}
+          <span data-testid="team-parking-lot-count">{$LL.parkingLotOpenCount({ count: parkingLot.openCount })}</span>
+          {#if parkingLot.highestSeverity}
+            <span
+              class="rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-wide {severityClasses[
+                parkingLot.highestSeverity
+              ]}"
+              data-testid="team-parking-lot-severity"
+            >
+              {severityLabel($LL, parkingLot.highestSeverity)}
+            </span>
+          {/if}
+        </a>
+      {/if}
       <SolidButton
         additionalClasses="font-rajdhani uppercase text-2xl"
         href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}

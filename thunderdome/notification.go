@@ -25,13 +25,15 @@ const (
 	NotificationTypeStoryboardReply       = "STORYBOARD_REPLY"
 	NotificationTypeCheckinMentioned      = "CHECKIN_MENTIONED"
 	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
-	NotificationTypeRetroMentioned        = "RETRO_MENTIONED"
-	NotificationTypeRetroReply            = "RETRO_REPLY"
-	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
-	NotificationTypeProjectHealth         = "PROJECT_HEALTH"
-	NotificationTypeWikiMentioned         = "WIKI_MENTIONED"
-	NotificationTypeWikiCommentMentioned  = "WIKI_COMMENT_MENTIONED"
-	NotificationTypeWikiCommentReply      = "WIKI_COMMENT_REPLY"
+	// NotificationTypeCheckinParkingAssigned is about a parking lot item of a team's check-ins assigned to someone
+	NotificationTypeCheckinParkingAssigned = "CHECKIN_PARKING_ASSIGNED"
+	NotificationTypeRetroMentioned         = "RETRO_MENTIONED"
+	NotificationTypeRetroReply             = "RETRO_REPLY"
+	NotificationTypeRoadmapHealth          = "ROADMAP_HEALTH"
+	NotificationTypeProjectHealth          = "PROJECT_HEALTH"
+	NotificationTypeWikiMentioned          = "WIKI_MENTIONED"
+	NotificationTypeWikiCommentMentioned   = "WIKI_COMMENT_MENTIONED"
+	NotificationTypeWikiCommentReply       = "WIKI_COMMENT_REPLY"
 )
 
 // WikiNotificationTypes are the notifications about a wiki page, which their reference ID names
@@ -45,8 +47,11 @@ var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
 // RetroNotificationTypes are the notifications about a retro comment, whose reference ID names the retro
 var RetroNotificationTypes = []string{NotificationTypeRetroMentioned, NotificationTypeRetroReply}
 
-// CheckinNotificationTypes are the notifications about a team check-in comment, whose reference ID names the team
-var CheckinNotificationTypes = []string{NotificationTypeCheckinMentioned, NotificationTypeCheckinReply}
+// CheckinNotificationTypes are the notifications about a team's check-ins, a comment or a parking lot item, whose
+// reference ID names the team
+var CheckinNotificationTypes = []string{
+	NotificationTypeCheckinMentioned, NotificationTypeCheckinReply, NotificationTypeCheckinParkingAssigned,
+}
 
 // ItemNotificationTypes are the notifications about a work item, which their reference ID names
 var ItemNotificationTypes = []string{
@@ -72,7 +77,7 @@ const (
 // Changes to watched items (status, comments, archiving and restoring) share one.
 func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
-	case NotificationTypeItemAssigned:
+	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned:

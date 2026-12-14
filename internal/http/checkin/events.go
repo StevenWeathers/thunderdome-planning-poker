@@ -253,3 +253,71 @@ func (s *Service) KudoDelete(ctx context.Context, teamID string, userID string, 
 
 	return nil, msg, nil, false
 }
+
+// ParkingLotCreate parks an item for the team, reported by the acting user
+func (s *Service) ParkingLotCreate(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c thunderdome.ParkingLotItemInput
+	if err := json.Unmarshal([]byte(eventValue), &c); err != nil {
+		return nil, nil, err, false
+	}
+
+	item, err := s.CheckinService.ParkingLotCreate(ctx, teamID, userID, c)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return item, wshub.CreateSocketEvent("parking_lot_added", "", ""), nil, false
+}
+
+// ParkingLotUpdate changes an item of the team's parking lot
+func (s *Service) ParkingLotUpdate(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		ItemID string `json:"itemId"`
+		thunderdome.ParkingLotItemInput
+	}
+	if err := json.Unmarshal([]byte(eventValue), &c); err != nil {
+		return nil, nil, err, false
+	}
+
+	item, err := s.CheckinService.ParkingLotUpdate(ctx, teamID, userID, c.ItemID, c.ParkingLotItemInput)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return item, wshub.CreateSocketEvent("parking_lot_updated", "", ""), nil, false
+}
+
+// ParkingLotStatus resolves or drops an item of the team's parking lot, or opens it again
+func (s *Service) ParkingLotStatus(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		ItemID     string `json:"itemId"`
+		Status     string `json:"status"`
+		Resolution string `json:"resolution"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &c); err != nil {
+		return nil, nil, err, false
+	}
+
+	item, err := s.CheckinService.ParkingLotSetStatus(ctx, teamID, userID, c.ItemID, c.Status, c.Resolution)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return item, wshub.CreateSocketEvent("parking_lot_updated", "", ""), nil, false
+}
+
+// ParkingLotDelete deletes an item of the team's parking lot
+func (s *Service) ParkingLotDelete(ctx context.Context, teamID string, userID string, eventValue string) (any, []byte, error, bool) {
+	var c struct {
+		ItemID string `json:"itemId"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &c); err != nil {
+		return nil, nil, err, false
+	}
+
+	if err := s.CheckinService.ParkingLotDelete(ctx, teamID, userID, c.ItemID); err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, wshub.CreateSocketEvent("parking_lot_deleted", "", ""), nil, false
+}
