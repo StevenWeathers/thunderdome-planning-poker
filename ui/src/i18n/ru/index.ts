@@ -2045,6 +2045,21 @@ const ru: Translation = {
   wikiSaveError: 'Не удалось сохранить страницу.',
   wikiImagesElsewhere:
     'На этой странице есть изображения, которые хранятся в другом месте Thunderdome, поэтому некоторые читатели могут их не увидеть. Загрузите их сюда, чтобы это исправить.',
+  wikiImportConfluence: 'Импорт из Confluence',
+  wikiImportConfluenceHint:
+    'В Confluence экспортируйте пространство в HTML и загрузите zip сюда. Его страницы, изображения и вложения будут добавлены в эту вики рядом с уже имеющимися страницами. Макросы без аналога в Thunderdome сохраняются как текст.',
+  wikiImportFile: 'Zip экспорта',
+  wikiImportStart: 'Импортировать',
+  wikiImporting: 'Импорт…',
+  wikiImportDone: 'Импортировано страниц: {pages:number}, изображений: {images:number}, файлов: {files:number}.',
+  wikiImportSkipped:
+    'Пропущено из-за неподдерживаемого типа или размера либо нехватки места. Изображений: {images:number}, файлов: {files:number}.',
+  wikiImportEmptied: 'Страниц, слишком больших для сохранения и добавленных без содержимого: {pages:number}.',
+  wikiImportInvalid: 'Это не пространство Confluence, экспортированное в HTML.',
+  wikiImportTooLarge: 'Экспорт слишком велик для импорта.',
+  wikiImportFull: 'В этой вики нет места для стольких страниц.',
+  wikiImportSubscription: 'Для импорта из Confluence нужна подписка.',
+  wikiImportFailed: 'Не удалось импортировать экспорт.',
   wikiMoveError: 'Не удалось переместить страницу.',
   wikiDeleteError: 'Не удалось удалить страницу.',
   wikiDeleteForbidden: 'Только администраторы могут удалять страницы, созданные другими.',

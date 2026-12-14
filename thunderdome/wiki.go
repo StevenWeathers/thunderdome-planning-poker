@@ -225,3 +225,25 @@ type WikiSearchResult struct {
 	// Snippet is the text around a word found in the page, when the title doesn't have them all
 	Snippet string `json:"snippet"`
 }
+
+// WikiImportPage is a page brought from another tool, which is given its ID before it is saved so that the others can
+// link to it
+type WikiImportPage struct {
+	ID string
+	// ParentID is that of a page imported with it, empty for one at the top
+	ParentID string
+	Title    string
+	BodyHTML string
+}
+
+// WikiImportResult says what an import brought across
+type WikiImportResult struct {
+	Pages  int `json:"pages"`
+	Images int `json:"images"`
+	Files  int `json:"files"`
+	// SkippedImages and SkippedFiles are those of a type or size the wiki doesn't take, or that there is no room for
+	SkippedImages int `json:"skippedImages"`
+	SkippedFiles  int `json:"skippedFiles"`
+	// EmptiedPages are those too large to save, which were made without their content
+	EmptiedPages int `json:"emptiedPages"`
+}

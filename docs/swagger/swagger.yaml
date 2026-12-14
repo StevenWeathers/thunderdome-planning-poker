@@ -7295,6 +7295,25 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.WikiImportResult:
+    properties:
+      emptiedPages:
+        description: EmptiedPages are those too large to save, which were made without
+          their content
+        type: integer
+      files:
+        type: integer
+      images:
+        type: integer
+      pages:
+        type: integer
+      skippedFiles:
+        type: integer
+      skippedImages:
+        description: SkippedImages and SkippedFiles are those of a type or size the
+          wiki doesn't take, or that there is no room for
+        type: integer
+    type: object
   thunderdome.WikiItemPage:
     properties:
       departmentId:
@@ -17032,6 +17051,71 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/confluence:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Confluence space exported as HTML to the wiki, keeping their tree, links between
+        them, images and attached files. The zip is sent as the request body. Images and files of a type or size
+        the wiki doesn't take, or that there is no room for, are left out and counted. Only for admins of the
+        wiki's owner, and when subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Export
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -18505,6 +18589,67 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Image
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/import/confluence:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Confluence space exported as HTML to the wiki, keeping their tree, links between
+        them, images and attached files. The zip is sent as the request body. Images and files of a type or size
+        the wiki doesn't take, or that there is no room for, are left out and counted. Only for admins of the
+        wiki's owner, and when subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Export
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/mentionable:
@@ -25692,6 +25837,67 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/import/confluence:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Confluence space exported as HTML to the wiki, keeping their tree, links between
+        them, images and attached files. The zip is sent as the request body. Images and files of a type or size
+        the wiki doesn't take, or that there is no room for, are left out and counted. Only for admins of the
+        wiki's owner, and when subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Export
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -27205,6 +27411,63 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Image
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/import/confluence:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Confluence space exported as HTML to the wiki, keeping their tree, links between
+        them, images and attached files. The zip is sent as the request body. Images and files of a type or size
+        the wiki doesn't take, or that there is no room for, are left out and counted. Only for admins of the
+        wiki's owner, and when subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Export
       tags:
       - wiki
   /organizations/{orgId}/wiki/mentionable:
@@ -37770,6 +38033,63 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /projects/{projectId}/wiki/import/confluence:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Confluence space exported as HTML to the wiki, keeping their tree, links between
+        them, images and attached files. The zip is sent as the request body. Images and files of a type or size
+        the wiki doesn't take, or that there is no room for, are left out and counted. Only for admins of the
+        wiki's owner, and when subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Export
+      tags:
+      - wiki
   /projects/{projectId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -47012,6 +47332,63 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Image
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/import/confluence:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Confluence space exported as HTML to the wiki, keeping their tree, links between
+        them, images and attached files. The zip is sent as the request body. Images and files of a type or size
+        the wiki doesn't take, or that there is no room for, are left out and counted. Only for admins of the
+        wiki's owner, and when subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Export
       tags:
       - wiki
   /teams/{teamId}/wiki/mentionable:

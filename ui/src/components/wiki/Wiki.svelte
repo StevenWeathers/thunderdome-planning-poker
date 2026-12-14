@@ -7,6 +7,7 @@
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
+  import WikiImport from './WikiImport.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
@@ -76,6 +77,7 @@
   let history = $state(false);
   // whether the public link of the page is being managed
   let sharing = $state(false);
+  let importing = $state(false);
   // the pages this person marked, of every wiki, null until they are known
   let favorites = $state.raw<string[] | null>(null);
   const favoritesPath = $derived(`/api/users/${$user.id}/wiki-favorites`);
@@ -576,6 +578,26 @@
         aria-label={$LL.wikiMarkdownFile()}
         onchange={importFile}
       />
+      {#if isAdmin}
+        <button
+          type="button"
+          class="mb-2 flex items-center gap-1 px-2 text-blue-600 hover:underline dark:text-sky-400"
+          data-testid="wiki-import-confluence"
+          onclick={() => (importing = true)}
+        >
+          <Upload class="h-4 w-4" aria-hidden="true" />
+          {$LL.wikiImportConfluence()}
+        </button>
+      {/if}
+      {#if importing}
+        <WikiImport
+          path="{apiPrefix}/wiki/import"
+          {xfetch}
+          {notifications}
+          onImported={loadPages}
+          toggleClose={() => (importing = false)}
+        />
+      {/if}
       <WikiTemplates
         path="{apiPrefix}/wiki/templates"
         page={page && !form && page.id === pageId ? page : null}

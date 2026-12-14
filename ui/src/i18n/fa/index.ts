@@ -2033,6 +2033,21 @@ const fa: Translation = {
   wikiSaveError: 'ذخیرهٔ صفحه ممکن نشد.',
   wikiImagesElsewhere:
     'این صفحه تصویرهایی را نشان می‌دهد که در جای دیگری از Thunderdome نگهداری می‌شوند، پس شاید برخی خوانندگان آن‌ها را نبینند. برای رفع آن، تصویرها را همین‌جا بارگذاری کنید.',
+  wikiImportConfluence: 'درون‌ریزی از Confluence',
+  wikiImportConfluenceHint:
+    'در Confluence یک فضا را به صورت HTML برون‌بری کنید و فایل zip را اینجا بارگذاری کنید. صفحه‌ها، تصویرها و پیوست‌های آن کنار صفحه‌های موجود به این ویکی افزوده می‌شوند. ماکروهایی که معادلی در Thunderdome ندارند به صورت متن می‌مانند.',
+  wikiImportFile: 'فایل zip برون‌بری',
+  wikiImportStart: 'درون‌ریزی',
+  wikiImporting: 'در حال درون‌ریزی…',
+  wikiImportDone: 'صفحه‌های درون‌ریزی‌شده: {pages:number}، تصویرها: {images:number}، فایل‌ها: {files:number}.',
+  wikiImportSkipped:
+    'به دلیل نوع یا اندازهٔ غیرمجاز، یا پر شدن فضای ذخیره‌سازی کنار گذاشته شدند. تصویرها: {images:number}، فایل‌ها: {files:number}.',
+  wikiImportEmptied: 'صفحه‌هایی که برای ذخیره بسیار بزرگ بودند و بدون محتوا افزوده شدند: {pages:number}.',
+  wikiImportInvalid: 'این یک فضای Confluence برون‌بری‌شده به صورت HTML نیست.',
+  wikiImportTooLarge: 'برون‌بری برای درون‌ریزی بسیار بزرگ است.',
+  wikiImportFull: 'این ویکی برای این تعداد صفحه جا ندارد.',
+  wikiImportSubscription: 'درون‌ریزی از Confluence به اشتراک نیاز دارد.',
+  wikiImportFailed: 'درون‌ریزی برون‌بری ممکن نشد.',
   wikiMoveError: 'جابه‌جایی صفحه ممکن نشد.',
   wikiDeleteError: 'حذف صفحه ممکن نشد.',
   wikiDeleteForbidden: 'فقط مدیران می‌توانند صفحه‌های ساختهٔ دیگران را حذف کنند.',

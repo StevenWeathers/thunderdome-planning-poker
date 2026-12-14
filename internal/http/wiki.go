@@ -72,7 +72,7 @@ type wikiPageMoveRequestBody struct {
 // wikiBodyPath matches the routes that save, preview or convert a page or upload an image, which take a larger body than other JSON
 // requests and apply their own limits after confirming who is asking
 var wikiBodyPath = regexp.MustCompile(`^/api/(projects/[^/]+|teams/[^/]+|organizations/[^/]+(?:/departments/[^/]+)?(?:/teams/[^/]+)?)` +
-	`/wiki/(pages|pages/[^/]+|preview|convert|files|attachments)$`)
+	`/wiki/(pages|pages/[^/]+|preview|convert|files|attachments|import/confluence)$`)
 
 // wikiUpload is what a request to a wiki carries that may be larger than other requests
 type wikiUpload int
@@ -82,6 +82,7 @@ const (
 	wikiUploadPage
 	wikiUploadImage
 	wikiUploadFile
+	wikiUploadImport
 )
 
 // wikiBody says what larger thing the request carries to a wiki, and whether the wiki is a project's
@@ -100,6 +101,8 @@ func wikiBody(r *http.Request, prefix string) (upload wikiUpload, project bool) 
 		kind = wikiUploadImage
 	case "attachments":
 		kind = wikiUploadFile
+	case "import/confluence":
+		kind = wikiUploadImport
 	case "pages", "preview", "convert":
 	default:
 		method = http.MethodPut
@@ -114,7 +117,8 @@ func wikiBody(r *http.Request, prefix string) (upload wikiUpload, project bool) 
 // isWikiBody matches the requests to the wikis the instance has that take a larger body
 func (s *Service) isWikiBody(r *http.Request, prefix string) bool {
 	upload, project := wikiBody(r, prefix)
-	taken := upload == wikiUploadPage ||
+	// an import applies its own limit once it has confirmed who is asking
+	taken := upload == wikiUploadPage || upload == wikiUploadImport ||
 		(upload == wikiUploadImage && s.Config.FeatureProjectImageUploads) ||
 		(upload == wikiUploadFile && s.Config.FeatureProjectAttachments)
 
@@ -1392,6 +1396,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))
 	router.Handle("POST "+path+"/preview", member(s.handleWikiPreview(pathName)))
 	router.Handle("POST "+path+"/convert", member(s.handleWikiConvert(pathName)))
+	router.Handle("POST "+path+"/import/confluence", admin(s.handleWikiConfluenceImport(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions", member(s.handleGetWikiPageVersions(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions/{version}", member(s.handleGetWikiPageVersion(pathName)))
 	comments := path + "/comments/{commentId}"
