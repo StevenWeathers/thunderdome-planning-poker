@@ -1394,6 +1394,7 @@ organization, department, team and project has one of its own. It is new and sti
 - Type `@` in rich text to mention someone who can read the wiki. In Markdown, a mention is written
   `[@Name](mention:their-user-id)`. Whoever a save newly mentions is notified, and emailed if they choose to be emailed
   about mentions.
+- Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.
 - Give a page an emoji icon and a cover, a color or an uploaded image, with the **Icon and cover** button above it. They are not part of the page's history.
 - While writing a page, drag the grip beside a paragraph, list, table or other block to move it, or press Alt+Shift+Up or Down with the cursor in it.
 - Click an image on a page being written to choose its width and give it a caption. In Markdown the caption is the image's title, `![description](address "caption")`.

@@ -1321,6 +1321,8 @@ type WikiDataSvc interface {
 	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
 	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
 	// ItemPages gets the pages that name a work item, of those the viewer can read
+	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
+	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error
 	SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int) (
 		[]*thunderdome.WikiSearchResult, int, error)
 	PageLocation(ctx context.Context, pageID string) (*thunderdome.WikiItemPage, error)
