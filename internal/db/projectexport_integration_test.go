@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -99,6 +100,29 @@ func TestProjectExport(t *testing.T) {
 	_, err = d.DB.Exec(`INSERT INTO thunderdome.project_webhook (project_id, url, secret, secret_version, events, created_by)
 		VALUES ($1, 'https://example.com/hook', 'hook-secret', 1, '{}', $2)`, f.teamProject, author)
 	require.NoError(t, err)
+	// a wiki page of the project with a picture and a file, and one of the team's, which isn't the project's
+	pages := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(), Storage: store}
+	scope := thunderdome.WikiScope{ProjectID: f.teamProject}
+	wikiID, err := pages.EnsureWiki(ctx, scope)
+	require.NoError(t, err)
+	pictureID, err := pages.CreateImage(ctx, scope, wikiID, author,
+		thunderdome.ProjectImage{ContentType: "image/png", Data: pixel}, 1<<20)
+	require.NoError(t, err)
+	planID, err := pages.CreateAttachment(ctx, scope, wikiID, author,
+		thunderdome.ItemAttachmentFile{Name: "plan.txt", ContentType: "text/plain", Data: []byte("the plan")}, 1<<20)
+	require.NoError(t, err)
+	pageID, err := pages.CreatePage(ctx, wikiID, author, nil,
+		thunderdome.WikiPageInput{Title: "Handbook", BodyHTML: "<p>read me</p>"})
+	require.NoError(t, err)
+	require.NoError(t, pages.DeletePage(ctx, wikiID, pageID, author, true))
+	var teamID string
+	require.NoError(t, d.DB.QueryRow(`SELECT team_id FROM thunderdome.project WHERE id = $1`, f.teamProject).
+		Scan(&teamID))
+	teamWiki, err := pages.EnsureWiki(ctx, thunderdome.WikiScope{TeamID: teamID})
+	require.NoError(t, err)
+	_, err = pages.CreatePage(ctx, teamWiki, author, nil,
+		thunderdome.WikiPageInput{Title: "Team secrets", BodyHTML: "<p>not this</p>"})
+	require.NoError(t, err)
 	// something of another project, which must not be in the export
 	soloLookups, err := items.GetProjectItemLookups(ctx, f.soloProject)
 	require.NoError(t, err)
@@ -139,6 +163,18 @@ func TestProjectExport(t *testing.T) {
 		// a name that tried to leave its folder is a plain name
 		assert.Equal(t, []byte("some notes"), files["attachments/"+attached.ID+"/_notes.txt"])
 		assert.Equal(t, pixel, files["images/"+imageID+".png"])
+
+		// the wiki, its trash too, with its history and files, and no other owner's
+		wikiPages := jsonLines(t, files["data/wiki_pages.jsonl"])
+		require.Len(t, wikiPages, 1)
+		assert.Equal(t, "Handbook", wikiPages[0]["title"])
+		assert.NotEmpty(t, wikiPages[0]["deleted_at"])
+		assert.NotContains(t, wikiPages[0], "search_text")
+		assert.Len(t, jsonLines(t, files["data/wiki_page_versions.jsonl"]), 1)
+		assert.Len(t, jsonLines(t, files["data/wiki_files.jsonl"]), 2)
+		assert.NotContains(t, string(files["data/wiki_files.jsonl"]), "storage_key")
+		assert.Equal(t, pixel, files["wiki/files/"+pictureID+".png"])
+		assert.Equal(t, []byte("the plan"), files["wiki/attachments/"+planID+"/plan.txt"])
 		attachmentRows := string(files["data/attachments.jsonl"])
 		assert.NotContains(t, attachmentRows, "storage_key")
 		assert.NotContains(t, string(files["data/images.jsonl"]), "\"data\"")
@@ -149,9 +185,9 @@ func TestProjectExport(t *testing.T) {
 		assert.Equal(t, thunderdome.ProjectExportVersion, manifest.Version)
 		assert.Equal(t, "TEAM", manifest.Project.ProjectKey)
 		assert.Equal(t, 2, manifest.Records["items"])
-		assert.Equal(t, 1, manifest.Attachments.Exported)
+		assert.Equal(t, 2, manifest.Attachments.Exported)
 		assert.Equal(t, []string{missing.ID}, manifest.Attachments.Missing)
-		assert.Equal(t, 1, manifest.Images.Exported)
+		assert.Equal(t, 2, manifest.Images.Exported)
 	})
 
 	t.Run("leaves out secrets and email addresses", func(t *testing.T) {
