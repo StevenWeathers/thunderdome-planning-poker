@@ -1,4 +1,18 @@
 {
+  "customFields": [
+    { "id": "cf-cost", "name": "Cost", "type": "number", "pos": 2 },
+    {
+      "id": "cf-risk",
+      "name": "Risk",
+      "type": "list",
+      "pos": 1,
+      "options": [{ "id": "cf-risk-high", "value": { "text": "High" } }]
+    },
+    { "id": "cf-customer", "name": "Customer", "type": "text", "pos": 3 },
+    { "id": "cf-signed", "name": "Signed off", "type": "checkbox", "pos": 4 },
+    { "id": "cf-review", "name": "Review", "type": "date", "pos": 5 },
+    { "id": "cf-blocked", "name": "Blocked", "type": "checkbox", "pos": 6 }
+  ],
   "id": "5f0000000000000000000001",
   "name": "Product board",
   "url": "https://trello.com/b/AbCd1234/product-board",
@@ -50,7 +64,15 @@
         { "name": "Design again", "url": "https://example.com/design", "isUpload": false },
         { "name": "Bad", "url": "javascript:alert(1)", "isUpload": false }
       ],
-      "customFieldItems": [{ "id": "field" }],
+      "customFieldItems": [
+        { "idCustomField": "cf-risk", "idValue": "cf-risk-high" },
+        { "idCustomField": "cf-cost", "value": { "number": "1250.5" } },
+        { "idCustomField": "cf-customer", "value": { "text": "Acme" } },
+        { "idCustomField": "cf-signed", "value": { "checked": "true" } },
+        { "idCustomField": "cf-review", "value": { "date": "2026-01-07T12:00:00.000Z" } },
+        { "idCustomField": "cf-blocked", "value": { "checked": "false" } },
+        { "idCustomField": "cf-gone", "value": { "text": "no such field" } }
+      ],
       "badges": { "comments": 3 }
     },
     {

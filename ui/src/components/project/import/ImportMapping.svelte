@@ -152,7 +152,6 @@
     CHECKLIST_OVER: count => $LL.projectImportFindingChecklistOver({ count }),
     WEB_LINKS_OVER: count => $LL.projectImportFindingWebLinksOver({ count }),
     FILES_LINKED: count => $LL.projectImportFindingFilesLinked({ count }),
-    CUSTOM_FIELDS_DROPPED: count => $LL.projectImportFindingCustomFields({ count }),
   };
 </script>
 

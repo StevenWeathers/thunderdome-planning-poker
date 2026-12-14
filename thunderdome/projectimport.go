@@ -164,8 +164,6 @@ type ImportItem struct {
 	WebLinksOver  int                    `json:"webLinksOver,omitempty"`
 	// FilesLinked is how many of the web links are files the tool holds, which aren't copied
 	FilesLinked int `json:"filesLinked,omitempty"`
-	// CustomFieldsDropped is set when the issue has values of custom fields, which aren't imported
-	CustomFieldsDropped bool `json:"customFieldsDropped,omitempty"`
 	// CommentsMissing is set when the source says the issue has more comments than it gave
 	CommentsMissing bool `json:"commentsMissing,omitempty"`
 
@@ -273,7 +271,6 @@ const (
 	ImportFindingChecklistOver      = "CHECKLIST_OVER"
 	ImportFindingWebLinksOver       = "WEB_LINKS_OVER"
 	ImportFindingFilesLinked        = "FILES_LINKED"
-	ImportFindingCustomFields       = "CUSTOM_FIELDS_DROPPED"
 )
 
 // ImportFinding counts the issues something is true of

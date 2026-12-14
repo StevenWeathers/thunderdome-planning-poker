@@ -122,6 +122,10 @@ func TestExport(t *testing.T) {
 			{"id": "todo", "name": "To do", "pos": 1, "closed": false}
 		]`),
 		"/1/boards/" + testBoard + "/members": answer(200, `[{"id": "ada", "fullName": "Ada Lovelace"}]`),
+		"/1/boards/" + testBoard + "/customFields": answer(200, `[{
+			"id": "cf1", "name": "Risk", "type": "list", "pos": 1,
+			"options": [{"id": "high", "value": {"text": "High"}}]
+		}]`),
 		"/1/boards/" + testBoard + "/cards/all": answer(200, `[
 			{"id": "65a000000000000000000002", "idShort": 2, "idList": "done", "pos": 1},
 			{"id": "65a000000000000000000001", "idShort": 1, "idList": "todo", "pos": 1},
@@ -131,6 +135,7 @@ func TestExport(t *testing.T) {
 			"id": "65a000000000000000000001", "idShort": 1, "idList": "todo", "name": "Sign in",
 			"url": "https://trello.com/c/aaaa/1-sign-in",
 			"desc": "![screen](https://trello.com/1/cards/65a000000000000000000001/attachments/f1/download/screen.png)",
+			"customFieldItems": [{"idCustomField": "cf1", "idValue": "high"}],
 			"idMembers": ["ada", "gone"], "members": [{"id": "gone", "fullName": "Grace Hopper"}],
 			"badges": {"comments": 1},
 			"checklists": [{"name": "Steps", "checkItems": [{"name": "Draw", "state": "complete", "pos": 1}]}],
@@ -161,6 +166,7 @@ func TestExport(t *testing.T) {
 	assert.Equal(t, "#1", card.Key)
 	assert.Equal(t, "To do", card.Status)
 	assert.Equal(t, "Ada Lovelace", card.Assignee.Name)
+	assert.Equal(t, []thunderdome.ImportField{{Name: "Risk", Value: "High"}}, card.Fields)
 	assert.Equal(t, []thunderdome.ImportPerson{{ID: "gone", Name: "Grace Hopper"}}, card.CoAssignees)
 	assert.Equal(t, []thunderdome.ImportChecklistEntry{{Text: "Draw", Checked: true}}, card.Checklist)
 	assert.Equal(t, []thunderdome.ImportWebLink{{Title: "Design", URL: "https://example.com/design"}}, card.WebLinks)
@@ -187,8 +193,9 @@ func TestExport(t *testing.T) {
 func TestExportPages(t *testing.T) {
 	var listed []string
 	answers := map[string]http.HandlerFunc{
-		"/1/boards/" + testBoard + "/lists":   answer(200, `[{"id": "todo", "name": "To do", "pos": 1}]`),
-		"/1/boards/" + testBoard + "/members": answer(200, `[]`),
+		"/1/boards/" + testBoard + "/lists":        answer(200, `[{"id": "todo", "name": "To do", "pos": 1}]`),
+		"/1/boards/" + testBoard + "/members":      answer(200, `[]`),
+		"/1/boards/" + testBoard + "/customFields": answer(200, `[]`),
 	}
 	// two cards have the same number, on different pages
 	for i := range pageSize + 1 {

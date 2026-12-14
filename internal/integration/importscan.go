@@ -111,7 +111,6 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 			thunderdome.ImportFindingChecklistOver:   item.ChecklistOver > 0,
 			thunderdome.ImportFindingWebLinksOver:    item.WebLinksOver > 0,
 			thunderdome.ImportFindingFilesLinked:     item.FilesLinked > 0,
-			thunderdome.ImportFindingCustomFields:    item.CustomFieldsDropped,
 		} {
 			if has {
 				findings[code]++

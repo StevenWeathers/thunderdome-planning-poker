@@ -48,23 +48,23 @@ type TrelloAttachment struct {
 }
 
 type TrelloCard struct {
-	ID               string             `json:"id"`
-	IDShort          int                `json:"idShort"`
-	ShortLink        string             `json:"shortLink"`
-	URL              string             `json:"url"`
-	ShortURL         string             `json:"shortUrl"`
-	Name             string             `json:"name"`
-	Desc             string             `json:"desc"`
-	Closed           bool               `json:"closed"`
-	IDList           string             `json:"idList"`
-	Pos              float64            `json:"pos"`
-	Labels           []TrelloLabel      `json:"labels"`
-	IDMembers        []string           `json:"idMembers"`
-	Start            string             `json:"start"`
-	Due              string             `json:"due"`
-	DateLastActivity string             `json:"dateLastActivity"`
-	Attachments      []TrelloAttachment `json:"attachments"`
-	CustomFieldItems []json.RawMessage  `json:"customFieldItems"`
+	ID               string                  `json:"id"`
+	IDShort          int                     `json:"idShort"`
+	ShortLink        string                  `json:"shortLink"`
+	URL              string                  `json:"url"`
+	ShortURL         string                  `json:"shortUrl"`
+	Name             string                  `json:"name"`
+	Desc             string                  `json:"desc"`
+	Closed           bool                    `json:"closed"`
+	IDList           string                  `json:"idList"`
+	Pos              float64                 `json:"pos"`
+	Labels           []TrelloLabel           `json:"labels"`
+	IDMembers        []string                `json:"idMembers"`
+	Start            string                  `json:"start"`
+	Due              string                  `json:"due"`
+	DateLastActivity string                  `json:"dateLastActivity"`
+	Attachments      []TrelloAttachment      `json:"attachments"`
+	CustomFieldItems []TrelloCustomFieldItem `json:"customFieldItems"`
 	Badges           struct {
 		Comments int `json:"comments"`
 	} `json:"badges"`
@@ -98,12 +98,13 @@ type TrelloAction struct {
 }
 
 type TrelloBoard struct {
-	Name       string            `json:"name"`
-	Lists      []TrelloList      `json:"lists"`
-	Cards      []TrelloCard      `json:"cards"`
-	Checklists []TrelloChecklist `json:"checklists"`
-	Members    []TrelloMember    `json:"members"`
-	Actions    []TrelloAction    `json:"actions"`
+	CustomFields []TrelloCustomField `json:"customFields"`
+	Name         string              `json:"name"`
+	Lists        []TrelloList        `json:"lists"`
+	Cards        []TrelloCard        `json:"cards"`
+	Checklists   []TrelloChecklist   `json:"checklists"`
+	Members      []TrelloMember      `json:"members"`
+	Actions      []TrelloAction      `json:"actions"`
 }
 
 // ParseTrelloJSON reads the cards of a Trello board's JSON export, returning the board's name with them in the order of
@@ -143,7 +144,8 @@ func ParseTrelloJSON(data []byte) (string, []thunderdome.ImportItem, error) {
 
 	items := make([]thunderdome.ImportItem, 0, len(board.Cards))
 	for i, card := range board.Cards {
-		item := TrelloItem(card, cardKeys[i], lists[card.IDList], members, checklists[card.ID], comments[card.ID])
+		item := TrelloItem(card, cardKeys[i], lists[card.IDList], members, board.CustomFields, checklists[card.ID],
+			comments[card.ID])
 		items = append(items, item)
 	}
 
@@ -188,9 +190,9 @@ func TrelloKeys(cards []TrelloCard) ([]string, error) {
 }
 
 // TrelloItem makes an issue of a card, with its list, which is empty when the board has no such list, the board's
-// members by ID, and the card's checklists and comments
+// members by ID and custom fields, and the card's checklists and comments
 func TrelloItem(card TrelloCard, key string, list TrelloList, members map[string]TrelloMember,
-	checklists []TrelloChecklist, comments []TrelloAction,
+	fields []TrelloCustomField, checklists []TrelloChecklist, comments []TrelloAction,
 ) thunderdome.ImportItem {
 	status := strings.TrimSpace(list.Name)
 	if status == "" {
@@ -200,6 +202,7 @@ func TrelloItem(card TrelloCard, key string, list TrelloList, members map[string
 	item.Archived = card.Closed || list.Closed
 	trelloAssignees(&item, card.IDMembers, members)
 	trelloChecklistEntries(&item, checklists)
+	item.Fields = trelloFields(card.CustomFieldItems, fields)
 	trelloAddComments(&item, comments)
 	item.CommentsMissing = card.Badges.Comments > len(comments)
 
@@ -227,8 +230,7 @@ func trelloItem(card TrelloCard, key string, status string) thunderdome.ImportIt
 		Sprints: make([]thunderdome.ImportSprint, 0), Releases: make([]thunderdome.ImportRelease, 0),
 		Links: make([]thunderdome.ImportLink, 0), Comments: make([]thunderdome.ImportComment, 0),
 		CommentAuthors: make([]thunderdome.ImportPerson, 0), Attachments: make([]thunderdome.ImportAttachment, 0),
-		DescriptionHTML:     trelloMarkdown(card.Desc),
-		CustomFieldsDropped: len(card.CustomFieldItems) > 0,
+		DescriptionHTML: trelloMarkdown(card.Desc),
 	}
 	if item.Title == "" {
 		item.Title = key

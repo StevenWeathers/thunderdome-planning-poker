@@ -3199,7 +3199,6 @@ const pt: Translation = {
     '{count} cartões têm anexos que não podem passar a ligações web, ou mais de 50. São deixados de fora.',
   projectImportFindingFilesLinked:
     '{count} cartões têm ficheiros carregados. São ligados ao Trello em vez de copiados, e abri-los requer acesso lá.',
-  projectImportFindingCustomFields: '{count} cartões têm valores em campos personalizados, que não são importados.',
   projectImportFindingReleasesDropped:
     '{count} tarefas devem ser corrigidas em mais de uma versão. Um item de trabalho tem uma versão, então cada um vai para a mais recente.',
   projectImportFindingSprintsNotStarted:

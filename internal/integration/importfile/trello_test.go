@@ -68,7 +68,10 @@ func TestParseTrelloJSON(t *testing.T) {
 	}, card.WebLinks)
 	assert.Equal(t, 1, card.WebLinksOver)
 	assert.Equal(t, 1, card.FilesLinked)
-	assert.True(t, card.CustomFieldsDropped)
+	assert.Equal(t, []thunderdome.ImportField{
+		{Name: "Risk", Value: "High"}, {Name: "Cost", Value: "1250.5"}, {Name: "Customer", Value: "Acme"},
+		{Name: "Signed off", Value: "true"}, {Name: "Review", Value: "2026-01-07"},
+	}, card.Fields, "in the board's order, without what a card holds nothing for")
 
 	// a closed card, and an open card of a closed list
 	assert.True(t, items[2].Archived)

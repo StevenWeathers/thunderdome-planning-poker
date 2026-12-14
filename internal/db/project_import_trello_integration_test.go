@@ -27,6 +27,25 @@ func TestWritingATrelloImport(t *testing.T) {
 	data, err := os.ReadFile("../integration/importfile/testdata/trello.json")
 	require.NoError(t, err)
 
+	// a number goes to a number field, a choice to a list, and a field left out isn't imported
+	fields := map[string]map[string]string{}
+	project := func(key string) string {
+		id := insertID(t, d,
+			`INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ($1, 'Trello writing', $2) RETURNING id`,
+			key, teamID)
+		cost, err := items.CreateProjectCustomField(ctx, id, thunderdome.CustomFieldInput{
+			Name: "Cost", Type: thunderdome.CustomFieldNumber,
+		})
+		require.NoError(t, err)
+		risk, err := items.CreateProjectCustomField(ctx, id, thunderdome.CustomFieldInput{
+			Name: "Risk", Type: thunderdome.CustomFieldSelect, Options: []string{"Low", "High"},
+		})
+		require.NoError(t, err)
+		fields[id] = map[string]string{"Cost": cost.ID, "Risk": risk.ID}
+
+		return id
+	}
+
 	importInto := func(projectID string, archived bool) thunderdome.ProjectImport {
 		lookups, err := items.GetProjectItemLookups(ctx, projectID)
 		require.NoError(t, err)
@@ -49,6 +68,7 @@ func TestWritingATrelloImport(t *testing.T) {
 		for _, name := range []string{"Ideas", "Doing", "Done", "Old"} {
 			mapping.Statuses[name] = lookups.Statuses[0].ID
 		}
+		mapping.Fields = fields[projectID]
 		require.NoError(t, imports.SaveImportMapping(ctx, projectID, imp.ID, mapping))
 		runImport(t, imports, items, imp)
 
@@ -56,11 +76,6 @@ func TestWritingATrelloImport(t *testing.T) {
 		require.NoError(t, err)
 
 		return done
-	}
-	project := func(key string) string {
-		return insertID(t, d,
-			`INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ($1, 'Trello writing', $2) RETURNING id`,
-			key, teamID)
 	}
 	count := func(query string, args ...any) (n int) {
 		require.NoError(t, d.DB.QueryRow(query, args...).Scan(&n))
@@ -80,6 +95,10 @@ func TestWritingATrelloImport(t *testing.T) {
 		FROM thunderdome.project_item WHERE project_id = $1 AND external_reference_id = '#12'`, projectID,
 	).Scan(&itemID, &key, &assignee, &start, &end, &total, &checked))
 	assert.Equal(t, "TRW-12", key)
+	assert.Equal(t, 1, count(
+		`SELECT COUNT(*) FROM thunderdome.project_item i WHERE i.id = $1
+		AND (SELECT COUNT(*) FROM jsonb_each_text(i.custom_fields) WHERE value IN ('1250.5', 'High')) = 2
+		AND (SELECT COUNT(*) FROM jsonb_object_keys(i.custom_fields)) = 2`, itemID))
 	assert.Equal(t, "Ada Lovelace, Grace Hopper", assignee)
 	assert.Equal(t, "2026-01-05", start)
 	assert.Equal(t, "2026-01-09", end)

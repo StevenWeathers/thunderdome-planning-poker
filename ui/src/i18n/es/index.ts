@@ -3204,7 +3204,6 @@ const es: Translation = {
     '{count} tarjetas tienen adjuntos que no pueden ser enlaces web, o más de 50. Se omiten.',
   projectImportFindingFilesLinked:
     '{count} tarjetas tienen archivos subidos. Se enlazan a Trello en lugar de copiarse, y para abrirlos hace falta acceso allí.',
-  projectImportFindingCustomFields: '{count} tarjetas tienen valores en campos personalizados, que no se importan.',
   projectImportFindingReleasesDropped:
     '{count} incidencias se corregirán en más de una versión. Un elemento de trabajo tiene una versión, así que cada uno va a la más reciente.',
   projectImportFindingSprintsNotStarted:
