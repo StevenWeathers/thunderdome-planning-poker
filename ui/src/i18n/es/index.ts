@@ -2168,6 +2168,8 @@ const es: Translation = {
   richTextImageWidth: 'Ancho de la imagen',
   richTextImageWidthOriginal: 'Tamaño original',
   richTextImageCaption: 'Pie de imagen',
+  richTextMoveBlock: 'Mover bloque',
+  richTextMoveBlockHint: 'Arrastra para mover, o Alt+Mayús+Arriba o Abajo',
   richTextImageUploading: 'Subiendo imagen…',
   workItemImageTooLarge: 'Las imágenes no pueden superar los 5 MB.',
   workItemImageInvalid: 'Solo se admiten imágenes PNG, JPEG, GIF y WebP.',

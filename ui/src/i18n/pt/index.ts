@@ -2165,6 +2165,8 @@ const pt: Translation = {
   richTextImageWidth: 'Largura da imagem',
   richTextImageWidthOriginal: 'Tamanho original',
   richTextImageCaption: 'Legenda',
+  richTextMoveBlock: 'Mover bloco',
+  richTextMoveBlockHint: 'Arraste para mover, ou Alt+Shift+Cima ou Baixo',
   richTextImageUploading: 'Enviando imagem…',
   workItemImageTooLarge: 'As imagens não podem passar de 5 MB.',
   workItemImageInvalid: 'Só é possível adicionar imagens PNG, JPEG, GIF e WebP.',

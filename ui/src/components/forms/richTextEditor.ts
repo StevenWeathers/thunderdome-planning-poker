@@ -618,6 +618,40 @@ export function createRichTextEditor(
         $insertNodes([$createImageNode(src, alt)]);
       });
     },
+    /** puts the block at one place before the block now at another, or at the end */
+    moveBlock(from: number, to: number) {
+      editor.update(() => {
+        const blocks = $getRoot().getChildren();
+        const block = blocks[from];
+        // either side of itself is where it already is
+        if (!block || to === from || to === from + 1) {
+          return;
+        }
+        if (to < blocks.length) {
+          blocks[to].insertBefore(block);
+        } else {
+          $getRoot().append(block);
+        }
+      });
+    },
+    /** moves the block the cursor is in past the one above (-1) or below (1) it */
+    nudgeBlock(by: -1 | 1) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          return;
+        }
+        const block = selection.anchor.getNode().getTopLevelElement();
+        const other = by < 0 ? block?.getPreviousSibling() : block?.getNextSibling();
+        if (block && other) {
+          if (by < 0) {
+            other.insertBefore(block);
+          } else {
+            other.insertAfter(block);
+          }
+        }
+      });
+    },
     /** the image shown by the element, if it is one of this editor's */
     imageAt(element: Element): (ImageLook & { key: string }) | null {
       if (element.tagName !== 'IMG') {

@@ -20,6 +20,7 @@
     Underline,
     Undo2,
   } from '@lucide/svelte';
+  import BlockHandle from './BlockHandle.svelte';
   import {
     HIGHLIGHT_COLORS,
     LINK_PATTERN,
@@ -223,7 +224,7 @@
     return true;
   }
 
-  let root: HTMLDivElement;
+  let root = $state<HTMLDivElement>()!;
   let editor: ReturnType<typeof createRichTextEditor> | undefined;
   let current = $state<RichTextState>({
     blockType: 'paragraph',
@@ -383,6 +384,14 @@
       event.stopPropagation();
       picked = null;
       editor?.focus();
+    }
+  }
+
+  function handleBlockKey(event: KeyboardEvent) {
+    if (fullPage && event.altKey && event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault();
+      event.stopPropagation();
+      editor?.nudgeBlock(event.key === 'ArrowUp' ? -1 : 1);
     }
   }
 
@@ -801,20 +810,22 @@
     {/if}
   </div>
 
-  <div class="relative">
+  <!-- the gutter for the block grip is out here, as Lexical rewrites the editor's own style -->
+  <div class="relative" style="position: relative; padding-inline-start: {fullPage ? '1.75rem' : '0'}">
     {#if current.empty}
-      <div class="pointer-events-none absolute start-3 top-2 text-gray-400" aria-hidden="true">{label}</div>
+      <div class="pointer-events-none absolute {fullPage ? 'start-8' : 'start-3'} top-2 text-gray-400" aria-hidden="true">{label}</div>
     {/if}
     <div
       bind:this={root}
       onclickcapture={keepLinksShut}
+      onkeydowncapture={handleBlockKey}
       onclick={pickImage}
       onkeydown={() => (picked = null)}
       onpointerdown={() => (selecting = true)}
       {id}
-      class="rich-text break-words px-3 py-2 focus:outline-none {fullPage
-        ? 'min-h-[50vh]'
-        : 'max-h-96 min-h-32 overflow-y-auto'}"
+      class="rich-text break-words py-2 pe-3 focus:outline-none {fullPage
+        ? 'min-h-[50vh] ps-1'
+        : 'max-h-96 min-h-32 overflow-y-auto ps-3'}"
       contenteditable="true"
       role="textbox"
       tabindex="0"
@@ -823,6 +834,9 @@
       aria-controls={suggestions.length ? listId : undefined}
       aria-activedescendant={suggestions.length ? `${listId}-${suggestions[active]?.id}` : undefined}
     ></div>
+    {#if fullPage}
+      <BlockHandle {root} onMove={(from, to) => editor?.moveBlock(from, to)} />
+    {/if}
   </div>
 
   {#if showBar}

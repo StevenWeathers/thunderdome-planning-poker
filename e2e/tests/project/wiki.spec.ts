@@ -667,3 +667,37 @@ test.describe("Wiki images", { tag: ["@project"] }, () => {
     expect(shown!.width).toBeCloseTo(line!.width / 2, -1);
   });
 });
+
+test.describe("Wiki blocks", { tag: ["@project"] }, () => {
+  test("are dragged into another order", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `v${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WV ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Block Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKV', $1, $2) RETURNING id`,
+      [`Blocks ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Steps", bodyHtml: "<h2>Build</h2><ul><li>compile</li></ul><p>Ship it</p>" },
+    });
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await wiki.editButton.click();
+
+    await wiki.bodyField.getByText("Ship it").hover();
+    await page
+      .getByRole("button", { name: "Move block" })
+      .dragTo(wiki.bodyField.getByText("Build"), { targetPosition: { x: 5, y: 2 } });
+    await wiki.saveButton.click();
+
+    await expect(wiki.body.locator(":scope > *").first()).toHaveText("Ship it");
+  });
+});

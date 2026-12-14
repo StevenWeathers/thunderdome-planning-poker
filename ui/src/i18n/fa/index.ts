@@ -2144,6 +2144,8 @@ const fa: Translation = {
   richTextImageWidth: 'عرض تصویر',
   richTextImageWidthOriginal: 'اندازه اصلی',
   richTextImageCaption: 'زیرنویس',
+  richTextMoveBlock: 'جابه‌جایی بلوک',
+  richTextMoveBlockHint: 'برای جابه‌جایی بکشید، یا Alt+Shift+بالا یا پایین',
   richTextImageUploading: 'در حال بارگذاری تصویر…',
   workItemImageTooLarge: 'تصویر نباید بزرگ‌تر از ۵ مگابایت باشد.',
   workItemImageInvalid: 'فقط تصاویر PNG، JPEG، GIF و WebP قابل افزودن‌اند.',

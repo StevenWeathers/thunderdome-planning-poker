@@ -8627,6 +8627,14 @@ type RootTranslation = {
 	 */
 	richTextImageCaption: string
 	/**
+	 * M​o​v​e​ ​b​l​o​c​k
+	 */
+	richTextMoveBlock: string
+	/**
+	 * D​r​a​g​ ​t​o​ ​m​o​v​e​,​ ​o​r​ ​A​l​t​+​S​h​i​f​t​+​U​p​ ​o​r​ ​D​o​w​n
+	 */
+	richTextMoveBlockHint: string
+	/**
 	 * U​p​l​o​a​d​i​n​g​ ​i​m​a​g​e​…
 	 */
 	richTextImageUploading: string
@@ -23119,6 +23127,14 @@ export type TranslationFunctions = {
 	 * Caption
 	 */
 	richTextImageCaption: () => LocalizedString
+	/**
+	 * Move block
+	 */
+	richTextMoveBlock: () => LocalizedString
+	/**
+	 * Drag to move, or Alt+Shift+Up or Down
+	 */
+	richTextMoveBlockHint: () => LocalizedString
 	/**
 	 * Uploading image…
 	 */
