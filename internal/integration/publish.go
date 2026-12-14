@@ -2,11 +2,13 @@ package integration
 
 import (
 	"context"
+	"errors"
 	"regexp"
 	"strings"
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -49,6 +51,32 @@ func (s *Service) Pages(ctx context.Context, actor Actor, connectionID string, s
 	})
 
 	return pages, err
+}
+
+// ReadSpace reads the pages of a wiki's space with the actor's connection, to be imported
+func (s *Service) ReadSpace(ctx context.Context, actor Actor, connectionID string, spaceKey string, max int,
+) (wikiimport.Source, error) {
+	if !spaceKeyPattern.MatchString(spaceKey) {
+		return nil, thunderdome.ErrPageInvalid
+	}
+	conn, client, err := s.openOwn(ctx, actor, connectionID)
+	if err != nil {
+		return nil, err
+	}
+	reader, ok := client.(SpaceReader)
+	if !ok {
+		return nil, thunderdome.ErrConnectionUnsupported
+	}
+	source, err := reader.ReadSpace(ctx, spaceKey, max)
+	if errors.Is(err, wikiimport.ErrTooLarge) {
+		return nil, err
+	}
+	if err != nil {
+		return nil, s.writeError(ctx, conn, err)
+	}
+	s.Used(ctx, conn.ID, UsedForSearch)
+
+	return source, nil
 }
 
 // PublishPage makes a page in a wiki while the person waits. Nothing is tried again, so that a page isn't made twice. A

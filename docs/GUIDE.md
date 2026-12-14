@@ -1413,6 +1413,8 @@ organization, department, team and project has one of its own. It is new and sti
   their tree and the links between them, with images and attached files. Information panels, code, task lists and
   expands become their like; other macros are kept as text. Images and files of a type or size the wiki does not take,
   or over the storage limit, are left out and counted. Importing needs a subscription where the instance requires one.
+- Admins with a [connection](#connections-premium-only) to Confluence can import a space through it instead of uploading
+  an export.
 - Saving a page that shows an image from elsewhere in Thunderdome warns you, as some of its readers may not be able to see it.
 - A toggle is a section that folds away under its title. Add one with its button or by typing `/toggle`. It is open while being written, and closed to readers. In Markdown it is written as HTML, `<details>` with a `<summary>`.
 - A callout points something out as a note, tip, important, warning or caution. Choose one from the style list, or type `/` and its name. In Markdown it is written as GitHub writes it, a quote that opens with `> [!NOTE]`.

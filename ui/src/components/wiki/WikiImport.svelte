@@ -1,7 +1,8 @@
 <script lang="ts">
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
-  import { apiErrorCode } from '../workitem/itemLookups';
+  import WikiImportSpace from './WikiImportSpace.svelte';
+  import { connectionErrorMessage } from '../integration/connectionErrors';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -27,17 +28,25 @@
 
   let { path, xfetch, notifications, onImported, toggleClose }: Props = $props();
 
+  let from = $state<'file' | 'connection'>('file');
   let file = $state.raw<File | null>(null);
+  let space = $state.raw<{ connectionId: string; spaceKey: string } | null>(null);
   let importing = $state(false);
   let result = $state.raw<Result | null>(null);
 
-  function importExport(event: SubmitEvent) {
+  const ready = $derived(from === 'file' ? file !== null : space !== null);
+
+  function start(event: SubmitEvent) {
     event.preventDefault();
-    if (!file || importing) {
+    if (!ready || importing) {
       return;
     }
     importing = true;
-    xfetch(`${path}/confluence`, { method: 'POST', body: file, headers: { 'content-type': 'application/zip' } })
+    const request =
+      from === 'file'
+        ? xfetch(`${path}/confluence`, { method: 'POST', body: file!, headers: { 'content-type': 'application/zip' } })
+        : xfetch(`${path}/connection`, { body: space });
+    request
       .then(res => res.json())
       .then(answer => {
         result = answer.data;
@@ -48,10 +57,20 @@
           CONFLUENCE_EXPORT_INVALID: $LL.wikiImportInvalid,
           CONFLUENCE_EXPORT_TOO_LARGE: $LL.wikiImportTooLarge,
           WIKI_FULL: $LL.wikiImportFull,
+          IMPORT_SOURCE_UNAVAILABLE: $LL.wikiImportUnavailable,
           ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED: $LL.wikiImportSubscription,
         };
-        const message = messages[await apiErrorCode(error)];
-        notifications.danger(message ? message() : $LL.wikiImportFailed());
+        // the answer can be read only once, and what isn't the import's own is the connection's
+        const body = await error?.[1]?.json?.().catch(() => null);
+        const code: string = body?.error ?? '';
+        const message = messages[code];
+        if (message) {
+          notifications.danger(message());
+        } else if (code.startsWith('CONNECTION_')) {
+          notifications.danger(await connectionErrorMessage([error[0], { json: async () => body }], $LL));
+        } else {
+          notifications.danger($LL.wikiImportFailed());
+        }
       })
       .finally(() => (importing = false));
   }
@@ -77,18 +96,34 @@
       </div>
       <SolidButton onClick={toggleClose}>{$LL.close()}</SolidButton>
     {:else}
-      <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiImportConfluenceHint()}</p>
-      <form class="space-y-4" onsubmit={importExport}>
-        <label class="block">
-          <span class="mb-2 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiImportFile()}</span>
-          <input
-            type="file"
-            accept=".zip,application/zip"
-            disabled={importing}
-            onchange={event => (file = event.currentTarget.files?.[0] ?? null)}
-          />
-        </label>
-        <SolidButton type="submit" disabled={!file || importing}>
+      <form class="space-y-4" onsubmit={start}>
+        <fieldset class="flex flex-wrap gap-4" disabled={importing}>
+          <legend class="sr-only">{$LL.wikiImportConfluence()}</legend>
+          <label class="flex items-center gap-2">
+            <input type="radio" value="file" bind:group={from} />
+            {$LL.wikiImportFromFile()}
+          </label>
+          <label class="flex items-center gap-2">
+            <input type="radio" value="connection" bind:group={from} />
+            {$LL.wikiImportFromConnection()}
+          </label>
+        </fieldset>
+        {#if from === 'file'}
+          <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiImportConfluenceHint()}</p>
+          <label class="block">
+            <span class="mb-2 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiImportFile()}</span>
+            <input
+              type="file"
+              accept=".zip,application/zip"
+              disabled={importing}
+              onchange={event => (file = event.currentTarget.files?.[0] ?? null)}
+            />
+          </label>
+        {:else}
+          <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiImportConnectionHint()}</p>
+          <WikiImportSpace {xfetch} disabled={importing} onChoose={chosen => (space = chosen)} />
+        {/if}
+        <SolidButton type="submit" disabled={!ready || importing}>
           {importing ? $LL.wikiImporting() : $LL.wikiImportStart()}
         </SolidButton>
       </form>

@@ -8179,6 +8179,26 @@ type RootTranslation = {
 	 */
 	wikiImagesElsewhere: string
 	/**
+	 * E​x​p​o​r​t​ ​f​i​l​e
+	 */
+	wikiImportFromFile: string
+	/**
+	 * C​o​n​n​e​c​t​i​o​n
+	 */
+	wikiImportFromConnection: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​s​p​a​c​e​ ​t​o​ ​a​d​d​ ​i​t​s​ ​p​a​g​e​s​,​ ​i​m​a​g​e​s​ ​a​n​d​ ​a​t​t​a​c​h​m​e​n​t​s​ ​t​o​ ​t​h​i​s​ ​w​i​k​i​,​ ​b​e​s​i​d​e​ ​t​h​e​ ​p​a​g​e​s​ ​a​l​r​e​a​d​y​ ​h​e​r​e​.​ ​M​a​c​r​o​s​ ​t​h​a​t​ ​T​h​u​n​d​e​r​d​o​m​e​ ​h​a​s​ ​n​o​t​h​i​n​g​ ​l​i​k​e​ ​a​r​e​ ​k​e​p​t​ ​a​s​ ​t​h​e​i​r​ ​t​e​x​t​.
+	 */
+	wikiImportConnectionHint: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​w​o​r​k​i​n​g​ ​C​o​n​f​l​u​e​n​c​e​ ​c​o​n​n​e​c​t​i​o​n​.
+	 */
+	wikiImportNoConnection: string
+	/**
+	 * C​o​n​f​l​u​e​n​c​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​d​ ​f​r​o​m​ ​j​u​s​t​ ​n​o​w​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​i​m​p​o​r​t​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+	 */
+	wikiImportUnavailable: string
+	/**
 	 * I​m​p​o​r​t​ ​f​r​o​m​ ​C​o​n​f​l​u​e​n​c​e
 	 */
 	wikiImportConfluence: string
@@ -22923,6 +22943,26 @@ export type TranslationFunctions = {
 	 * This page shows images kept elsewhere in Thunderdome, so some readers may not see them. Upload them here to fix it.
 	 */
 	wikiImagesElsewhere: () => LocalizedString
+	/**
+	 * Export file
+	 */
+	wikiImportFromFile: () => LocalizedString
+	/**
+	 * Connection
+	 */
+	wikiImportFromConnection: () => LocalizedString
+	/**
+	 * Choose a space to add its pages, images and attachments to this wiki, beside the pages already here. Macros that Thunderdome has nothing like are kept as their text.
+	 */
+	wikiImportConnectionHint: () => LocalizedString
+	/**
+	 * You have no working Confluence connection.
+	 */
+	wikiImportNoConnection: () => LocalizedString
+	/**
+	 * Confluence could not be read from just now, so nothing was imported. Try again later.
+	 */
+	wikiImportUnavailable: () => LocalizedString
 	/**
 	 * Import from Confluence
 	 */

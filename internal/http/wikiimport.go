@@ -126,22 +126,9 @@ func wikiAddresses(r *http.Request, scope thunderdome.WikiScope) (api string, ap
 //	@Router			/organizations/{orgId}/wiki/import/confluence [post]
 func (s *Service) handleWikiConfluenceImport(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		access, ok := s.wikiRequest(w, r, pathName)
-		if !ok {
-			return
-		}
-		if !access.admin {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
-			return
-		}
 		// before reading the body, which can be large
-		paid, err := s.hasPaidWikiFeatures(r, access.scope)
-		if err != nil {
-			s.wikiFailure(w, r, "import confluence export", err)
-			return
-		}
-		if !paid {
-			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
+		access, ok := s.wikiImportRequest(w, r, pathName)
+		if !ok {
 			return
 		}
 		// other sites can't send either type without the browser asking first
@@ -178,6 +165,93 @@ func (s *Service) handleWikiConfluenceImport(pathName string) http.HandlerFunc {
 
 		s.importWikiPages(w, r, access, export)
 	}
+}
+
+type wikiConnectionImportBody struct {
+	ConnectionID string `json:"connectionId" validate:"required,uuid"`
+	SpaceKey     string `json:"spaceKey" validate:"required,max=255"`
+}
+
+// handleWikiConnectionImport adds the pages of a space read over a connection to a wiki
+//
+//	@Summary		Import Confluence Space
+//	@Description	adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+//	@Description	tree, links between them, images and attached files, as an import of an export does. Only for admins of
+//	@Description	the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+//	@Tags			wiki
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId		path		string						false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string						false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string						false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string						false	"the organization ID, for an organization's wiki"
+//	@Param			import			body		wikiConnectionImportBody	true	"the connection and space"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiImportResult}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		413				{object}	standardJsonResponse{}
+//	@Failure		503				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/import/connection [post]
+//	@Router			/teams/{teamId}/wiki/import/connection [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/import/connection [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/connection [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/import/connection [post]
+//	@Router			/organizations/{orgId}/wiki/import/connection [post]
+func (s *Service) handleWikiConnectionImport(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiImportRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		var body wikiConnectionImportBody
+		if !s.readConnectionBody(w, r, &body) {
+			return
+		}
+		rc := http.NewResponseController(w)
+		_ = rc.SetWriteDeadline(time.Now().Add(wikiImportTimeout))
+		ctx, cancel := context.WithTimeout(r.Context(), wikiImportTimeout)
+		defer cancel()
+		r = r.WithContext(ctx)
+
+		source, err := s.IntegrationSvc.ReadSpace(ctx, integrationActor(ctx), body.ConnectionID, body.SpaceKey,
+			thunderdome.WikiPagesMax)
+		if errors.Is(err, wikiimport.ErrTooLarge) {
+			s.wikiImportFailure(w, r, err)
+			return
+		}
+		if err != nil {
+			s.connectionFailure(w, r, "handleWikiConnectionImport", err)
+			return
+		}
+
+		s.importWikiPages(w, r, access, source)
+	}
+}
+
+// wikiImportRequest confirms that an import may be made of the wiki, before anything large is read, answering for
+// itself when it may not
+func (s *Service) wikiImportRequest(w http.ResponseWriter, r *http.Request, pathName string) (wikiAccess, bool) {
+	access, ok := s.wikiRequest(w, r, pathName)
+	if !ok {
+		return access, false
+	}
+	if !access.admin {
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
+		return access, false
+	}
+	paid, err := s.hasPaidWikiFeatures(r, access.scope)
+	if err != nil {
+		s.wikiFailure(w, r, "import wiki pages", err)
+		return access, false
+	}
+	if !paid {
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
+		return access, false
+	}
+
+	return access, true
 }
 
 // importWikiPages saves what a source holds to the wiki, and answers with what was brought across
@@ -228,6 +302,11 @@ func (s *Service) wikiImportFailure(w http.ResponseWriter, r *http.Request, err 
 	switch {
 	case errors.Is(err, wikiimport.ErrNotExport):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotExport.Error()))
+	case errors.Is(err, wikiimport.ErrUnavailable):
+		s.Logger.Ctx(r.Context()).Info("wiki import source unavailable", zap.Error(err))
+		s.Failure(w, r, http.StatusServiceUnavailable, Errorf(EINVALID, wikiimport.ErrUnavailable.Error()))
+	case errors.Is(err, thunderdome.ErrConnectionUnauthorized):
+		s.connectionFailure(w, r, "import wiki pages", err)
 	case errors.Is(err, wikiimport.ErrTooLarge), errors.As(err, &tooLarge):
 		s.Failure(w, r, http.StatusRequestEntityTooLarge, Errorf(EINVALID, wikiimport.ErrTooLarge.Error()))
 	case errors.Is(err, thunderdome.ErrProjectArchived):

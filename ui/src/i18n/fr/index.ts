@@ -2074,6 +2074,12 @@ const fr: Translation = {
   wikiSaveError: "Impossible d'enregistrer la page.",
   wikiImagesElsewhere:
     'Cette page affiche des images conservées ailleurs dans Thunderdome : certains lecteurs risquent de ne pas les voir. Importez-les ici pour corriger cela.',
+  wikiImportFromFile: "Fichier d'export",
+  wikiImportFromConnection: 'Connexion',
+  wikiImportConnectionHint:
+    'Choisissez un espace pour ajouter ses pages, images et pièces jointes à ce wiki, à côté des pages existantes. Les macros sans équivalent dans Thunderdome sont conservées sous forme de texte.',
+  wikiImportNoConnection: "Vous n'avez aucune connexion Confluence fonctionnelle.",
+  wikiImportUnavailable: "Impossible de lire Confluence pour le moment : rien n'a été importé. Réessayez plus tard.",
   wikiImportConfluence: 'Importer depuis Confluence',
   wikiImportConfluenceHint:
     'Dans Confluence, exportez un espace au format HTML et déposez le zip ici. Ses pages, images et pièces jointes sont ajoutées à ce wiki, à côté des pages existantes. Les macros sans équivalent dans Thunderdome sont conservées sous forme de texte.',
