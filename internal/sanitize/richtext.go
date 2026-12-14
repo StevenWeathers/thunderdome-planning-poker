@@ -21,6 +21,9 @@ var mentionID = regexp.MustCompile(
 // codeLanguage is what a code block says it is written in
 var codeLanguage = regexp.MustCompile(`^[a-zA-Z0-9+#-]{1,30}$`)
 
+// calloutKind is what a quote that is a callout points out
+var calloutKind = regexp.MustCompile(`^(note|tip|important|warning|caution)$`)
+
 var (
 	checklistRole     = regexp.MustCompile(`^checkbox$`)
 	checklistState    = regexp.MustCompile(`^(true|false)$`)
@@ -44,6 +47,7 @@ func RichTextPolicy() *bluemonday.Policy {
 	p.AllowStyles("white-space").MatchingEnum("pre-wrap").OnElements("span", "strong", "em", "code")
 	// which language a code block is highlighted as
 	p.AllowAttrs("data-language").Matching(codeLanguage).OnElements("pre")
+	p.AllowAttrs("data-callout").Matching(calloutKind).OnElements("blockquote")
 	// who a work item's description or comment mentions
 	p.AllowAttrs("data-mention").Matching(mentionID).OnElements("span")
 	// checklist items, which is how the editor stores whether one is ticked

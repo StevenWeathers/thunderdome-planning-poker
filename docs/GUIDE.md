@@ -1398,6 +1398,7 @@ organization, department, team and project has one of its own. It is new and sti
 - Type `@` in rich text to mention someone who can read the wiki. In Markdown, a mention is written
   `[@Name](mention:their-user-id)`. Whoever a save newly mentions is notified, and emailed if they choose to be emailed
   about mentions.
+- A callout points something out as a note, tip, important, warning or caution. Choose one from the style list, or type `/` and its name. In Markdown it is written as GitHub writes it, a quote that opens with `> [!NOTE]`.
 - A page with three or more headings lists them under **On this page**, above its text.
 - Selecting text in rich text shows a small bar over it with bold, italic, underline, strikethrough and link.
 - Type `[[` in rich text to link to another page of the wiki by its title. In Markdown, a link to a page is an

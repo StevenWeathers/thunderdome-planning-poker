@@ -29,6 +29,11 @@ const (
 
 const mentionScheme = "mention:"
 
+// callout is the first line of a quote that GitHub shows as a callout
+var callout = regexp.MustCompile(`(?i)^\[!(note|tip|important|warning|caution)\]\s*$`)
+
+const calloutAttribute = "data-callout"
+
 // held matches the tags of raw HTML that the editor keeps
 var held = regexp.MustCompile(`(?i)^</?(u|sub|sup|span|br|img|b|i|em|strong|s)([\s/>]|$)`)
 
@@ -61,11 +66,14 @@ func ToHTML(source string) (string, []string, error) {
 		}
 	}
 	mentions := make([]*ast.Link, 0)
+	callouts := make([]*ast.Blockquote, 0)
 	err := ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
 		if !entering {
 			return ast.WalkContinue, nil
 		}
 		switch node := n.(type) {
+		case *ast.Blockquote:
+			callouts = append(callouts, node)
 		case *ast.HTMLBlock:
 			// a comment shows nothing, so nothing is lost with it
 			if node.HTMLBlockType != ast.HTMLBlockType2 {
@@ -105,6 +113,10 @@ func ToHTML(source string) (string, []string, error) {
 		link.Parent().ReplaceChild(link.Parent(), link, mention)
 	}
 
+	for _, quote := range callouts {
+		markCallout(quote, src)
+	}
+
 	var out bytes.Buffer
 	if err := converter.Renderer().Render(&out, src, doc); err != nil {
 		return "", nil, fmt.Errorf("render markdown error: %w", err)
@@ -114,6 +126,31 @@ func ToHTML(source string) (string, []string, error) {
 	}
 
 	return strings.TrimSpace(out.String()), lost, nil
+}
+
+// markCallout notes on a quote that opens with [!NOTE] or the like what kind it is, and takes that line out
+func markCallout(quote *ast.Blockquote, src []byte) {
+	first, ok := quote.FirstChild().(*ast.Paragraph)
+	if !ok || first.Lines().Len() == 0 {
+		return
+	}
+	line := first.Lines().At(0)
+	found := callout.FindSubmatch(line.Value(src))
+	if found == nil {
+		return
+	}
+	quote.SetAttributeString(calloutAttribute, bytes.ToLower(found[1]))
+
+	for child := first.FirstChild(); child != nil; child = first.FirstChild() {
+		text, ok := child.(*ast.Text)
+		if !ok || text.Segment.Start >= line.Stop {
+			break
+		}
+		first.RemoveChild(first, child)
+	}
+	if first.ChildCount() == 0 {
+		quote.RemoveChild(quote, first)
+	}
 }
 
 // mixed says whether only some of a list's items are tasks
@@ -155,12 +192,30 @@ type editorRenderer struct{}
 
 func (r editorRenderer) RegisterFuncs(register renderer.NodeRendererFuncRegisterer) {
 	register.Register(kindMention, r.mention)
+	register.Register(ast.KindBlockquote, r.blockquote)
 	register.Register(ast.KindListItem, r.listItem)
 	register.Register(extast.KindTaskCheckBox, r.taskCheckBox)
 	register.Register(ast.KindFencedCodeBlock, r.codeBlock)
 	register.Register(ast.KindCodeBlock, r.codeBlock)
 	register.Register(ast.KindParagraph, r.paragraph)
 	register.Register(extast.KindStrikethrough, r.strikethrough)
+}
+
+func (editorRenderer) blockquote(w util.BufWriter, _ []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if !entering {
+		_, _ = w.WriteString("</blockquote>\n")
+		return ast.WalkContinue, nil
+	}
+
+	_, _ = w.WriteString("<blockquote")
+	if kind, ok := n.AttributeString(calloutAttribute); ok {
+		_, _ = w.WriteString(` data-callout="`)
+		_, _ = w.Write(kind.([]byte))
+		_ = w.WriteByte('"')
+	}
+	_, _ = w.WriteString(">\n")
+
+	return ast.WalkContinue, nil
 }
 
 // the editor reads s as struck through, and not del

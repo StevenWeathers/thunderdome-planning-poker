@@ -8467,6 +8467,26 @@ type RootTranslation = {
 	 */
 	richTextQuote: string
 	/**
+	 * C​a​l​l​o​u​t​:​ ​N​o​t​e
+	 */
+	richTextCalloutNote: string
+	/**
+	 * C​a​l​l​o​u​t​:​ ​T​i​p
+	 */
+	richTextCalloutTip: string
+	/**
+	 * C​a​l​l​o​u​t​:​ ​I​m​p​o​r​t​a​n​t
+	 */
+	richTextCalloutImportant: string
+	/**
+	 * C​a​l​l​o​u​t​:​ ​W​a​r​n​i​n​g
+	 */
+	richTextCalloutWarning: string
+	/**
+	 * C​a​l​l​o​u​t​:​ ​C​a​u​t​i​o​n
+	 */
+	richTextCalloutCaution: string
+	/**
 	 * C​o​d​e​ ​b​l​o​c​k
 	 */
 	richTextCode: string
@@ -22919,6 +22939,26 @@ export type TranslationFunctions = {
 	 * Quote
 	 */
 	richTextQuote: () => LocalizedString
+	/**
+	 * Callout: Note
+	 */
+	richTextCalloutNote: () => LocalizedString
+	/**
+	 * Callout: Tip
+	 */
+	richTextCalloutTip: () => LocalizedString
+	/**
+	 * Callout: Important
+	 */
+	richTextCalloutImportant: () => LocalizedString
+	/**
+	 * Callout: Warning
+	 */
+	richTextCalloutWarning: () => LocalizedString
+	/**
+	 * Callout: Caution
+	 */
+	richTextCalloutCaution: () => LocalizedString
 	/**
 	 * Code block
 	 */
