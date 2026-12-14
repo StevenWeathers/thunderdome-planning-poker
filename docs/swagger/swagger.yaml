@@ -1602,6 +1602,20 @@ definitions:
     - spaceKey
     - title
     type: object
+  http.publishRetroWikiPageBody:
+    properties:
+      actionItemsLabel:
+        description: ActionItemsLabel is what the action items are headed with, in
+          the language the person reads
+        maxLength: 100
+        type: string
+      title:
+        maxLength: 255
+        type: string
+    required:
+    - actionItemsLabel
+    - title
+    type: object
   http.releaseRequestBody:
     properties:
       description:
@@ -37658,6 +37672,56 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Publish Retro Page
+      tags:
+      - retro
+  /retros/{retroId}/wiki-page:
+    post:
+      description: |-
+        for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
+        action items. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: what the page is titled
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.publishRetroWikiPageBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiItemPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Publish Retro to Team Wiki
       tags:
       - retro
   /retros/{retroId}/work-items:

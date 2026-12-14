@@ -47324,6 +47324,85 @@
                 }
             }
         },
+        "/retros/{retroId}/wiki-page": {
+            "post": {
+                "description": "for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and\naction items. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "retro"
+                ],
+                "summary": "Publish Retro to Team Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what the page is titled",
+                        "name": "page",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.publishRetroWikiPageBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiItemPage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/retros/{retroId}/work-items": {
             "get": {
                 "description": "the work items made from a retro's action items or a storyboard's stories, with their status. Of one in\na project the user can't open only the key is given, marked restricted.",
@@ -66927,6 +67006,24 @@
                 "spaceKey": {
                     "type": "string",
                     "maxLength": 255
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 255
+                }
+            }
+        },
+        "http.publishRetroWikiPageBody": {
+            "type": "object",
+            "required": [
+                "actionItemsLabel",
+                "title"
+            ],
+            "properties": {
+                "actionItemsLabel": {
+                    "description": "ActionItemsLabel is what the action items are headed with, in the language the person reads",
+                    "type": "string",
+                    "maxLength": 100
                 },
                 "title": {
                     "type": "string",

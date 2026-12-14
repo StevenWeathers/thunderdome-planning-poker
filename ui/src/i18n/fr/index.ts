@@ -187,6 +187,11 @@ const fr: Translation = {
     'Les retours et les actions de cette rétro sont envoyés à Confluence/GitLab Wiki sous forme de nouvelle page.',
   retroPublishSubmit: 'Publier',
   retroPublished: 'Publié dans Confluence/GitLab Wiki',
+  retroPublishWiki: "Publier dans le wiki de l'équipe",
+  retroPublishedWiki: "Publié dans le wiki de l'équipe",
+  retroPublishWikiNotice:
+    "Ajoute au wiki de l'équipe une page avec les retours et les actions, sans les auteurs des cartes.",
+  retroPublishWikiForbidden: "Seules les personnes pouvant modifier le wiki de l'équipe peuvent y publier.",
   retroPublishErrorInvalid: 'Cette page ne peut pas être publiée. Vérifiez l’espace, la page parente et le titre.',
   retroPublishErrorUnknown:
     'Confluence/GitLab Wiki n’a pas répondu, la page a donc peut-être été créée. Vérifiez l’espace avant de réessayer.',

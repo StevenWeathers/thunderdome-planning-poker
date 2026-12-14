@@ -756,6 +756,22 @@ type RootTranslation = {
 	 */
 	retroPublished: string
 	/**
+	 * P​u​b​l​i​s​h​ ​t​o​ ​t​e​a​m​ ​w​i​k​i
+	 */
+	retroPublishWiki: string
+	/**
+	 * P​u​b​l​i​s​h​e​d​ ​t​o​ ​t​h​e​ ​t​e​a​m​ ​w​i​k​i
+	 */
+	retroPublishedWiki: string
+	/**
+	 * A​d​d​s​ ​a​ ​p​a​g​e​ ​o​f​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​t​o​ ​t​h​e​ ​t​e​a​m​'​s​ ​w​i​k​i​,​ ​w​i​t​h​o​u​t​ ​w​h​o​ ​w​r​o​t​e​ ​e​a​c​h​ ​c​a​r​d​.
+	 */
+	retroPublishWikiNotice: string
+	/**
+	 * O​n​l​y​ ​t​h​o​s​e​ ​w​h​o​ ​c​a​n​ ​e​d​i​t​ ​t​h​e​ ​t​e​a​m​'​s​ ​w​i​k​i​ ​c​a​n​ ​p​u​b​l​i​s​h​ ​t​o​ ​i​t​.
+	 */
+	retroPublishWikiForbidden: string
+	/**
 	 * T​h​a​t​ ​p​a​g​e​ ​c​a​n​’​t​ ​b​e​ ​p​u​b​l​i​s​h​e​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​s​p​a​c​e​,​ ​p​a​r​e​n​t​ ​p​a​g​e​ ​a​n​d​ ​t​i​t​l​e​.
 	 */
 	retroPublishErrorInvalid: string
@@ -15402,6 +15418,22 @@ export type TranslationFunctions = {
 	 * Published to Confluence/GitLab Wiki
 	 */
 	retroPublished: () => LocalizedString
+	/**
+	 * Publish to team wiki
+	 */
+	retroPublishWiki: () => LocalizedString
+	/**
+	 * Published to the team wiki
+	 */
+	retroPublishedWiki: () => LocalizedString
+	/**
+	 * Adds a page of the feedback and action items to the team's wiki, without who wrote each card.
+	 */
+	retroPublishWikiNotice: () => LocalizedString
+	/**
+	 * Only those who can edit the team's wiki can publish to it.
+	 */
+	retroPublishWikiForbidden: () => LocalizedString
 	/**
 	 * That page can’t be published. Check the space, parent page and title.
 	 */

@@ -186,6 +186,10 @@ const fa: Translation = {
   retroPublishNotice: 'بازخوردها و اقدامات این رترو به‌صورت یک صفحه جدید به Confluence/GitLab Wiki فرستاده می‌شود.',
   retroPublishSubmit: 'انتشار',
   retroPublished: 'در Confluence/GitLab Wiki منتشر شد',
+  retroPublishWiki: 'انتشار در ویکی تیم',
+  retroPublishedWiki: 'در ویکی تیم منتشر شد',
+  retroPublishWikiNotice: 'صفحه‌ای از بازخوردها و اقدامات را بدون نام نویسنده هر کارت به ویکی تیم اضافه می‌کند.',
+  retroPublishWikiForbidden: 'فقط کسانی که می‌توانند ویکی تیم را ویرایش کنند می‌توانند در آن منتشر کنند.',
   retroPublishErrorInvalid: 'این صفحه را نمی‌توان منتشر کرد. فضا، صفحه والد و عنوان را بررسی کنید.',
   retroPublishErrorUnknown:
     'Confluence/GitLab Wiki پاسخ نداد، پس ممکن است صفحه ساخته شده باشد. پیش از تلاش دوباره فضا را بررسی کنید.',

@@ -187,6 +187,11 @@ const es: Translation = {
     'Los comentarios y las acciones de esta retro se envían a Confluence/GitLab Wiki como una página nueva.',
   retroPublishSubmit: 'Publicar',
   retroPublished: 'Publicado en Confluence/GitLab Wiki',
+  retroPublishWiki: 'Publicar en la wiki del equipo',
+  retroPublishedWiki: 'Publicado en la wiki del equipo',
+  retroPublishWikiNotice:
+    'Añade a la wiki del equipo una página con los comentarios y las acciones, sin indicar quién escribió cada tarjeta.',
+  retroPublishWikiForbidden: 'Solo quienes pueden editar la wiki del equipo pueden publicar en ella.',
   retroPublishErrorInvalid: 'Esa página no se puede publicar. Revise el espacio, la página principal y el título.',
   retroPublishErrorUnknown:
     'Confluence/GitLab Wiki no respondió, así que puede que la página se haya creado. Revise el espacio antes de volver a intentarlo.',

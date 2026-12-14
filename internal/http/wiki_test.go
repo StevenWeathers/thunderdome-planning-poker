@@ -244,6 +244,10 @@ func (s *wikiStub) ItemPages(context.Context, string, string, string) ([]*thunde
 	return []*thunderdome.WikiItemPage{}, s.err
 }
 
+func (s *wikiStub) PageLocation(_ context.Context, pageID string) (*thunderdome.WikiItemPage, error) {
+	return &thunderdome.WikiItemPage{ID: pageID}, nil
+}
+
 func (s *wikiStub) SearchPages(_ context.Context, viewerID string, search string, limit int, offset int) (
 	[]*thunderdome.WikiSearchResult, int, error,
 ) {
