@@ -96,6 +96,8 @@ type userprofileUpdateRequestBody struct {
 	JobTitle             string `json:"jobTitle" validate:"max=128"`
 	Email                string `json:"email" validate:"omitempty,email"`
 	Theme                string `json:"theme" validate:"max=5"`
+	// SingleKeyShortcutsDisabled is left as it is when not given
+	SingleKeyShortcutsDisabled *bool `json:"singleKeyShortcutsDisabled"`
 }
 
 // handleUserProfileUpdate attempts to update users profile
@@ -173,6 +175,16 @@ func (s *Service) handleUserProfileUpdate() http.HandlerFunc {
 			} else {
 				updateErr = s.UserDataSvc.UpdateUserProfileLdap(ctx, userID, profile.Avatar, profile.NotificationsEnabled, profile.Country, profile.Locale, profile.Company, profile.JobTitle, profile.Theme)
 			}
+			if updateErr != nil {
+				s.Logger.Ctx(ctx).Error("handleUserProfileUpdate error", zap.Error(updateErr),
+					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
+				s.Failure(w, r, http.StatusInternalServerError, updateErr)
+				return
+			}
+		}
+
+		if profile.SingleKeyShortcutsDisabled != nil {
+			updateErr := s.UserDataSvc.SetSingleKeyShortcutsDisabled(ctx, userID, *profile.SingleKeyShortcutsDisabled)
 			if updateErr != nil {
 				s.Logger.Ctx(ctx).Error("handleUserProfileUpdate error", zap.Error(updateErr),
 					zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))

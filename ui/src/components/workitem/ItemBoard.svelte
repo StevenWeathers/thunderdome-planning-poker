@@ -365,7 +365,8 @@
   {@const holder = itemDrags.otherHolder(item.id, $user.id)}
   {@const days = categoryOf(item) === 'in_progress' ? ages?.ageDays?.[item.id] : undefined}
   <li
-    class="relative rounded-lg bg-white p-3 text-gray-800 shadow dark:bg-gray-700 dark:text-gray-200"
+    class="relative rounded-lg bg-white p-3 text-gray-800 shadow focus-within:ring-2 focus-within:ring-indigo-500 dark:bg-gray-700 dark:text-gray-200"
+    data-nav-item
     class:cursor-grab={!viewOnly() && !holder}
     class:opacity-60={holder}
     style:outline={holder ? `2px solid ${claimColor(holder.userId)}` : undefined}
@@ -388,6 +389,7 @@
         />
       {/if}
     <a
+      data-nav-link
       class="block min-w-0 flex-1 break-words font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
       href="{appRoutes.projects}/{projectId}/items/{item.id}"
       draggable="false"
@@ -460,6 +462,7 @@
     class="flex min-h-24 flex-1 flex-col gap-2 rounded p-1 {refused ? 'opacity-40' : ''}"
     aria-label={rows ? `${lane.name}: ${column.name}` : column.name}
     data-disallowed={refused ? 'true' : undefined}
+    data-nav-column
     use:dndzone={{
       items: cardsByColumn[`${lane.key}|${column.key}`] ?? [],
       type: `board-item-${lane.key}`,
@@ -504,7 +507,7 @@
         </div>
         {#each lanes as lane (lane.key)}
           {@const open = !collapsed.has(lane.key)}
-          <section aria-label={lane.name} data-testid="board-lane">
+          <section aria-label={lane.name} data-testid="board-lane" data-nav-lane>
             <h3 class="mb-2">
               <button
                 type="button"

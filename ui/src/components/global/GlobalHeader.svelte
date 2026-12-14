@@ -13,7 +13,18 @@
   import NotificationModal from '../notification/NotificationModal.svelte';
   import ItemSearch from '../work/ItemSearch.svelte';
   import ShortcutHelp from '../work/ShortcutHelp.svelte';
-  import { dialogOpen, isTyping, pageActions, showShortcutHelp } from '../work/shortcuts';
+  import {
+    isShortcutPress,
+    keySequences,
+    pageActions,
+    reachable,
+    registerActions,
+    runShortcut,
+    setSingleKeys,
+    shortcutKey,
+    showShortcutHelp,
+  } from '../work/shortcuts';
+  import { untrack } from 'svelte';
   import { Search } from '@lucide/svelte';
   import DomeLogo from '../logos/DomeLogo.svelte';
   import DomeLogoLight from '../logos/DomeLogoLight.svelte';
@@ -59,35 +70,75 @@
   // work items are for registered users, where projects are on
   const hasWork = $derived(FeatureProject && Boolean($user.id) && validateUserIsRegistered($user));
 
+  const sequence = keySequences();
+  // the two key shortcuts are read before the page's own handlers see the second key
+  function handleSequence(event: KeyboardEvent) {
+    if (hasWork) {
+      sequence(event, $pageActions);
+    }
+  }
+
   // Ctrl+K, or Command+K, opens the command palette from anywhere unless something on the page uses it.
   // Single keys work while nothing is being typed and no dialog is open.
   function handleShortcut(event: KeyboardEvent) {
     if (!hasWork || event.defaultPrevented) {
       return;
     }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    if ((event.ctrlKey || event.metaKey) && shortcutKey(event) === 'k') {
       event.preventDefault();
       showSearch = true;
       return;
     }
-    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target) || dialogOpen()) {
+    // a page's own actions come first, so that one with its own help answers to ?
+    if (!isShortcutPress(event) || runShortcut(event, $pageActions)) {
       return;
     }
-    if (event.key === '/') {
+    const key = shortcutKey(event);
+    // over a dialog only when it has keys of its own, as an open item does
+    const free = reachable() || $pageActions.some(action => action.within && reachable(action.within));
+    if (key === '/' && free) {
       event.preventDefault();
       showSearch = true;
-    } else if (event.key === '?' && !$pageActions.some(entry => entry.key === '?')) {
-      // a page with its own help answers to the same key
+    } else if (key === '?' && free) {
       event.preventDefault();
       $showShortcutHelp = true;
-    } else {
-      const action = $pageActions.find(entry => entry.key === event.key);
-      if (action) {
-        event.preventDefault();
-        action.run();
-      }
     }
   }
+
+  $effect(() => {
+    if (!hasWork) {
+      return;
+    }
+    const goTo = { group: 'goto' as const, hidden: true };
+
+    // the command palette lists these two on every page itself
+    return registerActions([
+      { ...goTo, id: 'go-my-work', key: 'g m', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
+      { ...goTo, id: 'go-projects', key: 'g p', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) },
+    ]);
+  });
+
+  const userId = $derived($user.id);
+  // the profile says whether single keys are wanted, wherever it was last set
+  $effect(() => {
+    const id = userId;
+    if (!id) {
+      return;
+    }
+    untrack(() =>
+      xfetch(`/api/users/${id}`, { skip401Redirect: true })
+        .then(res => res.json())
+        .then(result => {
+          const disabled = result.data?.singleKeyShortcutsDisabled;
+          if (typeof disabled === 'boolean') {
+            setSingleKeys(!disabled);
+          }
+        })
+        .catch(() => {
+          // what was last known stands
+        }),
+    );
+  });
   let notificationBell: NotificationBell | undefined = $state();
 
   function updateNotifications(action: NotificationAction, ids: string[]) {
@@ -140,7 +191,7 @@
   }
 </script>
 
-<svelte:window onkeydown={handleShortcut} />
+<svelte:window onkeydowncapture={handleSequence} onkeydown={handleShortcut} />
 
 <header
   class="bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 shadow-sm relative z-50"

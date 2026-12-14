@@ -11,6 +11,7 @@
   import { watchProject } from './projectLive';
   import { featureEnabled, provideProjectFeatures } from './projectFeatures';
   import { AppConfig, appRoutes } from '../../config';
+  import { registerActions } from '../work/shortcuts';
   import LL from '../../i18n/i18n-svelte';
   import {
     Users,
@@ -194,6 +195,32 @@
           },
         ]
       : [],
+  );
+
+  // the second key of G then a letter, for the pages gone to most
+  const goKeys: Record<string, string> = {
+    items: 'i',
+    board: 'b',
+    backlog: 'l',
+    releases: 'r',
+    timeline: 't',
+    Settings: 's',
+  };
+
+  // the open project's pages, from the keyboard and the command palette
+  $effect(() =>
+    registerActions(
+      pages
+        .filter(entry => entry.enabled)
+        .map(entry => ({
+          id: `go-page-${entry.name}`,
+          label: $LL.commandGoPage({ page: entry.label }),
+          key: goKeys[entry.name] && `g ${goKeys[entry.name]}`,
+          group: 'goto' as const,
+          // the router follows the history
+          run: () => window.history.pushState(null, '', entry.path),
+        })),
+    ),
   );
 </script>
 

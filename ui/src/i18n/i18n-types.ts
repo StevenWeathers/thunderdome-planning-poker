@@ -14345,17 +14345,114 @@ type RootTranslation = {
 	 */
 	shortcutSearch: string
 	/**
-	 * C​r​e​a​t​e​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​(​o​n​ ​a​ ​p​r​o​j​e​c​t​ ​p​a​g​e​)
-	 */
-	shortcutCreateItem: string
-	/**
-	 * L​o​g​ ​w​o​r​k​ ​(​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m​)
-	 */
-	shortcutLogWork: string
-	/**
 	 * S​h​o​w​ ​k​e​y​b​o​a​r​d​ ​s​h​o​r​t​c​u​t​s
 	 */
 	shortcutHelp: string
+	/**
+	 * A​n​y​w​h​e​r​e
+	 */
+	shortcutsGroupGeneral: string
+	/**
+	 * G​o​ ​t​o
+	 */
+	shortcutsGroupGoTo: string
+	/**
+	 * I​n​ ​a​ ​l​i​s​t
+	 */
+	shortcutsGroupList: string
+	/**
+	 * O​n​ ​a​n​ ​o​p​e​n​ ​i​t​e​m
+	 */
+	shortcutsGroupItem: string
+	/**
+	 * O​n​ ​t​h​i​s​ ​p​a​g​e
+	 */
+	shortcutsGroupPage: string
+	/**
+	 * S​i​n​g​l​e​ ​k​e​y​ ​s​h​o​r​t​c​u​t​s​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f​ ​i​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.
+	 */
+	shortcutsOff: string
+	/**
+	 * N​e​x​t​ ​i​t​e​m
+	 */
+	shortcutNextItem: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​i​t​e​m
+	 */
+	shortcutPreviousItem: string
+	/**
+	 * N​e​x​t​ ​c​o​l​u​m​n
+	 */
+	shortcutNextColumn: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​c​o​l​u​m​n
+	 */
+	shortcutPreviousColumn: string
+	/**
+	 * O​p​e​n​ ​t​h​e​ ​i​t​e​m
+	 */
+	shortcutOpenItem: string
+	/**
+	 * T​i​c​k​ ​o​r​ ​u​n​t​i​c​k​ ​t​h​e​ ​i​t​e​m
+	 */
+	shortcutSelectItem: string
+	/**
+	 * C​l​e​a​r​ ​t​h​e​ ​s​e​l​e​c​t​i​o​n
+	 */
+	shortcutClearSelection: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​t​i​t​l​e
+	 */
+	shortcutEditTitle: string
+	/**
+	 * A​d​d​ ​a​ ​c​o​m​m​e​n​t
+	 */
+	shortcutComment: string
+	/**
+	 * C​h​a​n​g​e​ ​t​h​e​ ​a​s​s​i​g​n​e​e​s
+	 */
+	shortcutAssignees: string
+	/**
+	 * A​s​s​i​g​n​ ​t​o​ ​m​e
+	 */
+	shortcutAssignMe: string
+	/**
+	 * C​h​a​n​g​e​ ​t​h​e​ ​s​t​a​t​u​s
+	 */
+	shortcutStatus: string
+	/**
+	 * C​h​a​n​g​e​ ​t​h​e​ ​p​r​i​o​r​i​t​y
+	 */
+	shortcutPriority: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​l​a​b​e​l​s
+	 */
+	shortcutLabels: string
+	/**
+	 * W​a​t​c​h​ ​o​r​ ​s​t​o​p​ ​w​a​t​c​h​i​n​g
+	 */
+	shortcutWatch: string
+	/**
+	 * F​l​a​g​ ​t​h​e​ ​i​t​e​m
+	 */
+	shortcutFlag: string
+	/**
+	 * R​e​c​e​n​t​l​y​ ​o​p​e​n​e​d
+	 */
+	shortcutRecent: string
+	/**
+	 * G​o​ ​t​o​ ​{​p​a​g​e​}
+	 * @param {string} page
+	 */
+	commandGoPage: RequiredParams<'page'>
+	/**
+	 * S​i​n​g​l​e​ ​k​e​y​ ​s​h​o​r​t​c​u​t​s
+	 */
+	profileSingleKeyShortcuts: string
+	/**
+	 * T​u​r​n​ ​o​f​f​ ​i​f​ ​y​o​u​ ​u​s​e​ ​s​p​e​e​c​h​ ​i​n​p​u​t​ ​o​r​ ​a​n​o​t​h​e​r​ ​t​o​o​l​ ​t​h​a​t​ ​t​y​p​e​s​ ​f​o​r​ ​y​o​u​.​ ​C​t​r​l​+​K​ ​s​t​i​l​l​ ​o​p​e​n​s​ ​t​h​e​ ​c​o​m​m​a​n​d​ ​p​a​l​e​t​t​e​.
+	 */
+	profileSingleKeyShortcutsHint: string
 	/**
 	 * G​o​ ​t​o​ ​m​y​ ​w​o​r​k
 	 */
@@ -29116,17 +29213,113 @@ export type TranslationFunctions = {
 	 */
 	shortcutSearch: () => LocalizedString
 	/**
-	 * Create a work item (on a project page)
-	 */
-	shortcutCreateItem: () => LocalizedString
-	/**
-	 * Log work (on a work item)
-	 */
-	shortcutLogWork: () => LocalizedString
-	/**
 	 * Show keyboard shortcuts
 	 */
 	shortcutHelp: () => LocalizedString
+	/**
+	 * Anywhere
+	 */
+	shortcutsGroupGeneral: () => LocalizedString
+	/**
+	 * Go to
+	 */
+	shortcutsGroupGoTo: () => LocalizedString
+	/**
+	 * In a list
+	 */
+	shortcutsGroupList: () => LocalizedString
+	/**
+	 * On an open item
+	 */
+	shortcutsGroupItem: () => LocalizedString
+	/**
+	 * On this page
+	 */
+	shortcutsGroupPage: () => LocalizedString
+	/**
+	 * Single key shortcuts are turned off in your profile.
+	 */
+	shortcutsOff: () => LocalizedString
+	/**
+	 * Next item
+	 */
+	shortcutNextItem: () => LocalizedString
+	/**
+	 * Previous item
+	 */
+	shortcutPreviousItem: () => LocalizedString
+	/**
+	 * Next column
+	 */
+	shortcutNextColumn: () => LocalizedString
+	/**
+	 * Previous column
+	 */
+	shortcutPreviousColumn: () => LocalizedString
+	/**
+	 * Open the item
+	 */
+	shortcutOpenItem: () => LocalizedString
+	/**
+	 * Tick or untick the item
+	 */
+	shortcutSelectItem: () => LocalizedString
+	/**
+	 * Clear the selection
+	 */
+	shortcutClearSelection: () => LocalizedString
+	/**
+	 * Edit the title
+	 */
+	shortcutEditTitle: () => LocalizedString
+	/**
+	 * Add a comment
+	 */
+	shortcutComment: () => LocalizedString
+	/**
+	 * Change the assignees
+	 */
+	shortcutAssignees: () => LocalizedString
+	/**
+	 * Assign to me
+	 */
+	shortcutAssignMe: () => LocalizedString
+	/**
+	 * Change the status
+	 */
+	shortcutStatus: () => LocalizedString
+	/**
+	 * Change the priority
+	 */
+	shortcutPriority: () => LocalizedString
+	/**
+	 * Edit the labels
+	 */
+	shortcutLabels: () => LocalizedString
+	/**
+	 * Watch or stop watching
+	 */
+	shortcutWatch: () => LocalizedString
+	/**
+	 * Flag the item
+	 */
+	shortcutFlag: () => LocalizedString
+	/**
+	 * Recently opened
+	 */
+	shortcutRecent: () => LocalizedString
+	/**
+	 * Go to {page}
+	 */
+	commandGoPage: (arg: { page: string }) => LocalizedString
+	/**
+	 * Single key shortcuts
+	 */
+	profileSingleKeyShortcuts: () => LocalizedString
+	/**
+	 * Turn off if you use speech input or another tool that types for you. Ctrl+K still opens the command palette.
+	 */
+	profileSingleKeyShortcutsHint: () => LocalizedString
 	/**
 	 * Go to my work
 	 */

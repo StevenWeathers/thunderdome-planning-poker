@@ -45,8 +45,9 @@
     untrack(getWatch);
   });
 
-  function toggle() {
-    if (saving) {
+  export function toggle() {
+    // not until it is known which way it goes
+    if (saving || watching === null) {
       return;
     }
     saving = true;

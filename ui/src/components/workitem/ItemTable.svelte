@@ -171,7 +171,7 @@
             </th>
           </tr>
         {/if}
-        <tr data-testid="item-row">
+        <tr class="focus-within:bg-indigo-50 dark:focus-within:bg-indigo-900/30" data-testid="item-row" data-nav-item>
           <td class="px-4 py-2">
             <input
               type="checkbox"
@@ -186,12 +186,14 @@
             <td class="px-3 py-2 align-top {column === 'title' ? 'min-w-64' : 'whitespace-nowrap'}">
               {#if column === 'key'}
                 <a
+                  data-nav-link
                   class="font-mono text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
                   href="{appRoutes.projects}/{projectId}/items/{item.id}"
                   dir="ltr">{item.itemKey}</a
                 >
               {:else if column === 'title'}
                 <a
+                  data-nav-link
                   class="font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600 break-words"
                   href="{appRoutes.projects}/{projectId}/items/{item.id}">{item.title}</a
                 >

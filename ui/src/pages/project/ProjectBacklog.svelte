@@ -8,6 +8,7 @@
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
   import PlanList from '../../components/sprint/PlanList.svelte';
+  import ItemListKeys from '../../components/workitem/ItemListKeys.svelte';
   import SprintForm from '../../components/sprint/SprintForm.svelte';
   import StartSprint from '../../components/sprint/StartSprint.svelte';
   import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
@@ -386,6 +387,8 @@
 <svelte:head>
   <title>{$LL.backlog()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
+
+<ItemListKeys selectable={!viewOnly} selectedCount={chosenIds.length} onClear={() => (chosenIds = [])} />
 
 <ProjectPageLayout activePage="backlog" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
   archivedAt={meta.archivedAt}

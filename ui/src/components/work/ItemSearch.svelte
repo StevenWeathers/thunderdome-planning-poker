@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import { BookOpen } from '@lucide/svelte';
   import Modal from '../global/Modal.svelte';
   import { wikiPagePath } from '../wiki/wikiPath';
@@ -9,7 +9,8 @@
   import LL from '../../i18n/i18n-svelte';
   import { itemPath, modalItem, openItem, parseItemPath } from '../workitem/itemModal';
   import { AppConfig, appRoutes } from '../../config';
-  import { pageActions, showShortcutHelp } from './shortcuts';
+  import { keyLabels, pageActions, showShortcutHelp, type PageAction } from './shortcuts';
+  import { recentItems, type RecentItem } from './recentItems';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -42,19 +43,36 @@
   let input: any;
   // the person's favorite projects, to go to by name
   let favorites = $state<{ id: string; name: string }[]>([]);
+  // all of them, read once something is typed
+  let projects = $state<{ id: string; name: string }[]>([]);
+  let askedForProjects = false;
+  const recent = recentItems($user.id);
+  const PROJECT_MATCHES = 10;
 
+  type Command = Pick<PageAction, 'id' | 'label' | 'key' | 'run' | 'within'>;
   type Entry =
-    | { kind: 'command'; id: string; label: string; key?: string; run: () => void }
+    | ({ kind: 'command' } & Command)
+    | { kind: 'recent'; item: RecentItem }
     | { kind: 'item'; item: ItemSearchResult }
     | { kind: 'page'; page: WikiSearchResult };
 
+  const term = $derived(query.trim().toLowerCase());
+  // favorites are offered from the start, the rest by their names
+  const namedProjects = $derived(
+    term
+      ? projects
+          .filter(project => project.name?.toLowerCase().includes(term))
+          .filter(project => !favorites.some(favorite => favorite.id === project.id))
+          .slice(0, PROJECT_MATCHES)
+      : [],
+  );
   // what the page offers, with places to go from anywhere
-  const commands = $derived(
+  const commands = $derived<Command[]>(
     [
-      ...$pageActions,
-      { id: 'my-work', label: $LL.commandGoMyWork(), run: () => router.route(appRoutes.myWork) },
-      { id: 'projects', label: $LL.commandGoProjects(), run: () => router.route(appRoutes.projects) },
-      ...favorites.map(project => ({
+      ...$pageActions.filter(action => !action.hidden),
+      { id: 'my-work', label: $LL.commandGoMyWork(), key: 'g m', run: () => router.route(appRoutes.myWork) },
+      { id: 'projects', label: $LL.commandGoProjects(), key: 'g p', run: () => router.route(appRoutes.projects) },
+      ...[...favorites, ...namedProjects].map(project => ({
         id: `project-${project.id}`,
         label: $LL.commandGoProject({ name: project.name }),
         run: () => router.route(`${appRoutes.projects}/${project.id}`),
@@ -62,14 +80,19 @@
       ...($pageActions.some(action => action.key === '?')
         ? []
         : [{ id: 'shortcuts', label: $LL.shortcutHelp(), key: '?', run: () => ($showShortcutHelp = true) }]),
-    ].filter(command => command.label.toLowerCase().includes(query.trim().toLowerCase())),
+    ].filter(command => command.label.toLowerCase().includes(term)),
   );
   const entries = $derived<Entry[]>([
     ...commands.map(command => ({ kind: 'command' as const, ...command })),
+    // until something is searched for, what was last looked at
+    ...(term ? [] : recent.map(item => ({ kind: 'recent' as const, item }))),
     ...results.map(item => ({ kind: 'item' as const, item })),
     ...pages.map(page => ({ kind: 'page' as const, page })),
   ]);
   const entryId = (entry: Entry) => {
+    if (entry.kind === 'recent') {
+      return `${listId}-recent-${entry.item.id}`;
+    }
     const id = entry.kind === 'item' ? entry.item.id : entry.kind === 'page' ? entry.page.id : entry.id;
 
     return `${listId}-${id}`;
@@ -116,11 +139,14 @@
   function handleInput(event: Event) {
     query = (event.target as HTMLInputElement).value;
     active = 0;
+    if (query.trim()) {
+      loadProjects();
+    }
     clearTimeout(timer);
     timer = setTimeout(() => search(query.trim()), 250);
   }
 
-  function open(item: ItemSearchResult) {
+  function open(item: Pick<ItemSearchResult, 'id' | 'projectId'>) {
     toggleClose();
     const ref = { projectId: item.projectId, itemId: item.id };
     // from an item's own page the next one gets a page too
@@ -150,14 +176,32 @@
   }
 
   function choose(entry: Entry | undefined) {
-    if (entry?.kind === 'item') {
+    if (entry?.kind === 'item' || entry?.kind === 'recent') {
       open(entry.item);
     } else if (entry?.kind === 'page') {
       openPage(entry.page);
     } else if (entry) {
       toggleClose();
-      entry.run();
+      // what acts on the dialog underneath waits until this one has given the focus back to it
+      if (entry.within) {
+        tick().then(() => setTimeout(entry.run));
+      } else {
+        entry.run();
+      }
     }
+  }
+
+  function loadProjects() {
+    if (askedForProjects) {
+      return;
+    }
+    askedForProjects = true;
+    xfetch(`/api/users/${$user.id}/projects?limit=1000`)
+      .then(res => res.json())
+      .then(result => {
+        projects = result.data ?? [];
+      })
+      .catch(() => {});
   }
 
   const noteFor = ({ matchedIn }: ItemSearchResult) => {
@@ -216,7 +260,21 @@
           class="rounded-lg px-3 py-2 {index === active ? 'bg-indigo-50 dark:bg-indigo-900/40' : ''}"
           onmousemove={() => (active = index)}
         >
-          {#if entry.kind === 'item'}
+          {#if entry.kind === 'recent'}
+            <button
+              type="button"
+              tabindex="-1"
+              class="flex w-full items-center justify-between gap-4 text-start"
+              data-testid="recent-item"
+              onclick={() => choose(entry)}
+            >
+              <span class="min-w-0 break-words">
+                <span class="me-1 font-mono text-sm" dir="ltr">{entry.item.itemKey}</span>
+                {entry.item.title}
+              </span>
+              <span class="shrink-0 text-sm text-gray-500 dark:text-gray-400">{$LL.shortcutRecent()}</span>
+            </button>
+          {:else if entry.kind === 'item'}
             <FoundItemRow
               item={entry.item}
               note={noteFor(entry.item)}
@@ -252,7 +310,7 @@
               {#if entry.key}
                 <kbd
                   class="rounded border border-gray-300 bg-gray-100 px-2 py-0.5 font-mono text-sm dark:border-gray-600 dark:bg-gray-700"
-                  dir="ltr">{entry.key}</kbd
+                  dir="ltr">{keyLabels(entry.key).join(' ')}</kbd
                 >
               {/if}
             </button>

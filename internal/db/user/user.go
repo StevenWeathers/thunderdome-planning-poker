@@ -86,7 +86,8 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT id, name, COALESCE(email, ''), type, avatar, verified,
 			notifications_enabled, COALESCE(country, ''), COALESCE(locale, ''), COALESCE(company, ''),
-			COALESCE(job_title, ''), created_date, updated_date, last_active, disabled, COALESCE(theme, 'auto'), COALESCE(picture, '')
+			COALESCE(job_title, ''), created_date, updated_date, last_active, disabled, COALESCE(theme, 'auto'), COALESCE(picture, ''),
+			single_key_shortcuts_disabled
 			FROM thunderdome.users WHERE id = $1`,
 		userID,
 	).Scan(
@@ -107,6 +108,7 @@ func (d *Service) GetUserByID(ctx context.Context, userID string) (*thunderdome.
 		&user.Disabled,
 		&user.Theme,
 		&user.Picture,
+		&user.SingleKeyShortcutsDisabled,
 	)
 	if err != nil {
 		d.Logger.Ctx(ctx).Error("get_user query error", zap.Error(err),
@@ -325,6 +327,18 @@ func (d *Service) UpdateUserProfile(ctx context.Context, userID string, userName
 		theme,
 	); err != nil {
 		return fmt.Errorf("update user profile query error: %v", err)
+	}
+
+	return nil
+}
+
+// SetSingleKeyShortcutsDisabled sets whether the user has turned off single key keyboard shortcuts
+func (d *Service) SetSingleKeyShortcutsDisabled(ctx context.Context, userID string, disabled bool) error {
+	if _, err := d.DB.ExecContext(ctx,
+		`UPDATE thunderdome.users SET single_key_shortcuts_disabled = $2, updated_date = NOW() WHERE id = $1`,
+		userID, disabled,
+	); err != nil {
+		return fmt.Errorf("set single key shortcuts disabled error: %w", err)
 	}
 
 	return nil

@@ -2121,12 +2121,36 @@ Both look across every project you can open, and are for registered users.
   was found. External links aren't searched. Archived items are included and marked.
 - The search box on a project's **Work items** page matches the same text, within that project.
 - **Ctrl+K** also opens a command palette: the same box lists commands beside the matching items. Type to narrow them,
-  and use the arrow keys and **Enter**. Commands go to **My work** or **Projects**, show the shortcuts, create a work
-  item on a project's pages, and, with an item open, copy its link or key or clone it.
-- Single keys work when you aren't typing in a field and no dialog is open: **C** creates a work item on a project's
-  **Work items** and **Board** pages, **/** opens the search, **?** lists the shortcuts, and **Q** logs work on the open
-  item. Tick **Create another** in the create form to keep it open, with the type, status and parent kept, for the next
-  item.
+  and use the arrow keys and **Enter**. Commands go to **My work**, **Projects**, any project by its name or a page of
+  the open project, show the shortcuts, create a work item on a project's pages, and, with an item open, do what its
+  keys below do, copy its link or key, or clone it. Before you type, it also lists the items you opened last in this
+  browser.
+- Tick **Create another** in the create form to keep it open, with the type, status and parent kept, for the next item.
+
+#### Keyboard shortcuts for Projects
+
+Single keys work when you aren't typing in a field and no dialog is open. An item open in a dialog takes its own keys.
+**?** lists what the page you are on offers, and viewers aren't offered what they can't do.
+
+| Where | Keys | What they do |
+|---|---|---|
+| Anywhere | **/**, **?** | Search, list the shortcuts |
+| Anywhere | **G** then **M** or **P** | Go to My work or Projects |
+| In a project | **G** then **I**, **B**, **L**, **R**, **T** or **S** | Go to work items, board, backlog, releases, timeline or settings |
+| Work items and board | **C** | Create a work item |
+| Work items, board and backlog | **J**, **K**, **↓**, **↑** | Next and previous item. The arrows work once an item has the focus |
+| Board | **←**, **→** | Move between columns |
+| Work items, board and backlog | **Enter**, **X**, **Esc** | Open the item, tick its box, clear the selection |
+| Open item | **E**, **M** | Edit the title, start a comment |
+| Open item | **A**, **I** | Change the assignees, assign it to yourself |
+| Open item | **S**, **P**, **L** | Change the status or priority, edit the labels |
+| Open item | **W**, **F**, **Q** | Watch or stop watching, flag, log work |
+| Open item | **J**, **K** | Next and previous item of the list it was opened from |
+
+To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
+This applies to Poker Planning games and Storyboards too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
+keyboard.
 
 ### Reports
 

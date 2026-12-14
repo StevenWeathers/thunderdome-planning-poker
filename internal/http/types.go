@@ -530,6 +530,7 @@ type UserDataSvc interface {
 	UpdateUserProfile(ctx context.Context, userID string, userName string, userAvatar string, notificationsEnabled bool, country string, locale string, company string, jobTitle string, theme string) error
 	UpdateUserProfileLdap(ctx context.Context, userID string, userAvatar string, notificationsEnabled bool, country string, locale string, company string, jobTitle string, theme string) error
 	SetUserAvatar(ctx context.Context, userID string, avatar thunderdome.UserAvatar) (string, error)
+	SetSingleKeyShortcutsDisabled(ctx context.Context, userID string, disabled bool) error
 	GetUserAvatar(ctx context.Context, userID string) (*thunderdome.UserAvatar, error)
 	DeleteUserAvatar(ctx context.Context, userID string) error
 	PromoteUser(ctx context.Context, userID string) error

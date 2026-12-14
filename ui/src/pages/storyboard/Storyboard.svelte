@@ -79,7 +79,7 @@
   import { provideWorkshop, WorkshopState } from '../../components/storyboard/workshop.svelte';
   import { BoardView, provideBoardView, ZOOM_MAX, ZOOM_MIN } from '../../components/storyboard/boardView.svelte';
   import { filterQuery, parseFilterQuery, searchHits } from '../../components/storyboard/filters';
-  import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
+  import { dialogOpen, isTyping, registerAction, runShortcut, shortcutKey, singleKeysEnabled } from '../../components/work/shortcuts';
   import type {
     StoryboardPersona,
     PersonaTemplate,
@@ -991,7 +991,7 @@
   // Where the app's own handler has run one already it has prevented the default, and this leaves it be.
   function handleShortcut(e: KeyboardEvent) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.isComposing && !e.defaultPrevented) {
-      const key = e.key.toLowerCase();
+      const key = shortcutKey(e);
       const redo = (key === 'z' && e.shiftKey) || (key === 'y' && !e.shiftKey);
       if ((key === 'z' || redo) && !viewOnly && !isTyping(e.target) && !dialogOpen()) {
         e.preventDefault();
@@ -1011,11 +1011,7 @@
       return;
     }
 
-    const shortcut = pageShortcuts.find(entry => entry.key === e.key);
-    if (shortcut) {
-      e.preventDefault();
-      shortcut.run();
-    } else if (e.key === 'n') {
+    if (!runShortcut(e, pageShortcuts) && $singleKeysEnabled && shortcutKey(e) === 'n') {
       // the column of the story that has the focus
       const holder = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-columnid]');
       if (!viewOnly && holder?.dataset.goalid && holder.dataset.columnid) {

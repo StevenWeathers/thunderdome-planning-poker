@@ -14,6 +14,8 @@ export type User = {
   mfaEnabled: boolean;
   name: string;
   notificationsEnabled: boolean;
+  /** the person has turned off shortcuts that are a single character */
+  singleKeyShortcutsDisabled?: boolean;
   rank: string;
   updatedDate: string;
   verified: boolean;
@@ -63,6 +65,7 @@ export type SessionUser = {
   mfaEnabled?: boolean;
   name: string;
   notificationsEnabled?: boolean;
+  singleKeyShortcutsDisabled?: boolean;
   rank: string;
   updatedDate: string;
   verified?: boolean;

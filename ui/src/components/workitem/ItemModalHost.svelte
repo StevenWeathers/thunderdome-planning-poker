@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { closeItem, itemOfClick, modalItem, openItem, type ItemRef } from './itemModal';
+  import { closeItem, itemOfClick, modalItem, openItem, rememberTrail, type ItemRef } from './itemModal';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import type { ApiClient } from '../../types/apiclient';
@@ -33,6 +33,7 @@
     const ref = itemOfClick(event);
     if (ref) {
       event.preventDefault();
+      rememberTrail(event.target);
       if (ref.itemId !== current?.itemId) {
         leave(() => openItem(ref));
       }

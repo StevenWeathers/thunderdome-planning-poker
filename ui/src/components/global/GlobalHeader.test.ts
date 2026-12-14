@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
+import { get } from 'svelte/store';
+import { setSingleKeys, singleKeysEnabled } from '../work/shortcuts';
 
 import { user } from '../../stores';
 import GlobalHeader from './GlobalHeader.svelte';
@@ -11,10 +13,13 @@ vi.mock('../../config', async importOriginal => {
   return { ...config, AppConfig: { ...config.AppConfig, FeatureProject: true } };
 });
 
-function setup() {
+function setup(profile: object = {}) {
+  const router = { route: vi.fn() };
   render(GlobalHeader, {
-    xfetch: vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: [] })))),
-    router: { route: vi.fn() },
+    xfetch: vi.fn((url: string) =>
+      Promise.resolve(new Response(JSON.stringify({ data: url === '/api/users/u1' ? profile : [] }))),
+    ),
+    router,
     notifications: {
       show: vi.fn(),
       success: vi.fn(),
@@ -25,6 +30,8 @@ function setup() {
     },
     currentPage: '',
   });
+
+  return { router };
 }
 
 describe('GlobalHeader projects link', () => {
@@ -43,5 +50,35 @@ describe('GlobalHeader projects link', () => {
 
     await expect.element(page.getByTestId('nav-projects')).toBeInTheDocument();
     await expect.element(page.getByRole('link', { name: 'My work' }).first()).toBeInTheDocument();
+  });
+});
+
+describe('GlobalHeader keyboard shortcuts', () => {
+  afterEach(() => {
+    setSingleKeys(true);
+    user.delete();
+  });
+
+  it('goes to My work and Projects with G and a letter', async () => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+    const { router } = setup();
+    await expect.element(page.getByTestId('item-search-open')).toBeInTheDocument();
+
+    await userEvent.keyboard('gm');
+    await userEvent.keyboard('gp');
+
+    expect(router.route.mock.calls).toEqual([['/my-work'], ['/projects']]);
+  });
+
+  it('follows the profile in turning single keys off', async () => {
+    user.create({ id: 'u1', name: 'Registered', rank: 'REGISTERED' } as any);
+    const { router } = setup({ singleKeyShortcutsDisabled: true });
+    await expect.element(page.getByTestId('item-search-open')).toBeInTheDocument();
+    await vi.waitFor(() => expect(get(singleKeysEnabled)).toBe(false));
+
+    await userEvent.keyboard('gm/?');
+
+    expect(router.route).not.toHaveBeenCalled();
+    expect(page.getByRole('dialog').query()).toBeNull();
   });
 });

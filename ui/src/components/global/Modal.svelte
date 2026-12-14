@@ -1,6 +1,6 @@
 <script module lang="ts">
   // open modals, topmost last, so that Escape only closes the one on top
-  const openModals: symbol[] = [];
+  const openModals: { id: symbol; layer: number }[] = [];
   let pageOverflow = '';
 </script>
 
@@ -32,7 +32,7 @@
   const handleKeydown = (e: KeyboardEvent) => {
     // a held key must not close the whole stack
     if (e.key !== 'Escape' || e.repeat || e.isComposing || e.defaultPrevented) return;
-    if (openModals[openModals.length - 1] !== modalId) return;
+    if (openModals[openModals.length - 1]?.id !== modalId) return;
 
     e.preventDefault();
     // fires the focused field's change event, so an edit in progress is saved as it is with the close button
@@ -42,6 +42,8 @@
     closeModal();
   };
 
+  // each opens above those already open, wherever they sit in the page
+  let layer = $state(50);
   let modalElement: HTMLElement;
   let focusTrap: any;
 
@@ -51,7 +53,8 @@
       pageOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = 'hidden';
     }
-    openModals.push(modalId);
+    layer = (openModals[openModals.length - 1]?.layer ?? 49) + 1;
+    openModals.push({ id: modalId, layer });
     focusTrap = createFocusTrap(modalElement, {
       escapeDeactivates: false, // Handle escape separately
       returnFocusOnDeactivate: true,
@@ -59,7 +62,10 @@
     focusTrap.activate();
 
     return () => {
-      openModals.splice(openModals.indexOf(modalId), 1);
+      openModals.splice(
+        openModals.findIndex(open => open.id === modalId),
+        1,
+      );
       if (openModals.length === 0) {
         document.documentElement.style.overflow = pageOverflow;
       }
@@ -74,7 +80,11 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<div class="fixed z-50 inset-0 flex items-center z-40 max-h-screen overflow-y-auto overscroll-contain">
+<div
+  class="fixed inset-0 flex items-center max-h-screen overflow-y-auto overscroll-contain"
+  style="z-index: {layer}"
+  data-modal-layer={layer}
+>
   <!-- Background overlay -->
   <div class="fixed inset-0 bg-gray-900 opacity-75" aria-hidden="true"></div>
 

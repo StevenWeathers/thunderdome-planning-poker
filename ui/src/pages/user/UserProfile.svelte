@@ -17,6 +17,7 @@
   import Connections from '../../components/integration/Connections.svelte';
   import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
   import { dir, user } from '../../stores';
+  import { setSingleKeys } from '../../components/work/shortcuts';
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../config';
 
@@ -150,6 +151,7 @@
       .then(function () {
         userProfile = { ...userProfile, ...p };
         editing = false;
+        setSingleKeys(!p.singleKeyShortcutsDisabled);
 
         user.update({
           ...$user,
