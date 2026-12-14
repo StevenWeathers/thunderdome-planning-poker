@@ -2055,6 +2055,8 @@ const es: Translation = {
   wikiSavedBy: 'Guardada por última vez por {name} el {date}',
   wikiLoadError: 'No se pudo cargar la wiki.',
   wikiSaveError: 'No se pudo guardar la página.',
+  wikiImagesElsewhere:
+    'Esta página muestra imágenes guardadas en otra parte de Thunderdome, así que puede que algunas personas no las vean. Súbelas aquí para solucionarlo.',
   wikiMoveError: 'No se pudo mover la página.',
   wikiDeleteError: 'No se pudo eliminar la página.',
   wikiDeleteForbidden: 'Solo los administradores pueden eliminar páginas creadas por otros.',

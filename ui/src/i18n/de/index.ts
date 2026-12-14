@@ -2072,6 +2072,8 @@ const de: Translation = {
   wikiSavedBy: 'Zuletzt gespeichert von {name} am {date}',
   wikiLoadError: 'Das Wiki konnte nicht geladen werden.',
   wikiSaveError: 'Die Seite konnte nicht gespeichert werden.',
+  wikiImagesElsewhere:
+    'Diese Seite zeigt Bilder, die an anderer Stelle in Thunderdome liegen, sodass manche Lesende sie möglicherweise nicht sehen. Lade sie hier hoch, um das zu beheben.',
   wikiMoveError: 'Die Seite konnte nicht verschoben werden.',
   wikiDeleteError: 'Die Seite konnte nicht gelöscht werden.',
   wikiDeleteForbidden: 'Nur Admins können Seiten löschen, die andere erstellt haben.',
