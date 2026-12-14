@@ -228,3 +228,8 @@ func TestWikiBody(t *testing.T) {
 		assert.Equal(t, tt.project, project, tt.method+" "+tt.path)
 	}
 }
+
+func (s *wikiStub) Mentionable(context.Context, thunderdome.WikiScope) ([]*thunderdome.WikiMentionable, error) {
+	s.calls++
+	return []*thunderdome.WikiMentionable{{ID: testPageID, Name: "Ada"}}, s.err
+}

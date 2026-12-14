@@ -84,6 +84,24 @@
       ? wikiFileUploader(xfetch, notifications, imagePrefix ?? apiPrefix, files.maxFileBytes)
       : undefined,
   );
+  // who can be mentioned, asked for once something is being written
+  let people = $state.raw<{ id: string; name: string }[]>([]);
+  let asked = '';
+  $effect(() => {
+    const prefix = apiPrefix;
+    if (!form || asked === prefix) {
+      return;
+    }
+    asked = prefix;
+    people = [];
+    untrack(() =>
+      data(`${prefix}/wiki/mentionable`)
+        // yourself isn't someone to mention
+        .then(result => (people = (result ?? []).filter((person: { id: string }) => person.id !== $user.id)))
+        // without them pages are still written, asked for again the next time
+        .catch(() => (asked = '')),
+    );
+  });
   // images being sent, which the page isn't saved without
   let uploading = $state(false);
 
@@ -566,6 +584,7 @@
             {notifications}
             {uploadImage}
             {uploadFile}
+            {people}
             onBusy={(busy: boolean) => (uploading = busy)}
             onChange={(next: WikiContent) => (content = next)}
           />

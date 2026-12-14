@@ -30,9 +30,9 @@ const roadmapAdmins = `SELECT pu.user_id FROM thunderdome.project_user pu
 	UNION SELECT ou.user_id FROM thunderdome.organization_user ou
 		WHERE ou.organization_id = r.organization_id AND ou.role = 'ADMIN'`
 
-// roadmapReader is the condition that the user, named by an SQL expression, can see the roadmap `r`, which is of
-// those who can see its owner
-func roadmapReader(user string) string {
+// OwnerReader is the condition that the user, named by an SQL expression, can see the owner of `r`: a roadmap or a
+// wiki, or anything else with the owner ID columns of those
+func OwnerReader(user string) string {
 	return `(EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.VisibleTo(user) + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = r.team_id AND tu.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.team t
@@ -101,6 +101,11 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.project pj
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE pj.id = n.reference_id AND n.type = ANY($17::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', wp.title, 'actor', actor.name))
+				FROM thunderdome.wiki_page wp
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE wp.id = n.reference_id AND n.type = $18
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -137,7 +142,11 @@ func (s *Service) GetUserNotifications(
 			WHEN $13 THEN $3::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.roadmap r
 				WHERE r.id = n.reference_id AND (u.type = 'ADMIN' OR n.user_id IN (`+roadmapAdmins+`)
-					OR `+roadmapReader("n.user_id")+`))
+					OR `+OwnerReader("n.user_id")+`))
+			WHEN $18 THEN ($3::boolean OR NOT EXISTS (
+					SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki w ON w.id = wp.wiki_id
+					WHERE wp.id = n.reference_id AND w.project_id IS NOT NULL))
+				AND `+wikiAudience("u", "n.user_id", "n.reference_id")+`
 			ELSE TRUE
 			END
 			END
@@ -153,6 +162,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketAssigned,
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
+		thunderdome.NotificationTypeWikiMentioned,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
@@ -308,7 +318,7 @@ func (s *Service) NotifyRoadmapUpdate(ctx context.Context, roadmapID string, act
 			UNION SELECT a.user_id FROM (`+roadmapAdmins+`) a WHERE $5::boolean)
 		WHERE r.id = $1 AND u.disabled IS NOT TRUE AND u.type <> 'GUEST'
 			AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
-			AND (u.type = 'ADMIN' OR u.id IN (`+roadmapAdmins+`) OR `+roadmapReader("u.id")+`)
+			AND (u.type = 'ADMIN' OR u.id IN (`+roadmapAdmins+`) OR `+OwnerReader("u.id")+`)
 		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
 			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL,
 			email_pending = EXCLUDED.email_pending, email_attempts = 0, email_last_attempt_date = NULL,

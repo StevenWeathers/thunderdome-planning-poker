@@ -123,6 +123,19 @@ type WikiPageVersion struct {
 	BodyHTML string `json:"bodyHtml"`
 }
 
+const (
+	// WikiMaxMentions is the most people one save of a page notifies by mentioning
+	WikiMaxMentions = 50
+	// WikiMentionableMax is the most people offered to be mentioned in a wiki
+	WikiMentionableMax = 500
+)
+
+// WikiMentionable is a person who can be mentioned in a wiki page
+type WikiMentionable struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 // WikiAttachment is a file put into a wiki's pages, which is checked as a work item's attachments are
 type WikiAttachment struct {
 	ID          string `json:"id"`

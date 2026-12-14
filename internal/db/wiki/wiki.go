@@ -228,6 +228,7 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 	if err != nil {
 		return "", err
 	}
+	s.notifyMentioned(ctx, id, userID, 1, body)
 
 	return id, nil
 }
@@ -264,6 +265,7 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 		}
 		return thunderdome.ErrWikiPageChanged
 	}
+	s.notifyMentioned(ctx, pageID, userID, version+1, body)
 
 	return nil
 }

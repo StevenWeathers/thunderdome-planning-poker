@@ -77,7 +77,8 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(sb.id::text, ''), COALESCE(sb.name, ''), COALESCE(c.data->>'storyId', ''), COALESCE(story.name, ''),
 			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, ''),
 			COALESCE(c.data->>'checkinId', ''), COALESCE(c.data->>'checkinDate', ''),
-			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', '')
+			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
+			COALESCE(wp.id::text, ''), COALESCE(wp.title, '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
@@ -88,11 +89,13 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.team tm ON tm.id = c.reference_id AND c.type = ANY($8::text[])
 		LEFT JOIN thunderdome.retro rt ON rt.id = c.reference_id AND c.type = ANY($9::text[])
 		LEFT JOIN thunderdome.project hp ON hp.id = c.reference_id AND c.type = ANY($11::text[])
+		LEFT JOIN thunderdome.wiki_page wp ON wp.id = c.reference_id AND c.type = $12
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
-					OR `+roadmapReader("c.user_id")+`))
+					OR `+OwnerReader("c.user_id")+`))
+				OR (wp.id IS NOT NULL AND `+wikiAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
@@ -101,10 +104,11 @@ func (s *Service) ItemEmailClaim(
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
-			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth), itemEmailMaxAge,
+			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
+			thunderdome.NotificationTypeWikiMentioned), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
-		thunderdome.ProjectNotificationTypes,
+		thunderdome.ProjectNotificationTypes, thunderdome.NotificationTypeWikiMentioned,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -119,7 +123,7 @@ func (s *Service) ItemEmailClaim(
 			&q.ProjectName, &q.Status, &q.RoadmapID, &q.RoadmapName, &q.Health, &q.OwnerProjectID, &q.OwnerTeamID,
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
-			&q.RetroItemID, &q.RetroActionID,
+			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

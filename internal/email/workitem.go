@@ -155,9 +155,64 @@ func (s *Service) sendProjectNotification(n thunderdome.QueuedItemEmail) error {
 	return s.send(n.UserName, n.UserEmail, n.ProjectName, emailBody)
 }
 
+// wikiPagePath is where a wiki page is in the app, relative to its address, by the wiki's owner
+func wikiPagePath(n thunderdome.QueuedItemEmail) string {
+	page := "/wiki/" + n.PageID
+	switch {
+	case n.OwnerProjectID != "":
+		return "projects/" + n.OwnerProjectID + page
+	case n.OwnerTeamID != "" && n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.OwnerTeamID + page
+	case n.OwnerTeamID != "" && n.OwnerOrgID != "":
+		return "organization/" + n.OwnerOrgID + "/team/" + n.OwnerTeamID + page
+	case n.OwnerTeamID != "":
+		return "team/" + n.OwnerTeamID + page
+	case n.OwnerDepartmentID != "":
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + page
+	default:
+		return "organization/" + n.OwnerOrgID + page
+	}
+}
+
+// sendWikiNotification emails a person about being mentioned in a wiki page
+func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{fmt.Sprintf("%s mentioned you in the wiki page %s.", actor, n.PageTitle)},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the page to read it.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Page",
+						Link:  s.Config.AppURL + wikiPagePath(n),
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate wiki email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.PageTitle, emailBody)
+}
+
 // SendItemNotification emails a person about something that happened to a work item, with links to the item and to
 // where they choose what they are emailed about
 func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
+	if slices.Contains(thunderdome.WikiNotificationTypes, n.Type) {
+		return s.sendWikiNotification(n)
+	}
 	if n.Type == thunderdome.NotificationTypeRoadmapHealth {
 		return s.sendRoadmapNotification(n)
 	}

@@ -19,12 +19,14 @@
     notifications: NotificationService;
     uploadImage?: (file: File) => Promise<string>;
     uploadFile?: (file: File) => Promise<UploadedFile>;
+    /** who can be mentioned by typing @ in rich text */
+    people?: { id: string; name: string }[];
     onBusy?: (busy: boolean) => void;
     /** what saving the page would send */
     onChange: (content: WikiContent) => void;
   }
 
-  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, onBusy = () => {}, onChange }: Props = $props();
+  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], onBusy = () => {}, onChange }: Props = $props();
 
   const initial = untrack(() => content);
   let mode = $state<WikiFormat>(initial.format);
@@ -227,6 +229,7 @@
               fullPage={true}
               {uploadImage}
               {uploadFile}
+              {people}
               onBusy={setBusy}
               onChange={(next: string) => (html = next)}
             />

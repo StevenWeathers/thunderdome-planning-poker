@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import {
     Bold,
     ImagePlus, Paperclip,
@@ -143,6 +143,29 @@
 
     return query;
   }
+
+  // the page editor is taller than the screen, so there the suggestions open under the cursor instead of below it all
+  let container: HTMLDivElement;
+  let list = $state<HTMLUListElement>();
+  let listAt = $state({ top: 0, left: 0 });
+
+  $effect(() => {
+    // moves with what is typed
+    void mention;
+    void command;
+    const selection = window.getSelection();
+    if (!fullPage || !list || !selection?.rangeCount) {
+      return;
+    }
+    const cursor = selection.getRangeAt(0).getBoundingClientRect();
+    const box = container.getBoundingClientRect();
+    listAt = {
+      top: cursor.bottom - box.top + 4,
+      left: Math.max(0, Math.min(cursor.left - box.left, box.width - list.offsetWidth)),
+    };
+    const shown = list;
+    tick().then(() => shown.scrollIntoView({ block: 'nearest' }));
+  });
 
   function handleSuggestionKey(key: MentionKey): boolean {
     if (suggestions.length === 0) {
@@ -407,7 +430,8 @@
 </script>
 
 <div
-  class="bg-white text-gray-900 focus-within:ring-2 focus-within:ring-purple-500 dark:bg-gray-900 dark:text-gray-100 {flush
+  bind:this={container}
+  class="relative bg-white text-gray-900 focus-within:ring-2 focus-within:ring-purple-500 dark:bg-gray-900 dark:text-gray-100 {flush
     ? 'focus-within:ring-inset'
     : 'rounded-lg border border-gray-300 dark:border-gray-600'}"
 >
@@ -643,10 +667,14 @@
 
   {#if suggestions.length}
     <ul
+      bind:this={list}
       id={listId}
       role="listbox"
       aria-label={mention !== null ? $LL.richTextMention() : $LL.richTextCommands()}
-      class="max-h-48 overflow-y-auto border-t border-gray-300 dark:border-gray-600"
+      class="max-h-48 overflow-y-auto border-gray-300 dark:border-gray-600 {fullPage
+        ? 'absolute z-20 w-64 max-w-full rounded-lg border bg-white shadow-lg dark:bg-gray-900'
+        : 'border-t'}"
+      style={fullPage ? `top: ${listAt.top}px; left: ${listAt.left}px` : undefined}
     >
       {#each suggestions as suggestion, index (suggestion.id)}
         <!-- the keyboard works through the editor above, which keeps the focus -->

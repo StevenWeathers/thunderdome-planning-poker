@@ -1389,6 +1389,9 @@ organization, department, team and project has one of its own. It is new and sti
   doesn't lose it. The page offers to continue from the draft or discard it, and saving, cancelling or logging out
   removes it. A draft stays on that browser only, and a wiki keeps one for a new page. Images and files added to a page
   that isn't saved are removed after a day, even if a draft still shows them.
+- Type `@` in rich text to mention someone who can read the wiki. In Markdown, a mention is written
+  `[@Name](mention:their-user-id)`. Whoever a save newly mentions is notified, and emailed if they choose to be emailed
+  about mentions.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
   the editor, to save over theirs or to copy what you need before cancelling.
 - **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs

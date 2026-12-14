@@ -1318,6 +1318,8 @@ type WikiDataSvc interface {
 	WikiID(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// EnsureWiki gets the ID of the owner's wiki, making it if there is none
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
+	// Mentionable gets the people who can be mentioned in the wiki's pages: those who can read it
+	Mentionable(ctx context.Context, scope thunderdome.WikiScope) ([]*thunderdome.WikiMentionable, error)
 	// RenderPage gets the HTML a page written this way would show, and what of its Markdown rich text couldn't hold
 	RenderPage(input thunderdome.WikiPageInput) (string, []string, error)
 	// ToMarkdown writes a rich text body as Markdown, and says what of it Markdown couldn't hold
