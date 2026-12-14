@@ -2057,6 +2057,21 @@ const es: Translation = {
   wikiSaveError: 'No se pudo guardar la página.',
   wikiImagesElsewhere:
     'Esta página muestra imágenes guardadas en otra parte de Thunderdome, así que puede que algunas personas no las vean. Súbelas aquí para solucionarlo.',
+  wikiImportConfluence: 'Importar de Confluence',
+  wikiImportConfluenceHint:
+    'En Confluence, exporta un espacio como HTML y sube aquí el zip. Sus páginas, imágenes y adjuntos se añaden a este wiki, junto a las páginas que ya hay. Las macros sin equivalente en Thunderdome se conservan como texto.',
+  wikiImportFile: 'Zip exportado',
+  wikiImportStart: 'Importar',
+  wikiImporting: 'Importando…',
+  wikiImportDone: 'Páginas importadas: {pages:number}, imágenes: {images:number}, archivos: {files:number}.',
+  wikiImportSkipped:
+    'Omitidos por tipo o tamaño no admitido, o por superar el límite de almacenamiento. Imágenes: {images:number}, archivos: {files:number}.',
+  wikiImportEmptied: 'Páginas demasiado grandes para guardar, añadidas sin su contenido: {pages:number}.',
+  wikiImportInvalid: 'No es un espacio de Confluence exportado como HTML.',
+  wikiImportTooLarge: 'La exportación es demasiado grande para importarla.',
+  wikiImportFull: 'Este wiki no tiene sitio para tantas páginas.',
+  wikiImportSubscription: 'Importar desde Confluence requiere una suscripción.',
+  wikiImportFailed: 'No se pudo importar la exportación.',
   wikiMoveError: 'No se pudo mover la página.',
   wikiDeleteError: 'No se pudo eliminar la página.',
   wikiDeleteForbidden: 'Solo los administradores pueden eliminar páginas creadas por otros.',

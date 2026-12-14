@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -426,4 +427,44 @@ func TestWikiPagePublicLinks(t *testing.T) {
 	require.NoError(t, svc.RestorePage(ctx, wikiID, id, author, true))
 	_, err = svc.GetSharedPage(ctx, replaced)
 	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "restoring a page doesn't share it again")
+}
+
+func TestWikiPageImport(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author := insertUser(t, d)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
+	require.NoError(t, err)
+	_, err = svc.CreatePage(ctx, wikiID, author, nil, thunderdome.WikiPageInput{Title: "Here already"})
+	require.NoError(t, err)
+
+	home, child := uuid.NewString(), uuid.NewString()
+	require.NoError(t, svc.ImportPages(ctx, wikiID, author, []thunderdome.WikiImportPage{
+		{ID: home, Title: "Home", BodyHTML: `<p>Hi<script>alert(1)</script></p>`},
+		{ID: child, ParentID: home, Title: "Child"},
+	}))
+
+	pages, err := svc.ListPages(ctx, wikiID)
+	require.NoError(t, err)
+	require.Len(t, pages, 3)
+	page, err := svc.GetPage(ctx, wikiID, home)
+	require.NoError(t, err)
+	assert.Equal(t, "<p>Hi</p>", page.BodyHTML)
+	assert.Equal(t, 1, page.Position, "after the page already at the top")
+	assert.Equal(t, 1, page.Version)
+	under, err := svc.GetPage(ctx, wikiID, child)
+	require.NoError(t, err)
+	require.NotNil(t, under.ParentID)
+	assert.Equal(t, home, *under.ParentID)
+
+	// all or none: the second page's parent isn't there
+	first := uuid.NewString()
+	err = svc.ImportPages(ctx, wikiID, author, []thunderdome.WikiImportPage{
+		{ID: first, Title: "One"}, {ID: uuid.NewString(), ParentID: uuid.NewString(), Title: "Two"},
+	})
+	require.Error(t, err)
+	_, err = svc.GetPage(ctx, wikiID, first)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
 }

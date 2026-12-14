@@ -2047,6 +2047,21 @@ const en: BaseTranslation = {
   wikiSaveError: 'The page could not be saved.',
   wikiImagesElsewhere:
     'This page shows images kept elsewhere in Thunderdome, so some readers may not see them. Upload them here to fix it.',
+  wikiImportConfluence: 'Import from Confluence',
+  wikiImportConfluenceHint:
+    'In Confluence, export a space as HTML and upload the zip here. Its pages, images and attachments are added to this wiki, beside the pages already here. Macros that Thunderdome has nothing like are kept as their text.',
+  wikiImportFile: 'Export zip',
+  wikiImportStart: 'Import',
+  wikiImporting: 'Importing…',
+  wikiImportDone: 'Imported pages: {pages:number}, images: {images:number}, files: {files:number}.',
+  wikiImportSkipped:
+    'Left out, being of a type or size not taken, or over the storage limit. Images: {images:number}, files: {files:number}.',
+  wikiImportEmptied: 'Pages too large to save, added without their content: {pages:number}.',
+  wikiImportInvalid: "That isn't a Confluence space exported as HTML.",
+  wikiImportTooLarge: 'The export is too large to import.',
+  wikiImportFull: "This wiki doesn't have room for that many pages.",
+  wikiImportSubscription: 'Importing from Confluence needs a subscription.',
+  wikiImportFailed: 'The export could not be imported.',
   wikiMoveError: 'The page could not be moved.',
   wikiDeleteError: 'The page could not be deleted.',
   wikiDeleteForbidden: 'Only admins can delete pages that others made.',

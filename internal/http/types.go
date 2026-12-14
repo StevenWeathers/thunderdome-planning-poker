@@ -1352,6 +1352,8 @@ type WikiDataSvc interface {
 	ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error)
 	GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error)
 	CreatePage(ctx context.Context, wikiID string, userID string, parentID *string, input thunderdome.WikiPageInput) (string, error)
+	// ImportPages saves pages brought from another tool, each after the one it is under, all of them or none
+	ImportPages(ctx context.Context, wikiID string, userID string, pages []thunderdome.WikiImportPage) error
 	UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int, input thunderdome.WikiPageInput) error
 	MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error
 	SetPageLook(ctx context.Context, wikiID string, pageID string, look thunderdome.WikiPageLook) error

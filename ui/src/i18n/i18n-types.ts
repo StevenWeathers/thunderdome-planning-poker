@@ -8179,6 +8179,64 @@ type RootTranslation = {
 	 */
 	wikiImagesElsewhere: string
 	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​C​o​n​f​l​u​e​n​c​e
+	 */
+	wikiImportConfluence: string
+	/**
+	 * I​n​ ​C​o​n​f​l​u​e​n​c​e​,​ ​e​x​p​o​r​t​ ​a​ ​s​p​a​c​e​ ​a​s​ ​H​T​M​L​ ​a​n​d​ ​u​p​l​o​a​d​ ​t​h​e​ ​z​i​p​ ​h​e​r​e​.​ ​I​t​s​ ​p​a​g​e​s​,​ ​i​m​a​g​e​s​ ​a​n​d​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​r​e​ ​a​d​d​e​d​ ​t​o​ ​t​h​i​s​ ​w​i​k​i​,​ ​b​e​s​i​d​e​ ​t​h​e​ ​p​a​g​e​s​ ​a​l​r​e​a​d​y​ ​h​e​r​e​.​ ​M​a​c​r​o​s​ ​t​h​a​t​ ​T​h​u​n​d​e​r​d​o​m​e​ ​h​a​s​ ​n​o​t​h​i​n​g​ ​l​i​k​e​ ​a​r​e​ ​k​e​p​t​ ​a​s​ ​t​h​e​i​r​ ​t​e​x​t​.
+	 */
+	wikiImportConfluenceHint: string
+	/**
+	 * E​x​p​o​r​t​ ​z​i​p
+	 */
+	wikiImportFile: string
+	/**
+	 * I​m​p​o​r​t
+	 */
+	wikiImportStart: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​…
+	 */
+	wikiImporting: string
+	/**
+	 * I​m​p​o​r​t​e​d​ ​p​a​g​e​s​:​ ​{​p​a​g​e​s​}​,​ ​i​m​a​g​e​s​:​ ​{​i​m​a​g​e​s​}​,​ ​f​i​l​e​s​:​ ​{​f​i​l​e​s​}​.
+	 * @param {number} files
+	 * @param {number} images
+	 * @param {number} pages
+	 */
+	wikiImportDone: RequiredParams<'files' | 'images' | 'pages'>
+	/**
+	 * L​e​f​t​ ​o​u​t​,​ ​b​e​i​n​g​ ​o​f​ ​a​ ​t​y​p​e​ ​o​r​ ​s​i​z​e​ ​n​o​t​ ​t​a​k​e​n​,​ ​o​r​ ​o​v​e​r​ ​t​h​e​ ​s​t​o​r​a​g​e​ ​l​i​m​i​t​.​ ​I​m​a​g​e​s​:​ ​{​i​m​a​g​e​s​}​,​ ​f​i​l​e​s​:​ ​{​f​i​l​e​s​}​.
+	 * @param {number} files
+	 * @param {number} images
+	 */
+	wikiImportSkipped: RequiredParams<'files' | 'images'>
+	/**
+	 * P​a​g​e​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​s​a​v​e​,​ ​a​d​d​e​d​ ​w​i​t​h​o​u​t​ ​t​h​e​i​r​ ​c​o​n​t​e​n​t​:​ ​{​p​a​g​e​s​}​.
+	 * @param {number} pages
+	 */
+	wikiImportEmptied: RequiredParams<'pages'>
+	/**
+	 * T​h​a​t​ ​i​s​n​'​t​ ​a​ ​C​o​n​f​l​u​e​n​c​e​ ​s​p​a​c​e​ ​e​x​p​o​r​t​e​d​ ​a​s​ ​H​T​M​L​.
+	 */
+	wikiImportInvalid: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
+	 */
+	wikiImportTooLarge: string
+	/**
+	 * T​h​i​s​ ​w​i​k​i​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​r​o​o​m​ ​f​o​r​ ​t​h​a​t​ ​m​a​n​y​ ​p​a​g​e​s​.
+	 */
+	wikiImportFull: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​ ​f​r​o​m​ ​C​o​n​f​l​u​e​n​c​e​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiImportSubscription: string
+	/**
+	 * T​h​e​ ​e​x​p​o​r​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	wikiImportFailed: string
+	/**
 	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​o​v​e​d​.
 	 */
 	wikiMoveError: string
@@ -8399,10 +8457,6 @@ type RootTranslation = {
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	wikiImportError: string
-	/**
-	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
-	 */
-	wikiImportTooLarge: string
 	/**
 	 * D​o​w​n​l​o​a​d​ ​M​a​r​k​d​o​w​n
 	 */
@@ -22870,6 +22924,58 @@ export type TranslationFunctions = {
 	 */
 	wikiImagesElsewhere: () => LocalizedString
 	/**
+	 * Import from Confluence
+	 */
+	wikiImportConfluence: () => LocalizedString
+	/**
+	 * In Confluence, export a space as HTML and upload the zip here. Its pages, images and attachments are added to this wiki, beside the pages already here. Macros that Thunderdome has nothing like are kept as their text.
+	 */
+	wikiImportConfluenceHint: () => LocalizedString
+	/**
+	 * Export zip
+	 */
+	wikiImportFile: () => LocalizedString
+	/**
+	 * Import
+	 */
+	wikiImportStart: () => LocalizedString
+	/**
+	 * Importing…
+	 */
+	wikiImporting: () => LocalizedString
+	/**
+	 * Imported pages: {pages}, images: {images}, files: {files}.
+	 */
+	wikiImportDone: (arg: { files: number, images: number, pages: number }) => LocalizedString
+	/**
+	 * Left out, being of a type or size not taken, or over the storage limit. Images: {images}, files: {files}.
+	 */
+	wikiImportSkipped: (arg: { files: number, images: number }) => LocalizedString
+	/**
+	 * Pages too large to save, added without their content: {pages}.
+	 */
+	wikiImportEmptied: (arg: { pages: number }) => LocalizedString
+	/**
+	 * That isn't a Confluence space exported as HTML.
+	 */
+	wikiImportInvalid: () => LocalizedString
+	/**
+	 * The file is too large. A page holds up to 1 MB.
+	 */
+	wikiImportTooLarge: () => LocalizedString
+	/**
+	 * This wiki doesn't have room for that many pages.
+	 */
+	wikiImportFull: () => LocalizedString
+	/**
+	 * Importing from Confluence needs a subscription.
+	 */
+	wikiImportSubscription: () => LocalizedString
+	/**
+	 * The export could not be imported.
+	 */
+	wikiImportFailed: () => LocalizedString
+	/**
 	 * The page could not be moved.
 	 */
 	wikiMoveError: () => LocalizedString
@@ -23085,10 +23191,6 @@ export type TranslationFunctions = {
 	 * The file could not be imported.
 	 */
 	wikiImportError: () => LocalizedString
-	/**
-	 * The file is too large. A page holds up to 1 MB.
-	 */
-	wikiImportTooLarge: () => LocalizedString
 	/**
 	 * Download Markdown
 	 */

@@ -2074,6 +2074,21 @@ const fr: Translation = {
   wikiSaveError: "Impossible d'enregistrer la page.",
   wikiImagesElsewhere:
     'Cette page affiche des images conservées ailleurs dans Thunderdome : certains lecteurs risquent de ne pas les voir. Importez-les ici pour corriger cela.',
+  wikiImportConfluence: 'Importer depuis Confluence',
+  wikiImportConfluenceHint:
+    'Dans Confluence, exportez un espace au format HTML et déposez le zip ici. Ses pages, images et pièces jointes sont ajoutées à ce wiki, à côté des pages existantes. Les macros sans équivalent dans Thunderdome sont conservées sous forme de texte.',
+  wikiImportFile: "Zip de l'export",
+  wikiImportStart: 'Importer',
+  wikiImporting: 'Importation…',
+  wikiImportDone: 'Pages importées : {pages:number}, images : {images:number}, fichiers : {files:number}.',
+  wikiImportSkipped:
+    'Laissés de côté, car de type ou de taille non acceptés, ou au-delà de la limite de stockage. Images : {images:number}, fichiers : {files:number}.',
+  wikiImportEmptied: 'Pages trop volumineuses pour être enregistrées, ajoutées sans leur contenu : {pages:number}.',
+  wikiImportInvalid: "Ce n'est pas un espace Confluence exporté en HTML.",
+  wikiImportTooLarge: "L'export est trop volumineux pour être importé.",
+  wikiImportFull: "Ce wiki n'a pas la place pour autant de pages.",
+  wikiImportSubscription: "L'importation depuis Confluence nécessite un abonnement.",
+  wikiImportFailed: "Impossible d'importer l'export.",
   wikiMoveError: 'Impossible de déplacer la page.',
   wikiDeleteError: 'Impossible de supprimer la page.',
   wikiDeleteForbidden: "Seuls les administrateurs peuvent supprimer les pages créées par d'autres.",

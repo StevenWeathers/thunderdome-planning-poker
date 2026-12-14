@@ -1,3 +1,4 @@
+import { crc32 } from "node:zlib";
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
 import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
@@ -886,5 +887,88 @@ test.describe("Wiki public links", { tag: ["@project"] }, () => {
     await reading.reload();
     await expect(reading.getByTestId("shared-wiki-missing")).toBeVisible();
     await stranger.close();
+  });
+});
+
+/** a zip of files stored as they are, which is all the import needs */
+function storedZip(files: Record<string, string>): Buffer {
+  const locals: Buffer[] = [];
+  const entries: Buffer[] = [];
+  let offset = 0;
+  for (const [name, content] of Object.entries(files)) {
+    const path = Buffer.from(name);
+    const data = Buffer.from(content);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc32(data), 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(path.length, 26);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(20, 4);
+    entry.writeUInt16LE(20, 6);
+    local.copy(entry, 16, 14, 26);
+    entry.writeUInt16LE(path.length, 28);
+    entry.writeUInt32LE(offset, 42);
+    locals.push(local, path, data);
+    entries.push(entry, path);
+    offset += local.length + path.length + data.length;
+  }
+  const directory = Buffer.concat(entries);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length / 2, 8);
+  end.writeUInt16LE(entries.length / 2, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, directory, end]);
+}
+
+test.describe("Wiki Confluence import", { tag: ["@project"] }, () => {
+  test("brings an exported space in as pages that link to each other", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `c${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WC ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Import Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKX', $1, $2) RETURNING id`,
+      [`Import ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id);
+    await page.getByRole("button", { name: "Import from Confluence" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Export zip").setInputFiles({
+      name: "TD.zip",
+      mimeType: "application/zip",
+      buffer: storedZip({
+        "TD/index.html":
+          '<ul><li><a href="Home_1.html">Space home</a><ul><li><a href="2.html">On call</a></li></ul></li></ul>',
+        "TD/Home_1.html":
+          '<div id="main-content"><p>Read the <a href="2.html">rota</a></p><div class="confluence-information-macro confluence-information-macro-warning"><div class="confluence-information-macro-body"><p>Pager on</p></div></div></div>',
+        "TD/2.html":
+          '<div id="main-content"><ul class="inline-task-list"><li class="checked">Swap</li></ul></div>',
+      }),
+    });
+    await dialog.getByRole("button", { name: "Import", exact: true }).click();
+    await expect(dialog.getByRole("status")).toContainText("Imported pages: 2");
+    await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+
+    await page.getByRole("link", { name: "Space home" }).click();
+    await expect(page.locator('blockquote[data-callout="caution"]')).toContainText("Pager on");
+    await page.getByRole("link", { name: "rota" }).click();
+    await expect(wiki.title).toContainText("On call");
   });
 });
