@@ -2074,6 +2074,13 @@ const de: Translation = {
   wikiSaveError: 'Die Seite konnte nicht gespeichert werden.',
   wikiImagesElsewhere:
     'Diese Seite zeigt Bilder, die an anderer Stelle in Thunderdome liegen, sodass manche Lesende sie möglicherweise nicht sehen. Lade sie hier hoch, um das zu beheben.',
+  wikiImportFromFile: 'Exportdatei',
+  wikiImportFromConnection: 'Verbindung',
+  wikiImportConnectionHint:
+    'Wähle einen Bereich, um seine Seiten, Bilder und Anhänge diesem Wiki neben den vorhandenen Seiten hinzuzufügen. Makros ohne Entsprechung in Thunderdome bleiben als Text erhalten.',
+  wikiImportNoConnection: 'Du hast keine funktionierende Confluence-Verbindung.',
+  wikiImportUnavailable:
+    'Confluence konnte gerade nicht gelesen werden, daher wurde nichts importiert. Versuche es später erneut.',
   wikiImportConfluence: 'Aus Confluence importieren',
   wikiImportConfluenceHint:
     'Exportiere in Confluence einen Bereich als HTML und lade die ZIP-Datei hier hoch. Seine Seiten, Bilder und Anhänge werden diesem Wiki neben den vorhandenen Seiten hinzugefügt. Makros ohne Entsprechung in Thunderdome bleiben als Text erhalten.',

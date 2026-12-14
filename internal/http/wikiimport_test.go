@@ -11,6 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -107,3 +109,54 @@ func TestWikiConfluenceImport(t *testing.T) {
 type unsubscribedTeam struct{ TeamDataSvc }
 
 func (unsubscribedTeam) TeamIsSubscribed(context.Context, string) (bool, error) { return false, nil }
+
+type spaceStub struct {
+	IntegrationSvc
+	source wikiimport.Source
+	err    error
+	asked  string
+}
+
+func (s *spaceStub) ReadSpace(_ context.Context, _ integration.Actor, connectionID string, spaceKey string, _ int,
+) (wikiimport.Source, error) {
+	s.asked = connectionID + " " + spaceKey
+	return s.source, s.err
+}
+
+func TestWikiConnectionImport(t *testing.T) {
+	zipped := confluenceZip(t)
+	source, err := wikiimport.OpenExport(bytes.NewReader(zipped), int64(len(zipped)))
+	require.NoError(t, err)
+
+	tests := []struct {
+		name       string
+		body       string
+		err        error
+		wantStatus int
+		wantBody   string
+	}{
+		{name: "brings the space in", body: `{"connectionId":"` + testPageID + `","spaceKey":"ENG"}`,
+			wantStatus: http.StatusOK, wantBody: `"pages":1`},
+		{name: "needs a space", body: `{"connectionId":"` + testPageID + `"}`, wantStatus: http.StatusBadRequest},
+		{name: "says a space is too large", body: `{"connectionId":"` + testPageID + `","spaceKey":"ENG"}`,
+			err: wikiimport.ErrTooLarge, wantStatus: http.StatusRequestEntityTooLarge,
+			wantBody: "CONFLUENCE_EXPORT_TOO_LARGE"},
+		{name: "says the token was refused", body: `{"connectionId":"` + testPageID + `","spaceKey":"ENG"}`,
+			err: thunderdome.ErrConnectionReconnectRequired, wantStatus: http.StatusBadRequest,
+			wantBody: "CONNECTION_RECONNECT_REQUIRED"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &wikiImportStub{}
+			s := wikiService(&wikiStub{})
+			s.WikiDataSvc = stub
+			s.IntegrationSvc = &spaceStub{source: source, err: tt.err}
+
+			rec := serveProject(s.handleWikiConnectionImport("teamId"), http.MethodPost, tt.body,
+				thunderdome.AdminUserType, "", map[string]string{"teamId": testEntityID})
+
+			assert.Equal(t, tt.wantStatus, rec.Code, rec.Body.String())
+			assert.Contains(t, rec.Body.String(), tt.wantBody)
+		})
+	}
+}

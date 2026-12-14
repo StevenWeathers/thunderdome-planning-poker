@@ -13,6 +13,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -48,6 +49,8 @@ type IntegrationSvc interface {
 	Spaces(ctx context.Context, actor integration.Actor, connectionID string, query string) ([]thunderdome.Container, error)
 	Pages(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, query string) ([]thunderdome.PageParent, error)
 	PublishPage(ctx context.Context, actor integration.Actor, connectionID string, page thunderdome.NewPage) (thunderdome.PublishedPage, error)
+	// ReadSpace reads the pages of a wiki space, to be imported
+	ReadSpace(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, max int) (wikiimport.Source, error)
 	SessionLinks(ctx context.Context, kind string, sessionID string) ([]*thunderdome.IssueLink, error)
 	DismissLink(ctx context.Context, kind string, sessionID string, linkID string) error
 	// WakeJobs has queued jobs run now, and SetStoriesNotifier gives what is told when a job changes a game's stories

@@ -32,6 +32,8 @@ type Source interface {
 	Pages(max int) ([]Page, error)
 	// Read gets an image or file by what a page calls it, unless it is larger than limit
 	Read(ref string, limit int64) ([]byte, bool)
+	// Err is what stopped the reading, nil while what can't be read is only left out
+	Err() error
 }
 
 // Options are the limits of an import, and how its pages are addressed
@@ -78,6 +80,9 @@ func Build(ctx context.Context, source Source, store Store, options Options,
 			return nil, b.result, err
 		}
 		body, err := b.body(page, ids)
+		if err == nil {
+			err = source.Err()
+		}
 		if err != nil {
 			return nil, b.result, err
 		}

@@ -1,5 +1,5 @@
-// Package download fetches files from Jira, such as the attachments an issue shows. The token goes only to Jira's own
-// site: Jira Cloud sends attachments on to a file host, which is followed without it.
+// Package download fetches files from Atlassian tools, such as the attachments of a Jira issue or a Confluence page. The
+// token goes only to the tool's own site: Cloud sends attachments on to a file host, which is followed without it.
 package download
 
 import (
@@ -87,7 +87,7 @@ func statusError(status int) error {
 	case status == http.StatusUnauthorized:
 		return thunderdome.ErrConnectionUnauthorized
 	case status == http.StatusTooManyRequests || status >= 500 || status == http.StatusRequestTimeout:
-		return fmt.Errorf("jira answered %d: %w", status, errTemporary)
+		return fmt.Errorf("file request answered %d: %w", status, errTemporary)
 	default:
 		return thunderdome.ErrFetchUnavailable
 	}

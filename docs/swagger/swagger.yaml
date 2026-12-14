@@ -2520,6 +2520,17 @@ definitions:
     required:
     - comment
     type: object
+  http.wikiConnectionImportBody:
+    properties:
+      connectionId:
+        type: string
+      spaceKey:
+        maxLength: 255
+        type: string
+    required:
+    - connectionId
+    - spaceKey
+    type: object
   http.wikiConversion:
     properties:
       lost:
@@ -17116,6 +17127,70 @@ paths:
       summary: Import Confluence Export
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/connection:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+        tree, links between them, images and attached files, as an import of an export does. Only for admins of
+        the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the connection and space
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConnectionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Space
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -18650,6 +18725,66 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Export
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/import/connection:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+        tree, links between them, images and attached files, as an import of an export does. Only for admins of
+        the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the connection and space
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConnectionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Space
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/mentionable:
@@ -25898,6 +26033,66 @@ paths:
       summary: Import Confluence Export
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/import/connection:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+        tree, links between them, images and attached files, as an import of an export does. Only for admins of
+        the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the connection and space
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConnectionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Space
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -27468,6 +27663,62 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Export
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/import/connection:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+        tree, links between them, images and attached files, as an import of an export does. Only for admins of
+        the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the connection and space
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConnectionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Space
       tags:
       - wiki
   /organizations/{orgId}/wiki/mentionable:
@@ -38090,6 +38341,62 @@ paths:
       summary: Import Confluence Export
       tags:
       - wiki
+  /projects/{projectId}/wiki/import/connection:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+        tree, links between them, images and attached files, as an import of an export does. Only for admins of
+        the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the connection and space
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConnectionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Space
+      tags:
+      - wiki
   /projects/{projectId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -47389,6 +47696,62 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Export
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/import/connection:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages of a space, read with the user's own Confluence connection, to the wiki, keeping their
+        tree, links between them, images and attached files, as an import of an export does. Only for admins of
+        the wiki's owner, and when subscriptions are on, only for subscribed owners. API keys can't be used.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the connection and space
+        in: body
+        name: import
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiConnectionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Confluence Space
       tags:
       - wiki
   /teams/{teamId}/wiki/mentionable:

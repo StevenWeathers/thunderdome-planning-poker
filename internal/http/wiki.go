@@ -1397,6 +1397,9 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("POST "+path+"/preview", member(s.handleWikiPreview(pathName)))
 	router.Handle("POST "+path+"/convert", member(s.handleWikiConvert(pathName)))
 	router.Handle("POST "+path+"/import/confluence", admin(s.handleWikiConfluenceImport(pathName)))
+	// connections hold the person's tokens, so API keys can't reach them
+	router.Handle("POST "+path+"/import/connection",
+		admin(s.signedInOnly(s.registeredUserOnly(s.handleWikiConnectionImport(pathName)))))
 	router.Handle("GET "+pages+"/{pageId}/versions", member(s.handleGetWikiPageVersions(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions/{version}", member(s.handleGetWikiPageVersion(pathName)))
 	comments := path + "/comments/{commentId}"

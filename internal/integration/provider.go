@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -84,6 +85,12 @@ type Fetcher interface {
 	Fetch(ctx context.Context, fileURL string, maxBytes int64) ([]byte, error)
 	// IsTemporary reports whether an error from Fetch may be different when asked again later
 	IsTemporary(err error) bool
+}
+
+// SpaceReader is a Client whose wiki's spaces can be read, to be imported
+type SpaceReader interface {
+	// ReadSpace reads the pages of a space, no more than max of them
+	ReadSpace(ctx context.Context, spaceKey string, max int) (wikiimport.Source, error)
 }
 
 // IssueCreator is a Client that can make issues

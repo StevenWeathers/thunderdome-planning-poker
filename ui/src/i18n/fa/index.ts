@@ -2033,6 +2033,12 @@ const fa: Translation = {
   wikiSaveError: 'ذخیرهٔ صفحه ممکن نشد.',
   wikiImagesElsewhere:
     'این صفحه تصویرهایی را نشان می‌دهد که در جای دیگری از Thunderdome نگهداری می‌شوند، پس شاید برخی خوانندگان آن‌ها را نبینند. برای رفع آن، تصویرها را همین‌جا بارگذاری کنید.',
+  wikiImportFromFile: 'فایل برون‌بری',
+  wikiImportFromConnection: 'اتصال',
+  wikiImportConnectionHint:
+    'یک فضا را برگزینید تا صفحه‌ها، تصویرها و پیوست‌های آن کنار صفحه‌های موجود به این ویکی افزوده شوند. ماکروهایی که معادلی در Thunderdome ندارند به صورت متن می‌مانند.',
+  wikiImportNoConnection: 'هیچ اتصال Confluence فعالی ندارید.',
+  wikiImportUnavailable: 'اکنون خواندن از Confluence ممکن نشد، پس چیزی درون‌ریزی نشد. بعداً دوباره تلاش کنید.',
   wikiImportConfluence: 'درون‌ریزی از Confluence',
   wikiImportConfluenceHint:
     'در Confluence یک فضا را به صورت HTML برون‌بری کنید و فایل zip را اینجا بارگذاری کنید. صفحه‌ها، تصویرها و پیوست‌های آن کنار صفحه‌های موجود به این ویکی افزوده می‌شوند. ماکروهایی که معادلی در Thunderdome ندارند به صورت متن می‌مانند.',

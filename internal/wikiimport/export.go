@@ -24,6 +24,8 @@ const (
 var (
 	// ErrNotExport is returned for a file that isn't a Confluence space exported as HTML
 	ErrNotExport = errors.New("CONFLUENCE_EXPORT_INVALID")
+	// ErrUnavailable is returned when the tool being imported from can't be read from for now
+	ErrUnavailable = errors.New("IMPORT_SOURCE_UNAVAILABLE")
 	// ErrTooLarge is returned for an export with more in it than can be read
 	ErrTooLarge = errors.New("CONFLUENCE_EXPORT_TOO_LARGE")
 )
@@ -103,6 +105,9 @@ func (e *Export) Read(ref string, limit int64) ([]byte, bool) {
 
 	return data, true
 }
+
+// Err is nil, what an export can't give is left out
+func (e *Export) Err() error { return nil }
 
 // Pages reads the pages the export lists, each after the one it is under, and no more than max of them
 func (e *Export) Pages(max int) ([]Page, error) {
