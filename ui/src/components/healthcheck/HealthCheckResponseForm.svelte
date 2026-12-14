@@ -68,7 +68,18 @@
   }
 </script>
 
-<form onsubmit={onSubmit} name="healthCheckResponse" class="space-y-4">
+<!-- Ctrl or Command with Enter submits from any field -->
+<form
+  onsubmit={onSubmit}
+  onkeydowncapture={(e: KeyboardEvent) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.repeat && !e.isComposing) {
+      e.preventDefault();
+      (e.currentTarget as HTMLFormElement).requestSubmit();
+    }
+  }}
+  name="healthCheckResponse"
+  class="space-y-4"
+>
   <div
     class="rounded-lg border border-blue-200 dark:border-gray-700 bg-blue-50 dark:bg-gray-800 p-4 text-gray-700 dark:text-gray-300"
   >
@@ -76,7 +87,11 @@
   </div>
 
   {#each areas as area, i (area.name)}
-    <fieldset class="rounded-lg bg-white dark:bg-gray-800 shadow p-4 space-y-3">
+    <fieldset
+      class="rounded-lg bg-white dark:bg-gray-800 shadow p-4 space-y-3 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
+      tabindex="-1"
+      data-healthcheck-stop
+    >
       <legend class="sr-only">{area.name}</legend>
       <div class="text-xl font-semibold font-rajdhani dark:text-white" aria-hidden="true">{area.name}</div>
       <dl class="grid gap-2 sm:grid-cols-2 text-sm text-gray-600 dark:text-gray-400">

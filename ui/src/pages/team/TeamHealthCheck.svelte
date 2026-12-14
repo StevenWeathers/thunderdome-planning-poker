@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { ChevronLeft } from '@lucide/svelte';
+  import { ChevronLeft, Keyboard } from '@lucide/svelte';
 
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -10,6 +10,8 @@
   import HealthCheckForm from '../../components/healthcheck/HealthCheckForm.svelte';
   import HealthCheckResponseForm from '../../components/healthcheck/HealthCheckResponseForm.svelte';
   import HealthCheckResults from '../../components/healthcheck/HealthCheckResults.svelte';
+  import HealthCheckShortcuts from '../../components/healthcheck/HealthCheckShortcuts.svelte';
+  import { showShortcutHelp } from '../../components/work/shortcuts';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { AppConfig, appRoutes } from '../../config';
@@ -160,6 +162,7 @@
   {#if subscriptionRequired}
     <FeatureSubscribeBanner salesPitch={$LL.healthCheckSubscribePitch()} />
   {:else if detail && healthCheck}
+    <HealthCheckShortcuts answering={!healthCheck.closed && detail.canRespond} />
     <div class="flex flex-wrap gap-4 items-start justify-between mb-4">
       <div>
         <h1 class="text-3xl font-semibold font-rajdhani dark:text-white">{healthCheck.name}</h1>
@@ -173,7 +176,17 @@
           </span>
         </p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700/80"
+          aria-label={$LL.shortcutsTitle()}
+          title={$LL.shortcutsTitle()}
+          onclick={() => ($showShortcutHelp = true)}
+          data-testid="health-check-shortcuts"
+        >
+          <Keyboard class="h-5 w-5" aria-hidden="true" />
+        </button>
         <HollowButton onClick={copyLink} color="blue">{$LL.healthCheckCopyLink()}</HollowButton>
         {#if detail.canManage}
           {#if !healthCheck.closed}
