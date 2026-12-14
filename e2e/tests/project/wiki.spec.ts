@@ -262,3 +262,66 @@ test.describe("Wiki files", { tag: ["@project"] }, () => {
     await expect(wiki.body.getByRole("link", { name: "steps.txt" })).toBeVisible();
   });
 });
+
+test.describe("Wiki drafts", { tag: ["@project"] }, () => {
+  test("keep what was typed over a reload, and go at logout", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `d${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WD ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Draft Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WIKI', $1, $2) RETURNING id`,
+      [`Drafts ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const drafts = () =>
+      page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("wiki-draft:")));
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Notes", "Saved words");
+    await expect(wiki.body).toContainText("Saved words");
+
+    // opening the editor changes nothing, so keeps nothing
+    await wiki.editButton.click();
+    await expect(page.getByRole("textbox", { name: "Page content" })).toContainText("Saved words");
+    await page.waitForTimeout(1000);
+    expect(await drafts()).toEqual([]);
+
+    await page.getByRole("textbox", { name: "Page content" }).click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" and unsaved ones");
+    await expect.poll(drafts).toHaveLength(1);
+
+    // the browser asks before reloading with changes, which is accepted
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.reload();
+    await expect(page.getByTestId("wiki-draft")).toBeVisible();
+    await expect(wiki.body).not.toContainText("unsaved ones");
+
+    await page.getByTestId("wiki-draft-continue").click();
+    await expect(page.getByRole("textbox", { name: "Page content" })).toContainText(
+      "Saved words and unsaved ones",
+    );
+    await wiki.saveButton.click();
+    await expect(wiki.body).toContainText("Saved words and unsaved ones");
+    expect(await drafts()).toEqual([]);
+
+    await wiki.editButton.click();
+    await wiki.titleField.fill("Left behind");
+    await expect.poll(drafts).toHaveLength(1);
+
+    await page.getByRole("button", { name: "Account" }).click();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByTestId("logout-link").click();
+    await expect.poll(drafts).toEqual([]);
+  });
+});

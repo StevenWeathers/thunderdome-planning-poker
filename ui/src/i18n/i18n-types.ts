@@ -8396,6 +8396,33 @@ type RootTranslation = {
 	 */
 	wikiFileQuota: string
 	/**
+	 * Y​o​u​ ​h​a​v​e​ ​u​n​s​a​v​e​d​ ​c​h​a​n​g​e​s​ ​t​o​ ​t​h​i​s​ ​p​a​g​e​ ​f​r​o​m​ ​{​d​a​t​e​}​.
+	 * @param {string} date
+	 */
+	wikiDraftFound: RequiredParams<'date'>
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​a​n​ ​u​n​s​a​v​e​d​ ​n​e​w​ ​p​a​g​e​ ​f​r​o​m​ ​{​d​a​t​e​}​.
+	 * @param {string} date
+	 */
+	wikiDraftNewFound: RequiredParams<'date'>
+	/**
+	 * C​o​n​t​i​n​u​e​ ​e​d​i​t​i​n​g
+	 */
+	wikiDraftContinue: string
+	/**
+	 * D​i​s​c​a​r​d​ ​d​r​a​f​t
+	 */
+	wikiDraftDiscard: string
+	/**
+	 * T​h​e​s​e​ ​a​r​e​ ​y​o​u​r​ ​u​n​s​a​v​e​d​ ​c​h​a​n​g​e​s​ ​f​r​o​m​ ​{​d​a​t​e​}​.
+	 * @param {string} date
+	 */
+	wikiDraftRestored: RequiredParams<'date'>
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​h​a​s​ ​b​e​e​n​ ​s​a​v​e​d​ ​s​i​n​c​e​,​ ​s​o​ ​s​a​v​i​n​g​ ​w​i​l​l​ ​s​h​o​w​ ​y​o​u​ ​t​h​a​t​ ​v​e​r​s​i​o​n​ ​f​i​r​s​t​.
+	 */
+	wikiDraftStale: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -22698,6 +22725,30 @@ export type TranslationFunctions = {
 	 * The attachment storage is full.
 	 */
 	wikiFileQuota: () => LocalizedString
+	/**
+	 * You have unsaved changes to this page from {date}.
+	 */
+	wikiDraftFound: (arg: { date: string }) => LocalizedString
+	/**
+	 * You have an unsaved new page from {date}.
+	 */
+	wikiDraftNewFound: (arg: { date: string }) => LocalizedString
+	/**
+	 * Continue editing
+	 */
+	wikiDraftContinue: () => LocalizedString
+	/**
+	 * Discard draft
+	 */
+	wikiDraftDiscard: () => LocalizedString
+	/**
+	 * These are your unsaved changes from {date}.
+	 */
+	wikiDraftRestored: (arg: { date: string }) => LocalizedString
+	/**
+	 * The page has been saved since, so saving will show you that version first.
+	 */
+	wikiDraftStale: () => LocalizedString
 	/**
 	 * Quote
 	 */

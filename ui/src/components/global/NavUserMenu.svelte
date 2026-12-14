@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { clearDrafts } from '../wiki/drafts';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { user } from '../../stores';
@@ -60,6 +61,7 @@
       xfetch('/api/auth/logout', { method: 'DELETE' })
         .then(function () {
           user.delete();
+          clearDrafts();
           localStorage.removeItem('theme');
           (window as any).setTheme();
           toggleSubmenu?.();

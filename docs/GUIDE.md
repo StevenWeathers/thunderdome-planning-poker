@@ -1385,6 +1385,10 @@ organization, department, team and project has one of its own. It is new and sti
   | An organization | Everyone in the organization | The same, apart from viewers |
 
   Being in one of a team's projects doesn't open the team's wiki.
+- What you type and haven't saved is kept as a draft in your browser, so that closing it, a crash or being logged out
+  doesn't lose it. The page offers to continue from the draft or discard it, and saving, cancelling or logging out
+  removes it. A draft stays on that browser only, and a wiki keeps one for a new page. Images and files added to a page
+  that isn't saved are removed after a day, even if a draft still shows them.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
   the editor, to save over theirs or to copy what you need before cancelling.
 - **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs

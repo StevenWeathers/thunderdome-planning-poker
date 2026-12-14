@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { clearDrafts } from '../../components/wiki/drafts';
   import { onMount, tick } from 'svelte';
   import { Bell, Plug, ShieldCheck, UserRound } from '@lucide/svelte';
 
@@ -180,6 +181,7 @@
     xfetch(`/api/users/${$user.id}`, { method: 'DELETE' })
       .then(function () {
         user.delete();
+        clearDrafts();
         router.route(appRoutes.landing);
       })
       .catch(function () {
