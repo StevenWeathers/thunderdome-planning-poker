@@ -186,7 +186,9 @@
 
 <!-- inert keeps everyone else from picking the card up by mouse, touch or keyboard while it is claimed -->
 <div
-  class="{klass} p-2 mb-3 border-s-4 border-gray-300 dark:border-gray-600 transition-all duration-200 ease-in-out hover:border-blue-500 dark:hover:border-sky-400"
+  class="{klass} p-2 mb-3 border-s-4 border-gray-300 dark:border-gray-600 transition-all duration-200 ease-in-out hover:border-blue-500 dark:hover:border-sky-400 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
+  tabindex="-1"
+  data-retro-stop="card"
   class:opacity-60={lockedBy}
   style:outline={lockedBy ? `2px solid ${lockedBy.color}` : undefined}
   inert={lockedBy ? true : undefined}

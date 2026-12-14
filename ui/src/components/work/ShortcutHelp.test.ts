@@ -38,3 +38,14 @@ describe('ShortcutHelp', () => {
     expect(page.getByText('Go to Board').query()).toBeNull();
   });
 });
+
+describe('ShortcutHelp without a command palette', () => {
+  it('lists neither the palette nor search, which come with Projects', async () => {
+    offer();
+    render(ShortcutHelp, { toggleClose: vi.fn(), palette: false });
+
+    await expect.element(page.getByText('Show keyboard shortcuts')).toBeVisible();
+    expect(page.getByText('Open the command palette').query()).toBeNull();
+    expect(page.getByText('Search work items and commands').query()).toBeNull();
+  });
+});

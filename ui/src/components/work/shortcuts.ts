@@ -8,11 +8,14 @@ export interface PageAction {
   id: string;
   label: string;
   /**
-   * what runs it when nothing is being typed or open: the character a key types in lower case, the name of a key
-   * that types none such as Escape, or two characters pressed in turn such as 'g i'
+   * what runs it when nothing is being typed or open: the character a key types in lower case, the same with Shift
+   * held such as 'Shift+v', the name of a key that types none such as Escape, or two characters pressed in turn such
+   * as 'g i'
    */
   key?: string;
   run: () => void;
+  /** run once however long the key is held, for what changes something */
+  once?: boolean;
   group?: ShortcutGroup;
   /** left out of the command palette, for what only makes sense from a key */
   hidden?: boolean;
@@ -145,12 +148,16 @@ export function runShortcut(event: KeyboardEvent, actions: PageAction[]): boolea
     return false;
   }
   const key = shortcutKey(event);
-  const action = actions.find(entry => entry.key === key && available(entry));
+  // Shift makes no difference unless an action asks for it
+  const named = (name: string) => actions.find(entry => entry.key === name && available(entry));
+  const action = (event.shiftKey ? named(`Shift+${key}`) : undefined) ?? named(key);
   if (!action) {
     return false;
   }
   event.preventDefault();
-  action.run();
+  if (!(action.once && event.repeat)) {
+    action.run();
+  }
 
   return true;
 }
@@ -206,7 +213,8 @@ const keyNames: Record<string, string> = {
 };
 
 /** a shortcut's keys as they are shown, in the order they are pressed */
-export const keyLabels = (key: string) => key.split(' ').map(part => keyNames[part] ?? part.toUpperCase());
+export const keyLabels = (key: string) =>
+  key.split(/ |(?<=Shift)\+/).map(part => keyNames[part] ?? (part === 'Shift' ? part : part.toUpperCase()));
 
 export async function copyText(text: string): Promise<boolean> {
   try {

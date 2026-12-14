@@ -85,3 +85,24 @@ describe('two keys in a row', () => {
     vi.useRealTimers();
   });
 });
+
+describe('shortcuts with Shift', () => {
+  it('runs the Shift action only with Shift held, and runs once a held key where asked', () => {
+    const plain = vi.fn();
+    const shifted = vi.fn();
+    const actions = [
+      { id: 'vote', key: 'v', label: 'Vote', once: true, run: plain },
+      { id: 'unvote', key: 'Shift+v', label: 'Unvote', run: shifted },
+    ];
+    const press = (init: KeyboardEventInit) =>
+      runShortcut(new KeyboardEvent('keydown', { cancelable: true, ...init }), actions);
+
+    press({ key: 'v' });
+    press({ key: 'v', repeat: true });
+    press({ key: 'V', shiftKey: true });
+
+    expect(plain).toHaveBeenCalledTimes(1);
+    expect(shifted).toHaveBeenCalledTimes(1);
+    expect(keyLabels('Shift+v')).toEqual(['Shift', 'V']);
+  });
+});

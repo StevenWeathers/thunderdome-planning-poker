@@ -59,7 +59,11 @@
   };
 </script>
 
-<div class="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-lg flex flex-col flex-wrap text-gray-800 dark:text-white">
+<div
+  class="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-lg flex flex-col flex-wrap text-gray-800 dark:text-white"
+  data-retro-column
+  data-retro-lane
+>
   <div class="flex items-start mb-4">
     {#if icon !== ''}
       <div

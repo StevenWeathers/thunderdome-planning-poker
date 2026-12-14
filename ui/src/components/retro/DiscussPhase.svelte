@@ -84,6 +84,7 @@
               title={isFacilitator && !viewOnly() ? $LL.retroDiscussFocus() : undefined}
               aria-current={group.id === shown?.id ? 'true' : undefined}
               data-testid="retro-discuss-group"
+              data-retro-discuss
               data-groupid={group.id}
               class="w-full text-start px-3 py-2 rounded-lg border-2 text-gray-900 dark:text-gray-100 flex items-center justify-between gap-2 transition-colors {group.id ===
               shown?.id

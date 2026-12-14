@@ -731,6 +731,26 @@ title and place. For GitLab, only projects where the connection's token user has
 and the token needs the `api` scope (`read_api` can't write). If no projects are listed, check both, and that the
 project's wiki is enabled. Confluence and GitLab refuse a title the space already has, in which case change the title and publish again.
 
+#### Keyboard shortcuts for Retros
+
+**?**, or **Keyboard shortcuts** in **Retro Settings**, lists what you can do in the current phase. Keys work when you
+aren't typing in a field and no dialog is open, and only offer what you can do with the mouse.
+
+| Phase | Keys | What they do |
+|---|---|---|
+| Brainstorm | **N**, **1** to **9** | Write in the first column, or the one with that number |
+| Brainstorm | **R** | Mark yourself ready, or not ready |
+| Every phase after the Prime Directive, except Discuss | **J**, **K**, **↓**, **↑** | Next and previous card or group. The arrows work once one has the focus |
+| Every phase after the Prime Directive, except Discuss | **←**, **→** | Move between columns or groups |
+| Vote | **V**, **Shift+V** | Add or remove your vote on the focused group |
+| Discuss | **J**, **K** | Next and previous group. For the facilitator this brings everyone to it |
+| Discuss and Action Items | **A** | Add an action item |
+| While writing | **Esc** | Leave the text box |
+| Any phase, facilitators | **[**, **]** | Previous and next phase, asking first where the buttons do |
+
+To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
+Guests have no profile to change.
+
 ### Create a Retro
 
 - Name
@@ -2148,7 +2168,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Open item | **J**, **K** | Next and previous item of the list it was opened from |
 
 To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
-This applies to Poker Planning games and Storyboards too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+This applies to Retros, Poker Planning games and Storyboards too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
 On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
 keyboard.
 

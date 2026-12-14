@@ -487,8 +487,9 @@
   />
 {/if}
 
-{#if $showShortcutHelp && hasWork}
-  <ShortcutHelp toggleClose={() => ($showShortcutHelp = false)} />
+<!-- a retro has keys of its own with or without Projects -->
+{#if $showShortcutHelp}
+  <ShortcutHelp palette={hasWork} toggleClose={() => ($showShortcutHelp = false)} />
 {/if}
 
 {#if showSearch && hasWork}
