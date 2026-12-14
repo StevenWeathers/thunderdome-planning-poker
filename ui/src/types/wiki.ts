@@ -7,7 +7,19 @@ export type WikiPageSummary = {
   position: number;
 };
 
+export type WikiFormat = 'rich' | 'markdown';
+
+/** what a page is written as: rich text's HTML, or a Markdown page's source */
+export type WikiContent = {
+  format: WikiFormat;
+  bodyHtml: string;
+  markdown: string;
+};
+
 export type WikiPage = WikiPageSummary & {
+  format: WikiFormat;
+  /** the source of a Markdown page, empty for a rich text one */
+  markdown: string;
   /** HTML the server has sanitized */
   bodyHtml: string;
   /** goes up with each save, which says the one it started from */
@@ -25,6 +37,8 @@ export type WikiPageVersionSummary = {
 };
 
 export type WikiPageVersion = WikiPageVersionSummary & {
+  format: WikiFormat;
+  markdown: string;
   /** HTML the server has sanitized */
   bodyHtml: string;
 };

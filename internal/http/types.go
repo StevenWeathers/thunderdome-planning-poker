@@ -1318,6 +1318,10 @@ type WikiDataSvc interface {
 	WikiID(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// EnsureWiki gets the ID of the owner's wiki, making it if there is none
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
+	// RenderPage gets the HTML a page written this way would show, and what of its Markdown rich text couldn't hold
+	RenderPage(input thunderdome.WikiPageInput) (string, []string, error)
+	// ToMarkdown writes a rich text body as Markdown, and says what of it Markdown couldn't hold
+	ToMarkdown(bodyHTML string) (string, []string, error)
 	ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error)
 	GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error)
 	CreatePage(ctx context.Context, wikiID string, userID string, parentID *string, input thunderdome.WikiPageInput) (string, error)

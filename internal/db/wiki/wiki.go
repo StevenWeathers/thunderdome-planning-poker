@@ -11,6 +11,7 @@ import (
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/markdown"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -95,12 +96,13 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error) {
 	page := &thunderdome.WikiPage{}
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT p.id, p.parent_id, p.title, p.position, p.body_html, p.version, COALESCE(p.created_by::text, ''),
+		`SELECT p.id, p.parent_id, p.title, p.position, p.format, p.markdown, p.body_html, p.version, COALESCE(p.created_by::text, ''),
 			COALESCE(u.name, ''), p.updated_at
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL`, wikiID, pageID,
-	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.BodyHTML, &page.Version, &page.CreatedByID,
+	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Format, &page.Markdown, &page.BodyHTML,
+		&page.Version, &page.CreatedByID,
 		&page.UpdatedByName, &page.UpdatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
@@ -181,10 +183,13 @@ func requireParent(ctx context.Context, tx *sql.Tx, wikiID string, parentID *str
 func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, parentID *string,
 	input thunderdome.WikiPageInput,
 ) (string, error) {
-	body := s.HTMLSanitizerPolicy.Sanitize(input.BodyHTML)
+	body, _, err := s.RenderPage(input)
+	if err != nil {
+		return "", err
+	}
 	var id string
 
-	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+	err = s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
 		var count int
 		if err := tx.QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM thunderdome.wiki_page WHERE wiki_id = $1`, wikiID,
@@ -199,18 +204,21 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 		}
 
 		if err := tx.QueryRowContext(ctx,
-			`INSERT INTO thunderdome.wiki_page (wiki_id, parent_id, position, title, body_html, created_by, updated_by)
-			SELECT $1, $2::uuid, COALESCE(MAX(position) + 1, 0), $3, $4, NULLIF($5, '')::uuid, NULLIF($5, '')::uuid
+			`INSERT INTO thunderdome.wiki_page
+				(wiki_id, parent_id, position, title, body_html, created_by, updated_by, format, markdown)
+			SELECT $1, $2::uuid, COALESCE(MAX(position) + 1, 0), $3, $4, NULLIF($5, '')::uuid, NULLIF($5, '')::uuid,
+				COALESCE(NULLIF($6, ''), 'rich'), $7
 			FROM thunderdome.wiki_page
 			WHERE wiki_id = $1 AND parent_id IS NOT DISTINCT FROM $2::uuid AND deleted_at IS NULL
 			RETURNING id`,
-			wikiID, parentID, input.Title, body, userID,
+			wikiID, parentID, input.Title, body, userID, input.Format, input.Markdown,
 		).Scan(&id); err != nil {
 			return fmt.Errorf("create wiki page error: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.wiki_page_version (page_id, version, title, body_html, created_by)
-			VALUES ($1, 1, $2, $3, NULLIF($4, '')::uuid)`, id, input.Title, body, userID,
+			`INSERT INTO thunderdome.wiki_page_version (page_id, version, title, body_html, created_by, format, markdown)
+			VALUES ($1, 1, $2, $3, NULLIF($4, '')::uuid, COALESCE(NULLIF($5, ''), 'rich'), $6)`, id, input.Title, body, userID, input.Format,
+			input.Markdown,
 		); err != nil {
 			return fmt.Errorf("create wiki page version error: %w", err)
 		}
@@ -229,19 +237,22 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int,
 	input thunderdome.WikiPageInput,
 ) error {
-	body := s.HTMLSanitizerPolicy.Sanitize(input.BodyHTML)
+	body, _, err := s.RenderPage(input)
+	if err != nil {
+		return err
+	}
 
 	result, err := s.DB.ExecContext(ctx,
 		`WITH saved AS (
 			UPDATE thunderdome.wiki_page
-			SET title = $4, body_html = $5, version = version + 1, updated_by = NULLIF($6, '')::uuid,
+			SET title = $4, body_html = $5, format = COALESCE(NULLIF($7, ''), 'rich'), markdown = $8, version = version + 1, updated_by = NULLIF($6, '')::uuid,
 				updated_at = CURRENT_TIMESTAMP
 			WHERE wiki_id = $1 AND id = $2 AND version = $3 AND deleted_at IS NULL
-			RETURNING id, version, title, body_html, updated_by
+			RETURNING id, version, title, body_html, updated_by, format, markdown
 		)
-		INSERT INTO thunderdome.wiki_page_version (page_id, version, title, body_html, created_by)
-		SELECT id, version, title, body_html, updated_by FROM saved`,
-		wikiID, pageID, version, input.Title, body, userID)
+		INSERT INTO thunderdome.wiki_page_version (page_id, version, title, body_html, created_by, format, markdown)
+		SELECT id, version, title, body_html, updated_by, format, markdown FROM saved`,
+		wikiID, pageID, version, input.Title, body, userID, input.Format, input.Markdown)
 	if err != nil {
 		return fmt.Errorf("update wiki page error: %w", err)
 	}
@@ -378,12 +389,13 @@ func (s *Service) GetVersion(ctx context.Context, wikiID string, pageID string, 
 ) {
 	version := &thunderdome.WikiPageVersion{}
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT v.version, v.title, COALESCE(u.name, ''), v.created_at, v.body_html
+		`SELECT v.version, v.title, COALESCE(u.name, ''), v.created_at, v.format, v.markdown, v.body_html
 		FROM thunderdome.wiki_page_version v
 		JOIN thunderdome.wiki_page p ON p.id = v.page_id
 		LEFT JOIN thunderdome.users u ON u.id = v.created_by
 		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL AND v.version = $3`, wikiID, pageID, number,
-	).Scan(&version.Version, &version.Title, &version.CreatedByName, &version.CreatedAt, &version.BodyHTML)
+	).Scan(&version.Version, &version.Title, &version.CreatedByName, &version.CreatedAt, &version.Format,
+		&version.Markdown, &version.BodyHTML)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}
@@ -500,4 +512,27 @@ func (s *Service) PurgePage(ctx context.Context, wikiID string, pageID string) e
 
 		return nil
 	})
+}
+
+// RenderPage gets the HTML a page written this way would show, and what of its Markdown rich text couldn't hold
+func (s *Service) RenderPage(input thunderdome.WikiPageInput) (string, []string, error) {
+	source, lost := input.BodyHTML, make([]string, 0)
+	if input.Format == thunderdome.WikiFormatMarkdown {
+		rendered, missing, err := markdown.ToHTML(input.Markdown)
+		if errors.Is(err, markdown.ErrTooComplex) {
+			return "", nil, thunderdome.ErrWikiPageTooComplex
+		}
+		if err != nil {
+			return "", nil, err
+		}
+		source, lost = rendered, missing
+	}
+
+	return s.HTMLSanitizerPolicy.Sanitize(source), lost, nil
+}
+
+// ToMarkdown writes a rich text body as Markdown, and says what of it Markdown couldn't hold. It is sanitized first, so
+// that the HTML kept in the Markdown is no more than a page may show.
+func (s *Service) ToMarkdown(bodyHTML string) (string, []string, error) {
+	return markdown.FromHTML(s.HTMLSanitizerPolicy.Sanitize(bodyHTML))
 }

@@ -127,3 +127,83 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await expect(wiki.editButton).toHaveCount(0);
   });
 });
+
+test.describe("Markdown wiki pages", { tag: ["@project"] }, () => {
+  test("are written, previewed, switched to rich text, imported and downloaded", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `wm${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WM ${run}`, `wiki-md-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Markdown Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WMD', $1, $2) RETURNING id`,
+      [`Markdown ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Release plan");
+    await page.getByTestId("wiki-mode-markdown").click();
+    const source =
+      "## Steps\n\n- [x] tag\n- [ ] announce\n\n| Who | What |\n|---|---|\n| Sam | build |\n";
+    await page.getByTestId("wiki-markdown").fill(source);
+
+    const preview = page.getByTestId("wiki-preview");
+    await page.getByTestId("wiki-view-split").click();
+    await expect(preview.getByRole("heading", { name: "Steps" })).toBeVisible();
+    await expect(preview.getByRole("cell", { name: "Sam" })).toBeVisible();
+
+    await wiki.saveButton.click();
+    await expect(wiki.title).toHaveText("Release plan");
+    await expect(wiki.body.getByRole("heading", { name: "Steps" })).toBeVisible();
+    await expect(wiki.body.locator('li[aria-checked="true"]')).toHaveText("tag");
+
+    // the file is the source as it was written
+    const download = await page.request.get(
+      (await page.getByTestId("wiki-download").getAttribute("href"))!,
+    );
+    expect(await download.text()).toBe(source);
+    expect(download.headers()["content-disposition"]).toContain("Release plan.md");
+
+    // into rich text and back without a change, the source is as it was
+    await wiki.editButton.click();
+    await expect(page.getByTestId("wiki-markdown")).toHaveValue(source);
+    await page.getByTestId("wiki-mode-rich").click();
+    await expect(wiki.bodyField.getByRole("cell", { name: "Sam" })).toBeVisible();
+    await page.getByTestId("wiki-mode-markdown").click();
+    await expect(page.getByTestId("wiki-markdown")).toHaveValue(source);
+
+    // written as rich text, it is saved as rich text, keeping the list and table
+    await page.getByTestId("wiki-mode-rich").click();
+    await wiki.bodyField.getByRole("heading", { name: "Steps" }).click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" to release");
+    await wiki.saveButton.click();
+    await expect(wiki.body.getByRole("heading", { name: "Steps to release" })).toBeVisible();
+    await expect(wiki.body.locator('li[aria-checked="true"]')).toHaveText("tag");
+    await expect(wiki.body.getByRole("cell", { name: "build" })).toBeVisible();
+    const saved = await pool.query(
+      "SELECT format, markdown FROM thunderdome.wiki_page WHERE title = 'Release plan' AND wiki_id IN (SELECT id FROM thunderdome.wiki WHERE project_id = $1)",
+      [projectId],
+    );
+    expect(saved.rows[0]).toEqual({ format: "rich", markdown: "" });
+
+    await page.getByLabel("Markdown file").setInputFiles({
+      name: "Meeting notes.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from("# Monday\n\n**Decided:** ship it.\n"),
+    });
+    await expect(wiki.title).toHaveText("Meeting notes");
+    await expect(wiki.body.getByRole("heading", { name: "Monday" })).toBeVisible();
+  });
+});

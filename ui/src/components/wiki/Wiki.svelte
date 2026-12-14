@@ -1,9 +1,10 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Plus, Trash2 } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
+  import WikiEditor from './WikiEditor.svelte';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -13,11 +14,12 @@
   import { projectImageUploader } from '../workitem/uploadImage';
   import { guardLeaving } from '../../leaveGuard';
   import { user } from '../../stores';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiPage, WikiPageSummary, WikiPageVersion } from '../../types/wiki';
+  import type { WikiContent, WikiPage, WikiPageSummary, WikiPageVersion } from '../../types/wiki';
 
   interface Props {
     /** the API of whose wiki it is, such as /api/projects/{id} */
@@ -47,24 +49,28 @@
   let missing = $state(false);
 
   // what is being written: a page as it was opened, or a new one when there is no version
-  let form = $state<{ parentId: string | null; version: number; title: string; body: string } | null>(null);
+  type Form = { parentId: string | null; version: number; title: string; content: WikiContent };
+  let form = $state.raw<Form | null>(null);
   let title = $state('');
-  let body = $state('');
+  let content = $state.raw<WikiContent>({ format: 'rich', bodyHtml: '', markdown: '' });
   let saving = $state(false);
   // what someone else saved while this was being written
   let theirs = $state<WikiPage | null>(null);
   let leaving = $state<(() => void) | null>(null);
   let deleting = $state(false);
   let history = $state(false);
-  // loaded when first needed, so that reading doesn't download the editor
-  let editor = $state<Promise<typeof import('../forms/RichTextEditor.svelte')> | null>(null);
-
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, imagePrefix ?? apiPrefix, 'wiki/files'));
   // images being sent, which the page isn't saved without
   let uploading = $state(false);
 
   // an image on its way isn't in the body yet, but would be lost all the same
-  const dirty = () => form !== null && (uploading || title !== form.title || body !== form.body);
+  const dirty = () =>
+    form !== null &&
+    (uploading ||
+      title !== form.title ||
+      content.format !== form.content.format ||
+      content.bodyHtml !== form.content.bodyHtml ||
+      content.markdown !== form.content.markdown);
 
   const siblings = $derived(pages?.filter(other => other.parentId === page?.parentId) ?? []);
   const index = $derived(siblings.findIndex(other => other.id === page?.id));
@@ -110,17 +116,62 @@
     untrack(() => loadPage(id));
   });
 
-  function write(next: { parentId: string | null; version: number; title: string; body: string }) {
+  function write(next: Form) {
     form = next;
     title = next.title;
-    body = next.body;
+    content = next.content;
     theirs = null;
-    editor = import('../forms/RichTextEditor.svelte');
   }
 
-  const addPage = (parentId: string | null) => write({ parentId, version: 0, title: '', body: '' });
+  const addPage = (parentId: string | null) =>
+    write({ parentId, version: 0, title: '', content: { format: 'rich', bodyHtml: '', markdown: '' } });
+
+  // a Markdown page is written from its source, what it renders to is made again when saved
   const edit = () =>
-    page && write({ parentId: page.parentId, version: page.version, title: page.title, body: page.bodyHtml });
+    page &&
+    write({
+      parentId: page.parentId,
+      version: page.version,
+      title: page.title,
+      content:
+        page.format === 'markdown'
+          ? { format: 'markdown', bodyHtml: '', markdown: page.markdown }
+          : { format: 'rich', bodyHtml: page.bodyHtml, markdown: '' },
+    });
+
+  // the largest request that saves a page
+  const IMPORT_MAX_BYTES = 1 << 20;
+  let picker = $state<HTMLInputElement>();
+
+  // a Markdown file becomes a page named after it
+  async function importFile(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    if (file.size >= IMPORT_MAX_BYTES) {
+      notifications.danger($LL.wikiImportTooLarge());
+      return;
+    }
+    const name = file.name.replace(/\.(md|markdown|txt)$/i, '').trim() || file.name;
+    try {
+      const saved: WikiPage = await data(pagesPath, {
+        body: {
+          parentId: null,
+          // by characters, so that none is cut in two
+          title: [...name].slice(0, 200).join(''),
+          format: 'markdown',
+          markdown: await file.text(),
+        },
+      });
+      loadPages();
+      router.route(`${basePath}/${saved.id}`);
+    } catch (error: any) {
+      notifications.danger(error?.[1]?.status === 413 ? $LL.wikiImportTooLarge() : $LL.wikiImportError());
+    }
+  }
 
   function close() {
     form = null;
@@ -151,8 +202,8 @@
     const creating = form.version === 0;
     try {
       const saved: WikiPage = creating
-        ? await data(pagesPath, { body: { parentId: form.parentId, title, bodyHtml: body } })
-        : await data(`${pagesPath}/${page?.id}`, { method: 'PUT', body: { title, bodyHtml: body, version } });
+        ? await data(pagesPath, { body: { parentId: form.parentId, title, ...content } })
+        : await data(`${pagesPath}/${page?.id}`, { method: 'PUT', body: { title, ...content, version } });
       close();
       loadPages();
       if (creating) {
@@ -182,7 +233,14 @@
     try {
       const saved: WikiPage = await data(`${pagesPath}/${id}`, {
         method: 'PUT',
-        body: { title: version.title, bodyHtml: version.bodyHtml, version: page?.version },
+        body: {
+          title: version.title,
+          format: version.format,
+          // a Markdown page is rendered again from its source
+          bodyHtml: version.format === 'markdown' ? '' : version.bodyHtml,
+          markdown: version.markdown,
+          version: page?.version,
+        },
       });
       notifications.success($LL.wikiRestored());
       loadPages();
@@ -268,6 +326,24 @@
         <Plus class="h-4 w-4" aria-hidden="true" />
         {$LL.wikiAddPage()}
       </button>
+      <button
+        type="button"
+        class="mb-2 flex items-center gap-1 px-2 text-blue-600 hover:underline disabled:opacity-50 dark:text-sky-400"
+        data-testid="wiki-import"
+        disabled={form !== null}
+        onclick={() => picker?.click()}
+      >
+        <Upload class="h-4 w-4" aria-hidden="true" />
+        {$LL.wikiImport()}
+      </button>
+      <input
+        bind:this={picker}
+        type="file"
+        accept=".md,.markdown,.txt,text/markdown"
+        class="hidden"
+        aria-label={$LL.wikiMarkdownFile()}
+        onchange={importFile}
+      />
     {/if}
     {#if pages}
       {#if pages.length}
@@ -299,7 +375,7 @@
         {notifications}
         onRestored={restored}
       />
-    {:else if form && editor}
+    {:else if form}
       <form
         class="space-y-3"
         onsubmit={event => {
@@ -315,18 +391,17 @@
           required
           data-testid="wiki-title"
         />
-        {#await editor}
-          <div class="min-h-[50vh]"></div>
-        {:then { default: RichTextEditor }}
-          <RichTextEditor
-            content={form.body}
-            label={$LL.wikiPageBody()}
-            fullPage={true}
+        {#key form}
+          <WikiEditor
+            content={form.content}
+            {apiPrefix}
+            {xfetch}
+            {notifications}
             {uploadImage}
             onBusy={(busy: boolean) => (uploading = busy)}
-            onChange={(value: string) => (body = value)}
+            onChange={(next: WikiContent) => (content = next)}
           />
-        {/await}
+        {/key}
 
         {#if theirs}
           <div class="rounded-lg border border-amber-400 p-3" role="alert">
@@ -418,6 +493,18 @@
               </HollowButton>
             {/if}
           {/if}
+          <!-- always a download, the server sends it so. A target keeps the app's router from taking the click. -->
+          <a
+            class={moveClass}
+            href="{AppConfig.PathPrefix}{pagesPath}/{page.id}/markdown"
+            download
+            target="_blank"
+            aria-label={$LL.wikiDownload()}
+            title={$LL.wikiDownload()}
+            data-testid="wiki-download"
+          >
+            <Download class="h-4 w-4" aria-hidden="true" />
+          </a>
           <HollowButton onClick={() => (history = true)} testid="wiki-history-open">{$LL.wikiHistory()}</HollowButton>
           {#if canWrite}
             <SolidButton onClick={edit} testid="wiki-edit">{$LL.edit()}</SolidButton>

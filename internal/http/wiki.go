@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"regexp"
 	"strconv"
@@ -17,12 +18,39 @@ import (
 type wikiPageCreateRequestBody struct {
 	ParentID *string `json:"parentId" validate:"omitempty,uuid"`
 	Title    string  `json:"title" validate:"required"`
-	BodyHTML string  `json:"bodyHtml"`
+	// Format is rich, the default, or markdown
+	Format   string `json:"format" validate:"omitempty,oneof=rich markdown"`
+	BodyHTML string `json:"bodyHtml"`
+	Markdown string `json:"markdown"`
+}
+
+type wikiPreviewRequestBody struct {
+	Format   string `json:"format" validate:"omitempty,oneof=rich markdown"`
+	BodyHTML string `json:"bodyHtml"`
+	Markdown string `json:"markdown"`
+}
+
+type wikiPreview struct {
+	BodyHTML string `json:"bodyHtml"`
+	// Lost is what of the Markdown the rich text editor couldn't hold
+	Lost []string `json:"lost"`
+}
+
+type wikiConvertRequestBody struct {
+	BodyHTML string `json:"bodyHtml"`
+}
+
+type wikiConversion struct {
+	Markdown string `json:"markdown"`
+	// Lost is what of the rich text Markdown couldn't hold
+	Lost []string `json:"lost"`
 }
 
 type wikiPageUpdateRequestBody struct {
 	Title    string `json:"title" validate:"required"`
+	Format   string `json:"format" validate:"omitempty,oneof=rich markdown"`
 	BodyHTML string `json:"bodyHtml"`
+	Markdown string `json:"markdown"`
 	Version  int    `json:"version" validate:"required,min=1"`
 }
 
@@ -34,12 +62,12 @@ type wikiPageMoveRequestBody struct {
 // The wiki handlers serve every owner of a wiki: a project, a team, a department or an organization. Each is made
 // with the name of the path value holding the owner's ID.
 
-// wikiBodyPath matches the routes that save a page or upload an image, which take a larger body than other JSON
+// wikiBodyPath matches the routes that save, preview or convert a page or upload an image, which take a larger body than other JSON
 // requests and apply their own limits after confirming who is asking
 var wikiBodyPath = regexp.MustCompile(`^/api/(projects/[^/]+|teams/[^/]+|organizations/[^/]+(?:/departments/[^/]+)?(?:/teams/[^/]+)?)` +
-	`/wiki/(pages|pages/[^/]+|files)$`)
+	`/wiki/(pages|pages/[^/]+|preview|convert|files)$`)
 
-// wikiBody says whether the request saves a page or uploads an image, and whether to a wiki
+// wikiBody says whether the request carries a page or uploads an image, and whether to a wiki
 func wikiBody(r *http.Request, prefix string) (page bool, image bool, project bool) {
 	rest, ok := strings.CutPrefix(r.URL.Path, prefix)
 	if !ok {
@@ -53,7 +81,7 @@ func wikiBody(r *http.Request, prefix string) (page bool, image bool, project bo
 	switch found[2] {
 	case "files":
 		image = r.Method == http.MethodPost
-	case "pages":
+	case "pages", "preview", "convert":
 		page = r.Method == http.MethodPost
 	default:
 		page = r.Method == http.MethodPut
@@ -105,6 +133,8 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiPageTooComplex):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageTooComplex.Error()))
 	case errors.Is(err, thunderdome.ErrWikiParentInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiParentInvalid.Error()))
 	default:
@@ -306,7 +336,9 @@ func (s *Service) handleWikiPageCreate(pathName string) http.HandlerFunc {
 		if !s.decodeWikiPage(w, r, &body) {
 			return
 		}
-		input := thunderdome.WikiPageInput{Title: body.Title, BodyHTML: body.BodyHTML}
+		input := thunderdome.WikiPageInput{
+			Title: body.Title, Format: body.Format, BodyHTML: body.BodyHTML, Markdown: body.Markdown,
+		}
 		if err := input.Normalize(); err != nil {
 			s.wikiFailure(w, r, "validate wiki page", err)
 			return
@@ -369,7 +401,9 @@ func (s *Service) handleWikiPageUpdate(pathName string) http.HandlerFunc {
 		if !s.decodeWikiPage(w, r, &body) {
 			return
 		}
-		input := thunderdome.WikiPageInput{Title: body.Title, BodyHTML: body.BodyHTML}
+		input := thunderdome.WikiPageInput{
+			Title: body.Title, Format: body.Format, BodyHTML: body.BodyHTML, Markdown: body.Markdown,
+		}
 		if err := input.Normalize(); err != nil {
 			s.wikiFailure(w, r, "validate wiki page", err)
 			return
@@ -834,6 +868,149 @@ func (s *Service) handleGetWikiImage(pathName string) http.HandlerFunc {
 	}
 }
 
+var unsafeFileName = regexp.MustCompile(`[\x00-\x1f\x7f/\\:*?"<>|]+`)
+
+// handleGetWikiPageMarkdown downloads a page as a Markdown file
+//
+//	@Summary		Download Wiki Page as Markdown
+//	@Description	download a page as a Markdown file named after it
+//	@Tags			wiki
+//	@Produce		text/markdown
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			path		string	true	"the page ID"
+//	@Success		200				{string}	string
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/pages/{pageId}/markdown [get]
+//	@Router			/teams/{teamId}/wiki/pages/{pageId}/markdown [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/markdown [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/markdown [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/markdown [get]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId}/markdown [get]
+func (s *Service) handleGetWikiPageMarkdown(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
+		if !ok {
+			return
+		}
+
+		page, err := s.WikiDataSvc.GetPage(r.Context(), wikiID, pageID)
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki page", err)
+			return
+		}
+		source := page.Markdown
+		if page.Format != thunderdome.WikiFormatMarkdown {
+			if source, _, err = s.WikiDataSvc.ToMarkdown(page.BodyHTML); err != nil {
+				s.wikiFailure(w, r, "convert wiki page", err)
+				return
+			}
+		}
+
+		// named after the page, without what a file name can't hold
+		name := strings.TrimSpace(unsafeFileName.ReplaceAllString(page.Title, "-"))
+		w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{
+			"filename": name + ".md",
+		}))
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if _, err := io.WriteString(w, source); err != nil {
+			s.Logger.Ctx(r.Context()).Warn("write wiki page markdown error", zap.Error(err))
+		}
+	}
+}
+
+// handleWikiPreview gets what a page would show once saved
+//
+//	@Summary		Preview Wiki Page
+//	@Description	get the HTML a page written as rich text or Markdown would show once saved
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string					false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string					false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string					false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string					false	"the organization ID, for an organization's wiki"
+//	@Param			page			body		wikiPreviewRequestBody	true	"the page as written"
+//	@Success		200				{object}	standardJsonResponse{data=wikiPreview}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/preview [post]
+//	@Router			/teams/{teamId}/wiki/preview [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/preview [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/preview [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/preview [post]
+//	@Router			/organizations/{orgId}/wiki/preview [post]
+func (s *Service) handleWikiPreview(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := s.wikiRequest(w, r, pathName); !ok {
+			return
+		}
+		var body wikiPreviewRequestBody
+		if !s.decodeWikiPage(w, r, &body) {
+			return
+		}
+
+		rendered, lost, err := s.WikiDataSvc.RenderPage(thunderdome.WikiPageInput{
+			Format: body.Format, BodyHTML: body.BodyHTML, Markdown: body.Markdown,
+		})
+		if err != nil {
+			s.wikiFailure(w, r, "preview wiki page", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, wikiPreview{BodyHTML: rendered, Lost: lost}, nil)
+	}
+}
+
+// handleWikiConvert writes a rich text body as Markdown
+//
+//	@Summary		Convert Wiki Page to Markdown
+//	@Description	write a rich text body as Markdown
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string					false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string					false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string					false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string					false	"the organization ID, for an organization's wiki"
+//	@Param			page			body		wikiConvertRequestBody	true	"the rich text"
+//	@Success		200				{object}	standardJsonResponse{data=wikiConversion}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/convert [post]
+//	@Router			/teams/{teamId}/wiki/convert [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/convert [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/convert [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/convert [post]
+//	@Router			/organizations/{orgId}/wiki/convert [post]
+func (s *Service) handleWikiConvert(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := s.wikiRequest(w, r, pathName); !ok {
+			return
+		}
+		var body wikiConvertRequestBody
+		if !s.decodeWikiPage(w, r, &body) {
+			return
+		}
+
+		converted, lost, err := s.WikiDataSvc.ToMarkdown(body.BodyHTML)
+		if err != nil {
+			s.wikiFailure(w, r, "convert wiki page", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, wikiConversion{Markdown: converted, Lost: lost}, nil)
+	}
+}
+
 // wikiRoutes registers a wiki under its owner's path. member lets in those who may see the owner, admin only its admins.
 func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string,
 	member func(http.HandlerFunc) http.HandlerFunc, admin func(http.HandlerFunc) http.HandlerFunc,
@@ -845,6 +1022,9 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/position", member(s.handleWikiPageMove(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
+	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))
+	router.Handle("POST "+path+"/preview", member(s.handleWikiPreview(pathName)))
+	router.Handle("POST "+path+"/convert", member(s.handleWikiConvert(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions", member(s.handleGetWikiPageVersions(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions/{version}", member(s.handleGetWikiPageVersion(pathName)))
 	router.Handle("GET "+trash, member(s.handleGetWikiTrash(pathName)))

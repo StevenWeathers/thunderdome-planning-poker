@@ -1,0 +1,190 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { ImagePlus } from '@lucide/svelte';
+  import RichText from '../workitem/RichText.svelte';
+  import LL from '../../i18n/i18n-svelte';
+
+  // a page written as Markdown: its source, and what it will show once saved, which the server renders
+  interface Props {
+    /** the source to start with, later changes are not read */
+    content?: string;
+    onChange: (source: string) => void;
+    /** gets the HTML the source shows once saved */
+    preview: (source: string) => Promise<string>;
+    /** stores an image and returns its address, images can only be added when given */
+    uploadImage?: (file: File) => Promise<string>;
+    /** tells whether uploads are still running, saving before they finish would lose them */
+    onBusy?: (busy: boolean) => void;
+  }
+
+  let { content = '', onChange, preview, uploadImage, onBusy = () => {} }: Props = $props();
+
+  type View = 'write' | 'preview' | 'split';
+
+  let source = $state(untrack(() => content));
+  let view = $state<View>('write');
+  let rendered = $state('');
+  let failed = $state(false);
+  let uploads = 0;
+  let field = $state<HTMLTextAreaElement>();
+  let picker = $state<HTMLInputElement>();
+
+  const views = $derived<{ id: View; label: string }[]>([
+    { id: 'write', label: $LL.wikiWrite() },
+    { id: 'preview', label: $LL.wikiPreview() },
+    { id: 'split', label: $LL.wikiSplit() },
+  ]);
+
+  function change(next: string) {
+    source = next;
+    onChange(next);
+  }
+
+  // beside the source the preview follows what is typed, after a pause
+  let asked = 0;
+  $effect(() => {
+    if (view === 'write') {
+      return;
+    }
+    const text = source;
+    const request = ++asked;
+    const timer = setTimeout(
+      () => {
+        preview(text)
+          .then(html => {
+            // an earlier answer may arrive after a later one
+            if (request === asked) {
+              rendered = html;
+              failed = false;
+            }
+          })
+          .catch(() => (failed = request === asked));
+      },
+      view === 'split' ? 500 : 0,
+    );
+
+    return () => clearTimeout(timer);
+  });
+
+  async function addImages(files: File[]) {
+    if (!uploadImage || !files.length) {
+      return;
+    }
+    uploads += files.length;
+    onBusy(true);
+    for (const file of files) {
+      try {
+        const address = await uploadImage(file);
+        // brackets would end the description early
+        const alt = file.name.replace(/\.[^.]+$/, '').replace(/[[\]\\]/g, '');
+        insert(`![${alt}](${address})`);
+      } catch {
+        // whoever uploads reports why it failed
+      }
+      uploads -= 1;
+    }
+    onBusy(uploads > 0);
+  }
+
+  // puts text where the cursor is, or at the end when the source isn't showing
+  function insert(text: string) {
+    const start = field?.selectionStart ?? source.length;
+    const end = field?.selectionEnd ?? source.length;
+    change(source.slice(0, start) + text + source.slice(end));
+    requestAnimationFrame(() => field?.setSelectionRange(start + text.length, start + text.length));
+  }
+
+  // images pasted or dropped are uploaded. Other files are turned down, which the browser would otherwise open in
+  // place of the page.
+  function take(event: Event, transfer: DataTransfer | null) {
+    const files = [...(transfer?.files ?? [])];
+    if (!files.length) {
+      return;
+    }
+    event.preventDefault();
+    addImages(files.filter(file => file.type.startsWith('image/')));
+  }
+
+  function over(event: DragEvent) {
+    if (event.dataTransfer?.types.includes('Files')) {
+      event.preventDefault();
+    }
+  }
+
+  function choose(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    addImages(files);
+  }
+</script>
+
+<div class="rounded-lg border border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-800">
+  <div class="flex flex-wrap items-center gap-1 border-b border-gray-200 p-1 dark:border-gray-700">
+    {#each views as option}
+      <button
+        type="button"
+        class="rounded px-3 py-1 text-sm {view === option.id
+          ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+          : 'hover:bg-gray-100 dark:hover:bg-gray-700'}"
+        aria-pressed={view === option.id}
+        data-testid="wiki-view-{option.id}"
+        onclick={() => (view = option.id)}
+      >
+        {option.label}
+      </button>
+    {/each}
+    {#if uploadImage}
+      <button
+        type="button"
+        class="ms-auto rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
+        aria-label={$LL.richTextInsertImage()}
+        title={$LL.richTextInsertImage()}
+        disabled={view === 'preview'}
+        onclick={() => picker?.click()}
+      >
+        <ImagePlus class="h-4 w-4" aria-hidden="true" />
+      </button>
+      <input
+        bind:this={picker}
+        type="file"
+        accept="image/*"
+        multiple
+        class="hidden"
+        aria-label={$LL.richTextImageFile()}
+        onchange={choose}
+      />
+    {/if}
+  </div>
+  <div class="grid {view === 'split' ? 'md:grid-cols-2' : ''}">
+    {#if view !== 'preview'}
+      <textarea
+        bind:this={field}
+        class="min-h-[50vh] w-full resize-y bg-transparent p-3 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+        dir="auto"
+        aria-label={$LL.wikiMarkdownSource()}
+        data-testid="wiki-markdown"
+        value={source}
+        oninput={event => change(event.currentTarget.value)}
+        onpaste={event => take(event, event.clipboardData)}
+        ondragover={over}
+        ondrop={event => take(event, event.dataTransfer)}
+      ></textarea>
+    {/if}
+    {#if view !== 'write'}
+      <section
+        class="min-h-[50vh] min-w-0 p-3 {view === 'split'
+          ? 'border-t border-gray-200 dark:border-gray-700 md:border-s md:border-t-0'
+          : ''}"
+        aria-label={$LL.wikiPreview()}
+        data-testid="wiki-preview"
+      >
+        {#if failed}
+          <p class="text-red-600 dark:text-red-400" role="alert">{$LL.wikiPreviewError()}</p>
+        {:else}
+          <RichText html={rendered} />
+        {/if}
+      </section>
+    {/if}
+  </div>
+</div>
