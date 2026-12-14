@@ -39,6 +39,8 @@ test.describe(
       await expect(help).toContainText("Rate the question: Needs work");
       await page.keyboard.press("Escape");
       await expect(help).toHaveCount(0);
+      // focus comes back a moment after the dialog goes, and Ctrl+Enter is the form's own
+      await expect(questions.last()).toBeFocused();
 
       await page.keyboard.press("Control+Enter");
       await expect(page.getByTestId("health-check-response-count")).toHaveText("Responses: 1");

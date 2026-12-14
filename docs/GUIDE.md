@@ -2216,7 +2216,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Open item | **J**, **K** | Next and previous item of the list it was opened from |
 
 To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
-This applies to Retros, Poker Planning games, Storyboards, Team Checkins and Team Health Checks too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+This applies to Retros, Poker Planning games, Storyboards, Team Checkins, Team Health Checks and Roadmaps too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
 On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
 keyboard.
 
@@ -2354,6 +2354,26 @@ department or organization brings together work from several projects. Roadmaps 
   and what blocks it. No names, projects, links or descriptions are shown, and nothing can be changed. **Create a new
   link** replaces the old one, and **Stop sharing** makes the link stop working. Sharing is off until an admin turns it
   on, and is per roadmap.
+
+#### Keyboard shortcuts for Roadmaps
+
+On a roadmap, press **?** or select the keyboard button to list them. They work when you aren't typing in a field and no
+dialog is open.
+
+| Keys | What they do |
+|---|---|
+| **N** | Add existing work items and releases to the roadmap (admins) |
+| **C** | Create a work item on the roadmap (admins) |
+| **J**, **K**, **↓**, **↑** | Next and previous item of the list. The arrows work once an item has the focus |
+| **Enter** | Open the focused item |
+| **E** | Go to the focused item's timeline bar, or its date field when it has none, if you may change its dates |
+| **←**, **→** | On a timeline bar, move it by a day |
+| **Shift** with **←**, **→** | On a timeline bar, change its end by a day |
+| **Esc** | Return from the timeline to the item |
+| **1**, **2**, **3**, **4** | Show as timeline, calendar, board or table |
+
+Single keys can be turned off in your profile, as described under
+[keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
 
 ### Watching and Notifications
 

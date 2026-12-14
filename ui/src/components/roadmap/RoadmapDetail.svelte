@@ -1,6 +1,18 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { ArrowDown, ArrowUp, Download, Image as ImageIcon, Lock, Plus, Printer, Share2, TriangleAlert, X } from '@lucide/svelte';
+  import {
+    ArrowDown,
+    ArrowUp,
+    Download,
+    Image as ImageIcon,
+    Keyboard,
+    Lock,
+    Plus,
+    Printer,
+    Share2,
+    TriangleAlert,
+    X,
+  } from '@lucide/svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -16,6 +28,8 @@
   import RoadmapHealth from './RoadmapHealth.svelte';
   import RoadmapHistory from './RoadmapHistory.svelte';
   import RoadmapShare from './RoadmapShare.svelte';
+  import RoadmapShortcuts from './RoadmapShortcuts.svelte';
+  import { showShortcutHelp } from '../work/shortcuts';
   import RoadmapViews from './RoadmapViews.svelte';
   import {
     blockerConflicts,
@@ -283,8 +297,16 @@
   onMount(load);
 </script>
 
-<div class="text-gray-800 dark:text-gray-200">
+<div class="text-gray-800 dark:text-gray-200" data-roadmap-page>
   {#if ready && roadmap}
+    <RoadmapShortcuts
+      items={shown}
+      {canManage}
+      viewNames={displayLabels}
+      onView={display => (view.display = display)}
+      onAdd={() => (showAdd = true)}
+      onCreate={() => (showCreate = true)}
+    />
     {#if roadmap.description}
       <p class="mb-4 whitespace-pre-line break-words text-gray-600 dark:text-gray-400">{roadmap.description}</p>
     {/if}
@@ -309,6 +331,16 @@
         {/if}
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700/80"
+          aria-label={$LL.shortcutsTitle()}
+          title={$LL.shortcutsTitle()}
+          onclick={() => ($showShortcutHelp = true)}
+          data-testid="roadmap-shortcuts"
+        >
+          <Keyboard class="h-5 w-5" aria-hidden="true" />
+        </button>
         <RoadmapWatchButton {xfetch} {notifications} {roadmapPrefix} />
         <HollowButton onClick={print} testid="roadmap-print" disabled={shown.length === 0}>
           <span class="inline-flex items-center gap-1">
@@ -473,7 +505,10 @@
       <ul class="space-y-2" data-testid="roadmap-items">
         {#each shown as item (item.id)}
           <li
-            class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-3 shadow dark:bg-gray-800"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-4 py-3 shadow dark:bg-gray-800 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
+            tabindex="-1"
+            data-roadmap-stop
+            data-item-id={item.id}
             data-testid="roadmap-item"
           >
             <span class="min-w-0 break-words">
