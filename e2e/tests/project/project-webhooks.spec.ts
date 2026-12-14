@@ -36,7 +36,7 @@ test.describe("Project outbound webhooks", { tag: ["@project"] }, () => {
       await login.login(user.email, password);
       await expect(page.locator("h1")).toContainText("Welcome back");
 
-      await page.goto(`/projects/${projectId}/settings`);
+      await page.goto(`/projects/${projectId}/settings?settings=integrations`);
       await page.getByTestId("webhook-add").click();
       await page.getByTestId("webhook-url").fill(receiver.address);
       await page.getByTestId("webhook-save").click();
@@ -67,7 +67,7 @@ test.describe("Project outbound webhooks", { tag: ["@project"] }, () => {
       expect(created.actor.name).toBe(`WH ${run}`);
 
       // each delivery can be looked at
-      await page.goto(`/projects/${projectId}/settings`);
+      await page.goto(`/projects/${projectId}/settings?settings=integrations`);
       await page.getByTestId("webhook-deliveries-open").click();
       await expect(page.getByTestId("webhook-delivery")).toHaveCount(2);
       await expect(page.getByTestId("webhook-delivery-outcome").first()).toHaveText("Delivered");

@@ -318,6 +318,9 @@ const fa: Translation = {
   workloadItemsUnscheduled: 'کار باز بدون تاریخ.',
   workloadItemsClear: 'نمایش همه',
   projectSettings: 'تنظیمات',
+  projectSettingsGeneral: 'Ø¹ÙÙÙÛ',
+  projectSettingsIntegrations: 'ÛÚ©Ù¾Ø§Ø±ÚÙâØ³Ø§Ø²ÛâÙØ§',
+  projectSettingsData: 'Ø¯Ø±ÙÙâØ±ÛØ²Û Ù Ø¨Ø±ÙÙâØ¨Ø±Û',
   projectLeave: 'ترک پروژه',
   projectLeaveConfirm: 'از نقش خود در این پروژه صرف‌نظر می‌کنید؟',
   projectLeft: 'پروژه را ترک کردید.',

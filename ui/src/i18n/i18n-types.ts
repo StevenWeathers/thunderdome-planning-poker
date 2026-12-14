@@ -1273,6 +1273,18 @@ type RootTranslation = {
 	 */
 	projectSettings: string
 	/**
+	 * G​e​n​e​r​a​l
+	 */
+	projectSettingsGeneral: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​s
+	 */
+	projectSettingsIntegrations: string
+	/**
+	 * I​m​p​o​r​t​ ​a​n​d​ ​e​x​p​o​r​t
+	 */
+	projectSettingsData: string
+	/**
 	 * L​e​a​v​e​ ​p​r​o​j​e​c​t
 	 */
 	projectLeave: string
@@ -16830,6 +16842,18 @@ export type TranslationFunctions = {
 	 * Settings
 	 */
 	projectSettings: () => LocalizedString
+	/**
+	 * General
+	 */
+	projectSettingsGeneral: () => LocalizedString
+	/**
+	 * Integrations
+	 */
+	projectSettingsIntegrations: () => LocalizedString
+	/**
+	 * Import and export
+	 */
+	projectSettingsData: () => LocalizedString
 	/**
 	 * Leave project
 	 */

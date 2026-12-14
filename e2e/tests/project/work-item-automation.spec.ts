@@ -34,7 +34,7 @@ test.describe("Project automation", { tag: ["@project"] }, () => {
     await items.create("Last step", { type: "Story", parent: "Big goal" });
 
     // nothing is done for anyone until it is turned on
-    await page.goto(`/projects/${projectId}/settings`);
+    await page.goto(`/projects/${projectId}/settings?settings=work-items`);
     await expect(page.getByTestId("project-automation")).toBeVisible();
     await page.getByTestId("automation-close-parent").check();
     await page.getByTestId("automation-assignee").selectOption({ label: user.name });

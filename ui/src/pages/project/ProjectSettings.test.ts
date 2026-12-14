@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { user } from '../../stores';
 import ProjectSettings from './ProjectSettings.svelte';
@@ -45,6 +45,35 @@ function setup(canManage: boolean, paid?: boolean, archivedAt: string | null = n
 const departmentProject = '/api/organizations/o1/departments/d1/projects/p1';
 
 describe('ProjectSettings', () => {
+  beforeEach(() => {
+    // an earlier test's group is kept in the address
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const openGroup = (id: string) => userEvent.click(page.getByTestId(`settings-group-${id}`));
+
+  it('shows one group at a time, the first to begin with, and keeps the chosen one in the address', async () => {
+    setup(true);
+
+    await expect.element(page.getByTestId('project-settings-form')).toBeVisible();
+    expect(page.getByTestId('project-import-card').query()).toBeNull();
+    await expect.element(page.getByTestId('settings-group-general')).toHaveAttribute('aria-current', 'page');
+
+    await openGroup('data');
+    await expect.element(page.getByTestId('project-import-card')).toBeVisible();
+    expect(page.getByTestId('project-settings-form').query()).toBeNull();
+    expect(window.location.search).toContain('settings=data');
+  });
+
+  it('opens the group the address names', async () => {
+    window.history.replaceState(null, '', '?settings=work-items');
+    const { xfetch } = setup(true, true);
+
+    await expect.element(page.getByTestId('project-work-item-settings')).toBeVisible();
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-lookups'));
+    expect(page.getByTestId('project-settings-form').query()).toBeNull();
+  });
+
   it('archives the project through its owner once confirmed', async () => {
     const { xfetch } = setup(true);
 
@@ -76,12 +105,14 @@ describe('ProjectSettings', () => {
   it('leads to importing issues from Jira', async () => {
     setup(true);
 
+    await openGroup('data');
     await expect.element(page.getByTestId('project-import-link')).toHaveAttribute('href', '/projects/p1/import');
   });
 
   it('downloads the whole project from the API, in a new tab', async () => {
     setup(true);
 
+    await openGroup('data');
     const link = page.getByTestId('project-export');
     await expect.element(link).toHaveAttribute('href', '/api/projects/p1/export');
     await expect.element(link).toHaveAttribute('target', '_blank');
@@ -91,6 +122,7 @@ describe('ProjectSettings', () => {
   it('says a subscription is needed, instead of leading to the import, when the owner has none', async () => {
     setup(true, false);
 
+    await openGroup('data');
     await expect.element(page.getByTestId('project-import-card')).toHaveTextContent('Subscribe now');
     expect(page.getByTestId('project-import-link').query()).toBeNull();
   });
@@ -98,6 +130,7 @@ describe('ProjectSettings', () => {
   it('manages the lookups and workflow of the project, or asks for a subscription', async () => {
     const { xfetch } = setup(true, true);
 
+    await openGroup('work-items');
     await expect.element(page.getByTestId('project-work-item-settings')).toBeVisible();
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-lookups'));
   });
@@ -105,6 +138,7 @@ describe('ProjectSettings', () => {
   it('asks for a subscription before the project can change its lookups', async () => {
     const { xfetch } = setup(true, false);
 
+    await openGroup('work-items');
     await expect.element(page.getByTestId('project-work-item-settings')).toHaveTextContent('Subscribe now');
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/item-lookups');
   });

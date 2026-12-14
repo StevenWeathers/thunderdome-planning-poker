@@ -1408,7 +1408,10 @@ A project belongs to an organization, a department or a team. Open its **Project
 - The project key is 2 to 10 letters or numbers, unique within its owner. It can't be changed once the project is
   created.
 - Use **Settings** in the project's sidebar to change the name, description or visibility later, or to delete
-  the project.
+  the project. Like the team's, the project's settings are in groups shown one at a time, kept in the address as in
+  `?settings=integrations`: **General** (details, logo, features, archive and delete), **Boards** (when the project has a
+  board or backlog), **Work items** (lookups, workflow, automation, labels and templates), **Integrations** (code
+  webhook, status rules and outbound webhooks) and **Import and export**.
 - To fill a new project from Jira, tick **Import the issues of a Jira project into it** when creating it, and
   [see below](#import-a-jira-project-into-a-project).
 - Pick how the team works when creating a project: **Scrum** has every feature on, **Kanban** has everything on except

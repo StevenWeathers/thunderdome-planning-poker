@@ -41,6 +41,36 @@
   // shows the stored values again after a save, the server normalizes the key
   let formVersion = $state(0);
   let showDelete = $state(false);
+  type Group = 'general' | 'boards' | 'work-items' | 'integrations' | 'data';
+
+  // the board and backlog settings are only for a project that has one of them
+  const groups = $derived.by(() => {
+    const all: { id: Group; label: string; enabled: boolean }[] = [
+      { id: 'general', label: $LL.projectSettingsGeneral(), enabled: true },
+      {
+        id: 'boards',
+        label: $LL.projectBoardsTitle(),
+        enabled: featureEnabled(meta.disabledFeatures, 'board') || featureEnabled(meta.disabledFeatures, 'backlog'),
+      },
+      { id: 'work-items', label: $LL.workItems(), enabled: true },
+      { id: 'integrations', label: $LL.projectSettingsIntegrations(), enabled: true },
+      { id: 'data', label: $LL.projectSettingsData(), enabled: true },
+    ];
+
+    return all.filter(entry => entry.enabled);
+  });
+
+  // the chosen group is kept in the address, so a link opens it and a reload stays on it
+  let chosen = $state(new URLSearchParams(window.location.search).get('settings') ?? '');
+  const group = $derived(groups.find(entry => entry.id === chosen)?.id ?? groups[0].id);
+
+  function choose(id: Group) {
+    chosen = id;
+    const url = new URL(window.location.href);
+    url.searchParams.set('settings', id);
+    window.history.replaceState(window.history.state, '', url);
+  }
+
   // the board whose settings are edited
   let settingsBoardId = $state('');
   let showArchive = $state(false);
@@ -119,35 +149,57 @@
   <title>{$LL.projectSettings()} {project?.name ?? ''} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout activePage="settings" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
+<ProjectPageLayout
+  activePage="settings"
+  {projectId}
+  canManage={meta.canManage}
+  disabledFeatures={meta.disabledFeatures}
   archivedAt={meta.archivedAt}
-  archivedByName={meta.archivedByName}>
+  archivedByName={meta.archivedByName}
+>
   {#if project}
     <div class="max-w-2xl">
       <h1 class="mb-6 text-3xl font-semibold font-rajdhani dark:text-white break-words">
         {$LL.projectSettings()}: {project.name}
       </h1>
 
-      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-settings-form">
-        {#key formVersion}
-          <CreateProject
-            inline={true}
-            handleUpdate={getProject}
-            {projectId}
-            projectKey={project.projectKey}
-            projectName={project.name}
-            color={project.color}
-            description={project.description}
-            isPublic={project.isPublic}
-            organizationId={project.teamId ? '' : (meta.organization?.id ?? '')}
-            departmentId={project.departmentId ?? ''}
-            teamId={project.teamId ?? ''}
-            apiPrefix={ownerPrefix}
-            {xfetch}
-            {notifications}
-          />
-        {/key}
-      </div>
+      <nav aria-label={$LL.settingsSections()} class="mb-6 flex flex-wrap gap-2">
+        {#each groups as entry (entry.id)}
+          <button
+            type="button"
+            class="rounded-full px-4 py-2 font-semibold transition-colors {entry.id === group
+              ? 'bg-indigo-500 text-white'
+              : 'bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}"
+            aria-current={entry.id === group ? 'page' : undefined}
+            data-testid="settings-group-{entry.id}"
+            onclick={() => choose(entry.id)}
+          >
+            {entry.label}
+          </button>
+        {/each}
+      </nav>
+
+      {#if group === 'general'}
+        <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-settings-form">
+          {#key formVersion}
+            <CreateProject
+              inline={true}
+              handleUpdate={getProject}
+              {projectId}
+              projectKey={project.projectKey}
+              projectName={project.name}
+              color={project.color}
+              description={project.description}
+              isPublic={project.isPublic}
+              organizationId={project.teamId ? '' : (meta.organization?.id ?? '')}
+              departmentId={project.departmentId ?? ''}
+              teamId={project.teamId ?? ''}
+              apiPrefix={ownerPrefix}
+              {xfetch}
+              {notifications}
+            />
+          {/key}
+        </div>
 
         <LogoUpload
           {xfetch}
@@ -161,81 +213,84 @@
           subscribed={meta.paid !== false}
         />
 
-      <!-- until the project has loaded, saving would not know what is off -->
-      {#if meta.disabledFeatures}
-        <ProjectFeatureSettings
-          {xfetch}
-          {notifications}
-          {projectId}
-          disabled={meta.disabledFeatures}
-          onSaved={disabledFeatures => (meta = { ...meta, disabledFeatures })}
-        />
-      {/if}
-
-      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-import-card">
-        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectImportTitle()}</h2>
-        {#if meta.paid === false}
-          <FeatureSubscribeBanner salesPitch={$LL.projectImportSubscribe()} />
-        {:else}
-          <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectImportSettingsDescription()}</p>
-          <SolidButton href="{appRoutes.projects}/{projectId}/import" testid="project-import-link">
-            {$LL.projectImportOpen()}
-          </SolidButton>
+        <!-- until the project has loaded, saving would not know what is off -->
+        {#if meta.disabledFeatures}
+          <ProjectFeatureSettings
+            {xfetch}
+            {notifications}
+            {projectId}
+            disabled={meta.disabledFeatures}
+            onSaved={disabledFeatures => (meta = { ...meta, disabledFeatures })}
+          />
         {/if}
-      </div>
 
-      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-export-card">
-        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectExportTitle()}</h2>
-        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectExportDescription()}</p>
-        <!-- a streamed download the server names, so no copy of it is held in the page. A target keeps the app's router from taking the click. -->
-        <SolidButton
-          href="{PathPrefix}/api/projects/{projectId}/export"
-          options={{ target: '_blank', rel: 'noopener' }}
-          testid="project-export"
-        >
-          {$LL.projectExportDownload()}
-        </SolidButton>
-      </div>
+        <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-archive-card">
+          <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">
+            {meta.archivedAt ? $LL.projectRestore() : $LL.projectArchive()}
+          </h2>
+          <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectArchiveDescription()}</p>
+          {#if meta.archivedAt}
+            <SolidButton onClick={() => setArchived(false)} testid="project-restore">
+              {$LL.projectRestore()}
+            </SolidButton>
+          {:else}
+            <SolidButton onClick={toggleArchive} testid="project-archive">{$LL.projectArchive()}</SolidButton>
+          {/if}
+        </div>
 
-      <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
-      <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
-      {#if featureEnabled(meta.disabledFeatures, 'board') || featureEnabled(meta.disabledFeatures, 'backlog')}
+        <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
+          <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>
+          <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectRemoveDescription()}</p>
+          <SolidButton color="red" onClick={toggleDelete} testid="project-delete">{$LL.removeProject()}</SolidButton>
+        </div>
+      {:else if group === 'boards'}
         <ProjectBoards {xfetch} {notifications} {projectId} bind:selectedId={settingsBoardId} />
         {#key settingsBoardId}
           <ProjectBoardSettings {xfetch} {notifications} {projectId} boardId={settingsBoardId} />
         {/key}
-      {/if}
-      <ProjectAutomation {xfetch} {notifications} {projectId} />
+      {:else if group === 'work-items'}
+        <ProjectWorkItemSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
-      <ProjectWorkItemSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
+        <ProjectAutomation {xfetch} {notifications} {projectId} />
 
-      <ProjectLabels {xfetch} {notifications} {projectId} />
+        <ProjectLabels {xfetch} {notifications} {projectId} />
 
-      <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
+        <ItemTemplateSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
-      <SaveProjectTemplate {xfetch} {notifications} {projectId} {ownerPrefix} paid={meta.paid !== false} />
+        <SaveProjectTemplate {xfetch} {notifications} {projectId} {ownerPrefix} paid={meta.paid !== false} />
+      {:else if group === 'integrations'}
+        <ProjectCodeWebhook {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
+        <ProjectCodeStatusRules {xfetch} {notifications} {projectId} projectKey={project.projectKey} />
 
-      {#if AppConfig.FeatureProjectWebhooks}
-        <ProjectWebhooks {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
-      {/if}
-
-      <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-archive-card">
-        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">
-          {meta.archivedAt ? $LL.projectRestore() : $LL.projectArchive()}
-        </h2>
-        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectArchiveDescription()}</p>
-        {#if meta.archivedAt}
-          <SolidButton onClick={() => setArchived(false)} testid="project-restore">{$LL.projectRestore()}</SolidButton>
-        {:else}
-          <SolidButton onClick={toggleArchive} testid="project-archive">{$LL.projectArchive()}</SolidButton>
+        {#if AppConfig.FeatureProjectWebhooks}
+          <ProjectWebhooks {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
         {/if}
-      </div>
+      {:else if group === 'data'}
+        <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-import-card">
+          <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectImportTitle()}</h2>
+          {#if meta.paid === false}
+            <FeatureSubscribeBanner salesPitch={$LL.projectImportSubscribe()} />
+          {:else}
+            <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectImportSettingsDescription()}</p>
+            <SolidButton href="{appRoutes.projects}/{projectId}/import" testid="project-import-link">
+              {$LL.projectImportOpen()}
+            </SolidButton>
+          {/if}
+        </div>
 
-      <div class="rounded-lg border border-red-300 dark:border-red-700 p-4 md:p-6">
-        <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.removeProject()}</h2>
-        <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectRemoveDescription()}</p>
-        <SolidButton color="red" onClick={toggleDelete} testid="project-delete">{$LL.removeProject()}</SolidButton>
-      </div>
+        <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-export-card">
+          <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectExportTitle()}</h2>
+          <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectExportDescription()}</p>
+          <!-- a streamed download the server names, so no copy of it is held in the page. A target keeps the app's router from taking the click. -->
+          <SolidButton
+            href="{PathPrefix}/api/projects/{projectId}/export"
+            options={{ target: '_blank', rel: 'noopener' }}
+            testid="project-export"
+          >
+            {$LL.projectExportDownload()}
+          </SolidButton>
+        </div>
+      {/if}
     </div>
   {/if}
 
