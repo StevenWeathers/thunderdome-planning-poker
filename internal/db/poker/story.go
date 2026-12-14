@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"unicode/utf8"
 
@@ -52,7 +53,8 @@ func requireVoteAccepted(result sql.Result) error {
 // GetStories retrieves stories for given poker game
 func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story {
 	var stories = make([]*thunderdome.Story, 0)
-	var asyncHidden bool
+	var asyncHidden, hideIdentity bool
+	var spectators map[string]bool
 	storyRows, storiesErr := d.DB.Query(
 		`SELECT
 			s.id, s.name, s.type, s.reference_id, s.link, s.description, s.acceptance_criteria, s.priority,
@@ -60,7 +62,8 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			s.vote_time_extension_sec, s.notes, s.final_rationale, s.needs_info, s.needs_info_note,
 			row_number() OVER (ORDER BY s.position ASC) as position,
 			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes,
-			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide
+			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide,
+			p.hide_voter_identity
 			FROM thunderdome.poker_story s
 			JOIN thunderdome.poker p ON p.id = s.poker_id
 			WHERE s.poker_id = $1 ORDER BY s.position
@@ -75,7 +78,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			var link sql.NullString
 			var description sql.NullString
 			var acceptanceCriteria sql.NullString
-			var hideVotes, asyncHide bool
+			var hideVotes, asyncHide, hideVoters bool
 			var p = &thunderdome.Story{
 				Votes:          make([]*thunderdome.Vote, 0),
 				PreviousRounds: make([]*thunderdome.StoryRound, 0),
@@ -85,7 +88,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
 				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec, &p.Notes, &p.FinalRationale, &p.NeedsInfo, &p.NeedsInfoNote,
-				&p.Position, &hideVotes, &asyncHide,
+				&p.Position, &hideVotes, &asyncHide, &hideVoters,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
 					zap.String("PokerID", pokerID), zap.String("UserID", userID))
@@ -108,15 +111,75 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 					}
 				}
 
+				// a game hiding voter identity must not tell anyone who cast the votes it reveals
+				if hideVoters && !hideVotes {
+					if spectators == nil {
+						spectators = d.spectatorIDs(pokerID)
+					}
+					p.Votes = anonymizeVotes(p.Votes, userID, spectators)
+				}
+
 				asyncHidden = asyncHide
+				hideIdentity = hideVoters
 				stories = append(stories, p)
 			}
 		}
 	}
 
-	d.attachPreviousRounds(pokerID, userID, asyncHidden, stories)
+	if hideIdentity && spectators == nil {
+		spectators = d.spectatorIDs(pokerID)
+	}
+	d.attachPreviousRounds(pokerID, userID, asyncHidden, hideIdentity, spectators, stories)
 
 	return stories
+}
+
+// spectatorIDs lists the users watching a game, whose votes never count
+func (d *Service) spectatorIDs(pokerID string) map[string]bool {
+	ids := make(map[string]bool)
+	rows, err := d.DB.Query(`SELECT user_id FROM thunderdome.poker_user WHERE poker_id = $1 AND spectator;`, pokerID)
+	if err != nil {
+		d.Logger.Error("get poker spectators query error", zap.Error(err), zap.String("PokerID", pokerID))
+		return ids
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err == nil {
+			ids[id] = true
+		}
+	}
+	if err := rows.Err(); err != nil {
+		d.Logger.Error("get poker spectators rows error", zap.Error(err), zap.String("PokerID", pokerID))
+	}
+
+	return ids
+}
+
+// anonymizeVotes strips who cast revealed votes for a game that hides voter identity. Only the caller keeps their
+// own ID, spectators' votes never count so they are dropped, and the rest are put in an order that says nothing
+// about who voted first.
+func anonymizeVotes(votes []*thunderdome.Vote, userID string, spectators map[string]bool) []*thunderdome.Vote {
+	kept := make([]*thunderdome.Vote, 0, len(votes))
+	for _, v := range votes {
+		if v.UserID != userID && spectators[v.UserID] {
+			continue
+		}
+		kept = append(kept, v)
+	}
+	sort.SliceStable(kept, func(i, j int) bool {
+		if kept[i].VoteValue != kept[j].VoteValue {
+			return kept[i].VoteValue < kept[j].VoteValue
+		}
+		return kept[i].Comment < kept[j].Comment
+	})
+	for i, v := range kept {
+		if userID == "" || v.UserID != userID {
+			v.UserID = fmt.Sprintf("anonymous-%d", i+1)
+		}
+	}
+
+	return kept
 }
 
 // CreateStory adds a new story to the game
@@ -502,7 +565,7 @@ func (d *Service) FinalizeStory(pokerID string, storyID string, points string) (
 
 // attachPreviousRounds adds the rounds kept by earlier revotes to their stories, hiding other users' values
 // while an async game's votes are still secret
-func (d *Service) attachPreviousRounds(pokerID string, userID string, hideOthers bool, stories []*thunderdome.Story) {
+func (d *Service) attachPreviousRounds(pokerID string, userID string, hideOthers bool, hideIdentity bool, spectators map[string]bool, stories []*thunderdome.Story) {
 	if len(stories) == 0 {
 		return
 	}
@@ -540,6 +603,9 @@ func (d *Service) attachPreviousRounds(pokerID string, userID string, hideOthers
 				v.VoteValue = ""
 				v.Comment = ""
 			}
+		}
+		if hideIdentity {
+			round.Votes = anonymizeVotes(round.Votes, userID, spectators)
 		}
 		if story, ok := byStory[storyID]; ok {
 			story.PreviousRounds = append(story.PreviousRounds, round)

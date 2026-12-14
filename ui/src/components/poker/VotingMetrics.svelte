@@ -136,16 +136,18 @@
               <div class="absolute top-0 left-0 right-0 text-center pt-1 text-xs text-blue-300">
                 {getBarHeight(count).toFixed(1)}%
               </div>
-              <div
-                data-testid="voteresult-graph-users"
-                class="absolute {getBarHeight(count) === 100
-                  ? 'top-1/2 -translate-y-1/2'
-                  : 'bottom-full'} left-1/2 transform -translate-x-1/2 {getBarHeight(count) === 100
-                  ? 'mb-0'
-                  : 'mb-2'} bg-gray-600 text-white p-2 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap z-50"
-              >
-                {users.join(', ')}
-              </div>
+              {#if !hideVoterIdentity}
+                <div
+                  data-testid="voteresult-graph-users"
+                  class="absolute {getBarHeight(count) === 100
+                    ? 'top-1/2 -translate-y-1/2'
+                    : 'bottom-full'} left-1/2 transform -translate-x-1/2 {getBarHeight(count) === 100
+                    ? 'mb-0'
+                    : 'mb-2'} bg-gray-600 text-white p-2 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm whitespace-nowrap z-50"
+                >
+                  {users.join(', ')}
+                </div>
+              {/if}
             {/if}
           </div>
         </div>
