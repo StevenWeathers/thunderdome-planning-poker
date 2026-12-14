@@ -11608,7 +11608,7 @@ paths:
       description: |-
         Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
         projects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features
-        on, poker games, retros, storyboards and health checks, and create and update project work items. Needs
+        on, poker games, retros, storyboards, health checks and wikis, and create and update project work items. Needs
         feature.mcp and an API key, session cookies are refused (API_KEY_REQUIRED). Guests and global admins are
         refused, and with subscriptions enabled an active subscription is required (REQUIRES_SUBSCRIBED_USER).
       produces:
