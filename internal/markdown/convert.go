@@ -1,6 +1,7 @@
 package markdown
 
 import (
+	"bytes"
 	"fmt"
 	"regexp"
 	"slices"
@@ -51,6 +52,7 @@ func newToMarkdown() *htmltomarkdown.Converter {
 	for _, tag := range inlineHTML {
 		conv.Register.RendererFor(tag, htmltomarkdown.TagTypeInline, keepTag, htmltomarkdown.PriorityEarly)
 	}
+	conv.Register.RendererFor("details", htmltomarkdown.TagTypeBlock, keepToggle, htmltomarkdown.PriorityEarly)
 	conv.Register.RendererFor("img", htmltomarkdown.TagTypeInline, keepSizedImage, htmltomarkdown.PriorityEarly)
 
 	return conv
@@ -64,6 +66,32 @@ func keepTag(ctx htmltomarkdown.Context, w htmltomarkdown.Writer, n *html.Node) 
 	_, _ = w.WriteString(">")
 	ctx.RenderChildNodes(ctx, w, n)
 	_, _ = w.WriteString("</" + n.Data + ">")
+
+	return htmltomarkdown.RenderSuccess
+}
+
+// keepToggle writes a toggle as HTML around its Markdown, which is how GitHub writes one. Its title stays HTML too, as
+// Markdown isn't read inside it.
+func keepToggle(ctx htmltomarkdown.Context, w htmltomarkdown.Writer, n *html.Node) htmltomarkdown.RenderStatus {
+	var title bytes.Buffer
+	rest := make([]*html.Node, 0)
+	for child := n.FirstChild; child != nil; child = child.NextSibling {
+		if child.DataAtom != atom.Summary {
+			rest = append(rest, child)
+			continue
+		}
+		for part := child.FirstChild; part != nil; part = part.NextSibling {
+			if err := html.Render(&title, part); err != nil {
+				return htmltomarkdown.RenderTryNext
+			}
+		}
+	}
+
+	_, _ = w.WriteString("\n\n<details>\n<summary>" + strings.ReplaceAll(title.String(), "\n", " ") + "</summary>\n\n")
+	for _, child := range rest {
+		ctx.RenderNodes(ctx, w, child)
+	}
+	_, _ = w.WriteString("\n\n</details>\n\n")
 
 	return htmltomarkdown.RenderSuccess
 }
@@ -175,12 +203,13 @@ func tidyElement(n *html.Node, lose func(string)) {
 
 	switch n.DataAtom {
 	case atom.Span:
-		if userID := attribute(n, "data-mention"); userID != "" {
+		// a title stays HTML, where a mention is written as it is
+		if userID := attribute(n, "data-mention"); userID != "" && !inTitle(n) {
 			n.Data, n.DataAtom = "a", atom.A
 			n.Attr = []html.Attribute{{Key: "href", Val: mentionScheme + userID}}
-		} else if len(colors) == 0 {
+		} else if userID == "" && len(colors) == 0 {
 			unwrap(n)
-		} else {
+		} else if userID == "" {
 			n.Attr = []html.Attribute{{Key: "style", Val: strings.Join(colors, " ")}}
 		}
 		return
@@ -224,6 +253,17 @@ func tidyElement(n *html.Node, lose func(string)) {
 			n.Parent.RemoveChild(n)
 		}
 	}
+}
+
+// inTitle says whether the element is in a toggle's title
+func inTitle(n *html.Node) bool {
+	for parent := n.Parent; parent != nil; parent = parent.Parent {
+		if parent.DataAtom == atom.Summary {
+			return true
+		}
+	}
+
+	return false
 }
 
 // tidyCallout writes a callout's kind as the first paragraph of its quote

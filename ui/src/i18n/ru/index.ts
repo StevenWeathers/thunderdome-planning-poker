@@ -2026,6 +2026,7 @@ const ru: Translation = {
   richTextParagraph: 'Обычный',
   richTextHeadingLevel: 'Заголовок {level}',
   richTextInsertDivider: 'Вставить разделитель',
+  richTextInsertToggle: 'Вставить сворачиваемый раздел',
   richTextCommands: 'Вставить блок',
   richTextCodeLanguage: 'Язык кода',
   richTextPlainText: 'Обычный текст',

@@ -2044,6 +2044,7 @@ const it: Translation = {
   richTextParagraph: 'Normale',
   richTextHeadingLevel: 'Titolo {level}',
   richTextInsertDivider: 'Inserisci divisore',
+  richTextInsertToggle: 'Inserisci sezione comprimibile',
   richTextCommands: 'Inserisci blocco',
   richTextCodeLanguage: 'Linguaggio del codice',
   richTextPlainText: 'Testo semplice',

@@ -70,6 +70,26 @@
   content: '🛑';
 }
 
+/* toggles, which the editor shows open */
+.rich-content details,
+.rich-text [data-details] {
+  border: 1px solid #9ca3af;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  margin: 0.5rem 0;
+}
+.rich-content summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.rich-text [data-summary] {
+  font-weight: 600;
+}
+.rich-text [data-summary]::before {
+  content: '▾';
+  margin-inline-end: 0.5rem;
+}
+
 /* the editor boxes its code blocks itself */
 .rich-content pre {
   background: rgb(107 114 128 / 0.15);

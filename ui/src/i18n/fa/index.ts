@@ -2014,6 +2014,7 @@ const fa: Translation = {
   richTextParagraph: 'عادی',
   richTextHeadingLevel: 'سرتیتر {level}',
   richTextInsertDivider: 'درج خط جداکننده',
+  richTextInsertToggle: 'درج بخش جمع‌شونده',
   richTextCommands: 'درج بلوک',
   richTextCodeLanguage: 'زبان کد',
   richTextPlainText: 'متن ساده',

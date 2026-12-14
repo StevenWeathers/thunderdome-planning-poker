@@ -2055,6 +2055,7 @@ const fr: Translation = {
   richTextParagraph: 'Normal',
   richTextHeadingLevel: 'Titre {level}',
   richTextInsertDivider: 'Insérer un séparateur',
+  richTextInsertToggle: 'Insérer une section repliable',
   richTextCommands: 'Insérer un bloc',
   richTextCodeLanguage: 'Langage du code',
   richTextPlainText: 'Texte brut',

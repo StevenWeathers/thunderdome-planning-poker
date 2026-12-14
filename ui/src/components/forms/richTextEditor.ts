@@ -11,6 +11,7 @@ import {
   $isElementNode,
   $isParagraphNode,
   $isRangeSelection,
+  $isRootOrShadowRoot,
   $isTextNode,
   FORMAT_TEXT_COMMAND,
   INDENT_CONTENT_COMMAND,
@@ -46,6 +47,16 @@ import {
   RichTextExtension,
 } from '@lexical/rich-text';
 import { $createCalloutNode, $isCalloutNode, CalloutImportRule, CalloutNode, type CalloutKind } from './calloutNode';
+import {
+  $createDetailsNode,
+  $createSummaryNode,
+  $isDetailsNode,
+  $isSummaryNode,
+  DetailsImportRule,
+  DetailsNode,
+  SummaryImportRule,
+  SummaryNode,
+} from './detailsNode';
 import { $createImageNode, ImageImportRule, ImageNode } from './imageNode';
 import { QuillBlockImportRule, QuillListImportRule } from './quillImport';
 import { $createMentionNode, $isMentionNode, MentionImportRule, MentionNode } from './mentionNode';
@@ -386,6 +397,10 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
   return state;
 }
 
+function $inSummary(node: LexicalNode) {
+  return $isSummaryNode(node) || node.getParents().some($isSummaryNode);
+}
+
 function $addStyle(node: LexicalNode, style: string) {
   if ($isTextNode(node)) {
     // a style set closer to the text comes last, so it wins
@@ -422,7 +437,7 @@ export function createRichTextEditor(
     defineExtension({
       name: 'thunderdome/rich-text',
       namespace: 'thunderdome',
-      nodes: () => [ImageNode, MentionNode, CalloutNode],
+      nodes: () => [ImageNode, MentionNode, CalloutNode, DetailsNode, SummaryNode],
       // underline and strikethrough only show in the editor through classes
       theme: {
         text: {
@@ -452,6 +467,8 @@ export function createRichTextEditor(
           rules: [
             MentionImportRule,
             CalloutImportRule,
+            DetailsImportRule,
+            SummaryImportRule,
             KeepColorsRule,
             ImageImportRule,
             DividerImportRule,
@@ -620,6 +637,35 @@ export function createRichTextEditor(
         { discrete: true },
       );
     },
+    /** puts an empty toggle at the cursor, ready for its title */
+    insertToggle() {
+      editor.update(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          return;
+        }
+        let block: LexicalNode = selection.anchor.getNode();
+        let parent = block.getParent();
+        while (parent && !$isRootOrShadowRoot(parent)) {
+          block = parent;
+          parent = block.getParent();
+        }
+        // one started from another's title goes after it
+        if ($isSummaryNode(block) && $isDetailsNode(parent)) {
+          block = parent;
+        }
+        const details = $createDetailsNode();
+        const title = $createSummaryNode();
+        details.append(title, $createParagraphNode());
+        if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+          block.replace(details);
+        } else {
+          block.insertAfter(details);
+        }
+        title.select();
+      });
+      editor.focus();
+    },
     insertDivider() {
       editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
       editor.focus();
@@ -666,7 +712,8 @@ export function createRichTextEditor(
     setBlock(type: BlockType) {
       editor.update(() => {
         const selection = $getSelection();
-        if ($isRangeSelection(selection)) {
+        // a toggle's title stays a title
+        if ($isRangeSelection(selection) && !selection.getNodes().some(node => $inSummary(node))) {
           $setBlocksType(selection, blocks[type]);
         }
       });

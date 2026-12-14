@@ -2038,6 +2038,7 @@ const es: Translation = {
   richTextParagraph: 'Normal',
   richTextHeadingLevel: 'Encabezado {level}',
   richTextInsertDivider: 'Insertar separador',
+  richTextInsertToggle: 'Insertar sección plegable',
   richTextCommands: 'Insertar bloque',
   richTextCodeLanguage: 'Lenguaje del código',
   richTextPlainText: 'Texto sin formato',

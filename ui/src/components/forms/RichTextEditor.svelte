@@ -9,6 +9,7 @@
     Link,
     List,
     ListChecks,
+    ListCollapse,
     ListOrdered,
     Minus,
     Redo2,
@@ -106,6 +107,9 @@
           label,
           choose: () => editor?.setBlock(type),
         }))
+      : []),
+    ...(fullPage && !current.inTable
+      ? [{ id: 'toggle', keyword: 'toggle', label: $LL.richTextInsertToggle(), choose: () => editor?.insertToggle() }]
       : []),
     { id: 'code', keyword: 'code', label: $LL.richTextCode(), choose: () => editor?.setBlock('code') },
     { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
@@ -616,6 +620,19 @@
     >
       <Minus class="h-4 w-4" aria-hidden="true" />
     </button>
+
+    {#if fullPage}
+      <button
+        type="button"
+        class="{buttonClass} disabled:cursor-not-allowed disabled:opacity-40"
+        aria-label={$LL.richTextInsertToggle()}
+        title={$LL.richTextInsertToggle()}
+        disabled={current.inTable}
+        onclick={() => editor?.insertToggle()}
+      >
+        <ListCollapse class="h-4 w-4" aria-hidden="true" />
+      </button>
+    {/if}
 
     {#if current.blockType === 'code'}
       <select
