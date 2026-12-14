@@ -2136,6 +2136,8 @@ const de: Translation = {
   wikiDraftStale: 'Die Seite wurde seitdem gespeichert, beim Speichern siehst du daher zuerst diese Version.',
   wikiBacklinks: 'Seiten, die hierher verlinken',
   workItemWikiPages: 'Wiki-Seiten',
+  searchWithWiki: 'Vorgänge und Wiki-Seiten durchsuchen',
+  searchWithWikiNone: 'Keine passenden Vorgänge oder Wiki-Seiten.',
   richTextQuote: 'Zitat',
   richTextCode: 'Codeblock',
   richTextBold: 'Fett',

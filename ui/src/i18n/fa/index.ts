@@ -2095,6 +2095,8 @@ const fa: Translation = {
   wikiDraftStale: 'صفحه پس از آن ذخیره شده است، بنابراین هنگام ذخیره ابتدا آن نسخه را می‌بینید.',
   wikiBacklinks: 'صفحه‌هایی که به اینجا پیوند دارند',
   workItemWikiPages: 'صفحه‌های ویکی',
+  searchWithWiki: 'جستجوی موارد کاری و صفحه‌های ویکی',
+  searchWithWikiNone: 'هیچ مورد کاری یا صفحه ویکی منطبقی یافت نشد.',
   richTextQuote: 'نقل قول',
   richTextCode: 'بلوک کد',
   richTextBold: 'پررنگ',

@@ -2136,6 +2136,8 @@ const fr: Translation = {
   wikiDraftStale: "La page a été enregistrée depuis : l'enregistrement vous montrera d'abord cette version.",
   wikiBacklinks: 'Pages qui mènent ici',
   workItemWikiPages: 'Pages du wiki',
+  searchWithWiki: 'Rechercher des éléments de travail et des pages du wiki',
+  searchWithWikiNone: 'Aucun élément de travail ni page du wiki ne correspond.',
   richTextQuote: 'Citation',
   richTextCode: 'Bloc de code',
   richTextBold: 'Gras',

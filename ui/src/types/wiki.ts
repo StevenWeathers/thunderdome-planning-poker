@@ -51,6 +51,12 @@ export type WikiLinkedItem = {
   projectId: string;
 };
 
+/** a wiki page found by a search, with the IDs that say where it is */
+export type WikiSearchResult = WikiItemPage & {
+  ownerName: string;
+  snippet: string;
+};
+
 /** a wiki page that names a work item, with the IDs that say where it is */
 export type WikiItemPage = {
   id: string;

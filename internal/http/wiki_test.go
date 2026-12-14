@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -26,6 +27,7 @@ type wikiStub struct {
 	image    thunderdome.ProjectImage
 	maxTotal int64
 	scope    thunderdome.WikiScope
+	searched string
 }
 
 func (s *wikiStub) WikiID(_ context.Context, scope thunderdome.WikiScope) (string, error) {
@@ -240,4 +242,48 @@ func (s *wikiStub) LinkedItems(context.Context, string, string) ([]*thunderdome.
 
 func (s *wikiStub) ItemPages(context.Context, string, string, string) ([]*thunderdome.WikiItemPage, error) {
 	return []*thunderdome.WikiItemPage{}, s.err
+}
+
+func (s *wikiStub) SearchPages(_ context.Context, viewerID string, search string, limit int, offset int) (
+	[]*thunderdome.WikiSearchResult, int, error,
+) {
+	s.searched = fmt.Sprintf("search %q %q %d %d", viewerID, search, limit, offset)
+	return []*thunderdome.WikiSearchResult{}, 0, s.err
+}
+
+func TestSearchUserWikiPages(t *testing.T) {
+	const userID = "33333333-3333-3333-3333-333333333333"
+	const otherID = "44444444-4444-4444-4444-444444444444"
+	tests := []struct {
+		name     string
+		query    string
+		session  string
+		userType string
+		code     int
+		searched string
+	}{
+		{"searches as the user", "q=%20plans%20&limit=5000", userID, thunderdome.RegisteredUserType,
+			http.StatusOK, fmt.Sprintf(`search %q "plans" %d 0`, userID, thunderdome.ItemListMaxLimit)},
+		{"an admin searches everything", "q=plans&limit=10", userID, thunderdome.AdminUserType,
+			http.StatusOK, `search "" "plans" 10 0`},
+		{"an admin searching for someone else sees what they do", "q=plans&limit=10", otherID,
+			thunderdome.AdminUserType, http.StatusOK, fmt.Sprintf(`search %q "plans" 10 0`, userID)},
+		{"nothing to search for", "q=%20", userID, thunderdome.RegisteredUserType, http.StatusBadRequest, ""},
+		{"too long", "q=" + strings.Repeat("a", thunderdome.ItemSearchMaxLength+1), userID,
+			thunderdome.RegisteredUserType, http.StatusBadRequest, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &wikiStub{}
+			req := httptest.NewRequest(http.MethodGet, "/?"+tt.query, nil)
+			req.SetPathValue("userId", userID)
+			ctx := context.WithValue(req.Context(), contextKeyUserID, tt.session)
+			ctx = context.WithValue(ctx, contextKeyUserType, tt.userType)
+			rec := httptest.NewRecorder()
+			wikiService(stub).handleSearchUserWikiPages()(rec, req.WithContext(ctx))
+
+			assert.Equal(t, tt.code, rec.Code)
+			assert.Equal(t, tt.searched, stub.searched)
+		})
+	}
 }

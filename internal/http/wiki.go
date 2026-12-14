@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"go.uber.org/zap"
 
@@ -1341,5 +1342,53 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	if s.Config.FeatureProjectAttachments {
 		router.Handle("GET "+attachments, member(s.handleGetWikiAttachments(pathName)))
 		router.Handle("POST "+attachments, member(s.handleWikiAttachmentUpload(pathName)))
+	}
+}
+
+// handleSearchUserWikiPages searches the wiki pages a user can read
+//
+//	@Summary		Search User Wiki Pages
+//	@Description	search the titles and text of the pages of every wiki the user can read, for pages holding all the words,
+//	@Description	those with them in the title first
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			userId	path		string	true	"the user ID"
+//	@Param			q		query		string	true	"the words to search for"
+//	@Param			limit	query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset	query		int		false	"Starting point to return rows from"
+//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.WikiSearchResult}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/users/{userId}/wiki-search [get]
+func (s *Service) handleSearchUserWikiPages() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "userId")
+		if !ok {
+			return
+		}
+		search := strings.TrimSpace(r.URL.Query().Get("q"))
+		if search == "" || utf8.RuneCountInString(search) > thunderdome.ItemSearchMaxLength {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid q"))
+			return
+		}
+		limit, offset := getLimitOffsetFromRequest(r)
+		limit = min(limit, thunderdome.ItemListMaxLimit)
+
+		viewer := s.userViewer(r, ids[0])
+		viewerID := viewer.UserID
+		if viewer.IsAdmin {
+			viewerID = ""
+		}
+
+		results, count, err := s.WikiDataSvc.SearchPages(r.Context(), viewerID, search, limit, offset)
+		if err != nil {
+			s.Logger.Ctx(r.Context()).Error("handleSearchUserWikiPages error", zap.Error(err),
+				zap.String("user_id", ids[0]))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, results, &pagination{Count: count, Offset: offset, Limit: limit})
 	}
 }

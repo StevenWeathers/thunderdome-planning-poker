@@ -2124,6 +2124,8 @@ const it: Translation = {
   wikiDraftStale: 'La pagina è stata salvata nel frattempo, quindi salvando vedrai prima quella versione.',
   wikiBacklinks: 'Pagine che rimandano qui',
   workItemWikiPages: 'Pagine wiki',
+  searchWithWiki: 'Cerca elementi di lavoro e pagine wiki',
+  searchWithWikiNone: 'Nessun elemento di lavoro o pagina wiki corrispondente.',
   richTextQuote: 'Citazione',
   richTextCode: 'Blocco di codice',
   richTextBold: 'Grassetto',

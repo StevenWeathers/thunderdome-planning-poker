@@ -452,3 +452,34 @@ test.describe("Work items in wiki pages", { tag: ["@project"] }, () => {
     await expect(wiki.title).toHaveText("Plans");
   });
 });
+
+test.describe("Wiki search", { tag: ["@project"] }, () => {
+  test("finds a page by its words from anywhere, and opens it", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `q${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WQ ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Search Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKQ', $1, $2) RETURNING id`,
+      [`Search ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", `Feed the ${run} first.`);
+    await page.goto("/my-work");
+
+    await page.getByTestId("item-search-open").click();
+    await page.getByRole("combobox", { name: "Search work items" }).fill(run);
+    await page.getByTestId("search-wiki-page").click();
+
+    await expect(wiki.title).toHaveText("Handbook");
+  });
+});

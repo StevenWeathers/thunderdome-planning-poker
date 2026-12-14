@@ -1394,6 +1394,8 @@ organization, department, team and project has one of its own. It is new and sti
   about mentions.
 - Type `[[` in rich text to link to another page of the wiki by its title. In Markdown, a link to a page is an
   ordinary link to its address. Each page lists the pages of its wiki that link to it.
+- Where Projects is on, the command palette (Ctrl+K, or Command+K) also searches the titles and text of the pages of
+  every wiki you can read. Pages of archived projects, and of projects with the wiki turned off, are left out.
 - A work item's key written in a page, such as `TD-12`, links to the item for readers who can open it, and the item
   lists the pages that name it. Only the keys of the wiki owner's projects are read, in capitals, and a key two of them
   share is left as text. Items created after a page was saved are linked at its next save.

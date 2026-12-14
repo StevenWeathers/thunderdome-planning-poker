@@ -1,17 +1,20 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
+  import { BookOpen } from '@lucide/svelte';
   import Modal from '../global/Modal.svelte';
+  import { wikiPagePath } from '../wiki/wikiPath';
   import TextInput from '../forms/TextInput.svelte';
   import FoundItemRow from '../workitem/FoundItemRow.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import { itemPath, modalItem, openItem, parseItemPath } from '../workitem/itemModal';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { pageActions, showShortcutHelp } from './shortcuts';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ItemSearchResult } from '../../types/workitem';
+  import type { WikiSearchResult } from '../../types/wiki';
 
   interface Props {
     xfetch: ApiClient;
@@ -24,10 +27,15 @@
 
   const LIMIT = 20;
   const listId = $props.id();
+  // wiki pages are searched along with work items where there is a wiki
+  const withWiki = AppConfig.FeatureWiki;
+  const title = $derived(withWiki ? $LL.searchWithWiki() : $LL.itemSearchOpen());
 
   let query = $state('');
   let results = $state<ItemSearchResult[]>([]);
   let count = $state(0);
+  let pages = $state<WikiSearchResult[]>([]);
+  let pageCount = $state(0);
   // what the results shown are for, empty before the first answer
   let answered = $state('');
   let active = $state(0);
@@ -37,7 +45,8 @@
 
   type Entry =
     | { kind: 'command'; id: string; label: string; key?: string; run: () => void }
-    | { kind: 'item'; item: ItemSearchResult };
+    | { kind: 'item'; item: ItemSearchResult }
+    | { kind: 'page'; page: WikiSearchResult };
 
   // what the page offers, with places to go from anywhere
   const commands = $derived(
@@ -58,34 +67,50 @@
   const entries = $derived<Entry[]>([
     ...commands.map(command => ({ kind: 'command' as const, ...command })),
     ...results.map(item => ({ kind: 'item' as const, item })),
+    ...pages.map(page => ({ kind: 'page' as const, page })),
   ]);
-  const entryId = (entry: Entry) => `${listId}-${entry.kind === 'item' ? entry.item.id : entry.id}`;
+  const entryId = (entry: Entry) => {
+    const id = entry.kind === 'item' ? entry.item.id : entry.kind === 'page' ? entry.page.id : entry.id;
+
+    return `${listId}-${id}`;
+  };
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   // a slower, older search must not replace a newer one
   let request = 0;
 
+  const find = (kind: string, term: string) =>
+    xfetch(`/api/users/${$user.id}/${kind}?${new URLSearchParams({ q: term, limit: String(LIMIT) })}`).then(res =>
+      res.json(),
+    );
+  // either search failing leaves what the other found
+  const found = (kind: string, term: string) =>
+    find(kind, term).catch(() => {
+      notifications.danger($LL.itemSearchError());
+      return { data: [] };
+    });
+
   function search(term: string) {
     const current = ++request;
     if (!term) {
       results = [];
+      pages = [];
       answered = '';
       return;
     }
 
-    xfetch(`/api/users/${$user.id}/item-search?${new URLSearchParams({ q: term, limit: String(LIMIT) })}`)
-      .then(res => res.json())
-      .then(result => {
+    Promise.all([found('item-search', term), withWiki ? found('wiki-search', term) : { data: [] }]).then(
+      ([items, wiki]) => {
         if (current === request) {
-          results = result.data;
-          count = result.meta?.count ?? results.length;
+          results = items.data;
+          count = items.meta?.count ?? results.length;
+          pages = wiki.data;
+          pageCount = wiki.meta?.count ?? pages.length;
           answered = term;
           active = 0;
         }
-      })
-      .catch(() => {
-        notifications.danger($LL.itemSearchError());
-      });
+      },
+    );
   }
 
   function handleInput(event: Event) {
@@ -106,6 +131,11 @@
     }
   }
 
+  function openPage(page: WikiSearchResult) {
+    toggleClose();
+    router.route(wikiPagePath(page, page.id));
+  }
+
   function handleKey(event: KeyboardEvent) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -122,6 +152,8 @@
   function choose(entry: Entry | undefined) {
     if (entry?.kind === 'item') {
       open(entry.item);
+    } else if (entry?.kind === 'page') {
+      openPage(entry.page);
     } else if (entry) {
       toggleClose();
       entry.run();
@@ -153,16 +185,16 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={$LL.itemSearchOpen()} widthClasses="md:w-2/3">
+<Modal closeModal={toggleClose} ariaLabel={title} widthClasses="md:w-2/3">
   <div class="space-y-3 text-gray-800 dark:text-gray-200">
     <!-- also keeps the dialog's close button clear of the input -->
-    <h2 class="pe-8 text-xl font-semibold dark:text-white">{$LL.itemSearchOpen()}</h2>
+    <h2 class="pe-8 text-xl font-semibold dark:text-white">{title}</h2>
     <TextInput
       bind:this={input}
       value={query}
       type="search"
       role="combobox"
-      aria-label={$LL.itemSearchOpen()}
+      aria-label={title}
       aria-expanded={entries.length > 0}
       aria-controls={listId}
       aria-autocomplete="list"
@@ -174,7 +206,7 @@
       onkeydown={handleKey}
     />
 
-    <ul id={listId} role="listbox" aria-label={$LL.itemSearchOpen()} class="max-h-96 overflow-y-auto">
+    <ul id={listId} role="listbox" aria-label={title} class="max-h-96 overflow-y-auto">
       {#each entries as entry, index (entryId(entry))}
         <!-- the keyboard works through the input above, which keeps the focus -->
         <li
@@ -191,6 +223,23 @@
               snippet={entry.item.snippet}
               onOpen={toggleClose}
             />
+          {:else if entry.kind === 'page'}
+            <button
+              type="button"
+              tabindex="-1"
+              class="flex w-full items-start gap-3 text-start"
+              data-testid="search-wiki-page"
+              onclick={() => choose(entry)}
+            >
+              <BookOpen class="mt-1 h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+              <span class="min-w-0 break-words">
+                <span class="font-semibold">{entry.page.title}</span>
+                <span class="ms-2 text-sm text-gray-500 dark:text-gray-400">{entry.page.ownerName}</span>
+                {#if entry.page.snippet}
+                  <span class="block text-sm text-gray-600 dark:text-gray-400">{entry.page.snippet}</span>
+                {/if}
+              </span>
+            </button>
           {:else}
             <button
               type="button"
@@ -212,11 +261,11 @@
       {/each}
     </ul>
 
-    {#if answered && results.length === 0}
-      <p role="status">{$LL.itemSearchNone()}</p>
-    {:else if count > results.length}
+    {#if answered && results.length === 0 && pages.length === 0}
+      <p role="status">{withWiki ? $LL.searchWithWikiNone() : $LL.itemSearchNone()}</p>
+    {:else if count > results.length || pageCount > pages.length}
       <p class="text-sm text-gray-500 dark:text-gray-400" role="status">
-        {$LL.itemSearchMore({ shown: results.length, count })}
+        {$LL.itemSearchMore({ shown: results.length + pages.length, count: count + pageCount })}
       </p>
     {/if}
   </div>

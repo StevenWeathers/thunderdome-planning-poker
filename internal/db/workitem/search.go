@@ -5,8 +5,6 @@ import (
 	"database/sql"
 	"fmt"
 	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -110,39 +108,6 @@ func (s *Service) ListWork(ctx context.Context, viewer thunderdome.ItemViewer, v
 	return items, count, nil
 }
 
-// excerpt is the text around the first of the terms found in it, empty when none are
-func excerpt(text string, terms []string) string {
-	runes := []rune(text)
-	lowered := make([]rune, len(runes))
-	for index, r := range runes {
-		lowered[index] = unicode.ToLower(r)
-	}
-	haystack := string(lowered)
-
-	at := -1
-	for _, term := range terms {
-		if found := strings.Index(haystack, term); found >= 0 {
-			if position := utf8.RuneCountInString(haystack[:found]); at < 0 || position < at {
-				at = position
-			}
-		}
-	}
-	if at < 0 {
-		return ""
-	}
-
-	start, end := max(0, at-40), min(len(runes), at+100)
-	result := strings.TrimSpace(string(runes[start:end]))
-	if start > 0 {
-		result = "…" + result
-	}
-	if end < len(runes) {
-		result += "…"
-	}
-
-	return result
-}
-
 // matched works out why an item matched: its title and key alone, or the external reference,
 // the description or a comment
 func matched(result *thunderdome.ItemSearchResult, terms []string, reference string,
@@ -161,15 +126,15 @@ func matched(result *thunderdome.ItemSearchResult, terms []string, reference str
 		return
 	}
 	// the whole reference, as a part of one says little
-	if excerpt(reference, elsewhere) != "" {
+	if thunderdome.SearchExcerpt(reference, elsewhere) != "" {
 		result.MatchedIn, result.Snippet = thunderdome.MatchedReference, reference
 		return
 	}
-	if found := excerpt(description, elsewhere); found != "" {
+	if found := thunderdome.SearchExcerpt(description, elsewhere); found != "" {
 		result.MatchedIn, result.Snippet = thunderdome.MatchedDescription, found
 		return
 	}
-	if found := excerpt(comment, elsewhere); found != "" {
+	if found := thunderdome.SearchExcerpt(comment, elsewhere); found != "" {
 		result.MatchedIn, result.Snippet = thunderdome.MatchedComment, found
 	}
 }

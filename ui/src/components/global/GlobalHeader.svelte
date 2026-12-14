@@ -249,7 +249,7 @@
             <button
               type="button"
               class="p-2 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-              aria-label={$LL.itemSearchOpen()}
+              aria-label={AppConfig.FeatureWiki ? $LL.searchWithWiki() : $LL.itemSearchOpen()}
               aria-keyshortcuts="Control+K Meta+K"
               title="{$LL.itemSearchOpen()} (Ctrl+K)"
               data-testid="item-search-open"

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // The ways a work item can be a person's work
@@ -29,6 +31,39 @@ const (
 	MatchedDescription = "description"
 	MatchedComment     = "comment"
 )
+
+// SearchExcerpt is the text around the first of the terms found in it, empty when none are
+func SearchExcerpt(text string, terms []string) string {
+	runes := []rune(text)
+	lowered := make([]rune, len(runes))
+	for index, r := range runes {
+		lowered[index] = unicode.ToLower(r)
+	}
+	haystack := string(lowered)
+
+	at := -1
+	for _, term := range terms {
+		if found := strings.Index(haystack, term); found >= 0 {
+			if position := utf8.RuneCountInString(haystack[:found]); at < 0 || position < at {
+				at = position
+			}
+		}
+	}
+	if at < 0 {
+		return ""
+	}
+
+	start, end := max(0, at-40), min(len(runes), at+100)
+	result := strings.TrimSpace(string(runes[start:end]))
+	if start > 0 {
+		result = "…" + result
+	}
+	if end < len(runes) {
+		result += "…"
+	}
+
+	return result
+}
 
 // SearchTerms splits a search into the words to match, lowercased and each once
 func SearchTerms(search string) []string {

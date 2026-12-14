@@ -1321,6 +1321,8 @@ type WikiDataSvc interface {
 	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
 	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
 	// ItemPages gets the pages that name a work item, of those the viewer can read
+	SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int) (
+		[]*thunderdome.WikiSearchResult, int, error)
 	ItemPages(ctx context.Context, projectID string, itemID string, viewerID string) ([]*thunderdome.WikiItemPage, error)
 	// Mentionable gets the people who can be mentioned in the wiki's pages: those who can read it
 	Mentionable(ctx context.Context, scope thunderdome.WikiScope) ([]*thunderdome.WikiMentionable, error)
