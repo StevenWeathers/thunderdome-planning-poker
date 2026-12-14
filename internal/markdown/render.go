@@ -34,8 +34,9 @@ var callout = regexp.MustCompile(`(?i)^\[!(note|tip|important|warning|caution)\]
 
 const calloutAttribute = "data-callout"
 
-// toggle matches what the lines of a toggle's HTML may hold besides space: its tags, and its title
-var toggle = regexp.MustCompile(`(?is)<summary>.*?</summary>|</?details(\s+open)?\s*>`)
+// heldBlock matches what a block of HTML may hold, besides space, without being lost: the tags and title of a toggle,
+// and an image, which one given a size is written as
+var heldBlock = regexp.MustCompile(`(?is)<summary>.*?</summary>|</?details(\s+open)?\s*>|<img(\s[^<>]*)?>`)
 
 // held matches the tags of raw HTML that the editor keeps
 var held = regexp.MustCompile(`(?i)^</?(u|sub|sup|span|br|img|b|i|em|strong|s)([\s/>]|$)`)
@@ -79,7 +80,7 @@ func ToHTML(source string) (string, []string, error) {
 			callouts = append(callouts, node)
 		case *ast.HTMLBlock:
 			// a comment shows nothing, so nothing is lost with it
-			if node.HTMLBlockType != ast.HTMLBlockType2 && !isToggle(node, src) {
+			if node.HTMLBlockType != ast.HTMLBlockType2 && !isHeld(node, src) {
 				note(RawHTML)
 			}
 		case *ast.RawHTML:
@@ -156,8 +157,8 @@ func markCallout(quote *ast.Blockquote, src []byte) {
 	}
 }
 
-// isToggle says whether the block is only the tags of a toggle, which the editor holds
-func isToggle(block *ast.HTMLBlock, src []byte) bool {
+// isHeld says whether the block is only HTML the editor holds
+func isHeld(block *ast.HTMLBlock, src []byte) bool {
 	var content bytes.Buffer
 	for i := range block.Lines().Len() {
 		line := block.Lines().At(i)
@@ -167,7 +168,7 @@ func isToggle(block *ast.HTMLBlock, src []byte) bool {
 		content.Write(block.ClosureLine.Value(src))
 	}
 
-	return len(bytes.TrimSpace(toggle.ReplaceAll(content.Bytes(), nil))) == 0
+	return len(bytes.TrimSpace(heldBlock.ReplaceAll(content.Bytes(), nil))) == 0
 }
 
 // mixed says whether only some of a list's items are tasks

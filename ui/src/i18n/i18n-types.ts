@@ -8611,6 +8611,22 @@ type RootTranslation = {
 	 */
 	richTextImageFile: string
 	/**
+	 * I​m​a​g​e
+	 */
+	richTextImage: string
+	/**
+	 * I​m​a​g​e​ ​w​i​d​t​h
+	 */
+	richTextImageWidth: string
+	/**
+	 * O​r​i​g​i​n​a​l​ ​s​i​z​e
+	 */
+	richTextImageWidthOriginal: string
+	/**
+	 * C​a​p​t​i​o​n
+	 */
+	richTextImageCaption: string
+	/**
 	 * U​p​l​o​a​d​i​n​g​ ​i​m​a​g​e​…
 	 */
 	richTextImageUploading: string
@@ -23005,6 +23021,22 @@ export type TranslationFunctions = {
 	 * Image file
 	 */
 	richTextImageFile: () => LocalizedString
+	/**
+	 * Image
+	 */
+	richTextImage: () => LocalizedString
+	/**
+	 * Image width
+	 */
+	richTextImageWidth: () => LocalizedString
+	/**
+	 * Original size
+	 */
+	richTextImageWidthOriginal: () => LocalizedString
+	/**
+	 * Caption
+	 */
+	richTextImageCaption: () => LocalizedString
 	/**
 	 * Uploading image…
 	 */

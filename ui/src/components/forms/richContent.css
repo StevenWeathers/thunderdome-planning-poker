@@ -70,6 +70,27 @@
   content: '🛑';
 }
 
+/* an image with its caption, which is as wide as the image however long it is */
+:is(.rich-text, .rich-content) .image-figure {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+}
+:is(.rich-text, .rich-content) .image-figure img {
+  display: block;
+}
+:is(.rich-text, .rich-content) .image-caption {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  font-size: 0.875rem;
+  text-align: center;
+  color: #6b7280;
+}
+.dark :is(.rich-text, .rich-content) .image-caption {
+  color: #9ca3af;
+}
+
 /* toggles, which the editor shows open */
 .rich-content details,
 .rich-text [data-details] {
