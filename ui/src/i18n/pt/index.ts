@@ -2029,6 +2029,7 @@ const pt: Translation = {
     'Desative para trabalho encerrado sem ser feito, como o cancelado. Relatórios e progresso o deixam de fora.',
   workItemNotDelivered: 'Não entregue',
   richTextToolbar: 'Formatação de texto',
+  richTextSelectionToolbar: 'Texto selecionado',
   richTextUndo: 'Desfazer',
   richTextRedo: 'Refazer',
   richTextStyle: 'Estilo do parágrafo',

@@ -8076,6 +8076,10 @@ type RootTranslation = {
 	 */
 	richTextToolbar: string
 	/**
+	 * S​e​l​e​c​t​e​d​ ​t​e​x​t
+	 */
+	richTextSelectionToolbar: string
+	/**
 	 * U​n​d​o
 	 */
 	richTextUndo: string
@@ -22536,6 +22540,10 @@ export type TranslationFunctions = {
 	 * Text formatting
 	 */
 	richTextToolbar: () => LocalizedString
+	/**
+	 * Selected text
+	 */
+	richTextSelectionToolbar: () => LocalizedString
 	/**
 	 * Undo
 	 */

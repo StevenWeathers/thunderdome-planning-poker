@@ -2037,6 +2037,7 @@ const it: Translation = {
     'Disattiva per il lavoro chiuso senza essere svolto, come quello annullato. Report e avanzamento lo escludono.',
   workItemNotDelivered: 'Non consegnato',
   richTextToolbar: 'Formattazione del testo',
+  richTextSelectionToolbar: 'Testo selezionato',
   richTextUndo: 'Annulla',
   richTextRedo: 'Ripeti',
   richTextStyle: 'Stile del paragrafo',

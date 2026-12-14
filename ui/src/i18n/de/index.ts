@@ -2048,6 +2048,7 @@ const de: Translation = {
     'Für Arbeit ausschalten, die ohne Erledigung geschlossen wird, etwa abgebrochene. Berichte und Fortschritt lassen sie aus.',
   workItemNotDelivered: 'Nicht geliefert',
   richTextToolbar: 'Textformatierung',
+  richTextSelectionToolbar: 'Markierter Text',
   richTextUndo: 'Rückgängig',
   richTextRedo: 'Wiederholen',
   richTextStyle: 'Absatzstil',

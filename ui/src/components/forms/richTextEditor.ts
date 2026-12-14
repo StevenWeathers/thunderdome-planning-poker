@@ -109,6 +109,8 @@ export type RichTextState = {
   formats: Partial<Record<TextStyle, boolean>>;
   inLink: boolean;
   inTable: boolean;
+  /** whether some text is selected */
+  selected: boolean;
   /** the selection's colors, empty for none or a mix */
   colors: Record<ColorProperty, string>;
   empty: boolean;
@@ -332,6 +334,7 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
     formats: {},
     inLink: false,
     inTable: false,
+    selected: false,
     colors: { color: '', 'background-color': '' },
   };
   const selection = $getSelection();
@@ -342,6 +345,7 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
   if (!$isRangeSelection(selection)) {
     return state;
   }
+  state.selected = !selection.isCollapsed() && selection.getTextContent().trim() !== '';
   state.formats = {
     bold: selection.hasFormat('bold'),
     italic: selection.hasFormat('italic'),

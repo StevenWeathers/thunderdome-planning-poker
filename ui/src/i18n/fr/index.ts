@@ -2048,6 +2048,7 @@ const fr: Translation = {
     'À désactiver pour le travail clos sans être fait, comme un travail annulé. Les rapports et la progression l’excluent.',
   workItemNotDelivered: 'Non livré',
   richTextToolbar: 'Mise en forme',
+  richTextSelectionToolbar: 'Texte sélectionné',
   richTextUndo: 'Annuler',
   richTextRedo: 'Rétablir',
   richTextStyle: 'Style de paragraphe',
