@@ -29,6 +29,10 @@ Everything in this file is the project's own data, in open formats.
   and who attached each.
 - images/<image id>.<extension>: the pictures in descriptions and comments. Their HTML points at
   /api/projects/<project id>/images/<image id>.
+- data/wiki_pages.jsonl: the pages of the project's wiki, those in the trash too, with data/wiki_page_versions.jsonl
+  what each was after every save. Pages written in Markdown keep it.
+- wiki/files/<file id>.<extension> and wiki/attachments/<file id>/<file name>: the pictures and files in wiki pages.
+  Their HTML points at /api/projects/<project id>/wiki/files/<file id> and .../wiki/attachments/<file id>.
 
 Left out: webhook and code integration secrets, API keys, email addresses, invitations and form submissions.
 `
@@ -92,6 +96,13 @@ var exportQueries = []exportQuery{
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"images", `SELECT to_jsonb(t) - 'data' - 'storage' - 'storage_key' FROM thunderdome.project_image t
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"wiki_pages", `SELECT to_jsonb(t) - 'search_text' FROM thunderdome.wiki_page t
+		JOIN thunderdome.wiki w ON w.id = t.wiki_id WHERE w.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"wiki_page_versions", `SELECT to_jsonb(t) FROM thunderdome.wiki_page_version t
+		JOIN thunderdome.wiki_page p ON p.id = t.page_id JOIN thunderdome.wiki w ON w.id = p.wiki_id
+		WHERE w.project_id = $1 ORDER BY t.page_id, t.version`},
+	{"wiki_files", `SELECT to_jsonb(t) - 'data' - 'storage' - 'storage_key' FROM thunderdome.wiki_file t
+		JOIN thunderdome.wiki w ON w.id = t.wiki_id WHERE w.project_id = $1 ORDER BY t.created_at, t.id`},
 	// only the names of those who took part, which is the only thing of a person the export holds
 	{"people", `SELECT jsonb_build_object('id', u.id, 'name', u.name) FROM thunderdome.users u WHERE u.id IN (
 			SELECT user_id FROM thunderdome.project_user WHERE project_id = $1
@@ -117,6 +128,13 @@ var exportQueries = []exportQuery{
 			UNION SELECT created_by FROM thunderdome.project_update WHERE project_id = $1
 			UNION SELECT user_id FROM thunderdome.project_sprint_capacity c
 				JOIN thunderdome.project_sprint s ON s.id = c.sprint_id WHERE s.project_id = $1
+			UNION SELECT unnest(ARRAY[p.created_by, p.updated_by, p.deleted_by]) FROM thunderdome.wiki_page p
+				JOIN thunderdome.wiki w ON w.id = p.wiki_id WHERE w.project_id = $1
+			UNION SELECT v.created_by FROM thunderdome.wiki_page_version v
+				JOIN thunderdome.wiki_page p ON p.id = v.page_id
+				JOIN thunderdome.wiki w ON w.id = p.wiki_id WHERE w.project_id = $1
+			UNION SELECT f.created_by FROM thunderdome.wiki_file f
+				JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1
 		) ORDER BY u.name, u.id`},
 }
 
@@ -283,6 +301,10 @@ func (s *Service) ExportProject(ctx context.Context, projectID string, w io.Writ
 	if err != nil {
 		return err
 	}
+	wikiFiles, err := listWikiExportFiles(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
 	// the files are read from where they are kept, which the records no longer need
 	if err := tx.Rollback(); err != nil && !errors.Is(err, sql.ErrTxDone) {
 		return fmt.Errorf("export project error: %w", err)
@@ -316,6 +338,10 @@ func (s *Service) ExportProject(ctx context.Context, projectID string, w io.Writ
 			return err
 		}
 		manifest.Images.Exported++
+	}
+
+	if err := s.exportWikiFiles(ctx, out, &manifest, wikiFiles); err != nil {
+		return err
 	}
 
 	manifest.Records = out.records

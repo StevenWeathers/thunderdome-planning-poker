@@ -1746,12 +1746,16 @@ manifest.json      the format and its version, the project, how many records eac
 data/*.jsonl       one JSON object per line, one file for each kind of record
 attachments/<attachment id>/<file name>
 images/<image id>.<extension>
+wiki/files/<file id>.<extension>
+wiki/attachments/<file id>/<file name>
 ```
 
 - **What is in it.** The work items, archived ones too, with their comments and reactions, links to other items, web links, commits and
   pull requests, history, worklogs and attachments. The pictures in descriptions and comments. Sprints and their
   capacity, releases, labels, the board and backlog settings, item types, statuses and priorities, workflow rules, custom
   fields, templates and intake forms, webhooks, status updates, members, and the sessions linked to the project.
+- **The wiki.** The pages of the project's wiki, those in the trash too, with every saved version of each, and their
+  pictures and files under `wiki/`. Wikis of its team, department or organization are not part of it.
 - **Rows keep the database's columns** and refer to each other by id, so a work item's comments are the rows of
   `comments.jsonl` with its `item_id`. Descriptions and comments are HTML, and the images in them point at
   `/api/projects/<project id>/images/<image id>`, which is the file in `images/`. A deleted comment keeps its place
