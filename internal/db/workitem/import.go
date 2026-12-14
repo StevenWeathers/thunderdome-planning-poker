@@ -68,6 +68,15 @@ func (s *Service) WriteImportChunk(ctx context.Context, imp thunderdome.ProjectI
 		return 0, err
 	}
 
+	// archived issues that weren't asked for are dropped, so that they are counted as neither made nor failed
+	if !mapping.IncludeArchived {
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.project_import_item
+			WHERE import_id = $1 AND state = 'pending' AND data->>'archived' = 'true'`, imp.ID); err != nil {
+			return 0, fmt.Errorf("write import: %w", err)
+		}
+	}
+
 	issues, err := nextStaged(ctx, tx, imp.ID, limit)
 	if err != nil {
 		return 0, err
@@ -148,7 +157,8 @@ func (s *Service) WriteImportChunk(ctx context.Context, imp thunderdome.ProjectI
 }
 
 // nextStaged reads the next issues to write: those of the highest levels first, so that a parent is there before its
-// children, and in the order of their numbers within a level
+// children, and in the order of their numbers within a level. A Trello card's place in its list is what ranks it, so
+// those keep the order they were staged in.
 func nextStaged(ctx context.Context, tx *sql.Tx, importID string, limit int) ([]stagedIssue, error) {
 	rows, err := tx.QueryContext(ctx,
 		`SELECT i.source_key, i.data
@@ -156,8 +166,11 @@ func nextStaged(ctx context.Context, tx *sql.Tx, importID string, limit int) ([]
 		JOIN thunderdome.project_import p ON p.id = i.import_id
 		JOIN thunderdome.item_type t ON t.id = (p.mapping->'types'->>(i.data->>'type'))::uuid
 		WHERE i.import_id = $1 AND i.state = 'pending'
-		ORDER BY t.hierarchy_level, COALESCE((regexp_match(i.source_key, '[-#]([0-9]{1,9})$'))[1]::bigint, 0), i.position
-		LIMIT $2`, importID, limit)
+		ORDER BY t.hierarchy_level,
+			CASE WHEN p.provider = $3 THEN 0
+				ELSE COALESCE((regexp_match(i.source_key, '[-#]([0-9]{1,9})$'))[1]::bigint, 0) END,
+			i.position
+		LIMIT $2`, importID, limit, thunderdome.ImportProviderTrello)
 	if err != nil {
 		return nil, fmt.Errorf("get staged issues: %w", err)
 	}
@@ -251,16 +264,9 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 	}
 
 	reporterID, reporterName := person(mapping, issue.Reporter)
-	assigneeID, assigneeName := person(mapping, issue.Assignee)
-	if assigneeID != "" {
-		users, err := assignableUsers(ctx, tx, imp.ProjectID, []string{assigneeID})
-		if err != nil {
-			return "", "", false, err
-		}
-		// someone who has lost access since the mapping was chosen is kept as the name written on the issue
-		if len(users) != 1 {
-			assigneeID, assigneeName = "", issue.Assignee.Name
-		}
+	assigneeIDs, assigneeName, err := assigneesOf(ctx, tx, imp.ProjectID, mapping, issue)
+	if err != nil {
+		return "", "", false, err
 	}
 	if reporterID != "" {
 		users, err := assignableUsers(ctx, tx, imp.ProjectID, []string{reporterID})
@@ -283,23 +289,32 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id, status_id,
 			priority_id, story_points, rank, created_by, external_reference_id, external_reference_link, reporter_id,
-			labels, created_at, updated_at, imported_reporter, imported_assignee, release_id, sprint_id)
+			labels, created_at, updated_at, imported_reporter, imported_assignee, release_id, sprint_id, start_date,
+			end_date, archived_at, checklist_total, checklist_done)
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, $11, $12, $13,
-			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19, NULLIF($20, '')::uuid, NULLIF($21, '')::uuid)
+			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19, NULLIF($20, '')::uuid, NULLIF($21, '')::uuid,
+			NULLIF($22, '')::date, NULLIF($23, '')::date, CASE WHEN $24::boolean THEN NOW() END, $25, $26)
 		RETURNING id`,
 		imp.ProjectID, parentID, fmt.Sprintf("%s-%d", projectKey, number), title, s.sanitize(issue.DescriptionHTML), typeID,
 		mapping.Statuses[issue.Status], mapping.Priorities[issue.Priority], points, rank, imp.UserID,
 		cut(issue.Key, thunderdome.ItemExternalIDMaxLength), webAddress(issue.URL), reporterID, labels, created, updated,
 		reporterName, assigneeName, pickRelease(issue, structures), pickSprint(issue, structures),
+		day(startDate(issue)), day(issue.DueDate), issue.Archived, len(issue.Checklist), checkedCount(issue.Checklist),
 	).Scan(&itemID)
 	if err != nil {
 		return "", "", false, fmt.Errorf("create item: %w", err)
 	}
 
-	if assigneeID != "" {
-		if err := setAssignees(ctx, tx, imp.ProjectID, itemID, []string{assigneeID}); err != nil {
+	if len(assigneeIDs) > 0 {
+		if err := setAssignees(ctx, tx, imp.ProjectID, itemID, assigneeIDs); err != nil {
 			return "", "", false, err
 		}
+	}
+	if err := importChecklist(ctx, tx, imp.ProjectID, itemID, issue.Checklist); err != nil {
+		return "", "", false, err
+	}
+	if err := importWebLinks(ctx, tx, imp, itemID, issue.WebLinks); err != nil {
+		return "", "", false, err
 	}
 	if err := s.importFields(ctx, tx, imp.ProjectID, itemID, typeID, mapping, issue.Fields); err != nil {
 		return "", "", false, err
@@ -351,6 +366,95 @@ func (s *Service) importFields(ctx context.Context, tx *sql.Tx, projectID string
 	_, _, err = storeCustomFields(ctx, tx, itemID, values)
 
 	return err
+}
+
+// assigneesOf are the users the mapping made of those assigned to an issue, and the names of the others to keep as
+// written
+func assigneesOf(ctx context.Context, tx *sql.Tx, projectID string, mapping thunderdome.ImportMapping,
+	issue thunderdome.ImportItem,
+) ([]string, string, error) {
+	people := issue.CoAssignees
+	if issue.Assignee != nil {
+		people = append([]thunderdome.ImportPerson{*issue.Assignee}, people...)
+	}
+
+	ids := make([]string, 0, len(people))
+	names := make([]string, 0, len(people))
+	for _, who := range people {
+		id, name := person(mapping, &who)
+		if id != "" {
+			users, err := assignableUsers(ctx, tx, projectID, []string{id})
+			if err != nil {
+				return nil, "", err
+			}
+			// someone who has lost access since the mapping was chosen is kept as the name written on the issue
+			if len(users) != 1 {
+				id, name = "", who.Name
+			}
+		}
+		if id != "" && !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		} else if name != "" {
+			names = append(names, name)
+		}
+	}
+
+	return ids, cut(strings.Join(names, ", "), 200), nil
+}
+
+// startDate is when the issue was to start, unless that is after it was due, which a work item's dates can't say
+func startDate(issue thunderdome.ImportItem) time.Time {
+	if !issue.DueDate.IsZero() && day(issue.StartDate) > day(issue.DueDate) {
+		return time.Time{}
+	}
+
+	return issue.StartDate
+}
+
+func checkedCount(entries []thunderdome.ImportChecklistEntry) (n int) {
+	for _, entry := range entries {
+		if entry.Checked {
+			n++
+		}
+	}
+
+	return n
+}
+
+// importChecklist adds an imported issue's checklist, the counts of which are on the item already
+func importChecklist(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
+	entries []thunderdome.ImportChecklistEntry,
+) error {
+	for position, entry := range entries {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_checklist_entry (project_id, item_id, text, checked, position)
+			VALUES ($1, $2, $3, $4, $5)`, projectID, itemID, entry.Text, entry.Checked, position); err != nil {
+			return fmt.Errorf("create imported checklist entry: %w", err)
+		}
+	}
+
+	return nil
+}
+
+// importWebLinks adds the web pages an imported issue points to, leaving out any that a web link can't be
+func importWebLinks(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImport, itemID string,
+	links []thunderdome.ImportWebLink,
+) error {
+	for _, link := range links {
+		input, err := thunderdome.NewItemWebLinkInput(link.URL, cut(link.Title, thunderdome.ItemWebLinkMaxTitleLength))
+		if err != nil {
+			continue
+		}
+		// links are listed by when they were added, which within a transaction NOW() would make the same
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_web_link (project_id, item_id, created_by, url, title, created_at)
+			VALUES ($1, $2, $3, $4, $5, clock_timestamp()) ON CONFLICT (item_id, url) DO NOTHING`,
+			imp.ProjectID, itemID, imp.UserID, input.URL, input.Title); err != nil {
+			return fmt.Errorf("create imported web link: %w", err)
+		}
+	}
+
+	return nil
 }
 
 // nextNumber is the number of the next work item. The number an issue had is kept when the project hadn't issued it

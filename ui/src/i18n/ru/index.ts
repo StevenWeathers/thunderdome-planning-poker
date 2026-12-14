@@ -3154,6 +3154,24 @@ const ru: Translation = {
   projectImportStatePlanned: 'запланирован',
   projectImportStateReleased: 'выпущен',
   projectImportStateUpcoming: 'предстоящий',
+  projectImportSourceTrello: 'Файл доски Trello',
+  projectImportTrelloIntro:
+    'Экспорт доски Trello в JSON, не более 10 МБ: в меню доски выберите «Печать, экспорт и отправка», затем «Экспорт в JSON». Файлы, прикреплённые к карточкам, станут веб-ссылками, а архивные карточки можно не импортировать.',
+  projectImportFileTrello: 'JSON-файл доски Trello',
+  projectImportArchived: 'Архивные карточки',
+  projectImportArchivedInclude: 'Импортировать архивные карточки ({count}) как архивные рабочие элементы',
+  projectImportFindingCommentsMissing:
+    'Карточек, у которых комментариев больше, чем есть в экспорте: {count}. Trello экспортирует только последние действия на доске.',
+  projectImportFindingChecklistCut:
+    'Карточек с пунктами чек-листа длиннее 255 символов: {count}. Такие пункты обрезаются.',
+  projectImportFindingChecklistOver:
+    'Карточек, у которых больше 100 пунктов чек-листа: {count}. Сохраняются только первые 100.',
+  projectImportFindingWebLinksOver:
+    'Карточек с вложениями, которые не могут стать веб-ссылками, или более чем с 50 вложениями: {count}. Такие вложения пропускаются.',
+  projectImportFindingFilesLinked:
+    'Карточек с загруженными файлами: {count}. Файлы не копируются, а открываются по ссылке в Trello, где нужен доступ.',
+  projectImportFindingCustomFields:
+    'Карточек со значениями пользовательских полей: {count}. Эти значения не импортируются.',
   projectImportFindingReleasesDropped:
     'Задач, которые нужно исправить более чем в одной версии: {count}. У рабочего элемента один релиз, поэтому каждый попадает в самый поздний.',
   projectImportFindingSprintsNotStarted:

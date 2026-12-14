@@ -12566,6 +12566,57 @@ type RootTranslation = {
 	 */
 	projectImportStateUpcoming: string
 	/**
+	 * T​r​e​l​l​o​ ​b​o​a​r​d​ ​f​i​l​e
+	 */
+	projectImportSourceTrello: string
+	/**
+	 * A​ ​J​S​O​N​ ​e​x​p​o​r​t​ ​o​f​ ​a​ ​T​r​e​l​l​o​ ​b​o​a​r​d​,​ ​u​p​ ​t​o​ ​1​0​ ​M​B​:​ ​i​n​ ​t​h​e​ ​b​o​a​r​d​ ​m​e​n​u​ ​c​h​o​o​s​e​ ​P​r​i​n​t​,​ ​e​x​p​o​r​t​,​ ​a​n​d​ ​s​h​a​r​e​,​ ​t​h​e​n​ ​E​x​p​o​r​t​ ​a​s​ ​J​S​O​N​.​ ​F​i​l​e​s​ ​a​t​t​a​c​h​e​d​ ​t​o​ ​c​a​r​d​s​ ​b​e​c​o​m​e​ ​w​e​b​ ​l​i​n​k​s​,​ ​a​n​d​ ​a​r​c​h​i​v​e​d​ ​c​a​r​d​s​ ​c​a​n​ ​b​e​ ​l​e​f​t​ ​o​u​t​.
+	 */
+	projectImportTrelloIntro: string
+	/**
+	 * T​r​e​l​l​o​ ​b​o​a​r​d​ ​J​S​O​N​ ​f​i​l​e
+	 */
+	projectImportFileTrello: string
+	/**
+	 * A​r​c​h​i​v​e​d​ ​c​a​r​d​s
+	 */
+	projectImportArchived: string
+	/**
+	 * I​m​p​o​r​t​ ​t​h​e​ ​{​c​o​u​n​t​}​ ​a​r​c​h​i​v​e​d​ ​c​a​r​d​s​ ​a​s​ ​a​r​c​h​i​v​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 * @param {unknown} count
+	 */
+	projectImportArchivedInclude: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​m​o​r​e​ ​c​o​m​m​e​n​t​s​ ​t​h​a​n​ ​t​h​e​ ​e​x​p​o​r​t​ ​h​o​l​d​s​.​ ​T​r​e​l​l​o​ ​o​n​l​y​ ​e​x​p​o​r​t​s​ ​t​h​e​ ​l​a​t​e​s​t​ ​a​c​t​i​v​i​t​y​ ​o​f​ ​a​ ​b​o​a​r​d​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingCommentsMissing: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​c​h​e​c​k​l​i​s​t​ ​i​t​e​m​s​ ​o​v​e​r​ ​2​5​5​ ​c​h​a​r​a​c​t​e​r​s​,​ ​w​h​i​c​h​ ​a​r​e​ ​c​u​t​ ​s​h​o​r​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingChecklistCut: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​m​o​r​e​ ​t​h​a​n​ ​1​0​0​ ​c​h​e​c​k​l​i​s​t​ ​i​t​e​m​s​.​ ​O​n​l​y​ ​t​h​e​ ​f​i​r​s​t​ ​1​0​0​ ​a​r​e​ ​k​e​p​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingChecklistOver: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​a​t​t​a​c​h​m​e​n​t​s​ ​t​h​a​t​ ​c​a​n​n​o​t​ ​b​e​c​o​m​e​ ​w​e​b​ ​l​i​n​k​s​,​ ​o​r​ ​m​o​r​e​ ​t​h​a​n​ ​5​0​.​ ​T​h​e​y​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingWebLinksOver: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​u​p​l​o​a​d​e​d​ ​f​i​l​e​s​.​ ​T​h​e​y​ ​a​r​e​ ​l​i​n​k​e​d​ ​t​o​ ​T​r​e​l​l​o​ ​r​a​t​h​e​r​ ​t​h​a​n​ ​c​o​p​i​e​d​,​ ​a​n​d​ ​o​p​e​n​i​n​g​ ​t​h​e​m​ ​n​e​e​d​s​ ​a​c​c​e​s​s​ ​t​h​e​r​e​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingFilesLinked: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​c​a​r​d​s​ ​h​a​v​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​ ​v​a​l​u​e​s​,​ ​w​h​i​c​h​ ​a​r​e​ ​n​o​t​ ​i​m​p​o​r​t​e​d​.
+	 * @param {unknown} count
+	 */
+	projectImportFindingCustomFields: RequiredParams<'count'>
+	/**
 	 * {​c​o​u​n​t​}​ ​i​s​s​u​e​s​ ​a​r​e​ ​t​o​ ​b​e​ ​f​i​x​e​d​ ​i​n​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​v​e​r​s​i​o​n​.​ ​A​ ​w​o​r​k​ ​i​t​e​m​ ​h​a​s​ ​o​n​e​ ​r​e​l​e​a​s​e​,​ ​s​o​ ​e​a​c​h​ ​i​s​ ​p​u​t​ ​i​n​ ​t​h​e​ ​l​a​t​e​s​t​.
 	 * @param {unknown} count
 	 */
@@ -26729,6 +26780,50 @@ export type TranslationFunctions = {
 	 * upcoming
 	 */
 	projectImportStateUpcoming: () => LocalizedString
+	/**
+	 * Trello board file
+	 */
+	projectImportSourceTrello: () => LocalizedString
+	/**
+	 * A JSON export of a Trello board, up to 10 MB: in the board menu choose Print, export, and share, then Export as JSON. Files attached to cards become web links, and archived cards can be left out.
+	 */
+	projectImportTrelloIntro: () => LocalizedString
+	/**
+	 * Trello board JSON file
+	 */
+	projectImportFileTrello: () => LocalizedString
+	/**
+	 * Archived cards
+	 */
+	projectImportArchived: () => LocalizedString
+	/**
+	 * Import the {count} archived cards as archived work items
+	 */
+	projectImportArchivedInclude: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} cards have more comments than the export holds. Trello only exports the latest activity of a board.
+	 */
+	projectImportFindingCommentsMissing: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} cards have checklist items over 255 characters, which are cut short.
+	 */
+	projectImportFindingChecklistCut: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} cards have more than 100 checklist items. Only the first 100 are kept.
+	 */
+	projectImportFindingChecklistOver: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} cards have attachments that cannot become web links, or more than 50. They are left out.
+	 */
+	projectImportFindingWebLinksOver: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} cards have uploaded files. They are linked to Trello rather than copied, and opening them needs access there.
+	 */
+	projectImportFindingFilesLinked: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count} cards have custom field values, which are not imported.
+	 */
+	projectImportFindingCustomFields: (arg: { count: unknown }) => LocalizedString
 	/**
 	 * {count} issues are to be fixed in more than one version. A work item has one release, so each is put in the latest.
 	 */

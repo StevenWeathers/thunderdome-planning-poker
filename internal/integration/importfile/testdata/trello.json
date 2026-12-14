@@ -1,0 +1,127 @@
+{
+  "id": "5f0000000000000000000001",
+  "name": "Product board",
+  "url": "https://trello.com/b/AbCd1234/product-board",
+  "lists": [
+    { "id": "list-done", "name": "Done", "closed": false, "pos": 300 },
+    { "id": "list-todo", "name": "Ideas", "closed": false, "pos": 100 },
+    { "id": "list-doing", "name": "Doing", "closed": false, "pos": 200 },
+    { "id": "list-old", "name": "Old", "closed": true, "pos": 400 }
+  ],
+  "members": [
+    { "id": "member-ada", "fullName": "Ada Lovelace", "username": "ada" },
+    { "id": "member-grace", "fullName": "Grace Hopper", "username": "grace" }
+  ],
+  "cards": [
+    {
+      "id": "65a000000000000000000002",
+      "idShort": 7,
+      "shortLink": "bbbbbbbb",
+      "url": "https://trello.com/c/bbbbbbbb/7-second",
+      "name": "Second idea",
+      "desc": "",
+      "closed": false,
+      "idList": "list-todo",
+      "pos": 2000,
+      "labels": [],
+      "idMembers": []
+    },
+    {
+      "id": "65a000000000000000000001",
+      "idShort": 12,
+      "shortLink": "aaaaaaaa",
+      "url": "https://trello.com/c/aaaaaaaa/12-sign-in",
+      "name": "Sign in with a magic link",
+      "desc": "Let **people** sign in.\n\n![screen](https://trello.com/1/cards/x/screen.png)\n\n<script>alert(1)</script>",
+      "closed": false,
+      "idList": "list-todo",
+      "pos": 1000,
+      "labels": [
+        { "name": "Auth", "color": "green" },
+        { "name": "", "color": "sky_dark" }
+      ],
+      "idMembers": ["member-ada", "member-grace"],
+      "start": "2026-01-05T12:00:00.000Z",
+      "due": "2026-01-09T12:00:00.000Z",
+      "dateLastActivity": "2026-02-01T10:00:00.000Z",
+      "attachments": [
+        { "name": "Design", "url": "https://example.com/design", "isUpload": false },
+        { "name": "screen.png", "url": "https://trello.com/1/cards/x/attachments/y/download/screen.png", "isUpload": true },
+        { "name": "Design again", "url": "https://example.com/design", "isUpload": false },
+        { "name": "Bad", "url": "javascript:alert(1)", "isUpload": false }
+      ],
+      "customFieldItems": [{ "id": "field" }],
+      "badges": { "comments": 3 }
+    },
+    {
+      "id": "65a000000000000000000003",
+      "idShort": 3,
+      "shortLink": "cccccccc",
+      "name": "Shipped",
+      "desc": "",
+      "closed": true,
+      "idList": "list-done",
+      "pos": 1,
+      "labels": [],
+      "idMembers": []
+    },
+    {
+      "id": "65a000000000000000000004",
+      "idShort": 3,
+      "shortLink": "dddddddd",
+      "name": "Moved here with a number that was taken",
+      "desc": "",
+      "closed": false,
+      "idList": "list-old",
+      "pos": 1,
+      "labels": [],
+      "idMembers": []
+    }
+  ],
+  "checklists": [
+    {
+      "id": "checklist-release",
+      "idCard": "65a000000000000000000001",
+      "name": "Release",
+      "pos": 2,
+      "checkItems": [{ "name": "Announce", "state": "incomplete", "pos": 1 }]
+    },
+    {
+      "id": "checklist-build",
+      "idCard": "65a000000000000000000001",
+      "name": "Build",
+      "pos": 1,
+      "checkItems": [
+        { "name": "Test it", "state": "incomplete", "pos": 2 },
+        { "name": "Write it", "state": "complete", "pos": 1 }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "action-2",
+      "type": "commentCard",
+      "date": "2026-01-03T10:00:00.000Z",
+      "data": { "text": "Second comment", "card": { "id": "65a000000000000000000001" } },
+      "memberCreator": { "id": "member-grace", "fullName": "Grace Hopper", "username": "grace" }
+    },
+    {
+      "id": "action-1",
+      "type": "commentCard",
+      "date": "2026-01-02T10:00:00.000Z",
+      "data": {
+        "text": "First _comment_",
+        "dateLastEdited": "2026-01-04T10:00:00.000Z",
+        "card": { "id": "65a000000000000000000001" }
+      },
+      "memberCreator": { "id": "member-ada", "fullName": "Ada Lovelace", "username": "ada" }
+    },
+    {
+      "id": "action-other",
+      "type": "updateCard",
+      "date": "2026-01-02T10:00:00.000Z",
+      "data": { "card": { "id": "65a000000000000000000001" } },
+      "memberCreator": { "id": "member-ada", "fullName": "Ada Lovelace", "username": "ada" }
+    }
+  ]
+}

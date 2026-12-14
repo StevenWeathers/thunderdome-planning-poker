@@ -292,8 +292,9 @@ func (s *Service) scanFailed(ctx context.Context, imp thunderdome.ProjectImport,
 }
 
 // StartFileImport stages the issues read from a file a person uploaded, ready for them to match to the project as those
-// read from another tool are. The actor must already be allowed to import into the project.
-func (s *Service) StartFileImport(ctx context.Context, actor Actor, projectID string, provider string,
+// read from another tool are. The source says what the file is of: its provider, and where they are known its site and
+// container. The actor must already be allowed to import into the project.
+func (s *Service) StartFileImport(ctx context.Context, actor Actor, projectID string, source thunderdome.ProjectImport,
 	items []thunderdome.ImportItem,
 ) (thunderdome.ProjectImport, error) {
 	if len(items) == 0 {
@@ -304,6 +305,7 @@ func (s *Service) StartFileImport(ctx context.Context, actor Actor, projectID st
 	}
 
 	return s.Imports.CreateStagedImport(ctx, thunderdome.ProjectImport{
-		ProjectID: projectID, UserID: actor.UserID, Provider: provider,
+		ProjectID: projectID, UserID: actor.UserID, Provider: source.Provider, BaseURL: source.BaseURL,
+		ContainerKey: source.ContainerKey,
 	}, items, Summarize(items, false))
 }

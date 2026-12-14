@@ -2003,6 +2003,30 @@ labels, story points, assignee and reporter, parent or epic, issue links, commen
 - Sprints are only named, so an issue's earlier sprints are made as completed and its last as planned.
 - Importing the file again adds only the issues that are new.
 
+#### Import a Trello board
+
+Copy a Trello board from its JSON export, which every Trello plan can download and which needs no connection. In the
+board's menu choose **Print, export, and share**, then **Export as JSON**. On the import page choose **Trello board
+file**, pick the file, up to 10 MB and 10,000 cards, and **Read the issues**. It goes on from step 2 above, and needs the
+project's owner to be subscribed. Nobody is notified.
+
+| Trello                  | Becomes                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| List                    | a status, which you match in step 2. Names such as Done or Doing are suggested by category.     |
+| Card                    | a work item. Trello has no types, so you choose one for all the cards.                          |
+| Card number and address | the external reference and link. The number is kept as the work item's where it can be.         |
+| Description, comments   | the description and comments, from Markdown. Pictures become links.                             |
+| Labels                  | labels, by name, or by color where a label has no name                                          |
+| Members                 | assignees, for those you match. The others are kept as names.                                   |
+| Start date, due date    | start and end date                                                                              |
+| Checklists              | the checklist. Where a card has several, each entry starts with its checklist's name.           |
+| Attachments             | web links. Uploaded files stay in Trello, so opening one needs access to the board.             |
+| Archived cards          | archived work items, or left out, as you choose. The cards of an archived list are archived too. |
+
+A card's place in its list gives its rank. Custom fields aren't imported. Trello's export holds only the latest activity
+of a board, so older comments of a busy board may be missing. The preview step says how many cards this and the limits of
+work items affect. Importing the same board again adds only the cards that are new.
+
 ### My Work and Search
 
 Both look across every project you can open, and are for registered users.

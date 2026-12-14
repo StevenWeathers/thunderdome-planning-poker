@@ -38,6 +38,9 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 	releases := map[string]*thunderdome.ImportGroupCount{}
 	active := map[string]bool{}
 	manyReleases := 0
+	archived := 0
+	// the statuses that an issue which isn't archived has
+	liveStatuses := map[string]bool{}
 
 	count := func(counts map[string]*thunderdome.ImportCount, name string, make func() thunderdome.ImportCount) {
 		if name == "" {
@@ -79,6 +82,9 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 			}
 		}
 		namedOnce(item.Assignee)
+		for i := range item.CoAssignees {
+			namedOnce(&item.CoAssignees[i])
+		}
 		namedOnce(item.Reporter)
 		for i := range item.CommentAuthors {
 			namedOnce(&item.CommentAuthors[i])
@@ -94,6 +100,23 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		}
 		restricted += item.CommentsRestricted
 		over += item.CommentsOver
+		if item.Archived {
+			archived++
+		} else {
+			liveStatuses[item.Status] = true
+		}
+		for code, has := range map[string]bool{
+			thunderdome.ImportFindingCommentsMissing: item.CommentsMissing,
+			thunderdome.ImportFindingChecklistCut:    item.ChecklistCut > 0,
+			thunderdome.ImportFindingChecklistOver:   item.ChecklistOver > 0,
+			thunderdome.ImportFindingWebLinksOver:    item.WebLinksOver > 0,
+			thunderdome.ImportFindingFilesLinked:     item.FilesLinked > 0,
+			thunderdome.ImportFindingCustomFields:    item.CustomFieldsDropped,
+		} {
+			if has {
+				findings[code]++
+			}
+		}
 
 		for _, sprint := range item.Sprints {
 			if sprints[sprint.ID] == nil {
@@ -171,8 +194,12 @@ func Summarize(items []thunderdome.ImportItem, truncated bool) thunderdome.Impor
 		findings[thunderdome.ImportFindingCommentsOver] = over
 	}
 
+	for name, status := range statuses {
+		status.ArchivedOnly = !liveStatuses[name]
+	}
+
 	summary := thunderdome.ImportSummary{
-		Total: len(items), Comments: comments, Attachments: attachments, AttachmentBytes: attachmentBytes, Pictures: pictures,
+		Total: len(items), Archived: archived, Comments: comments, Attachments: attachments, AttachmentBytes: attachmentBytes, Pictures: pictures,
 		Truncated: truncated,
 		Sprints:   sortedGroups(sprints), Releases: sortedGroups(releases),
 		Fields: sortedCounts(fields),

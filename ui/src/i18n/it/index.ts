@@ -3181,6 +3181,23 @@ const it: Translation = {
   projectImportStatePlanned: 'pianificato',
   projectImportStateReleased: 'rilasciata',
   projectImportStateUpcoming: 'in arrivo',
+  projectImportSourceTrello: 'File di bacheca Trello',
+  projectImportTrelloIntro:
+    "Un'esportazione JSON di una bacheca Trello, fino a 10 MB: nel menu della bacheca scegli Stampa, esporta e condividi, poi Esporta come JSON. I file allegati alle schede diventano link web, e le schede archiviate possono essere escluse.",
+  projectImportFileTrello: 'File JSON della bacheca Trello',
+  projectImportArchived: 'Schede archiviate',
+  projectImportArchivedInclude: 'Importa le {count} schede archiviate come elementi di lavoro archiviati',
+  projectImportFindingCommentsMissing:
+    "{count} schede hanno più commenti di quanti ne contenga l'esportazione. Trello esporta solo l'attività più recente di una bacheca.",
+  projectImportFindingChecklistCut:
+    '{count} schede hanno voci di checklist oltre i 255 caratteri, che vengono accorciate.',
+  projectImportFindingChecklistOver:
+    '{count} schede hanno più di 100 voci di checklist. Vengono tenute solo le prime 100.',
+  projectImportFindingWebLinksOver:
+    '{count} schede hanno allegati che non possono diventare link web, o più di 50. Vengono esclusi.',
+  projectImportFindingFilesLinked:
+    "{count} schede hanno file caricati. Vengono collegati a Trello invece di essere copiati, e per aprirli serve l'accesso lì.",
+  projectImportFindingCustomFields: '{count} schede hanno valori di campi personalizzati, che non vengono importati.',
   projectImportFindingReleasesDropped:
     '{count} ticket devono essere risolti in più di una versione. Un elemento di lavoro ha una release, quindi ognuno va nella più recente.',
   projectImportFindingSprintsNotStarted:

@@ -99,6 +99,18 @@ type ImportField struct {
 	Value string `json:"value"`
 }
 
+// ImportChecklistEntry is one step of an issue's checklist
+type ImportChecklistEntry struct {
+	Text    string `json:"text"`
+	Checked bool   `json:"checked"`
+}
+
+// ImportWebLink is a web page an issue points to
+type ImportWebLink struct {
+	URL   string `json:"url"`
+	Title string `json:"title"`
+}
+
 // ImportItem is an issue of another tool in the shape every source is turned into before it becomes a work item
 type ImportItem struct {
 	// ID stays the same when the issue is moved, Key is what people call it
@@ -132,8 +144,30 @@ type ImportItem struct {
 	ParentKey string `json:"parentKey"`
 
 	Assignee *ImportPerson `json:"assignee"`
-	Reporter *ImportPerson `json:"reporter"`
-	Links    []ImportLink  `json:"links"`
+	// CoAssignees are those assigned besides Assignee, for a tool that allows several
+	CoAssignees []ImportPerson `json:"coAssignees,omitempty"`
+	Reporter    *ImportPerson  `json:"reporter"`
+	Links       []ImportLink   `json:"links"`
+
+	// StartDate and DueDate are zero when the issue has none
+	StartDate time.Time `json:"startDate"`
+	DueDate   time.Time `json:"dueDate"`
+	// Archived is set for an issue that was put away, which becomes an archived work item or is left out
+	Archived bool `json:"archived,omitempty"`
+
+	// Checklist and WebLinks are within a work item's limits. ChecklistCut counts the entries that were shortened to
+	// fit, ChecklistOver and WebLinksOver those left out.
+	Checklist     []ImportChecklistEntry `json:"checklist,omitempty"`
+	ChecklistCut  int                    `json:"checklistCut,omitempty"`
+	ChecklistOver int                    `json:"checklistOver,omitempty"`
+	WebLinks      []ImportWebLink        `json:"webLinks,omitempty"`
+	WebLinksOver  int                    `json:"webLinksOver,omitempty"`
+	// FilesLinked is how many of the web links are files the tool holds, which aren't copied
+	FilesLinked int `json:"filesLinked,omitempty"`
+	// CustomFieldsDropped is set when the issue has values of custom fields, which aren't imported
+	CustomFieldsDropped bool `json:"customFieldsDropped,omitempty"`
+	// CommentsMissing is set when the source says the issue has more comments than it gave
+	CommentsMissing bool `json:"commentsMissing,omitempty"`
 
 	// Sprints and Releases are all those the issue has been in, and is to be fixed in. A work item has one of each.
 	Sprints  []ImportSprint  `json:"sprints"`
@@ -208,6 +242,8 @@ type ImportCount struct {
 	IsSubTask bool `json:"isSubTask,omitempty"`
 	// Category is the category of a status
 	Category string `json:"category,omitempty"`
+	// ArchivedOnly is set for a status that only archived issues have, which needs no match when they are left out
+	ArchivedOnly bool `json:"archivedOnly,omitempty"`
 	// Rank is a priority's place in the other tool's own order, 1 being the highest, and 0 when that isn't known
 	Rank int `json:"rank,omitempty"`
 }
@@ -232,6 +268,12 @@ const (
 	ImportFindingSprintsNotStarted  = "SPRINTS_NOT_STARTED"
 	ImportFindingCommentsRestricted = "COMMENTS_RESTRICTED"
 	ImportFindingCommentsOver       = "COMMENTS_OVER"
+	ImportFindingCommentsMissing    = "COMMENTS_MISSING"
+	ImportFindingChecklistCut       = "CHECKLIST_CUT"
+	ImportFindingChecklistOver      = "CHECKLIST_OVER"
+	ImportFindingWebLinksOver       = "WEB_LINKS_OVER"
+	ImportFindingFilesLinked        = "FILES_LINKED"
+	ImportFindingCustomFields       = "CUSTOM_FIELDS_DROPPED"
 )
 
 // ImportFinding counts the issues something is true of
@@ -251,6 +293,8 @@ type ImportGroupCount struct {
 // ImportSummary is what a scan found, from which the person chooses how to import
 type ImportSummary struct {
 	Total int `json:"total"`
+	// Archived is how many of the issues are archived
+	Archived int `json:"archived,omitempty"`
 	// Comments is how many comments will be imported
 	Comments int `json:"comments"`
 	// Attachments is how many files the issues have, and AttachmentBytes how large they are altogether
@@ -326,6 +370,8 @@ type ImportMapping struct {
 	Fields map[string]string `json:"fields"`
 	// IncludeAttachments has the files of the issues copied too, which needs files to be kept outside the database
 	IncludeAttachments bool `json:"includeAttachments"`
+	// IncludeArchived has archived issues made as archived work items, they are left out otherwise
+	IncludeArchived bool `json:"includeArchived"`
 }
 
 // ImportPreview is what importing with a mapping would do
@@ -436,6 +482,10 @@ type ImportCommentPictures struct {
 const (
 	ImportProviderCSV     = "csv"
 	ImportProviderJiraXML = "jira_xml"
+	// ImportProviderTrello is a Trello board, and ImportTrelloBaseURL where its cards are, so that a card is known again
+	// however it was read
+	ImportProviderTrello = "trello"
+	ImportTrelloBaseURL  = "https://trello.com"
 )
 
 // the most an uploaded file of issues may be, in bytes

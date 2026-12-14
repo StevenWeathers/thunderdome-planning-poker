@@ -3131,6 +3131,21 @@ const fa: Translation = {
   projectImportStatePlanned: 'برنامه‌ریزی‌شده',
   projectImportStateReleased: 'منتشرشده',
   projectImportStateUpcoming: 'پیش‌رو',
+  projectImportSourceTrello: 'فایل برد Trello',
+  projectImportTrelloIntro:
+    'خروجی JSON یک برد Trello تا ۱۰ مگابایت: در منوی برد «چاپ، خروجی و اشتراک‌گذاری» و سپس «خروجی به صورت JSON» را انتخاب کنید. فایل‌های پیوست کارت‌ها به پیوند وب تبدیل می‌شوند و می‌توان کارت‌های بایگانی‌شده را کنار گذاشت.',
+  projectImportFileTrello: 'فایل JSON برد Trello',
+  projectImportArchived: 'کارت‌های بایگانی‌شده',
+  projectImportArchivedInclude: '{count} کارت بایگانی‌شده به صورت آیتم کاری بایگانی‌شده وارد شوند',
+  projectImportFindingCommentsMissing:
+    '{count} کارت نظرهای بیشتری از آنچه در خروجی هست دارند. Trello فقط فعالیت‌های اخیر برد را خروجی می‌دهد.',
+  projectImportFindingChecklistCut: '{count} کارت موردهای چک‌لیست بیش از ۲۵۵ نویسه دارند که کوتاه می‌شوند.',
+  projectImportFindingChecklistOver: '{count} کارت بیش از ۱۰۰ مورد چک‌لیست دارند. فقط ۱۰۰ مورد اول نگه داشته می‌شوند.',
+  projectImportFindingWebLinksOver:
+    '{count} کارت پیوست‌هایی دارند که نمی‌توانند پیوند وب شوند، یا بیش از ۵۰ پیوست دارند. این موارد کنار گذاشته می‌شوند.',
+  projectImportFindingFilesLinked:
+    '{count} کارت فایل بارگذاری‌شده دارند. این فایل‌ها کپی نمی‌شوند و به Trello پیوند داده می‌شوند و باز کردن آن‌ها به دسترسی در آنجا نیاز دارد.',
+  projectImportFindingCustomFields: '{count} کارت مقدار فیلد سفارشی دارند که وارد نمی‌شوند.',
   projectImportFindingReleasesDropped:
     '{count} مسئله باید در بیش از یک نسخه رفع شوند. هر آیتم کاری یک انتشار دارد، پس هرکدام در جدیدترین قرار می‌گیرد.',
   projectImportFindingSprintsNotStarted:

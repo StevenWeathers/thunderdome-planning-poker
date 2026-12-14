@@ -3166,6 +3166,23 @@ const pt: Translation = {
   projectImportStatePlanned: 'planejado',
   projectImportStateReleased: 'lançada',
   projectImportStateUpcoming: 'próxima',
+  projectImportSourceTrello: 'Ficheiro de quadro Trello',
+  projectImportTrelloIntro:
+    'Uma exportação JSON de um quadro Trello, até 10 MB: no menu do quadro escolha Imprimir, exportar e partilhar e depois Exportar como JSON. Os ficheiros anexados aos cartões passam a ligações web, e os cartões arquivados podem ser deixados de fora.',
+  projectImportFileTrello: 'Ficheiro JSON do quadro Trello',
+  projectImportArchived: 'Cartões arquivados',
+  projectImportArchivedInclude: 'Importar os {count} cartões arquivados como itens de trabalho arquivados',
+  projectImportFindingCommentsMissing:
+    '{count} cartões têm mais comentários do que a exportação contém. O Trello só exporta a atividade mais recente de um quadro.',
+  projectImportFindingChecklistCut:
+    '{count} cartões têm itens de checklist com mais de 255 caracteres, que são cortados.',
+  projectImportFindingChecklistOver:
+    '{count} cartões têm mais de 100 itens de checklist. Só os primeiros 100 são mantidos.',
+  projectImportFindingWebLinksOver:
+    '{count} cartões têm anexos que não podem passar a ligações web, ou mais de 50. São deixados de fora.',
+  projectImportFindingFilesLinked:
+    '{count} cartões têm ficheiros carregados. São ligados ao Trello em vez de copiados, e abri-los requer acesso lá.',
+  projectImportFindingCustomFields: '{count} cartões têm valores em campos personalizados, que não são importados.',
   projectImportFindingReleasesDropped:
     '{count} tarefas devem ser corrigidas em mais de uma versão. Um item de trabalho tem uma versão, então cada um vai para a mais recente.',
   projectImportFindingSprintsNotStarted:

@@ -46,6 +46,7 @@
     people: {},
     fields: {},
     includeAttachments: false,
+    includeArchived: false,
   });
   // what saving the choices says importing would do, until a choice is changed
   let preview = $state<ImportPreview | null>(null);
@@ -60,9 +61,12 @@
   const sprints = $derived(summary.sprints ?? []);
   const releases = $derived(summary.releases ?? []);
   const base = $derived(`/api/projects/${projectId}/imports/${projectImport.id}`);
+  const archived = $derived(summary.archived ?? 0);
+  // a status that only archived issues have needs no match when they are left out
+  const statuses = $derived(summary.statuses.filter(s => mapping.includeArchived || !s.archivedOnly));
   // every type and status the issues use needs an entry before the choices can be saved
   const complete = $derived(
-    summary.types.every(t => mapping.types[t.name]) && summary.statuses.every(s => mapping.statuses[s.name]),
+    summary.types.every(t => mapping.types[t.name]) && statuses.every(s => mapping.statuses[s.name]),
   );
 
   // an entry can be made for a name the project has none for, and a type only where it isn't an epic or sub-task
@@ -104,6 +108,8 @@
           fields: { ...chosen.fields },
           // chosen before, or on where there are files to copy
           includeAttachments: canCopyFiles ? (options.saved?.includeAttachments ?? true) : false,
+          // nothing is left out unless it is asked for
+          includeArchived: archived > 0 ? (options.saved?.includeArchived ?? true) : false,
         };
       })
       .catch(fail);
@@ -141,6 +147,12 @@
     SPRINTS_NOT_STARTED: count => $LL.projectImportFindingSprintsNotStarted({ count }),
     COMMENTS_RESTRICTED: count => $LL.projectImportFindingCommentsRestricted({ count }),
     COMMENTS_OVER: count => $LL.projectImportFindingCommentsOver({ count }),
+    COMMENTS_MISSING: count => $LL.projectImportFindingCommentsMissing({ count }),
+    CHECKLIST_CUT: count => $LL.projectImportFindingChecklistCut({ count }),
+    CHECKLIST_OVER: count => $LL.projectImportFindingChecklistOver({ count }),
+    WEB_LINKS_OVER: count => $LL.projectImportFindingWebLinksOver({ count }),
+    FILES_LINKED: count => $LL.projectImportFindingFilesLinked({ count }),
+    CUSTOM_FIELDS_DROPPED: count => $LL.projectImportFindingCustomFields({ count }),
   };
 </script>
 
@@ -181,7 +193,7 @@
     <section>
       <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportStatuses()}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
-        {#each summary.statuses as status (status.name)}
+        {#each statuses as status (status.name)}
           <label class="flex flex-col gap-1 text-gray-700 dark:text-gray-300">
             <span>{status.name} <span class="text-sm">({$LL.projectImportIssues({ count: status.count })})</span></span>
             <SelectInput bind:value={mapping.statuses[status.name]} onchange={choose} data-testid="map-status-{status.name}">
@@ -274,6 +286,22 @@
             </label>
           {/each}
         </div>
+      </section>
+    {/if}
+
+    {#if archived > 0}
+      <section data-testid="import-archived">
+        <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{$LL.projectImportArchived()}</h3>
+        <label class="mt-1 flex items-start gap-2 text-gray-700 dark:text-gray-300">
+          <input
+            type="checkbox"
+            class="mt-1"
+            bind:checked={mapping.includeArchived}
+            onchange={choose}
+            data-testid="import-include-archived"
+          />
+          <span>{$LL.projectImportArchivedInclude({ count: archived })}</span>
+        </label>
       </section>
     {/if}
 
@@ -403,7 +431,7 @@
           {$LL.projectImportPreview()}
         </HollowButton>
         <SolidButton onClick={run} disabled={!preview || working || !canRun} testid="import-run">
-          {$LL.projectImportRun({ count: preview?.create ?? summary.total })}
+          {$LL.projectImportRun({ count: preview?.create ?? summary.total - (mapping.includeArchived ? 0 : archived) })}
         </SolidButton>
       </div>
     </div>

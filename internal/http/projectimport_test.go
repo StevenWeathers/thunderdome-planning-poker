@@ -26,6 +26,7 @@ type importSvcStub struct {
 	run       []string
 	canCreate bool
 	fileItems []thunderdome.ImportItem
+	source    thunderdome.ProjectImport
 }
 
 func (s *importSvcStub) StartImport(_ context.Context, actor integration.Actor, projectID string, connectionID string,
@@ -332,10 +333,11 @@ func TestProjectImportEntriesMayBeMadeBy(t *testing.T) {
 	}
 }
 
-func (s *importSvcStub) StartFileImport(_ context.Context, actor integration.Actor, projectID string, provider string,
-	items []thunderdome.ImportItem,
+func (s *importSvcStub) StartFileImport(_ context.Context, actor integration.Actor, projectID string,
+	source thunderdome.ProjectImport, items []thunderdome.ImportItem,
 ) (thunderdome.ProjectImport, error) {
-	s.started = append(s.started, actor.UserID, projectID, provider)
+	s.started = append(s.started, actor.UserID, projectID, source.Provider)
+	s.source = source
 	s.fileItems = items
 
 	return thunderdome.ProjectImport{ID: childID, State: thunderdome.ImportStateReady}, s.err
@@ -363,6 +365,9 @@ func TestProjectImportFileStart(t *testing.T) {
 			want: http.StatusCreated, wantItems: 2, wantProvider: thunderdome.ImportProviderCSV},
 		{name: "a Jira XML export", format: "jira_xml", body: xml, xmlAllowed: true, subscribed: true, subscriptions: true,
 			want: http.StatusCreated, wantItems: 1, wantProvider: thunderdome.ImportProviderJiraXML},
+		{name: "a Trello board export", format: "trello_json", body: `{"name":"Board","lists":[],"cards":[{"id":"c1","name":"S"}]}`,
+			want: http.StatusCreated, wantItems: 1, wantProvider: thunderdome.ImportProviderTrello},
+		{name: "JSON that is not a Trello export", format: "trello_json", body: `{"name":"Board"}`, want: http.StatusBadRequest},
 		{name: "Jira XML import turned off", format: "jira_xml", body: xml, csvAllowed: true, subscribed: true,
 			want: http.StatusForbidden},
 		{name: "XML that is not an export", format: "jira_xml", body: "<html/>", xmlAllowed: true, want: http.StatusBadRequest},
@@ -398,6 +403,10 @@ func TestProjectImportFileStart(t *testing.T) {
 			assert.Len(t, stub.fileItems, tt.wantItems)
 			if tt.wantItems > 0 {
 				assert.Equal(t, []string{ownerUserID, scopeItemID, tt.wantProvider}, stub.started)
+				if tt.wantProvider == thunderdome.ImportProviderTrello {
+					assert.Equal(t, thunderdome.ImportTrelloBaseURL, stub.source.BaseURL)
+					assert.Equal(t, "Board", stub.source.ContainerKey)
+				}
 			} else {
 				assert.Empty(t, stub.started)
 			}

@@ -7,6 +7,8 @@ export interface ImportCount {
   count: number;
   isSubTask?: boolean;
   category?: string;
+  /** a status that only archived issues have */
+  archivedOnly?: boolean;
 }
 
 export interface ImportPerson {
@@ -30,6 +32,8 @@ export interface ImportGroupCount {
 
 export interface ImportSummary {
   total: number;
+  /** how many of the issues are archived */
+  archived?: number;
   comments: number;
   /** how many files the issues have, and how large they are altogether in bytes */
   attachments?: number;
@@ -57,6 +61,8 @@ export interface ImportMapping {
   fields?: Record<string, string>;
   /** have the files attached to the issues copied too */
   includeAttachments?: boolean;
+  /** have archived issues made as archived work items, rather than left out */
+  includeArchived?: boolean;
 }
 
 export interface ImportProgress {

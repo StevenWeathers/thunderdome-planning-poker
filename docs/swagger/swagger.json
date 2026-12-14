@@ -32627,7 +32627,7 @@
         },
         "/projects/{projectId}/imports/file": {
             "post": {
-                "description": "starts importing the issues of a CSV file, or of a Jira XML export, into a project. The file is\nthe request body, up to 10 MB, and the issues are staged to be looked at before anything is written.\nA project has one import at a time. Needs the project's owner to be subscribed. API keys can't be\nused.",
+                "description": "starts importing the issues of a CSV file, of a Jira XML export or of a Trello board's JSON export. The file is\nthe request body, up to 10 MB, and the issues are staged to be looked at before anything is written.\nA project has one import at a time. Needs the project's owner to be subscribed. API keys can't be\nused.",
                 "consumes": [
                     "application/octet-stream"
                 ],
@@ -32649,7 +32649,8 @@
                     {
                         "enum": [
                             "csv",
-                            "jira_xml"
+                            "jira_xml",
+                            "trello_json"
                         ],
                         "type": "string",
                         "description": "the kind of file",
@@ -69459,6 +69460,10 @@
         "thunderdome.ImportCount": {
             "type": "object",
             "properties": {
+                "archivedOnly": {
+                    "description": "ArchivedOnly is set for a status that only archived issues have, which needs no match when they are left out",
+                    "type": "boolean"
+                },
                 "category": {
                     "description": "Category is the category of a status",
                     "type": "string"
@@ -69514,6 +69519,10 @@
                     "additionalProperties": {
                         "type": "string"
                     }
+                },
+                "includeArchived": {
+                    "description": "IncludeArchived has archived issues made as archived work items, they are left out otherwise",
+                    "type": "boolean"
                 },
                 "includeAttachments": {
                     "description": "IncludeAttachments has the files of the issues copied too, which needs files to be kept outside the database",
@@ -69708,6 +69717,10 @@
         "thunderdome.ImportSummary": {
             "type": "object",
             "properties": {
+                "archived": {
+                    "description": "Archived is how many of the issues are archived",
+                    "type": "integer"
+                },
                 "attachmentBytes": {
                     "type": "integer"
                 },
