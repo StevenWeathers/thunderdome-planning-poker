@@ -2070,6 +2070,10 @@ const it: Translation = {
   wikiImportNoConnection: 'Non hai alcuna connessione Confluence funzionante.',
   wikiImportUnavailable:
     'Al momento non è stato possibile leggere da Confluence, quindi non è stato importato nulla. Riprova più tardi.',
+  wikiLiveWriting: 'Stanno scrivendo anche: {names:string}',
+  wikiLiveReconnecting: 'Riconnessione in corso. Le tue modifiche saranno condivise al ritorno.',
+  wikiLiveAlone: 'Ora scrivi da solo. Il testo è conservato e il salvataggio ti avvisa se altri hanno salvato prima.',
+  wikiLiveSaved: '{name:string} ha salvato questa pagina.',
   wikiImportConfluence: 'Importa da Confluence',
   wikiImportConfluenceHint:
     'In Confluence, esporta uno spazio come HTML e carica qui lo zip. Le sue pagine, immagini e allegati vengono aggiunti a questo wiki, accanto alle pagine già presenti. Le macro senza equivalente in Thunderdome restano come testo.',

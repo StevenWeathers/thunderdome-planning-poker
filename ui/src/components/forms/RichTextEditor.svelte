@@ -26,6 +26,7 @@
     LINK_PATTERN,
     TEXT_COLORS,
     createRichTextEditor,
+    type Collaboration,
     type BlockType,
     type ListType,
     type MentionKey,
@@ -38,6 +39,8 @@
   import LL from '../../i18n/i18n-svelte';
 
   interface Props {
+    /** others writing the same page */
+    collab?: Collaboration;
     /** the HTML to start with, later changes are not read */
     content?: string;
     /** the accessible name of the text box */
@@ -62,7 +65,7 @@
     fullPage?: boolean;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab }: Props = $props();
 
   const listId = $props.id();
   // what follows the @ or / at the cursor, null when there is none
@@ -226,6 +229,7 @@
 
   let root = $state<HTMLDivElement>()!;
   let editor: ReturnType<typeof createRichTextEditor> | undefined;
+  let cursors = $state<HTMLElement>();
   let current = $state<RichTextState>({
     blockType: 'paragraph',
     codeLanguage: '',
@@ -407,6 +411,8 @@
   onMount(() => {
     editor = createRichTextEditor(root, {
       content: untrack(() => content),
+      collab: untrack(() => collab),
+      cursors,
       onChange: html => onChange(html),
       onState: state => (current = state),
       onFiles: takeFiles,
@@ -834,6 +840,10 @@
       aria-controls={suggestions.length ? listId : undefined}
       aria-activedescendant={suggestions.length ? `${listId}-${suggestions[active]?.id}` : undefined}
     ></div>
+    {#if collab}
+      <!-- others' cursors, which Lexical places from here -->
+      <div bind:this={cursors} aria-hidden="true"></div>
+    {/if}
     {#if fullPage}
       <BlockHandle {root} onMove={(from, to) => editor?.moveBlock(from, to)} />
     {/if}

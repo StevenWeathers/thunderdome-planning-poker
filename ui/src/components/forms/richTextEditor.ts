@@ -165,6 +165,9 @@ const PAGE_PATTERN = /(^|[^[])\[\[([^[\]\n]{0,60})$/;
 export type MentionKey = 'ArrowDown' | 'ArrowUp' | 'Enter' | 'Tab' | 'Escape';
 
 interface Options {
+  /** others writing the same page, content then only starts their document */
+  collab?: Collaboration;
+  cursors?: HTMLElement;
   content: string;
   /** receives the HTML after each change, empty when nothing is written */
   onChange: (html: string) => void;
@@ -430,12 +433,21 @@ const KeepColorsRule = defineImportRule({
   },
 });
 
-/** attaches a Lexical editor to the element, returning what the toolbar needs */
-export function createRichTextEditor(
-  root: HTMLElement,
-  { content, onChange, onState, onFiles, onMention, onCommand, onPageLink, onMentionKey }: Options,
-) {
-  const editor = buildEditorFromExtensions(
+/** binds an editor to a document that others are writing too */
+export interface Collaboration {
+  /**
+   * attach binds the editor, which starts empty. seed makes an editor aside holding what was saved, and cursors is
+   * where others' cursors are drawn. Returns what undoes it.
+   */
+  attach(
+    editor: LexicalEditor,
+    seed: () => { editor: LexicalEditor; fill: () => void; html: () => string },
+    cursors: HTMLElement | null,
+  ): () => void;
+}
+
+function buildEditor(initial: (() => void) | null, history: boolean) {
+  return buildEditorFromExtensions(
     defineExtension({
       name: 'thunderdome/rich-text',
       namespace: 'thunderdome',
@@ -454,7 +466,7 @@ export function createRichTextEditor(
       },
       dependencies: [
         RichTextExtension,
-        HistoryExtension,
+        ...(history ? [HistoryExtension] : []),
         ListExtension,
         CheckListExtension,
         CodeExtension,
@@ -479,12 +491,21 @@ export function createRichTextEditor(
           ],
         }),
       ],
-      $initialEditorState: () => $importContent(content),
+      $initialEditorState: initial,
     }),
   );
+}
+
+/** attaches a Lexical editor to the element, returning what the toolbar needs */
+export function createRichTextEditor(
+  root: HTMLElement,
+  { content, onChange, onState, onFiles, onMention, onCommand, onPageLink, onMentionKey, collab, cursors }: Options,
+) {
+  // a shared page starts empty, its document fills it, and undoing is only of one's own changes there
+  const editor = collab ? buildEditor(null, false) : buildEditor(() => $importContent(content), true);
   editor.setRootElement(root);
 
-  const unregister = editor.registerUpdateListener(({ editorState, dirtyElements, dirtyLeaves }) => {
+  const unregister = editor.registerUpdateListener(({ editorState, dirtyElements, dirtyLeaves, tags }) => {
     editorState.read(
       () => {
         const empty = $isEmpty();
@@ -500,7 +521,8 @@ export function createRichTextEditor(
       { editor },
     );
     // a node transform would rewrite every saved entry as it opens, so only what was just typed is looked at
-    if (dirtyLeaves.size > 0) {
+    // what others type is theirs to convert
+    if (dirtyLeaves.size > 0 && !tags.has('collaboration') && !tags.has('historic')) {
       editor.update(() => {
         dirtyLeaves.forEach(key => {
           const node = $getNodeByKey(key);
@@ -513,6 +535,24 @@ export function createRichTextEditor(
   });
 
   const unregisterShortcuts = registerMarkdownShortcuts(editor, MARKDOWN_SHORTCUTS);
+
+  const detach = collab?.attach(
+    editor,
+    () => {
+      const aside = buildEditor(null, false);
+
+      return {
+        editor: aside,
+        fill: () => aside.update(() => $importContent(content), { discrete: true }),
+        // as this editor would give it back
+        html: () =>
+          aside
+            .getEditorState()
+            .read(() => ($isEmpty() ? '' : plainCode($generateHtmlFromNodes(aside, null))), { editor: aside }),
+      };
+    },
+    cursors ?? null,
+  );
 
   const unregisterFiles = editor.registerCommand(
     DRAG_DROP_PASTE,
@@ -785,6 +825,7 @@ export function createRichTextEditor(
     setLink: (url: string | null) => editor.dispatchCommand(TOGGLE_LINK_COMMAND, url),
     focus: () => editor.focus(),
     destroy() {
+      detach?.();
       unregister();
       unregisterShortcuts();
       unregisterFiles();

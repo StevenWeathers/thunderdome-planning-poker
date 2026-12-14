@@ -41,6 +41,7 @@
     "@lexical/rich-text": "^0.53.0",
     "@lexical/selection": "^0.53.0",
     "@lexical/table": "^0.53.0",
+    "@lexical/yjs": "^0.53.0",
     "@lucide/svelte": "^1.81.0",
     "compute-scroll-into-view": "^4.0.0",
     "d3-scale": "^4.0.3",
@@ -50,7 +51,9 @@
     "lexical": "^0.53.0",
     "prismjs": "^1.30.0",
     "snapsvg-cjs": "^0.0.6",
-    "svelte-dnd-action": "^0.9.81"
+    "svelte-dnd-action": "^0.9.81",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.2",

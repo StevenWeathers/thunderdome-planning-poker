@@ -178,6 +178,8 @@ type Service struct {
 	projectLive projectBroadcaster
 	// projectDrags holds the work items people are dragging, set by New
 	projectDrags projectDragLocks
+	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis
+	wikiLive wikiLiveSvc
 	// outbound calls other tools, set by New
 	outbound *http.Client
 	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New

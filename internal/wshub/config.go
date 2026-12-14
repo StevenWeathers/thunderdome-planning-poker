@@ -19,6 +19,8 @@ type Config struct {
 	// ReportEventErrors sends an event_error event to a client whose event a handler refused, for clients that
 	// handle it. Other rooms keep dropping refused events silently.
 	ReportEventErrors bool
+	// MaxMessageBytes is the largest message a client may send, the hub's own limit when zero
+	MaxMessageBytes int64
 }
 
 // WriteWait returns the write wait duration.

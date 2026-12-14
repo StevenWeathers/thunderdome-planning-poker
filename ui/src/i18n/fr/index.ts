@@ -2080,6 +2080,11 @@ const fr: Translation = {
     'Choisissez un espace pour ajouter ses pages, images et pièces jointes à ce wiki, à côté des pages existantes. Les macros sans équivalent dans Thunderdome sont conservées sous forme de texte.',
   wikiImportNoConnection: "Vous n'avez aucune connexion Confluence fonctionnelle.",
   wikiImportUnavailable: "Impossible de lire Confluence pour le moment : rien n'a été importé. Réessayez plus tard.",
+  wikiLiveWriting: 'Écrivent aussi : {names:string}',
+  wikiLiveReconnecting: 'Reconnexion en cours. Vos modifications seront partagées à votre retour.',
+  wikiLiveAlone:
+    "Vous écrivez désormais seul. Votre texte est conservé et l'enregistrement vous avertit si d'autres ont enregistré avant.",
+  wikiLiveSaved: '{name:string} a enregistré cette page.',
   wikiImportConfluence: 'Importer depuis Confluence',
   wikiImportConfluenceHint:
     'Dans Confluence, exportez un espace au format HTML et déposez le zip ici. Ses pages, images et pièces jointes sont ajoutées à ce wiki, à côté des pages existantes. Les macros sans équivalent dans Thunderdome sont conservées sous forme de texte.',
