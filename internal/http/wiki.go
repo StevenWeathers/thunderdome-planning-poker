@@ -40,6 +40,12 @@ type wikiConvertRequestBody struct {
 	BodyHTML string `json:"bodyHtml"`
 }
 
+type wikiAttachmentSettings struct {
+	// CanUpload is false for viewers, and where subscriptions are on and the owner isn't subscribed
+	CanUpload    bool  `json:"canUpload"`
+	MaxFileBytes int64 `json:"maxFileBytes"`
+}
+
 type wikiConversion struct {
 	Markdown string `json:"markdown"`
 	// Lost is what of the rich text Markdown couldn't hold
@@ -65,37 +71,53 @@ type wikiPageMoveRequestBody struct {
 // wikiBodyPath matches the routes that save, preview or convert a page or upload an image, which take a larger body than other JSON
 // requests and apply their own limits after confirming who is asking
 var wikiBodyPath = regexp.MustCompile(`^/api/(projects/[^/]+|teams/[^/]+|organizations/[^/]+(?:/departments/[^/]+)?(?:/teams/[^/]+)?)` +
-	`/wiki/(pages|pages/[^/]+|preview|convert|files)$`)
+	`/wiki/(pages|pages/[^/]+|preview|convert|files|attachments)$`)
 
-// wikiBody says whether the request carries a page or uploads an image, and whether to a wiki
-func wikiBody(r *http.Request, prefix string) (page bool, image bool, project bool) {
+// wikiUpload is what a request to a wiki carries that may be larger than other requests
+type wikiUpload int
+
+const (
+	wikiUploadNone wikiUpload = iota
+	wikiUploadPage
+	wikiUploadImage
+	wikiUploadFile
+)
+
+// wikiBody says what larger thing the request carries to a wiki, and whether the wiki is a project's
+func wikiBody(r *http.Request, prefix string) (upload wikiUpload, project bool) {
 	rest, ok := strings.CutPrefix(r.URL.Path, prefix)
 	if !ok {
-		return false, false, false
+		return wikiUploadNone, false
 	}
 	found := wikiBodyPath.FindStringSubmatch(rest)
 	if found == nil {
-		return false, false, false
+		return wikiUploadNone, false
 	}
-	project = strings.HasPrefix(found[1], "projects/")
+	method, kind := http.MethodPost, wikiUploadPage
 	switch found[2] {
 	case "files":
-		image = r.Method == http.MethodPost
+		kind = wikiUploadImage
+	case "attachments":
+		kind = wikiUploadFile
 	case "pages", "preview", "convert":
-		page = r.Method == http.MethodPost
 	default:
-		page = r.Method == http.MethodPut
+		method = http.MethodPut
+	}
+	if r.Method != method {
+		return wikiUploadNone, false
 	}
 
-	return page, image, project
+	return kind, strings.HasPrefix(found[1], "projects/")
 }
 
 // isWikiBody matches the requests to the wikis the instance has that take a larger body
 func (s *Service) isWikiBody(r *http.Request, prefix string) bool {
-	page, image, project := wikiBody(r, prefix)
+	upload, project := wikiBody(r, prefix)
+	taken := upload == wikiUploadPage ||
+		(upload == wikiUploadImage && s.Config.FeatureProjectImageUploads) ||
+		(upload == wikiUploadFile && s.Config.FeatureProjectAttachments)
 
-	return (page || (image && s.Config.FeatureProjectImageUploads)) &&
-		s.Config.FeatureWiki && (!project || s.Config.FeatureProject)
+	return taken && s.Config.FeatureWiki && (!project || s.Config.FeatureProject)
 }
 
 // decodeWikiPage reads and validates a request that saves a page, answering for itself when it can't
@@ -734,23 +756,202 @@ func (s *Service) handleWikiPagePurge(pathName string) http.HandlerFunc {
 	}
 }
 
-// wikiImagesLimit is the most the images counting towards the same total as the wiki's may take up
-func (s *Service) wikiImagesLimit(r *http.Request, scope thunderdome.WikiScope) (int64, error) {
+// wikiIsPaid says whether the wiki's owner has a subscription, or the instance doesn't require one
+func (s *Service) wikiIsPaid(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
 	ctx := r.Context()
-	if scope.ProjectID != "" {
-		return s.projectImagesLimit(ctx, scope.ProjectID)
+	switch {
+	case scope.ProjectID != "":
+		return s.projectIsPaid(ctx, scope.ProjectID)
+	case !s.Config.SubscriptionsEnabled:
+		return true, nil
+	case scope.TeamID != "":
+		return s.TeamDataSvc.TeamIsSubscribed(ctx, scope.TeamID)
+	default:
+		// a department is covered by its organization's subscription
+		return s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
+	}
+}
+
+// canAttachWikiFiles reports whether the wiki may take new files, which needs a subscription when subscriptions are on.
+// Global admins always may, as with work item attachments.
+func (s *Service) canAttachWikiFiles(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
+	if userType, _ := r.Context().Value(contextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return true, nil
 	}
 
-	paid := !s.Config.SubscriptionsEnabled
-	var err error
-	if !paid {
-		if scope.TeamID != "" {
-			paid, err = s.TeamDataSvc.TeamIsSubscribed(ctx, scope.TeamID)
-		} else {
-			// a department is covered by its organization's subscription
-			paid, err = s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
+	return s.wikiIsPaid(r, scope)
+}
+
+// handleGetWikiAttachments says whether files can be added to a wiki
+//
+//	@Summary		Get Wiki File Settings
+//	@Description	whether files can be added to the wiki, which needs a subscription where the instance requires one,
+//	@Description	and the largest one may be
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Success		200				{object}	standardJsonResponse{data=wikiAttachmentSettings}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/attachments [get]
+//	@Router			/teams/{teamId}/wiki/attachments [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/attachments [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/attachments [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/attachments [get]
+//	@Router			/organizations/{orgId}/wiki/attachments [get]
+func (s *Service) handleGetWikiAttachments(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
 		}
+		canUpload, err := s.canAttachWikiFiles(r, access.scope)
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki file settings", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, wikiAttachmentSettings{
+			CanUpload: canUpload && !access.viewer, MaxFileBytes: s.Config.AttachmentMaxBytes,
+		}, nil)
 	}
+}
+
+// handleWikiAttachmentUpload stores a file for the pages of a wiki to link to
+//
+//	@Summary		Upload Wiki File
+//	@Description	stores the file sent as the request body, with its name in the name query parameter, for pages to link
+//	@Description	to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+//	@Description	attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+//	@Description	those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+//	@Description	subscriptions are on, only for subscribed owners.
+//	@Tags			wiki
+//	@Accept			octet-stream
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			name			query		string	true	"the file name"
+//	@Param			file			body		string	true	"the file"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiAttachment}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		413				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/attachments [post]
+//	@Router			/teams/{teamId}/wiki/attachments [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/attachments [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/attachments [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/attachments [post]
+//	@Router			/organizations/{orgId}/wiki/attachments [post]
+func (s *Service) handleWikiAttachmentUpload(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		// before reading the body, which can be large
+		canUpload, err := s.canAttachWikiFiles(r, access.scope)
+		if err != nil {
+			s.wikiFailure(w, r, "upload wiki file", err)
+			return
+		}
+		if !canUpload {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
+			return
+		}
+		file, err := s.readAttachmentUpload(w, r)
+		if err != nil {
+			s.workItemFailure(w, r, "upload wiki file", err)
+			return
+		}
+
+		ctx := r.Context()
+		wikiID, err := s.WikiDataSvc.EnsureWiki(ctx, access.scope)
+		if err != nil {
+			s.wikiFailure(w, r, "create wiki", err)
+			return
+		}
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+		id, err := s.WikiDataSvc.CreateAttachment(ctx, access.scope, wikiID, userID, file,
+			s.Config.ProjectAttachmentsMaxBytes)
+		if err != nil {
+			s.workItemFailure(w, r, "upload wiki file", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, thunderdome.WikiAttachment{
+			ID: id, Name: file.Name, ContentType: file.ContentType, Size: int64(len(file.Data)),
+		}, nil)
+	}
+}
+
+// handleGetWikiAttachment sends one of a wiki's files as a download
+//
+//	@Summary		Download Wiki File
+//	@Description	downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+//	@Description	download, never to be shown in a page.
+//	@Tags			wiki
+//	@Produce		octet-stream
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			fileId			path		string	true	"the file ID"
+//	@Success		200				{file}		file
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/attachments/{fileId} [get]
+//	@Router			/teams/{teamId}/wiki/attachments/{fileId} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/attachments/{fileId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/attachments/{fileId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/attachments/{fileId} [get]
+//	@Router			/organizations/{orgId}/wiki/attachments/{fileId} [get]
+func (s *Service) handleGetWikiAttachment(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "fileId")
+		if !ok {
+			return
+		}
+
+		wikiID, err := s.WikiDataSvc.WikiID(r.Context(), access.scope)
+		if err == nil && wikiID == "" {
+			err = thunderdome.ErrAttachmentNotFound
+		}
+		var file *thunderdome.WikiAttachment
+		var data []byte
+		if err == nil {
+			file, data, err = s.WikiDataSvc.GetAttachment(r.Context(), wikiID, ids[0])
+		}
+		if err != nil {
+			s.workItemFailure(w, r, "download wiki file", err)
+			return
+		}
+
+		serveDownload(w, file.Name, file.ContentType, data)
+	}
+}
+
+// wikiImagesLimit is the most the images counting towards the same total as the wiki's may take up
+func (s *Service) wikiImagesLimit(r *http.Request, scope thunderdome.WikiScope) (int64, error) {
+	if scope.ProjectID != "" {
+		return s.projectImagesLimit(r.Context(), scope.ProjectID)
+	}
+
+	paid, err := s.wikiIsPaid(r, scope)
 	if err != nil || !paid {
 		return thunderdome.ProjectImagesMaxFreeBytes, err
 	}
@@ -1034,5 +1235,12 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+files+"/{imageId}", member(s.handleGetWikiImage(pathName)))
 	if s.Config.FeatureProjectImageUploads {
 		router.Handle("POST "+files, member(s.handleWikiImageUpload(pathName)))
+	}
+	// as with images, files already added stay readable when adding them is turned off
+	attachments := path + "/attachments"
+	router.Handle("GET "+attachments+"/{fileId}", member(s.handleGetWikiAttachment(pathName)))
+	if s.Config.FeatureProjectAttachments {
+		router.Handle("GET "+attachments, member(s.handleGetWikiAttachments(pathName)))
+		router.Handle("POST "+attachments, member(s.handleWikiAttachmentUpload(pathName)))
 	}
 }

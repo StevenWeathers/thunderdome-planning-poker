@@ -123,6 +123,14 @@ type WikiPageVersion struct {
 	BodyHTML string `json:"bodyHtml"`
 }
 
+// WikiAttachment is a file put into a wiki's pages, which is checked as a work item's attachments are
+type WikiAttachment struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	ContentType string `json:"contentType"`
+	Size        int64  `json:"size"`
+}
+
 // WikiTrashedPage is a page that was deleted, along with those that were under it then
 type WikiTrashedPage struct {
 	ID    string `json:"id"`

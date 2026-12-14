@@ -9,6 +9,17 @@ export type WikiPageSummary = {
 
 export type WikiFormat = 'rich' | 'markdown';
 
+/** a stored file, as a page links to it */
+export type UploadedFile = {
+  url: string;
+  name: string;
+};
+
+export type WikiFileSettings = {
+  canUpload: boolean;
+  maxFileBytes: number;
+};
+
 /** what a page is written as: rich text's HTML, or a Markdown page's source */
 export type WikiContent = {
   format: WikiFormat;

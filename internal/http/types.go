@@ -1335,4 +1335,8 @@ type WikiDataSvc interface {
 	PurgePage(ctx context.Context, wikiID string, pageID string) error
 	CreateImage(ctx context.Context, scope thunderdome.WikiScope, wikiID string, userID string, image thunderdome.ProjectImage, maxTotalBytes int64) (string, error)
 	GetImage(ctx context.Context, wikiID string, imageID string) (*thunderdome.ProjectImage, error)
+	// CreateAttachment stores a checked file in the owner's wiki, unless the files counting towards the same total
+	// would then take up more than maxTotalBytes
+	CreateAttachment(ctx context.Context, scope thunderdome.WikiScope, wikiID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (string, error)
+	GetAttachment(ctx context.Context, wikiID string, fileID string) (*thunderdome.WikiAttachment, []byte, error)
 }

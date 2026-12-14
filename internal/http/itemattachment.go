@@ -111,28 +111,7 @@ func (s *Service) handleItemAttachmentUpload() http.HandlerFunc {
 			return
 		}
 
-		// other sites can't send this content type without the browser asking first, as they can plain text
-		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || mediaType != "application/octet-stream" {
-			s.workItemFailure(w, r, "attach file", thunderdome.ErrAttachmentInvalid)
-			return
-		}
-
-		_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(imageTransferTimeout))
-		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, s.Config.AttachmentMaxBytes))
-		if err != nil {
-			var tooLarge *http.MaxBytesError
-			if errors.As(err, &tooLarge) {
-				err = thunderdome.ErrAttachmentTooLarge
-			} else {
-				err = thunderdome.ErrAttachmentInvalid
-			}
-			s.workItemFailure(w, r, "attach file", err)
-			return
-		}
-
-		// the bytes have to be the kind of file the name says
-		file, err := thunderdome.NewItemAttachmentFile(r.URL.Query().Get("name"), data, s.Config.AttachmentMaxBytes)
+		file, err := s.readAttachmentUpload(w, r)
 		if err != nil {
 			s.workItemFailure(w, r, "attach file", err)
 			return
@@ -177,19 +156,47 @@ func (s *Service) handleGetItemAttachment() http.HandlerFunc {
 			return
 		}
 
-		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
-		h := w.Header()
-		h.Set("Content-Type", attachment.ContentType)
-		// a download whatever it is, with a name that can't end the header or be taken for a path
-		h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": attachment.Name}))
-		h.Set("Content-Length", strconv.Itoa(len(data)))
-		h.Set("X-Content-Type-Options", "nosniff")
-		// should it be opened anyway it can't run anything or load anything
-		h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-		h.Set("Cache-Control", "private, no-store")
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(data)
+		serveDownload(w, attachment.Name, attachment.ContentType, data)
 	}
+}
+
+// serveDownload sends a file someone uploaded, only ever to be saved
+func serveDownload(w http.ResponseWriter, name string, contentType string, data []byte) {
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(imageTransferTimeout))
+	h := w.Header()
+	h.Set("Content-Type", contentType)
+	// a download whatever it is, with a name that can't end the header or be taken for a path
+	h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+	h.Set("Content-Length", strconv.Itoa(len(data)))
+	h.Set("X-Content-Type-Options", "nosniff")
+	// should it be opened anyway it can't run anything or load anything
+	h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
+	h.Set("Cache-Control", "private, no-store")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
+}
+
+// readAttachmentUpload reads and checks the file a request attaches, whose name is in the name query parameter
+func (s *Service) readAttachmentUpload(w http.ResponseWriter, r *http.Request) (thunderdome.ItemAttachmentFile, error) {
+	var file thunderdome.ItemAttachmentFile
+	// other sites can't send this content type without the browser asking first, as they can plain text
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || mediaType != "application/octet-stream" {
+		return file, thunderdome.ErrAttachmentInvalid
+	}
+
+	_ = http.NewResponseController(w).SetReadDeadline(time.Now().Add(imageTransferTimeout))
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, s.Config.AttachmentMaxBytes))
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			return file, thunderdome.ErrAttachmentTooLarge
+		}
+		return file, thunderdome.ErrAttachmentInvalid
+	}
+
+	// the bytes have to be the kind of file the name says
+	return thunderdome.NewItemAttachmentFile(r.URL.Query().Get("name"), data, s.Config.AttachmentMaxBytes)
 }
 
 // handleItemAttachmentDelete removes an attachment from a work item

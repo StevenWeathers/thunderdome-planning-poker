@@ -8380,6 +8380,22 @@ type RootTranslation = {
 	 */
 	wikiDownload: string
 	/**
+	 * A​t​t​a​c​h​ ​f​i​l​e
+	 */
+	richTextAttachFile: string
+	/**
+	 * F​i​l​e
+	 */
+	richTextFile: string
+	/**
+	 * U​p​l​o​a​d​i​n​g​ ​f​i​l​e​…
+	 */
+	richTextFileUploading: string
+	/**
+	 * T​h​e​ ​a​t​t​a​c​h​m​e​n​t​ ​s​t​o​r​a​g​e​ ​i​s​ ​f​u​l​l​.
+	 */
+	wikiFileQuota: string
+	/**
 	 * Q​u​o​t​e
 	 */
 	richTextQuote: string
@@ -22666,6 +22682,22 @@ export type TranslationFunctions = {
 	 * Download Markdown
 	 */
 	wikiDownload: () => LocalizedString
+	/**
+	 * Attach file
+	 */
+	richTextAttachFile: () => LocalizedString
+	/**
+	 * File
+	 */
+	richTextFile: () => LocalizedString
+	/**
+	 * Uploading file…
+	 */
+	richTextFileUploading: () => LocalizedString
+	/**
+	 * The attachment storage is full.
+	 */
+	wikiFileQuota: () => LocalizedString
 	/**
 	 * Quote
 	 */

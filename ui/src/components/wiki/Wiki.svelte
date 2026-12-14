@@ -5,6 +5,7 @@
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
+  import { wikiFileUploader } from './uploadFile';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -19,7 +20,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiContent, WikiPage, WikiPageSummary, WikiPageVersion } from '../../types/wiki';
+  import type { WikiContent, WikiFileSettings, WikiPage, WikiPageSummary, WikiPageVersion } from '../../types/wiki';
 
   interface Props {
     /** the API of whose wiki it is, such as /api/projects/{id} */
@@ -60,6 +61,26 @@
   let deleting = $state(false);
   let history = $state(false);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, imagePrefix ?? apiPrefix, 'wiki/files'));
+
+  // whether files can be added is up to the instance and the owner's subscription
+  let files = $state<WikiFileSettings | null>(null);
+  $effect(() => {
+    const prefix = apiPrefix;
+    files = null;
+    if (!canWrite || !AppConfig.FeatureProjectAttachments) {
+      return;
+    }
+    xfetch(`${prefix}/wiki/attachments`)
+      .then(res => res.json())
+      // without the answer pages are still written, only files aren't offered
+      .then((result: any) => (files = result.data))
+      .catch(() => {});
+  });
+  const uploadFile = $derived(
+    files?.canUpload
+      ? wikiFileUploader(xfetch, notifications, imagePrefix ?? apiPrefix, files.maxFileBytes)
+      : undefined,
+  );
   // images being sent, which the page isn't saved without
   let uploading = $state(false);
 
@@ -398,6 +419,7 @@
             {xfetch}
             {notifications}
             {uploadImage}
+            {uploadFile}
             onBusy={(busy: boolean) => (uploading = busy)}
             onChange={(next: WikiContent) => (content = next)}
           />
