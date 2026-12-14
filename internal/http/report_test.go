@@ -29,7 +29,7 @@ func (s *reportStub) GetSprintBurndown(_ context.Context, _ string, _ string, of
 	return &thunderdome.SprintBurndown{}, s.err
 }
 
-func (s *reportStub) ListVelocity(context.Context, string) ([]*thunderdome.SprintVelocity, error) {
+func (s *reportStub) ListVelocity(context.Context, string, string) ([]*thunderdome.SprintVelocity, error) {
 	return []*thunderdome.SprintVelocity{}, s.err
 }
 

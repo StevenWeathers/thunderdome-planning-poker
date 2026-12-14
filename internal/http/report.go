@@ -71,6 +71,8 @@ func (s *Service) handleGetProjectSprintBurndown() http.HandlerFunc {
 //	@Tags			report
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
+//	@Param			teamId		query		string	false	"only the sprints of this team, or none for those without one"
+//	@Failure		400			{object}	standardJsonResponse{}
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.SprintVelocity}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -82,7 +84,12 @@ func (s *Service) handleGetProjectVelocity() http.HandlerFunc {
 			return
 		}
 
-		sprints, err := s.WorkItemDataSvc.ListVelocity(r.Context(), ids[0])
+		teamID, ok := s.teamFilter(w, r)
+		if !ok {
+			return
+		}
+
+		sprints, err := s.WorkItemDataSvc.ListVelocity(r.Context(), ids[0], teamID)
 		if err != nil {
 			s.workItemFailure(w, r, "get velocity", err)
 			return

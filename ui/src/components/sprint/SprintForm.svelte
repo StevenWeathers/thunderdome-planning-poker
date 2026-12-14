@@ -3,12 +3,14 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { Sprint } from '../../types/sprint';
+  import type { ProjectTeam } from '../../types/project';
 
   interface Props {
     /** the sprint being edited, null to create one */
@@ -30,8 +32,14 @@
   let goal = $state(initial?.goal ?? '');
   let startDate = $state(initial?.startDate ?? '');
   let endDate = $state(initial?.endDate ?? '');
+  let teamId = $state(initial?.teamId ?? '');
+  // the teams taking part in the project, none for a team's own
+  let teams = $state<ProjectTeam[]>([]);
   let saving = $state(false);
   let focusInput: any;
+
+  // a sprint that has started stays with its team
+  const teamLocked = !!initial && initial.state !== 'planned';
 
   // a running sprint keeps both its dates
   const datesRequired = initial?.state === 'active';
@@ -42,7 +50,7 @@
 
     xfetch(initial ? `${projectPrefix}/sprints/${initial.id}` : `${projectPrefix}/sprints`, {
       method: initial ? 'PUT' : 'POST',
-      body: { name, goal, startDate, endDate },
+      body: { name, goal, teamId: teamLocked ? (initial?.teamId ?? '') : teamId, startDate, endDate },
     })
       .then(() => {
         notifications.success($LL.sprintSaved());
@@ -64,7 +72,13 @@
   const formTitle = $derived(sprint ? $LL.sprintEdit() : $LL.sprintCreate());
   const labelClass = 'block text-gray-700 font-bold mb-2 dark:text-gray-400';
 
-  onMount(() => focusInput?.focus());
+  onMount(() => {
+    focusInput?.focus();
+    xfetch(`${projectPrefix}/teams`)
+      .then(res => res.json())
+      .then(result => (teams = result.data ?? []))
+      .catch(() => {});
+  });
 </script>
 
 <Modal closeModal={toggleClose} ariaLabel={formTitle} widthClasses="md:w-1/2">
@@ -82,6 +96,17 @@
         rows="3"
         maxlength="2000"></textarea>
     </div>
+    {#if teams.length}
+      <div>
+        <label class={labelClass} for="sprintTeam">{$LL.sprintTeam()}</label>
+        <SelectInput bind:value={teamId} id="sprintTeam" disabled={teamLocked}>
+          <option value="">{$LL.sprintTeamNone()}</option>
+          {#each teams as team (team.id)}
+            <option value={team.id}>{team.name}</option>
+          {/each}
+        </SelectInput>
+      </div>
+    {/if}
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <label class={labelClass} for="sprintStartDate">{$LL.workItemStartDate()}</label>

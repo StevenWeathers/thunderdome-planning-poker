@@ -32,6 +32,9 @@ const (
 // ItemFilterNoSprint lists the work items that are in no sprint
 const ItemFilterNoSprint = "none"
 
+// SprintFilterNoTeam lists the sprints that belong to no team
+const SprintFilterNoTeam = "none"
+
 var (
 	// ErrSprintNotFound is returned when the project has no such sprint
 	ErrSprintNotFound = errors.New("SPRINT_NOT_FOUND")
@@ -57,6 +60,10 @@ type Sprint struct {
 	ProjectID string `json:"projectId"`
 	Name      string `json:"name"`
 	Goal      string `json:"goal"`
+	// TeamID is the project's team the sprint belongs to, nil for one of the whole project. One sprint runs at a time
+	// for each team, and one for those without.
+	TeamID   *string `json:"teamId"`
+	TeamName string  `json:"teamName"`
 	// StartDate and EndDate are YYYY-MM-DD, empty when not set
 	StartDate string `json:"startDate"`
 	EndDate   string `json:"endDate"`
@@ -103,8 +110,10 @@ type SprintReportItem struct {
 
 // SprintInput holds the values a sprint is created or updated with
 type SprintInput struct {
-	Name      string
-	Goal      string
+	Name string
+	Goal string
+	// TeamID is a team of the project, empty for none
+	TeamID    string
 	StartDate string
 	EndDate   string
 }

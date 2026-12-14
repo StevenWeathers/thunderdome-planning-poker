@@ -12,7 +12,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-func (p *projectsStub) ListSprints(context.Context, string) ([]*thunderdome.Sprint, error) {
+func (p *projectsStub) ListSprints(context.Context, string, string) ([]*thunderdome.Sprint, error) {
 	return p.sprints, nil
 }
 

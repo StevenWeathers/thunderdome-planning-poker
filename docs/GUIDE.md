@@ -1762,7 +1762,12 @@ complete sprints. Deleting one is limited to project admins.
 - The page shows the active sprint, then planned sprints, then the backlog: unfinished items that aren't in either.
 - Drag items between them and into order, or use **Move to** on a row. The order is the same as on the **Work items**
   page. A sprint can also be set in the item form, and the work item list filtered by it.
-- One sprint is active at a time. **Start sprint** asks for its dates, suggesting the same length as the sprint
+- One sprint is active at a time. In an organization or department project, a sprint can belong to one of
+  the teams taking part, set in the sprint form, and each team runs one sprint at a time alongside the others, and one
+  runs for the sprints without a team. A team can't be changed once its sprint has started. Capacity for a team's sprint
+  lists that team's members, and velocity counts its sprints. The backlog can be filtered to one team, and the API takes
+  `teamId` on a sprint and as a filter on `GET /projects/{projectId}/sprints` and `/velocity`.
+  **Start sprint** asks for its dates, suggesting the same length as the sprint
   started before it, or two weeks for the first. Dates a planned sprint already has are kept.
 - Moving an item with sub-items offers to move them too. A new sub-item starts in its parent's sprint, unless that is
   completed.

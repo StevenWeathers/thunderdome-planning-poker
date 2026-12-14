@@ -2010,6 +2010,10 @@ definitions:
       startDate:
         description: StartDate and EndDate are YYYY-MM-DD
         type: string
+      teamId:
+        description: TeamID is a team of the project the sprint belongs to, empty
+          for none
+        type: string
     required:
     - name
     type: object
@@ -6128,6 +6132,13 @@ definitions:
         type: string
       state:
         description: State is planned, active or completed
+        type: string
+      teamId:
+        description: |-
+          TeamID is the project's team the sprint belongs to, nil for one of the whole project. One sprint runs at a time
+          for each team, and one for those without.
+        type: string
+      teamName:
         type: string
       updatedAt:
         type: string
@@ -36830,6 +36841,10 @@ paths:
         name: projectId
         required: true
         type: string
+      - description: only the sprints of this team, or none for those without one
+        in: query
+        name: teamId
+        type: string
       produces:
       - application/json
       responses:
@@ -36844,6 +36859,10 @@ paths:
                     $ref: '#/definitions/thunderdome.Sprint'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:
@@ -38031,6 +38050,10 @@ paths:
         name: projectId
         required: true
         type: string
+      - description: only the sprints of this team, or none for those without one
+        in: query
+        name: teamId
+        type: string
       produces:
       - application/json
       responses:
@@ -38045,6 +38068,10 @@ paths:
                     $ref: '#/definitions/thunderdome.SprintVelocity'
                   type: array
               type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "500":
           description: Internal Server Error
           schema:

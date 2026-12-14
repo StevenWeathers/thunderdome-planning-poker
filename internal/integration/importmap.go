@@ -20,7 +20,7 @@ type ImportProjectStore interface {
 	// must be normalized.
 	CreateImportLookup(ctx context.Context, projectID string, kind thunderdome.ItemLookupKind, entry *thunderdome.ItemLookup) error
 	// ListSprints and ListReleases are what the project has, whose names an import joins instead of making again
-	ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error)
+	ListSprints(ctx context.Context, projectID string, teamID string) ([]*thunderdome.Sprint, error)
 	ListReleases(ctx context.Context, projectID string) ([]*thunderdome.Release, error)
 	// GetProjectCustomFields are the custom fields the project has, and CreateProjectCustomField makes one of its own
 	GetProjectCustomFields(ctx context.Context, projectID string) ([]*thunderdome.CustomField, error)
@@ -562,7 +562,7 @@ func (s *Service) SaveImportMapping(ctx context.Context, projectID string, impor
 
 	preview := PreviewMapping(items, *imp.Summary, mapping, lookups, s.AttachmentMaxBytes)
 	preview.FieldValuesDropped = droppedFieldValues(items, mapping, fields)
-	sprints, err := s.ImportProjects.ListSprints(ctx, projectID)
+	sprints, err := s.ImportProjects.ListSprints(ctx, projectID, "")
 	if err != nil {
 		return thunderdome.ImportPreview{}, err
 	}

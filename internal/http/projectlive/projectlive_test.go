@@ -153,7 +153,11 @@ func TestProjectLive(t *testing.T) {
 		s.projectService = projectStub{members: map[string]bool{}}
 		s.DisconnectNonMembers(context.Background())
 
-		_, err = read(conn)
-		assert.Error(t, err)
+		// presence events from the earlier connections closing can arrive before the disconnect
+		for err == nil {
+			_, err = read(conn)
+		}
+		var closed *websocket.CloseError
+		assert.ErrorAs(t, err, &closed)
 	})
 }

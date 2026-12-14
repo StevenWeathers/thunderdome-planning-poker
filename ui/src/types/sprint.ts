@@ -22,6 +22,9 @@ export type Sprint = {
   projectId: string;
   name: string;
   goal: string;
+  /** the project team the sprint belongs to, null for one of the whole project */
+  teamId: string | null;
+  teamName: string;
   /** YYYY-MM-DD, empty when not set */
   startDate: string;
   endDate: string;

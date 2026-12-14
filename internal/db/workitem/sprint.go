@@ -44,13 +44,14 @@ const progressOf = `SELECT COUNT(*) FILTER (WHERE category = 'todo') AS to_do,
 		COUNT(*) FILTER (WHERE unestimated) AS unestimated`
 
 // sprintQuery selects sprints with their progress: of the items in them, or once completed of what was recorded then
-var sprintQuery = `SELECT sp.id, sp.project_id, sp.name, sp.goal,
+var sprintQuery = `SELECT sp.id, sp.project_id, sp.name, sp.goal, sp.team_id, COALESCE(team.name, ''),
 		COALESCE(to_char(sp.start_date, 'YYYY-MM-DD'), ''), COALESCE(to_char(sp.end_date, 'YYYY-MM-DD'), ''),
 		CASE WHEN sp.completed_at IS NOT NULL THEN 'completed' WHEN sp.started_at IS NOT NULL THEN 'active'
 			ELSE 'planned' END,
 		sp.started_at, sp.completed_at, sp.created_at, sp.updated_at,
 		p.to_do, p.in_progress, p.done, p.points, p.done_points, p.unestimated
 	FROM thunderdome.project_sprint sp
+	LEFT JOIN thunderdome.team ON team.id = sp.team_id
 	CROSS JOIN LATERAL (
 		` + progressOf + `
 		FROM (
@@ -68,7 +69,7 @@ var sprintQuery = `SELECT sp.id, sp.project_id, sp.name, sp.goal,
 
 func scanSprint(row interface{ Scan(dest ...any) error }) (*thunderdome.Sprint, error) {
 	s := &thunderdome.Sprint{}
-	if err := row.Scan(&s.ID, &s.ProjectID, &s.Name, &s.Goal, &s.StartDate, &s.EndDate, &s.State, &s.StartedAt,
+	if err := row.Scan(&s.ID, &s.ProjectID, &s.Name, &s.Goal, &s.TeamID, &s.TeamName, &s.StartDate, &s.EndDate, &s.State, &s.StartedAt,
 		&s.CompletedAt, &s.CreatedAt, &s.UpdatedAt, &s.Progress.ToDo, &s.Progress.InProgress, &s.Progress.Done,
 		&s.Progress.Points, &s.Progress.DonePoints, &s.Progress.Unestimated); err != nil {
 		return nil, err
@@ -77,13 +78,20 @@ func scanSprint(row interface{ Scan(dest ...any) error }) (*thunderdome.Sprint, 
 	return s, nil
 }
 
-// ListSprints gets a project's sprints: the active one, then those planned by start date, then those completed, newest
-// first
-func (s *Service) ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error) {
+// sprintTeamFilter is the condition for the sprints of one team, given the parameter holding its ID: all of the
+// project's when empty, those with no team for SprintFilterNoTeam
+func sprintTeamFilter(param string) string {
+	return fmt.Sprintf(`(%[1]s = '' OR (%[1]s = '%[2]s' AND sp.team_id IS NULL) OR sp.team_id::text = %[1]s)`,
+		param, thunderdome.SprintFilterNoTeam)
+}
+
+// ListSprints gets a project's sprints, or those of one team: the active ones, then those planned by start date, then
+// those completed, newest first
+func (s *Service) ListSprints(ctx context.Context, projectID string, teamID string) ([]*thunderdome.Sprint, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		sprintQuery+` ORDER BY sp.completed_at IS NOT NULL, sp.completed_at DESC, sp.started_at IS NULL,
-			sp.start_date NULLS LAST, sp.created_at, sp.id`,
-		projectID,
+		sprintQuery+` AND `+sprintTeamFilter("$2::text")+` ORDER BY sp.completed_at IS NOT NULL, sp.completed_at DESC,
+			sp.started_at IS NULL, sp.start_date NULLS LAST, sp.created_at, sp.id`,
+		projectID, teamID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list sprints error: %w", err)
@@ -172,16 +180,43 @@ func checkSprint(ctx context.Context, q querier, projectID string, sprintID stri
 	return nil
 }
 
+// checkSprintTeam confirms a sprint can belong to the team: one that owns the project or takes part in it
+func checkSprintTeam(ctx context.Context, q querier, projectID string, teamID string) error {
+	if teamID == "" {
+		return nil
+	}
+
+	var found bool
+	if err := q.QueryRowContext(ctx,
+		`SELECT EXISTS (
+			SELECT 1 FROM thunderdome.project WHERE id = $1 AND team_id = $2::uuid
+			UNION ALL
+			SELECT 1 FROM thunderdome.project_team WHERE project_id = $1 AND team_id = $2::uuid
+		)`,
+		projectID, teamID,
+	).Scan(&found); err != nil {
+		return fmt.Errorf("find sprint team error: %w", err)
+	}
+	if !found {
+		return thunderdome.ErrSprintInvalid
+	}
+
+	return nil
+}
+
 // CreateSprint adds a planned sprint to a project. The input must be normalized.
 func (s *Service) CreateSprint(ctx context.Context, projectID string, userID string,
 	input thunderdome.SprintInput,
 ) (*thunderdome.Sprint, error) {
 	var id string
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		if err := checkSprintTeam(ctx, tx, projectID, input.TeamID); err != nil {
+			return err
+		}
 		if err := tx.QueryRowContext(ctx,
-			`INSERT INTO thunderdome.project_sprint (project_id, name, goal, start_date, end_date, created_by)
-			VALUES ($1, $2, $3, NULLIF($4, '')::date, NULLIF($5, '')::date, $6) RETURNING id`,
-			projectID, input.Name, input.Goal, input.StartDate, input.EndDate, userID,
+			`INSERT INTO thunderdome.project_sprint (project_id, name, goal, team_id, start_date, end_date, created_by)
+			VALUES ($1, $2, $3, NULLIF($7, '')::uuid, NULLIF($4, '')::date, NULLIF($5, '')::date, $6) RETURNING id`,
+			projectID, input.Name, input.Goal, input.StartDate, input.EndDate, userID, input.TeamID,
 		).Scan(&id); err != nil {
 			return sprintWriteError("create", err)
 		}
@@ -212,11 +247,27 @@ func (s *Service) UpdateSprint(ctx context.Context, projectID string, sprintID s
 			return thunderdome.ErrSprintInvalid
 		}
 
+		var stored string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT COALESCE(team_id::text, '') FROM thunderdome.project_sprint WHERE id = $1`, sprintID,
+		).Scan(&stored); err != nil {
+			return fmt.Errorf("find sprint team error: %w", err)
+		}
+		if input.TeamID != stored {
+			// a sprint that has started keeps its team: what it recorded belongs to it
+			if state != thunderdome.SprintPlanned {
+				return thunderdome.ErrSprintInvalid
+			}
+			if err := checkSprintTeam(ctx, tx, projectID, input.TeamID); err != nil {
+				return err
+			}
+		}
+
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.project_sprint SET name = $2, goal = $3, start_date = NULLIF($4, '')::date,
-				end_date = NULLIF($5, '')::date, updated_at = NOW()
+				end_date = NULLIF($5, '')::date, team_id = NULLIF($6, '')::uuid, updated_at = NOW()
 			WHERE id = $1`,
-			sprintID, input.Name, input.Goal, input.StartDate, input.EndDate,
+			sprintID, input.Name, input.Goal, input.StartDate, input.EndDate, input.TeamID,
 		); err != nil {
 			return sprintWriteError("update", err)
 		}

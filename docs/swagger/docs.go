@@ -45420,6 +45420,12 @@ const docTemplate = `{
                         "name": "projectId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the sprints of this team, or none for those without one",
+                        "name": "teamId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -45442,6 +45448,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -47304,6 +47316,12 @@ const docTemplate = `{
                         "name": "projectId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the sprints of this team, or none for those without one",
+                        "name": "teamId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -47326,6 +47344,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -73741,6 +73765,10 @@ const docTemplate = `{
                 "startDate": {
                     "description": "StartDate and EndDate are YYYY-MM-DD",
                     "type": "string"
+                },
+                "teamId": {
+                    "description": "TeamID is a team of the project the sprint belongs to, empty for none",
+                    "type": "string"
                 }
             }
         },
@@ -79608,6 +79636,13 @@ const docTemplate = `{
                 },
                 "state": {
                     "description": "State is planned, active or completed",
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "TeamID is the project's team the sprint belongs to, nil for one of the whole project. One sprint runs at a time\nfor each team, and one for those without.",
+                    "type": "string"
+                },
+                "teamName": {
                     "type": "string"
                 },
                 "updatedAt": {

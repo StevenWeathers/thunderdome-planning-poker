@@ -56,6 +56,8 @@ function setup({
       '/api/projects/p1/sprints': { data: sprints },
       '/api/projects/p1/items?sprintId=s1&limit=1000': { data: [item('1', 's1')], meta: { count: 1 } },
       '/api/projects/p1/items?sprintId=s2&limit=1000': { data: [], meta: { count: 0 } },
+      '/api/projects/p1/items?sprintId=s3&limit=1000': { data: [], meta: { count: 0 } },
+      '/api/projects/p1/items?sprintId=s4&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?backlog=true&limit=1000': {
         data: [item('2'), item('3', null, '2')],
         meta: { count: backlogCount },
@@ -174,6 +176,27 @@ describe('ProjectBacklog', () => {
     });
   });
 
+  it('runs a sprint for each team, and filters them by team', async () => {
+    const red = { teamId: 't1', teamName: 'Red' };
+    const blue = { teamId: 't2', teamName: 'Blue' };
+    setup({
+      sprints: [
+        sprint('s3', 'Red 1', 'active', red),
+        sprint('s4', 'Blue 1', 'planned', blue),
+        sprint('s2', 'Red 2', 'planned', red),
+      ],
+    });
+
+    // Blue has none running, Red has one
+    await expect.element(page.getByRole('heading', { name: 'Blue 1 Blue' })).toBeVisible();
+    await expect.element(page.getByTestId('sprint-start')).toBeVisible();
+    expect(page.getByTestId('sprint-start').elements()).toHaveLength(1);
+
+    await userEvent.selectOptions(page.getByLabelText('Filter sprints by team'), 't1');
+    expect(page.getByRole('heading', { name: 'Blue 1 Blue' }).query()).toBeNull();
+    await expect.element(page.getByRole('heading', { name: 'Red 2 Red' })).toBeVisible();
+  });
+
   it('starts a planned sprint when none is running', async () => {
     const { xfetch } = setup({ sprints: [planned] });
 
@@ -223,7 +246,7 @@ describe('ProjectBacklog', () => {
     await userEvent.click(page.getByTestId('sprint-save'));
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/sprints', {
       method: 'POST',
-      body: { name: 'Sprint 4', goal: '', startDate: '', endDate: '' },
+      body: { name: 'Sprint 4', goal: '', teamId: '', startDate: '', endDate: '' },
     });
 
     await userEvent.click(page.getByTestId('sprint-delete').first());

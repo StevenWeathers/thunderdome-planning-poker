@@ -9,13 +9,21 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// capacityMembers selects who can give a sprint capacity: the project's own users and the members of the team it
-// belongs to or the teams taking part in it. Viewers only watch, so they don't count.
-const capacityMembers = `SELECT pu.user_id FROM thunderdome.project_user pu
+// capacityMembers selects who can give a sprint capacity, given the project ($1) and the sprint ($2). For a sprint of
+// a team that is the team's members. For one of the whole project it is the project's own users and the members of the
+// team it belongs to or the teams taking part in it. Viewers only watch, so they don't count.
+const capacityMembers = `SELECT tu.user_id FROM thunderdome.team_user tu
+	JOIN thunderdome.project_sprint sp ON sp.team_id = tu.team_id
+	WHERE sp.id = $2 AND sp.project_id = $1 AND tu.role <> 'VIEWER'
+	UNION
+	SELECT pu.user_id FROM thunderdome.project_user pu
 	WHERE pu.project_id = $1 AND pu.role <> 'VIEWER'
+		AND EXISTS (SELECT 1 FROM thunderdome.project_sprint sp WHERE sp.id = $2 AND sp.team_id IS NULL)
 	UNION
 	SELECT tu.user_id FROM thunderdome.team_user tu
-	WHERE tu.role <> 'VIEWER' AND tu.team_id IN (
+	WHERE tu.role <> 'VIEWER'
+		AND EXISTS (SELECT 1 FROM thunderdome.project_sprint sp WHERE sp.id = $2 AND sp.team_id IS NULL)
+		AND tu.team_id IN (
 		SELECT team_id FROM thunderdome.project WHERE id = $1 AND team_id IS NOT NULL
 		UNION
 		SELECT team_id FROM thunderdome.project_team WHERE project_id = $1
@@ -67,7 +75,11 @@ func (s *Service) GetSprintCapacity(ctx context.Context, projectID string, sprin
 		return nil, fmt.Errorf("list sprint capacity error: %w", err)
 	}
 
-	velocity, err := s.ListVelocity(ctx, projectID)
+	velocityTeam := thunderdome.SprintFilterNoTeam
+	if sprint.TeamID != nil {
+		velocityTeam = *sprint.TeamID
+	}
+	velocity, err := s.ListVelocity(ctx, projectID, velocityTeam)
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +149,7 @@ func (s *Service) changeCapacity(ctx context.Context, projectID string, sprintID
 		return thunderdome.ErrSprintCompleted
 	}
 	if adding {
-		rows, err := tx.QueryContext(ctx, capacityMembers, projectID)
+		rows, err := tx.QueryContext(ctx, capacityMembers, projectID, sprintID)
 		if err != nil {
 			return fmt.Errorf("find capacity members error: %w", err)
 		}
