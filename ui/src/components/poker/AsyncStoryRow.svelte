@@ -111,7 +111,12 @@
   // once a final score is set the vote tiles and discussion flag are noise; the voters stay in the details
   let results = $derived(reveal ? voteResults(story, points) : []);
   let participants = $derived(users.filter(u => u.active && !u.spectator));
-  let votedCount = $derived(participants.filter(u => story.votes.some(v => v.warriorId === u.id)).length);
+  // a game hiding voter identity sends revealed votes without their voters
+  let votedCount = $derived(
+    hideVoterIdentity && reveal
+      ? Math.min(story.votes.length, participants.length)
+      : participants.filter(u => story.votes.some(v => v.warriorId === u.id)).length,
+  );
 
   // bring everyone to the story being revoted
   $effect(() => {

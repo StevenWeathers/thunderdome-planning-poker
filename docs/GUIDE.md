@@ -328,7 +328,8 @@ You can create a game to determine the size of a story, or join one in progress.
 - Point Average Rounding, default: Ceil  
   Other options; Round, Floor.
 - Option: Auto Finish Voting, default: true
-- Option: Hide Voter Identity, default: false
+- Option: Hide Voter Identity, default: false  
+  The server leaves out who cast each revealed vote, so names stay hidden for everyone, facilitators included.
 - Passcode (optional)
 - Leader Code (optional)
 
@@ -438,7 +439,8 @@ from the game you have open.
 - Cells a spreadsheet could run as a formula are written as text.
 
 The game endpoint (`GET /api/battles/{battleId}`) already returns the stories with their votes, earlier rounds and
-`voteStartTime` and `voteEndTime`, for anything that needs the raw data.
+`voteStartTime` and `voteEndTime`, for anything that needs the raw data. In a game with **hide voter identity**, revealed
+votes carry anonymous voter IDs instead of user IDs, and votes from spectators are left out.
 
 #### Clone a game
 
