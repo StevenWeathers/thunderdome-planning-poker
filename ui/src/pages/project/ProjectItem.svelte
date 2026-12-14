@@ -77,6 +77,7 @@
           onItem={loaded => (item = loaded)}
           onDirty={value => (dirty = value)}
           onCloned={clone => router.route(itemPath({ projectId, itemId: clone.id }))}
+          onStep={ref => router.route(itemPath(ref))}
           onMoved={where => {
             dirty = false;
             router.route(itemPath(where));

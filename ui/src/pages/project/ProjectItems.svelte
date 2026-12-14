@@ -7,6 +7,7 @@
   import TableNav from '../../components/table/TableNav.svelte';
   import TableFooter from '../../components/table/TableFooter.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
+  import ItemListKeys from '../../components/workitem/ItemListKeys.svelte';
   import ItemTable from '../../components/workitem/ItemTable.svelte';
   import ItemTableColumns from '../../components/workitem/ItemTableColumns.svelte';
   import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
@@ -351,6 +352,8 @@
 <svelte:head>
   <title>{$LL.workItems()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
+
+<ItemListKeys selectable selectedCount={chosen.length} onClear={() => (chosen = [])} />
 
 <ProjectPageLayout activePage="items" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
   archivedAt={meta.archivedAt}

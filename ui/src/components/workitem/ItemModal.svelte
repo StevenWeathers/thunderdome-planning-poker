@@ -62,6 +62,7 @@
       onChanged={itemsChanged}
       onCloned={clone => leave(() => openItem({ projectId, itemId: clone.id }))}
       onMoved={where => leave(() => openItem(where))}
+      onStep={ref => leave(() => openItem(ref))}
       onDeleted={() => {
         // there is nothing left to save it to
         dirty = false;

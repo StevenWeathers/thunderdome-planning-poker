@@ -49,6 +49,37 @@ export function onRemoteItemsChanged(refresh: () => void) {
   onVersion(remoteItemsVersion, refresh);
 }
 
+/** the items of the list the open one was picked from, to step through */
+export const itemTrail = writable<ItemRef[]>([]);
+
+/**
+ * Keeps the order of the list a clicked link is in. A link elsewhere on the page starts over, and one in a dialog, such
+ * as to a sub item of the open item, leaves the list as it was.
+ */
+export function rememberTrail(target: EventTarget | null) {
+  const element = target as Element | null;
+  if (element?.closest?.('[role="dialog"]')) {
+    return;
+  }
+  if (!element?.closest?.('[data-nav-item]')) {
+    itemTrail.set([]);
+    return;
+  }
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-nav-item] a[data-nav-link]');
+  itemTrail.set(
+    Array.from(links)
+      .filter(link => !link.closest('[role="dialog"]'))
+      .flatMap(link => parseItemPath(link.pathname) ?? []),
+  );
+}
+
+/** the item so many places along the list from the given one, if the list has both */
+export function itemAlong(trail: ItemRef[], itemId: string, by: number): ItemRef | undefined {
+  const index = trail.findIndex(ref => ref.itemId === itemId);
+
+  return index < 0 ? undefined : trail[index + by];
+}
+
 export const itemPath = ({ projectId, itemId }: ItemRef) => `${appRoutes.projects}/${projectId}/items/${itemId}`;
 
 /** the item whose own page a path is, if it is one */

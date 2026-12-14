@@ -48,7 +48,7 @@
   import { buildResults, summarize, toCsv, toMarkdown, type ExportLabels } from '../../components/poker/gameResults';
   import { downloadText, exportFileName } from '../../components/poker/gameExport';
   import { resolveShortcut, type PokerShortcut } from '../../components/poker/pokerShortcuts';
-  import { dialogOpen, isTyping, registerAction } from '../../components/work/shortcuts';
+  import { dialogOpen, isShortcutPress, registerAction, shortcutKey } from '../../components/work/shortcuts';
   import type { Watcher } from '../../types/user';
 
   interface Props {
@@ -685,14 +685,11 @@
   // single keys for the round, left alone while typing, with a dialog open, or with a modifier held.
   // A card that has the focus handles its own keys first and prevents the default.
   function handleShortcut(e: KeyboardEvent) {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) {
-      return;
-    }
-    if (isTyping(e.target) || dialogOpen() || isLoading || JoinPassRequired) {
+    if (!isShortcutPress(e) || dialogOpen() || isLoading || JoinPassRequired) {
       return;
     }
 
-    const shortcut = resolveShortcut(e.key, shortcutContext());
+    const shortcut = resolveShortcut(shortcutKey(e), shortcutContext());
     if (!shortcut) {
       return;
     }

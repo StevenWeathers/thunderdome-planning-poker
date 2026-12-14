@@ -157,6 +157,11 @@
       });
   }
 
+  /** opens the box for a new comment */
+  export function compose() {
+    composing = true;
+  }
+
   onMount(getComments);
 
   let seen = untrack(() => version);

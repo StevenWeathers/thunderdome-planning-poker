@@ -98,7 +98,8 @@
     {#each rows as item (item.id)}
       {@const holder = itemDrags.otherHolder(item.id, $user.id)}
       <li
-        class="relative flex flex-wrap items-center gap-3 px-3 py-2"
+        class="relative flex flex-wrap items-center gap-3 px-3 py-2 focus-within:bg-indigo-50 dark:focus-within:bg-indigo-900/30"
+        data-nav-item
         class:cursor-grab={!viewOnly() && !holder}
         class:opacity-60={holder}
         style:outline={holder ? `2px solid ${claimColor(holder.userId)}` : undefined}
@@ -123,6 +124,7 @@
         {/if}
         <div class="min-w-0 flex-1">
           <a
+            data-nav-link
             class="break-words font-medium text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
             href="{appRoutes.projects}/{projectId}/items/{item.id}"
             draggable="false"

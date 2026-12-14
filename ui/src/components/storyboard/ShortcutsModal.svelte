@@ -1,6 +1,7 @@
 <script lang="ts">
   import Modal from '../global/Modal.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { singleKeysEnabled } from '../work/shortcuts';
 
   interface Props {
     closeModal: () => void;
@@ -40,4 +41,7 @@
       <dd class="text-gray-700 dark:text-gray-300">{shortcut.description}</dd>
     {/each}
   </dl>
+  {#if !$singleKeysEnabled}
+    <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">{$LL.shortcutsOff()}</p>
+  {/if}
 </Modal>

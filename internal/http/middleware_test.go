@@ -2170,6 +2170,10 @@ func (m *MockUserDataService) UpdateUserProfileLdap(ctx context.Context, UserID 
 	panic("implement me")
 }
 
+func (m *MockUserDataService) SetSingleKeyShortcutsDisabled(ctx context.Context, UserID string, Disabled bool) error {
+	panic("implement me")
+}
+
 func (m *MockUserDataService) SetUserAvatar(ctx context.Context, UserID string, Avatar thunderdome.UserAvatar) (string, error) {
 	panic("implement me")
 }

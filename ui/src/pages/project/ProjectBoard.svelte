@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import ItemBoard, { type ItemMove } from '../../components/workitem/ItemBoard.svelte';
+  import ItemListKeys from '../../components/workitem/ItemListKeys.svelte';
   import ItemForm from '../../components/workitem/ItemForm.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -439,6 +440,8 @@
 <svelte:head>
   <title>{$LL.workItemBoard()} {projectName} | {$LL.appName()}</title>
 </svelte:head>
+
+<ItemListKeys columns selectable={!viewOnly} selectedCount={chosenIds.length} onClear={() => (chosenIds = [])} />
 
 <ProjectPageLayout activePage="board" {projectId} canManage={meta.canManage} disabledFeatures={meta.disabledFeatures}
   archivedAt={meta.archivedAt}

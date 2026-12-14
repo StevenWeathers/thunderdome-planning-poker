@@ -74486,6 +74486,10 @@ const docTemplate = `{
                 "notificationsEnabled": {
                     "type": "boolean"
                 },
+                "singleKeyShortcutsDisabled": {
+                    "description": "SingleKeyShortcutsDisabled is left as it is when not given",
+                    "type": "boolean"
+                },
                 "theme": {
                     "type": "string",
                     "maxLength": 5
@@ -81202,6 +81206,10 @@ const docTemplate = `{
                 },
                 "rank": {
                     "type": "string"
+                },
+                "singleKeyShortcutsDisabled": {
+                    "description": "SingleKeyShortcutsDisabled is whether the user turned off keyboard shortcuts that are a single character,\nnil where the lookup doesn't read it",
+                    "type": "boolean"
                 },
                 "theme": {
                     "type": "string"

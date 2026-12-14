@@ -27,7 +27,7 @@
   });
   onDestroy(() => onDirty(false));
 
-  async function edit() {
+  export async function edit() {
     draft = title;
     editing = true;
     await tick();

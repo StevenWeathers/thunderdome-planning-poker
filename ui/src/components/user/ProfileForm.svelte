@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { countryList } from '../../country';
@@ -48,6 +49,7 @@
       gravatarHash: '',
       verified: false,
       theme: 'auto',
+      singleKeyShortcutsDisabled: false,
     }),
     handleUpdate = () => {},
     handleCancel,
@@ -56,6 +58,9 @@
   }: Props = $props();
 
   const { AvatarService, LdapEnabled, HeaderAuthEnabled, OIDCAuthEnabled } = AppConfig;
+
+  // the profile keeps whether they are off, the box asks whether they are on
+  let singleKeys = $state(untrack(() => !profile.singleKeyShortcutsDisabled));
 
   const themes = $derived([
     { value: 'auto', label: $LL.themeAuto() },
@@ -85,6 +90,7 @@
       locale: $locale,
       email: profile.email,
       theme: profile.theme,
+      singleKeyShortcutsDisabled: !singleKeys,
     };
 
     if (!validName.valid) {
@@ -215,6 +221,11 @@
 
   <div class="mb-4">
     <Checkbox bind:checked={profile.notificationsEnabled} label={$LL.enableBattleNotifications()} />
+  </div>
+
+  <div class="mb-4">
+    <Checkbox bind:checked={singleKeys} label={$LL.profileSingleKeyShortcuts()} />
+    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.profileSingleKeyShortcutsHint()}</p>
   </div>
 
   {#if isAvatarConfigurable || AppConfig.FeatureUserAvatarUploads || isUploadedAvatar}

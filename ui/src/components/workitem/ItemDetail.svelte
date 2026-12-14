@@ -1,7 +1,7 @@
 <script lang="ts">
   import { featureEnabled, provideProjectFeatures } from '../project/projectFeatures';
   import type { ProjectFeature } from '../../types/project';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import {
     Archive,
     ArchiveRestore,
@@ -45,8 +45,9 @@
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
   import { apiErrorCode, workflowErrorMessage } from './itemLookups';
-  import { itemPath, liveProjectId, onRemoteItemsChanged } from './itemModal';
-  import { copyText, registerAction } from '../work/shortcuts';
+  import { itemAlong, itemPath, itemTrail, liveProjectId, onRemoteItemsChanged, type ItemRef } from './itemModal';
+  import { copyText, registerAction, registerActions, runShortcut, singleKeysEnabled, type PageAction } from '../work/shortcuts';
+  import { rememberItem } from '../work/recentItems';
   import { get } from 'svelte/store';
   import { user } from '../../stores';
   import { validateUserIsAdmin } from '../../validationUtils';
@@ -75,6 +76,8 @@
     onMoved?: (where: { projectId: string; itemId: string }) => void;
     /** whether there is typing that leaving would lose */
     onDirty?: (dirty: boolean) => void;
+    /** goes to another item of the list this one was picked from */
+    onStep?: (ref: ItemRef) => void;
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -90,6 +93,7 @@
     onCloned = () => {},
     onMoved = () => {},
     onDirty = () => {},
+    onStep,
     xfetch,
     notifications,
   }: Props = $props();
@@ -123,36 +127,114 @@
   let showFlag = $state(false);
   let showFlagClear = $state(false);
 
-  // Q logs work, unless something is being typed or a dialog is open
-  function handleShortcut(event: KeyboardEvent) {
-    if (
-      event.defaultPrevented ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey ||
-      event.key.toLowerCase() !== 'q' ||
-      locked ||
-      !timeTracked ||
-      item === null ||
-      showWorklog ||
-      showFlag ||
-      showFlagClear ||
-      showDelete ||
-      showAddChild ||
-      showArchive ||
-      showMove ||
-      offers.length
-    ) {
+  // what the keys act on, which also says which dialog they belong to
+  let root = $state<HTMLElement>();
+  let titleField = $state<ItemTitle>();
+  let watchButton = $state<WatchButton>();
+  let commentList = $state<ItemComments>();
+
+  const field = <T extends HTMLElement = HTMLElement>(selector: string) => root?.querySelector<T>(selector);
+
+  async function openAssignees() {
+    const button = field('[data-testid="item-assignees"]');
+    button?.focus();
+    if (button?.getAttribute('aria-expanded') === 'false') {
+      button.click();
+    }
+    await tick();
+    field('[data-testid="item-assignees"] + div input')?.focus();
+  }
+
+  // a list of choices is opened where the browser can
+  function choose(selector: string) {
+    const select = field<HTMLSelectElement>(selector);
+    select?.focus();
+    try {
+      select?.showPicker();
+    } catch {
+      // the arrow keys change it from here
+    }
+  }
+
+  function assignToMe() {
+    if (!item || item.assignees.some(assignee => assignee.id === $user.id)) {
       return;
     }
-    const target = event.target as HTMLElement | null;
-    if (target?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName ?? '')) {
-      return;
+    save({ assigneeIds: [...item.assignees.map(assignee => assignee.id), $user.id] });
+  }
+
+  async function comment() {
+    activity = 'comments';
+    await tick();
+    commentList?.compose();
+  }
+
+  // the keys of the open item, which the command palette and the shortcut list offer too
+  const itemActions = $derived.by(() => {
+    if (!item || !context) {
+      return [];
+    }
+    const of = { group: 'item' as const, within: () => root };
+    const found: PageAction[] = [];
+    if (!locked) {
+      found.push(
+        { ...of, id: 'item-title-key', key: 'e', label: $LL.shortcutEditTitle(), run: () => titleField?.edit() },
+        { ...of, id: 'item-comment-key', key: 'm', label: $LL.shortcutComment(), run: comment },
+        { ...of, id: 'item-assignees-key', key: 'a', label: $LL.shortcutAssignees(), run: openAssignees },
+      );
+      if (context.users.some(person => person.id === $user.id)) {
+        found.push({ ...of, id: 'item-assign-me', key: 'i', label: $LL.shortcutAssignMe(), run: assignToMe });
+      }
+      found.push(
+        {
+          ...of,
+          id: 'item-status-key',
+          key: 's',
+          label: $LL.shortcutStatus(),
+          run: () => choose('[data-testid="item-status"]'),
+        },
+        {
+          ...of,
+          id: 'item-priority-key',
+          key: 'p',
+          label: $LL.shortcutPriority(),
+          run: () => choose('#fieldPriority'),
+        },
+        { ...of, id: 'item-labels-key', key: 'l', label: $LL.shortcutLabels(), run: () => field('#fieldLabels')?.focus() },
+        { ...of, id: 'item-flag-key', key: 'f', label: $LL.shortcutFlag(), run: () => (showFlag = true) },
+      );
+      if (timeTracked) {
+        found.push({
+          ...of,
+          id: 'item-log-work-key',
+          key: 'q',
+          label: $LL.workItemWorklogLog(),
+          run: () => (showWorklog = true),
+        });
+      }
+    }
+    found.push({ ...of, id: 'item-watch-key', key: 'w', label: $LL.shortcutWatch(), run: () => watchButton?.toggle() });
+    if (onStep) {
+      const next = itemAlong($itemTrail, item.id, 1);
+      const previous = itemAlong($itemTrail, item.id, -1);
+      if (next) {
+        found.push({ ...of, id: 'item-next', key: 'j', label: $LL.shortcutNextItem(), run: () => onStep(next) });
+      }
+      if (previous) {
+        found.push({
+          ...of,
+          id: 'item-previous',
+          key: 'k',
+          label: $LL.shortcutPreviousItem(),
+          run: () => onStep(previous),
+        });
+      }
     }
 
-    event.preventDefault();
-    showWorklog = true;
-  }
+    return found;
+  });
+
+  $effect(() => registerActions(itemActions));
 
   // what can be done to the item, by what the person may do
   const menuActions = $derived.by(() => {
@@ -164,7 +246,7 @@
         icon: Clock,
         onclick: () => (showWorklog = true),
         testId: 'item-log-work-action',
-        shortcut: locked ? undefined : 'Q',
+        shortcut: locked || !$singleKeysEnabled ? undefined : 'Q',
       });
     }
     if (item) {
@@ -316,6 +398,7 @@
         }
         item = result.data;
         children = under.items;
+        rememberItem($user.id, result.data);
         onItem(result.data);
       })
       .catch(failure);
@@ -539,12 +622,12 @@
     }`;
 </script>
 
-<svelte:window onkeydown={handleShortcut} />
+<svelte:window onkeydown={event => runShortcut(event, itemActions)} />
 
 {#if failed}
   <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.workItemError()}</p>
 {:else if item && context}
-  <div class="flex h-full flex-col text-gray-800 dark:text-gray-200">
+  <div bind:this={root} class="flex h-full flex-col text-gray-800 dark:text-gray-200">
     <!-- room at the end for the modal's close button -->
     <div class="mb-3 flex flex-wrap items-center justify-between gap-3 {inModal ? 'pe-10' : ''}">
       <nav class="min-w-0 text-sm" aria-label={$LL.workItems()}>
@@ -560,6 +643,7 @@
       </nav>
       <div class="flex flex-wrap items-center gap-2">
         <WatchButton
+          bind:this={watchButton}
           {xfetch}
           {notifications}
           {projectPrefix}
@@ -602,6 +686,7 @@
         <div class="flex items-start gap-2">
           <div class="min-w-0 flex-1">
             <ItemTitle
+              bind:this={titleField}
               itemKey={item.itemKey}
               title={item.title}
               readOnly={locked}
@@ -728,6 +813,7 @@
           <!-- comments stay in place while history is shown, so that nothing half typed is lost -->
           <div class:hidden={activity !== 'comments'}>
             <ItemComments
+              bind:this={commentList}
               {xfetch}
               {notifications}
               {projectPrefix}
