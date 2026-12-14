@@ -7,7 +7,7 @@ import ProjectsLanding from '../project/ProjectsLanding.svelte';
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
 
-  return { ...config, AppConfig: { ...config.AppConfig, SubscriptionsEnabled: true } };
+  return { ...config, AppConfig: { ...config.AppConfig, SubscriptionsEnabled: true, FeatureWiki: true } };
 });
 
 describe('Projects Landing page', () => {
@@ -32,6 +32,17 @@ describe('Projects Landing page', () => {
     }
     await expect
       .element(page.getByAltText('A timeline of epics, releases and sprints drawn as bars').first())
+      .toBeInTheDocument();
+  });
+
+  it('writes up the wiki, and boards and sprints for each team', async () => {
+    render(ProjectsLanding);
+
+    await expect.element(page.getByRole('heading', { name: 'Write It Down Where the Work Is' })).toBeInTheDocument();
+    await expect.element(page.getByText(/A board for every team:/)).toBeInTheDocument();
+    await expect.element(page.getByText(/A sprint for each team:/)).toBeInTheDocument();
+    await expect
+      .element(page.getByAltText('A project wiki page with a tree of pages and the text of a decision').first())
       .toBeInTheDocument();
   });
 
