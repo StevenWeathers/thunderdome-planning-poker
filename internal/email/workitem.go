@@ -386,6 +386,9 @@ func checkinEmailSummary(n thunderdome.QueuedItemEmail) string {
 		actor = "Someone"
 	}
 
+	if n.Type == thunderdome.NotificationTypeCheckinParkingAssigned {
+		return actor + " assigned you a parking lot item on a team check-in page."
+	}
 	if n.Type == thunderdome.NotificationTypeCheckinReply {
 		return actor + " replied to your comment on a team check-in."
 	}
@@ -413,7 +416,7 @@ func checkinPath(n thunderdome.QueuedItemEmail) string {
 	return path + "?" + url.Values{"date": {n.CheckinDate}, "checkin": {n.CheckinID}}.Encode()
 }
 
-// sendCheckinNotification emails a person about a comment on a team check-in
+// sendCheckinNotification emails a person about a comment or parking lot item on a team's check-ins
 func (s *Service) sendCheckinNotification(n thunderdome.QueuedItemEmail) error {
 	emailBody, err := s.generateBody(
 		hermes.Body{
@@ -421,7 +424,7 @@ func (s *Service) sendCheckinNotification(n thunderdome.QueuedItemEmail) error {
 			Intros: []string{checkinEmailSummary(n), fmt.Sprintf("On the check-ins of the team %s.", n.CheckinTeamName)},
 			Actions: []hermes.Action{
 				{
-					Instructions: "Open the check-ins to read the comment.",
+					Instructions: "Open the check-ins to see it.",
 					Button: hermes.Button{
 						Color: "#22BC66",
 						Text:  "View Check-ins",

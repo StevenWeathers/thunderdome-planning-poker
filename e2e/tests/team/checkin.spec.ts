@@ -62,6 +62,51 @@ test.describe("Team Checkin page", { tag: "@checkin" }, () => {
       await expect(teamPage.page.locator("h1")).toHaveText("Check In");
     });
 
+    test("parks a topic, and resolves it into the history", async ({ registeredPage }) => {
+      const teamPage = new TeamCheckinPage(registeredPage.page);
+      const team = await registeredPage.createTeam("E2E PARKING LOT TEAM");
+      const parkingLot = teamPage.page.locator('[data-testid="parking-lot"]');
+
+      await teamPage.goto(team.id);
+      await expect(parkingLot).toBeVisible();
+      await expect(teamPage.page.locator('[data-testid="parking-lot-empty"]')).toBeVisible();
+
+      // park it
+      await teamPage.page.locator('[data-testid="parking-lot-new-title"]').fill("Flaky deploys");
+      await teamPage.page.locator("#parking-lot-new-severity").selectOption("high");
+      await teamPage.page.locator('[data-testid="parking-lot-add"]').click();
+
+      const item = teamPage.page.locator('[data-testid="parking-lot-item"]');
+      await expect(item).toHaveCount(1);
+      await expect(teamPage.page.locator('[data-testid="parking-lot-item-title"]')).toHaveText(
+        "Flaky deploys",
+      );
+      await expect(teamPage.page.locator('[data-testid="parking-lot-severity-badge"]')).toHaveText(
+        "High",
+      );
+      await expect(teamPage.page.locator('[data-testid="parking-lot-count"]')).toHaveText("1 open");
+
+      // it stays across a reload
+      await teamPage.page.reload();
+      await expect(item).toHaveCount(1);
+
+      // resolve it
+      await teamPage.page.locator('[data-testid="parking-lot-resolve"]').click();
+      await teamPage.page
+        .locator('[data-testid="parking-lot-resolution"]')
+        .fill("Pinned the runner");
+      await teamPage.page.locator('[data-testid="parking-lot-close-confirm"]').click();
+      await expect(item).toHaveCount(0);
+      await expect(teamPage.page.locator('[data-testid="parking-lot-count"]')).toHaveText("0 open");
+
+      // and finds it in the history
+      await teamPage.page.locator('[data-testid="parking-lot-history-toggle"]').click();
+      const history = teamPage.page.locator('[data-testid="parking-lot-history-item"]');
+      await expect(history).toHaveCount(1);
+      await expect(history).toContainText("Flaky deploys");
+      await expect(history).toContainText("Pinned the runner");
+    });
+
     test("can checkin once today", async ({ registeredPage }) => {
       const teamPage = new TeamCheckinPage(registeredPage.page);
 

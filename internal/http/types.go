@@ -390,6 +390,13 @@ type CheckinDataSvc interface {
 	KudoCreate(ctx context.Context, teamID string, userID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoUpdate(ctx context.Context, teamID string, userID string, kudoID string, targetUserID string, kudosDate string, comment string) (*thunderdome.TeamKudo, error)
 	KudoDelete(ctx context.Context, teamID string, userID string, kudoID string) error
+	ParkingLotList(ctx context.Context, teamID string, history bool, limit int, offset int) ([]*thunderdome.ParkingLotItem, int, error)
+	ParkingLotGet(ctx context.Context, teamID string, itemID string) (*thunderdome.ParkingLotItem, error)
+	ParkingLotSummary(ctx context.Context, teamID string) (*thunderdome.ParkingLotSummary, error)
+	ParkingLotCreate(ctx context.Context, teamID string, userID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
+	ParkingLotUpdate(ctx context.Context, teamID string, userID string, itemID string, in thunderdome.ParkingLotItemInput) (*thunderdome.ParkingLotItem, error)
+	ParkingLotSetStatus(ctx context.Context, teamID string, userID string, itemID string, status string, resolution string) (*thunderdome.ParkingLotItem, error)
+	ParkingLotDelete(ctx context.Context, teamID string, userID string, itemID string) error
 }
 
 type JiraDataSvc interface {

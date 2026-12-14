@@ -127,3 +127,26 @@ func TestCheckinPath(t *testing.T) {
 		})
 	}
 }
+
+func TestCheckinEmailSummary(t *testing.T) {
+	tests := []struct {
+		name string
+		in   thunderdome.QueuedItemEmail
+		want string
+	}{
+		{"a mention", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeCheckinMentioned, Actor: "Ana"},
+			"Ana mentioned you in a team check-in comment."},
+		{"a reply", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeCheckinReply, Actor: "Ana"},
+			"Ana replied to your comment on a team check-in."},
+		{"an assigned parking lot item", thunderdome.QueuedItemEmail{
+			Type: thunderdome.NotificationTypeCheckinParkingAssigned, Actor: "Ana"},
+			"Ana assigned you a parking lot item on a team check-in page."},
+		{"an unknown actor", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeCheckinParkingAssigned},
+			"Someone assigned you a parking lot item on a team check-in page."},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, checkinEmailSummary(tt.in))
+		})
+	}
+}
