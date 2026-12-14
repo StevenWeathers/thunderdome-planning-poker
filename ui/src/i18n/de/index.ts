@@ -2186,6 +2186,8 @@ const de: Translation = {
   richTextImageWidth: 'Bildbreite',
   richTextImageWidthOriginal: 'Originalgröße',
   richTextImageCaption: 'Bildunterschrift',
+  richTextMoveBlock: 'Block verschieben',
+  richTextMoveBlockHint: 'Zum Verschieben ziehen oder Alt+Umschalt+Auf/Ab',
   richTextImageUploading: 'Bild wird hochgeladen…',
   workItemImageTooLarge: 'Bilder dürfen höchstens 5 MB groß sein.',
   workItemImageInvalid: 'Nur PNG-, JPEG-, GIF- und WebP-Bilder sind möglich.',

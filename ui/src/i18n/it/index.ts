@@ -2174,6 +2174,8 @@ const it: Translation = {
   richTextImageWidth: 'Larghezza immagine',
   richTextImageWidthOriginal: 'Dimensione originale',
   richTextImageCaption: 'Didascalia',
+  richTextMoveBlock: 'Sposta blocco',
+  richTextMoveBlockHint: 'Trascina per spostare, o Alt+Maiusc+Su o Giù',
   richTextImageUploading: 'Caricamento dell’immagine…',
   workItemImageTooLarge: 'Le immagini non possono superare i 5 MB.',
   workItemImageInvalid: 'Sono ammesse solo immagini PNG, JPEG, GIF e WebP.',

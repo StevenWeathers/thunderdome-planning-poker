@@ -2156,6 +2156,8 @@ const ru: Translation = {
   richTextImageWidth: 'Ширина изображения',
   richTextImageWidthOriginal: 'Исходный размер',
   richTextImageCaption: 'Подпись',
+  richTextMoveBlock: 'Переместить блок',
+  richTextMoveBlockHint: 'Перетащите или нажмите Alt+Shift+вверх или вниз',
   richTextImageUploading: 'Загрузка изображения…',
   workItemImageTooLarge: 'Изображение не может быть больше 5 МБ.',
   workItemImageInvalid: 'Можно добавлять только изображения PNG, JPEG, GIF и WebP.',

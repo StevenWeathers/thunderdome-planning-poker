@@ -2157,6 +2157,8 @@ const en: BaseTranslation = {
   richTextImageWidth: 'Image width',
   richTextImageWidthOriginal: 'Original size',
   richTextImageCaption: 'Caption',
+  richTextMoveBlock: 'Move block',
+  richTextMoveBlockHint: 'Drag to move, or Alt+Shift+Up or Down',
   richTextImageUploading: 'Uploading image…',
   workItemImageTooLarge: "Images can't be larger than 5 MB.",
   workItemImageInvalid: 'Only PNG, JPEG, GIF and WebP images can be added.',
