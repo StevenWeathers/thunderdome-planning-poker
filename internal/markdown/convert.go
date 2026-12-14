@@ -27,6 +27,15 @@ const (
 	unticked = ""
 )
 
+// what surrounds a callout's kind until the text has been escaped
+const (
+	calloutStart = "\ue002"
+	calloutEnd   = "\ue003"
+)
+
+// the line a callout opens with, and the empty one after it
+var calloutLines = regexp.MustCompile(calloutStart + `([A-Z]+)` + calloutEnd + `(?:\n[> \t]*(\n|$))?`)
+
 // inlineHTML is what Markdown can't say in its own way and keeps as HTML, its content still Markdown
 var inlineHTML = []string{"u", "sub", "sup", "span"}
 
@@ -73,7 +82,7 @@ func keepSizedImage(_ htmltomarkdown.Context, w htmltomarkdown.Writer, n *html.N
 
 // FromHTML writes rich text as Markdown, and says what of it Markdown couldn't hold
 func FromHTML(source string) (string, []string, error) {
-	source = strings.NewReplacer(ticked, "", unticked, "").Replace(source)
+	source = strings.NewReplacer(ticked, "", unticked, "", calloutStart, "", calloutEnd, "").Replace(source)
 	body := &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body}
 	nodes, err := html.ParseFragment(strings.NewReader(source), body)
 	if err != nil {
@@ -96,6 +105,7 @@ func FromHTML(source string) (string, []string, error) {
 	}
 
 	markdown := tightenLists(strings.TrimSpace(string(out)))
+	markdown = calloutLines.ReplaceAllString(markdown, "[!${1}]${2}")
 
 	return strings.NewReplacer(ticked, "[x] ", unticked, "[ ] ").Replace(markdown), lost, nil
 }
@@ -182,6 +192,8 @@ func tidyElement(n *html.Node, lose func(string)) {
 	}
 
 	switch n.DataAtom {
+	case atom.Blockquote:
+		tidyCallout(n)
 	case atom.U, atom.Sub, atom.Sup:
 		// these stay as HTML, which needs none of the editor's attributes
 		n.Attr = nil
@@ -212,6 +224,29 @@ func tidyElement(n *html.Node, lose func(string)) {
 			n.Parent.RemoveChild(n)
 		}
 	}
+}
+
+// tidyCallout writes a callout's kind as the first paragraph of its quote
+func tidyCallout(quote *html.Node) {
+	kind := attribute(quote, "data-callout")
+	if kind == "" {
+		return
+	}
+	paragraph := func() *html.Node {
+		return &html.Node{Type: html.ElementNode, Data: "p", DataAtom: atom.P}
+	}
+	// the text gets a paragraph of its own, so that what it opens with is escaped as the start of a line
+	if first := quote.FirstChild; first != nil && first.DataAtom != atom.P {
+		text := paragraph()
+		for child := quote.FirstChild; child != nil && child.DataAtom != atom.P; child = quote.FirstChild {
+			quote.RemoveChild(child)
+			text.AppendChild(child)
+		}
+		quote.InsertBefore(text, quote.FirstChild)
+	}
+	marker := paragraph()
+	marker.AppendChild(&html.Node{Type: html.TextNode, Data: calloutStart + strings.ToUpper(kind) + calloutEnd})
+	quote.InsertBefore(marker, quote.FirstChild)
 }
 
 // tidyCode names the language where Markdown's converter looks for it

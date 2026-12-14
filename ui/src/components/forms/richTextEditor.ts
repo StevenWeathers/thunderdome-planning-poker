@@ -45,6 +45,7 @@ import {
   DRAG_DROP_PASTE,
   RichTextExtension,
 } from '@lexical/rich-text';
+import { $createCalloutNode, $isCalloutNode, CalloutImportRule, CalloutNode, type CalloutKind } from './calloutNode';
 import { $createImageNode, ImageImportRule, ImageNode } from './imageNode';
 import { QuillBlockImportRule, QuillListImportRule } from './quillImport';
 import { $createMentionNode, $isMentionNode, MentionImportRule, MentionNode } from './mentionNode';
@@ -98,7 +99,7 @@ import { $getSelectionStyleValueForProperty, $patchStyleText, $setBlocksType } f
 export type TextStyle = 'bold' | 'italic' | 'underline' | 'strikethrough' | 'subscript' | 'superscript';
 export type ListType = 'bullet' | 'number' | 'check';
 export type HeadingType = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
-export type BlockType = 'paragraph' | HeadingType | 'quote' | 'code';
+export type BlockType = 'paragraph' | HeadingType | 'quote' | `callout-${CalloutKind}` | 'code';
 export type TableChange = 'insertRow' | 'insertColumn' | 'deleteRow' | 'deleteColumn' | 'deleteTable';
 
 /** what the toolbar and placeholder reflect */
@@ -372,7 +373,8 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
   } else if (heading) {
     state.blockType = heading.getTag();
   } else if (lineage.some($isQuoteNode)) {
-    state.blockType = 'quote';
+    const callout = lineage.find($isCalloutNode);
+    state.blockType = callout ? `callout-${callout.getKind()}` : 'quote';
   } else {
     const code = lineage.find($isCodeNode);
     if (code) {
@@ -420,7 +422,7 @@ export function createRichTextEditor(
     defineExtension({
       name: 'thunderdome/rich-text',
       namespace: 'thunderdome',
-      nodes: () => [ImageNode, MentionNode],
+      nodes: () => [ImageNode, MentionNode, CalloutNode],
       // underline and strikethrough only show in the editor through classes
       theme: {
         text: {
@@ -449,6 +451,7 @@ export function createRichTextEditor(
         configExtension(DOMImportExtension, {
           rules: [
             MentionImportRule,
+            CalloutImportRule,
             KeepColorsRule,
             ImageImportRule,
             DividerImportRule,
@@ -531,6 +534,11 @@ export function createRichTextEditor(
     h5: () => $createHeadingNode('h5'),
     h6: () => $createHeadingNode('h6'),
     quote: () => $createQuoteNode(),
+    'callout-note': () => $createCalloutNode('note'),
+    'callout-tip': () => $createCalloutNode('tip'),
+    'callout-important': () => $createCalloutNode('important'),
+    'callout-warning': () => $createCalloutNode('warning'),
+    'callout-caution': () => $createCalloutNode('caution'),
     code: () => $createCodeNode(),
   };
 

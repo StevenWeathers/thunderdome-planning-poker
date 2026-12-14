@@ -556,3 +556,40 @@ test.describe("Wiki page contents", { tag: ["@project"] }, () => {
     await expect(page).toHaveURL(new RegExp(`/projects/${rows[0].id}/wiki/[0-9a-f-]+$`));
   });
 });
+
+test.describe("Wiki callouts", { tag: ["@project"] }, () => {
+  test("are written in Markdown and kept through rich text", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `o${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WO ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Callout Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKO', $1, $2) RETURNING id`,
+      [`Callouts ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Rules", format: "markdown", markdown: "> [!WARNING]\n> Freeze on Fridays" },
+    });
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, (await made.json()).data.id);
+    const warning = wiki.body.locator('blockquote[data-callout="warning"]');
+    await expect(warning).toHaveText("Freeze on Fridays");
+
+    await wiki.editButton.click();
+    await page.getByRole("button", { name: "Rich text", exact: true }).click();
+    await wiki.bodyField.getByText("Freeze on Fridays").click();
+    await page.getByRole("combobox", { name: "Paragraph style" }).selectOption("callout-tip");
+    await wiki.saveButton.click();
+
+    await expect(wiki.body.locator('blockquote[data-callout="tip"]')).toHaveText(
+      "Freeze on Fridays",
+    );
+  });
+});

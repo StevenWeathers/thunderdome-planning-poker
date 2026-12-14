@@ -32,6 +32,44 @@
   white-space: pre-wrap;
 }
 
+/* callouts are told apart by their sign as well as their color */
+:is(.rich-text, .rich-content) blockquote[data-callout] {
+  --callout: #2563eb;
+  border-inline-start: 4px solid var(--callout);
+  background: color-mix(in srgb, var(--callout) 12%, transparent);
+  border-radius: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+}
+:is(.rich-text, .rich-content) blockquote[data-callout]::before {
+  content: 'ℹ️';
+  margin-inline-end: 0.5rem;
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='tip'] {
+  --callout: #16a34a;
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='tip']::before {
+  content: '💡';
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='important'] {
+  --callout: #9333ea;
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='important']::before {
+  content: '❗';
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='warning'] {
+  --callout: #d97706;
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='warning']::before {
+  content: '⚠️';
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='caution'] {
+  --callout: #dc2626;
+}
+:is(.rich-text, .rich-content) blockquote[data-callout='caution']::before {
+  content: '🛑';
+}
+
 /* the editor boxes its code blocks itself */
 .rich-content pre {
   background: rgb(107 114 128 / 0.15);

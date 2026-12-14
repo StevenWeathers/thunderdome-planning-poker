@@ -74,6 +74,18 @@
 
   const headings = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const;
 
+  const callouts = $derived(
+    (
+      [
+        ['note', $LL.richTextCalloutNote()],
+        ['tip', $LL.richTextCalloutTip()],
+        ['important', $LL.richTextCalloutImportant()],
+        ['warning', $LL.richTextCalloutWarning()],
+        ['caution', $LL.richTextCalloutCaution()],
+      ] as const
+    ).map(([kind, label]) => ({ kind, type: `callout-${kind}` as const, label })),
+  );
+
   // what typing / offers, found by their name or the short word beside it
   const commands = $derived<(Suggestion & { keyword: string })[]>([
     { id: 'paragraph', keyword: 'text', label: $LL.richTextParagraph(), choose: () => editor?.setBlock('paragraph') },
@@ -87,6 +99,14 @@
     { id: 'number', keyword: 'ol', label: $LL.richTextNumberedList(), choose: () => editor?.insertList('number') },
     { id: 'check', keyword: 'todo', label: $LL.richTextChecklist(), choose: () => editor?.insertList('check') },
     { id: 'quote', keyword: 'quote', label: $LL.richTextQuote(), choose: () => editor?.setBlock('quote') },
+    ...(fullPage
+      ? callouts.map(({ kind, type, label }) => ({
+          id: type,
+          keyword: kind,
+          label,
+          choose: () => editor?.setBlock(type),
+        }))
+      : []),
     { id: 'code', keyword: 'code', label: $LL.richTextCode(), choose: () => editor?.setBlock('code') },
     { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
     // a table can't hold another one
@@ -532,6 +552,12 @@
         <option value={tag}>{$LL.richTextHeadingLevel({ level: index + 1 })}</option>
       {/each}
       <option value="quote">{$LL.richTextQuote()}</option>
+      <!-- offered for wiki pages, and named wherever one has been pasted -->
+      {#if fullPage || current.blockType.startsWith('callout-')}
+        {#each callouts as callout (callout.type)}
+          <option value={callout.type}>{callout.label}</option>
+        {/each}
+      {/if}
       <option value="code">{$LL.richTextCode()}</option>
     </select>
 
@@ -815,7 +841,7 @@
     list-style: decimal;
     padding-inline-start: 1.5rem;
   }
-  .rich-text :global(blockquote) {
+  .rich-text :global(blockquote:not([data-callout])) {
     border-inline-start: 4px solid #9ca3af;
     padding-inline-start: 0.75rem;
   }
