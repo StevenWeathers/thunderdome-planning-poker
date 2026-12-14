@@ -379,3 +379,51 @@ func TestWikiPageComments(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, comments)
 }
+
+func TestWikiPagePublicLinks(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author := insertUser(t, d)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
+	require.NoError(t, err)
+	elsewhere, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.orgProject})
+	require.NoError(t, err)
+	id, err := svc.CreatePage(ctx, wikiID, author, nil,
+		thunderdome.WikiPageInput{Title: "Plan", BodyHTML: "<p>Friday</p>"})
+	require.NoError(t, err)
+
+	_, err = svc.CreatePageShare(ctx, elsewhere, id)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "only of the wiki's own pages")
+	token, err := svc.CreatePageShare(ctx, wikiID, id)
+	require.NoError(t, err)
+	require.Len(t, token, thunderdome.WikiShareTokenLength)
+	shared, err := svc.GetSharedPage(ctx, token)
+	require.NoError(t, err)
+	assert.Equal(t, "Plan", shared.Title)
+	assert.Equal(t, f.teamProject, shared.ProjectID)
+	page, err := svc.GetPage(ctx, wikiID, id)
+	require.NoError(t, err)
+	assert.True(t, page.Shared)
+
+	replaced, err := svc.CreatePageShare(ctx, wikiID, id)
+	require.NoError(t, err)
+	_, err = svc.GetSharedPage(ctx, token)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "a new link replaces the old")
+
+	_, err = d.DB.ExecContext(ctx, `INSERT INTO thunderdome.project_disabled_feature (project_id, feature)
+		VALUES ($1, 'wiki')`, f.teamProject)
+	require.NoError(t, err)
+	_, err = svc.GetSharedPage(ctx, replaced)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "the project's wiki is off")
+	_, err = d.DB.ExecContext(ctx, `DELETE FROM thunderdome.project_disabled_feature WHERE project_id = $1`, f.teamProject)
+	require.NoError(t, err)
+
+	require.NoError(t, svc.DeletePage(ctx, wikiID, id, author, true))
+	_, err = svc.GetSharedPage(ctx, replaced)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
+	require.NoError(t, svc.RestorePage(ctx, wikiID, id, author, true))
+	_, err = svc.GetSharedPage(ctx, replaced)
+	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound, "restoring a page doesn't share it again")
+}

@@ -514,6 +514,10 @@
     router.on(`${appRoutes.projects}/:projectId/releases/:releaseId`, params => {
       showPage(() => import('./pages/project/ProjectRelease.svelte'), params, 'project-release');
     });
+    // a wiki page shared by link, which anyone with the link can read
+    router.on(`${appRoutes.sharedWikiPage}/:token`, params => {
+      showPage(() => import('./pages/wiki/SharedWikiPage.svelte'), params, 'shared-wiki');
+    });
     // a roadmap shared by link, which anyone with the link can read
     router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
       showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');

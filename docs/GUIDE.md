@@ -1400,6 +1400,9 @@ organization, department, team and project has one of its own. It is new and sti
   about mentions.
 - Owner admins can save a page as a template from **Templates** beside the page tree, up to 50 a wiki, and anyone who
   writes can start a new page from one. Saving templates needs a subscription where the instance requires one.
+- Where the instance turns it on, owner admins can give a page a **public link** that anyone who has it reads without
+  signing in: that page and its images only. The page is marked as public for everyone who opens it. Deleting the page
+  removes the link. Making one needs a subscription where the instance requires one.
 - Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
   delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.

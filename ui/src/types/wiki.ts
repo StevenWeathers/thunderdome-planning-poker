@@ -39,6 +39,8 @@ export type WikiPage = WikiPageSummary & {
   bodyHtml: string;
   /** goes up with each save, which says the one it started from */
   version: number;
+  /** whether the page has a public link */
+  shared?: boolean;
   createdById: string;
   updatedByName: string;
   updatedAt: string;

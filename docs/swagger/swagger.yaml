@@ -2604,6 +2604,12 @@ definitions:
       markdown:
         type: string
     type: object
+  http.wikiShareResponse:
+    properties:
+      token:
+        description: Token is empty when the page has no public link
+        type: string
+    type: object
   http.wikiTemplateRequestBody:
     properties:
       name:
@@ -5914,6 +5920,21 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.SharedWikiPage:
+    properties:
+      bodyHtml:
+        type: string
+      cover:
+        description: Cover is what is across the top of the page, as WikiPageLook
+          has it
+        type: string
+      icon:
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
   thunderdome.Sprint:
     properties:
       completedAt:
@@ -7350,6 +7371,10 @@ definitions:
         type: string
       position:
         type: integer
+      shared:
+        description: Shared is whether the page has a public link, which whoever writes
+          it needs to know
+        type: boolean
       title:
         type: string
       updatedAt:
@@ -19016,6 +19041,134 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/share:
+    delete:
+      description: takes a page's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Wiki Page
+      tags:
+      - wiki
+    get:
+      description: gets the token of a page's public link, empty when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Share
+      tags:
+      - wiki
+    post:
+      description: |-
+        gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
+        now saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -27558,6 +27711,122 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/share:
+    delete:
+      description: takes a page's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Wiki Page
+      tags:
+      - wiki
+    get:
+      description: gets the token of a page's public link, empty when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Share
+      tags:
+      - wiki
+    post:
+      description: |-
+        gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
+        now saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/versions:
@@ -38027,6 +38296,122 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/share:
+    delete:
+      description: takes a page's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Wiki Page
+      tags:
+      - wiki
+    get:
+      description: gets the token of a page's public link, empty when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Share
+      tags:
+      - wiki
+    post:
+      description: |-
+        gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
+        now saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Wiki Page
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -39442,6 +39827,75 @@ paths:
       summary: Get Shared Roadmap
       tags:
       - roadmap
+  /shared/wiki-pages/{token}:
+    get:
+      description: |-
+        gets a page by the token of its public link, for anyone who has it. Links into the app become their
+        text, and nothing says who wrote the page.
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SharedWikiPage'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Wiki Page
+      tags:
+      - wiki
+  /shared/wiki-pages/{token}/files/{fileId}:
+    get:
+      description: gets an image that the page of a public link shows, and no other
+      parameters:
+      - description: the share token
+        in: path
+        name: token
+        required: true
+        type: string
+      - description: the image ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - image/png
+      - image/jpeg
+      - image/gif
+      - image/webp
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Shared Wiki Page Image
+      tags:
+      - wiki
   /storyboard-templates:
     get:
       description: get the storyboard templates everyone can start a storyboard from
@@ -47064,6 +47518,122 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/share:
+    delete:
+      description: takes a page's public link away, so that it no longer works. Admins
+        of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Stop Sharing Wiki Page
+      tags:
+      - wiki
+    get:
+      description: gets the token of a page's public link, empty when it has none.
+        Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Share
+      tags:
+      - wiki
+    post:
+      description: |-
+        gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
+        now saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiShareResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Wiki Page
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/versions:
