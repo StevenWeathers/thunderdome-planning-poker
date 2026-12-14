@@ -207,6 +207,7 @@
     formats: {},
     inLink: false,
     inTable: false,
+    selected: false,
     colors: { color: '', 'background-color': '' },
     empty: untrack(() => content === ''),
   });
@@ -442,17 +443,59 @@
     { change: 'deleteTable' as const, label: $LL.richTextDeleteTable() },
   ]);
 
+  // over what is selected in the page editor, whose own toolbar can be a long way from it
+  const selectionTools = $derived(
+    toggles.filter(toggle => ['bold', 'italic', 'underline', 'strikethrough', 'link'].includes(toggle.name)),
+  );
+  let toolbar: HTMLDivElement;
+  let bar = $state<HTMLDivElement>();
+  let barAt = $state({ top: 0, left: 0 });
+  // the bar waits for a selection being dragged out to be finished, so as not to get in its way
+  let selecting = $state(false);
+  let focused = $state(false);
+  // code takes no formatting
+  const showBar = $derived(
+    fullPage && focused && !selecting && current.selected && current.blockType !== 'code' && linkUrl === null,
+  );
+
+  $effect(() => {
+    // moves with the selection
+    void current;
+    const selection = window.getSelection();
+    if (!bar || !selection?.rangeCount) {
+      return;
+    }
+    const range = selection.getRangeAt(0).getBoundingClientRect();
+    const box = container.getBoundingClientRect();
+    const gap = 6;
+    // below the selection where above it would be behind the toolbar
+    const fits = range.top - bar.offsetHeight - gap > toolbar.getBoundingClientRect().bottom;
+    barAt = {
+      top: (fits ? range.top - bar.offsetHeight - gap : range.bottom + gap) - box.top,
+      left: Math.max(0, Math.min(range.left + range.width / 2 - bar.offsetWidth / 2 - box.left, box.width - bar.offsetWidth)),
+    };
+  });
+
+  function handleFocusOut(event: FocusEvent) {
+    focused = container.contains(event.relatedTarget as Node | null);
+  }
+
   const buttonClass =
     'rounded p-1.5 hover:bg-gray-200 dark:hover:bg-gray-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500';
 </script>
 
+<svelte:window onpointerup={() => (selecting = false)} onpointercancel={() => (selecting = false)} />
+
 <div
   bind:this={container}
+  onfocusin={() => (focused = true)}
+  onfocusout={handleFocusOut}
   class="relative bg-white text-gray-900 focus-within:ring-2 focus-within:ring-purple-500 dark:bg-gray-900 dark:text-gray-100 {flush
     ? 'focus-within:ring-inset'
     : 'rounded-lg border border-gray-300 dark:border-gray-600'}"
 >
   <div
+    bind:this={toolbar}
     class="flex flex-wrap items-center gap-1 border-b border-gray-300 p-1 dark:border-gray-600 {fullPage
       ? 'sticky top-0 z-10 rounded-t-lg bg-white dark:bg-gray-900'
       : ''}"
@@ -668,6 +711,7 @@
     <div
       bind:this={root}
       onclickcapture={keepLinksShut}
+      onpointerdown={() => (selecting = true)}
       {id}
       class="rich-text break-words px-3 py-2 focus:outline-none {fullPage
         ? 'min-h-[50vh]'
@@ -681,6 +725,33 @@
       aria-activedescendant={suggestions.length ? `${listId}-${suggestions[active]?.id}` : undefined}
     ></div>
   </div>
+
+  {#if showBar}
+    <div
+      bind:this={bar}
+      class="z-[5] flex gap-1 rounded-lg border border-gray-300 bg-white p-1 shadow-lg dark:border-gray-600 dark:bg-gray-800"
+      style="position: absolute; width: max-content; top: {barAt.top}px; left: {barAt.left}px"
+      role="toolbar"
+      aria-label={$LL.richTextSelectionToolbar()}
+    >
+      {#each selectionTools as toggle (toggle.name)}
+        {@const Icon = toggle.icon}
+        <!-- pressing one must leave the selection as it is. The keyboard has the toolbar above and the usual keys -->
+        <button
+          type="button"
+          tabindex="-1"
+          class="{buttonClass} {toggle.pressed ? 'bg-indigo-100 dark:bg-indigo-900' : ''}"
+          aria-label={toggle.label}
+          aria-pressed={toggle.pressed ? 'true' : 'false'}
+          title={toggle.label}
+          onmousedown={event => event.preventDefault()}
+          onclick={toggle.click}
+        >
+          <Icon class="h-4 w-4" aria-hidden="true" />
+        </button>
+      {/each}
+    </div>
+  {/if}
 
   {#if suggestions.length}
     <ul

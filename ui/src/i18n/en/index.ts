@@ -2021,6 +2021,7 @@ const en: BaseTranslation = {
     'Turn off for work that is closed without being done, such as canceled work. Reports and progress leave it out.',
   workItemNotDelivered: 'Not delivered',
   richTextToolbar: 'Text formatting',
+  richTextSelectionToolbar: 'Selected text',
   richTextUndo: 'Undo',
   richTextRedo: 'Redo',
   richTextStyle: 'Paragraph style',

@@ -2007,6 +2007,7 @@ const fa: Translation = {
     'برای کاری که بدون انجام شدن بسته می‌شود، مانند کار لغوشده، خاموش کنید. گزارش‌ها و پیشرفت آن را در نظر نمی‌گیرند.',
   workItemNotDelivered: 'تحویل نشده',
   richTextToolbar: 'قالب‌بندی متن',
+  richTextSelectionToolbar: 'متن انتخاب‌شده',
   richTextUndo: 'واگرد',
   richTextRedo: 'ازنو',
   richTextStyle: 'سبک پاراگراف',

@@ -2019,6 +2019,7 @@ const ru: Translation = {
     'Отключите для работы, которая закрывается без выполнения, например отменённой. Отчёты и прогресс её не учитывают.',
   workItemNotDelivered: 'Не считается выполненной работой',
   richTextToolbar: 'Форматирование текста',
+  richTextSelectionToolbar: 'Выделенный текст',
   richTextUndo: 'Отменить',
   richTextRedo: 'Повторить',
   richTextStyle: 'Стиль абзаца',

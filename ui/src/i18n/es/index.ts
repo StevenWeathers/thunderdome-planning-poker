@@ -2031,6 +2031,7 @@ const es: Translation = {
     'Desactívalo para el trabajo que se cierra sin hacerse, como el cancelado. Los informes y el progreso lo excluyen.',
   workItemNotDelivered: 'No entregado',
   richTextToolbar: 'Formato de texto',
+  richTextSelectionToolbar: 'Texto seleccionado',
   richTextUndo: 'Deshacer',
   richTextRedo: 'Rehacer',
   richTextStyle: 'Estilo de párrafo',

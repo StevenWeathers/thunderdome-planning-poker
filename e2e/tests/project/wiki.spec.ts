@@ -483,3 +483,37 @@ test.describe("Wiki search", { tag: ["@project"] }, () => {
     await expect(wiki.title).toHaveText("Handbook");
   });
 });
+
+test.describe("Wiki selection toolbar", { tag: ["@project"] }, () => {
+  test("formats selected text where it is", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `b${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WB ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Toolbar Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKB', $1, $2) RETURNING id`,
+      [`Toolbar ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id);
+    await wiki.addPageButton.click();
+    await page.getByTestId("wiki-title").fill("Rules");
+    const editor = wiki.bodyField;
+    await editor.click();
+    await page.keyboard.type("Never deploy on Friday");
+    await page.keyboard.press("Shift+Home");
+
+    const bar = page.getByRole("toolbar", { name: "Selected text" });
+    await bar.getByRole("button", { name: "Bold" }).click();
+    await wiki.saveButton.click();
+
+    await expect(wiki.body.locator("strong")).toHaveText("Never deploy on Friday");
+  });
+});
