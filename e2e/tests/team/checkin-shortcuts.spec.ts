@@ -6,7 +6,8 @@ test.describe("Team Checkin keyboard shortcuts", { tag: ["@checkin", "@registere
     const team = await registeredPage.createTeam("E2E KEYBOARD CHECKIN TEAM");
     const page = registeredPage.page;
     await new TeamCheckinPage(page).goto(team.id);
-    const dialog = page.getByRole("dialog");
+    // not the gauges' popovers, which open under a pointer left where a dialog was closed
+    const dialog = page.locator('[role="dialog"]:not([data-popover])');
     const checkin = page.getByTestId("checkin");
     // the keys are offered once the day is known
     await expect(page.getByTestId("check-in")).toBeEnabled();

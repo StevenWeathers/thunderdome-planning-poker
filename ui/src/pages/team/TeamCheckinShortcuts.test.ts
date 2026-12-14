@@ -69,7 +69,9 @@ const focusedName = () =>
   document.activeElement?.matches('[data-checkin-stop]')
     ? document.activeElement.querySelector('[data-testid="checkin-username"]')?.textContent?.trim()
     : undefined;
-const dialog = () => page.getByRole('dialog');
+// not the gauges' popovers, which open wherever an earlier test left the pointer
+const dialog = () => document.querySelector('[role="dialog"]:not([data-popover])');
+const dialogSays = (text: string) => vi.waitFor(() => expect(dialog()?.textContent).toContain(text));
 const dayAsked = (urls: string[]) =>
   urls
     .filter(url => url.includes('/checkins?date='))
@@ -122,7 +124,7 @@ describe('Team check-in shortcuts', () => {
 
     await press('jm');
 
-    await expect.element(dialog()).toBeVisible();
+    await vi.waitFor(() => expect(dialog()).not.toBeNull());
     await vi.waitFor(() => expect((document.activeElement as HTMLElement).isContentEditable).toBe(true));
   });
 
@@ -132,7 +134,7 @@ describe('Team check-in shortcuts', () => {
 
     await press('c');
 
-    await expect.element(dialog()).toHaveTextContent('Share your daily progress');
+    await dialogSays('Share your daily progress');
   });
 
   it('edits the check-in already made', async () => {
@@ -141,7 +143,7 @@ describe('Team check-in shortcuts', () => {
 
     await press('c');
 
-    await expect.element(dialog()).toHaveTextContent('Update your progress');
+    await dialogSays('Update your progress');
   });
 
   it('steps through the days, and stops at today', async () => {
@@ -196,7 +198,7 @@ describe('Team check-in shortcuts', () => {
     expect(ids).toContain('checkin-kudos');
 
     await press('cp');
-    expect(dialog().query()).toBeNull();
+    expect(dialog()).toBeNull();
   });
 
   it('lists the shortcuts from the key and the button, and drops them on leaving', async () => {
@@ -221,7 +223,7 @@ describe('Team check-in shortcuts', () => {
 
     await press('cj?');
 
-    expect(dialog().query()).toBeNull();
+    expect(dialog()).toBeNull();
     expect(document.activeElement).toBe(document.body);
     expect(get(showShortcutHelp)).toBe(false);
   });
