@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import CommentsHeader from '../comments/CommentsHeader.svelte';
   import ThreadedComments from '../comments/ThreadedComments.svelte';
   import { provideViewOnly } from '../global/viewOnly';
@@ -52,36 +52,24 @@
 
   const data = (url: string) => xfetch(url).then(res => res.json().then((result: any) => result.data));
 
+  // Read once, as these are one page's comments. The page is taken away while it loads again, and what arrives after
+  // that must not ask which page it was.
+  const wiki = untrack(() => path);
+  const commentsPath = untrack(() => `${path}/pages/${pageId}/comments`);
+
   function load() {
-    const url = `${path}/pages/${pageId}/comments`;
-    data(url)
-      .then(result => {
-        // another page may have been chosen since
-        if (url === `${path}/pages/${pageId}/comments`) {
-          comments = Array.isArray(result) ? result : [];
-        }
-      })
+    data(commentsPath)
+      .then(result => (comments = Array.isArray(result) ? result : []))
       .catch(() => notifications.danger($LL.wikiCommentsLoadError()));
   }
 
-  $effect(() => {
-    path;
-    pageId;
-    untrack(() => {
-      comments = [];
-      load();
-    });
-  });
-
-  $effect(() => {
-    const url = `${path}/mentionable`;
+  onMount(() => {
+    load();
     if (canWrite) {
-      untrack(() =>
-        data(url)
-          .then(result => (people = Array.isArray(result) ? result : []))
-          // comments are still written without mentions
-          .catch(() => {}),
-      );
+      data(`${wiki}/mentionable`)
+        .then(result => (people = Array.isArray(result) ? result : []))
+        // comments are still written without mentions
+        .catch(() => {});
     }
   });
 
@@ -101,12 +89,12 @@
     {people}
     {isAdmin}
     emptyText={$LL.wikiCommentsEmpty()}
-    onCreate={(comment, parentId) => change(`${path}/pages/${pageId}/comments`, { body: { comment, parentId } })}
-    onEdit={(id, comment) => change(`${path}/comments/${id}`, { method: 'PUT', body: { comment } })}
-    onDelete={id => change(`${path}/comments/${id}`, { method: 'DELETE' })}
+    onCreate={(comment, parentId) => change(commentsPath, { body: { comment, parentId } })}
+    onEdit={(id, comment) => change(`${wiki}/comments/${id}`, { method: 'PUT', body: { comment } })}
+    onDelete={id => change(`${wiki}/comments/${id}`, { method: 'DELETE' })}
     onReaction={(id, reaction) =>
       reaction.currentUserReactionId
-        ? change(`${path}/comments/${id}/reactions/${reaction.currentUserReactionId}`, { method: 'DELETE' })
-        : change(`${path}/comments/${id}/reactions`, { body: { reaction: reaction.value } })}
+        ? change(`${wiki}/comments/${id}/reactions/${reaction.currentUserReactionId}`, { method: 'DELETE' })
+        : change(`${wiki}/comments/${id}/reactions`, { body: { reaction: reaction.value } })}
   />
 </section>

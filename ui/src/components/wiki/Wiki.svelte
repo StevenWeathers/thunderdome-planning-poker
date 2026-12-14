@@ -860,14 +860,16 @@
           </ul>
         </section>
       {/if}
-      <WikiComments
-        path="{apiPrefix}/wiki"
-        pageId={page.id}
-        {canWrite}
-        {isAdmin}
-        {xfetch}
-        {notifications}
-      />
+      {#key page.id}
+        <WikiComments
+          path="{apiPrefix}/wiki"
+          pageId={page.id}
+          {canWrite}
+          {isAdmin}
+          {xfetch}
+          {notifications}
+        />
+      {/key}
     {:else if missing || inTrash}
       <p data-testid="wiki-missing">{$LL.wikiPageMissing()}</p>
     {:else if !pageId && pages?.length}
