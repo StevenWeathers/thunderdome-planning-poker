@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, ImagePlus, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, ImagePlus,
+    Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
@@ -10,6 +11,7 @@
   import PageContents from './PageContents.svelte';
   import PageLook from './PageLook.svelte';
   import { COVER_COLORS } from './covers';
+  import { user } from '../../stores';
   import { draftKey, readDraft, removeDraft, writeDraft, type WikiDraft } from './drafts';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
@@ -19,7 +21,6 @@
   import TextInput from '../forms/TextInput.svelte';
   import { projectImageUploader } from '../workitem/uploadImage';
   import { guardLeaving } from '../../leaveGuard';
-  import { user } from '../../stores';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -67,6 +68,18 @@
   let leaving = $state<(() => void) | null>(null);
   let deleting = $state(false);
   let history = $state(false);
+  // the pages this person marked, of every wiki, null until they are known
+  let favorites = $state.raw<string[] | null>(null);
+  const favoritesPath = $derived(`/api/users/${$user.id}/wiki-favorites`);
+  const starred = $derived((pages ?? []).filter(other => favorites?.includes(other.id)));
+  $effect(() => {
+    const path = favoritesPath;
+    data(path)
+      .then((result: { id: string }[]) => (favorites = result.map(other => other.id)))
+      // the wiki works without them, so there is nothing to say
+      .catch(() => (favorites = null));
+  });
+
   // whether the icon and cover are being chosen
   let dressing = $state(false);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, imagePrefix ?? apiPrefix, 'wiki/files'));
@@ -453,6 +466,13 @@
       .catch(() => notifications.danger($LL.wikiLookError()));
   }
 
+  function toggleFavorite(id: string) {
+    const mark = !favorites!.includes(id);
+    xfetch(`${favoritesPath}/${id}`, { method: mark ? 'PUT' : 'DELETE' })
+      .then(() => (favorites = mark ? [...favorites!, id] : favorites!.filter(other => other !== id)))
+      .catch(() => notifications.danger($LL.wikiFavoriteError()));
+  }
+
   function moveOut() {
     const parent = pages?.find(other => other.id === page?.parentId);
     if (!parent) {
@@ -534,6 +554,20 @@
     {/if}
     {#if pages}
       {#if pages.length}
+        {#if starred.length}
+          <section class="mb-2 border-b border-gray-300 pb-2 dark:border-gray-600" data-testid="wiki-favorites">
+            <h3 class="px-2 text-sm font-semibold text-gray-500 dark:text-gray-400">{$LL.wikiFavorites()}</h3>
+            <ul>
+              {#each starred as other (other.id)}
+                <li>
+                  <a class="block break-words rounded px-2 py-1 hover:bg-gray-200 dark:hover:bg-gray-700" href="{basePath}/{other.id}">
+                    {#if other.icon}<span class="me-1" aria-hidden="true">{other.icon}</span>{/if}{other.title}
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
         <WikiTree {pages} {basePath} selected={pageId} />
       {:else}
         <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiNone()}</p>
@@ -677,6 +711,19 @@
           {#if page.icon}<span class="me-2" aria-hidden="true">{page.icon}</span>{/if}{page.title}
         </h2>
         <div class="flex flex-wrap items-center gap-1">
+          {#if favorites}
+            {@const marked = favorites.includes(page.id)}
+            <button
+              type="button"
+              class="{moveClass} {marked ? 'text-amber-500' : ''}"
+              aria-pressed={marked}
+              aria-label={$LL.wikiFavorite()}
+              title={$LL.wikiFavorite()}
+              onclick={() => toggleFavorite(page!.id)}
+            >
+              <Star class="h-4 w-4" fill={marked ? 'currentColor' : 'none'} aria-hidden="true" />
+            </button>
+          {/if}
           {#if canWrite}
             <button
               type="button"

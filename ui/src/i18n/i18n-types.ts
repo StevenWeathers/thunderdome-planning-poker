@@ -8455,6 +8455,18 @@ type RootTranslation = {
 	 */
 	wikiContents: string
 	/**
+	 * F​a​v​o​r​i​t​e
+	 */
+	wikiFavorite: string
+	/**
+	 * F​a​v​o​r​i​t​e​s
+	 */
+	wikiFavorites: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​f​a​v​o​r​i​t​e​.
+	 */
+	wikiFavoriteError: string
+	/**
 	 * I​c​o​n​ ​a​n​d​ ​c​o​v​e​r
 	 */
 	wikiLook: string
@@ -23003,6 +23015,18 @@ export type TranslationFunctions = {
 	 * On this page
 	 */
 	wikiContents: () => LocalizedString
+	/**
+	 * Favorite
+	 */
+	wikiFavorite: () => LocalizedString
+	/**
+	 * Favorites
+	 */
+	wikiFavorites: () => LocalizedString
+	/**
+	 * Couldn't save the favorite.
+	 */
+	wikiFavoriteError: () => LocalizedString
 	/**
 	 * Icon and cover
 	 */

@@ -79,9 +79,11 @@ describe('OwnerWiki', () => {
 
   it("shows the team's wiki under its name", async () => {
     const xfetch = vi.fn((path: string) =>
-      path === '/api/teams/t1'
-        ? ok({ team: { name: 'Core' }, teamRole: 'MEMBER' })
-        : ok([{ id: 'a', parentId: null, title: 'Handbook', position: 0 }]),
+      path.endsWith('/wiki-favorites')
+        ? ok([])
+        : path === '/api/teams/t1'
+          ? ok({ team: { name: 'Core' }, teamRole: 'MEMBER' })
+          : ok([{ id: 'a', parentId: null, title: 'Handbook', position: 0 }]),
     );
     render(OwnerWiki, {
       xfetch: xfetch as any,

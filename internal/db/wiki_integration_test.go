@@ -242,3 +242,36 @@ func TestWikiPageLooks(t *testing.T) {
 	require.NoError(t, err)
 	assert.ErrorIs(t, svc.SetPageLook(ctx, other, id, thunderdome.WikiPageLook{}), thunderdome.ErrWikiPageNotFound)
 }
+
+func TestWikiPageFavorites(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author, outsider := insertUser(t, d), insertUser(t, d)
+	wikiID, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.teamProject})
+	require.NoError(t, err)
+	id, err := svc.CreatePage(ctx, wikiID, author, nil, thunderdome.WikiPageInput{Title: "Plan"})
+	require.NoError(t, err)
+	titles := func(userID string, viewerID string) []string {
+		pages, err := svc.ListFavoritePages(ctx, userID, viewerID)
+		require.NoError(t, err)
+		found := make([]string, 0, len(pages))
+		for _, page := range pages {
+			found = append(found, page.Title)
+		}
+		return found
+	}
+
+	assert.ErrorIs(t, svc.SetPageFavorite(ctx, outsider, outsider, id, true), thunderdome.ErrWikiPageNotFound,
+		"only of a page they can read")
+	// a global admin, told by the empty viewer, can read every page
+	require.NoError(t, svc.SetPageFavorite(ctx, author, "", id, true))
+	require.NoError(t, svc.SetPageFavorite(ctx, author, "", id, true))
+	assert.Equal(t, []string{"Plan"}, titles(author, ""))
+	assert.Empty(t, titles(author, author), "not of one they can no longer read")
+	assert.Empty(t, titles(outsider, ""), "they are each person's own")
+
+	require.NoError(t, svc.SetPageFavorite(ctx, author, "", id, false))
+	assert.Empty(t, titles(author, ""))
+}
