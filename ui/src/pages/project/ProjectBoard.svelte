@@ -460,7 +460,8 @@
               <SelectInput value={view} aria-label={$LL.sprintBoardShow()} onchange={handleView}>
                 {#each openSprints as sprint (sprint.id)}
                   <option value={sprint.id}>
-                    {sprint.state === 'active' ? `${sprint.name} (${$LL.sprintActive()})` : sprint.name}
+                    {(sprint.state === 'active' ? `${sprint.name} (${$LL.sprintActive()})` : sprint.name) +
+                      (sprint.teamName ? ` · ${sprint.teamName}` : '')}
                   </option>
                 {/each}
                 <option value="">{$LL.sprintBoardAll()}</option>

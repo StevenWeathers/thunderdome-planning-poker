@@ -123,7 +123,7 @@ func TestWorkItemNotDelivered(t *testing.T) {
 		thunderdome.SprintUnfinishedBacklog, ""))
 
 	t.Run("velocity counts it as committed but not completed", func(t *testing.T) {
-		velocity, err := items.ListVelocity(ctx, f.teamProject)
+		velocity, err := items.ListVelocity(ctx, f.teamProject, "")
 		require.NoError(t, err)
 		require.Len(t, velocity, 1)
 		assert.Equal(t, thunderdome.Amount{Items: 3, Points: 10}, velocity[0].Committed)

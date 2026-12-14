@@ -27,7 +27,7 @@ type sprintStub struct {
 	statusID   string
 }
 
-func (s *sprintStub) ListSprints(context.Context, string) ([]*thunderdome.Sprint, error) {
+func (s *sprintStub) ListSprints(context.Context, string, string) ([]*thunderdome.Sprint, error) {
 	return []*thunderdome.Sprint{}, s.err
 }
 

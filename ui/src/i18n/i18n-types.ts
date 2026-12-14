@@ -10755,9 +10755,25 @@ type RootTranslation = {
 	 */
 	sprintClosedError: string
 	/**
-	 * A​n​o​t​h​e​r​ ​s​p​r​i​n​t​ ​i​s​ ​a​l​r​e​a​d​y​ ​r​u​n​n​i​n​g​.
+	 * A​n​o​t​h​e​r​ ​s​p​r​i​n​t​ ​i​s​ ​a​l​r​e​a​d​y​ ​r​u​n​n​i​n​g​ ​f​o​r​ ​t​h​i​s​ ​t​e​a​m​.
 	 */
 	sprintOtherActive: string
+	/**
+	 * T​e​a​m
+	 */
+	sprintTeam: string
+	/**
+	 * W​h​o​l​e​ ​p​r​o​j​e​c​t
+	 */
+	sprintTeamNone: string
+	/**
+	 * A​l​l​ ​t​e​a​m​s
+	 */
+	sprintTeamAll: string
+	/**
+	 * F​i​l​t​e​r​ ​s​p​r​i​n​t​s​ ​b​y​ ​t​e​a​m
+	 */
+	sprintTeamFilter: string
 	/**
 	 * S​p​r​i​n​t​ ​r​e​o​p​e​n​e​d​.
 	 */
@@ -25833,9 +25849,25 @@ export type TranslationFunctions = {
 	 */
 	sprintClosedError: () => LocalizedString
 	/**
-	 * Another sprint is already running.
+	 * Another sprint is already running for this team.
 	 */
 	sprintOtherActive: () => LocalizedString
+	/**
+	 * Team
+	 */
+	sprintTeam: () => LocalizedString
+	/**
+	 * Whole project
+	 */
+	sprintTeamNone: () => LocalizedString
+	/**
+	 * All teams
+	 */
+	sprintTeamAll: () => LocalizedString
+	/**
+	 * Filter sprints by team
+	 */
+	sprintTeamFilter: () => LocalizedString
 	/**
 	 * Sprint reopened.
 	 */

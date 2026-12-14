@@ -135,7 +135,7 @@ func TestImportingSprintsAndReleases(t *testing.T) {
 			require.NoError(t, err)
 		})
 
-	sprints, err := items.ListSprints(ctx, projectID)
+	sprints, err := items.ListSprints(ctx, projectID, "")
 	require.NoError(t, err)
 	byName := map[string]*thunderdome.Sprint{}
 	for _, sp := range sprints {
@@ -236,7 +236,7 @@ func TestImportedRunningSprintIsPlannedWhenTheProjectHasOne(t *testing.T) {
 		require.NoError(t, err)
 	})
 
-	sprints, err := items.ListSprints(ctx, projectID)
+	sprints, err := items.ListSprints(ctx, projectID, "")
 	require.NoError(t, err)
 	states := map[string]string{}
 	for _, sp := range sprints {
@@ -263,7 +263,7 @@ func TestImportedSprintsOfTheSameNameAreKeptApart(t *testing.T) {
 
 	items, projectID, _, _ := importGroups(t, "SAM", []thunderdome.ImportItem{issue("ABC-1", a), issue("ABC-2", b)}, nil)
 
-	sprints, err := items.ListSprints(ctx, projectID)
+	sprints, err := items.ListSprints(ctx, projectID, "")
 	require.NoError(t, err)
 	names := []string{}
 	for _, sp := range sprints {

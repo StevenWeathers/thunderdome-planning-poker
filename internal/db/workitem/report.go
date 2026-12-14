@@ -181,8 +181,10 @@ func (s *Service) GetSprintBurndown(ctx context.Context, projectID string, sprin
 	return burndown(items, period, now, time.FixedZone("viewer", offsetMinutes*60)), nil
 }
 
-// ListVelocity gets what the latest completed sprints committed to and finished, oldest first
-func (s *Service) ListVelocity(ctx context.Context, projectID string) ([]*thunderdome.SprintVelocity, error) {
+// ListVelocity gets what the latest completed sprints committed to and finished, oldest first. Only those of one team
+// when given, see sprintTeamFilter.
+func (s *Service) ListVelocity(ctx context.Context, projectID string, teamID string,
+) ([]*thunderdome.SprintVelocity, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT sp.id, sp.name, sp.completed_at,
 			COUNT(*) FILTER (WHERE r.at_start),
@@ -192,11 +194,11 @@ func (s *Service) ListVelocity(ctx context.Context, projectID string) ([]*thunde
 				0)::float8
 		FROM thunderdome.project_sprint sp
 		LEFT JOIN thunderdome.project_sprint_item r ON r.sprint_id = sp.id
-		WHERE sp.project_id = $1 AND sp.completed_at IS NOT NULL
+		WHERE sp.project_id = $1 AND sp.completed_at IS NOT NULL AND `+sprintTeamFilter("$4::text")+`
 		GROUP BY sp.id
 		ORDER BY sp.completed_at DESC, sp.id
 		LIMIT $3`,
-		projectID, thunderdome.ItemCategoryDone, thunderdome.VelocitySprints,
+		projectID, thunderdome.ItemCategoryDone, thunderdome.VelocitySprints, teamID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list velocity error: %w", err)

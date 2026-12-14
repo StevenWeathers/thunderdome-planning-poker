@@ -1056,7 +1056,7 @@ type WorkItemDataSvc interface {
 	ReopenRelease(ctx context.Context, projectID string, releaseID string) error
 	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool, isAdmin bool) error
 
-	ListSprints(ctx context.Context, projectID string) ([]*thunderdome.Sprint, error)
+	ListSprints(ctx context.Context, projectID string, teamID string) ([]*thunderdome.Sprint, error)
 	GetSprint(ctx context.Context, projectID string, sprintID string) (*thunderdome.Sprint, error)
 	CreateSprint(ctx context.Context, projectID string, userID string, input thunderdome.SprintInput) (*thunderdome.Sprint, error)
 	UpdateSprint(ctx context.Context, projectID string, sprintID string, input thunderdome.SprintInput) (*thunderdome.Sprint, error)
@@ -1074,7 +1074,7 @@ type WorkItemDataSvc interface {
 	SetItemsSprint(ctx context.Context, projectID string, userID string, itemIDs []string, sprintID string, includeChildren bool, afterID string, beforeID string) error
 
 	GetSprintBurndown(ctx context.Context, projectID string, sprintID string, offsetMinutes int) (*thunderdome.SprintBurndown, error)
-	ListVelocity(ctx context.Context, projectID string) ([]*thunderdome.SprintVelocity, error)
+	ListVelocity(ctx context.Context, projectID string, teamID string) ([]*thunderdome.SprintVelocity, error)
 	ListCycleTimes(ctx context.Context, projectID string, days int, typeID string) ([]*thunderdome.CycleTimeItem, error)
 	GetCardAges(ctx context.Context, projectID string) (*thunderdome.CardAges, error)
 	ListTimesheet(ctx context.Context, projectID string, from time.Time, to time.Time, offsetMinutes int, userID string) (*thunderdome.Timesheet, error)

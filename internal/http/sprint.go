@@ -9,6 +9,8 @@ import (
 type sprintRequestBody struct {
 	Name string `json:"name" validate:"required"`
 	Goal string `json:"goal"`
+	// TeamID is a team of the project the sprint belongs to, empty for none
+	TeamID string `json:"teamId" validate:"omitempty,uuid"`
 	// StartDate and EndDate are YYYY-MM-DD
 	StartDate string `json:"startDate"`
 	EndDate   string `json:"endDate"`
@@ -58,7 +60,7 @@ func (s *Service) sprintInput(w http.ResponseWriter, r *http.Request) (thunderdo
 	}
 
 	input = thunderdome.SprintInput{
-		Name: body.Name, Goal: body.Goal, StartDate: body.StartDate, EndDate: body.EndDate,
+		Name: body.Name, Goal: body.Goal, TeamID: body.TeamID, StartDate: body.StartDate, EndDate: body.EndDate,
 	}
 	if err := input.Normalize(); err != nil {
 		s.workItemFailure(w, r, "validate sprint", err)
@@ -75,6 +77,8 @@ func (s *Service) sprintInput(w http.ResponseWriter, r *http.Request) (thunderdo
 //	@Tags			sprint
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
+//	@Param			teamId		query		string	false	"only the sprints of this team, or none for those without one"
+//	@Failure		400			{object}	standardJsonResponse{}
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Sprint}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -86,7 +90,12 @@ func (s *Service) handleGetProjectSprints() http.HandlerFunc {
 			return
 		}
 
-		sprints, err := s.WorkItemDataSvc.ListSprints(r.Context(), ids[0])
+		teamID, ok := s.teamFilter(w, r)
+		if !ok {
+			return
+		}
+
+		sprints, err := s.WorkItemDataSvc.ListSprints(r.Context(), ids[0], teamID)
 		if err != nil {
 			s.workItemFailure(w, r, "list sprints", err)
 			return
@@ -463,4 +472,17 @@ func (s *Service) handleProjectItemSprint() http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
+}
+
+// teamFilter reads the optional teamId query: a team's ID, or none for the sprints without a team
+func (s *Service) teamFilter(w http.ResponseWriter, r *http.Request) (string, bool) {
+	teamID := r.URL.Query().Get("teamId")
+	if teamID != "" && teamID != thunderdome.SprintFilterNoTeam {
+		if err := validate.Var(teamID, "uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid teamId"))
+			return "", false
+		}
+	}
+
+	return teamID, true
 }

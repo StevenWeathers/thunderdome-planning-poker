@@ -130,14 +130,14 @@ func TestWorkItemReports(t *testing.T) {
 	})
 
 	t.Run("velocity counts what was committed and finished", func(t *testing.T) {
-		velocity, err := items.ListVelocity(ctx, f.teamProject)
+		velocity, err := items.ListVelocity(ctx, f.teamProject, "")
 		require.NoError(t, err)
 		require.Len(t, velocity, 1)
 		assert.Equal(t, "Reported", velocity[0].Name)
 		assert.Equal(t, amount(3, 8), velocity[0].Committed)
 		assert.Equal(t, amount(2, 8), velocity[0].Completed)
 
-		none, err := items.ListVelocity(ctx, f.soloProject)
+		none, err := items.ListVelocity(ctx, f.soloProject, "")
 		require.NoError(t, err)
 		assert.Empty(t, none)
 	})

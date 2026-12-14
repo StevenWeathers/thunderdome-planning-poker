@@ -172,7 +172,7 @@ func TestWorkItemSprints(t *testing.T) {
 		_, err := items.UpdateSprint(ctx, f.teamProject, one.ID, thunderdome.SprintInput{Name: "Sprint 1"})
 		assert.ErrorIs(t, err, thunderdome.ErrSprintInvalid, "a running sprint keeps its dates")
 
-		sprints, err := items.ListSprints(ctx, f.teamProject)
+		sprints, err := items.ListSprints(ctx, f.teamProject, "")
 		require.NoError(t, err)
 		assert.Equal(t, []string{"Sprint 1", "Sprint 2"}, []string{sprints[0].Name, sprints[1].Name})
 	})

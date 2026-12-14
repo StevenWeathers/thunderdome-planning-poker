@@ -4,6 +4,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
+  import SelectInput from '../../components/forms/SelectInput.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
@@ -78,9 +79,23 @@
   const sprinting = $derived(featureEnabled(meta.disabledFeatures, 'sprints'));
   const canEstimate = $derived(AppConfig.FeaturePoker && featureEnabled(meta.disabledFeatures, 'poker'));
   const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
-  const open = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
-  const completed = $derived(sprints.filter(sprint => sprint.state === 'completed'));
-  const active = $derived(sprints.find(sprint => sprint.state === 'active'));
+  // the sprints of one team, all when empty, grouped by team with those of the whole project first
+  let teamView = $state('');
+  const teamNames = $derived(
+    [...new Map(sprints.filter(sprint => sprint.teamId).map(sprint => [sprint.teamId!, sprint.teamName]))].sort((a, b) =>
+      a[1].localeCompare(b[1]),
+    ),
+  );
+  const inView = (sprint: Sprint) => !teamView || (teamView === 'none' ? !sprint.teamId : sprint.teamId === teamView);
+  const open = $derived(
+    sprints
+      .filter(sprint => sprint.state !== 'completed' && inView(sprint))
+      .sort((a, b) => (a.teamName || '').localeCompare(b.teamName || '')),
+  );
+  const completed = $derived(sprints.filter(sprint => sprint.state === 'completed' && inView(sprint)));
+  // one sprint runs at a time for each team, and one for those without
+  const runningFor = (sprint: Sprint) =>
+    sprints.some(other => other.state === 'active' && (other.teamId ?? '') === (sprint.teamId ?? ''));
   const planned = $derived(sprints.filter(sprint => sprint.state === 'planned'));
   const lastStarted = $derived(
     sprints
@@ -399,9 +414,22 @@
         <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
         <span class="text-gray-500 dark:text-gray-400">{$LL.backlog()}</span>
       </h1>
+      <div class="flex flex-wrap items-center gap-3">
+        {#if ready && teamNames.length}
+          <div class="min-w-40">
+            <SelectInput bind:value={teamView} aria-label={$LL.sprintTeamFilter()} data-testid="sprint-team-filter">
+              <option value="">{$LL.sprintTeamAll()}</option>
+              <option value="none">{$LL.sprintTeamNone()}</option>
+              {#each teamNames as [id, name] (id)}
+                <option value={id}>{name}</option>
+              {/each}
+            </SelectInput>
+          </div>
+        {/if}
       {#if ready && !viewOnly && sprinting}
         <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
       {/if}
+      </div>
     </div>
 
     {#if ready && chosen.length && !viewOnly}
@@ -425,6 +453,11 @@
             <div class="min-w-0">
               <h2 id="sprint-{sprint.id}" class={headingClass}>
                 <a class="hover:underline" href="{appRoutes.projects}/{projectId}/sprints/{sprint.id}">{sprint.name}</a>
+                {#if sprint.teamName}
+                  <span class="ms-2 text-base font-normal text-gray-600 dark:text-gray-400" data-testid="sprint-team">
+                    {sprint.teamName}
+                  </span>
+                {/if}
               </h2>
               <div class="flex flex-wrap gap-x-3 text-sm text-gray-600 dark:text-gray-400">
                 <span class="font-semibold">
@@ -444,7 +477,7 @@
                 <SolidButton onClick={() => (completing = sprint)} testid="sprint-complete">
                   {$LL.sprintComplete()}
                 </SolidButton>
-              {:else if !active}
+              {:else if !runningFor(sprint)}
                 <SolidButton onClick={() => (starting = sprint)} testid="sprint-start">
                   {$LL.sprintStart()}
                 </SolidButton>
