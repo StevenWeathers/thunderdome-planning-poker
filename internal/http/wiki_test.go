@@ -28,6 +28,7 @@ type wikiStub struct {
 	maxTotal int64
 	scope    thunderdome.WikiScope
 	searched string
+	look     thunderdome.WikiPageLook
 }
 
 func (s *wikiStub) WikiID(_ context.Context, scope thunderdome.WikiScope) (string, error) {

@@ -158,6 +158,8 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageTooComplex):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageTooComplex.Error()))
+	case errors.Is(err, thunderdome.ErrWikiLookInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiLookInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiParentInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiParentInvalid.Error()))
 	default:
@@ -582,6 +584,53 @@ func (s *Service) handleWikiPageMove(pathName string) http.HandlerFunc {
 
 		if err := s.WikiDataSvc.MovePage(r.Context(), wikiID, pageID, body.ParentID, body.Position); err != nil {
 			s.wikiFailure(w, r, "move wiki page", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleWikiPageLook gives a page of a wiki its icon and cover
+//
+//	@Summary		Set Wiki Page Icon and Cover
+//	@Description	gives a page an emoji icon and a cover, which is color:blue, green, purple, amber, red or gray, or
+//	@Description	the path of an image uploaded to a wiki. An empty one takes it away. The page's version stays.
+//	@Tags			wiki
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			pageId		path		string						true	"the page ID"
+//	@Param			look		body		thunderdome.WikiPageLook	true	"the icon and cover"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/pages/{pageId}/appearance [put]
+//	@Router			/teams/{teamId}/wiki/pages/{pageId}/appearance [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/appearance [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/appearance [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/appearance [put]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId}/appearance [put]
+func (s *Service) handleWikiPageLook(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
+		if !ok {
+			return
+		}
+		var look thunderdome.WikiPageLook
+		if !s.decodeValid(w, r, &look) {
+			return
+		}
+		if err := look.Normalize(); err != nil {
+			s.wikiFailure(w, r, "set wiki page look", err)
+			return
+		}
+
+		if err := s.WikiDataSvc.SetPageLook(r.Context(), wikiID, pageID, look); err != nil {
+			s.wikiFailure(w, r, "set wiki page look", err)
 			return
 		}
 
@@ -1322,6 +1371,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+pages+"/{pageId}", member(s.handleGetWikiPage(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/position", member(s.handleWikiPageMove(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/appearance", member(s.handleWikiPageLook(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))
 	router.Handle("POST "+path+"/preview", member(s.handleWikiPreview(pathName)))

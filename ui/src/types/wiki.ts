@@ -5,6 +5,8 @@ export type WikiPageSummary = {
   parentId: string | null;
   title: string;
   position: number;
+  /** an emoji shown with the title, empty for none */
+  icon: string;
 };
 
 export type WikiFormat = 'rich' | 'markdown';
@@ -28,6 +30,8 @@ export type WikiContent = {
 };
 
 export type WikiPage = WikiPageSummary & {
+  /** color: and a name, or an uploaded image's address, empty for none */
+  cover: string;
   format: WikiFormat;
   /** the source of a Markdown page, empty for a rich text one */
   markdown: string;
