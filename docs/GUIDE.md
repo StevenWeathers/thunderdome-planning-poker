@@ -1336,6 +1336,23 @@ their own and in those of an organization or department.
   `/{itemId}/status` and `/summary`. The history is `GET .../parking-lot?status=history`, paged with `limit` and
   `offset`. Leaving `workItemId` out of an update keeps the work item linked.
 
+##### Keyboard shortcuts for Team Health Checks
+
+On a health check, press **?** or select the keyboard button to list them. They work when you aren't typing in a field and
+no dialog is open, except **Ctrl+Enter**, which submits from anywhere in the response form.
+
+| Keys | What they do |
+|---|---|
+| **J**, **K** | Next and previous question, or result once the health check is closed |
+| **1**, **2**, **3** | Rate the focused question Good, Some concerns or Needs work |
+| **M** | Comment on the focused question |
+| **Esc** | Leave the comment box and return to its question |
+| **Ctrl+Enter** (**Cmd+Enter** on a Mac) | Submit your response, once every question is rated |
+
+The trend of each question is chosen with **Tab** and the arrow keys. Those who can't respond are only offered **J**,
+**K** and **?**. Single keys can be turned off in your profile, as described under
+[keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
+
 ##### Create Games, Retros, and Storyboards
 
 Creating these sessions within a Team, Organization, or Department will pre-populate those fields.
@@ -2199,7 +2216,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Open item | **J**, **K** | Next and previous item of the list it was opened from |
 
 To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
-This applies to Retros, Poker Planning games, Storyboards and Team Checkins too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+This applies to Retros, Poker Planning games, Storyboards, Team Checkins and Team Health Checks too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
 On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
 keyboard.
 

@@ -70,9 +70,9 @@ export function isTyping(target: EventTarget | null): boolean {
   if (element?.isContentEditable) {
     return true;
   }
-  // a tick box takes no characters
+  // tick boxes and radio buttons take no characters
   if (element?.tagName === 'INPUT') {
-    return (element as HTMLInputElement).type !== 'checkbox';
+    return !['checkbox', 'radio'].includes((element as HTMLInputElement).type);
   }
 
   return ['TEXTAREA', 'SELECT'].includes(element?.tagName ?? '');
@@ -137,6 +137,10 @@ export function isShortcutPress(event: KeyboardEvent): boolean {
   if (isTyping(event.target)) {
     return false;
   }
+  // the arrows choose among radio buttons
+  if (event.key.startsWith('Arrow') && (event.target as HTMLInputElement | null)?.type === 'radio') {
+    return false;
+  }
 
   // keys that type no character are left on
   return shortcutKey(event).length > 1 || get(singleKeysEnabled);
@@ -152,7 +156,10 @@ export function runShortcut(event: KeyboardEvent, actions: PageAction[]): boolea
   const key = shortcutKey(event);
   // Shift makes no difference unless an action asks for it
   const named = (name: string) => actions.find(entry => entry.key === name && available(entry));
-  const action = (event.shiftKey ? named(`Shift+${key}`) : undefined) ?? named(key);
+  // some layouts, such as French, need Shift for the digits of the number row
+  const digit = event.shiftKey ? undefined : /^Digit([0-9])$/.exec(event.code)?.[1];
+  const action =
+    (event.shiftKey ? named(`Shift+${key}`) : undefined) ?? named(key) ?? (digit ? named(digit) : undefined);
   if (!action) {
     return false;
   }

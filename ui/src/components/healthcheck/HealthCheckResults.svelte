@@ -27,7 +27,12 @@
 
 <div class="space-y-4">
   {#each results as result (result.name)}
-    <section class="rounded-lg bg-white dark:bg-gray-800 shadow p-4 space-y-3" data-testid="health-check-result">
+    <section
+      class="rounded-lg bg-white dark:bg-gray-800 shadow p-4 space-y-3 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
+      tabindex="-1"
+      data-healthcheck-stop
+      data-testid="health-check-result"
+    >
       <h3 class="text-xl font-semibold font-rajdhani dark:text-white">{result.name}</h3>
 
       <!-- the counts below carry the same information for those who can't see the bar -->

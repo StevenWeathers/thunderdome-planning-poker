@@ -14649,6 +14649,27 @@ type RootTranslation = {
 	 */
 	checkinShortcutPark: string
 	/**
+	 * N​e​x​t​ ​q​u​e​s​t​i​o​n
+	 */
+	healthCheckShortcutNext: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​q​u​e​s​t​i​o​n
+	 */
+	healthCheckShortcutPrevious: string
+	/**
+	 * R​a​t​e​ ​t​h​e​ ​q​u​e​s​t​i​o​n​:​ ​{​r​a​t​i​n​g​}
+	 * @param {string} rating
+	 */
+	healthCheckShortcutRate: RequiredParams<'rating'>
+	/**
+	 * C​o​m​m​e​n​t​ ​o​n​ ​t​h​e​ ​q​u​e​s​t​i​o​n
+	 */
+	healthCheckShortcutComment: string
+	/**
+	 * S​u​b​m​i​t​ ​y​o​u​r​ ​r​e​s​p​o​n​s​e
+	 */
+	healthCheckShortcutSubmit: string
+	/**
 	 * R​e​c​e​n​t​l​y​ ​o​p​e​n​e​d
 	 */
 	shortcutRecent: string
@@ -29728,6 +29749,26 @@ export type TranslationFunctions = {
 	 * Add a parking lot item
 	 */
 	checkinShortcutPark: () => LocalizedString
+	/**
+	 * Next question
+	 */
+	healthCheckShortcutNext: () => LocalizedString
+	/**
+	 * Previous question
+	 */
+	healthCheckShortcutPrevious: () => LocalizedString
+	/**
+	 * Rate the question: {rating}
+	 */
+	healthCheckShortcutRate: (arg: { rating: string }) => LocalizedString
+	/**
+	 * Comment on the question
+	 */
+	healthCheckShortcutComment: () => LocalizedString
+	/**
+	 * Submit your response
+	 */
+	healthCheckShortcutSubmit: () => LocalizedString
 	/**
 	 * Recently opened
 	 */
