@@ -2,6 +2,7 @@
 import {
   $createParagraphNode,
   $createTextNode,
+  $getNearestNodeFromDOMNode,
   $getNodeByKey,
   $getRoot,
   $isRootNode,
@@ -12,6 +13,7 @@ import {
   $isParagraphNode,
   $isRangeSelection,
   $isRootOrShadowRoot,
+  SKIP_DOM_SELECTION_TAG,
   $isTextNode,
   FORMAT_TEXT_COMMAND,
   INDENT_CONTENT_COMMAND,
@@ -57,7 +59,7 @@ import {
   SummaryImportRule,
   SummaryNode,
 } from './detailsNode';
-import { $createImageNode, ImageImportRule, ImageNode } from './imageNode';
+import { $createImageNode, $isImageNode, ImageImportRule, ImageNode, type ImageLook } from './imageNode';
 import { QuillBlockImportRule, QuillListImportRule } from './quillImport';
 import { $createMentionNode, $isMentionNode, MentionImportRule, MentionNode } from './mentionNode';
 import { HistoryExtension } from '@lexical/history';
@@ -615,6 +617,30 @@ export function createRichTextEditor(
         }
         $insertNodes([$createImageNode(src, alt)]);
       });
+    },
+    /** the image shown by the element, if it is one of this editor's */
+    imageAt(element: Element): (ImageLook & { key: string }) | null {
+      if (element.tagName !== 'IMG') {
+        return null;
+      }
+
+      return editor.read(() => {
+        const node = $getNearestNodeFromDOMNode(element);
+
+        return $isImageNode(node) ? { key: node.getKey(), ...node.getLook() } : null;
+      });
+    },
+    /** resizes and captions an image, leaving the focus with whoever is typing the caption */
+    setImage(key: string, look: ImageLook) {
+      editor.update(
+        () => {
+          const node = $getNodeByKey(key);
+          if ($isImageNode(node)) {
+            node.setLook(look);
+          }
+        },
+        { tag: SKIP_DOM_SELECTION_TAG },
+      );
     },
     /** places a link named after a file at the cursor, or at the end when the editor never had it */
     insertFile(url: string, name: string) {

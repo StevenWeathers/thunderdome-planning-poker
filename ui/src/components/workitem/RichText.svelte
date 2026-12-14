@@ -1,5 +1,6 @@
 <script lang="ts">
   import '../forms/richContent.css';
+  import { frameImage } from '../forms/imageFrame';
 
   interface Props {
     /** HTML the server has sanitized, never anything else */
@@ -18,6 +19,16 @@
       root.querySelectorAll<HTMLAnchorElement>('a[href*="/wiki/attachments/"]').forEach(link => {
         link.target = '_blank';
         link.download = '';
+      });
+    }
+    // an image's title is its caption
+    if (html.includes('title=')) {
+      root.querySelectorAll<HTMLImageElement>('img[title]:not([title=""])').forEach(image => {
+        if (!image.parentElement!.classList.contains('image-figure')) {
+          const place = document.createComment('');
+          image.before(place);
+          place.replaceWith(frameImage(image));
+        }
       });
     }
     // the highlighter is only downloaded for text that has code to color

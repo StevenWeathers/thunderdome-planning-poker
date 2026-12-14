@@ -361,6 +361,31 @@
     }
   }
 
+  // the image whose size and caption are being set
+  let picked = $state<{ key: string; width: string; caption: string } | null>(null);
+  const IMAGE_WIDTHS = ['25%', '50%', '75%', '100%'];
+
+  function pickImage(event: MouseEvent) {
+    picked = fullPage ? (editor?.imageAt(event.target as Element) ?? null) : null;
+  }
+
+  function changeImage(change: Partial<{ width: string; caption: string }>) {
+    if (picked) {
+      picked = { ...picked, ...change };
+      editor?.setImage(picked.key, { width: picked.width, caption: picked.caption });
+    }
+  }
+
+  // Enter would submit the form around the editor, and Escape would close its modal
+  function handleCaptionKey(event: KeyboardEvent) {
+    if (event.key === 'Enter' || event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      picked = null;
+      editor?.focus();
+    }
+  }
+
   const focusOnMount = (node: HTMLInputElement) => node.focus();
 
   // a link in what is being written is to be edited, following it would leave the page
@@ -729,6 +754,35 @@
       </div>
     {/if}
 
+    {#if picked}
+      <div class="flex w-full flex-wrap items-center gap-2 p-1" role="group" aria-label={$LL.richTextImage()}>
+        <select
+          class="rounded border border-gray-300 bg-white py-1 pe-8 ps-2 text-sm dark:border-gray-600 dark:bg-gray-900"
+          aria-label={$LL.richTextImageWidth()}
+          value={picked.width}
+          onchange={event => changeImage({ width: event.currentTarget.value })}
+        >
+          <option value="">{$LL.richTextImageWidthOriginal()}</option>
+          {#each IMAGE_WIDTHS as width (width)}
+            <option value={width}>{width}</option>
+          {/each}
+          <!-- one sized some other way keeps it until another is chosen -->
+          {#if picked.width && !IMAGE_WIDTHS.includes(picked.width)}
+            <option value={picked.width}>{picked.width}</option>
+          {/if}
+        </select>
+        <input
+          type="text"
+          class="min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-900"
+          aria-label={$LL.richTextImageCaption()}
+          placeholder={$LL.richTextImageCaption()}
+          value={picked.caption}
+          oninput={event => changeImage({ caption: event.currentTarget.value })}
+          onkeydown={handleCaptionKey}
+        />
+      </div>
+    {/if}
+
     {#if linkUrl !== null}
       <div class="flex w-full items-center gap-2 p-1">
         <input
@@ -754,6 +808,8 @@
     <div
       bind:this={root}
       onclickcapture={keepLinksShut}
+      onclick={pickImage}
+      onkeydown={() => (picked = null)}
       onpointerdown={() => (selecting = true)}
       {id}
       class="rich-text break-words px-3 py-2 focus:outline-none {fullPage
