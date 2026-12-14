@@ -118,3 +118,9 @@ func TestParseTrelloJSONRefuses(t *testing.T) {
 		})
 	}
 }
+
+func TestTrelloMarkdownLineBreaks(t *testing.T) {
+	// a new line within a paragraph shows, the end of a list item adds nothing
+	assert.Contains(t, trelloMarkdown("one\ntwo"), "one<br />")
+	assert.NotContains(t, trelloMarkdown("- one\n- two\n    - three\n\nafter"), "<br />")
+}

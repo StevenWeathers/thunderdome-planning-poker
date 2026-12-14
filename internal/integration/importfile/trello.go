@@ -222,13 +222,19 @@ func trelloItem(card trelloCard, key string, status string) thunderdome.ImportIt
 		}
 	}
 
+	// Trello lets a card have one address attached twice, which a work item's web links don't
+	linked := map[string]bool{}
 	for _, attachment := range card.Attachments {
 		title := truncate(strings.TrimSpace(attachment.Name), thunderdome.ItemWebLinkMaxTitleLength)
 		link, err := thunderdome.NewItemWebLinkInput(attachment.URL, title)
+		if err == nil && linked[link.URL] {
+			continue
+		}
 		if err != nil || len(item.WebLinks) >= thunderdome.ItemWebLinkMaxPerItem {
 			item.WebLinksOver++
 			continue
 		}
+		linked[link.URL] = true
 		item.WebLinks = append(item.WebLinks, thunderdome.ImportWebLink(link))
 		if attachment.IsUpload {
 			item.FilesLinked++
@@ -360,6 +366,8 @@ func trelloAddComments(item *thunderdome.ImportItem, actions []trelloAction) {
 
 var markdownImage = regexp.MustCompile(`<img src="([^"]*)" alt="([^"]*)"[^>]*>`)
 
+var trailingBreak = regexp.MustCompile(`<br />\s*(</li>|</p>|<ul>|<ol>)`)
+
 // trelloMarkdown renders the markdown Trello keeps descriptions and comments in. Raw HTML is left out, and what is
 // written is sanitized again before it is stored. Pictures become links, as they would otherwise be fetched from where
 // they are by everyone who reads the text.
@@ -381,6 +389,9 @@ func trelloMarkdown(markdown string) string {
 		text := cmp.Or(parts[2], html.EscapeString(html.UnescapeString(parts[1])))
 		return `<a href="` + parts[1] + `">` + text + `</a>`
 	})
+
+	// the end of a line before a list or the end of an item is not a break of its own
+	rendered = trailingBreak.ReplaceAllString(rendered, "$1")
 
 	return withoutImages(rendered)
 }

@@ -47,6 +47,7 @@
       "attachments": [
         { "name": "Design", "url": "https://example.com/design", "isUpload": false },
         { "name": "screen.png", "url": "https://trello.com/1/cards/x/attachments/y/download/screen.png", "isUpload": true },
+        { "name": "Design again", "url": "https://example.com/design", "isUpload": false },
         { "name": "Bad", "url": "javascript:alert(1)", "isUpload": false }
       ],
       "customFieldItems": [{ "id": "field" }],

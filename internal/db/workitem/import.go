@@ -448,7 +448,7 @@ func importWebLinks(ctx context.Context, tx *sql.Tx, imp thunderdome.ProjectImpo
 		// links are listed by when they were added, which within a transaction NOW() would make the same
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.project_item_web_link (project_id, item_id, created_by, url, title, created_at)
-			VALUES ($1, $2, $3, $4, $5, clock_timestamp())`,
+			VALUES ($1, $2, $3, $4, $5, clock_timestamp()) ON CONFLICT (item_id, url) DO NOTHING`,
 			imp.ProjectID, itemID, imp.UserID, input.URL, input.Title); err != nil {
 			return fmt.Errorf("create imported web link: %w", err)
 		}
