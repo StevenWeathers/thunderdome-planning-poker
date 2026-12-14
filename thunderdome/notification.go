@@ -30,10 +30,14 @@ const (
 	NotificationTypeRoadmapHealth         = "ROADMAP_HEALTH"
 	NotificationTypeProjectHealth         = "PROJECT_HEALTH"
 	NotificationTypeWikiMentioned         = "WIKI_MENTIONED"
+	NotificationTypeWikiCommentMentioned  = "WIKI_COMMENT_MENTIONED"
+	NotificationTypeWikiCommentReply      = "WIKI_COMMENT_REPLY"
 )
 
 // WikiNotificationTypes are the notifications about a wiki page, which their reference ID names
-var WikiNotificationTypes = []string{NotificationTypeWikiMentioned}
+var WikiNotificationTypes = []string{
+	NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned, NotificationTypeWikiCommentReply,
+}
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
 var ProjectNotificationTypes = []string{NotificationTypeProjectHealth}
@@ -71,10 +75,10 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeItemAssigned:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
-		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned:
+		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply,
-		NotificationTypeRetroReply:
+		NotificationTypeRetroReply, NotificationTypeWikiCommentReply:
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps

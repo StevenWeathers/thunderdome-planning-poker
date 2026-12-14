@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -319,4 +320,62 @@ func TestWikiPageTemplates(t *testing.T) {
 	require.NoError(t, svc.DeleteTemplate(ctx, wikiID, id))
 	_, err = svc.GetTemplate(ctx, wikiID, id)
 	assert.ErrorIs(t, err, thunderdome.ErrWikiTemplateNotFound)
+}
+
+func TestWikiPageComments(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	svc := &wiki.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	author, other := insertUser(t, d), insertUser(t, d)
+	scope := thunderdome.WikiScope{ProjectID: f.teamProject}
+	wikiID, err := svc.EnsureWiki(ctx, scope)
+	require.NoError(t, err)
+	elsewhere, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{ProjectID: f.orgProject})
+	require.NoError(t, err)
+	pageID, err := svc.CreatePage(ctx, wikiID, author, nil, thunderdome.WikiPageInput{Title: "Plan"})
+	require.NoError(t, err)
+
+	assert.ErrorIs(t, svc.AddComment(ctx, elsewhere, pageID, author, "<p>Hi</p>", ""),
+		thunderdome.ErrWikiPageNotFound, "only on the wiki's own pages")
+	assert.ErrorIs(t, svc.AddComment(ctx, wikiID, pageID, author, "<p></p>", ""), thunderdome.ErrWikiCommentInvalid)
+	require.NoError(t, svc.AddComment(ctx, wikiID, pageID, author, "<p>Ship it?</p><script>x</script>", ""))
+	comments, err := svc.ListComments(ctx, wikiID, pageID)
+	require.NoError(t, err)
+	require.Len(t, comments, 1)
+	first := comments[0]
+	assert.Equal(t, "<p>Ship it?</p>", first.Comment)
+	assert.Equal(t, author, first.UserID)
+	assert.Nil(t, first.ParentID)
+
+	// guests are told of nothing, and only those who can read the page of a reply
+	_, err = d.DB.ExecContext(ctx, `UPDATE thunderdome.users SET type = 'ADMIN' WHERE id = $1`, author)
+	require.NoError(t, err)
+	require.NoError(t, svc.AddComment(ctx, wikiID, pageID, other, "<p>Yes</p>", first.ID))
+	notices := &notification.Service{DB: d.DB, Logger: d.Logger}
+	listed, err := notices.GetUserNotifications(ctx, author, false, true)
+	require.NoError(t, err)
+	require.Len(t, listed, 1)
+	assert.Equal(t, thunderdome.NotificationTypeWikiCommentReply, listed[0].Type)
+	assert.Equal(t, "Plan", listed[0].Data["name"])
+	require.NoError(t, svc.AddCommentReaction(ctx, wikiID, other, first.ID, "+1"))
+	comments, err = svc.ListComments(ctx, wikiID, pageID)
+	require.NoError(t, err)
+	require.Len(t, comments, 2)
+	require.Len(t, comments[0].Reactions, 1)
+	assert.ErrorIs(t, svc.AddComment(ctx, wikiID, pageID, author, "<p>No</p>", comments[1].ID),
+		thunderdome.ErrWikiCommentParentInvalid, "replies don't nest")
+	require.NoError(t, svc.DeleteCommentReaction(ctx, wikiID, other, comments[0].Reactions[0].ID))
+
+	assert.ErrorIs(t, svc.EditComment(ctx, wikiID, other, first.ID, "<p>Mine now</p>", false),
+		thunderdome.ErrWikiCommentForbidden)
+	assert.ErrorIs(t, svc.DeleteComment(ctx, wikiID, other, first.ID, false), thunderdome.ErrWikiCommentForbidden)
+	assert.ErrorIs(t, svc.DeleteComment(ctx, elsewhere, author, first.ID, true), thunderdome.ErrWikiCommentNotFound)
+	require.NoError(t, svc.EditComment(ctx, wikiID, other, first.ID, "<p>Tidied</p>", true), "a moderator may")
+
+	// deleting a comment takes its replies
+	require.NoError(t, svc.DeleteComment(ctx, wikiID, author, first.ID, false))
+	comments, err = svc.ListComments(ctx, wikiID, pageID)
+	require.NoError(t, err)
+	assert.Empty(t, comments)
 }

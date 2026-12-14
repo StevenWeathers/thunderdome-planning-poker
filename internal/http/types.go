@@ -1320,7 +1320,12 @@ type WikiDataSvc interface {
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
 	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
-	// ItemPages gets the pages that name a work item, of those the viewer can read
+	ListComments(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiComment, error)
+	AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string) error
+	EditComment(ctx context.Context, wikiID string, userID string, commentID string, html string, moderator bool) error
+	DeleteComment(ctx context.Context, wikiID string, userID string, commentID string, moderator bool) error
+	AddCommentReaction(ctx context.Context, wikiID string, userID string, commentID string, reaction string) error
+	DeleteCommentReaction(ctx context.Context, wikiID string, userID string, reactionID string) error
 	ListTemplates(ctx context.Context, wikiID string) ([]*thunderdome.WikiTemplateSummary, error)
 	GetTemplate(ctx context.Context, wikiID string, templateID string) (*thunderdome.WikiTemplate, error)
 	CreateTemplate(ctx context.Context, wikiID string, pageID string, name string) (string, error)
@@ -1330,6 +1335,7 @@ type WikiDataSvc interface {
 	SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int) (
 		[]*thunderdome.WikiSearchResult, int, error)
 	PageLocation(ctx context.Context, pageID string) (*thunderdome.WikiItemPage, error)
+	// ItemPages gets the pages that name a work item, of those the viewer can read
 	ItemPages(ctx context.Context, projectID string, itemID string, viewerID string) ([]*thunderdome.WikiItemPage, error)
 	// Mentionable gets the people who can be mentioned in the wiki's pages: those who can read it
 	Mentionable(ctx context.Context, scope thunderdome.WikiScope) ([]*thunderdome.WikiMentionable, error)

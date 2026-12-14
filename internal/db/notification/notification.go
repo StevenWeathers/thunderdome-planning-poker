@@ -105,7 +105,7 @@ func (s *Service) GetUserNotifications(
 				SELECT jsonb_strip_nulls(jsonb_build_object('name', wp.title, 'actor', actor.name))
 				FROM thunderdome.wiki_page wp
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
-				WHERE wp.id = n.reference_id AND n.type = $18
+				WHERE wp.id = n.reference_id AND n.type = ANY($18::text[])
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -117,6 +117,10 @@ func (s *Service) GetUserNotifications(
 			WHEN n.type = ANY($15::text[]) THEN `+checkinAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($16::text[]) THEN `+retroAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($17::text[]) THEN $3::boolean AND `+projectAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($18::text[]) THEN ($3::boolean OR NOT EXISTS (
+					SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki w ON w.id = wp.wiki_id
+					WHERE wp.id = n.reference_id AND w.project_id IS NOT NULL))
+				AND `+wikiAudience("u", "n.user_id", "n.reference_id")+`
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -143,10 +147,6 @@ func (s *Service) GetUserNotifications(
 				SELECT 1 FROM thunderdome.roadmap r
 				WHERE r.id = n.reference_id AND (u.type = 'ADMIN' OR n.user_id IN (`+roadmapAdmins+`)
 					OR `+OwnerReader("n.user_id")+`))
-			WHEN $18 THEN ($3::boolean OR NOT EXISTS (
-					SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki w ON w.id = wp.wiki_id
-					WHERE wp.id = n.reference_id AND w.project_id IS NOT NULL))
-				AND `+wikiAudience("u", "n.user_id", "n.reference_id")+`
 			ELSE TRUE
 			END
 			END
@@ -162,7 +162,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketAssigned,
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
-		thunderdome.NotificationTypeWikiMentioned,
+		thunderdome.WikiNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

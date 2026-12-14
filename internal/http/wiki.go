@@ -160,6 +160,14 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageTooComplex.Error()))
 	case errors.Is(err, thunderdome.ErrWikiLookInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiLookInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiCommentNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiCommentNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrWikiCommentInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiCommentInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiCommentParentInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiCommentParentInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiCommentForbidden):
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiCommentForbidden.Error()))
 	case errors.Is(err, thunderdome.ErrWikiTemplateNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiTemplateNotFound.Error()))
 	case errors.Is(err, thunderdome.ErrWikiTemplateInvalid):
@@ -1386,6 +1394,13 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("POST "+path+"/convert", member(s.handleWikiConvert(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions", member(s.handleGetWikiPageVersions(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/versions/{version}", member(s.handleGetWikiPageVersion(pathName)))
+	comments := path + "/comments/{commentId}"
+	router.Handle("GET "+pages+"/{pageId}/comments", member(s.handleGetWikiComments(pathName)))
+	router.Handle("POST "+pages+"/{pageId}/comments", member(s.handleWikiCommentCreate(pathName)))
+	router.Handle("PUT "+comments, member(s.handleWikiCommentUpdate(pathName)))
+	router.Handle("DELETE "+comments, member(s.handleWikiCommentDelete(pathName)))
+	router.Handle("POST "+comments+"/reactions", member(s.handleWikiCommentReactionAdd(pathName)))
+	router.Handle("DELETE "+comments+"/reactions/{reactionId}", member(s.handleWikiCommentReactionDelete(pathName)))
 	templates := path + "/templates"
 	router.Handle("GET "+templates, member(s.handleGetWikiTemplates(pathName)))
 	router.Handle("POST "+templates, admin(s.handleWikiTemplateCreate(pathName)))

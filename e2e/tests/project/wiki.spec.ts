@@ -807,3 +807,43 @@ test.describe("Wiki templates", { tag: ["@project"] }, () => {
     await expect(wiki.body).toContainText("What is in the way");
   });
 });
+
+test.describe("Wiki comments", { tag: ["@project"] }, () => {
+  test("discuss a page, with a reply", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `c${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WC ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Comment Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKQ', $1, $2) RETURNING id`,
+      [`Comments ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Release plan", bodyHtml: "<p>Friday</p>" },
+    });
+    const pageId = (await made.json()).data.id;
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, pageId);
+    const comments = page.getByTestId("wiki-comments");
+    await comments.getByTestId("comment-add").click();
+    await comments
+      .getByRole("textbox", { name: "Comment", exact: true })
+      .fill("Can it be Thursday?");
+    await comments.getByRole("button", { name: "Post comment" }).click();
+    await expect(comments.getByTestId("comment-content")).toContainText("Can it be Thursday?");
+    await comments.getByTestId("comment-reply").click();
+    await comments.getByRole("textbox", { name: "Reply", exact: true }).fill("Yes");
+    await comments.getByRole("button", { name: "Post reply" }).click();
+
+    await wiki.goto(rows[0].id, pageId);
+
+    await expect(comments.getByTestId("comment-reply-item")).toContainText("Yes");
+  });
+});

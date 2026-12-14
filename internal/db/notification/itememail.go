@@ -89,7 +89,7 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.team tm ON tm.id = c.reference_id AND c.type = ANY($8::text[])
 		LEFT JOIN thunderdome.retro rt ON rt.id = c.reference_id AND c.type = ANY($9::text[])
 		LEFT JOIN thunderdome.project hp ON hp.id = c.reference_id AND c.type = ANY($11::text[])
-		LEFT JOIN thunderdome.wiki_page wp ON wp.id = c.reference_id AND c.type = $12
+		LEFT JOIN thunderdome.wiki_page wp ON wp.id = c.reference_id AND c.type = ANY($12::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
@@ -105,10 +105,11 @@ func (s *Service) ItemEmailClaim(
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
-			thunderdome.NotificationTypeWikiMentioned), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
+			thunderdome.NotificationTypeWikiCommentReply), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
-		thunderdome.ProjectNotificationTypes, thunderdome.NotificationTypeWikiMentioned,
+		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
