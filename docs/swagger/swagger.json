@@ -16404,6 +16404,291 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}": {
+            "put": {
+                "description": "changes a comment, for its writer or an admin of the wiki's owner",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Update Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the wiki's owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the user's emoji reaction to a comment, ignoring one they already made",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Add Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reaction",
+                        "name": "reaction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "removes the user's own reaction from a comment",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reaction ID",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -17142,6 +17427,159 @@
                         "required": true,
                         "schema": {
                             "$ref": "#/definitions/thunderdome.WikiPageLook"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/comments": {
+            "get": {
+                "description": "gets what has been said about a page, oldest first, each with its reactions",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a page, or replies to a comment that started a thread. Those mentioned are told.\nViewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Create Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
                         }
                     }
                 ],
@@ -29645,6 +30083,267 @@
                 ]
             }
         },
+        "/organizations/{orgId}/wiki/comments/{commentId}": {
+            "put": {
+                "description": "changes a comment, for its writer or an admin of the wiki's owner",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Update Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the wiki's owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the user's emoji reaction to a comment, ignoring one they already made",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Add Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reaction",
+                        "name": "reaction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "removes the user's own reaction from a comment",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reaction ID",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -30341,6 +31040,147 @@
                         "required": true,
                         "schema": {
                             "$ref": "#/definitions/thunderdome.WikiPageLook"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/pages/{pageId}/comments": {
+            "get": {
+                "description": "gets what has been said about a page, oldest first, each with its reactions",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a page, or replies to a comment that started a thread. Those mentioned are told.\nViewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Create Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
                         }
                     }
                 ],
@@ -45539,6 +46379,267 @@
                 ]
             }
         },
+        "/projects/{projectId}/wiki/comments/{commentId}": {
+            "put": {
+                "description": "changes a comment, for its writer or an admin of the wiki's owner",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Update Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the wiki's owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the user's emoji reaction to a comment, ignoring one they already made",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Add Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reaction",
+                        "name": "reaction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "removes the user's own reaction from a comment",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reaction ID",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -46256,6 +47357,147 @@
                         "required": true,
                         "schema": {
                             "$ref": "#/definitions/thunderdome.WikiPageLook"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/pages/{pageId}/comments": {
+            "get": {
+                "description": "gets what has been said about a page, oldest first, each with its reactions",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a page, or replies to a comment that started a thread. Those mentioned are told.\nViewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Create Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
                         }
                     }
                 ],
@@ -59546,6 +60788,267 @@
                 ]
             }
         },
+        "/teams/{teamId}/wiki/comments/{commentId}": {
+            "put": {
+                "description": "changes a comment, for its writer or an admin of the wiki's owner",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Update Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a comment and its replies, for its writer or an admin of the wiki's owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/comments/{commentId}/reactions": {
+            "post": {
+                "description": "adds the user's emoji reaction to a comment, ignoring one they already made",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Add Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reaction",
+                        "name": "reaction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/comments/{commentId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "removes the user's own reaction from a comment",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Delete Wiki Page Comment Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the comment ID",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reaction ID",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -60242,6 +61745,147 @@
                         "required": true,
                         "schema": {
                             "$ref": "#/definitions/thunderdome.WikiPageLook"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/pages/{pageId}/comments": {
+            "get": {
+                "description": "gets what has been said about a page, oldest first, each with its reactions",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Comments",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiComment"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "comments on a page, or replies to a comment that started a thread. Those mentioned are told.\nViewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Create Wiki Page Comment",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the comment",
+                        "name": "comment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentRequestBody"
                         }
                     }
                 ],
@@ -69919,6 +71563,33 @@
                 }
             }
         },
+        "http.wikiCommentReactionRequestBody": {
+            "type": "object",
+            "required": [
+                "reaction"
+            ],
+            "properties": {
+                "reaction": {
+                    "type": "string",
+                    "maxLength": 32
+                }
+            }
+        },
+        "http.wikiCommentRequestBody": {
+            "type": "object",
+            "required": [
+                "comment"
+            ],
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is the comment this replies to, left out for one that starts a thread and ignored when editing",
+                    "type": "string"
+                }
+            }
+        },
         "http.wikiConversion": {
             "type": "object",
             "properties": {
@@ -76672,6 +78343,64 @@
                 },
                 "size": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.WikiComment": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "comment": {
+                    "description": "Comment is sanitized HTML",
+                    "type": "string"
+                },
+                "created_date": {
+                    "type": "string"
+                },
+                "gravatarHash": {
+                    "description": "GravatarHash stands in for the email, which isn't shared",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "parent_id": {
+                    "description": "ParentID is the comment this replies to, null for one that starts a thread",
+                    "type": "string"
+                },
+                "pictureUrl": {
+                    "type": "string"
+                },
+                "reactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiCommentReaction"
+                    }
+                },
+                "updated_date": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                },
+                "user_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiCommentReaction": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "reaction": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
                 }
             }
         },

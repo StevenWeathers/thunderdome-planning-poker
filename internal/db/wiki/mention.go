@@ -93,7 +93,18 @@ func (s *Service) sendMentioned(ctx context.Context, pageID string, actorID stri
 		return nil
 	}
 
-	// the owner and everything above it, which say where the page is in the app
+	notice, err := s.pageNotice(ctx, pageID)
+	if err != nil {
+		return err
+	}
+	notice.Type, notice.ActorID = thunderdome.NotificationTypeWikiMentioned, actorID
+
+	return notification.Notify(ctx, s.DB, notice, mentioned)
+}
+
+// pageNotice is a notification about a page, its type and actor left to be filled. It carries the page's owner and
+// everything above it, which say where the page is in the app.
+func (s *Service) pageNotice(ctx context.Context, pageID string) (notification.Notice, error) {
 	var title, projectID, teamID, departmentID, organizationID string
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT p.title, COALESCE(w.project_id::text, ''), COALESCE(w.team_id::text, ''),
@@ -106,7 +117,7 @@ func (s *Service) sendMentioned(ctx context.Context, pageID string, actorID stri
 		LEFT JOIN thunderdome.organization_department td ON td.id = t.department_id
 		WHERE p.id = $1`, pageID,
 	).Scan(&title, &projectID, &teamID, &departmentID, &organizationID); err != nil {
-		return fmt.Errorf("get mentioning wiki page error: %w", err)
+		return notification.Notice{}, fmt.Errorf("get mentioning wiki page error: %w", err)
 	}
 
 	data := map[string]string{"name": title}
@@ -118,7 +129,5 @@ func (s *Service) sendMentioned(ctx context.Context, pageID string, actorID stri
 		}
 	}
 
-	return notification.Notify(ctx, s.DB, notification.Notice{
-		Type: thunderdome.NotificationTypeWikiMentioned, ReferenceID: pageID, ActorID: actorID, Data: data,
-	}, mentioned)
+	return notification.Notice{ReferenceID: pageID, Data: data}, nil
 }

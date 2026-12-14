@@ -122,6 +122,8 @@ export const notificationTypes: Record<string, NotificationType> = {
   RETRO_MENTIONED: retroComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   RETRO_REPLY: retroComment((LL, actor) => LL.notificationItemReply({ actor })),
   WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
+  WIKI_COMMENT_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
+  WIKI_COMMENT_REPLY: wikiPage((LL, actor) => LL.notificationItemReply({ actor })),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

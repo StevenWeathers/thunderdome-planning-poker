@@ -8467,6 +8467,18 @@ type RootTranslation = {
 	 */
 	wikiFavoriteError: string
 	/**
+	 * N​o​ ​c​o​m​m​e​n​t​s​ ​o​n​ ​t​h​i​s​ ​p​a​g​e​ ​y​e​t​.
+	 */
+	wikiCommentsEmpty: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​c​o​m​m​e​n​t​s​.
+	 */
+	wikiCommentsLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​c​o​m​m​e​n​t​.
+	 */
+	wikiCommentError: string
+	/**
 	 * T​e​m​p​l​a​t​e​s
 	 */
 	wikiTemplates: string
@@ -23076,6 +23088,18 @@ export type TranslationFunctions = {
 	 * Couldn't save the favorite.
 	 */
 	wikiFavoriteError: () => LocalizedString
+	/**
+	 * No comments on this page yet.
+	 */
+	wikiCommentsEmpty: () => LocalizedString
+	/**
+	 * Couldn't load the comments.
+	 */
+	wikiCommentsLoadError: () => LocalizedString
+	/**
+	 * Couldn't save the comment.
+	 */
+	wikiCommentError: () => LocalizedString
 	/**
 	 * Templates
 	 */

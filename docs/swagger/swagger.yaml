@@ -2501,6 +2501,25 @@ definitions:
       maxFileBytes:
         type: integer
     type: object
+  http.wikiCommentReactionRequestBody:
+    properties:
+      reaction:
+        maxLength: 32
+        type: string
+    required:
+    - reaction
+    type: object
+  http.wikiCommentRequestBody:
+    properties:
+      comment:
+        type: string
+      parentId:
+        description: ParentID is the comment this replies to, left out for one that
+          starts a thread and ignored when editing
+        type: string
+    required:
+    - comment
+    type: object
   http.wikiConversion:
     properties:
       lost:
@@ -7214,6 +7233,46 @@ definitions:
         type: string
       size:
         type: integer
+    type: object
+  thunderdome.WikiComment:
+    properties:
+      avatar:
+        type: string
+      comment:
+        description: Comment is sanitized HTML
+        type: string
+      created_date:
+        type: string
+      gravatarHash:
+        description: GravatarHash stands in for the email, which isn't shared
+        type: string
+      id:
+        type: string
+      parent_id:
+        description: ParentID is the comment this replies to, null for one that starts
+          a thread
+        type: string
+      pictureUrl:
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.WikiCommentReaction'
+        type: array
+      updated_date:
+        type: string
+      user_id:
+        type: string
+      user_name:
+        type: string
+    type: object
+  thunderdome.WikiCommentReaction:
+    properties:
+      id:
+        type: string
+      reaction:
+        type: string
+      user_id:
+        type: string
     type: object
   thunderdome.WikiItemPage:
     properties:
@@ -18085,6 +18144,192 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the wiki's owner
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes a comment, for its writer or an admin of the wiki's owner
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Page Comment
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the user's emoji reaction to a comment, ignoring one they
+        already made
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Wiki Page Comment Reaction
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own reaction from a comment
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment Reaction
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -18579,6 +18824,105 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/comments:
+    get:
+      description: gets what has been said about a page, oldest first, each with its
+        reactions
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Comments
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        comments on a page, or replies to a comment that started a thread. Those mentioned are told.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Page Comment
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/markdown:
@@ -26400,6 +26744,176 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /organizations/{orgId}/wiki/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the wiki's owner
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes a comment, for its writer or an admin of the wiki's owner
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Page Comment
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the user's emoji reaction to a comment, ignoring one they
+        already made
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Wiki Page Comment Reaction
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own reaction from a comment
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment Reaction
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -26866,6 +27380,97 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/comments:
+    get:
+      description: gets what has been said about a page, oldest first, each with its
+        reactions
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Comments
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        comments on a page, or replies to a comment that started a thread. Those mentioned are told.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Page Comment
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/markdown:
@@ -36586,6 +37191,176 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /projects/{projectId}/wiki/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the wiki's owner
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes a comment, for its writer or an admin of the wiki's owner
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Page Comment
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the user's emoji reaction to a comment, ignoring one they
+        already made
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Wiki Page Comment Reaction
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own reaction from a comment
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment Reaction
+      tags:
+      - wiki
   /projects/{projectId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -37067,6 +37842,97 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/comments:
+    get:
+      description: gets what has been said about a page, oldest first, each with its
+        reactions
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Comments
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        comments on a page, or replies to a comment that started a thread. Those mentioned are told.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Page Comment
       tags:
       - wiki
   /projects/{projectId}/wiki/pages/{pageId}/markdown:
@@ -45384,6 +46250,176 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /teams/{teamId}/wiki/comments/{commentId}:
+    delete:
+      description: removes a comment and its replies, for its writer or an admin of
+        the wiki's owner
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes a comment, for its writer or an admin of the wiki's owner
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Page Comment
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/comments/{commentId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the user's emoji reaction to a comment, ignoring one they
+        already made
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Wiki Page Comment Reaction
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own reaction from a comment
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Page Comment Reaction
+      tags:
+      - wiki
   /teams/{teamId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -45850,6 +46886,97 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/comments:
+    get:
+      description: gets what has been said about a page, oldest first, each with its
+        reactions
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiComment'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Comments
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        comments on a page, or replies to a comment that started a thread. Those mentioned are told.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Page Comment
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/markdown:

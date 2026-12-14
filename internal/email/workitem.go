@@ -174,16 +174,23 @@ func wikiPagePath(n thunderdome.QueuedItemEmail) string {
 	}
 }
 
-// sendWikiNotification emails a person about being mentioned in a wiki page
+// sendWikiNotification emails a person about being mentioned in a wiki page or its comments, or replied to there
 func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 	actor := n.Actor
 	if actor == "" {
 		actor = "Someone"
 	}
+	summary := "%s mentioned you in the wiki page %s."
+	switch n.Type {
+	case thunderdome.NotificationTypeWikiCommentMentioned:
+		summary = "%s mentioned you in a comment on the wiki page %s."
+	case thunderdome.NotificationTypeWikiCommentReply:
+		summary = "%s replied to your comment on the wiki page %s."
+	}
 	emailBody, err := s.generateBody(
 		hermes.Body{
 			Name:   n.UserName,
-			Intros: []string{fmt.Sprintf("%s mentioned you in the wiki page %s.", actor, n.PageTitle)},
+			Intros: []string{fmt.Sprintf(summary, actor, n.PageTitle)},
 			Actions: []hermes.Action{
 				{
 					Instructions: "Open the page to read it.",

@@ -14,12 +14,15 @@ import (
 )
 
 // pruneFiles removes the images and files of a wiki that nothing shows. An earlier save of a page counts, so that
-// restoring it brings them back, as does a template, and a project's other rich text for its wiki, which they can be pasted
+// restoring it brings them back, as do its templates and comments, and a project's other rich text for its wiki, which they can be pasted
 // into.
 // Uploads are kept for a day, so that one added to a page that hasn't been saved yet survives.
 const pruneFiles = `DELETE FROM thunderdome.wiki_file f
 	USING thunderdome.wiki w
 	WHERE w.id = f.wiki_id AND f.created_at < NOW() - INTERVAL '1 day'
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.wiki_page p
+			JOIN thunderdome.wiki_page_comment pc ON pc.page_id = p.id
+			WHERE p.wiki_id = f.wiki_id AND strpos(pc.comment, f.id::text) > 0)
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.wiki_template t
 			WHERE t.wiki_id = f.wiki_id
 				AND (strpos(t.body_html, f.id::text) > 0 OR strpos(t.markdown, f.id::text) > 0))

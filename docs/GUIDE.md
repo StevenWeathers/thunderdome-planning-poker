@@ -1400,6 +1400,8 @@ organization, department, team and project has one of its own. It is new and sti
   about mentions.
 - Owner admins can save a page as a template from **Templates** beside the page tree, up to 50 a wiki, and anyone who
   writes can start a new page from one. Saving templates needs a subscription where the instance requires one.
+- Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
+  delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.
 - Give a page an emoji icon and a cover, a color or an uploaded image, with the **Icon and cover** button above it. They are not part of the page's history.
 - While writing a page, drag the grip beside a paragraph, list, table or other block to move it, or press Alt+Shift+Up or Down with the cursor in it.

@@ -30,8 +30,8 @@ Everything in this file is the project's own data, in open formats.
 - images/<image id>.<extension>: the pictures in descriptions and comments. Their HTML points at
   /api/projects/<project id>/images/<image id>.
 - data/wiki_pages.jsonl: the pages of the project's wiki, those in the trash too, with data/wiki_page_versions.jsonl
-  what each was after every save. Pages written in Markdown keep it. data/wiki_templates.jsonl holds what new pages
-  can start with.
+  what each was after every save. Pages written in Markdown keep it. data/wiki_page_comments.jsonl holds what was
+  said about them, and data/wiki_templates.jsonl what new pages can start with.
 - wiki/files/<file id>.<extension> and wiki/attachments/<file id>/<file name>: the pictures and files in wiki pages.
   Their HTML points at /api/projects/<project id>/wiki/files/<file id> and .../wiki/attachments/<file id>.
 
@@ -102,6 +102,9 @@ var exportQueries = []exportQuery{
 	{"wiki_page_versions", `SELECT to_jsonb(t) FROM thunderdome.wiki_page_version t
 		JOIN thunderdome.wiki_page p ON p.id = t.page_id JOIN thunderdome.wiki w ON w.id = p.wiki_id
 		WHERE w.project_id = $1 ORDER BY t.page_id, t.version`},
+	{"wiki_page_comments", `SELECT to_jsonb(t) FROM thunderdome.wiki_page_comment t
+		JOIN thunderdome.wiki_page p ON p.id = t.page_id JOIN thunderdome.wiki w ON w.id = p.wiki_id
+		WHERE w.project_id = $1 ORDER BY t.page_id, t.created_date, t.id`},
 	{"wiki_templates", `SELECT to_jsonb(t) FROM thunderdome.wiki_template t
 		JOIN thunderdome.wiki w ON w.id = t.wiki_id WHERE w.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"wiki_files", `SELECT to_jsonb(t) - 'data' - 'storage' - 'storage_key' FROM thunderdome.wiki_file t

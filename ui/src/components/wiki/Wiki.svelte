@@ -4,6 +4,7 @@
     Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiTemplates from './WikiTemplates.svelte';
+  import WikiComments from './WikiComments.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiEditor from './WikiEditor.svelte';
@@ -859,6 +860,14 @@
           </ul>
         </section>
       {/if}
+      <WikiComments
+        path="{apiPrefix}/wiki"
+        pageId={page.id}
+        {canWrite}
+        {isAdmin}
+        {xfetch}
+        {notifications}
+      />
     {:else if missing || inTrash}
       <p data-testid="wiki-missing">{$LL.wikiPageMissing()}</p>
     {:else if !pageId && pages?.length}
