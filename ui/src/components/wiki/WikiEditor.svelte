@@ -7,7 +7,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiContent, WikiFormat } from '../../types/wiki';
+  import type { UploadedFile, WikiContent, WikiFormat } from '../../types/wiki';
 
   // the body of a page being written, as rich text or Markdown, which can be switched between
   interface Props {
@@ -18,12 +18,13 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     uploadImage?: (file: File) => Promise<string>;
+    uploadFile?: (file: File) => Promise<UploadedFile>;
     onBusy?: (busy: boolean) => void;
     /** what saving the page would send */
     onChange: (content: WikiContent) => void;
   }
 
-  let { content, apiPrefix, xfetch, notifications, uploadImage, onBusy = () => {}, onChange }: Props = $props();
+  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, onBusy = () => {}, onChange }: Props = $props();
 
   const initial = untrack(() => content);
   let mode = $state<WikiFormat>(initial.format);
@@ -209,6 +210,7 @@
         content={source}
         preview={render}
         {uploadImage}
+        {uploadFile}
         onBusy={setBusy}
         onChange={(next: string) => (source = next)}
       />
@@ -224,6 +226,7 @@
               label={$LL.wikiPageBody()}
               fullPage={true}
               {uploadImage}
+              {uploadFile}
               onBusy={setBusy}
               onChange={(next: string) => (html = next)}
             />

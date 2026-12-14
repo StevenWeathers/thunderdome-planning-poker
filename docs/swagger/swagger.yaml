@@ -2478,6 +2478,15 @@ definitions:
     required:
     - email
     type: object
+  http.wikiAttachmentSettings:
+    properties:
+      canUpload:
+        description: CanUpload is false for viewers, and where subscriptions are on
+          and the owner isn't subscribed
+        type: boolean
+      maxFileBytes:
+        type: integer
+    type: object
   http.wikiConversion:
     properties:
       lost:
@@ -7158,6 +7167,17 @@ definitions:
         type: string
       webhookId:
         type: string
+    type: object
+  thunderdome.WikiAttachment:
+    properties:
+      contentType:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      size:
+        type: integer
     type: object
   thunderdome.WikiPage:
     properties:
@@ -16449,6 +16469,166 @@ paths:
       summary: Add Department Team User
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/attachments:
+    get:
+      description: |-
+        whether files can be added to the wiki, which needs a subscription where the instance requires one,
+        and the largest one may be
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAttachmentSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki File Settings
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        stores the file sent as the request body, with its name in the name query parameter, for pages to link
+        to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+        attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+        those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Wiki File
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/attachments/{fileId}:
+    get:
+      description: |-
+        downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+        download, never to be shown in a page.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki File
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -17507,6 +17687,154 @@ paths:
       summary: Update Department User
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/wiki/attachments:
+    get:
+      description: |-
+        whether files can be added to the wiki, which needs a subscription where the instance requires one,
+        and the largest one may be
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAttachmentSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki File Settings
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        stores the file sent as the request body, with its name in the name query parameter, for pages to link
+        to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+        attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+        those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Wiki File
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/attachments/{fileId}:
+    get:
+      description: |-
+        downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+        download, never to be shown in a page.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki File
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -24054,6 +24382,154 @@ paths:
       summary: Add Org Team User
       tags:
       - organization
+  /organizations/{orgId}/teams/{teamId}/wiki/attachments:
+    get:
+      description: |-
+        whether files can be added to the wiki, which needs a subscription where the instance requires one,
+        and the largest one may be
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAttachmentSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki File Settings
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        stores the file sent as the request body, with its name in the name query parameter, for pages to link
+        to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+        attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+        those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Wiki File
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/attachments/{fileId}:
+    get:
+      description: |-
+        downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+        download, never to be shown in a page.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki File
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -25184,6 +25660,142 @@ paths:
       summary: Update Org User
       tags:
       - organization
+  /organizations/{orgId}/wiki/attachments:
+    get:
+      description: |-
+        whether files can be added to the wiki, which needs a subscription where the instance requires one,
+        and the largest one may be
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAttachmentSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki File Settings
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        stores the file sent as the request body, with its name in the name query parameter, for pages to link
+        to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+        attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+        those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Wiki File
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/attachments/{fileId}:
+    get:
+      description: |-
+        downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+        download, never to be shown in a page.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the file ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki File
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -34944,6 +35556,142 @@ paths:
       summary: Receive Code Webhook
       tags:
       - workItem
+  /projects/{projectId}/wiki/attachments:
+    get:
+      description: |-
+        whether files can be added to the wiki, which needs a subscription where the instance requires one,
+        and the largest one may be
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAttachmentSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki File Settings
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        stores the file sent as the request body, with its name in the name query parameter, for pages to link
+        to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+        attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+        those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Wiki File
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/attachments/{fileId}:
+    get:
+      description: |-
+        downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+        download, never to be shown in a page.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the file ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki File
+      tags:
+      - wiki
   /projects/{projectId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -43308,6 +44056,142 @@ paths:
       summary: Create Storyboard
       tags:
       - storyboard
+  /teams/{teamId}/wiki/attachments:
+    get:
+      description: |-
+        whether files can be added to the wiki, which needs a subscription where the instance requires one,
+        and the largest one may be
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAttachmentSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki File Settings
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        stores the file sent as the request body, with its name in the name query parameter, for pages to link
+        to. The types and sizes allowed are those of work item attachments, and a project's wiki shares its
+        attachment total. The body is sent as application/octet-stream. Files are not scanned for viruses, and
+        those no page links to are removed. Only when files are kept in a directory or a bucket, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Upload Wiki File
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/attachments/{fileId}:
+    get:
+      description: |-
+        downloads a file added to the wiki, for everyone who can see its owner. It is always sent as a
+        download, never to be shown in a page.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the file ID
+        in: path
+        name: fileId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Wiki File
+      tags:
+      - wiki
   /teams/{teamId}/wiki/convert:
     post:
       description: write a rich text body as Markdown

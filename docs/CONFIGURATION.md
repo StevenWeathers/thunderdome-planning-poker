@@ -594,10 +594,15 @@ Files can be attached to work items, such as screenshots, documents and logs, **
 is `true` (it is `false` by default) and `storage.backend` is `filesystem` or `s3`**. They are never kept in the database, so with the default `database` the option isn't shown and
 the upload route isn't there. Turn on a directory or a bucket first, as described above.
 
+The same settings allow files in [wiki pages](GUIDE.md#wiki-files) where `feature.wiki` is on: with the same types and
+largest file, and with a subscription of the wiki's owner where subscriptions are enabled.
+`config.project_attachments_max_mb` covers a project's wiki and work items together, and is also the most each
+organization's, department's or team's wiki may hold.
+
 | Option                              | Environment Variable              | Description                                                                        | Default |
 |-------------------------------------|-----------------------------------|------------------------------------------------------------------------------------|---------|
 | `config.attachment_max_mb`          | CONFIG_ATTACHMENT_MAX_MB          | The largest file that can be attached, from 1 to 100 MB                            | 10      |
-| `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most all the attachments of a project may take up, at least the size of a file | 500     |
+| `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most all the attachments of a project, or of another wiki, may take up, at least the size of a file | 500     |
 
 - **With `config.subscriptions_enabled`, attaching needs a subscription** of the team or organization that owns the
   project. Without one, files already attached can still be listed, downloaded and removed. Without subscriptions
@@ -676,7 +681,7 @@ needs.
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
 | `feature.mcp`                           | FEATURE_MCP                           | Serve an [MCP](#mcp-server) endpoint at `/api/mcp` for AI agents, with tools for the features that are on. Needs `config.allow_external_api`. A paid feature when subscriptions are on | true |
-| `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items. Needs `feature.project` and a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
+| `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items and added to wiki pages. For work items it needs `feature.project`. Needs a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | false |
 | `feature.wiki`                          | FEATURE_WIKI                          | Give organizations, departments, teams and projects a wiki. A project's also needs `feature.project`. Work in progress | false |

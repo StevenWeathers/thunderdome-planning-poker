@@ -10,6 +10,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -67,7 +68,8 @@ func (s *Service) AttachmentsAvailable() bool {
 	return s.Storage.ActiveBackend() != nil
 }
 
-// ListItemAttachments gets an item's attachments, oldest first, and how many bytes the project's attachments take up
+// ListItemAttachments gets an item's attachments, oldest first, and how many bytes the project's attachments take up,
+// its wiki's files among them
 func (s *Service) ListItemAttachments(ctx context.Context, projectID string, itemID string,
 ) ([]*thunderdome.ItemAttachment, int64, error) {
 	if err := ensureItem(ctx, s.DB, projectID, itemID); err != nil {
@@ -93,11 +95,9 @@ func (s *Service) ListItemAttachments(ctx context.Context, projectID string, ite
 		return nil, 0, fmt.Errorf("list item attachments error: %w", err)
 	}
 
-	var used int64
-	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_item_attachment WHERE project_id = $1`, projectID,
-	).Scan(&used); err != nil {
-		return nil, 0, fmt.Errorf("get project attachments size error: %w", err)
+	used, err := wiki.ProjectAttachmentsSize(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
 	}
 
 	return attachments, used, nil
@@ -175,11 +175,13 @@ func (s *Service) addAttachment(ctx context.Context, projectID string, itemID st
 		}
 
 		// the project lock keeps simultaneous uploads from passing the total together
-		var total int64
-		if err := tx.QueryRowContext(ctx,
-			`SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_item_attachment WHERE project_id = $1`, projectID,
-		).Scan(&total); err != nil {
-			return fmt.Errorf("get project attachments size error: %w", err)
+		// the files of the project's wiki count too, those nothing shows any more aside
+		if err := wiki.PruneProjectFiles(ctx, tx, projectID); err != nil {
+			return err
+		}
+		total, err := wiki.ProjectAttachmentsSize(ctx, tx, projectID)
+		if err != nil {
+			return err
 		}
 		if total+int64(len(file.Data)) > maxTotalBytes {
 			return thunderdome.ErrAttachmentQuotaReached

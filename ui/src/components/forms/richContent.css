@@ -71,3 +71,23 @@
 .dark :is(.rich-text, .rich-content) .token:is(.function, .class-name, .builtin, .selector, .attr-name) {
   color: #93c5fd;
 }
+
+/* a link to a wiki file */
+:is(.rich-text, .rich-content) a[href*='/wiki/attachments/'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.375rem;
+  background: rgb(107 114 128 / 0.1);
+  padding: 0 0.5rem;
+}
+:is(.rich-text, .rich-content) a[href*='/wiki/attachments/']::before {
+  content: '';
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}

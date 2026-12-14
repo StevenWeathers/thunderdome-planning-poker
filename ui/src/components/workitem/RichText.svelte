@@ -13,6 +13,13 @@
   let root: HTMLDivElement;
 
   $effect(() => {
+    // a link to a wiki file is a download. A target keeps the app's router from taking the click.
+    if (html.includes('/wiki/attachments/')) {
+      root.querySelectorAll<HTMLAnchorElement>('a[href*="/wiki/attachments/"]').forEach(link => {
+        link.target = '_blank';
+        link.download = '';
+      });
+    }
     // the highlighter is only downloaded for text that has code to color
     if (html.includes('data-language=')) {
       import('../forms/codeHighlight').then(({ highlightCode }) => highlightCode(root));

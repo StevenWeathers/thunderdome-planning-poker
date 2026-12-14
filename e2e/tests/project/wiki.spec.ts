@@ -207,3 +207,58 @@ test.describe("Markdown wiki pages", { tag: ["@project"] }, () => {
     await expect(wiki.body.getByRole("heading", { name: "Monday" })).toBeVisible();
   });
 });
+
+// files need the server to keep them in a directory or a bucket, as the app is run in CI
+test.describe("Wiki files", { tag: ["@project"] }, () => {
+  test("are added to pages in either mode and downloaded", async ({ page, testDatabase }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `wf${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WF ${run}`, `wiki-files-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Files Team ${run}`, user.id);
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await page.goto(`/team/${team.id}/wiki`);
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Runbook");
+    await wiki.bodyField.click();
+    await page.keyboard.type("Steps: ");
+    await page.getByLabel("File", { exact: true }).setInputFiles({
+      name: "steps.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("one, two\n"),
+    });
+    const chip = wiki.bodyField.getByRole("link", { name: "steps.txt" });
+    await expect(chip).toBeVisible();
+    // following a link while writing would leave the page
+    await chip.click();
+    await expect(wiki.titleField).toHaveValue("Runbook");
+    await wiki.saveButton.click();
+    await expect(wiki.title).toHaveText("Runbook");
+
+    const downloaded = page.waitForEvent("download");
+    await wiki.body.getByRole("link", { name: "steps.txt" }).click();
+    expect((await downloaded).suggestedFilename()).toBe("steps.txt");
+    await expect(wiki.title).toHaveText("Runbook");
+
+    await wiki.editButton.click();
+    await page.getByTestId("wiki-mode-markdown").click();
+    await expect(page.getByTestId("wiki-markdown")).toHaveValue(
+      /\[steps\.txt\]\(\S+\/wiki\/attachments\/\S+\)/,
+    );
+    await page.getByLabel("File", { exact: true }).setInputFiles({
+      name: "notes.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from("# Notes\n"),
+    });
+    await expect(page.getByTestId("wiki-markdown")).toHaveValue(/\[notes\.md\]/);
+    await wiki.saveButton.click();
+    await expect(wiki.body.getByRole("link", { name: "notes.md" })).toBeVisible();
+    await expect(wiki.body.getByRole("link", { name: "steps.txt" })).toBeVisible();
+  });
+});

@@ -198,30 +198,33 @@ func TestWikiBody(t *testing.T) {
 	tests := []struct {
 		method  string
 		path    string
-		page    bool
-		image   bool
+		upload  wikiUpload
 		project bool
 	}{
-		{http.MethodPost, "/p/api/projects/1/wiki/pages", true, false, true},
-		{http.MethodPut, "/p/api/projects/1/wiki/pages/2", true, false, true},
-		{http.MethodPost, "/p/api/projects/1/wiki/files", false, true, true},
-		{http.MethodPut, "/p/api/teams/1/wiki/pages/2", true, false, false},
-		{http.MethodPost, "/p/api/organizations/1/wiki/files", false, true, false},
-		{http.MethodPost, "/p/api/organizations/1/departments/2/wiki/pages", true, false, false},
-		{http.MethodPost, "/p/api/organizations/1/teams/2/wiki/pages", true, false, false},
-		{http.MethodPost, "/p/api/organizations/1/departments/2/teams/3/wiki/files", false, true, false},
-		{http.MethodPost, "/p/api/projects/1/wiki/preview", true, false, true},
-		{http.MethodPost, "/p/api/teams/1/wiki/convert", true, false, false},
-		{http.MethodPut, "/p/api/teams/1/wiki/preview", false, false, false},
-		{http.MethodPut, "/p/api/projects/1/wiki/pages/2/position", false, false, false},
-		{http.MethodPost, "/p/api/projects/1/wiki/pages/2", false, false, true},
-		{http.MethodPatch, "/p/api/projects/1/wiki/pages/2", false, false, true},
-		{http.MethodPost, "/p/api/projects/1/items", false, false, false},
-		{http.MethodPost, "/p/api/teams/1/users/wiki/pages", false, false, false},
-		{http.MethodPost, "/api/teams/1/wiki/pages", false, false, false},
+		{http.MethodPost, "/p/api/projects/1/wiki/pages", wikiUploadPage, true},
+		{http.MethodPut, "/p/api/projects/1/wiki/pages/2", wikiUploadPage, true},
+		{http.MethodPost, "/p/api/projects/1/wiki/files", wikiUploadImage, true},
+		{http.MethodPut, "/p/api/teams/1/wiki/pages/2", wikiUploadPage, false},
+		{http.MethodPost, "/p/api/organizations/1/wiki/files", wikiUploadImage, false},
+		{http.MethodPost, "/p/api/organizations/1/departments/2/wiki/pages", wikiUploadPage, false},
+		{http.MethodPost, "/p/api/organizations/1/teams/2/wiki/pages", wikiUploadPage, false},
+		{http.MethodPost, "/p/api/organizations/1/departments/2/teams/3/wiki/files", wikiUploadImage, false},
+		{http.MethodPost, "/p/api/projects/1/wiki/preview", wikiUploadPage, true},
+		{http.MethodPost, "/p/api/teams/1/wiki/convert", wikiUploadPage, false},
+		{http.MethodPut, "/p/api/teams/1/wiki/preview", wikiUploadNone, false},
+		{http.MethodPut, "/p/api/projects/1/wiki/pages/2/position", wikiUploadNone, false},
+		{http.MethodPost, "/p/api/projects/1/wiki/pages/2", wikiUploadNone, false},
+		{http.MethodPatch, "/p/api/projects/1/wiki/pages/2", wikiUploadNone, false},
+		{http.MethodPost, "/p/api/projects/1/items", wikiUploadNone, false},
+		{http.MethodPost, "/p/api/teams/1/users/wiki/pages", wikiUploadNone, false},
+		{http.MethodPost, "/api/teams/1/wiki/pages", wikiUploadNone, false},
+		{http.MethodPost, "/p/api/projects/1/wiki/attachments", wikiUploadFile, true},
+		{http.MethodPost, "/p/api/organizations/1/teams/2/wiki/attachments", wikiUploadFile, false},
+		{http.MethodGet, "/p/api/teams/1/wiki/attachments", wikiUploadNone, false},
 	}
 	for _, tt := range tests {
-		page, image, project := wikiBody(httptest.NewRequest(tt.method, tt.path, nil), "/p")
-		assert.Equal(t, []bool{tt.page, tt.image, tt.project}, []bool{page, image, project}, tt.method+" "+tt.path)
+		upload, project := wikiBody(httptest.NewRequest(tt.method, tt.path, nil), "/p")
+		assert.Equal(t, tt.upload, upload, tt.method+" "+tt.path)
+		assert.Equal(t, tt.project, project, tt.method+" "+tt.path)
 	}
 }

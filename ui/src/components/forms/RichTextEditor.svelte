@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import {
     Bold,
-    ImagePlus,
+    ImagePlus, Paperclip,
     IndentDecrease,
     IndentIncrease,
     Italic,
@@ -44,6 +44,8 @@
     onChange?: (html: string) => void;
     /** stores an image and returns its address, images can only be added when given */
     uploadImage?: (file: File) => Promise<string>;
+    /** stores a file and says how to link to it, files can only be added when given */
+    uploadFile?: (file: File) => Promise<{ url: string; name: string }>;
     /** tells whether uploads are still running, saving before they finish would lose them */
     onBusy?: (busy: boolean) => void;
     /** moves the cursor into the editor once it appears */
@@ -56,7 +58,7 @@
     fullPage?: boolean;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, onBusy = () => {}, autofocus = false, flush = false, people = [], fullPage = false }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], fullPage = false }: Props = $props();
 
   const listId = $props.id();
   // what follows the @ or / at the cursor, null when there is none
@@ -90,6 +92,9 @@
       : [{ id: 'table', keyword: 'table', label: $LL.richTextInsertTable(), choose: () => editor?.insertTable() }]),
     ...(uploadImage
       ? [{ id: 'image', keyword: 'img', label: $LL.richTextInsertImage(), choose: () => (showImage = true) }]
+      : []),
+    ...(uploadFile
+      ? [{ id: 'file', keyword: 'file', label: $LL.richTextAttachFile(), choose: () => filePicker?.click() }]
       : []),
   ]);
 
@@ -227,7 +232,47 @@
       }
       uploads -= 1;
     }
-    onBusy(uploads > 0);
+    onBusy(uploads + fileUploads > 0);
+  }
+
+  let filePicker = $state<HTMLInputElement>();
+  let fileUploads = $state(0);
+
+  async function addFiles(files: File[]) {
+    if (!uploadFile || !files.length) {
+      return;
+    }
+    fileUploads += files.length;
+    onBusy(true);
+    for (const file of files) {
+      try {
+        const stored = await uploadFile(file);
+        editor?.insertFile(stored.url, stored.name);
+      } catch {
+        // whoever uploads reports why it failed
+      }
+      fileUploads -= 1;
+    }
+    onBusy(uploads + fileUploads > 0);
+  }
+
+  // images go into the text where they can, anything else is linked to
+  function takeFiles(files: File[]) {
+    const images = uploadImage ? files.filter(file => file.type.startsWith('image/')) : [];
+    const others = uploadFile ? files.filter(file => !images.includes(file)) : [];
+    if (images.length) {
+      addImages(images);
+    }
+    addFiles(others);
+
+    return images.length + others.length > 0;
+  }
+
+  function chooseFiles(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    addFiles(files);
   }
 
   function chooseImage(event: Event) {
@@ -254,12 +299,19 @@
 
   const focusOnMount = (node: HTMLInputElement) => node.focus();
 
+  // a link in what is being written is to be edited, following it would leave the page
+  function keepLinksShut(event: MouseEvent) {
+    if ((event.target as HTMLElement).closest('a')) {
+      event.preventDefault();
+    }
+  }
+
   onMount(() => {
     editor = createRichTextEditor(root, {
       content: untrack(() => content),
       onChange: html => onChange(html),
       onState: state => (current = state),
-      onImageFiles: uploadImage ? files => addImages(files) : undefined,
+      onFiles: takeFiles,
       onMention: query => (mention = track(query, mention)),
       onCommand: query => (command = track(query, command)),
       onMentionKey: handleSuggestionKey,
@@ -486,6 +538,26 @@
       </button>
     {/if}
 
+    {#if uploadFile}
+      <button
+        type="button"
+        class={buttonClass}
+        aria-label={$LL.richTextAttachFile()}
+        title={$LL.richTextAttachFile()}
+        onclick={() => filePicker?.click()}
+      >
+        <Paperclip class="h-4 w-4" aria-hidden="true" />
+      </button>
+      <input
+        bind:this={filePicker}
+        type="file"
+        multiple
+        class="hidden"
+        aria-label={$LL.richTextFile()}
+        onchange={chooseFiles}
+      />
+    {/if}
+
     {#if showImage}
       <div class="flex w-full flex-wrap items-center gap-2 p-1 text-sm">
         <input
@@ -511,6 +583,12 @@
     {#if uploads > 0}
       <div class="w-full px-2 text-sm text-gray-500 dark:text-gray-400" role="status">
         {$LL.richTextImageUploading()}
+      </div>
+    {/if}
+
+    {#if fileUploads > 0}
+      <div class="w-full px-2 text-sm text-gray-500 dark:text-gray-400" role="status">
+        {$LL.richTextFileUploading()}
       </div>
     {/if}
 
@@ -548,6 +626,7 @@
     {/if}
     <div
       bind:this={root}
+      onclickcapture={keepLinksShut}
       {id}
       class="rich-text break-words px-3 py-2 focus:outline-none {fullPage
         ? 'min-h-[50vh]'

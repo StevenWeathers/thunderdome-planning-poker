@@ -7,6 +7,7 @@ import {
   $isRootNode,
   $getSelection,
   $insertNodes,
+  $setSelection,
   $isElementNode,
   $isParagraphNode,
   $isRangeSelection,
@@ -70,7 +71,7 @@ import {
   type ElementTransformer,
   type Transformer,
 } from '@lexical/markdown';
-import { $isLinkNode, LinkExtension, TOGGLE_LINK_COMMAND } from '@lexical/link';
+import { $createLinkNode, $isLinkNode, LinkExtension, TOGGLE_LINK_COMMAND } from '@lexical/link';
 import { $createCodeNode, $isCodeNode, CodeExtension } from '@lexical/code-core';
 import { CodePrismExtension, normalizeCodeLanguage, PrismTokenizer } from '@lexical/code-prism';
 import './codeHighlight';
@@ -149,8 +150,8 @@ interface Options {
   /** receives the HTML after each change, empty when nothing is written */
   onChange: (html: string) => void;
   onState: (state: RichTextState) => void;
-  /** receives image files pasted or dropped into the editor */
-  onImageFiles?: (files: File[]) => void;
+  /** offered the files pasted or dropped into the editor, returns whether it took any */
+  onFiles?: (files: File[]) => boolean;
   /** receives what follows an @ at the cursor, null when there is none */
   onMention?: (query: string | null) => void;
   /** receives what follows a / at the cursor, null when there is none */
@@ -246,6 +247,8 @@ function $importContent(html: string) {
   const dom = new DOMParser().parseFromString(html, 'text/html');
   $getRoot().clear().select();
   $insertNodes($generateNodesFromDOMViaExtension(dom));
+  // a selection left behind would move the cursor here once the editor appears, from wherever someone is typing
+  $setSelection(null);
 }
 
 const DividerImportRule = defineImportRule({
@@ -402,7 +405,7 @@ const KeepColorsRule = defineImportRule({
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
 export function createRichTextEditor(
   root: HTMLElement,
-  { content, onChange, onState, onImageFiles, onMention, onCommand, onMentionKey }: Options,
+  { content, onChange, onState, onFiles, onMention, onCommand, onMentionKey }: Options,
 ) {
   const editor = buildEditorFromExtensions(
     defineExtension({
@@ -481,15 +484,7 @@ export function createRichTextEditor(
 
   const unregisterFiles = editor.registerCommand(
     DRAG_DROP_PASTE,
-    files => {
-      const images = files.filter(file => file.type.startsWith('image/'));
-      if (!onImageFiles || images.length === 0) {
-        return false;
-      }
-      onImageFiles(images);
-
-      return true;
-    },
+    files => onFiles?.(files) ?? false,
     COMMAND_PRIORITY_LOW,
   );
 
@@ -567,6 +562,17 @@ export function createRichTextEditor(
           $getRoot().selectEnd();
         }
         $insertNodes([$createImageNode(src, alt)]);
+      });
+    },
+    /** places a link named after a file at the cursor, or at the end when the editor never had it */
+    insertFile(url: string, name: string) {
+      editor.update(() => {
+        if (!$getSelection()) {
+          $getRoot().selectEnd();
+        }
+        const space = $createTextNode(' ');
+        $insertNodes([$createLinkNode(url).append($createTextNode(name)), space]);
+        space.select(1, 1);
       });
     },
     /** takes out the / and what follows it, before the command chosen is run */

@@ -91,7 +91,7 @@ func (s *Service) CreateImage(ctx context.Context, projectID string, userID stri
 		if err := tx.QueryRowContext(ctx,
 			`SELECT (SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_image WHERE project_id = $1)
 				+ (SELECT COALESCE(SUM(f.size), 0) FROM thunderdome.wiki_file f
-					JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1)`, projectID,
+					JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1 AND f.kind = 'image')`, projectID,
 		).Scan(&total); err != nil {
 			return fmt.Errorf("get project images size error: %w", err)
 		}

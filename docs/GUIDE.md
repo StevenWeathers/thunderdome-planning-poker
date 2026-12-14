@@ -1298,7 +1298,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | Images per project, in descriptions and the wiki | 100 MB | 200 MB |
 | Images in the [wiki](#wiki) of an organization, department or team, each | 100 MB | 200 MB |
 | [Automation](#automation) | Yes | Yes |
-| [Attaching files](#attachments) | No | Yes |
+| [Attaching files](#attachments) to work items and [wiki pages](#wiki-files) | No | Yes |
 | [Outbound webhooks](#outbound-webhooks) | No | Yes |
 | [Item templates](#item-templates) | No | Yes |
 | [Project templates](#project-templates) | No | Yes |
@@ -1372,7 +1372,8 @@ organization, department, team and project has one of its own. It is new and sti
 - Paste, drag in or choose an image, which only people who can read the wiki can see. It works as for work item
   descriptions, including the `feature.project_image_uploads` setting. A project's wiki images count towards the same
   total as its work item images; every other wiki has a total of its own. An image is removed a day or more after no
-  page or earlier version shows it (for a project, no work item either). Pages can't hold other files yet.
+  page or earlier version shows it (for a project, no work item either).
+- [Files](#wiki-files) can be added to pages where the server allows it.
 - Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
@@ -1398,6 +1399,21 @@ organization, department, team and project has one of its own. It is new and sti
 - Each project can turn its wiki off with its [features](#turn-off-features-a-project-doesnt-use).
 - A page holds up to 1 MB, and a wiki up to 2,000 pages, those in the trash included.
 - Removing an organization, department, team or project removes its wiki.
+
+#### Wiki files
+
+Where the server allows [attachments](#attachments), the paperclip above a page's body, `/file`, dropping or pasting adds
+a file to a page in either mode. It shows as a link with a paperclip, which downloads it.
+
+- The types and the largest size are those of work item attachments. Files are not scanned for viruses.
+- With subscriptions, adding files needs a team or organization subscription. Files already added can still be
+  downloaded without one.
+- A project's wiki shares the project's attachment total with its work items. Every other wiki has a total of its own,
+  of the same size.
+- Everyone who can read the wiki can download its files. A link copied to somewhere its readers can't open the wiki
+  won't work for them.
+- To remove a file, take its links out of the page. It is deleted a day or more after no page or earlier version links to
+  it (for a project, no work item either), so an earlier version can still be restored with its files.
 
 #### Markdown pages
 

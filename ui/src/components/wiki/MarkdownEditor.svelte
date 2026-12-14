@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ImagePlus } from '@lucide/svelte';
+  import { ImagePlus, Paperclip } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -13,11 +13,13 @@
     preview: (source: string) => Promise<string>;
     /** stores an image and returns its address, images can only be added when given */
     uploadImage?: (file: File) => Promise<string>;
+    /** stores a file and says how to link to it, files can only be added when given */
+    uploadFile?: (file: File) => Promise<{ url: string; name: string }>;
     /** tells whether uploads are still running, saving before they finish would lose them */
     onBusy?: (busy: boolean) => void;
   }
 
-  let { content = '', onChange, preview, uploadImage, onBusy = () => {} }: Props = $props();
+  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {} }: Props = $props();
 
   type View = 'write' | 'preview' | 'split';
 
@@ -28,6 +30,7 @@
   let uploads = 0;
   let field = $state<HTMLTextAreaElement>();
   let picker = $state<HTMLInputElement>();
+  let filePicker = $state<HTMLInputElement>();
 
   const views = $derived<{ id: View; label: string }[]>([
     { id: 'write', label: $LL.wikiWrite() },
@@ -66,18 +69,31 @@
     return () => clearTimeout(timer);
   });
 
-  async function addImages(files: File[]) {
-    if (!uploadImage || !files.length) {
+  // brackets would end a link's text early
+  const plain = (name: string) => name.replace(/[[\]\\]/g, '');
+
+  async function image(file: File) {
+    const address = await uploadImage!(file);
+
+    return `![${plain(file.name.replace(/\.[^.]+$/, ''))}](${address})`;
+  }
+
+  async function link(file: File) {
+    const stored = await uploadFile!(file);
+
+    return `[${plain(stored.name)}](${stored.url})`;
+  }
+
+  // uploads each and writes what shows it
+  async function add(files: File[], upload: (file: File) => Promise<string>) {
+    if (!files.length) {
       return;
     }
     uploads += files.length;
     onBusy(true);
     for (const file of files) {
       try {
-        const address = await uploadImage(file);
-        // brackets would end the description early
-        const alt = file.name.replace(/\.[^.]+$/, '').replace(/[[\]\\]/g, '');
-        insert(`![${alt}](${address})`);
+        insert(await upload(file));
       } catch {
         // whoever uploads reports why it failed
       }
@@ -90,11 +106,25 @@
   function insert(text: string) {
     const start = field?.selectionStart ?? source.length;
     const end = field?.selectionEnd ?? source.length;
-    change(source.slice(0, start) + text + source.slice(end));
-    requestAnimationFrame(() => field?.setSelectionRange(start + text.length, start + text.length));
+    // links and images added one after another are kept apart
+    const added = source[start - 1] === ')' ? ` ${text}` : text;
+    change(source.slice(0, start) + added + source.slice(end));
+    requestAnimationFrame(() => field?.setSelectionRange(start + added.length, start + added.length));
   }
 
-  // images pasted or dropped are uploaded. Other files are turned down, which the browser would otherwise open in
+  // images go into the text where they can, anything else is linked to
+  function addFiles(files: File[]) {
+    const images = uploadImage ? files.filter(file => file.type.startsWith('image/')) : [];
+    add(images, image);
+    if (uploadFile) {
+      add(
+        files.filter(file => !images.includes(file)),
+        link,
+      );
+    }
+  }
+
+  // files pasted or dropped are uploaded. Any that can't be are turned down, which the browser would otherwise open in
   // place of the page.
   function take(event: Event, transfer: DataTransfer | null) {
     const files = [...(transfer?.files ?? [])];
@@ -102,7 +132,7 @@
       return;
     }
     event.preventDefault();
-    addImages(files.filter(file => file.type.startsWith('image/')));
+    addFiles(files);
   }
 
   function over(event: DragEvent) {
@@ -111,11 +141,11 @@
     }
   }
 
-  function choose(event: Event) {
+  function choose(event: Event, take: (files: File[]) => void) {
     const input = event.currentTarget as HTMLInputElement;
     const files = [...(input.files ?? [])];
     input.value = '';
-    addImages(files);
+    take(files);
   }
 </script>
 
@@ -152,7 +182,27 @@
         multiple
         class="hidden"
         aria-label={$LL.richTextImageFile()}
-        onchange={choose}
+        onchange={event => choose(event, files => add(files, image))}
+      />
+    {/if}
+    {#if uploadFile}
+      <button
+        type="button"
+        class="rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700 {uploadImage ? '' : 'ms-auto'}"
+        aria-label={$LL.richTextAttachFile()}
+        title={$LL.richTextAttachFile()}
+        disabled={view === 'preview'}
+        onclick={() => filePicker?.click()}
+      >
+        <Paperclip class="h-4 w-4" aria-hidden="true" />
+      </button>
+      <input
+        bind:this={filePicker}
+        type="file"
+        multiple
+        class="hidden"
+        aria-label={$LL.richTextFile()}
+        onchange={event => choose(event, files => add(files, link))}
       />
     {/if}
   </div>
