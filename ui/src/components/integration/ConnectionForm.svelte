@@ -41,12 +41,21 @@
   const isGitLab = $derived(provider?.id === 'gitlab');
   const isForgejo = $derived(provider?.id === 'forgejo');
   const isLinear = $derived(provider?.id === 'linear');
+  const isTrello = $derived(provider?.id === 'trello');
+  // the token is made for the API key, which Trello doesn't keep secret, and may only read
+  const trelloKey = $derived(
+    connection?.provider === 'trello' ? connection.account : isTrello ? account.trim() : '',
+  );
   const isConfluence = $derived(provider?.id.startsWith('confluence_') ?? false);
 
   // GitHub and GitLab are mostly github.com and gitlab.com, so the address starts there, unless the person has written one of their own
   let defaultAddress = '';
   $effect(() => {
-    const next = isGitHub ? 'https://github.com' : isGitLab ? 'https://gitlab.com' : isLinear ? 'https://linear.app' : '';
+    const next = isGitHub ? 'https://github.com' : isGitLab ? 'https://gitlab.com' : isLinear
+          ? 'https://linear.app'
+          : isTrello
+            ? 'https://trello.com'
+            : '';
     untrack(() => {
       if (address === '' || address === defaultAddress) {
         address = next;
@@ -70,7 +79,7 @@
             provider: provider!.id,
             name,
             address,
-            account: provider!.accountRequired ? account : '',
+            account: provider!.accountRequired ? account.trim() : '',
             token,
             expiresAt,
             allowWrite: allowWrite && !provider?.readOnly,
@@ -103,7 +112,7 @@
           {/each}
         </SelectInput>
       </div>
-      {#if !isLinear}
+      {#if !isLinear && !isTrello}
       <div class="mb-4">
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
@@ -128,9 +137,15 @@
       {#if provider?.accountRequired}
         <div class="mb-4">
           <label class="block dark:text-gray-400 font-bold mb-2" for="connection-account">
-            {$LL.connectionAccount()}
+            {isTrello ? $LL.connectionApiKey() : $LL.connectionAccount()}
           </label>
-          <TextInput id="connection-account" type="email" bind:value={account} required />
+          <!-- an input keeps the type it was made with -->
+          {#key isTrello}
+            <TextInput id="connection-account" type={isTrello ? 'text' : 'email'} bind:value={account} required />
+          {/key}
+          {#if isTrello}
+            <span class="text-sm dark:text-gray-400">{$LL.connectionApiKeyHintTrello()}</span>
+          {/if}
         </div>
       {/if}
     {:else}
@@ -141,7 +156,9 @@
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
       <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
       <span class="text-sm dark:text-gray-400">
-        {isLinear || connection?.provider === 'linear'
+        {isTrello || connection?.provider === 'trello'
+          ? $LL.connectionTokenHintTrello()
+          : isLinear || connection?.provider === 'linear'
           ? $LL.connectionTokenHintLinear()
           : isConfluence || connection?.provider.startsWith('confluence_')
           ? $LL.connectionTokenHintConfluence()
@@ -157,6 +174,16 @@
           {$LL.connectionTokenHintGitLabWiki()}
         {/if}
       </span>
+      {#if trelloKey}
+        <a
+          class="block text-sm text-blue-600 dark:text-sky-400 underline"
+          href="https://trello.com/1/authorize?expiration=30days&scope=read&response_type=token&name=Thunderdome&key={encodeURIComponent(
+            trelloKey,
+          )}"
+          target="_blank"
+          rel="noopener noreferrer">{$LL.connectionTrelloTokenLink()}</a
+        >
+      {/if}
     </div>
     <div class="mb-4">
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-expires">{$LL.connectionExpires()}</label>

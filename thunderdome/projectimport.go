@@ -484,7 +484,7 @@ const (
 	ImportProviderJiraXML = "jira_xml"
 	// ImportProviderTrello is a Trello board, and ImportTrelloBaseURL where its cards are, so that a card is known again
 	// however it was read
-	ImportProviderTrello = "trello"
+	ImportProviderTrello = ProviderTrello
 	ImportTrelloBaseURL  = "https://trello.com"
 )
 

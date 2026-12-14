@@ -2930,6 +2930,19 @@ const de: Translation = {
   projectImportLinearTeam: 'Linear-Team',
   projectImportNoLinearConnection:
     'Du hast keine funktionierende Linear-Verbindung. Füge zuerst in deinem Profil eine hinzu oder verbinde sie erneut.',
+  projectImportSourceTrelloConnection: 'Trello-Verbindung',
+  projectImportTrelloBoard: 'Trello-Board',
+  projectImportNoTrelloConnection:
+    'Du hast keine funktionierende Trello-Verbindung. Füge zuerst in deinem Profil eine hinzu oder verbinde sie erneut.',
+  trelloSearchBoardSearch: 'Boards suchen',
+  connectionApiKey: 'API-Schlüssel',
+  connectionApiKeyHintTrello:
+    'Erstelle ihn unter trello.com/power-ups/admin: Lege ein Power-Up an und erzeuge dann dessen API-Schlüssel',
+  connectionTokenHintTrello:
+    'Ein für diesen API-Schlüssel erstelltes Token. Verschlüsselt gespeichert und nie wieder angezeigt',
+  connectionTrelloTokenLink: 'Schreibgeschütztes Token bei Trello holen',
+  projectImportTrelloConnectionIntro:
+    'Kopiere die Karten eines Trello-Boards mit ihren Dateien als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Karten bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
   connectionsLoginRequired: 'Melde dich an, um andere Tools zu verbinden',
   connectionName: 'Name',
   connectionNameHint: 'Optional, sonst wird die Adresse verwendet',

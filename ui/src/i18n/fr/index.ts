@@ -2932,6 +2932,17 @@ const fr: Translation = {
   projectImportLinearTeam: 'Équipe Linear',
   projectImportNoLinearConnection:
     'Vous n’avez aucune connexion Linear qui fonctionne. Ajoutez-en ou reconnectez-en une d’abord dans votre profil.',
+  projectImportSourceTrelloConnection: 'Connexion Trello',
+  projectImportTrelloBoard: 'Tableau Trello',
+  projectImportNoTrelloConnection:
+    'Vous n’avez aucune connexion Trello qui fonctionne. Ajoutez-en ou reconnectez-en une d’abord dans votre profil.',
+  trelloSearchBoardSearch: 'Rechercher des tableaux',
+  connectionApiKey: 'Clé d’API',
+  connectionApiKeyHintTrello: 'Créez-la sur trello.com/power-ups/admin : créez un Power-Up, puis générez sa clé d’API',
+  connectionTokenHintTrello: 'Un jeton créé pour cette clé d’API. Stocké chiffré et jamais réaffiché',
+  connectionTrelloTokenLink: 'Obtenir un jeton en lecture seule auprès de Trello',
+  projectImportTrelloConnectionIntro:
+    'Copiez les cartes d’un tableau Trello, avec leurs fichiers, dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les cartes déjà importées ne sont pas touchées et seules les nouvelles sont ajoutées. Personne n’est notifié.',
   connectionsLoginRequired: 'Connectez-vous à Thunderdome pour relier d’autres outils',
   connectionName: 'Nom',
   connectionNameHint: 'Facultatif, l’adresse est utilisée si le champ est vide',

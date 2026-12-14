@@ -2908,6 +2908,17 @@ const es: Translation = {
   projectImportLinearTeam: 'Equipo de Linear',
   projectImportNoLinearConnection:
     'No tienes ninguna conexión de Linear que funcione. Añade o vuelve a conectar una en tu perfil primero.',
+  projectImportSourceTrelloConnection: 'Conexión de Trello',
+  projectImportTrelloBoard: 'Tablero de Trello',
+  projectImportNoTrelloConnection:
+    'No tienes ninguna conexión de Trello que funcione. Añade o vuelve a conectar una en tu perfil primero.',
+  trelloSearchBoardSearch: 'Buscar tableros',
+  connectionApiKey: 'Clave de API',
+  connectionApiKeyHintTrello: 'Créala en trello.com/power-ups/admin: crea un Power-Up y genera su clave de API',
+  connectionTokenHintTrello: 'Un token creado para esa clave de API. Se guarda cifrado y no se vuelve a mostrar',
+  connectionTrelloTokenLink: 'Obtener de Trello un token de solo lectura',
+  projectImportTrelloConnectionIntro:
+    'Copia las tarjetas de un tablero de Trello, con sus archivos, en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las tarjetas importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
   connectionsLoginRequired: 'Inicia sesión para conectar otras herramientas',
   connectionName: 'Nombre',
   connectionNameHint: 'Opcional, si se deja vacío se usa la dirección',

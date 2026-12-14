@@ -34,8 +34,8 @@ func (s *Service) Search(ctx context.Context, actor Actor, connectionID string, 
 func (s *Service) Projects(ctx context.Context, actor Actor, connectionID string, query string,
 ) ([]thunderdome.Container, error) {
 	projects := []thunderdome.Container{}
-	_, err := s.read(ctx, actor, connectionID, UsedForSearch, func(reader Reader) error {
-		found, err := reader.Projects(ctx, query)
+	_, err := useClient(ctx, s, actor, connectionID, UsedForSearch, func(lister ProjectLister) error {
+		found, err := lister.Projects(ctx, query)
 		if found != nil {
 			projects = found
 		}

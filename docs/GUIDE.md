@@ -240,7 +240,7 @@ what to keep in mind before connecting an agent.
 ### Connections (premium only)
 
 Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
-GitHub, GitLab, Forgejo (or Gitea), Linear, Confluence Cloud and Confluence Data Center are supported.
+GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Confluence Cloud and Confluence Data Center are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -264,6 +264,10 @@ still delete your connections after a subscription ends.
   are supported, and Gogs may work for what is read but isn't tested. Connections only read.
 - **Linear:** a personal API key, which you make in Linear under **Settings**, **Security & access**. There is no address
   to give, as Linear is only served from `linear.app`, and the key is never sent anywhere else.
+- **Trello:** your own API key and a token made for it, used to import boards into projects. At
+  <https://trello.com/power-ups/admin> create a Power-Up and generate its API key. Enter the key, then follow **Get a read
+  only token from Trello** and paste the token it gives, which lasts 30 days. The key isn't secret, the token is. There is
+  no address to give, and Trello connections only read.
 - **Confluence Cloud:** the address of your site, such as `https://yourteam.atlassian.net`, your account email and an API
   token. Confluence is used to publish retros, which needs **Allow Thunderdome to create or update pages** ticked so that pages
   can be made.
@@ -272,7 +276,7 @@ still delete your connections after a subscription ends.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
 a Jira or Linear connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
-to Jira and Linear, and not to GitHub, GitLab or Forgejo.
+to Jira and Linear, and not to GitHub, GitLab, Forgejo or Trello.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -2011,10 +2015,16 @@ labels, story points, assignee and reporter, parent or epic, issue links, commen
 
 #### Import a Trello board
 
-Copy a Trello board from its JSON export, which every Trello plan can download and which needs no connection. In the
-board's menu choose **Print, export, and share**, then **Export as JSON**. On the import page choose **Trello board
-file**, pick the file, up to 10 MB and 10,000 cards, and **Read the issues**. It goes on from step 2 above, and needs the
-project's owner to be subscribed. Nobody is notified.
+Copy a Trello board with a [connection](#connections-premium-only), or from its JSON export. Either goes on from step 2
+above, needs the project's owner to be subscribed, and notifies nobody.
+
+- **With a connection:** choose **Trello connection** as the source, then the connection and an open board. Files
+  uploaded to cards can be copied, and all comments are read.
+- **From a file:** every Trello plan can download it, and it needs no connection. In the board's menu choose **Print,
+  export, and share**, then **Export as JSON**. On the import page choose **Trello board file**, pick the file, up to
+  10 MB, and **Read the issues**.
+
+Up to 10,000 cards are imported.
 
 | Trello                  | Becomes                                                                                         |
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
@@ -2026,12 +2036,16 @@ project's owner to be subscribed. Nobody is notified.
 | Members                 | assignees, for those you match. The others are kept as names.                                   |
 | Start date, due date    | start and end date                                                                              |
 | Checklists              | the checklist. Where a card has several, each entry starts with its checklist's name.           |
-| Attachments             | web links. Uploaded files stay in Trello, so opening one needs access to the board.             |
+| Attachments             | links become web links. See below for uploaded files.                                           |
 | Archived cards          | archived work items, or left out, as you choose. The cards of an archived list are archived too. |
 
+Files uploaded to cards are copied only with a connection, where the server keeps files, with the same limits as from
+Jira, and so are the pictures uploaded to Trello that descriptions and comments show. From a file they stay in Trello as
+web links, and opening one needs access to the board.
+
 A card's place in its list gives its rank. Custom fields aren't imported. Trello's export holds only the latest activity
-of a board, so older comments of a busy board may be missing. The preview step says how many cards this and the limits of
-work items affect. Importing the same board again adds only the cards that are new.
+of a board, so older comments of a busy board may be missing from a file. The preview step says how many cards this and
+the limits of work items affect. Importing the same board again, either way, adds only the cards that are new.
 
 ### My Work and Search
 

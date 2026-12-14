@@ -40,15 +40,20 @@ type Client interface {
 	Verify(ctx context.Context) (thunderdome.ExternalAccount, error)
 }
 
+// ProjectLister is a Client that can say what there is to pick issues from
+type ProjectLister interface {
+	// Projects lists the projects whose issues the person can see, matching the query by key or name
+	Projects(ctx context.Context, query string) ([]thunderdome.Container, error)
+}
+
 // Reader is a Client that can find and fetch issues
 type Reader interface {
+	ProjectLister
 	// Search returns a page of issues matching the tool's own query language, without descriptions. An empty cursor
 	// is the first page.
 	Search(ctx context.Context, query string, cursor string) (thunderdome.IssuePage, error)
 	// Get fetches issues by key with their descriptions, in the order asked for
 	Get(ctx context.Context, keys []string) ([]thunderdome.ExternalIssue, error)
-	// Projects lists the projects whose issues the person can see, matching the query by key or name
-	Projects(ctx context.Context, query string) ([]thunderdome.Container, error)
 	// ProjectIssueTypes lists every kind of issue a project has, sub-tasks included
 	ProjectIssueTypes(ctx context.Context, projectKey string) ([]thunderdome.IssueType, error)
 }

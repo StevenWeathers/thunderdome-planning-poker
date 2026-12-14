@@ -21,7 +21,7 @@
     /** keeps the ids of two pickers on a page apart */
     idPrefix?: string;
     /** the tool whose connections and projects are offered, which for GitHub are repositories */
-    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear';
+    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'trello';
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -40,8 +40,11 @@
   const gitlab = $derived(provider === 'gitlab');
   const forgejo = $derived(provider === 'forgejo');
   const linear = $derived(provider === 'linear');
+  const trello = $derived(provider === 'trello');
   const searchLabel = $derived(
-    linear
+    trello
+      ? $LL.trelloSearchBoardSearch()
+      : linear
       ? $LL.linearSearchTeamSearch()
       : forgejo || github
       ? $LL.githubSearchRepositorySearch()
@@ -118,7 +121,9 @@
 
 {#if loaded && connections.length === 0}
   <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">
-    {linear
+    {trello
+      ? $LL.projectImportNoTrelloConnection()
+      : linear
       ? $LL.projectImportNoLinearConnection()
       : forgejo
       ? $LL.projectImportNoForgejoConnection()
@@ -145,7 +150,7 @@
     {#if connectionId !== ''}
       <div>
         <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-jira-project">
-          {linear ? $LL.projectImportLinearTeam() : forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
+          {trello ? $LL.projectImportTrelloBoard() : linear ? $LL.projectImportLinearTeam() : forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="sm:w-1/3">
@@ -162,7 +167,7 @@
               <option value="">{$LL.projectImportChooseProject()}</option>
               {#each listed as jiraProject (jiraProject.key)}
                 <option value={jiraProject.key}>
-                  {github || gitlab || forgejo ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
+                  {github || gitlab || forgejo || trello ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
                 </option>
               {/each}
             </SelectInput>

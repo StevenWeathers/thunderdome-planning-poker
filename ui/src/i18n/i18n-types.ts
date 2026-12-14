@@ -11577,6 +11577,42 @@ type RootTranslation = {
 	 */
 	projectImportNoLinearConnection: string
 	/**
+	 * T​r​e​l​l​o​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceTrelloConnection: string
+	/**
+	 * T​r​e​l​l​o​ ​b​o​a​r​d
+	 */
+	projectImportTrelloBoard: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​T​r​e​l​l​o​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoTrelloConnection: string
+	/**
+	 * S​e​a​r​c​h​ ​b​o​a​r​d​s
+	 */
+	trelloSearchBoardSearch: string
+	/**
+	 * A​P​I​ ​k​e​y
+	 */
+	connectionApiKey: string
+	/**
+	 * M​a​k​e​ ​o​n​e​ ​a​t​ ​t​r​e​l​l​o​.​c​o​m​/​p​o​w​e​r​-​u​p​s​/​a​d​m​i​n​:​ ​c​r​e​a​t​e​ ​a​ ​P​o​w​e​r​-​U​p​,​ ​t​h​e​n​ ​g​e​n​e​r​a​t​e​ ​i​t​s​ ​A​P​I​ ​k​e​y
+	 */
+	connectionApiKeyHintTrello: string
+	/**
+	 * A​ ​t​o​k​e​n​ ​m​a​d​e​ ​f​o​r​ ​t​h​a​t​ ​A​P​I​ ​k​e​y​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintTrello: string
+	/**
+	 * G​e​t​ ​a​ ​r​e​a​d​ ​o​n​l​y​ ​t​o​k​e​n​ ​f​r​o​m​ ​T​r​e​l​l​o
+	 */
+	connectionTrelloTokenLink: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​c​a​r​d​s​ ​o​f​ ​a​ ​T​r​e​l​l​o​ ​b​o​a​r​d​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​f​i​l​e​s​.​ ​T​h​i​s​ ​i​s​ ​a​ ​o​n​e​ ​t​i​m​e​ ​c​o​p​y​,​ ​n​o​t​ ​a​ ​s​y​n​c​.​ ​C​a​r​d​s​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​ ​a​r​e​ ​l​e​f​t​ ​a​l​o​n​e​ ​a​n​d​ ​o​n​l​y​ ​n​e​w​ ​o​n​e​s​ ​a​r​e​ ​a​d​d​e​d​.​ ​N​o​b​o​d​y​ ​i​s​ ​n​o​t​i​f​i​e​d​.
+	 */
+	projectImportTrelloConnectionIntro: string
+	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
 	connectionsLoginRequired: string
@@ -25868,6 +25904,42 @@ export type TranslationFunctions = {
 	 * You have no Linear connection that works. Add or reconnect one on your profile first.
 	 */
 	projectImportNoLinearConnection: () => LocalizedString
+	/**
+	 * Trello connection
+	 */
+	projectImportSourceTrelloConnection: () => LocalizedString
+	/**
+	 * Trello board
+	 */
+	projectImportTrelloBoard: () => LocalizedString
+	/**
+	 * You have no Trello connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoTrelloConnection: () => LocalizedString
+	/**
+	 * Search boards
+	 */
+	trelloSearchBoardSearch: () => LocalizedString
+	/**
+	 * API key
+	 */
+	connectionApiKey: () => LocalizedString
+	/**
+	 * Make one at trello.com/power-ups/admin: create a Power-Up, then generate its API key
+	 */
+	connectionApiKeyHintTrello: () => LocalizedString
+	/**
+	 * A token made for that API key. Stored encrypted and never shown again
+	 */
+	connectionTokenHintTrello: () => LocalizedString
+	/**
+	 * Get a read only token from Trello
+	 */
+	connectionTrelloTokenLink: () => LocalizedString
+	/**
+	 * Copy the cards of a Trello board into this project as work items, with their files. This is a one time copy, not a sync. Cards imported before are left alone and only new ones are added. Nobody is notified.
+	 */
+	projectImportTrelloConnectionIntro: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */

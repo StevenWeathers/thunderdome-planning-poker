@@ -22,31 +22,32 @@ const trelloType = "Card"
 // the status of a card whose list the export doesn't have
 const trelloNoList = "No list"
 
-type trelloMember struct {
+// TrelloMember and the types below are the parts of a board read from its export, and from Trello itself
+type TrelloMember struct {
 	ID       string `json:"id"`
 	FullName string `json:"fullName"`
 	Username string `json:"username"`
 }
 
-type trelloList struct {
+type TrelloList struct {
 	ID     string  `json:"id"`
 	Name   string  `json:"name"`
 	Closed bool    `json:"closed"`
 	Pos    float64 `json:"pos"`
 }
 
-type trelloLabel struct {
+type TrelloLabel struct {
 	Name  string `json:"name"`
 	Color string `json:"color"`
 }
 
-type trelloAttachment struct {
+type TrelloAttachment struct {
 	Name     string `json:"name"`
 	URL      string `json:"url"`
 	IsUpload bool   `json:"isUpload"`
 }
 
-type trelloCard struct {
+type TrelloCard struct {
 	ID               string             `json:"id"`
 	IDShort          int                `json:"idShort"`
 	ShortLink        string             `json:"shortLink"`
@@ -57,32 +58,32 @@ type trelloCard struct {
 	Closed           bool               `json:"closed"`
 	IDList           string             `json:"idList"`
 	Pos              float64            `json:"pos"`
-	Labels           []trelloLabel      `json:"labels"`
+	Labels           []TrelloLabel      `json:"labels"`
 	IDMembers        []string           `json:"idMembers"`
 	Start            string             `json:"start"`
 	Due              string             `json:"due"`
 	DateLastActivity string             `json:"dateLastActivity"`
-	Attachments      []trelloAttachment `json:"attachments"`
+	Attachments      []TrelloAttachment `json:"attachments"`
 	CustomFieldItems []json.RawMessage  `json:"customFieldItems"`
 	Badges           struct {
 		Comments int `json:"comments"`
 	} `json:"badges"`
 }
 
-type trelloCheckItem struct {
+type TrelloCheckItem struct {
 	Name  string  `json:"name"`
 	State string  `json:"state"`
 	Pos   float64 `json:"pos"`
 }
 
-type trelloChecklist struct {
+type TrelloChecklist struct {
 	IDCard     string            `json:"idCard"`
 	Name       string            `json:"name"`
 	Pos        float64           `json:"pos"`
-	CheckItems []trelloCheckItem `json:"checkItems"`
+	CheckItems []TrelloCheckItem `json:"checkItems"`
 }
 
-type trelloAction struct {
+type TrelloAction struct {
 	ID   string `json:"id"`
 	Type string `json:"type"`
 	Date string `json:"date"`
@@ -93,23 +94,23 @@ type trelloAction struct {
 			ID string `json:"id"`
 		} `json:"card"`
 	} `json:"data"`
-	MemberCreator trelloMember `json:"memberCreator"`
+	MemberCreator TrelloMember `json:"memberCreator"`
 }
 
-type trelloBoard struct {
+type TrelloBoard struct {
 	Name       string            `json:"name"`
-	Lists      []trelloList      `json:"lists"`
-	Cards      []trelloCard      `json:"cards"`
-	Checklists []trelloChecklist `json:"checklists"`
-	Members    []trelloMember    `json:"members"`
-	Actions    []trelloAction    `json:"actions"`
+	Lists      []TrelloList      `json:"lists"`
+	Cards      []TrelloCard      `json:"cards"`
+	Checklists []TrelloChecklist `json:"checklists"`
+	Members    []TrelloMember    `json:"members"`
+	Actions    []TrelloAction    `json:"actions"`
 }
 
 // ParseTrelloJSON reads the cards of a Trello board's JSON export, returning the board's name with them in the order of
 // the lists and of the cards within them. The files attached to cards are only linked in the export, so they become web
 // links. The export holds no more than the board's latest activity, so older comments may be missing, which is said.
 func ParseTrelloJSON(data []byte) (string, []thunderdome.ImportItem, error) {
-	var board trelloBoard
+	var board TrelloBoard
 	if err := json.Unmarshal(data, &board); err != nil || board.Lists == nil || board.Cards == nil {
 		return "", nil, thunderdome.ErrImportFileInvalid
 	}
@@ -120,62 +121,89 @@ func ParseTrelloJSON(data []byte) (string, []thunderdome.ImportItem, error) {
 		return "", nil, thunderdome.ErrImportFileTooMany
 	}
 
-	lists := make(map[string]trelloList, len(board.Lists))
+	lists := make(map[string]TrelloList, len(board.Lists))
 	for _, list := range board.Lists {
 		lists[list.ID] = list
 	}
-	members := make(map[string]trelloMember, len(board.Members))
+	members := make(map[string]TrelloMember, len(board.Members))
 	for _, member := range board.Members {
 		members[member.ID] = member
 	}
-	checklists := map[string][]trelloChecklist{}
+	checklists := map[string][]TrelloChecklist{}
 	for _, checklist := range board.Checklists {
 		checklists[checklist.IDCard] = append(checklists[checklist.IDCard], checklist)
 	}
 	comments := trelloComments(board.Actions)
 
-	slices.SortStableFunc(board.Cards, func(a, b trelloCard) int {
-		return cmp.Or(cmp.Compare(lists[a.IDList].Pos, lists[b.IDList].Pos), cmp.Compare(a.IDList, b.IDList),
-			cmp.Compare(a.Pos, b.Pos))
-	})
+	SortTrelloCards(board.Cards, lists)
+	cardKeys, err := TrelloKeys(board.Cards)
+	if err != nil {
+		return "", nil, err
+	}
 
 	items := make([]thunderdome.ImportItem, 0, len(board.Cards))
-	ids := map[string]bool{}
-	keys := map[string]bool{}
-	for _, card := range board.Cards {
-		if card.ID == "" {
-			return "", nil, thunderdome.ErrImportFileInvalid
-		}
-		if ids[card.ID] {
-			return "", nil, thunderdome.ErrImportFileDuplicateKey
-		}
-		ids[card.ID] = true
-
-		// the card's number, or its short link where two have the same, as cards moved between boards may
-		key := "#" + strconv.Itoa(card.IDShort)
-		if card.IDShort <= 0 || keys[key] {
-			key = cmp.Or(card.ShortLink, card.ID)
-		}
-		if keys[key] {
-			return "", nil, thunderdome.ErrImportFileDuplicateKey
-		}
-		keys[key] = true
-
-		list, ok := lists[card.IDList]
-		status := strings.TrimSpace(list.Name)
-		if !ok || status == "" {
-			status = trelloNoList
-		}
-		item := trelloItem(card, key, status)
-		item.Archived = card.Closed || list.Closed
-		trelloAssignees(&item, card.IDMembers, members)
-		trelloChecklistEntries(&item, checklists[card.ID])
-		trelloAddComments(&item, comments[card.ID])
-		item.CommentsMissing = card.Badges.Comments > len(comments[card.ID])
+	for i, card := range board.Cards {
+		item := TrelloItem(card, cardKeys[i], lists[card.IDList], members, checklists[card.ID], comments[card.ID])
 		items = append(items, item)
 	}
 
 	return truncate(strings.TrimSpace(board.Name), 200), items, nil
+}
+
+// SortTrelloCards puts cards in the order of their lists, and of their places within them
+func SortTrelloCards(cards []TrelloCard, lists map[string]TrelloList) {
+	slices.SortStableFunc(cards, func(a, b TrelloCard) int {
+		return cmp.Or(cmp.Compare(lists[a.IDList].Pos, lists[b.IDList].Pos), cmp.Compare(a.IDList, b.IDList),
+			cmp.Compare(a.Pos, b.Pos))
+	})
+}
+
+// TrelloKeys gives each card of a board its key: its number, or its short link where two have the same, as cards moved
+// between boards may. They are chosen across the whole board, so a board read in parts has the same ones.
+func TrelloKeys(cards []TrelloCard) ([]string, error) {
+	keys := make([]string, len(cards))
+	ids := map[string]bool{}
+	taken := map[string]bool{}
+	for i, card := range cards {
+		if card.ID == "" {
+			return nil, thunderdome.ErrImportFileInvalid
+		}
+		if ids[card.ID] {
+			return nil, thunderdome.ErrImportFileDuplicateKey
+		}
+		ids[card.ID] = true
+
+		key := "#" + strconv.Itoa(card.IDShort)
+		if card.IDShort <= 0 || taken[key] {
+			key = cmp.Or(card.ShortLink, card.ID)
+		}
+		if taken[key] {
+			return nil, thunderdome.ErrImportFileDuplicateKey
+		}
+		taken[key] = true
+		keys[i] = key
+	}
+
+	return keys, nil
+}
+
+// TrelloItem makes an issue of a card, with its list, which is empty when the board has no such list, the board's
+// members by ID, and the card's checklists and comments
+func TrelloItem(card TrelloCard, key string, list TrelloList, members map[string]TrelloMember,
+	checklists []TrelloChecklist, comments []TrelloAction,
+) thunderdome.ImportItem {
+	status := strings.TrimSpace(list.Name)
+	if status == "" {
+		status = trelloNoList
+	}
+	item := trelloItem(card, key, status)
+	item.Archived = card.Closed || list.Closed
+	trelloAssignees(&item, card.IDMembers, members)
+	trelloChecklistEntries(&item, checklists)
+	trelloAddComments(&item, comments)
+	item.CommentsMissing = card.Badges.Comments > len(comments)
+
+	return item
 }
 
 // truncate shortens text to a number of characters
@@ -188,7 +216,7 @@ func truncate(text string, limit int) string {
 }
 
 // trelloItem makes an issue of what a card says of itself
-func trelloItem(card trelloCard, key string, status string) thunderdome.ImportItem {
+func trelloItem(card TrelloCard, key string, status string) thunderdome.ImportItem {
 	item := thunderdome.ImportItem{
 		ID: card.ID, Key: key, URL: trelloURL(card),
 		Title: strings.TrimSpace(card.Name), Type: trelloType,
@@ -245,7 +273,7 @@ func trelloItem(card trelloCard, key string, status string) thunderdome.ImportIt
 }
 
 // trelloURL is the card's address, only when it is a web page
-func trelloURL(card trelloCard) string {
+func trelloURL(card TrelloCard) string {
 	address := cmp.Or(card.URL, card.ShortURL)
 	if address == "" && card.ShortLink != "" {
 		address = thunderdome.ImportTrelloBaseURL + "/c/" + card.ShortLink
@@ -271,7 +299,7 @@ func trelloCreated(id string) time.Time {
 	return time.Unix(seconds, 0).UTC()
 }
 
-func trelloPerson(member trelloMember) *thunderdome.ImportPerson {
+func trelloPerson(member TrelloMember) *thunderdome.ImportPerson {
 	name := cmp.Or(strings.TrimSpace(member.FullName), member.Username)
 	if name == "" {
 		return nil
@@ -281,7 +309,7 @@ func trelloPerson(member trelloMember) *thunderdome.ImportPerson {
 }
 
 // trelloAssignees assigns the card's members, the first as the assignee
-func trelloAssignees(item *thunderdome.ImportItem, ids []string, members map[string]trelloMember) {
+func trelloAssignees(item *thunderdome.ImportItem, ids []string, members map[string]TrelloMember) {
 	for _, id := range ids {
 		p := trelloPerson(members[id])
 		switch {
@@ -296,10 +324,10 @@ func trelloAssignees(item *thunderdome.ImportItem, ids []string, members map[str
 
 // trelloChecklistEntries puts a card's checklists into the one a work item has, saying which each entry is from when
 // there are several
-func trelloChecklistEntries(item *thunderdome.ImportItem, checklists []trelloChecklist) {
-	slices.SortStableFunc(checklists, func(a, b trelloChecklist) int { return cmp.Compare(a.Pos, b.Pos) })
+func trelloChecklistEntries(item *thunderdome.ImportItem, checklists []TrelloChecklist) {
+	slices.SortStableFunc(checklists, func(a, b TrelloChecklist) int { return cmp.Compare(a.Pos, b.Pos) })
 	for _, checklist := range checklists {
-		slices.SortStableFunc(checklist.CheckItems, func(a, b trelloCheckItem) int { return cmp.Compare(a.Pos, b.Pos) })
+		slices.SortStableFunc(checklist.CheckItems, func(a, b TrelloCheckItem) int { return cmp.Compare(a.Pos, b.Pos) })
 		for _, entry := range checklist.CheckItems {
 			text := strings.Join(strings.Fields(entry.Name), " ")
 			if text == "" {
@@ -324,22 +352,20 @@ func trelloChecklistEntries(item *thunderdome.ImportItem, checklists []trelloChe
 }
 
 // trelloComments are the comments among the board's activity by card, oldest first
-func trelloComments(actions []trelloAction) map[string][]trelloAction {
-	comments := map[string][]trelloAction{}
+func trelloComments(actions []TrelloAction) map[string][]TrelloAction {
+	comments := map[string][]TrelloAction{}
 	for _, action := range actions {
 		if action.Type == "commentCard" || action.Type == "copyCommentCard" {
 			comments[action.Data.Card.ID] = append(comments[action.Data.Card.ID], action)
 		}
-	}
-	for _, list := range comments {
-		slices.SortStableFunc(list, func(a, b trelloAction) int { return parseTime(a.Date).Compare(parseTime(b.Date)) })
 	}
 
 	return comments
 }
 
 // trelloAddComments adds the comments that can be imported, counting those left out
-func trelloAddComments(item *thunderdome.ImportItem, actions []trelloAction) {
+func trelloAddComments(item *thunderdome.ImportItem, actions []TrelloAction) {
+	slices.SortStableFunc(actions, func(a, b TrelloAction) int { return parseTime(a.Date).Compare(parseTime(b.Date)) })
 	authors := map[string]bool{}
 	for _, action := range actions {
 		body := trelloMarkdown(action.Data.Text)
@@ -372,6 +398,37 @@ var trailingBreak = regexp.MustCompile(`<br />\s*(</li>|</p>|<ul>|<ol>)`)
 // written is sanitized again before it is stored. Pictures become links, as they would otherwise be fetched from where
 // they are by everyone who reads the text.
 func trelloMarkdown(markdown string) string {
+	return withoutImages(markdownImage.ReplaceAllStringFunc(trelloRendered(markdown), imageLink))
+}
+
+// TrelloPictures renders markdown with the pictures that can be copied left in place, for them to be replaced by the
+// copies, and reports how many there are. It gives nothing when there are none.
+func TrelloPictures(markdown string, copyable func(address string) bool) (string, int) {
+	count := 0
+	rendered := markdownImage.ReplaceAllStringFunc(trelloRendered(markdown), func(tag string) string {
+		if !copyable(html.UnescapeString(markdownImage.FindStringSubmatch(tag)[1])) {
+			return imageLink(tag)
+		}
+		count++
+		return tag
+	})
+	if count == 0 {
+		return "", 0
+	}
+
+	return strings.TrimSpace(rendered), count
+}
+
+// imageLink is a link to a picture in place of the picture
+func imageLink(tag string) string {
+	parts := markdownImage.FindStringSubmatch(tag)
+	text := cmp.Or(parts[2], html.EscapeString(html.UnescapeString(parts[1])))
+
+	return `<a href="` + parts[1] + `">` + text + `</a>`
+}
+
+// trelloRendered is the markdown as HTML, its pictures still in place
+func trelloRendered(markdown string) string {
 	markdown = strings.TrimSpace(strings.ReplaceAll(markdown, "\r\n", "\n"))
 	if markdown == "" {
 		return ""
@@ -384,14 +441,8 @@ func trelloMarkdown(markdown string) string {
 	rendered := string(blackfriday.Run([]byte(markdown), blackfriday.WithRenderer(renderer),
 		blackfriday.WithExtensions(extensions)))
 
-	rendered = markdownImage.ReplaceAllStringFunc(rendered, func(tag string) string {
-		parts := markdownImage.FindStringSubmatch(tag)
-		text := cmp.Or(parts[2], html.EscapeString(html.UnescapeString(parts[1])))
-		return `<a href="` + parts[1] + `">` + text + `</a>`
-	})
-
 	// the end of a line before a list or the end of an item is not a break of its own
 	rendered = trailingBreak.ReplaceAllString(rendered, "$1")
 
-	return withoutImages(rendered)
+	return rendered
 }
