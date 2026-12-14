@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { registerActions, runShortcut, showShortcutHelp, type PageAction } from '../work/shortcuts';
+  import { focusedStop, focusElement, focusStopActions } from '../work/focusStops';
   import LL from '../../i18n/i18n-svelte';
 
   // The keys of a retro. They act by way of the controls on the board, so that a key can do no more than the button it
@@ -37,47 +38,10 @@
       stop => !stop.inert && stop.checkVisibility() && !stop.parentElement?.closest(`[data-retro-stop="${kind}"]`),
     );
   };
-  const focused = () => stops().find(stop => stop.contains(document.activeElement)) ?? null;
-
-  function focus(element: HTMLElement | undefined) {
-    element?.focus();
-    element?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }
-
-  function step(by: 1 | -1) {
-    const found = stops();
-    const current = focused();
-    const index = current ? found.indexOf(current) : -1;
-    if (index < 0) {
-      focus(found.at(by > 0 ? 0 : -1));
-      return;
-    }
-    focus(found[Math.min(Math.max(index + by, 0), found.length - 1)]);
-  }
-
+  const focused = () => focusedStop(stops());
   const laneOf = (stop: HTMLElement) => stop.closest<HTMLElement>('[data-retro-lane]') ?? stop;
 
-  // to the same place in the next column that way, or the next group
-  function across(arrow: 1 | -1) {
-    const current = focused();
-    if (!current) {
-      return;
-    }
-    const found = stops();
-    const lanes = [...new Set(found.map(laneOf))];
-    const lane = laneOf(current);
-    // right to left, the columns run the other way
-    const by = getComputedStyle(lane).direction === 'rtl' ? -arrow : arrow;
-    const next = lanes[lanes.indexOf(lane) + by];
-    if (!next) {
-      return;
-    }
-    const row = found.filter(stop => laneOf(stop) === lane).indexOf(current);
-    const inNext = found.filter(stop => laneOf(stop) === next);
-    focus(inNext[Math.min(row, inNext.length - 1)]);
-  }
-
-  const writeIn = (column: number) => focus(all('[data-retro-column] textarea')[column]);
+  const writeIn = (column: number) => focusElement(all('[data-retro-column] textarea')[column]);
   // a disabled button ignores the click, as it does from a mouse
   const press = (element: HTMLElement | null | undefined) => element?.click();
   const vote = (way: 'add' | 'remove') => press(focused()?.querySelector<HTMLElement>(`[data-vote="${way}"]`));
@@ -136,17 +100,18 @@
         },
       );
     } else if (boardShown && phase !== 'intro') {
-      // the arrows are left to scroll the page until a card or group has the focus
-      const onStop = { ...keyOnly, when: () => focused() !== null };
-      const next = { label: $LL.retroShortcutNext(), run: () => step(1) };
-      const previous = { label: $LL.retroShortcutPrevious(), run: () => step(-1) };
       found.push(
-        { ...keyOnly, ...next, id: 'retro-next', key: 'j' },
-        { ...onStop, ...next, id: 'retro-next-arrow', key: 'ArrowDown' },
-        { ...keyOnly, ...previous, id: 'retro-previous', key: 'k' },
-        { ...onStop, ...previous, id: 'retro-previous-arrow', key: 'ArrowUp' },
-        { ...onStop, id: 'retro-left', key: 'ArrowLeft', label: $LL.shortcutPreviousColumn(), run: () => across(-1) },
-        { ...onStop, id: 'retro-right', key: 'ArrowRight', label: $LL.shortcutNextColumn(), run: () => across(1) },
+        ...focusStopActions({
+          stops,
+          laneOf,
+          id: 'retro',
+          labels: {
+            next: $LL.retroShortcutNext(),
+            previous: $LL.retroShortcutPrevious(),
+            left: $LL.shortcutPreviousColumn(),
+            right: $LL.shortcutNextColumn(),
+          },
+        }),
       );
     }
 
@@ -164,7 +129,7 @@
         id: 'retro-add-action',
         key: 'a',
         label: $LL.retroShortcutAddAction(),
-        run: () => focus(board()?.querySelector<HTMLElement>('#actionItem') ?? undefined),
+        run: () => focusElement(board()?.querySelector<HTMLElement>('#actionItem')),
       });
     }
 
@@ -174,7 +139,7 @@
         ...keyOnly,
         id: 'retro-leave-field',
         key: 'Escape',
-        label: $LL.retroShortcutLeaveField(),
+        label: $LL.shortcutLeaveField(),
         run: () => {},
         when: () => false,
       });

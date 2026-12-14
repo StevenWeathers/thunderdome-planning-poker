@@ -9,7 +9,9 @@
   import ParkingLot from '../../components/checkin/ParkingLot.svelte';
   import { titleFromText } from '../../components/checkin/parkingLotView';
   import TeamCheckinCard from '../../components/checkin/TeamCheckinCard.svelte';
-  import { Calendar, ChevronRight, Gift } from '@lucide/svelte';
+  import CheckinShortcuts from '../../components/checkin/CheckinShortcuts.svelte';
+  import { showShortcutHelp } from '../../components/work/shortcuts';
+  import { Calendar, ChevronRight, Gift, Keyboard } from '@lucide/svelte';
   import Gauge from '../../components/Gauge.svelte';
   import LL from '../../i18n/i18n-svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
@@ -189,6 +191,32 @@
 
     input.focus();
     input.click();
+  }
+
+  // no earlier than the picker goes, and no later than today
+  function showDay(day: string): void {
+    if (!selectedDate || day === selectedDate || day < maxNegativeDate || day > formatDayForInput(new Date(), timezone)) {
+      return;
+    }
+    selectedDate = day;
+    refreshDailyData();
+  }
+
+  function stepDay(by: 1 | -1): void {
+    const [year, month, day] = selectedDate.split('-').map(Number);
+    if (year && month && day) {
+      showDay(new Date(Date.UTC(year, month - 1, day + by)).toISOString().slice(0, 10));
+    }
+  }
+
+  function showToday(): void {
+    showDay(formatDayForInput(new Date(), timezone));
+  }
+
+  function checkInOrEdit(): void {
+    if (selectedDate) {
+      toggleCheckin(checkins.find(checkin => checkin.user.id === $user.id));
+    }
   }
 
   function formatCheckinDateLabel(dateValue: string): string {
@@ -828,7 +856,19 @@
   <title>{$LL.team()} {team.name} | {$LL.appName()}</title>
 </svelte:head>
 
+<CheckinShortcuts
+  {viewOnly}
+  parkingLot={teamRole !== '' || isAdmin}
+  onCheckIn={checkInOrEdit}
+  onStepDay={stepDay}
+  onToday={showToday}
+  onPickDay={openCheckinDatePicker}
+  onToggleFilter={toggleDiscussionFilter}
+  onKudos={toggleKudos}
+/>
+
 <PageLayout>
+  <span class="hidden" data-checkin-page></span>
   {#if viewOnly}
     <ViewOnlyNotice />
   {/if}
@@ -973,7 +1013,18 @@
 
     <button
       type="button"
-      class={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:ml-auto dark:focus-visible:ring-offset-gray-800 ${
+      class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 sm:ms-auto dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700/80"
+      aria-label={$LL.shortcutsTitle()}
+      title={$LL.shortcutsTitle()}
+      onclick={() => ($showShortcutHelp = true)}
+      data-testid="checkin-shortcuts"
+    >
+      <Keyboard class="h-5 w-5" aria-hidden="true" />
+    </button>
+
+    <button
+      type="button"
+      class={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 ${
         showOnlyDiscussionItems
           ? 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:border-emerald-300 hover:bg-emerald-100 focus-visible:ring-emerald-400 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100 dark:hover:border-emerald-400/40 dark:hover:bg-emerald-500/20'
           : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100 focus-visible:ring-slate-400 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:border-gray-500 dark:hover:bg-gray-700/80'
@@ -1011,7 +1062,7 @@
 
   <div class="w-full grid gap-6 md:grid-cols-2 xl:grid-cols-2">
     {#each checkinColumns as col}
-      <div class="space-y-6">
+      <div class="space-y-6" data-checkin-lane>
         {#each col.checkins as checkin, i}
           <TeamCheckinCard
             {checkin}

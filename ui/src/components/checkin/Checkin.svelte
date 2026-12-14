@@ -213,7 +213,19 @@
     </div>
   </div>
 
-  <form onsubmit={onSubmit} name="teamCheckin" class="space-y-6">
+  <!-- Ctrl or Command with Enter saves from any field, and is taken before the editor makes a line break of it -->
+  <form
+    onsubmit={onSubmit}
+    onkeydowncapture={(e: KeyboardEvent) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.repeat && !e.isComposing) {
+        e.preventDefault();
+        e.stopPropagation();
+        (e.currentTarget as HTMLFormElement).requestSubmit();
+      }
+    }}
+    name="teamCheckin"
+    class="space-y-6"
+  >
       {#if lastCheckin.id !== '' && lastCheckin.id !== checkinId}
         <!-- Last Check-in Card -->
         <div

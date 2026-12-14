@@ -1283,6 +1283,29 @@ department or organization admin chooses a timezone on the check-in page and sel
 then opens in that timezone for everyone; each person can still switch their own view. API requests that don't name a
 timezone use the team default too. Existing check-ins keep the day they were recorded under.
 
+##### Keyboard shortcuts for Team Checkins
+
+Press **?** on the check-in page, or select its keyboard button, to list them. They work when you aren't typing in a field
+and no dialog is open, except **Ctrl+Enter**, which saves from within the check-in form.
+
+| Keys | What they do |
+|---|---|
+| **C** | Check in, or edit your check-in of the day shown |
+| **Ctrl+Enter** (**Cmd+Enter** on a Mac) | Save the check-in |
+| **[**, **]**, **T** | Previous day, next day, today |
+| **D** | Choose a day |
+| **J**, **K**, **↓**, **↑** | Next and previous check-in. The arrows work once a check-in has the focus |
+| **←**, **→** | Move between columns |
+| **Enter** | Expand or collapse the check-in |
+| **M** | Comment on the check-in |
+| **B** | Show only check-ins with blockers or discussion items, or show all again |
+| **U** | Open kudos |
+| **P** | Add a parking lot item |
+| **Esc** | Leave the parking lot's title field |
+
+Viewers aren't offered **C**, **M** or **P**. Single keys can be turned off in your profile, as described under
+[keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
+
 ##### Parking Lot
 
 Standups surface topics that don't belong in the meeting but mustn't be forgotten. The **Parking Lot** at the top of
@@ -2173,7 +2196,7 @@ Single keys work when you aren't typing in a field and no dialog is open. An ite
 | Open item | **J**, **K** | Next and previous item of the list it was opened from |
 
 To turn single keys off, for example when you use speech input, edit your profile and untick **Single key shortcuts**.
-This applies to Retros, Poker Planning games and Storyboards too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
+This applies to Retros, Poker Planning games, Storyboards and Team Checkins too. **Ctrl+K**, **Enter**, **Esc** and the arrows keep working.
 On keyboard layouts that type another alphabet, such as Cyrillic or Persian, use the key in the place it has on a US
 keyboard.
 

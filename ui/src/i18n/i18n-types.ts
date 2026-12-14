@@ -14495,7 +14495,7 @@ type RootTranslation = {
 	/**
 	 * L​e​a​v​e​ ​t​h​e​ ​t​e​x​t​ ​b​o​x
 	 */
-	retroShortcutLeaveField: string
+	shortcutLeaveField: string
 	/**
 	 * N​e​x​t​ ​p​h​a​s​e
 	 */
@@ -14504,6 +14504,58 @@ type RootTranslation = {
 	 * P​r​e​v​i​o​u​s​ ​p​h​a​s​e
 	 */
 	retroShortcutPreviousPhase: string
+	/**
+	 * C​h​e​c​k​ ​i​n​,​ ​o​r​ ​e​d​i​t​ ​y​o​u​r​ ​c​h​e​c​k​-​i​n
+	 */
+	checkinShortcutCheckIn: string
+	/**
+	 * S​a​v​e​ ​t​h​e​ ​c​h​e​c​k​-​i​n
+	 */
+	checkinShortcutSave: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​d​a​y
+	 */
+	checkinShortcutPreviousDay: string
+	/**
+	 * N​e​x​t​ ​d​a​y
+	 */
+	checkinShortcutNextDay: string
+	/**
+	 * G​o​ ​t​o​ ​t​o​d​a​y
+	 */
+	checkinShortcutToday: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​d​a​y
+	 */
+	checkinShortcutPickDay: string
+	/**
+	 * N​e​x​t​ ​c​h​e​c​k​-​i​n
+	 */
+	checkinShortcutNext: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​c​h​e​c​k​-​i​n
+	 */
+	checkinShortcutPrevious: string
+	/**
+	 * E​x​p​a​n​d​ ​o​r​ ​c​o​l​l​a​p​s​e​ ​t​h​e​ ​c​h​e​c​k​-​i​n
+	 */
+	checkinShortcutToggle: string
+	/**
+	 * C​o​m​m​e​n​t​ ​o​n​ ​t​h​e​ ​c​h​e​c​k​-​i​n
+	 */
+	checkinShortcutComment: string
+	/**
+	 * S​h​o​w​ ​o​n​l​y​ ​b​l​o​c​k​e​r​s​ ​a​n​d​ ​d​i​s​c​u​s​s​i​o​n
+	 */
+	checkinShortcutFilter: string
+	/**
+	 * O​p​e​n​ ​k​u​d​o​s
+	 */
+	checkinShortcutKudos: string
+	/**
+	 * A​d​d​ ​a​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​i​t​e​m
+	 */
+	checkinShortcutPark: string
 	/**
 	 * R​e​c​e​n​t​l​y​ ​o​p​e​n​e​d
 	 */
@@ -29431,7 +29483,7 @@ export type TranslationFunctions = {
 	/**
 	 * Leave the text box
 	 */
-	retroShortcutLeaveField: () => LocalizedString
+	shortcutLeaveField: () => LocalizedString
 	/**
 	 * Next phase
 	 */
@@ -29440,6 +29492,58 @@ export type TranslationFunctions = {
 	 * Previous phase
 	 */
 	retroShortcutPreviousPhase: () => LocalizedString
+	/**
+	 * Check in, or edit your check-in
+	 */
+	checkinShortcutCheckIn: () => LocalizedString
+	/**
+	 * Save the check-in
+	 */
+	checkinShortcutSave: () => LocalizedString
+	/**
+	 * Previous day
+	 */
+	checkinShortcutPreviousDay: () => LocalizedString
+	/**
+	 * Next day
+	 */
+	checkinShortcutNextDay: () => LocalizedString
+	/**
+	 * Go to today
+	 */
+	checkinShortcutToday: () => LocalizedString
+	/**
+	 * Choose a day
+	 */
+	checkinShortcutPickDay: () => LocalizedString
+	/**
+	 * Next check-in
+	 */
+	checkinShortcutNext: () => LocalizedString
+	/**
+	 * Previous check-in
+	 */
+	checkinShortcutPrevious: () => LocalizedString
+	/**
+	 * Expand or collapse the check-in
+	 */
+	checkinShortcutToggle: () => LocalizedString
+	/**
+	 * Comment on the check-in
+	 */
+	checkinShortcutComment: () => LocalizedString
+	/**
+	 * Show only blockers and discussion
+	 */
+	checkinShortcutFilter: () => LocalizedString
+	/**
+	 * Open kudos
+	 */
+	checkinShortcutKudos: () => LocalizedString
+	/**
+	 * Add a parking lot item
+	 */
+	checkinShortcutPark: () => LocalizedString
 	/**
 	 * Recently opened
 	 */

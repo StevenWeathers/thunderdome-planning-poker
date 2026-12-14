@@ -31,6 +31,25 @@ function setup(props: Record<string, string> = {}) {
 
 const sent = (xfetch: ReturnType<typeof vi.fn>) => (xfetch.mock.calls as any[]).find(call => call[1]?.body)?.[1].body;
 
+describe('Checkin keys', () => {
+  it.each(['{Control>}{Enter}{/Control}', '{Meta>}{Enter}{/Meta}'])(
+    'saves from inside an editor with %s, adding no line',
+    async keys => {
+      const { xfetch } = setup();
+
+      await userEvent.click(page.getByRole('textbox', { name: 'Today I will...' }));
+      await userEvent.keyboard('Review');
+      await userEvent.keyboard(keys);
+
+      await vi.waitFor(() => expect(sent(xfetch)).toBeDefined());
+      const html = document.createElement('div');
+      html.innerHTML = sent(xfetch).today;
+      expect(html.querySelectorAll('p, br')).toHaveLength(1);
+      expect(html.textContent).toBe('Review');
+    },
+  );
+});
+
 describe('Checkin editors', () => {
   it('sends what is written in each field as HTML', async () => {
     const { xfetch } = setup();

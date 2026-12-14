@@ -80,7 +80,9 @@
 {/snippet}
 
 <article
-  class="group relative overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm hover:shadow-lg dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-gray-900/10"
+  class="group relative overflow-hidden rounded-2xl border border-gray-200/60 bg-white shadow-sm hover:shadow-lg dark:border-gray-700/60 dark:bg-gray-800 dark:shadow-gray-900/10 focus:outline focus:outline-2 focus:outline-indigo-500 dark:focus:outline-yellow-400"
+  tabindex="-1"
+  data-checkin-stop
   data-testid="checkin"
   aria-labelledby={`checkin-user-${checkin.user.id}`}
 >
@@ -197,6 +199,7 @@
             class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-200 hover:bg-slate-100/80 dark:hover:bg-slate-800/60"
             type="button"
             aria-expanded={isExpanded}
+            data-checkin-toggle
             aria-controls={`checkin-summary-${checkin.id}`}
             onclick={() => onToggleSummary(checkin)}
           >
