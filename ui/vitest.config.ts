@@ -16,6 +16,9 @@ export default defineConfig({
   optimizeDeps: {
     include: [
       'prismjs',
+      'katex',
+      'dompurify',
+      'mermaid',
       'prismjs/components/prism-bash.js',
       'prismjs/components/prism-c.js',
       'prismjs/components/prism-cpp.js',

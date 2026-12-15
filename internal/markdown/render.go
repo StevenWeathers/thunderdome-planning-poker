@@ -12,6 +12,7 @@ import (
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	extast "github.com/yuin/goldmark/extension/ast"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/renderer/html"
 	"github.com/yuin/goldmark/text"
@@ -47,6 +48,7 @@ var converter = goldmark.New(
 		// the sanitizer keeps the attribute and not the style
 		extension.NewTable(extension.WithTableCellAlignMethod(extension.TableCellAlignAttribute)),
 	),
+	goldmark.WithParserOptions(parser.WithInlineParsers(util.Prioritized(mathParser{}, 50))),
 	goldmark.WithRendererOptions(
 		// raw HTML is passed through, for the sanitizer to deal with
 		html.WithUnsafe(),
@@ -210,6 +212,7 @@ type editorRenderer struct{}
 
 func (r editorRenderer) RegisterFuncs(register renderer.NodeRendererFuncRegisterer) {
 	register.Register(kindMention, r.mention)
+	register.Register(kindMath, r.math)
 	register.Register(ast.KindBlockquote, r.blockquote)
 	register.Register(ast.KindListItem, r.listItem)
 	register.Register(extast.KindTaskCheckBox, r.taskCheckBox)

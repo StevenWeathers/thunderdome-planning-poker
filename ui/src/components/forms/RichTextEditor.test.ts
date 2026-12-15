@@ -403,6 +403,34 @@ describe('RichTextEditor', () => {
       await vi.waitFor(() => expect(latest(onChange).container.querySelector(selector)?.textContent).toBe('done'));
     });
 
+    it.each([
+      ['/diagram', 'mermaid', 'flowchart LR', 'svg'],
+      ['/math', 'math', 'frac', '.katex'],
+    ])('inserts a block with %s, drawn beside the page as it is written', async (typed, language, source, drawnAs) => {
+      const { onChange, textbox } = setup();
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard(`${typed}{Enter}`);
+
+      await vi.waitFor(() => expect(latest(onChange).container.querySelector('pre')?.dataset.language).toBe(language));
+      expect(latest(onChange).container.querySelector('pre')?.textContent).toContain(source);
+      await vi.waitFor(
+        () => expect(page.getByTestId('drawn-preview').element().querySelector(drawnAs)).not.toBeNull(),
+        { timeout: 15000 },
+      );
+    });
+
+    it('says in the preview when what is written cannot be drawn', async () => {
+      const { textbox } = setup('<pre data-language="mermaid">flowchart LR\nA --&gt; B</pre>');
+
+      await userEvent.click(textbox);
+      await userEvent.keyboard('{Control>}a{/Control}nonsense');
+      await vi.waitFor(
+        () => expect(page.getByTestId('drawn-preview').element().querySelector('[data-drawn="error"]')).not.toBeNull(),
+        { timeout: 15000 },
+      );
+    });
+
     it('inserts a table by clicking it', async () => {
       const { onChange, textbox } = setup();
 

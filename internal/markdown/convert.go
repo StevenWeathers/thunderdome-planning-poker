@@ -110,7 +110,7 @@ func keepSizedImage(_ htmltomarkdown.Context, w htmltomarkdown.Writer, n *html.N
 
 // FromHTML writes rich text as Markdown, and says what of it Markdown couldn't hold
 func FromHTML(source string) (string, []string, error) {
-	source = strings.NewReplacer(ticked, "", unticked, "", calloutStart, "", calloutEnd, "").Replace(source)
+	source = strings.NewReplacer(ticked, "", unticked, "", calloutStart, "", calloutEnd, "", mathStart, "", mathEnd, "").Replace(source)
 	body := &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body}
 	nodes, err := html.ParseFragment(strings.NewReader(source), body)
 	if err != nil {
@@ -127,6 +127,7 @@ func FromHTML(source string) (string, []string, error) {
 		}
 	})
 
+	equations := shieldMath(body)
 	out, err := toMarkdown.ConvertNode(body)
 	if err != nil {
 		return "", nil, fmt.Errorf("convert rich text error: %w", err)
@@ -134,6 +135,7 @@ func FromHTML(source string) (string, []string, error) {
 
 	markdown := tightenLists(strings.TrimSpace(string(out)))
 	markdown = calloutLines.ReplaceAllString(markdown, "[!${1}]${2}")
+	markdown = unshieldMath(markdown, equations)
 
 	return strings.NewReplacer(ticked, "[x] ", unticked, "[ ] ").Replace(markdown), lost, nil
 }
