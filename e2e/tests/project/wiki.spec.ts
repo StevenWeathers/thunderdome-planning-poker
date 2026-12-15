@@ -1586,3 +1586,115 @@ test.describe("Project wiki recent changes", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("wiki-diff")).toContainText("How we work together");
   });
 });
+
+test.describe("Wiki page tree", { tag: ["@project"] }, () => {
+  test("pages are dragged to a new place, or moved with the keyboard, and stay there", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `d${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WD ${run}`, `wiki-drag-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Drag Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WDR', $1, $2) RETURNING id`,
+      [`Wiki Drag ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    for (const title of ["Handbook", "Decisions", "Notes"]) {
+      await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+        data: { title, bodyHtml: `<p>${title}</p>` },
+      });
+    }
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Decisions", "Notes"]);
+
+    // onto the middle of a page puts it under that page
+    await wiki.link("Notes").dragTo(wiki.link("Handbook"));
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Notes", "Decisions"]);
+    await expect(wiki.link("Notes").locator("xpath=ancestor::li[2]")).toContainText("Handbook");
+
+    // the keyboard moves the page it is on a level back out, after the page it was under
+    await wiki.link("Notes").focus();
+    await page.keyboard.press("Alt+Shift+ArrowLeft");
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Notes", "Decisions"]);
+    await expect(wiki.link("Notes").locator("xpath=ancestor::ul")).toHaveCount(1);
+    await expect(page.getByTestId("wiki-tree-announcement")).toContainText(
+      "Moved Notes to position 2 of 3",
+    );
+
+    // and it is where it was put once the page is loaded again
+    await page.reload();
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Notes", "Decisions"]);
+  });
+});
+
+test.describe("Wiki printing", { tag: ["@project"] }, () => {
+  test("a page is laid out for print without the app around it, alone or with its subpages", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `p${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WP ${run}`, `wiki-print-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Print Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WPR', $1, $2) RETURNING id`,
+      [`Wiki Print ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+      data: { title: "Handbook", bodyHtml: "<p>How we work</p>" },
+    });
+    const parentId = (await made.json()).data.id;
+    await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+      data: { title: "Onboarding", parentId, bodyHtml: "<p>Your first day</p>" },
+    });
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, parentId);
+    await expect(wiki.body).toContainText("How we work");
+
+    await wiki.moreMenu.click();
+    await page.getByTestId("wiki-print-page").click();
+    await expect(wiki.printView).toContainText("How we work");
+    await expect(wiki.printView).not.toContainText("Your first day");
+
+    // on paper, only the page is left of the app
+    await page.emulateMedia({ media: "print" });
+    await expect(wiki.pages).toBeHidden();
+    await expect(wiki.printView).toBeVisible();
+    await expect(page.getByTestId("wiki-print-now")).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+    await page.getByTestId("wiki-print-close").click();
+    await expect(wiki.printView).toHaveCount(0);
+    await expect(wiki.pages).toBeVisible();
+
+    // with its subpages the pages are one document, with contents that lead to them
+    await wiki.moreMenu.click();
+    await page.getByTestId("wiki-print-subpages").click();
+    await expect(wiki.printView).toContainText("Your first day");
+    await expect(
+      wiki.printView.getByRole("navigation", { name: "Table of contents" }).getByRole("link"),
+    ).toHaveText(["Handbook", "Onboarding"]);
+    await page.getByTestId("wiki-print-contents-option").uncheck();
+    await expect(wiki.printView.getByRole("navigation", { name: "Table of contents" })).toHaveCount(
+      0,
+    );
+  });
+});

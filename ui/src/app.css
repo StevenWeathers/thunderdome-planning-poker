@@ -186,3 +186,58 @@ body.shake {
 ::highlight(wiki-comment-active) {
   background-color: rgb(251 146 60 / 0.6);
 }
+
+/* a wiki page printed on its own: the app is left out, and what is in the way of reading on paper is let through */
+@media print {
+  body.wiki-printing > *:not(.wiki-print-root) {
+    display: none !important;
+  }
+
+  .wiki-print-root {
+    position: static !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .wiki-print-root .wiki-print-toolbar {
+    display: none !important;
+  }
+
+  .wiki-print-root .wiki-print-document {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .wiki-print-multi .wiki-print-page {
+    break-before: page;
+  }
+
+  .wiki-print-root :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  .wiki-print-root :is(img, figure, pre, blockquote, tr) {
+    break-inside: avoid;
+  }
+
+  .wiki-print-root img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .wiki-print-root thead {
+    display: table-header-group;
+  }
+
+  .wiki-print-root pre {
+    white-space: pre-wrap;
+    overflow: visible;
+  }
+
+  .wiki-print-root .wiki-print-comments {
+    break-inside: auto;
+  }
+}

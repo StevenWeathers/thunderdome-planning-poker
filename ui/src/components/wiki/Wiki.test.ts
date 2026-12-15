@@ -48,7 +48,9 @@ function setup({
     if (path.endsWith('/pages')) {
       return ok(pages);
     }
-    return ok(current);
+    // a page of its own, whichever is asked for
+    const asked = path.match(/\/wiki\/pages\/([^/]+)$/)?.[1];
+    return ok(asked && asked !== current.id ? { ...current, id: asked, title: asked } : current);
   });
   const router = { route: vi.fn() };
   const notifications = { danger: vi.fn(), success: vi.fn() };
@@ -490,5 +492,85 @@ describe('Wiki recent changes', () => {
 
     await expect.element(page.getByTestId('wiki-body')).toBeVisible();
     expect(window.location.search).toBe('');
+  });
+});
+
+describe('Wiki page tree', () => {
+  it('moves a page dragged onto another under it, last among its pages', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.dragAndDrop(link('Decisions'), link('Handbook'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/c/position', {
+        method: 'PUT',
+        body: { parentId: 'a', position: 1 },
+      }),
+    );
+  });
+
+  it('leaves the pages where they are for those who can only read', async () => {
+    const { xfetch } = setup({ canWrite: false });
+
+    await expect.element(link('Decisions')).not.toHaveAttribute('draggable');
+    await userEvent.dragAndDrop(link('Decisions'), link('Handbook'));
+
+    expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('/position'), expect.anything());
+  });
+
+  it('says why a move was refused, and leaves the tree as it was', async () => {
+    const { notifications } = setup({
+      save: () => Promise.reject([new Error('no'), { json: () => Promise.resolve({ error: 'WIKI_PARENT_INVALID' }) }]),
+    });
+
+    await userEvent.dragAndDrop(link('Decisions'), link('Handbook'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith('A page cannot go under itself or one of its own subpages.'),
+    );
+    expect(link('Decisions').element().closest('ul')?.closest('li')).toBeNull();
+  });
+});
+
+describe('Wiki printing', () => {
+  it('offers to print a page, to readers too, in the view that leaves the app out', async () => {
+    setup({ pageId: 'a', canWrite: false });
+
+    await choose('wiki-more', 'wiki-print-page');
+
+    await expect.element(page.getByTestId('wiki-print')).toBeVisible();
+    await expect.element(page.getByTestId('wiki-print').getByText('How we work')).toBeVisible();
+    await userEvent.click(page.getByTestId('wiki-print-close'));
+    expect(page.getByTestId('wiki-print').query()).toBeNull();
+    expect(document.body.classList.contains('wiki-printing')).toBe(false);
+  });
+
+  it('prints the page open when the browser is asked to print', async () => {
+    setup({ pageId: 'a' });
+    await expect.element(page.getByTestId('wiki-body')).toBeVisible();
+
+    window.dispatchEvent(new Event('beforeprint'));
+    await expect.element(page.getByTestId('wiki-print')).toBeVisible();
+
+    window.dispatchEvent(new Event('afterprint'));
+    await vi.waitFor(() => expect(page.getByTestId('wiki-print').query()).toBeNull());
+  });
+
+  it('reads the pages below a page to print them with it, in the order of the tree', async () => {
+    const { xfetch } = setup({ pageId: 'a' });
+
+    await choose('wiki-more', 'wiki-print-subpages');
+
+    await expect.element(page.getByTestId('wiki-print')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/b', undefined);
+    expect(document.querySelectorAll('.wiki-print-page')).toHaveLength(2);
+  });
+
+  it('offers the pages below a page only on a page that has them', async () => {
+    setup({ pageId: 'c' });
+
+    await userEvent.click(page.getByTestId('wiki-more'));
+    await expect.element(page.getByTestId('wiki-print-page')).toBeVisible();
+    expect(page.getByTestId('wiki-print-subpages').query()).toBeNull();
   });
 });
