@@ -207,3 +207,87 @@ func (s *Service) handleWikiTemplateDelete(pathName string) http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+type wikiTemplateUpdateRequestBody struct {
+	Name string `json:"name" validate:"required"`
+	// Format is rich, the default, or markdown
+	Format   string `json:"format" validate:"omitempty,oneof=rich markdown"`
+	BodyHTML string `json:"bodyHtml"`
+	Markdown string `json:"markdown"`
+}
+
+// handleWikiTemplateUpdate changes a wiki page template
+//
+//	@Summary		Update Wiki Template
+//	@Description	changes a template's name and body, written as rich text or Markdown, as a page's is saved. The name
+//	@Description	has to differ from the wiki's other templates'. Pages started from it are left as they are. Admins of
+//	@Description	the owner only, and it must be subscribed when subscriptions are on.
+//	@Tags			wiki
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId		path		string							false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string							false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string							false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string							false	"the department ID, for a department's wiki"
+//	@Param			templateId		path		string							true	"the template ID"
+//	@Param			template		body		wikiTemplateUpdateRequestBody	true	"the template's name and body"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiTemplateSummary}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		409				{object}	standardJsonResponse{}
+//	@Failure		413				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/templates/{templateId} [put]
+//	@Router			/teams/{teamId}/wiki/templates/{templateId} [put]
+//	@Router			/organizations/{orgId}/wiki/templates/{templateId} [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/templates/{templateId} [put]
+func (s *Service) handleWikiTemplateUpdate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		paid, err := s.hasPaidWikiFeatures(r, access.scope)
+		if err != nil {
+			s.wikiFailure(w, r, "check wiki subscription", err)
+			return
+		}
+		if !paid {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
+			return
+		}
+		ids, ok := s.pathIDs(w, r, "templateId")
+		if !ok {
+			return
+		}
+
+		var body wikiTemplateUpdateRequestBody
+		if !s.decodeWikiPage(w, r, &body) {
+			return
+		}
+		name, err := thunderdome.WikiTemplateName(body.Name)
+		if err != nil {
+			s.wikiFailure(w, r, "validate wiki template", err)
+			return
+		}
+		// the name stands in for a title, which a template doesn't have, to have the body checked as a page's is
+		input := thunderdome.WikiPageInput{Title: name, Format: body.Format, BodyHTML: body.BodyHTML, Markdown: body.Markdown}
+		if err := input.Normalize(); err != nil {
+			s.wikiFailure(w, r, "validate wiki template", err)
+			return
+		}
+		wikiID, err := s.WikiDataSvc.EnsureWiki(r.Context(), access.scope)
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki", err)
+			return
+		}
+		if err := s.WikiDataSvc.UpdateTemplate(r.Context(), wikiID, ids[0], name, input); err != nil {
+			s.wikiFailure(w, r, "update wiki template", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, thunderdome.WikiTemplateSummary{ID: ids[0], Name: name}, nil)
+	}
+}

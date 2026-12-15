@@ -852,6 +852,9 @@
         {xfetch}
         {notifications}
         onUse={fromTemplate}
+        {apiPrefix}
+        {uploadImage}
+        {uploadFile}
       />
     {/if}
     {#if pages}

@@ -1362,6 +1362,8 @@ type WikiDataSvc interface {
 	ListTemplates(ctx context.Context, wikiID string) ([]*thunderdome.WikiTemplateSummary, error)
 	GetTemplate(ctx context.Context, wikiID string, templateID string) (*thunderdome.WikiTemplate, error)
 	CreateTemplate(ctx context.Context, wikiID string, pageID string, name string) (string, error)
+	// UpdateTemplate changes a template to the name and body, rendered as a page's is
+	UpdateTemplate(ctx context.Context, wikiID string, templateID string, name string, input thunderdome.WikiPageInput) error
 	DeleteTemplate(ctx context.Context, wikiID string, templateID string) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error

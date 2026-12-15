@@ -2755,6 +2755,23 @@ definitions:
     - name
     - pageId
     type: object
+  http.wikiTemplateUpdateRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+      format:
+        description: Format is rich, the default, or markdown
+        enum:
+        - rich
+        - markdown
+        type: string
+      markdown:
+        type: string
+      name:
+        type: string
+    required:
+    - name
+    type: object
   http.wikiTransferResult:
     properties:
       id:
@@ -20590,6 +20607,74 @@ paths:
       summary: Get Wiki Template
       tags:
       - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a template's name and body, written as rich text or Markdown, as a page's is saved. The name
+        has to differ from the wiki's other templates'. Pages started from it are left as they are. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template's name and body
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiTemplateUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiTemplateSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Template
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/transfer-targets:
     get:
       description: |-
@@ -29966,6 +30051,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Template
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a template's name and body, written as rich text or Markdown, as a page's is saved. The name
+        has to differ from the wiki's other templates'. Pages started from it are left as they are. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template's name and body
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiTemplateUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiTemplateSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Template
       tags:
       - wiki
   /organizations/{orgId}/wiki/transfer-targets:
@@ -41199,6 +41348,70 @@ paths:
       summary: Get Wiki Template
       tags:
       - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a template's name and body, written as rich text or Markdown, as a page's is saved. The name
+        has to differ from the wiki's other templates'. Pages started from it are left as they are. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template's name and body
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiTemplateUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiTemplateSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Template
+      tags:
+      - wiki
   /projects/{projectId}/wiki/transfer-targets:
     get:
       description: |-
@@ -51145,6 +51358,70 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Template
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a template's name and body, written as rich text or Markdown, as a page's is saved. The name
+        has to differ from the wiki's other templates'. Pages started from it are left as they are. Admins of
+        the owner only, and it must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template's name and body
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiTemplateUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiTemplateSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Template
       tags:
       - wiki
   /teams/{teamId}/wiki/transfer-targets:
