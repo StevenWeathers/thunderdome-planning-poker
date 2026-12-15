@@ -107,3 +107,50 @@ export type DirectorySkill = {
   name: string;
   count: number;
 };
+
+export type DigestSetting = {
+  enabled: boolean;
+  /** a bitmask of the weekdays it is sent on, Sunday is 1, Monday 2, Tuesday 4 and so on */
+  weekdays: number;
+  sendHour: number;
+  /** blank follows the team's check-in time zone */
+  timezone: string;
+};
+
+export type DigestCheckin = {
+  name: string;
+  checkinDate: string;
+  yesterday: string;
+  today: string;
+  blockers: string;
+  goalsMet: boolean;
+};
+
+export type DigestItem = {
+  id: string;
+  key: string;
+  title: string;
+  projectId: string;
+  projectName: string;
+  status: string;
+};
+
+export type DigestItems = {
+  total: number;
+  items: DigestItem[];
+};
+
+export type TeamDigest = {
+  teamId: string;
+  teamName: string;
+  since: string;
+  until: string;
+  checkins: DigestCheckin[];
+  checkinTotal: number;
+  goalsMetTotal: number;
+  blockerTotal: number;
+  itemsCompleted: DigestItems;
+  itemsStarted: DigestItems;
+  itemsBlocked: DigestItems;
+  itemsAdded: DigestItems;
+};

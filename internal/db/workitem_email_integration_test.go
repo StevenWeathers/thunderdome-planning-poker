@@ -55,7 +55,7 @@ func TestWorkItemEmailNotifications(t *testing.T) {
 		prefs, err := notifications.GetItemEmailPreferences(ctx, verified)
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true,
-			Wiki: true, WikiAutoWatch: true, Retros: true}, prefs)
+			Wiki: true, WikiAutoWatch: true, Retros: true, Digests: true}, prefs)
 
 		prefs, err = notifications.GetItemEmailPreferences(ctx, optedOut)
 		require.NoError(t, err)

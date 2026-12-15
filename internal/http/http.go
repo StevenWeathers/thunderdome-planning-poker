@@ -504,6 +504,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	} {
 		router.Handle("GET "+prefix+teamPath+"/directory", a.userOnly(a.teamUserOnly(a.handleGetDirectory())))
 		router.Handle("GET "+prefix+teamPath+"/directory/skills", a.userOnly(a.teamUserOnly(a.handleGetDirectorySkills())))
+		router.Handle("GET "+prefix+teamPath+"/digest", a.userOnly(a.teamUserOnly(a.handleDigestGet())))
+		router.Handle("GET "+prefix+teamPath+"/digest/settings", a.userOnly(a.teamUserOnly(a.handleDigestSettingGet())))
+		router.Handle("PUT "+prefix+teamPath+"/digest/settings", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDigestSettingSave()))))
+		router.Handle("GET "+prefix+teamPath+"/digest/me", a.userOnly(a.teamUserOnly(a.handleDigestMemberGet())))
+		router.Handle("PUT "+prefix+teamPath+"/digest/me", a.userOnly(a.teamUserOnly(a.handleDigestMemberSave())))
 	}
 	// org users
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users", a.userOnly(a.orgUserOnly(a.handleGetOrganizationUsers())))

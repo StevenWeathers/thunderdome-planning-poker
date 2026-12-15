@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 
 import ItemEmailPreferences from './ItemEmailPreferences.svelte';
+import { AppConfig } from '../../config';
 
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
 
@@ -16,6 +17,7 @@ describe('ItemEmailPreferences', () => {
     wiki: true,
     wikiAutoWatch: true,
     retros: true,
+    digests: true,
   };
 
   it('lists what can be emailed, as chosen', async () => {
@@ -99,6 +101,40 @@ describe('ItemEmailPreferences', () => {
       method: 'PUT',
       body: { ...everything, retros: false },
     });
+  });
+
+  it('leaves out the team digests where email is not set up', async () => {
+    render(ItemEmailPreferences, {
+      xfetch: vi.fn(() => respond(everything)),
+      notifications: { success: vi.fn(), danger: vi.fn() },
+      userId: 'u1',
+    } as any);
+
+    await expect.element(page.getByLabelText('When I am mentioned')).toBeVisible();
+    expect(page.getByRole('group', { name: 'Team digests' }).query()).toBeNull();
+  });
+
+  it('lists the team digests only where email is set up, and lets them be turned off', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    const config = AppConfig as any;
+    config.TeamDigests = true;
+    try {
+      render(ItemEmailPreferences, { xfetch, notifications, userId: 'u1' } as any);
+      const choice = page
+        .getByRole('group', { name: 'Team digests' })
+        .getByLabelText('Summaries of what happened in my teams');
+      await expect.element(choice).toBeChecked();
+      await userEvent.click(choice);
+
+      await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+      expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
+        method: 'PUT',
+        body: { ...everything, digests: false },
+      });
+    } finally {
+      config.TeamDigests = undefined;
+    }
   });
 
   it('puts the choice back when saving fails', async () => {

@@ -66514,6 +66514,328 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/digest": {
+            "get": {
+                "description": "Gets a summary of the team's check-ins and, where Projects are on, work item progress over the last day or week. It holds only the work in projects the viewer can open.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Team Digest",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "daily (the default) or weekly",
+                        "name": "period",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.TeamDigest"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/digest/me": {
+            "get": {
+                "description": "Gets how often the user wants the team's digest emailed: every one, weekly, or off",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get My Team Digest Choice",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DigestMember"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "Saves how often the user wants the team's digest emailed: every one, weekly, or off",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Save My Team Digest Choice",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the choice",
+                        "name": "choice",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.digestMemberRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DigestMember"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/digest/settings": {
+            "get": {
+                "description": "Gets how the team's digest is scheduled",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Team Digest Schedule",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DigestSetting"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "Saves whether the team's digest is emailed, on which weekdays (a bitmask, Sunday is 1), at which hour in which time zone. Team admins only, and needs email to be set up.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Save Team Digest Schedule",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the schedule",
+                        "name": "setting",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.digestSettingRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DigestSetting"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/directory": {
             "get": {
                 "description": "Lists the members of an organization with what they chose to share, searchable by name, title and skill",
@@ -83883,6 +84205,44 @@ const docTemplate = `{
                 }
             }
         },
+        "http.digestMemberRequestBody": {
+            "type": "object",
+            "required": [
+                "frequency"
+            ],
+            "properties": {
+                "frequency": {
+                    "type": "string",
+                    "enum": [
+                        "every",
+                        "weekly",
+                        "off"
+                    ]
+                }
+            }
+        },
+        "http.digestSettingRequestBody": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "sendHour": {
+                    "type": "integer",
+                    "maximum": 23,
+                    "minimum": 0
+                },
+                "timezone": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "weekdays": {
+                    "type": "integer",
+                    "maximum": 127,
+                    "minimum": 1
+                }
+            }
+        },
         "http.directoryProfileRequestBody": {
             "type": "object",
             "properties": {
@@ -88225,6 +88585,94 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.DigestCheckin": {
+            "type": "object",
+            "properties": {
+                "blockers": {
+                    "type": "string"
+                },
+                "checkinDate": {
+                    "type": "string"
+                },
+                "goalsMet": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "today": {
+                    "type": "string"
+                },
+                "yesterday": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.DigestItem": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.DigestItems": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DigestItem"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.DigestMember": {
+            "type": "object",
+            "properties": {
+                "frequency": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.DigestSetting": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
+                },
+                "sendHour": {
+                    "description": "SendHour is the hour of the day, 0 to 23, in Timezone",
+                    "type": "integer"
+                },
+                "timezone": {
+                    "description": "Timezone is an IANA zone name, the team's check-in zone or UTC when blank",
+                    "type": "string"
+                },
+                "weekdays": {
+                    "description": "Weekdays is a bitmask, Sunday is 1, Monday 2, Tuesday 4 and so on",
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.DirectoryEntry": {
             "type": "object",
             "properties": {
@@ -89418,6 +89866,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "assigned": {
+                    "type": "boolean"
+                },
+                "digests": {
+                    "description": "Digests is the summaries of the teams a person is on, which each team schedules",
                     "type": "boolean"
                 },
                 "mentioned": {
@@ -93828,6 +94280,51 @@ const docTemplate = `{
                     }
                 },
                 "yesterday": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.TeamDigest": {
+            "type": "object",
+            "properties": {
+                "blockerTotal": {
+                    "type": "integer"
+                },
+                "checkinTotal": {
+                    "type": "integer"
+                },
+                "checkins": {
+                    "description": "Checkins are the check-ins made in the stretch, and CheckinTotal how many there are",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DigestCheckin"
+                    }
+                },
+                "goalsMetTotal": {
+                    "type": "integer"
+                },
+                "itemsAdded": {
+                    "$ref": "#/definitions/thunderdome.DigestItems"
+                },
+                "itemsBlocked": {
+                    "$ref": "#/definitions/thunderdome.DigestItems"
+                },
+                "itemsCompleted": {
+                    "$ref": "#/definitions/thunderdome.DigestItems"
+                },
+                "itemsStarted": {
+                    "$ref": "#/definitions/thunderdome.DigestItems"
+                },
+                "since": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "type": "string"
+                },
+                "teamName": {
+                    "type": "string"
+                },
+                "until": {
                     "type": "string"
                 }
             }

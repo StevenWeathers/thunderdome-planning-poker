@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Contact, Package, Route, HeartPulse, BookOpen, Settings } from '@lucide/svelte';
+  import { Users, User, Contact, Newspaper, Package, Route, HeartPulse, BookOpen, Settings } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
 
@@ -49,6 +49,13 @@
             label: $LL.directory(),
             path: `${routePrefix}/directory`,
             icon: Contact,
+            enabled: true,
+          },
+          {
+            name: 'Digest',
+            label: $LL.digest(),
+            path: `${routePrefix}/digest`,
+            icon: Newspaper,
             enabled: true,
           },
           {
