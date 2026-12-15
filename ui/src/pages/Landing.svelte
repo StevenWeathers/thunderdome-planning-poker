@@ -327,7 +327,7 @@
           description="Thunderdome speaks the Model Context Protocol, so the AI assistant you already use can look up your work. It sees only what you see, and the ceremonies stay with your team."
           features={[
             '<strong>Ask about your work:</strong> Find work items by key, search every project, and check sprints, releases and reports without leaving your editor or chat',
-            '<strong>Keep work items current:</strong> Create and update work items as you, with your assistant asking before it changes anything',
+            `<strong>Keep work items current:</strong> Create and update work items${FeatureWiki ? ' and wiki pages' : ''} as you, with your assistant asking before it changes anything`,
             '<strong>Hands off the ceremonies:</strong> Poker games, retros, story maps, check-ins and health checks can be read, but voting and feedback stay with people',
             '<strong>Your key, your limits:</strong> Agents sign in with one of your API keys and can only do what you can',
           ]}

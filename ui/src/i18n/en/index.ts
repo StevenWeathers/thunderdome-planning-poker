@@ -1027,7 +1027,7 @@ const en: BaseTranslation = {
   apiKeysEmpty: "You don't have any API keys yet.",
   mcpTitle: 'Connect an AI agent',
   mcpDescription:
-    'AI agents that support the Model Context Protocol (MCP) can read your projects, work items and team activity, and update work items. They sign in with one of your API keys and can only do what you can. Voting, retro feedback and check-ins stay with people.',
+    'AI agents that support the Model Context Protocol (MCP) can read your projects, work items and team activity, and update work items and wiki pages. They sign in with one of your API keys and can only do what you can. Voting, retro feedback and check-ins stay with people.',
   mcpSubscriptionRequired: 'Connecting an agent needs an active subscription.',
   mcpKeyWarning:
     'Replace the placeholder with one of your API keys. A key opens everything you can, so keep it out of shared files and let your agent ask before it changes things.',

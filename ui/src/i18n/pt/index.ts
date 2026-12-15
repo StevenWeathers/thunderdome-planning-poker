@@ -1028,7 +1028,7 @@ const pt: Translation = {
   apiKeysEmpty: 'Você ainda não tem chaves de API.',
   mcpTitle: 'Conectar um agente de IA',
   mcpDescription:
-    'Agentes de IA compatíveis com o Model Context Protocol (MCP) podem ler seus projetos, itens de trabalho e a atividade das equipes, e atualizar itens de trabalho. Eles entram com uma das suas chaves de API e só podem fazer o que você pode. Votar, o feedback de retro e os check-ins continuam sendo coisa de pessoas.',
+    'Agentes de IA compatíveis com o Model Context Protocol (MCP) podem ler seus projetos, itens de trabalho e a atividade das equipes, e atualizar itens de trabalho e páginas da wiki. Eles entram com uma das suas chaves de API e só podem fazer o que você pode. Votar, o feedback de retro e os check-ins continuam sendo coisa de pessoas.',
   mcpSubscriptionRequired: 'Conectar um agente exige uma assinatura ativa.',
   mcpKeyWarning:
     'Substitua o marcador por uma das suas chaves de API. Uma chave abre tudo o que você pode ver, então mantenha-a fora de arquivos compartilhados e faça seu agente perguntar antes de mudar qualquer coisa.',

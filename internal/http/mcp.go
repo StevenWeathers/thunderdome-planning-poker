@@ -35,8 +35,9 @@ func mcpInstructionsFor(config *Config) string {
 	}
 
 	if config.FeatureWiki {
-		instructions += " Wikis can be read but not changed: use search_wiki to find a page, or list_wiki_pages to " +
-			"browse one wiki, then get_wiki_page."
+		instructions += " For wikis, use search_wiki to find a page, or list_wiki_pages to browse one wiki, then " +
+			"get_wiki_page. Pages can be written with create_wiki_page and update_wiki_page: ask the person before " +
+			"adding or changing one."
 	}
 
 	return instructions
@@ -45,9 +46,11 @@ func mcpInstructionsFor(config *Config) string {
 // mcpMaxResponseBytes is the most a tool call returns to the agent
 const mcpMaxResponseBytes = 1 << 20
 
-// mcpResponse holds a REST response in memory, dropping what is written past mcpMaxResponseBytes
+// mcpResponse holds a REST response in memory, dropping what is written past its limit
 type mcpResponse struct {
-	header  http.Header
+	header http.Header
+	// limit is mcpMaxResponseBytes when 0
+	limit   int
 	code    int
 	body    bytes.Buffer
 	tooLong bool
@@ -63,7 +66,11 @@ func (m *mcpResponse) WriteHeader(code int) {
 
 func (m *mcpResponse) Write(p []byte) (int, error) {
 	m.WriteHeader(http.StatusOK)
-	if m.body.Len()+len(p) > mcpMaxResponseBytes {
+	limit := m.limit
+	if limit == 0 {
+		limit = mcpMaxResponseBytes
+	}
+	if m.body.Len()+len(p) > limit {
 		m.tooLong = true
 		return len(p), nil
 	}
@@ -151,6 +158,13 @@ type mcpCaller struct {
 func (c *mcpCaller) call(
 	ctx context.Context, method string, path string, query url.Values, body any,
 ) (string, error) {
+	return c.callUpTo(ctx, mcpMaxResponseBytes, method, path, query, body)
+}
+
+// callUpTo is call for a response that is read here rather than handed to the agent, which may be larger
+func (c *mcpCaller) callUpTo(
+	ctx context.Context, limit int, method string, path string, query url.Values, body any,
+) (string, error) {
 	target := c.prefix + "/api" + path
 	if len(query) > 0 {
 		target += "?" + query.Encode()
@@ -158,7 +172,10 @@ func (c *mcpCaller) call(
 
 	var payload bytes.Buffer
 	if body != nil {
-		if err := json.NewEncoder(&payload).Encode(body); err != nil {
+		encoder := json.NewEncoder(&payload)
+		// escaping HTML would count several times over against the size a request may be
+		encoder.SetEscapeHTML(false)
+		if err := encoder.Encode(body); err != nil {
 			return "", fmt.Errorf("encode request: %w", err)
 		}
 	}
@@ -177,7 +194,7 @@ func (c *mcpCaller) call(
 		req.Header.Set("Content-Type", "application/json")
 	}
 
-	rec := &mcpResponse{header: http.Header{}}
+	rec := &mcpResponse{header: http.Header{}, limit: limit}
 	c.router.ServeHTTP(rec, req)
 
 	response := rec.body.Bytes()
@@ -363,15 +380,30 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 	})
 }
 
+// mcpMaxRequestBytes is the largest request the MCP endpoint takes, which has to fit a wiki page where there are wikis
+func (s *Service) mcpMaxRequestBytes() int64 {
+	if s.Config.FeatureWiki {
+		return thunderdome.WikiPageMaxBytes
+	}
+
+	return maxJSONRequestBodyBytes
+}
+
+// isMCPRequest matches the MCP endpoint, which applies its own limit once it has confirmed who is asking
+func isMCPRequest(r *http.Request, prefix string) bool {
+	return r.URL.Path == prefix+"/api/mcp"
+}
+
 // handleMCP serves the Model Context Protocol, for AI agents to work on the work items of the person whose API key
 // they use
 //
 //	@Summary		MCP Server
 //	@Description	Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
 //	@Description	projects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features
-//	@Description	on, poker games, retros, storyboards, health checks and wikis, and create and update project work items. Needs
-//	@Description	feature.mcp and an API key, session cookies are refused (API_KEY_REQUIRED). Guests and global admins are
-//	@Description	refused, and with subscriptions enabled an active subscription is required (REQUIRES_SUBSCRIBED_USER).
+//	@Description	on, poker games, retros, storyboards, health checks and wikis, create and update project work items, and
+//	@Description	create and update wiki pages. Needs feature.mcp and an API key, session cookies are refused
+//	@Description	(API_KEY_REQUIRED). Guests and global admins are refused, and with subscriptions enabled an active
+//	@Description	subscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.
 //	@Tags			mcp
 //	@Accept			json
 //	@Produce		json
@@ -379,6 +411,7 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 //	@Failure		400	{object}	standardJsonResponse{}
 //	@Failure		401	{object}	standardJsonResponse{}
 //	@Failure		403	{object}	standardJsonResponse{}
+//	@Failure		413	{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/mcp [post]
 func (s *Service) handleMCP(routes http.Handler) http.HandlerFunc {
@@ -424,7 +457,12 @@ func (s *Service) handleMCP(routes http.Handler) http.HandlerFunc {
 
 		// older protocol versions let one request carry many calls, each a lookup and a query
 		if r.Method == http.MethodPost {
-			body, readErr := io.ReadAll(r.Body)
+			body, readErr := io.ReadAll(http.MaxBytesReader(w, r.Body, s.mcpMaxRequestBytes()))
+			var tooLarge *http.MaxBytesError
+			if errors.As(readErr, &tooLarge) {
+				s.Failure(w, r, http.StatusRequestEntityTooLarge, Errorf(EINVALID, "REQUEST_TOO_LARGE"))
+				return
+			}
 			if readErr != nil {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_BODY"))
 				return
