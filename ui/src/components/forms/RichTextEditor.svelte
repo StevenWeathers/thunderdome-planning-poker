@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import { blockChoices, parseInline, type BlockChoice } from '../wiki/wikiBlocks';
+  import { blockChoices, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice } from '../wiki/wikiBlocks';
   import WikiBlockDialog from '../wiki/WikiBlockDialog.svelte';
   import {
     Bold,
@@ -71,21 +71,30 @@
      * there isn't one, and what to call with the text the table is to have.
      */
     onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
+    /** the names of the wiki's labels, which a report of pages can be for */
+    labelNames?: string[];
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, labelNames = [] }: Props = $props();
 
   function chooseWorkItems() {
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
   }
 
   // a date or status is made in a dialog, which changes the one the cursor is in when there is one
-  let blockDialog = $state<{ kind: 'date' | 'status'; existing: string | null } | null>(null);
+  let blockDialog = $state<{ kind: 'date' | 'status' | 'report' | 'include'; existing: string | null } | null>(null);
 
   function chooseBlock(choice: BlockChoice) {
     const lines = choice.lines?.();
     if (lines) {
       editor?.insertBlockLines(lines);
+      return;
+    }
+    if (isParagraphDialog(choice.dialog!)) {
+      blockDialog = {
+        kind: choice.dialog!,
+        existing: editor?.paragraphBlockText(paragraphPrefix(choice.dialog as 'report' | 'include')) ?? null,
+      };
       return;
     }
     const existing = editor?.inlineBlockText() ?? null;
@@ -962,8 +971,14 @@
     <WikiBlockDialog
       kind={blockDialog.kind}
       existing={blockDialog.existing}
+      labels={labelNames}
+      pages={pageLinks}
       onApply={text => {
-        editor?.setInlineBlock(text);
+        if (isParagraphDialog(blockDialog!.kind)) {
+          editor?.setParagraphBlock(paragraphPrefix(blockDialog!.kind as 'report' | 'include'), text);
+        } else {
+          editor?.setInlineBlock(text);
+        }
         blockDialog = null;
       }}
       onClose={() => {

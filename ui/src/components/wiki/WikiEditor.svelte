@@ -25,6 +25,8 @@
     people?: { id: string; name: string }[];
     /** the pages that can be linked to by typing [[ in rich text */
     pageLinks?: { id: string; title: string; url: string }[];
+    /** the names of the wiki's labels, which a report of pages can be for */
+    labelNames?: string[];
     onBusy?: (busy: boolean) => void;
     /** what saving the page would send */
     onChange: (content: WikiContent) => void;
@@ -36,7 +38,7 @@
     };
   }
 
-  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], pageLinks = [], onBusy = () => {}, onChange, live }: Props = $props();
+  let { content, apiPrefix, xfetch, notifications, uploadImage, uploadFile, people = [], pageLinks = [], labelNames = [], onBusy = () => {}, onChange, live }: Props = $props();
 
   const initial = untrack(() => content);
   let mode = $state<WikiFormat>(initial.format);
@@ -311,6 +313,8 @@
         onBusy={setBusy}
         onChange={(next: string) => (source = next)}
         onWorkItems={chooseWorkItems}
+        {pageLinks}
+        {labelNames}
       />
     {:else}
       <!-- kept while the preview shows, so that nothing typed or its undo history is lost -->
@@ -333,6 +337,7 @@
               {pageLinks}
               onBusy={setBusy}
               onWorkItems={chooseWorkItems}
+              {labelNames}
               onChange={(next: string) => (html = next)}
             />
             {/key}

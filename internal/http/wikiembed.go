@@ -123,3 +123,49 @@ func lookupNames(lookups []*thunderdome.ItemLookup) []*thunderdome.WikiEmbedLook
 
 	return names
 }
+
+// handleGetWikiReport lists the pages a properties report in a wiki page shows
+//
+//	@Summary		Get a Properties Report for a Wiki
+//	@Description	lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+//	@Description	that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			label			query		string	false	"the name of a wiki label"
+//	@Param			review			query		string	false	"overdue, due or none"
+//	@Param			owner			query		string	false	"me for the pages of the person asking"
+//	@Param			limit			query		int		false	"how many, up to 100"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiReportRow}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/report [get]
+//	@Router			/teams/{teamId}/wiki/report [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/report [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/report [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/report [get]
+//	@Router			/organizations/{orgId}/wiki/report [get]
+func (s *Service) handleGetWikiReport(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, ok := s.wikiLabelsRequest(w, r, pathName, false)
+		if !ok {
+			return
+		}
+		params := r.URL.Query()
+		limit, _ := strconv.Atoi(params.Get("limit"))
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		rows, err := s.WikiDataSvc.ReportPages(r.Context(), wikiID, thunderdome.WikiReportQuery{
+			Label: params.Get("label"), Review: params.Get("review"), Owner: params.Get("owner"), UserID: userID,
+			Limit: limit,
+		})
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki report pages", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, rows, nil)
+	}
+}

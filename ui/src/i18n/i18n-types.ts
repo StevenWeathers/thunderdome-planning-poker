@@ -9136,6 +9136,66 @@ type RootTranslation = {
 	 */
 	wikiBlockStatusLabel: string
 	/**
+	 * P​a​g​e​ ​p​r​o​p​e​r​t​i​e​s
+	 */
+	wikiBlockProperties: string
+	/**
+	 * P​r​o​p​e​r​t​i​e​s​ ​r​e​p​o​r​t
+	 */
+	wikiBlockReport: string
+	/**
+	 * I​n​c​l​u​d​e​ ​a​ ​p​a​g​e
+	 */
+	wikiBlockInclude: string
+	/**
+	 * N​o​ ​p​a​g​e​s​ ​m​a​t​c​h​.
+	 */
+	wikiBlockReportNone: string
+	/**
+	 * L​o​a​d​i​n​g​…
+	 */
+	wikiBlockLoading: string
+	/**
+	 * T​h​i​s​ ​c​a​n​’​t​ ​b​e​ ​s​h​o​w​n​.
+	 */
+	wikiBlockUnavailable: string
+	/**
+	 * P​a​g​e
+	 */
+	wikiBlockPage: string
+	/**
+	 * A​n​y​ ​l​a​b​e​l
+	 */
+	wikiBlockAnyLabel: string
+	/**
+	 * A​n​y​ ​r​e​v​i​e​w
+	 */
+	wikiBlockReviewAny: string
+	/**
+	 * R​e​v​i​e​w​ ​o​v​e​r​d​u​e
+	 */
+	wikiBlockReviewOverdue: string
+	/**
+	 * R​e​v​i​e​w​ ​d​u​e​ ​w​i​t​h​i​n​ ​3​0​ ​d​a​y​s
+	 */
+	wikiBlockReviewDue: string
+	/**
+	 * N​o​ ​r​e​v​i​e​w​ ​d​a​t​e
+	 */
+	wikiBlockReviewNone: string
+	/**
+	 * A​n​y​ ​o​w​n​e​r
+	 */
+	wikiBlockOwnerAny: string
+	/**
+	 * O​w​n​e​d​ ​b​y​ ​m​e
+	 */
+	wikiBlockOwnerMe: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​a​g​e
+	 */
+	wikiBlockChoosePage: string
+	/**
 	 * F​a​v​o​r​i​t​e
 	 */
 	wikiFavorite: string
@@ -25287,6 +25347,66 @@ export type TranslationFunctions = {
 	 * Label
 	 */
 	wikiBlockStatusLabel: () => LocalizedString
+	/**
+	 * Page properties
+	 */
+	wikiBlockProperties: () => LocalizedString
+	/**
+	 * Properties report
+	 */
+	wikiBlockReport: () => LocalizedString
+	/**
+	 * Include a page
+	 */
+	wikiBlockInclude: () => LocalizedString
+	/**
+	 * No pages match.
+	 */
+	wikiBlockReportNone: () => LocalizedString
+	/**
+	 * Loading…
+	 */
+	wikiBlockLoading: () => LocalizedString
+	/**
+	 * This can’t be shown.
+	 */
+	wikiBlockUnavailable: () => LocalizedString
+	/**
+	 * Page
+	 */
+	wikiBlockPage: () => LocalizedString
+	/**
+	 * Any label
+	 */
+	wikiBlockAnyLabel: () => LocalizedString
+	/**
+	 * Any review
+	 */
+	wikiBlockReviewAny: () => LocalizedString
+	/**
+	 * Review overdue
+	 */
+	wikiBlockReviewOverdue: () => LocalizedString
+	/**
+	 * Review due within 30 days
+	 */
+	wikiBlockReviewDue: () => LocalizedString
+	/**
+	 * No review date
+	 */
+	wikiBlockReviewNone: () => LocalizedString
+	/**
+	 * Any owner
+	 */
+	wikiBlockOwnerAny: () => LocalizedString
+	/**
+	 * Owned by me
+	 */
+	wikiBlockOwnerMe: () => LocalizedString
+	/**
+	 * Choose a page
+	 */
+	wikiBlockChoosePage: () => LocalizedString
 	/**
 	 * Favorite
 	 */

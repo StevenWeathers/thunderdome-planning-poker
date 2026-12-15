@@ -1357,6 +1357,9 @@ type WikiDataSvc interface {
 	// to filter a table by
 	EmbedOptions(ctx context.Context, wikiID string, viewerID string, projectKey string,
 	) (*thunderdome.WikiEmbedOptions, error)
+	// ReportPages lists the pages of the wiki a properties report in a page asks for
+	ReportPages(ctx context.Context, wikiID string, query thunderdome.WikiReportQuery,
+	) ([]*thunderdome.WikiReportRow, error)
 	GetPageShare(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiShare, error)
 	CreatePageShare(ctx context.Context, wikiID string, pageID string, subpages bool) (string, error)
 	DeletePageShare(ctx context.Context, wikiID string, pageID string) error

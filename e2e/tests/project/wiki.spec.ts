@@ -1939,3 +1939,73 @@ test.describe("Blocks in wiki pages", { tag: ["@project"] }, () => {
     await expect(wiki.body.getByTestId("wiki-date-chip")).toHaveAttribute("datetime", "2027-01-02");
   });
 });
+
+test.describe("Wiki pages that read the wiki", { tag: ["@project"] }, () => {
+  test("a page shows its properties, a report of pages and another page in place", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `q${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WQ ${run}`, `wiki-reads-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Reads Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WRD', $1, $2) RETURNING id`,
+      [`Wiki Reads ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const api = `/api/projects/${projectId}/wiki`;
+    const create = async (data: Record<string, unknown>) =>
+      (await (await page.request.post(`${api}/pages`, { data })).json()).data.id as string;
+    const label = (
+      await (await page.request.post(`${api}/labels`, { data: { name: "ops" } })).json()
+    ).data.id;
+    const stale = await create({ title: "Stale runbook", bodyHtml: "<p>Old</p>" });
+    await create({ title: "Fresh runbook", bodyHtml: "<p>New</p>" });
+    await page.request.put(`${api}/pages/${stale}/labels`, { data: { labelIds: [label] } });
+    await page.request.put(`${api}/pages/${stale}/review`, { data: { reviewBy: "2020-01-01" } });
+    const terms = await create({ title: "Terms", bodyHtml: "<p>Be kind to each other</p>" });
+    const overview = await create({
+      title: "Overview",
+      bodyHtml:
+        `<p>{{properties}}</p><p>{{report:label=ops;review=overdue}}</p><p>{{include:${terms}}}</p>` +
+        `<p>{{include:${stale}}}</p>`,
+    });
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, overview);
+    await expect(wiki.body.getByTestId("wiki-properties-block")).toContainText(user.name);
+    const rowsShown = wiki.body.getByTestId("wiki-report-row");
+    await expect(rowsShown).toHaveCount(1);
+    await expect(rowsShown).toContainText("Stale runbook");
+    await expect(rowsShown).toContainText("Review overdue");
+    const included = wiki.body.getByTestId("wiki-include-body");
+    await expect(included.first()).toContainText("Be kind to each other");
+    await expect(wiki.body).not.toContainText("{{");
+
+    // a page in the wiki that is gone, or is not in it, is the same: not shown
+    await page.request.delete(`${api}/pages/${terms}`);
+    await wiki.goto(projectId, overview);
+    await expect(wiki.body.getByTestId("wiki-include-block").first()).toContainText(
+      "can’t be shown",
+    );
+
+    // made from choices while writing
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Written");
+    await wiki.bodyField.click();
+    await page.getByTestId("rich-text-insert-block").selectOption("report");
+    await page.getByTestId("wiki-block-report-label").selectOption("ops");
+    await page.getByTestId("wiki-block-apply").click();
+    await wiki.saveButton.click();
+    await expect(wiki.title).toHaveText("Written");
+    await expect(wiki.body.getByTestId("wiki-report-row")).toHaveCount(1);
+  });
+});

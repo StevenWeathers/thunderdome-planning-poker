@@ -97,3 +97,65 @@ describe('the blocks of a page in the Markdown editor', () => {
     await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith('A {{status:purple:Shipped}} b'));
   });
 });
+
+describe('a report of pages and an included page', () => {
+  const pageLinks = [
+    { id: '0198a8b2-7c1e-7d0a-9a3f-2b6c4d5e6f70', title: 'Terms', url: '/wiki/0198a8b2-7c1e-7d0a-9a3f-2b6c4d5e6f70' },
+  ];
+
+  it('are made from choices, each as a paragraph of its own', async () => {
+    const onChange = vi.fn();
+    render(RichTextEditor, { label: 'Body', onChange, fullPage: true, pageLinks, labelNames: ['Ops', 'Docs'] } as any);
+
+    await body().click();
+    await userEvent.selectOptions(page.getByTestId('rich-text-insert-block'), 'report');
+    await userEvent.selectOptions(page.getByTestId('wiki-block-report-label'), 'Ops');
+    await userEvent.selectOptions(page.getByTestId('wiki-block-report-review'), 'overdue');
+    await userEvent.selectOptions(page.getByTestId('wiki-block-report-owner'), 'me');
+    await page.getByTestId('wiki-block-apply').click();
+    await vi.waitFor(() => expect(paragraphs(onChange)).toEqual(['{{report:label=Ops;review=overdue;owner=me}}']));
+
+    await userEvent.selectOptions(page.getByTestId('rich-text-insert-block'), 'include');
+    await expect.element(page.getByTestId('wiki-block-apply')).toBeDisabled();
+    await userEvent.selectOptions(page.getByTestId('wiki-block-page'), pageLinks[0].id);
+    await page.getByTestId('wiki-block-apply').click();
+    await vi.waitFor(() =>
+      expect(paragraphs(onChange)).toEqual([
+        '{{report:label=Ops;review=overdue;owner=me}}',
+        `{{include:${pageLinks[0].id}}}`,
+      ]),
+    );
+  });
+
+  it('are changed where the cursor is, and the properties block is put in as it is', async () => {
+    const onChange = vi.fn();
+    render(RichTextEditor, {
+      label: 'Body',
+      onChange,
+      fullPage: true,
+      labelNames: ['Ops'],
+      content: '<p>{{report:label=Ops}}</p>',
+    } as any);
+
+    await body().click();
+    await userEvent.selectOptions(page.getByTestId('rich-text-insert-block'), 'report');
+    await expect.element(page.getByTestId('wiki-block-report-label')).toHaveValue('Ops');
+    await userEvent.selectOptions(page.getByTestId('wiki-block-report-review'), 'due');
+    await page.getByTestId('wiki-block-apply').click();
+    await vi.waitFor(() => expect(paragraphs(onChange)).toEqual(['{{report:label=Ops;review=due}}']));
+
+    await userEvent.selectOptions(page.getByTestId('rich-text-insert-block'), 'properties');
+    await vi.waitFor(() => expect(paragraphs(onChange)).toEqual(['{{report:label=Ops;review=due}}', '{{properties}}']));
+  });
+
+  it('are made in the Markdown editor too', async () => {
+    const onChange = vi.fn();
+    render(MarkdownEditor, { content: 'Hello', onChange, preview: vi.fn(), pageLinks } as any);
+
+    await userEvent.selectOptions(page.getByTestId('wiki-insert-block'), 'include');
+    await userEvent.selectOptions(page.getByTestId('wiki-block-page'), pageLinks[0].id);
+    await page.getByTestId('wiki-block-apply').click();
+
+    await vi.waitFor(() => expect(onChange.mock.lastCall?.[0]).toContain(`{{include:${pageLinks[0].id}}}`));
+  });
+});

@@ -57,14 +57,66 @@ export interface BlockContext {
   pageId?: string;
   /** the address of the wiki, a page's is under it */
   basePath?: string;
+  /** what the page shown has, for a block of its properties; without it the block shows nothing */
+  properties?: PageProperties;
+  /** reads the pages a properties report asks for; without it the report shows nothing */
+  report?: (query: Record<string, string>) => Promise<WikiReportRow[]>;
+  /** reads a page to be shown in another, none when it can't be read; without it an included page shows nothing */
+  include?: (pageId: string) => Promise<{ title: string; bodyHtml: string } | null>;
+  /** is given what a block is still reading, which print waits for */
+  track?: (reading: Promise<unknown>) => void;
 }
+
+export interface PageProperties {
+  labels: string[];
+  ownerName: string;
+  /** the day the page is to be reviewed by, empty for none */
+  reviewBy: string;
+  reviewOverdue: boolean;
+}
+
+export type WikiReportRow = {
+  id: string;
+  title: string;
+  icon: string;
+  ownerName: string;
+  reviewBy: string;
+  reviewOverdue: boolean;
+  labels: string[];
+};
+
+/** what a properties report is asked for, written as name=value pairs between semicolons */
+export const REPORT_FIELDS = ['label', 'review', 'owner'] as const;
+
+export function parseReport(text: string): Record<string, string> {
+  const query: Record<string, string> = {};
+  for (const pair of text.split(';')) {
+    const split = pair.indexOf('=');
+    const name = pair.slice(0, split).trim().toLowerCase();
+    const value = pair.slice(split + 1).trim();
+    if (split > 0 && value && (REPORT_FIELDS as readonly string[]).includes(name)) {
+      query[name] = value;
+    }
+  }
+
+  return query;
+}
+
+export const reportToken = (query: Record<string, string>) =>
+  `{{report:${REPORT_FIELDS.filter(name => query[name])
+    .map(name => `${name}=${query[name].replace(/[{};]/g, '')}`)
+    .join(';')}}}`;
+
+export const includeToken = (pageId: string) => `{{include:${pageId}}}`;
+
+const PAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Swap = { placed: Node[]; original: Node[] };
 
 const marker = (element: Element) => element.tagName === 'P' && element.textContent?.trim();
 
 /** the date as the reader's language writes it, none for one that isn't a date */
-function formatDate(text: string): string | null {
+export function formatDate(text: string): string | null {
   const parts = DATE.exec(text.trim());
   if (!parts) {
     return null;
@@ -187,12 +239,181 @@ function chip(token: RegExpExecArray): Node {
   return span;
 }
 
+const muted = 'text-gray-500 dark:text-gray-400';
+
+function textElement(tag: string, className: string, text: string, testid?: string): HTMLElement {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  if (testid) {
+    element.dataset.testid = testid;
+  }
+
+  return element;
+}
+
+function reviewCell(by: string, overdue: boolean): HTMLElement {
+  const text = get(LL);
+
+  return textElement(
+    'span',
+    overdue ? 'font-medium text-red-700 dark:text-red-400' : '',
+    by ? (overdue ? text.wikiReviewOverdue({ date: formatDate(by) ?? by }) : (formatDate(by) ?? by)) : '—',
+  );
+}
+
+function propertiesBlock(context: BlockContext): HTMLElement {
+  const text = get(LL);
+  const box = textElement(
+    'div',
+    'not-prose my-3 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600',
+    '',
+    'wiki-properties-block',
+  );
+  const found = context.properties;
+  if (!found) {
+    box.hidden = true;
+
+    return box;
+  }
+  const list = textElement('dl', 'grid grid-cols-[auto_1fr] gap-x-4 gap-y-1', '');
+  const row = (name: string, ...value: Node[]) => {
+    const term = textElement('dt', 'font-semibold', name);
+    const detail = document.createElement('dd');
+    detail.append(...value);
+    list.append(term, detail);
+  };
+  const labels = found.labels.length
+    ? found.labels.map(name =>
+        textElement('span', 'me-1 inline-block rounded bg-gray-200 px-2 py-0.5 dark:bg-gray-700', name),
+      )
+    : [document.createTextNode('—')];
+  row(text.wikiLabels(), ...labels);
+  row(text.wikiOwner(), document.createTextNode(found.ownerName || '—'));
+  row(text.wikiReviewBy(), reviewCell(found.reviewBy, found.reviewOverdue));
+  box.append(list);
+
+  return box;
+}
+
+function reportBlock(query: Record<string, string>, context: BlockContext, stopped: () => boolean): HTMLElement {
+  const text = get(LL);
+  const box = textElement('div', 'not-prose my-3 overflow-x-auto text-sm', '', 'wiki-report-block');
+  if (!context.report) {
+    box.hidden = true;
+
+    return box;
+  }
+  box.append(textElement('p', muted, text.wikiBlockLoading()));
+  const reading = context
+    .report(query)
+    .then(rows => {
+      if (stopped()) {
+        return;
+      }
+      box.replaceChildren();
+      if (!rows.length) {
+        box.append(textElement('p', muted, text.wikiBlockReportNone()));
+        return;
+      }
+      const table = textElement('table', 'w-full border-collapse text-start', '');
+      const head = document.createElement('tr');
+      head.className = 'border-b border-gray-300 dark:border-gray-600';
+      for (const name of [text.wikiBlockPage(), text.wikiOwner(), text.wikiReviewBy(), text.wikiLabels()]) {
+        head.append(textElement('th', 'px-2 py-1 text-start font-semibold', name));
+      }
+      table.append(head);
+      for (const found of rows) {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-gray-200 dark:border-gray-700';
+        tr.dataset.testid = 'wiki-report-row';
+        const cell = (...nodes: Node[]) => {
+          const td = document.createElement('td');
+          td.className = 'px-2 py-1 align-top';
+          td.append(...nodes);
+          tr.append(td);
+        };
+        const link = textElement(
+          'a',
+          'break-words text-blue-600 hover:underline dark:text-sky-400',
+          `${found.icon ? `${found.icon} ` : ''}${found.title}`,
+        ) as HTMLAnchorElement;
+        link.href = `${context.basePath ?? ''}/${found.id}`;
+        cell(link);
+        cell(document.createTextNode(found.ownerName || '—'));
+        cell(reviewCell(found.reviewBy, found.reviewOverdue));
+        cell(document.createTextNode(found.labels.join(', ')));
+        table.append(tr);
+      }
+      box.append(table);
+    })
+    .catch(() => {
+      if (!stopped()) {
+        box.replaceChildren(textElement('p', muted, text.wikiBlockUnavailable()));
+      }
+    });
+  context.track?.(reading);
+
+  return box;
+}
+
+function includeBlock(
+  pageId: string,
+  context: BlockContext,
+  stopped: () => boolean,
+  nested: (stop: () => void) => void,
+): HTMLElement {
+  const text = get(LL);
+  const box = textElement(
+    'div',
+    'not-prose my-3 border-s-4 border-gray-300 ps-3 dark:border-gray-600',
+    '',
+    'wiki-include-block',
+  );
+  if (!context.include || !PAGE_ID.test(pageId)) {
+    box.hidden = true;
+
+    return box;
+  }
+  box.append(textElement('p', `text-sm ${muted}`, text.wikiBlockLoading()));
+  // a page that includes itself would never end
+  const reading = pageId === context.pageId ? Promise.resolve(null) : context.include(pageId).catch(() => null);
+  reading.then(found => {
+    if (stopped()) {
+      return;
+    }
+    box.replaceChildren();
+    if (!found) {
+      box.append(textElement('p', `text-sm ${muted}`, text.wikiBlockUnavailable()));
+      return;
+    }
+    const title = textElement(
+      'a',
+      'mb-1 block text-sm font-semibold text-blue-600 hover:underline dark:text-sky-400',
+      found.title,
+    ) as HTMLAnchorElement;
+    title.href = `${context.basePath ?? ''}/${pageId}`;
+    // the server has sanitized it, as it has the page it is shown in
+    const body = textElement('div', 'prose max-w-none dark:prose-invert', '', 'wiki-include-body');
+    body.innerHTML = found.bodyHtml;
+    box.append(title, body);
+    // its own blocks are laid out, but it includes nothing in turn
+    nested(renderWikiBlocks(body, { pages: context.pages, pageId, basePath: context.basePath }));
+  });
+  context.track?.(reading);
+
+  return box;
+}
+
 /**
  * Lays out the blocks of the page shown in root, and returns what puts the page back as it was. A block that can't be
  * shown, such as a date that isn't one, stays as written.
  */
 export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}): () => void {
   const swaps: Swap[] = [];
+  // what is read after the page is shown is left alone once it is put back
+  let stopped = false;
+  const nestedStops: (() => void)[] = [];
   const swap = (original: Node[], placed: Node[]) => {
     original[0].before(...placed);
     original.forEach(node => node.parentNode?.removeChild(node));
@@ -246,6 +467,24 @@ export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}):
       swap([paragraph], [tocBlock(root, [paragraph])]);
     } else if (text === '{{children}}') {
       swap([paragraph], [childrenBlock(context)]);
+    } else if (text === '{{properties}}') {
+      swap([paragraph], [propertiesBlock(context)]);
+    } else if (text?.startsWith('{{report:') && text.endsWith('}}')) {
+      const query = parseReport(text.slice('{{report:'.length, -2));
+      swap([paragraph], [reportBlock(query, context, () => stopped)]);
+    } else if (text?.startsWith('{{include:') && text.endsWith('}}')) {
+      const id = text.slice('{{include:'.length, -2).trim();
+      swap(
+        [paragraph],
+        [
+          includeBlock(
+            id,
+            context,
+            () => stopped,
+            stop => nestedStops.push(stop),
+          ),
+        ],
+      );
     }
   }
 
@@ -280,6 +519,8 @@ export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}):
   }
 
   return () => {
+    stopped = true;
+    nestedStops.forEach(stop => stop());
     for (const { placed, original } of swaps.reverse()) {
       const anchor = placed.find(node => node.isConnected);
       if (!anchor) {
@@ -299,8 +540,8 @@ export type BlockChoice = {
   label: string;
   /** the paragraphs of a block that stands alone */
   lines?: () => string[];
-  /** a block that stands among words, which is made, or changed, in a dialog */
-  dialog?: 'date' | 'status';
+  /** a block made, or changed, in a dialog: a date or status among words, or a report or included page as a paragraph */
+  dialog?: 'date' | 'status' | 'report' | 'include';
 };
 
 /** what a writer can add, in the words of their language */
@@ -312,6 +553,9 @@ export function blockChoices(text: TranslationFunctions): BlockChoice[] {
     { id: 'columns-3', keyword: 'columns', label: text.wikiBlockColumnsThree(), lines: () => columnsBlock(3) },
     { id: 'date', keyword: 'date', label: text.wikiBlockDate(), dialog: 'date' },
     { id: 'status', keyword: 'status', label: text.workItemStatus(), dialog: 'status' },
+    { id: 'properties', keyword: 'properties', label: text.wikiBlockProperties(), lines: () => ['{{properties}}'] },
+    { id: 'report', keyword: 'report', label: text.wikiBlockReport(), dialog: 'report' },
+    { id: 'include', keyword: 'include', label: text.wikiBlockInclude(), dialog: 'include' },
   ];
 }
 
@@ -342,4 +586,32 @@ export function inlineAt(text: string, offset: number): { start: number; end: nu
   }
 
   return null;
+}
+
+/** whether a dialog makes a paragraph of its own, rather than words among others */
+export const isParagraphDialog = (dialog: 'date' | 'status' | 'report' | 'include') =>
+  dialog === 'report' || dialog === 'include';
+
+/** the start of the paragraph a dialog's block is written as */
+export const paragraphPrefix = (dialog: 'report' | 'include') => (dialog === 'report' ? '{{report:' : '{{include:');
+
+/** how the blocks that read from the wiki ask for what they show, for the wiki at the API address */
+export function blockReaders(
+  apiPrefix: string,
+  xfetch: (path: string, options?: any) => Promise<any>,
+): Pick<BlockContext, 'report' | 'include'> {
+  return {
+    report: query =>
+      xfetch(`${apiPrefix}/wiki/report?${new URLSearchParams(query)}`)
+        .then((response: Response) => response.json())
+        .then((result: { data: WikiReportRow[] }) => (Array.isArray(result?.data) ? result.data : [])),
+    include: pageId =>
+      xfetch(`${apiPrefix}/wiki/pages/${encodeURIComponent(pageId)}`)
+        .then((response: Response) => response.json())
+        .then((result: { data?: { title: string; bodyHtml: string } }) =>
+          typeof result?.data?.bodyHtml === 'string'
+            ? { title: result.data.title, bodyHtml: result.data.bodyHtml }
+            : null,
+        ),
+  };
 }
