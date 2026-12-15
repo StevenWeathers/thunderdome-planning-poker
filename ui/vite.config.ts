@@ -4,10 +4,23 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 // https://vite.dev/config/
 export default defineConfig({
   resolve: {
-    dedupe: ['svelte'],
+    dedupe: ['svelte', 'katex'],
   },
   plugins: [
     svelte(),
+    {
+      // KaTeX lists each font three times over, and woff2 is read by every browser the app runs in. The rest would
+      // triple what the binary carries.
+      name: 'katex-woff2-only',
+      enforce: 'pre',
+      transform(code: string, id: string) {
+        if (!id.endsWith('katex.min.css')) {
+          return null;
+        }
+
+        return code.replace(/,url\([^)]*\) format\("(?:woff|truetype)"\)/g, '');
+      },
+    },
     {
       name: 'alter-js-css-tags-for-nonce-and-path-prefix',
       apply: 'build',
@@ -42,5 +55,7 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
+    // the CSP allows fonts from the app itself and not from data:
+    assetsInlineLimit: (file: string) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined),
   },
 });

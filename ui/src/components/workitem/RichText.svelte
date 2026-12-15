@@ -1,6 +1,8 @@
 <script lang="ts">
   import '../forms/richContent.css';
   import { frameImage } from '../forms/imageFrame';
+  import { hasDrawing } from '../forms/drawnLanguages';
+  import LL from '../../i18n/i18n-svelte';
 
   interface Props {
     /** HTML the server has sanitized, never anything else */
@@ -34,6 +36,15 @@
     // the highlighter is only downloaded for text that has code to color
     if (html.includes('data-language=')) {
       import('../forms/codeHighlight').then(({ highlightCode }) => highlightCode(root));
+    }
+    // diagrams and equations are drawn from what they are written as, and their libraries downloaded for those alone
+    if (hasDrawing(html)) {
+      const labels = {
+        diagram: $LL.wikiDiagram(),
+        equation: $LL.wikiEquation(),
+        failed: (message: string) => $LL.wikiDrawFailed({ message }),
+      };
+      import('../forms/drawn').then(({ drawAll }) => drawAll(root, labels));
     }
   });
 </script>

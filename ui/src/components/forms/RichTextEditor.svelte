@@ -37,6 +37,8 @@
     type TextStyle,
   } from './richTextEditor';
   import { CODE_LANGUAGES } from './codeHighlight';
+  import DrawnPreview from './DrawnPreview.svelte';
+  import { DIAGRAM_LANGUAGE, DIAGRAM_STARTER, MATH_LANGUAGE, MATH_STARTER } from './drawnLanguages';
   import './richContent.css';
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
@@ -153,6 +155,23 @@
       ? [{ id: 'toggle', keyword: 'toggle', label: $LL.richTextInsertToggle(), choose: () => editor?.insertToggle() }]
       : []),
     { id: 'code', keyword: 'code', label: $LL.richTextCode(), choose: () => editor?.setBlock('code') },
+    // a table can't hold a block of code
+    ...(current.inTable
+      ? []
+      : [
+          {
+            id: 'diagram',
+            keyword: 'diagram',
+            label: $LL.richTextInsertDiagram(),
+            choose: () => editor?.setCodeBlock(DIAGRAM_LANGUAGE, DIAGRAM_STARTER),
+          },
+          {
+            id: 'math',
+            keyword: 'math',
+            label: $LL.richTextInsertMath(),
+            choose: () => editor?.setCodeBlock(MATH_LANGUAGE, MATH_STARTER),
+          },
+        ]),
     ...(fullPage && onWorkItems && !current.inTable
       ? [
           {
@@ -289,6 +308,7 @@
   let current = $state<RichTextState>({
     blockType: 'paragraph',
     codeLanguage: '',
+    codeText: '',
     formats: {},
     inLink: false,
     inTable: false,
@@ -939,6 +959,10 @@
       <BlockHandle {root} onMove={(from, to) => editor?.moveBlock(from, to)} />
     {/if}
   </div>
+
+  {#if current.codeText}
+    <DrawnPreview language={current.codeLanguage} source={current.codeText} />
+  {/if}
 
   {#if showBar}
     <div

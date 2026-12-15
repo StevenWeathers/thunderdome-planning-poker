@@ -91,6 +91,7 @@ import { $createLinkNode, $isLinkNode, LinkExtension, TOGGLE_LINK_COMMAND } from
 import { $createCodeNode, $isCodeNode, CodeExtension } from '@lexical/code-core';
 import { CodePrismExtension, normalizeCodeLanguage, PrismTokenizer } from '@lexical/code-prism';
 import './codeHighlight';
+import { DRAWN_LANGUAGES } from './drawnLanguages';
 import { ClipboardDOMImportExtension } from '@lexical/clipboard';
 import {
   $deleteTableColumnAtSelection,
@@ -122,6 +123,8 @@ export type RichTextState = {
   blockType: BlockType | ListType;
   /** the language of the code block at the cursor, empty for plain text or outside one */
   codeLanguage: string;
+  /** the source of the diagram or equation at the cursor, empty for any other block */
+  codeText: string;
   formats: Partial<Record<TextStyle, boolean>>;
   inLink: boolean;
   inTable: boolean;
@@ -350,6 +353,7 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
   const state: Omit<RichTextState, 'empty'> = {
     blockType: 'paragraph',
     codeLanguage: '',
+    codeText: '',
     formats: {},
     inLink: false,
     inTable: false,
@@ -398,10 +402,45 @@ function $readSelection(): Omit<RichTextState, 'empty'> {
     if (code) {
       state.blockType = 'code';
       state.codeLanguage = normalizeCodeLanguage(code.getLanguage() ?? '');
+      // what a diagram or an equation is drawn from
+      state.codeText = DRAWN_LANGUAGES.includes(state.codeLanguage) ? code.getTextContent() : '';
     }
   }
 
   return state;
+}
+
+/** fills the code block of the language the cursor is in, or puts one with the text where the cursor is */
+function $setCodeBlock(language: string, text: string) {
+  const selection = $getSelection();
+  // with no cursor, as when the page was never clicked in, the block goes at the end
+  const anchor = $isRangeSelection(selection) ? selection.anchor.getNode() : null;
+  let code = anchor ? [anchor, ...anchor.getParents()].find($isCodeNode) : undefined;
+  if (code?.getLanguage() !== language) {
+    const made = $createCodeNode(language);
+    let block: LexicalNode | null = anchor;
+    let parent = block?.getParent() ?? null;
+    while (block && parent && !$isRootOrShadowRoot(parent)) {
+      block = parent;
+      parent = block.getParent();
+    }
+    if (!block || $isRootOrShadowRoot(block)) {
+      $getRoot().append(made);
+    } else if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+      block.replace(made);
+    } else {
+      block.insertAfter(made);
+    }
+    code = made;
+  }
+  code.clear();
+  text.split('\n').forEach((line, index) => {
+    if (index) {
+      code.append($createLineBreakNode());
+    }
+    code.append($createTextNode(line));
+  });
+  code.select(0, 0);
 }
 
 function $inSummary(node: LexicalNode) {
@@ -783,37 +822,12 @@ export function createRichTextEditor(
     },
     /** gives the settings to the table of work items the cursor is in, or puts a table with them at the cursor */
     setWorkItems(text: string) {
-      editor.update(() => {
-        const selection = $getSelection();
-        // with no cursor, as when the page was never clicked in, the table goes at the end
-        const anchor = $isRangeSelection(selection) ? selection.anchor.getNode() : null;
-        let code = anchor ? [anchor, ...anchor.getParents()].find($isCodeNode) : undefined;
-        if (code?.getLanguage() !== 'work-items') {
-          const made = $createCodeNode('work-items');
-          let block: LexicalNode | null = anchor;
-          let parent = block?.getParent() ?? null;
-          while (block && parent && !$isRootOrShadowRoot(parent)) {
-            block = parent;
-            parent = block.getParent();
-          }
-          if (!block || $isRootOrShadowRoot(block)) {
-            $getRoot().append(made);
-          } else if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
-            block.replace(made);
-          } else {
-            block.insertAfter(made);
-          }
-          code = made;
-        }
-        code.clear();
-        text.split('\n').forEach((line, index) => {
-          if (index) {
-            code.append($createLineBreakNode());
-          }
-          code.append($createTextNode(line));
-        });
-        code.select(0, 0);
-      });
+      editor.update(() => $setCodeBlock('work-items', text));
+      editor.focus();
+    },
+    /** puts a code block of the language, a diagram or an equation, at the cursor, or fills the one the cursor is in */
+    setCodeBlock(language: string, text: string) {
+      editor.update(() => $setCodeBlock(language, text));
       editor.focus();
     },
     /** puts the lines in as paragraphs of their own after the block at the cursor, or at the end with no cursor */

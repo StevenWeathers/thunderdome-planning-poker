@@ -38,6 +38,8 @@ export const CODE_LANGUAGES: Record<string, string> = {
   sql: 'SQL',
   swift: 'Swift',
   typescript: 'TypeScript',
+  mermaid: 'Mermaid diagram',
+  math: 'LaTeX equation',
   yaml: 'YAML',
 };
 

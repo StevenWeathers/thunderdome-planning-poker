@@ -8181,6 +8181,31 @@ type RootTranslation = {
 	 */
 	richTextInsertDivider: string
 	/**
+	 * I​n​s​e​r​t​ ​d​i​a​g​r​a​m
+	 */
+	richTextInsertDiagram: string
+	/**
+	 * I​n​s​e​r​t​ ​e​q​u​a​t​i​o​n
+	 */
+	richTextInsertMath: string
+	/**
+	 * P​r​e​v​i​e​w
+	 */
+	richTextDrawnPreview: string
+	/**
+	 * D​i​a​g​r​a​m
+	 */
+	wikiDiagram: string
+	/**
+	 * E​q​u​a​t​i​o​n
+	 */
+	wikiEquation: string
+	/**
+	 * C​a​n​’​t​ ​b​e​ ​d​r​a​w​n​:​ ​{​m​e​s​s​a​g​e​}
+	 * @param {unknown} message
+	 */
+	wikiDrawFailed: RequiredParams<'message'>
+	/**
 	 * I​n​s​e​r​t​ ​t​o​g​g​l​e​ ​s​e​c​t​i​o​n
 	 */
 	richTextInsertToggle: string
@@ -24510,6 +24535,30 @@ export type TranslationFunctions = {
 	 * Insert divider
 	 */
 	richTextInsertDivider: () => LocalizedString
+	/**
+	 * Insert diagram
+	 */
+	richTextInsertDiagram: () => LocalizedString
+	/**
+	 * Insert equation
+	 */
+	richTextInsertMath: () => LocalizedString
+	/**
+	 * Preview
+	 */
+	richTextDrawnPreview: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	wikiDiagram: () => LocalizedString
+	/**
+	 * Equation
+	 */
+	wikiEquation: () => LocalizedString
+	/**
+	 * Can’t be drawn: {message}
+	 */
+	wikiDrawFailed: (arg: { message: unknown }) => LocalizedString
 	/**
 	 * Insert toggle section
 	 */
