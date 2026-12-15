@@ -7,7 +7,16 @@ import ItemEmailPreferences from './ItemEmailPreferences.svelte';
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
 
 describe('ItemEmailPreferences', () => {
-  const everything = { assigned: true, mentioned: true, watched: true, replies: true, roadmaps: true, retros: true };
+  const everything = {
+    assigned: true,
+    mentioned: true,
+    watched: true,
+    replies: true,
+    roadmaps: true,
+    wiki: true,
+    wikiAutoWatch: true,
+    retros: true,
+  };
 
   it('lists what can be emailed, as chosen', async () => {
     const xfetch = vi.fn(() => respond({ ...everything, mentioned: false }));
@@ -28,6 +37,22 @@ describe('ItemEmailPreferences', () => {
     await expect.element(work.getByLabelText('Status updates on roadmaps I follow or administer')).toBeInTheDocument();
     await expect.element(retros.getByLabelText(/When a retro I joined is completed/)).toBeInTheDocument();
     expect(work.getByLabelText(/When a retro I joined/).query()).toBeNull();
+  });
+
+  it('lets wiki changes and watching by default be turned off', async () => {
+    const xfetch = vi.fn(() => respond(everything));
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    render(ItemEmailPreferences, { xfetch, notifications, userId: 'u1' } as any);
+
+    const wiki = page.getByRole('group', { name: 'Wiki' });
+    await expect.element(wiki.getByLabelText(/Changes to wiki pages I watch/)).toBeChecked();
+    await userEvent.click(wiki.getByLabelText(/Watch the wiki pages I write/));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/notifications/email-preferences', {
+      method: 'PUT',
+      body: { ...everything, wikiAutoWatch: false },
+    });
   });
 
   it('saves a change', async () => {

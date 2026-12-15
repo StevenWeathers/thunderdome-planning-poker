@@ -78,6 +78,21 @@ func wikiAudience(users string, userID string, ref string) string {
 		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
 }
 
+// wikiTrashAudience is wikiAudience for a page that was deleted: those who could read it, as it is in the trash
+func wikiTrashAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki r ON r.id = wp.wiki_id
+		WHERE wp.id = ` + ref + `
+		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
+}
+
+// wikiNoticeAudience is the audience of a wiki notice whose type is the SQL expression typ: a deleted page's is that
+// of the trash, and every other the page's
+func wikiNoticeAudience(typ string, users string, userID string, ref string) string {
+	return `(CASE WHEN ` + typ + ` = '` + thunderdome.NotificationTypeWikiPageDeleted + `' THEN ` +
+		wikiTrashAudience(users, userID, ref) + ` ELSE ` + wikiAudience(users, userID, ref) + ` END)`
+}
+
 // audienceOf gets who may be told of a notice of the type
 func audienceOf(notificationType string) (audience, error) {
 	switch {
@@ -91,6 +106,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return itemAudience, nil
 	case slices.Contains(thunderdome.ProjectNotificationTypes, notificationType):
 		return projectAudience, nil
+	case notificationType == thunderdome.NotificationTypeWikiPageDeleted:
+		return wikiTrashAudience, nil
 	case slices.Contains(thunderdome.WikiNotificationTypes, notificationType):
 		return wikiAudience, nil
 	default:
@@ -124,7 +141,7 @@ func Notify(ctx context.Context, db Execer, notice Notice, userIDs []string) err
 		SELECT u.id, $3::text, $1::uuid, COALESCE(NULLIF($7, '')::uuid, '00000000-0000-0000-0000-000000000000'), $4::jsonb,
 			COALESCE(u.email, '') <> '' AND u.verified AND u.disabled IS NOT TRUE AND COALESCE((
 				SELECT CASE $6::text WHEN 'assigned' THEN p.assigned WHEN 'mentioned' THEN p.mentioned
-					WHEN 'replies' THEN p.replies ELSE p.watched END
+					WHEN 'replies' THEN p.replies WHEN 'wiki' THEN p.wiki ELSE p.watched END
 				FROM thunderdome.user_item_email_preference p WHERE p.user_id = u.id), true)
 		FROM thunderdome.users u
 		WHERE u.id = ANY($5::text[]::uuid[]) AND u.id IS DISTINCT FROM NULLIF($2, '')::uuid AND u.type <> 'GUEST'

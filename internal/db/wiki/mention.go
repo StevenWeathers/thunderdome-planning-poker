@@ -65,41 +65,46 @@ func (s *Service) Mentionable(ctx context.Context, scope thunderdome.WikiScope) 
 	return people, nil
 }
 
-// notifyMentioned tells the people a save mentioned that the version before it didn't. The page is saved by then, so
-// a failure is logged rather than returned.
-func (s *Service) notifyMentioned(ctx context.Context, pageID string, actorID string, version int, body string) {
+// notifyMentioned tells the people a save mentioned that the version before it didn't, and gets who they are. The page
+// is saved by then, so a failure is logged rather than returned.
+func (s *Service) notifyMentioned(ctx context.Context, pageID string, actorID string, version int, body string,
+) []string {
 	mentioned := notification.Mentioned(body, thunderdome.WikiMaxMentions)
 	if len(mentioned) == 0 {
-		return
+		return nil
 	}
-	if err := s.sendMentioned(ctx, pageID, actorID, version, mentioned); err != nil {
+	told, err := s.sendMentioned(ctx, pageID, actorID, version, mentioned)
+	if err != nil {
 		s.Logger.Ctx(ctx).Error("notify wiki mentions error", zap.Error(err), zap.String("wiki_page_id", pageID))
 	}
+
+	return told
 }
 
 func (s *Service) sendMentioned(ctx context.Context, pageID string, actorID string, version int,
 	mentioned []string,
-) error {
+) ([]string, error) {
 	var before string
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT body_html FROM thunderdome.wiki_page_version WHERE page_id = $1 AND version = $2`, pageID, version-1,
 	).Scan(&before)
 	// a new page has none before it
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("get previous wiki page version error: %w", err)
+		return nil, fmt.Errorf("get previous wiki page version error: %w", err)
 	}
 	mentioned = notification.Without(mentioned, notification.Mentioned(before, thunderdome.WikiMaxMentions))
 	if len(mentioned) == 0 {
-		return nil
+		return nil, nil
 	}
+	s.autoWatch(ctx, pageID, mentioned)
 
 	notice, err := s.pageNotice(ctx, pageID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	notice.Type, notice.ActorID = thunderdome.NotificationTypeWikiMentioned, actorID
 
-	return notification.Notify(ctx, s.DB, notice, mentioned)
+	return mentioned, notification.Notify(ctx, s.DB, notice, mentioned)
 }
 
 // pageNotice is a notification about a page, its type and actor left to be filled. It carries the page's owner and

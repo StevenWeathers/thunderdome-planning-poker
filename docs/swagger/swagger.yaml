@@ -2780,6 +2780,13 @@ definitions:
       target:
         $ref: '#/definitions/thunderdome.WikiTarget'
     type: object
+  http.wikiWatchRequestBody:
+    properties:
+      includeChildren:
+        description: IncludeChildren is whether the pages under the page are watched
+          too
+        type: boolean
+    type: object
   integration.Descriptor:
     properties:
       accountRequired:
@@ -4167,6 +4174,13 @@ definitions:
           or administers
         type: boolean
       watched:
+        type: boolean
+      wiki:
+        description: Wiki is the changes to the wiki pages a person watches
+        type: boolean
+      wikiAutoWatch:
+        description: WikiAutoWatch is whether a person starts watching the wiki pages
+          they write, comment on or are mentioned in
         type: boolean
     type: object
   thunderdome.ItemFlag:
@@ -7817,6 +7831,15 @@ definitions:
         type: string
       version:
         type: integer
+    type: object
+  thunderdome.WikiPageWatchEntry:
+    properties:
+      id:
+        type: string
+      includeChildren:
+        type: boolean
+      title:
+        type: string
     type: object
   thunderdome.WikiSearchResult:
     properties:
@@ -55148,6 +55171,136 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Search User Wiki Pages
+      tags:
+      - wiki
+  /users/{userId}/wiki-watches:
+    get:
+      description: get the pages a user watches, of every wiki, those they can still
+        read
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiPageWatchEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Wiki Watches
+      tags:
+      - wiki
+  /users/{userId}/wiki-watches/{pageId}:
+    delete:
+      consumes:
+      - application/json
+      description: |-
+        starts the user watching a page, to be notified when it is saved, commented on, moved or deleted, and
+        with includeChildren the pages under it too. DELETE stops watching. Viewers can.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether to watch the pages under it too
+        in: body
+        name: watch
+        schema:
+          $ref: '#/definitions/http.wikiWatchRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Wiki Page
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        starts the user watching a page, to be notified when it is saved, commented on, moved or deleted, and
+        with includeChildren the pages under it too. DELETE stops watching. Viewers can.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether to watch the pages under it too
+        in: body
+        name: watch
+        schema:
+          $ref: '#/definitions/http.wikiWatchRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Wiki Page
       tags:
       - wiki
   /users/{userId}/work-items:

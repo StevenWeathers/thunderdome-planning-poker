@@ -54,7 +54,8 @@ func TestWorkItemEmailNotifications(t *testing.T) {
 	t.Run("preferences default to everything and can be saved", func(t *testing.T) {
 		prefs, err := notifications.GetItemEmailPreferences(ctx, verified)
 		require.NoError(t, err)
-		assert.Equal(t, thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Retros: true}, prefs)
+		assert.Equal(t, thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true,
+			Wiki: true, WikiAutoWatch: true, Retros: true}, prefs)
 
 		prefs, err = notifications.GetItemEmailPreferences(ctx, optedOut)
 		require.NoError(t, err)

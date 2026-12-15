@@ -150,3 +150,19 @@ func TestCheckinEmailSummary(t *testing.T) {
 		})
 	}
 }
+
+func TestWikiWatchEmail(t *testing.T) {
+	s := &Service{Config: &Config{AppURL: "https://example.com/"}}
+	for _, kind := range []string{
+		thunderdome.NotificationTypeWikiPageUpdated, thunderdome.NotificationTypeWikiPageCommented,
+		thunderdome.NotificationTypeWikiPageMoved, thunderdome.NotificationTypeWikiPageDeleted,
+	} {
+		t.Run(kind, func(t *testing.T) {
+			// with mail turned off the email is built and nothing is sent
+			err := s.sendWikiNotification(thunderdome.QueuedItemEmail{
+				Type: kind, UserName: "A", UserEmail: "a@example.com", PageID: "g", PageTitle: "Plans", OwnerOrgID: "o",
+			})
+			assert.NoError(t, err)
+		})
+	}
+}

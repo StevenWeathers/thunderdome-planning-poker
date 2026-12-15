@@ -128,6 +128,8 @@ func TestWikiMentions(t *testing.T) {
 			thunderdome.WikiPageInput{Title: "Notes", BodyHTML: mentions(member)})
 		require.NoError(t, err)
 		forget()
+		// being mentioned starts watching, whose notices are tested elsewhere
+		exec(`DELETE FROM thunderdome.wiki_page_watcher`)
 
 		require.NoError(t, svc.UpdatePage(ctx, wikiID, pageID, author, 1,
 			thunderdome.WikiPageInput{Title: "Notes", BodyHTML: mentions(member) + "<p>more</p>"}))
@@ -147,6 +149,8 @@ func TestWikiMentions(t *testing.T) {
 		assert.Equal(t, teamID, queued[0].OwnerTeamID)
 		assert.Equal(t, orgID, queued[0].OwnerOrgID)
 
+		// those mentioned started watching the page, who are told of its deletion, which isn't what is tested here
+		exec(`DELETE FROM thunderdome.wiki_page_watcher`)
 		require.NoError(t, svc.DeletePage(ctx, wikiID, pageID, author, true))
 		assert.Empty(t, told())
 		exec(`UPDATE thunderdome.notification SET email_last_attempt_date = NULL`)

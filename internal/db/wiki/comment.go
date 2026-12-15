@@ -115,7 +115,15 @@ func (s *Service) ListComments(ctx context.Context, wikiID string, pageID string
 func (s *Service) AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string,
 	parentID string,
 ) error {
-	return s.comments(false).Add(ctx, wikiID, pageID, userID, html, parentID)
+	if err := s.comments(false).Add(ctx, wikiID, pageID, userID, html, parentID); err != nil {
+		return err
+	}
+	mentioned := notification.Mentioned(html, thunderdome.CommentMaxMentions)
+	s.autoWatch(ctx, pageID, append([]string{userID}, mentioned...))
+	// those mentioned were told of that already
+	s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageCommented, pageID, userID, false, mentioned)
+
+	return nil
 }
 
 // EditComment changes a comment for its writer or a moderator

@@ -8872,6 +8872,22 @@ type RootTranslation = {
 	 */
 	wikiFavoriteError: string
 	/**
+	 * W​a​t​c​h​ ​p​a​g​e
+	 */
+	wikiWatch: string
+	/**
+	 * W​a​t​c​h​ ​p​a​g​e​ ​a​n​d​ ​s​u​b​ ​p​a​g​e​s
+	 */
+	wikiWatchWithChildren: string
+	/**
+	 * S​t​o​p​ ​w​a​t​c​h​i​n​g​ ​p​a​g​e
+	 */
+	wikiUnwatch: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​w​h​e​t​h​e​r​ ​y​o​u​ ​w​a​t​c​h​ ​t​h​e​ ​p​a​g​e​.
+	 */
+	wikiWatchError: string
+	/**
 	 * N​o​ ​c​o​m​m​e​n​t​s​ ​o​n​ ​t​h​i​s​ ​p​a​g​e​ ​y​e​t​.
 	 */
 	wikiCommentsEmpty: string
@@ -9975,6 +9991,18 @@ type RootTranslation = {
 	 */
 	itemEmailGroupRetros: string
 	/**
+	 * W​i​k​i
+	 */
+	itemEmailGroupWiki: string
+	/**
+	 * C​h​a​n​g​e​s​ ​t​o​ ​w​i​k​i​ ​p​a​g​e​s​ ​I​ ​w​a​t​c​h​,​ ​s​u​c​h​ ​a​s​ ​s​a​v​e​s​,​ ​c​o​m​m​e​n​t​s​,​ ​m​o​v​e​s​ ​a​n​d​ ​d​e​l​e​t​i​o​n​s
+	 */
+	itemEmailWiki: string
+	/**
+	 * W​a​t​c​h​ ​t​h​e​ ​w​i​k​i​ ​p​a​g​e​s​ ​I​ ​w​r​i​t​e​,​ ​c​o​m​m​e​n​t​ ​o​n​ ​o​r​ ​a​m​ ​m​e​n​t​i​o​n​e​d​ ​i​n
+	 */
+	itemEmailWikiAutoWatch: string
+	/**
 	 * E​r​r​o​r​ ​r​e​t​r​i​e​v​i​n​g​ ​y​o​u​r​ ​e​m​a​i​l​ ​p​r​e​f​e​r​e​n​c​e​s
 	 */
 	itemEmailLoadError: string
@@ -9996,6 +10024,26 @@ type RootTranslation = {
 	 * @param {string} actor
 	 */
 	notificationItemReply: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​s​a​v​e​d​ ​c​h​a​n​g​e​s​ ​t​o​ ​a​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationWikiPageUpdated: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationWikiPageCommented: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​m​o​v​e​d​ ​a​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationWikiPageMoved: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​d​e​l​e​t​e​d​ ​a​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​w​a​t​c​h
+	 * @param {string} actor
+	 */
+	notificationWikiPageDeleted: RequiredParams<'actor'>
 	/**
 	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​y​o​u​ ​w​a​t​c​h
 	 * @param {string} actor
@@ -24513,6 +24561,22 @@ export type TranslationFunctions = {
 	 */
 	wikiFavoriteError: () => LocalizedString
 	/**
+	 * Watch page
+	 */
+	wikiWatch: () => LocalizedString
+	/**
+	 * Watch page and sub pages
+	 */
+	wikiWatchWithChildren: () => LocalizedString
+	/**
+	 * Stop watching page
+	 */
+	wikiUnwatch: () => LocalizedString
+	/**
+	 * Couldn't change whether you watch the page.
+	 */
+	wikiWatchError: () => LocalizedString
+	/**
 	 * No comments on this page yet.
 	 */
 	wikiCommentsEmpty: () => LocalizedString
@@ -25585,6 +25649,18 @@ export type TranslationFunctions = {
 	 */
 	itemEmailGroupRetros: () => LocalizedString
 	/**
+	 * Wiki
+	 */
+	itemEmailGroupWiki: () => LocalizedString
+	/**
+	 * Changes to wiki pages I watch, such as saves, comments, moves and deletions
+	 */
+	itemEmailWiki: () => LocalizedString
+	/**
+	 * Watch the wiki pages I write, comment on or am mentioned in
+	 */
+	itemEmailWikiAutoWatch: () => LocalizedString
+	/**
 	 * Error retrieving your email preferences
 	 */
 	itemEmailLoadError: () => LocalizedString
@@ -25604,6 +25680,22 @@ export type TranslationFunctions = {
 	 * {actor} replied to your comment
 	 */
 	notificationItemReply: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} saved changes to a wiki page you watch
+	 */
+	notificationWikiPageUpdated: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} commented on a wiki page you watch
+	 */
+	notificationWikiPageCommented: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} moved a wiki page you watch
+	 */
+	notificationWikiPageMoved: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} deleted a wiki page you watch
+	 */
+	notificationWikiPageDeleted: (arg: { actor: string }) => LocalizedString
 	/**
 	 * {actor} commented on a work item you watch
 	 */
