@@ -9571,6 +9571,179 @@ type RootTranslation = {
 	 */
 	notificationWikiPageReviewDue: string
 	/**
+	 * S​i​g​n​-​o​f​f
+	 */
+	wikiApproval: string
+	/**
+	 * D​r​a​f​t
+	 */
+	wikiApprovalStatusDraft: string
+	/**
+	 * I​n​ ​r​e​v​i​e​w
+	 */
+	wikiApprovalStatusInReview: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	wikiApprovalStatusApproved: string
+	/**
+	 * C​h​a​n​g​e​s​ ​r​e​q​u​e​s​t​e​d
+	 */
+	wikiApprovalStatusChangesRequested: string
+	/**
+	 * C​h​a​n​g​e​d​ ​s​i​n​c​e​ ​a​p​p​r​o​v​a​l
+	 */
+	wikiApprovalChanged: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​s​i​g​n​-​o​f​f
+	 */
+	wikiApprovalSetup: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​r​e​v​i​e​w
+	 */
+	wikiApprovalRequest: string
+	/**
+	 * A​s​k​ ​a​g​a​i​n
+	 */
+	wikiApprovalRequestAgain: string
+	/**
+	 * T​h​e​ ​r​e​v​i​e​w​e​r​s​ ​h​a​v​e​ ​b​e​e​n​ ​a​s​k​e​d​.
+	 */
+	wikiApprovalRequested: string
+	/**
+	 * M​a​n​a​g​e​ ​r​e​v​i​e​w​e​r​s
+	 */
+	wikiApprovalManage: string
+	/**
+	 * R​e​v​i​e​w​e​r​s
+	 */
+	wikiApprovalReviewers: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​o​ ​s​i​g​n​s​ ​t​h​i​s​ ​p​a​g​e​ ​o​f​f​.​ ​T​h​e​y​ ​a​r​e​ ​n​o​t​i​f​i​e​d​ ​w​h​e​n​ ​a​s​k​e​d​,​ ​a​n​d​ ​d​e​c​i​d​e​ ​o​n​ ​t​h​e​ ​v​e​r​s​i​o​n​ ​t​h​e​y​ ​r​e​a​d​.
+	 */
+	wikiApprovalReviewersHint: string
+	/**
+	 * N​o​ ​o​n​e​ ​h​a​s​ ​b​e​e​n​ ​a​s​k​e​d​ ​t​o​ ​s​i​g​n​ ​t​h​i​s​ ​p​a​g​e​ ​o​f​f​.
+	 */
+	wikiApprovalNoReviewers: string
+	/**
+	 * N​o​t​ ​d​e​c​i​d​e​d
+	 */
+	wikiApprovalNoDecision: string
+	/**
+	 * A​p​p​r​o​v​e
+	 */
+	wikiApprovalApprove: string
+	/**
+	 * R​e​q​u​e​s​t​ ​c​h​a​n​g​e​s
+	 */
+	wikiApprovalRequestChanges: string
+	/**
+	 * C​o​m​m​e​n​t
+	 */
+	wikiApprovalComment: string
+	/**
+	 * S​a​y​ ​w​h​a​t​ ​n​e​e​d​s​ ​t​o​ ​c​h​a​n​g​e​.
+	 */
+	wikiApprovalCommentRequired: string
+	/**
+	 * S​e​n​d​ ​d​e​c​i​s​i​o​n
+	 */
+	wikiApprovalSubmit: string
+	/**
+	 * Y​o​u​r​ ​d​e​c​i​s​i​o​n​ ​w​a​s​ ​s​a​v​e​d​.
+	 */
+	wikiApprovalDecided: string
+	/**
+	 * S​i​g​n​-​o​f​f​ ​h​i​s​t​o​r​y
+	 */
+	wikiApprovalHistory: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	wikiApprovalDecisionApproved: string
+	/**
+	 * R​e​q​u​e​s​t​e​d​ ​c​h​a​n​g​e​s
+	 */
+	wikiApprovalDecisionChanges: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+	 * @param {unknown} version
+	 */
+	wikiApprovalVersion: RequiredParams<'version'>
+	/**
+	 * N​o​ ​l​o​n​g​e​r​ ​c​o​u​n​t​s​,​ ​t​h​e​ ​p​a​g​e​ ​c​h​a​n​g​e​d​ ​s​i​n​c​e
+	 */
+	wikiApprovalStale: string
+	/**
+	 * A​p​p​r​o​v​a​l​ ​n​e​e​d​s
+	 */
+	wikiApprovalRule: string
+	/**
+	 * E​v​e​r​y​ ​r​e​v​i​e​w​e​r
+	 */
+	wikiApprovalRuleAll: string
+	/**
+	 * A​t​ ​l​e​a​s​t​ ​t​h​i​s​ ​m​a​n​y​ ​r​e​v​i​e​w​e​r​s
+	 */
+	wikiApprovalRuleMin: string
+	/**
+	 * R​e​v​i​e​w​e​r​s​ ​n​e​e​d​e​d
+	 */
+	wikiApprovalMin: string
+	/**
+	 * E​d​i​t​s​ ​t​h​a​t​ ​l​e​a​v​e​ ​d​e​c​i​s​i​o​n​s​ ​s​t​a​n​d​i​n​g
+	 */
+	wikiApprovalTolerance: string
+	/**
+	 * A​ ​s​a​v​e​ ​t​h​a​t​ ​c​h​a​n​g​e​s​ ​t​h​e​ ​t​e​x​t​ ​b​y​ ​n​o​ ​m​o​r​e​ ​t​h​a​n​ ​t​h​i​s​ ​m​a​n​y​ ​c​h​a​r​a​c​t​e​r​s​ ​k​e​e​p​s​ ​t​h​e​ ​d​e​c​i​s​i​o​n​s​.​ ​0​ ​m​e​a​n​s​ ​a​n​y​ ​e​d​i​t​ ​t​a​k​e​s​ ​t​h​e​m​ ​b​a​c​k​.
+	 */
+	wikiApprovalToleranceHint: string
+	/**
+	 * R​e​m​o​v​e​ ​e​v​e​r​y​ ​r​e​v​i​e​w​e​r​ ​t​o​ ​e​n​d​ ​t​h​e​ ​s​i​g​n​-​o​f​f​.
+	 */
+	wikiApprovalEnd: string
+	/**
+	 * T​h​e​ ​r​e​v​i​e​w​e​r​s​ ​w​e​r​e​ ​s​a​v​e​d​.
+	 */
+	wikiApprovalSaved: string
+	/**
+	 * T​h​e​ ​s​i​g​n​-​o​f​f​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​u​p​d​a​t​e​d​ ​(​{​c​o​d​e​}​)​.
+	 * @param {unknown} code
+	 */
+	wikiApprovalError: RequiredParams<'code'>
+	/**
+	 * S​i​g​n​-​o​f​f​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiApprovalSubscription: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​w​a​s​ ​s​a​v​e​d​ ​s​i​n​c​e​ ​y​o​u​ ​r​e​a​d​ ​i​t​.​ ​R​e​l​o​a​d​ ​i​t​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​n​e​w​ ​v​e​r​s​i​o​n​.
+	 */
+	wikiApprovalPageChanged: string
+	/**
+	 * S​i​g​n​-​o​f​f
+	 */
+	wikiApprovalFilter: string
+	/**
+	 * A​n​y
+	 */
+	wikiApprovalAny: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​o​f​f​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 * @param {unknown} actor
+	 */
+	notificationWikiApprovalRequested: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 * @param {unknown} actor
+	 */
+	notificationWikiApprovalApproved: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 * @param {unknown} actor
+	 */
+	notificationWikiApprovalChanges: RequiredParams<'actor'>
+	/**
 	 * L​a​s​t​ ​u​p​d​a​t​e​d​ ​{​d​a​t​e​}
 	 * @param {string} date
 	 */
@@ -15055,6 +15228,14 @@ type RootTranslation = {
 	 * W​i​k​i​ ​p​a​g​e​ ​r​e​s​t​o​r​e​d
 	 */
 	projectWebhookEventWikiPageRestored: string
+	/**
+	 * W​i​k​i​ ​s​i​g​n​-​o​f​f​ ​r​e​q​u​e​s​t​e​d
+	 */
+	projectWebhookEventWikiApprovalRequested: string
+	/**
+	 * W​i​k​i​ ​s​i​g​n​-​o​f​f​ ​d​e​c​i​d​e​d
+	 */
+	projectWebhookEventWikiApprovalDecided: string
 	/**
 	 * W​e​b​h​o​o​k​ ​a​d​d​r​e​s​s
 	 */
@@ -26112,6 +26293,174 @@ export type TranslationFunctions = {
 	 */
 	notificationWikiPageReviewDue: () => LocalizedString
 	/**
+	 * Sign-off
+	 */
+	wikiApproval: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	wikiApprovalStatusDraft: () => LocalizedString
+	/**
+	 * In review
+	 */
+	wikiApprovalStatusInReview: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	wikiApprovalStatusApproved: () => LocalizedString
+	/**
+	 * Changes requested
+	 */
+	wikiApprovalStatusChangesRequested: () => LocalizedString
+	/**
+	 * Changed since approval
+	 */
+	wikiApprovalChanged: () => LocalizedString
+	/**
+	 * Ask for sign-off
+	 */
+	wikiApprovalSetup: () => LocalizedString
+	/**
+	 * Ask for review
+	 */
+	wikiApprovalRequest: () => LocalizedString
+	/**
+	 * Ask again
+	 */
+	wikiApprovalRequestAgain: () => LocalizedString
+	/**
+	 * The reviewers have been asked.
+	 */
+	wikiApprovalRequested: () => LocalizedString
+	/**
+	 * Manage reviewers
+	 */
+	wikiApprovalManage: () => LocalizedString
+	/**
+	 * Reviewers
+	 */
+	wikiApprovalReviewers: () => LocalizedString
+	/**
+	 * Choose who signs this page off. They are notified when asked, and decide on the version they read.
+	 */
+	wikiApprovalReviewersHint: () => LocalizedString
+	/**
+	 * No one has been asked to sign this page off.
+	 */
+	wikiApprovalNoReviewers: () => LocalizedString
+	/**
+	 * Not decided
+	 */
+	wikiApprovalNoDecision: () => LocalizedString
+	/**
+	 * Approve
+	 */
+	wikiApprovalApprove: () => LocalizedString
+	/**
+	 * Request changes
+	 */
+	wikiApprovalRequestChanges: () => LocalizedString
+	/**
+	 * Comment
+	 */
+	wikiApprovalComment: () => LocalizedString
+	/**
+	 * Say what needs to change.
+	 */
+	wikiApprovalCommentRequired: () => LocalizedString
+	/**
+	 * Send decision
+	 */
+	wikiApprovalSubmit: () => LocalizedString
+	/**
+	 * Your decision was saved.
+	 */
+	wikiApprovalDecided: () => LocalizedString
+	/**
+	 * Sign-off history
+	 */
+	wikiApprovalHistory: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	wikiApprovalDecisionApproved: () => LocalizedString
+	/**
+	 * Requested changes
+	 */
+	wikiApprovalDecisionChanges: () => LocalizedString
+	/**
+	 * Version {version}
+	 */
+	wikiApprovalVersion: (arg: { version: unknown }) => LocalizedString
+	/**
+	 * No longer counts, the page changed since
+	 */
+	wikiApprovalStale: () => LocalizedString
+	/**
+	 * Approval needs
+	 */
+	wikiApprovalRule: () => LocalizedString
+	/**
+	 * Every reviewer
+	 */
+	wikiApprovalRuleAll: () => LocalizedString
+	/**
+	 * At least this many reviewers
+	 */
+	wikiApprovalRuleMin: () => LocalizedString
+	/**
+	 * Reviewers needed
+	 */
+	wikiApprovalMin: () => LocalizedString
+	/**
+	 * Edits that leave decisions standing
+	 */
+	wikiApprovalTolerance: () => LocalizedString
+	/**
+	 * A save that changes the text by no more than this many characters keeps the decisions. 0 means any edit takes them back.
+	 */
+	wikiApprovalToleranceHint: () => LocalizedString
+	/**
+	 * Remove every reviewer to end the sign-off.
+	 */
+	wikiApprovalEnd: () => LocalizedString
+	/**
+	 * The reviewers were saved.
+	 */
+	wikiApprovalSaved: () => LocalizedString
+	/**
+	 * The sign-off could not be updated ({code}).
+	 */
+	wikiApprovalError: (arg: { code: unknown }) => LocalizedString
+	/**
+	 * Sign-off needs a subscription.
+	 */
+	wikiApprovalSubscription: () => LocalizedString
+	/**
+	 * The page was saved since you read it. Reload it to read the new version.
+	 */
+	wikiApprovalPageChanged: () => LocalizedString
+	/**
+	 * Sign-off
+	 */
+	wikiApprovalFilter: () => LocalizedString
+	/**
+	 * Any
+	 */
+	wikiApprovalAny: () => LocalizedString
+	/**
+	 * {actor} asked you to sign off a wiki page
+	 */
+	notificationWikiApprovalRequested: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} approved a wiki page
+	 */
+	notificationWikiApprovalApproved: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} asked for changes to a wiki page
+	 */
+	notificationWikiApprovalChanges: (arg: { actor: unknown }) => LocalizedString
+	/**
 	 * Last updated {date}
 	 */
 	wikiShareUpdated: (arg: { date: string }) => LocalizedString
@@ -31363,6 +31712,14 @@ export type TranslationFunctions = {
 	 * Wiki page restored
 	 */
 	projectWebhookEventWikiPageRestored: () => LocalizedString
+	/**
+	 * Wiki sign-off requested
+	 */
+	projectWebhookEventWikiApprovalRequested: () => LocalizedString
+	/**
+	 * Wiki sign-off decided
+	 */
+	projectWebhookEventWikiApprovalDecided: () => LocalizedString
 	/**
 	 * Webhook address
 	 */

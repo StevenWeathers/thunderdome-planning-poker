@@ -133,6 +133,13 @@ export const notificationTypes: Record<string, NotificationType> = {
   WIKI_PAGE_DELETED: wikiPage((LL, actor) => LL.notificationWikiPageDeleted({ actor })),
   // the owner of a page whose review date has come, so there is no one who did it
   WIKI_PAGE_REVIEW_DUE: wikiPage(LL => LL.notificationWikiPageReviewDue()),
+  // a reviewer asked to sign a page off, and the answer to those who asked
+  WIKI_APPROVAL_REQUESTED: wikiPage((LL, actor) => LL.notificationWikiApprovalRequested({ actor })),
+  WIKI_APPROVAL_DECIDED: wikiPage((LL, actor, data) =>
+    data.decision === 'approved'
+      ? LL.notificationWikiApprovalApproved({ actor })
+      : LL.notificationWikiApprovalChanges({ actor }),
+  ),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

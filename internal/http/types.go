@@ -1394,6 +1394,12 @@ type WikiDataSvc interface {
 	SetPageLabels(ctx context.Context, wikiID string, pageID string, labelIDs []string) error
 	SetPageOwner(ctx context.Context, wikiID string, pageID string, ownerID string) error
 	SetPageReviewDate(ctx context.Context, wikiID string, pageID string, date string) error
+	// GetApproval gets who signs a page off and what they decided, SetApproval chooses them and the rule, RequestApproval
+	// asks them and DecideApproval is a reviewer's answer on the version of the page they read
+	GetApproval(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiApproval, error)
+	SetApproval(ctx context.Context, wikiID string, pageID string, userID string, settings thunderdome.WikiApprovalSettings) error
+	RequestApproval(ctx context.Context, wikiID string, pageID string, userID string) error
+	DecideApproval(ctx context.Context, wikiID string, pageID string, userID string, input thunderdome.WikiApprovalDecisionInput) error
 	SetPageWatch(ctx context.Context, userID string, viewerID string, pageID string, watch thunderdome.WikiPageWatch) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error

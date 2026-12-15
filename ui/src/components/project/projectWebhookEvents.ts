@@ -13,6 +13,8 @@ export const webhookEvents = [
   'wiki.page_moved',
   'wiki.page_deleted',
   'wiki.page_restored',
+  'wiki.approval_requested',
+  'wiki.approval_decided',
 ] as const;
 
 export type WebhookEvent = (typeof webhookEvents)[number];

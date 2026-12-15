@@ -197,6 +197,10 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 		summary = "%s deleted the wiki page %s, which you watch."
 	case thunderdome.NotificationTypeWikiPageReviewDue:
 		summary = "The wiki page %[2]s, which you own, is due for review."
+	case thunderdome.NotificationTypeWikiApprovalRequested:
+		summary = "%s asked you to sign off the wiki page %s."
+	case thunderdome.NotificationTypeWikiApprovalDecided:
+		summary = "%s made a decision on the sign off of the wiki page %s."
 	}
 	emailBody, err := s.generateBody(
 		hermes.Body{
