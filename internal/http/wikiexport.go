@@ -1,0 +1,202 @@
+package http
+
+import (
+	"archive/zip"
+	"context"
+	"mime"
+	"net/http"
+	"strings"
+	"time"
+
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiexport"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// exportTimeout is how long a wiki export may take to be written
+const exportTimeout = 30 * time.Minute
+
+// wikiExportMarkdown gets a page's Markdown, which a rich text page is converted to as its download is
+func (s *Service) wikiExportMarkdown(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, string, error) {
+	page, err := s.WikiDataSvc.GetPage(ctx, wikiID, pageID)
+	if err != nil {
+		return nil, "", err
+	}
+	if page.Format == thunderdome.WikiFormatMarkdown {
+		return page, page.Markdown, nil
+	}
+	source, _, err := s.WikiDataSvc.ToMarkdown(page.BodyHTML)
+
+	return page, source, err
+}
+
+// handleWikiExport downloads a wiki, or a page and those below it, as a zip of Markdown files
+//
+//	@Summary		Export Wiki as Zip
+//	@Description	download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+//	@Description	a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+//	@Description	and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+//	@Description	images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+//	@Description	and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+//	@Description	Anyone who can read the wiki can export a page, only its admins the whole wiki.
+//	@Tags			wiki
+//	@Produce		application/zip
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			pageId			query		string	false	"the page to export with those below it, the whole wiki without"
+//	@Success		200				{file}		file
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		413				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/export [get]
+//	@Router			/teams/{teamId}/wiki/export [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/export [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/export [get]
+//	@Router			/organizations/{orgId}/wiki/export [get]
+func (s *Service) handleWikiExport(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		ctx := r.Context()
+		rootID := r.URL.Query().Get("pageId")
+		if rootID != "" {
+			if err := validate.Var(rootID, "uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageInvalid.Error()))
+				return
+			}
+		} else if !access.admin {
+			s.wikiFailure(w, r, "export wiki", thunderdome.ErrWikiPageForbidden)
+			return
+		}
+
+		wikiID, err := s.WikiDataSvc.WikiID(ctx, access.scope)
+		if err == nil && wikiID == "" {
+			err = thunderdome.ErrWikiPageNotFound
+		}
+		var pages []*thunderdome.WikiPageSummary
+		if err == nil {
+			pages, err = s.WikiDataSvc.ListPages(ctx, wikiID)
+		}
+		if err != nil {
+			s.wikiFailure(w, r, "export wiki", err)
+			return
+		}
+		entries := wikiexport.Layout(pages, rootID)
+		if len(entries) == 0 {
+			s.wikiFailure(w, r, "export wiki", thunderdome.ErrWikiPageNotFound)
+			return
+		}
+
+		// what it would take is known before anything is sent, as a zip cut short can't be told from a whole one by
+		// the person downloading it. Pages are read again as they are written, as holding them all would take as
+		// much as the limit.
+		total := int64(0)
+		refs := make(map[string]bool)
+		var refIDs []string
+		for _, entry := range entries {
+			_, source, err := s.wikiExportMarkdown(ctx, wikiID, entry.Page.ID)
+			if err != nil {
+				s.wikiFailure(w, r, "export wiki", err)
+				return
+			}
+			total += int64(len(source))
+			for _, id := range wikiexport.FileRefs(source) {
+				if !refs[id] {
+					refs[id] = true
+					refIDs = append(refIDs, id)
+				}
+			}
+		}
+		files, err := s.WikiDataSvc.ExportFiles(ctx, wikiID, refIDs)
+		if err != nil {
+			s.wikiFailure(w, r, "export wiki", err)
+			return
+		}
+		paths := wikiexport.Paths{Pages: make(map[string]string, len(entries)), Files: make(map[string]string, len(files))}
+		for _, file := range files {
+			total += file.Size
+			paths.Files[file.ID] = wikiexport.FilePath(file)
+		}
+		if total > thunderdome.WikiExportMaxBytes {
+			s.Failure(w, r, http.StatusRequestEntityTooLarge, Errorf(EINVALID, thunderdome.ErrWikiExportTooLarge.Error()))
+			return
+		}
+		for _, entry := range entries {
+			paths.Pages[entry.Page.ID] = entry.Path
+		}
+
+		fileName := "wiki"
+		if rootID != "" {
+			fileName = entries[0].Page.Title
+		}
+		fileName = strings.TrimSpace(unsafeFileName.ReplaceAllString(fileName, "-"))
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Now().Add(exportTimeout))
+		h := w.Header()
+		h.Set("Content-Type", "application/zip")
+		h.Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName + ".zip"}))
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("Cache-Control", "private, no-store")
+		w.WriteHeader(http.StatusOK)
+
+		if err := s.writeWikiExport(ctx, w, wikiID, entries, files, paths); err != nil {
+			// the status is sent, so all that can be done is to leave the zip without its end, which can't be opened
+			s.Logger.Ctx(ctx).Error("write wiki export error", zap.Error(err),
+				zap.String("path", sanitizeUserInputForLogs(r.URL.Path)))
+		}
+	}
+}
+
+// writeWikiExport writes the pages, then the images and files they use, one at a time
+func (s *Service) writeWikiExport(ctx context.Context, w http.ResponseWriter, wikiID string, entries []wikiexport.Entry,
+	files []*thunderdome.WikiExportFile, paths wikiexport.Paths,
+) error {
+	archive := zip.NewWriter(w)
+	for _, entry := range entries {
+		page, source, err := s.wikiExportMarkdown(ctx, wikiID, entry.Page.ID)
+		if err != nil {
+			return err
+		}
+		out, err := archive.Create(entry.Path)
+		if err != nil {
+			return err
+		}
+		text := wikiexport.FrontMatter(page.Title, page.Icon) + wikiexport.Rewrite(source, entry.Path, paths)
+		if _, err := out.Write([]byte(text)); err != nil {
+			return err
+		}
+	}
+
+	for _, file := range files {
+		var data []byte
+		if file.Image {
+			image, err := s.WikiDataSvc.GetImage(ctx, wikiID, file.ID)
+			if err != nil {
+				return err
+			}
+			data = image.Data
+		} else {
+			var err error
+			if _, data, err = s.WikiDataSvc.GetAttachment(ctx, wikiID, file.ID); err != nil {
+				return err
+			}
+		}
+		out, err := archive.Create(paths.Files[file.ID])
+		if err != nil {
+			return err
+		}
+		if _, err := out.Write(data); err != nil {
+			return err
+		}
+	}
+
+	return archive.Close()
+}

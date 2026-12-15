@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { crc32 } from "node:zlib";
 import { expect, test } from "@fixtures/test-setup";
 import { LoginPage } from "@fixtures/pages/login-page";
@@ -87,6 +88,61 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     ]);
   });
 
+  test("the wiki, or a page with its subpages, is exported as a zip of Markdown", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `e${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WE ${run}`, `wiki-export-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Export Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WEX', $1, $2) RETURNING id`,
+      [`Wiki Export ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+    await wiki.addSubpageButton.click();
+    await wiki.write("Onboarding", "Your first day");
+    await wiki.addPageButton.click();
+    await wiki.write("Decisions", "What we decided");
+
+    // the names of the files are in the zip as they are, whatever is done to what is in them
+    const names = (zip: Buffer) =>
+      Array.from(zip.toString("latin1").matchAll(/[\w ]+(?:\/[\w ]+)?\.md/g)).map(
+        (found) => found[0],
+      );
+
+    const whole = await page.request.get(`/api/projects/${projectId}/wiki/export`);
+    expect(whole.status()).toBe(200);
+    expect(whole.headers()["content-type"]).toBe("application/zip");
+    expect(whole.headers()["content-disposition"]).toContain("wiki.zip");
+    const wholeNames = names(await whole.body());
+    expect(wholeNames).toContain("Handbook.md");
+    expect(wholeNames).toContain("Handbook/Onboarding.md");
+    expect(wholeNames).toContain("Decisions.md");
+
+    await wiki.link("Handbook").click();
+    await wiki.moreMenu.click();
+    const download = page.waitForEvent("download");
+    await wiki.exportPageLink.click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe("Handbook.zip");
+    const savedNames = names(readFileSync((await saved.path()) as string));
+    expect(savedNames).toContain("Handbook/Onboarding.md");
+    expect(savedNames).not.toContain("Decisions.md");
+  });
+
   test("a page is cloned to the wiki of its team, then moved there", async ({
     page,
     testDatabase,
@@ -113,6 +169,7 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await wiki.write("Handbook", "How we work");
 
     // a clone leaves the page where it is, and is told who else can read it
+    await wiki.organizeMenu.click();
     await wiki.transferButton.click();
     await page.getByTestId("wiki-transfer-target").filter({ hasText: team.name }).click();
     await expect(page.getByTestId("wiki-transfer-wider")).toBeVisible();
@@ -176,8 +233,10 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await expect(wiki.pages.locator("li li")).toHaveText("Onboarding");
 
     // out to the top level, and ahead of the page it was under
+    await wiki.organizeMenu.click();
     await page.getByRole("button", { name: "Move out a level" }).click();
     await expect(wiki.pages.locator("li li")).toHaveCount(0);
+    await wiki.organizeMenu.click();
     await page.getByRole("button", { name: "Move up" }).click();
     await expect(wiki.treeLinks).toHaveText(["Onboarding", "Handbook"]);
     await page.reload();
@@ -207,6 +266,7 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await expect(wiki.title).toHaveText("Starting");
     await expect(wiki.body).toContainText("Your first day");
 
+    await wiki.moreMenu.click();
     await wiki.deleteButton.click();
     await page.getByTestId("confirm-confirm").click();
     await expect(wiki.treeLinks).toHaveText(["Handbook"]);
@@ -227,6 +287,7 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     await expect(wiki.body).toContainText("Your first day");
 
     // deleted for good
+    await wiki.moreMenu.click();
     await wiki.deleteButton.click();
     await page.getByTestId("confirm-confirm").click();
     await wiki.pages.getByRole("link", { name: "Trash" }).click();
@@ -288,8 +349,11 @@ test.describe("Markdown wiki pages", { tag: ["@project"] }, () => {
     await expect(wiki.body.locator('li[aria-checked="true"]')).toHaveText("tag");
 
     // the file is the source as it was written
+    const [, ownerId, sourceId] = new URL(page.url()).pathname.match(
+      /projects\/([^/]+)\/wiki\/([^/]+)/,
+    )!;
     const download = await page.request.get(
-      (await page.getByTestId("wiki-download").getAttribute("href"))!,
+      `/api/projects/${ownerId}/wiki/pages/${sourceId}/markdown`,
     );
     expect(await download.text()).toBe(source);
     expect(download.headers()["content-disposition"]).toContain("Release plan.md");
@@ -842,6 +906,7 @@ test.describe("Wiki page looks", { tag: ["@project"] }, () => {
     });
     const wiki = new ProjectWikiPage(page);
     await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await wiki.moreMenu.click();
     await page.getByRole("button", { name: "Icon and cover" }).click();
     await page.getByRole("button", { name: "🚀" }).click();
     await page.getByRole("button", { name: "Purple" }).click();
@@ -988,6 +1053,7 @@ test.describe("Wiki public links", { tag: ["@project"] }, () => {
     });
     const wiki = new ProjectWikiPage(page);
     await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await wiki.moreMenu.click();
     await page.getByRole("button", { name: "Public link", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: "Create link" }).click();
@@ -1148,6 +1214,7 @@ test.describe("Wiki Confluence import", { tag: ["@project"] }, () => {
 
     const wiki = new ProjectWikiPage(page);
     await wiki.goto(rows[0].id);
+    await wiki.importExportMenu.click();
     await page.getByRole("button", { name: "Import from Confluence" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Export zip").setInputFiles({

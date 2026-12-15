@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, ImagePlus,
-    Copy, FolderInput, ArrowRightLeft,
+    Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe,
-    Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
+    Star, FileArchive, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
@@ -11,6 +11,7 @@
   import WikiMoveTo from './WikiMoveTo.svelte';
   import WikiClone from './WikiClone.svelte';
   import WikiTransfer from './WikiTransfer.svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import WikiImport from './WikiImport.svelte';
   import WikiHistory from './WikiHistory.svelte';
@@ -35,6 +36,7 @@
   import { guardLeaving } from '../../leaveGuard';
   import { AppConfig } from '../../config';
   import { hasImagesFromElsewhere } from './wikiPath';
+  import { splitFrontMatter } from './frontMatter';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -414,15 +416,24 @@
     }
     const name = file.name.replace(/\.(md|markdown|txt)$/i, '').trim() || file.name;
     try {
+      // an export of the wiki puts the title and icon at the top of each file
+      const { front, body: markdown } = splitFrontMatter(await file.text());
       const saved: WikiPage = await data(pagesPath, {
         body: {
           parentId: null,
           // by characters, so that none is cut in two
-          title: [...name].slice(0, 200).join(''),
+          title: [...(front.title || name)].slice(0, 200).join(''),
           format: 'markdown',
-          markdown: await file.text(),
+          markdown,
         },
       });
+      if (front.icon) {
+        // the page is there either way, and the icon can be chosen again
+        await xfetch(`${pagesPath}/${saved.id}/appearance`, {
+          method: 'PUT',
+          body: { icon: front.icon, cover: '' },
+        }).catch(() => undefined);
+      }
       loadPages();
       router.route(`${basePath}/${saved.id}`);
     } catch (error: any) {
@@ -685,30 +696,137 @@
 
   const moveClass =
     'rounded p-1.5 hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-gray-700';
+
+  // the file is sent by the server as a download whatever it is, which a link made here and clicked takes
+  function download(path: string) {
+    const link = document.createElement('a');
+    link.href = `${AppConfig.PathPrefix}${path}`;
+    link.download = '';
+    link.click();
+  }
+
+  const hasSubpages = $derived(!!pages?.some(other => other.parentId === page?.id));
+
+  const importExportActions = $derived([
+    {
+      label: $LL.wikiImport(),
+      icon: Upload,
+      testId: 'wiki-import',
+      disabled: form !== null,
+      onclick: () => picker?.click(),
+    },
+    ...(isAdmin
+      ? [
+          {
+            label: $LL.wikiImportConfluence(),
+            icon: Upload,
+            testId: 'wiki-import-confluence',
+            onclick: () => (importing = true),
+          },
+          {
+            label: $LL.wikiExport(),
+            icon: Download,
+            testId: 'wiki-export',
+            onclick: () => download(`${apiPrefix}/wiki/export`),
+          },
+        ]
+      : []),
+  ]);
+
+  // where the page is in the tree and in the wikis
+  const organizeActions = $derived([
+    {
+      label: $LL.wikiMoveUp(),
+      icon: ArrowUp,
+      testId: 'wiki-move-up',
+      disabled: index < 1,
+      onclick: () => move(page!.parentId, index - 1),
+    },
+    {
+      label: $LL.wikiMoveDown(),
+      icon: ArrowDown,
+      testId: 'wiki-move-down',
+      disabled: index < 0 || index >= siblings.length - 1,
+      onclick: () => move(page!.parentId, index + 1),
+    },
+    { label: $LL.wikiMoveIn(), icon: IndentIncrease, testId: 'wiki-move-in', disabled: index < 1, onclick: moveIn },
+    {
+      label: $LL.wikiMoveOut(),
+      icon: IndentDecrease,
+      testId: 'wiki-move-out',
+      disabled: !page?.parentId,
+      onclick: moveOut,
+    },
+    { label: $LL.wikiMoveTo(), icon: FolderInput, testId: 'wiki-move-to', onclick: () => (choosingPlace = true) },
+    { label: $LL.wikiClone(), icon: Copy, testId: 'wiki-clone', onclick: () => (cloning = true) },
+    {
+      label: $LL.wikiTransfer(),
+      icon: ArrowRightLeft,
+      testId: 'wiki-transfer',
+      onclick: () => (transferring = true),
+    },
+  ]);
+
+  const moreActions = $derived([
+    ...(canWrite
+      ? [{ label: $LL.wikiLook(), icon: ImagePlus, testId: 'wiki-look', onclick: () => (dressing = !dressing) }]
+      : []),
+    ...(isAdmin && AppConfig.FeatureWikiPublicLinks
+      ? [{ label: $LL.wikiShare(), icon: Globe, testId: 'wiki-share', onclick: () => (sharing = true) }]
+      : []),
+    {
+      label: $LL.wikiDownload(),
+      icon: Download,
+      testId: 'wiki-download',
+      onclick: () => download(`${pagesPath}/${page?.id}/markdown`),
+    },
+    ...(hasSubpages
+      ? [
+          {
+            label: $LL.wikiExportPage(),
+            icon: FileArchive,
+            testId: 'wiki-export-page',
+            onclick: () => download(`${apiPrefix}/wiki/export?pageId=${page?.id}`),
+          },
+        ]
+      : []),
+    ...(canDelete
+      ? [
+          {
+            label: $LL.delete(),
+            icon: Trash2,
+            testId: 'wiki-delete',
+            className: 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700',
+            onclick: () => (deleting = true),
+          },
+        ]
+      : []),
+  ]);
 </script>
 
 <div class="flex flex-col gap-6 md:flex-row">
   <nav class="shrink-0 md:w-64" aria-label={$LL.wikiPages()}>
     {#if canWrite}
-      <button
-        type="button"
-        class="mb-2 flex items-center gap-1 px-2 text-blue-600 hover:underline dark:text-sky-400"
-        data-testid="wiki-add-page"
-        onclick={() => addPage(null)}
-      >
-        <Plus class="h-4 w-4" aria-hidden="true" />
-        {$LL.wikiAddPage()}
-      </button>
-      <button
-        type="button"
-        class="mb-2 flex items-center gap-1 px-2 text-blue-600 hover:underline disabled:opacity-50 dark:text-sky-400"
-        data-testid="wiki-import"
-        disabled={form !== null}
-        onclick={() => picker?.click()}
-      >
-        <Upload class="h-4 w-4" aria-hidden="true" />
-        {$LL.wikiImport()}
-      </button>
+      <div class="mb-2 flex items-center justify-between gap-1">
+        <button
+          type="button"
+          class="flex items-center gap-1 px-2 text-blue-600 hover:underline dark:text-sky-400"
+          data-testid="wiki-add-page"
+          onclick={() => addPage(null)}
+        >
+          <Plus class="h-4 w-4" aria-hidden="true" />
+          {$LL.wikiAddPage()}
+        </button>
+        <ActionsMenu
+          Icon={ArrowUpDown}
+          label={$LL.wikiImportExport()}
+          ariaLabel={$LL.wikiImportExport()}
+          testId="wiki-import-export"
+          iconSize="medium"
+          minWidthClass="min-w-56"
+          actions={importExportActions}
+        />
+      </div>
       <input
         bind:this={picker}
         type="file"
@@ -717,17 +835,6 @@
         aria-label={$LL.wikiMarkdownFile()}
         onchange={importFile}
       />
-      {#if isAdmin}
-        <button
-          type="button"
-          class="mb-2 flex items-center gap-1 px-2 text-blue-600 hover:underline dark:text-sky-400"
-          data-testid="wiki-import-confluence"
-          onclick={() => (importing = true)}
-        >
-          <Upload class="h-4 w-4" aria-hidden="true" />
-          {$LL.wikiImportConfluence()}
-        </button>
-      {/if}
       {#if importing}
         <WikiImport
           path="{apiPrefix}/wiki/import"
@@ -920,122 +1027,28 @@
               <Star class="h-4 w-4" fill={marked ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
           {/if}
-          {#if isAdmin && AppConfig.FeatureWikiPublicLinks}
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiShare()}
-              title={$LL.wikiShare()}
-              onclick={() => (sharing = true)}
-            >
-              <Globe class="h-4 w-4" aria-hidden="true" />
-            </button>
-          {/if}
           {#if canWrite}
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiMoveUp()}
-              title={$LL.wikiMoveUp()}
-              disabled={index < 1}
-              onclick={() => move(page!.parentId, index - 1)}
-            >
-              <ArrowUp class="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiMoveDown()}
-              title={$LL.wikiMoveDown()}
-              disabled={index < 0 || index >= siblings.length - 1}
-              onclick={() => move(page!.parentId, index + 1)}
-            >
-              <ArrowDown class="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiMoveIn()}
-              title={$LL.wikiMoveIn()}
-              disabled={index < 1}
-              onclick={moveIn}
-            >
-              <IndentIncrease class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiMoveOut()}
-              title={$LL.wikiMoveOut()}
-              disabled={!page.parentId}
-              onclick={moveOut}
-            >
-              <IndentDecrease class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiMoveTo()}
-              title={$LL.wikiMoveTo()}
-              aria-haspopup="dialog"
-              data-testid="wiki-move-to"
-              onclick={() => (choosingPlace = true)}
-            >
-              <FolderInput class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiClone()}
-              title={$LL.wikiClone()}
-              aria-haspopup="dialog"
-              data-testid="wiki-clone"
-              onclick={() => (cloning = true)}
-            >
-              <Copy class="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiTransfer()}
-              title={$LL.wikiTransfer()}
-              aria-haspopup="dialog"
-              data-testid="wiki-transfer"
-              onclick={() => (transferring = true)}
-            >
-              <ArrowRightLeft class="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class={moveClass}
-              aria-label={$LL.wikiLook()}
-              title={$LL.wikiLook()}
-              aria-expanded={dressing}
-              onclick={() => (dressing = !dressing)}
-            >
-              <ImagePlus class="h-4 w-4" aria-hidden="true" />
-            </button>
             <HollowButton onClick={() => addPage(page!.id)} testid="wiki-add-subpage">
               {$LL.wikiAddSubpage()}
             </HollowButton>
-            {#if canDelete}
-              <HollowButton color="red" onClick={() => (deleting = true)} testid="wiki-delete">
-                {$LL.delete()}
-              </HollowButton>
-            {/if}
+            <ActionsMenu
+              Icon={FolderInput}
+              label={$LL.wikiOrganize()}
+              ariaLabel={$LL.wikiOrganize()}
+              testId="wiki-organize"
+              iconSize="medium"
+              minWidthClass="min-w-64"
+              actions={organizeActions}
+            />
           {/if}
-          <!-- always a download, the server sends it so. A target keeps the app's router from taking the click. -->
-          <a
-            class={moveClass}
-            href="{AppConfig.PathPrefix}{pagesPath}/{page.id}/markdown"
-            download
-            target="_blank"
-            aria-label={$LL.wikiDownload()}
-            title={$LL.wikiDownload()}
-            data-testid="wiki-download"
-          >
-            <Download class="h-4 w-4" aria-hidden="true" />
-          </a>
+          <ActionsMenu
+            label={$LL.wikiMore()}
+            ariaLabel={$LL.wikiMore()}
+            testId="wiki-more"
+            iconSize="medium"
+            minWidthClass="min-w-56"
+            actions={moreActions}
+          />
           <HollowButton onClick={() => (history = true)} testid="wiki-history-open">{$LL.wikiHistory()}</HollowButton>
           {#if canWrite}
             <SolidButton onClick={edit} testid="wiki-edit">{$LL.edit()}</SolidButton>

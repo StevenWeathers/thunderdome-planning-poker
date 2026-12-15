@@ -17266,6 +17266,64 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export:
+    get:
+      description: |-
+        download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+        a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+        and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+        images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to export with those below it, the whole wiki without
+        in: query
+        name: pageId
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Wiki as Zip
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/files:
     post:
       consumes:
@@ -19090,6 +19148,60 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/export:
+    get:
+      description: |-
+        download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+        a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+        and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+        images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to export with those below it, the whole wiki without
+        in: query
+        name: pageId
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Wiki as Zip
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/files:
@@ -26604,6 +26716,60 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/export:
+    get:
+      description: |-
+        download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+        a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+        and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+        images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to export with those below it, the whole wiki without
+        in: query
+        name: pageId
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Wiki as Zip
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/files:
     post:
       consumes:
@@ -28452,6 +28618,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/export:
+    get:
+      description: |-
+        download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+        a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+        and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+        images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to export with those below it, the whole wiki without
+        in: query
+        name: pageId
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Wiki as Zip
       tags:
       - wiki
   /organizations/{orgId}/wiki/files:
@@ -39605,6 +39821,56 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /projects/{projectId}/wiki/export:
+    get:
+      description: |-
+        download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+        a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+        and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+        images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page to export with those below it, the whole wiki without
+        in: query
+        name: pageId
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Wiki as Zip
+      tags:
+      - wiki
   /projects/{projectId}/wiki/files:
     post:
       consumes:
@@ -49531,6 +49797,56 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Convert Wiki Page to Markdown
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/export:
+    get:
+      description: |-
+        download the wiki, or the page named in the pageId query parameter and those below it, as a zip with
+        a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
+        and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
+        images and files the pages use are in the _assets folder, and links in the pages are pointed at them
+        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
+        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page to export with those below it, the whole wiki without
+        in: query
+        name: pageId
+        type: string
+      produces:
+      - application/zip
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Wiki as Zip
       tags:
       - wiki
   /teams/{teamId}/wiki/files:

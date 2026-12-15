@@ -1,9 +1,11 @@
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import Wiki from './Wiki.svelte';
 import { user } from '../../stores';
 import { AppConfig } from '../../config';
+
+afterEach(() => vi.restoreAllMocks());
 
 const pages = [
   { id: 'a', parentId: null, title: 'Handbook', position: 0 },
@@ -70,6 +72,21 @@ function setup({
 }
 
 const link = (name: string) => page.getByRole('link', { name });
+
+const choose = async (menu: string, item: string) => {
+  await userEvent.click(page.getByTestId(menu));
+  await userEvent.click(page.getByTestId(item));
+};
+
+/** the addresses of the files the page has the browser download, which is by clicking a link made for it */
+function downloads() {
+  const found: string[] = [];
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    found.push(this.getAttribute('href') ?? '');
+  });
+
+  return found;
+}
 
 describe('Wiki', () => {
   it('shows the pages as a tree, each at its address', async () => {
@@ -199,6 +216,7 @@ describe('Wiki', () => {
     const moves = () =>
       xfetch.mock.calls.filter(([path]) => path.endsWith('/position')).map(([, options]) => options.body);
 
+    await userEvent.click(page.getByTestId('wiki-organize'));
     await expect.element(page.getByRole('button', { name: 'Move up' })).toBeDisabled();
     await expect.element(page.getByRole('button', { name: 'Move out a level' })).toBeDisabled();
     await userEvent.click(page.getByRole('button', { name: 'Move down' }));
@@ -211,7 +229,7 @@ describe('Wiki', () => {
     const moves = () =>
       xfetch.mock.calls.filter(([path]) => path.endsWith('/position')).map(([, options]) => options.body);
 
-    await userEvent.click(page.getByTestId('wiki-move-to'));
+    await choose('wiki-organize', 'wiki-move-to');
     const places = page.getByTestId('wiki-move-places');
     await expect.element(places.getByRole('button', { name: 'Decisions' })).toBeEnabled();
     // where it is now can't be chosen
@@ -226,7 +244,7 @@ describe('Wiki', () => {
   it('moves a page to the top, and never offers it or those below it as its new parent', async () => {
     const { xfetch } = setup({ pageId: 'b', start: { id: 'b', parentId: 'a', title: 'Onboarding' } });
 
-    await userEvent.click(page.getByTestId('wiki-move-to'));
+    await choose('wiki-organize', 'wiki-move-to');
     await userEvent.click(page.getByTestId('wiki-move-top'));
 
     await vi.waitFor(() =>
@@ -240,7 +258,7 @@ describe('Wiki', () => {
   it('leaves out the page and those below it, and finds a place by its title', async () => {
     setup({ pageId: 'a' });
 
-    await userEvent.click(page.getByTestId('wiki-move-to'));
+    await choose('wiki-organize', 'wiki-move-to');
     const places = page.getByTestId('wiki-move-places');
     await expect.element(places.getByRole('button', { name: 'Decisions' })).toBeVisible();
     expect(places.getByRole('button', { name: 'Onboarding' }).query()).toBeNull();
@@ -260,7 +278,7 @@ describe('Wiki', () => {
       save: () => Promise.reject([new Error('no'), { status: 500 }]),
     });
 
-    await userEvent.click(page.getByTestId('wiki-move-to'));
+    await choose('wiki-organize', 'wiki-move-to');
     await userEvent.click(page.getByTestId('wiki-move-top'));
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('The page could not be moved.'));
@@ -274,7 +292,7 @@ describe('Wiki', () => {
       save: () => ok({ ...handbook, id: 'copy', title: 'Copy of Decisions' }),
     });
 
-    await userEvent.click(page.getByTestId('wiki-clone'));
+    await choose('wiki-organize', 'wiki-clone');
     await expect.element(page.getByLabelText('Title of the copy')).toHaveValue('Copy of Decisions');
     // a page with nothing below it has nothing more to ask
     expect(page.getByLabelText('Also clone the pages below it').query()).toBeNull();
@@ -292,7 +310,7 @@ describe('Wiki', () => {
   it('clones the pages below too when asked', async () => {
     const { xfetch } = setup({ pageId: 'a', save: () => ok({ ...handbook, id: 'copy' }) });
 
-    await userEvent.click(page.getByTestId('wiki-clone'));
+    await choose('wiki-organize', 'wiki-clone');
     await userEvent.click(page.getByLabelText('Also clone the pages below it'));
     await userEvent.click(page.getByTestId('wiki-clone-submit'));
 
@@ -310,7 +328,7 @@ describe('Wiki', () => {
       save: () => Promise.reject([new Error('full'), { status: 409 }]),
     });
 
-    await userEvent.click(page.getByTestId('wiki-clone'));
+    await choose('wiki-organize', 'wiki-clone');
     await userEvent.click(page.getByTestId('wiki-clone-submit'));
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('The wiki has no room for the copy.'));
@@ -320,9 +338,9 @@ describe('Wiki', () => {
   it('offers readers neither moving nor cloning', async () => {
     setup({ pageId: 'a', canWrite: false });
 
+    await userEvent.click(page.getByTestId('wiki-more'));
     await expect.element(page.getByTestId('wiki-download')).toBeVisible();
-    expect(page.getByTestId('wiki-move-to').query()).toBeNull();
-    expect(page.getByTestId('wiki-clone').query()).toBeNull();
+    expect(page.getByTestId('wiki-organize').query()).toBeNull();
   });
 
   it('deletes after being sure, and says when others made a page below', async () => {
@@ -331,7 +349,7 @@ describe('Wiki', () => {
       save: () => Promise.reject([new Error('forbidden'), { status: 403 }]),
     });
 
-    await userEvent.click(page.getByTestId('wiki-delete'));
+    await choose('wiki-more', 'wiki-delete');
     await userEvent.click(page.getByTestId('confirm-confirm'));
 
     await vi.waitFor(() =>
@@ -375,11 +393,60 @@ describe('Wiki and Markdown', () => {
   });
 
   it('offers a page as a Markdown download, to readers too', async () => {
+    const found = downloads();
     setup({ pageId: 'a', canWrite: false });
 
-    await expect
-      .element(page.getByTestId('wiki-download'))
-      .toHaveAttribute('href', '/api/projects/p/wiki/pages/a/markdown');
-    expect(page.getByTestId('wiki-import').query()).toBeNull();
+    await choose('wiki-more', 'wiki-download');
+
+    expect(found).toEqual(['/api/projects/p/wiki/pages/a/markdown']);
+    expect(page.getByTestId('wiki-import-export').query()).toBeNull();
+  });
+
+  it('takes the title and icon of an exported file, and leaves them out of the page', async () => {
+    const { xfetch, router } = setup();
+
+    await userEvent.upload(
+      page.getByLabelText('Markdown file'),
+      new File(['---\ntitle: "Handbook v2"\nicon: "📘"\n---\n\n# Notes'], 'handbook.md', { type: 'text/markdown' }),
+    );
+
+    await vi.waitFor(() => expect(router.route).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages', {
+      body: { parentId: null, title: 'Handbook v2', format: 'markdown', markdown: '# Notes' },
+    });
+    expect(xfetch).toHaveBeenCalledWith(expect.stringMatching(/\/appearance$/), {
+      method: 'PUT',
+      body: { icon: '📘', cover: '' },
+    });
+  });
+
+  it('exports a page with subpages for anyone who can read it, and not the whole wiki', async () => {
+    const found = downloads();
+    setup({ pageId: 'a', canWrite: false });
+
+    await choose('wiki-more', 'wiki-export-page');
+
+    expect(found).toEqual(['/api/projects/p/wiki/export?pageId=a']);
+  });
+
+  it('puts the import and the export of the whole wiki in one menu, the export and the import of Confluence for admins', async () => {
+    const found = downloads();
+    setup({ isAdmin: true });
+
+    await userEvent.click(page.getByTestId('wiki-import-export'));
+    await expect.element(page.getByTestId('wiki-import')).toBeVisible();
+    await expect.element(page.getByTestId('wiki-import-confluence')).toBeVisible();
+    await userEvent.click(page.getByTestId('wiki-export'));
+
+    expect(found).toEqual(['/api/projects/p/wiki/export']);
+  });
+
+  it('leaves the export of the whole wiki and the import of Confluence to admins', async () => {
+    setup();
+
+    await userEvent.click(page.getByTestId('wiki-import-export'));
+    await expect.element(page.getByTestId('wiki-import')).toBeVisible();
+    expect(page.getByTestId('wiki-export').query()).toBeNull();
+    expect(page.getByTestId('wiki-import-confluence').query()).toBeNull();
   });
 });

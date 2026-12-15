@@ -36,6 +36,8 @@ var (
 	// ErrWikiTransferInvalid is returned when a page is sent to the wiki it is in, or to one that isn't in the chain of
 	// owners above or below its own, or that the person can't write
 	ErrWikiTransferInvalid = errors.New("WIKI_TRANSFER_INVALID")
+	// ErrWikiExportTooLarge is returned when what is to be exported would be larger than WikiExportMaxBytes
+	ErrWikiExportTooLarge = errors.New("WIKI_EXPORT_TOO_LARGE")
 )
 
 // How a wiki page is written
@@ -336,4 +338,18 @@ type WikiTransfer struct {
 	MaxAttachmentsBytes int64
 	// AttachmentsAllowed is whether the destination may take files, which needs a subscription where one is required
 	AttachmentsAllowed bool
+}
+
+// WikiExportMaxBytes is the most a wiki export may hold, its pages and its images and files together
+const WikiExportMaxBytes = 1 << 30
+
+// WikiExportFile says what an image or file of a wiki is, without its bytes
+type WikiExportFile struct {
+	ID string `json:"id"`
+	// Image is false for a file
+	Image bool `json:"image"`
+	// Name is empty for an image
+	Name        string `json:"name"`
+	ContentType string `json:"contentType"`
+	Size        int64  `json:"size"`
 }

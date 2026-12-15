@@ -10,7 +10,11 @@ export class ProjectWikiPage {
   readonly deleteButton: Locator;
   readonly cloneButton: Locator;
   readonly moveToButton: Locator;
+  readonly organizeMenu: Locator;
+  readonly moreMenu: Locator;
+  readonly importExportMenu: Locator;
   readonly transferButton: Locator;
+  readonly exportPageLink: Locator;
   readonly saveButton: Locator;
   readonly titleField: Locator;
   readonly bodyField: Locator;
@@ -28,7 +32,11 @@ export class ProjectWikiPage {
     this.deleteButton = page.getByTestId("wiki-delete");
     this.cloneButton = page.getByTestId("wiki-clone");
     this.moveToButton = page.getByTestId("wiki-move-to");
+    this.organizeMenu = page.getByTestId("wiki-organize");
+    this.moreMenu = page.getByTestId("wiki-more");
+    this.importExportMenu = page.getByTestId("wiki-import-export");
     this.transferButton = page.getByTestId("wiki-transfer");
+    this.exportPageLink = page.getByTestId("wiki-export-page");
     this.saveButton = page.getByTestId("wiki-save");
     this.titleField = page.getByTestId("wiki-title");
     this.bodyField = page.getByRole("textbox", { name: "Page content" });
@@ -51,6 +59,7 @@ export class ProjectWikiPage {
 
   // clones the page being read, with those below it when asked, and waits for the copy to open
   async clone(title: string, withChildren = false) {
+    await this.organizeMenu.click();
     await this.cloneButton.click();
     await this.page.getByLabel("Title of the copy").fill(title);
     if (withChildren) {
@@ -62,6 +71,7 @@ export class ProjectWikiPage {
 
   // moves the page being read, and those below it, under another, or to the top without a title
   async moveTo(title?: string) {
+    await this.organizeMenu.click();
     await this.moveToButton.click();
     const places = this.page.getByTestId("wiki-move-places");
     if (title) {
@@ -74,6 +84,7 @@ export class ProjectWikiPage {
 
   // sends the page being read to the wiki of another owner, and waits for it to open there
   async transferTo(owner: string, move = false) {
+    await this.organizeMenu.click();
     await this.transferButton.click();
     await this.page.getByTestId("wiki-transfer-target").filter({ hasText: owner }).click();
     await expect(this.page.getByTestId("wiki-transfer-places")).toBeVisible();
