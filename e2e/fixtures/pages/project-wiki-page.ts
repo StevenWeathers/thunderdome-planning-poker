@@ -21,6 +21,7 @@ export class ProjectWikiPage {
   readonly title: Locator;
   readonly body: Locator;
   readonly changes: Locator;
+  readonly printView: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -44,6 +45,7 @@ export class ProjectWikiPage {
     this.title = page.getByTestId("wiki-page-title");
     this.body = page.getByTestId("wiki-body");
     this.changes = page.getByTestId("wiki-change");
+    this.printView = page.getByTestId("wiki-print");
   }
 
   async goto(projectId: string, pageId?: string) {

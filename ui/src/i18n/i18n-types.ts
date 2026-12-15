@@ -8355,6 +8355,61 @@ type RootTranslation = {
 	 */
 	wikiMoveError: string
 	/**
+	 * A​ ​p​a​g​e​ ​c​a​n​n​o​t​ ​g​o​ ​u​n​d​e​r​ ​i​t​s​e​l​f​ ​o​r​ ​o​n​e​ ​o​f​ ​i​t​s​ ​o​w​n​ ​s​u​b​p​a​g​e​s​.
+	 */
+	wikiMoveInvalid: string
+	/**
+	 * M​o​v​e​d​ ​{​t​i​t​l​e​}​ ​t​o​ ​p​o​s​i​t​i​o​n​ ​{​p​o​s​i​t​i​o​n​}​ ​o​f​ ​{​t​o​t​a​l​}​,​ ​u​n​d​e​r​ ​{​p​a​r​e​n​t​}​.
+	 * @param {unknown} parent
+	 * @param {unknown} position
+	 * @param {unknown} title
+	 * @param {unknown} total
+	 */
+	wikiMovedTo: RequiredParams<'parent' | 'position' | 'title' | 'total'>
+	/**
+	 * M​o​v​e​d​ ​{​t​i​t​l​e​}​ ​t​o​ ​p​o​s​i​t​i​o​n​ ​{​p​o​s​i​t​i​o​n​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​a​t​ ​t​h​e​ ​t​o​p​ ​l​e​v​e​l​.
+	 * @param {unknown} position
+	 * @param {unknown} title
+	 * @param {unknown} total
+	 */
+	wikiMovedToTop: RequiredParams<'position' | 'title' | 'total'>
+	/**
+	 * P​r​i​n​t​ ​o​r​ ​s​a​v​e​ ​a​s​ ​P​D​F
+	 */
+	wikiPrint: string
+	/**
+	 * P​r​i​n​t​ ​o​r​ ​s​a​v​e​ ​p​a​g​e​ ​a​n​d​ ​s​u​b​p​a​g​e​s​ ​a​s​ ​P​D​F
+	 */
+	wikiPrintSubpages: string
+	/**
+	 * P​r​i​n​t
+	 */
+	wikiPrintNow: string
+	/**
+	 * T​a​b​l​e​ ​o​f​ ​c​o​n​t​e​n​t​s
+	 */
+	wikiPrintContents: string
+	/**
+	 * I​n​c​l​u​d​e​ ​c​o​m​m​e​n​t​s
+	 */
+	wikiPrintComments: string
+	/**
+	 * r​e​s​o​l​v​e​d
+	 */
+	wikiPrintResolved: string
+	/**
+	 * P​r​e​p​a​r​i​n​g​ ​t​h​e​ ​p​a​g​e​s​ ​f​o​r​ ​p​r​i​n​t​i​n​g​…
+	 */
+	wikiPrintLoading: string
+	/**
+	 * T​h​e​ ​p​a​g​e​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​ ​f​o​r​ ​p​r​i​n​t​i​n​g​.
+	 */
+	wikiPrintError: string
+	/**
+	 * T​h​e​ ​c​o​m​m​e​n​t​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​ ​f​o​r​ ​p​r​i​n​t​i​n​g​.
+	 */
+	wikiPrintCommentsError: string
+	/**
 	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
 	 */
 	wikiDeleteError: string
@@ -24251,6 +24306,54 @@ export type TranslationFunctions = {
 	 * The page could not be moved.
 	 */
 	wikiMoveError: () => LocalizedString
+	/**
+	 * A page cannot go under itself or one of its own subpages.
+	 */
+	wikiMoveInvalid: () => LocalizedString
+	/**
+	 * Moved {title} to position {position} of {total}, under {parent}.
+	 */
+	wikiMovedTo: (arg: { parent: unknown, position: unknown, title: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Moved {title} to position {position} of {total} at the top level.
+	 */
+	wikiMovedToTop: (arg: { position: unknown, title: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Print or save as PDF
+	 */
+	wikiPrint: () => LocalizedString
+	/**
+	 * Print or save page and subpages as PDF
+	 */
+	wikiPrintSubpages: () => LocalizedString
+	/**
+	 * Print
+	 */
+	wikiPrintNow: () => LocalizedString
+	/**
+	 * Table of contents
+	 */
+	wikiPrintContents: () => LocalizedString
+	/**
+	 * Include comments
+	 */
+	wikiPrintComments: () => LocalizedString
+	/**
+	 * resolved
+	 */
+	wikiPrintResolved: () => LocalizedString
+	/**
+	 * Preparing the pages for printing…
+	 */
+	wikiPrintLoading: () => LocalizedString
+	/**
+	 * The pages could not be loaded for printing.
+	 */
+	wikiPrintError: () => LocalizedString
+	/**
+	 * The comments could not be loaded for printing.
+	 */
+	wikiPrintCommentsError: () => LocalizedString
 	/**
 	 * The page could not be deleted.
 	 */

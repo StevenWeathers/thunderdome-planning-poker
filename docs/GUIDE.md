@@ -1489,6 +1489,14 @@ organization, department, team and project has one of its own. It is new and sti
 - Arrange pages with the **Organize** menu above a page, which has: up and down among its neighbors, in under the one above, or out a level.
   **Move to…** puts a page, and the pages below it, under any other page of the wiki or at the top, last among the pages
   there. A page can't go under itself or one of its own subpages.
+- **Drag a page in the page tree** to put it somewhere else, if you can write the wiki: drop it on the middle of
+  another page to put it under that page, last among its pages, or on the top or bottom edge of a page to put it before
+  or after it. The place is marked as you drag, and nowhere is marked where the page can't go, such as under itself
+  or one of its own subpages. Without a mouse, focus a page in the tree and press **Alt+Shift** with the **Up** or
+  **Down** arrow to move it among its neighbors, and with the arrow that points into the text (**Right** where text
+  is read from left to right) to put it under the page above, or the other one to take it out a level. The new place
+  is announced to screen readers. Dragging needs a mouse or a pen, so on a touch screen use **Organize**. Pages can't
+  be moved while one is being written.
 - **Comments** sit under a page. Everyone who can write the wiki can reply, react and **Resolve** a thread, which then
   shows who resolved it and when, and **Reopen** it; the **All**, **Open** and **Resolved** buttons filter the threads.
   Select text in a page and choose **Comment on selection** to start a thread about it: the text is marked in the page
@@ -1524,6 +1532,14 @@ organization, department, team and project has one of its own. It is new and sti
   history. A clone leaves the page where it is; a move trashes it here once it is copied, and always takes the pages
   below it. Only an admin can move pages that others wrote. All of it is done or none. You are warned when more people
   can read the wiki the page is going to than the one it is in.
+- **Print or save as PDF** in **More actions** (for viewers too) lays the page out alone, without the page list, menus
+  and comments, and **Print** in it opens the browser's print, where **Save as PDF** is a choice of printer. Choose
+  **Print or save page and subpages as PDF** on a page that has subpages for one document of the page and those below
+  it, in the order of the tree, each on its own sheet, with a table of contents that can be left out and links between
+  its pages that lead to them. **Include comments** adds the comments of each page, replies and resolved threads
+  marked. Toggles are printed open, and the document is always printed light, whatever theme is chosen. The browser's
+  own print (Ctrl or Command with P) on an open page gives the same page. The PDF is made by your browser, so what it
+  can do, such as paper size and margins, is set in its print dialog.
 - **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
   that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
   like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as

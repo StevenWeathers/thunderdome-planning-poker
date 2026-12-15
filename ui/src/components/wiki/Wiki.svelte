@@ -1,10 +1,13 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { flushSync, onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, ImagePlus,
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
-    Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
+    Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
+  import PrintView from './PrintView.svelte';
+  import { printOrder, type PrintComment, type PrintPage } from './wikiPrint';
+  import { threadComments } from '../comments/threads';
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
@@ -118,6 +121,10 @@
   let sharing = $state(false);
   // whether a place for the page, or a copy of it, is being chosen
   let choosingPlace = $state(false);
+  // the pages being laid out for print, and whether the browser's own print asked for them, which then closes them
+  let printing = $state.raw<PrintPage[] | null>(null);
+  let printingFromBrowser = false;
+  let printLoading = $state(false);
   let cloning = $state(false);
   let cloneSaving = $state(false);
   let transferring = $state(false);
@@ -605,8 +612,8 @@
     router.route(`${basePath}/${id}`);
   }
 
-  function move(parentId: string | null, position: number) {
-    const id = page?.id;
+  // moves the page open, or another that is dragged in the tree
+  function move(parentId: string | null, position: number, id = page?.id) {
     return xfetch(`${pagesPath}/${id}/position`, { method: 'PUT', body: { parentId, position } })
       .then(() => {
         if (page && page.id === id) {
@@ -615,8 +622,10 @@
         loadPages();
         return true;
       })
-      .catch(() => {
-        notifications.danger($LL.wikiMoveError());
+      .catch(async error => {
+        // the tree changes only once the move has, so a refused one leaves the page where it was
+        const code = await apiErrorCode(error);
+        notifications.danger(code === 'WIKI_PARENT_INVALID' ? $LL.wikiMoveInvalid() : $LL.wikiMoveError());
         return false;
       });
   }
@@ -779,10 +788,14 @@
     });
     // closing the browser doesn't wait for the pause
     window.addEventListener('pagehide', keep);
+    window.addEventListener('beforeprint', printBeforeBrowser);
+    window.addEventListener('afterprint', printAfterBrowser);
 
     return () => {
       keep();
       window.removeEventListener('pagehide', keep);
+      window.removeEventListener('beforeprint', printBeforeBrowser);
+      window.removeEventListener('afterprint', printAfterBrowser);
       unguard();
     };
   });
@@ -796,6 +809,77 @@
     link.href = `${AppConfig.PathPrefix}${path}`;
     link.download = '';
     link.click();
+  }
+
+  const printed = (shown: WikiPage, depth: number): PrintPage => ({
+    id: shown.id,
+    title: shown.title,
+    icon: shown.icon ?? '',
+    depth,
+    bodyHtml: shown.bodyHtml,
+  });
+
+  function printPage() {
+    if (page) {
+      printing = [printed(page, 0)];
+    }
+  }
+
+  // each page of the tree below this one is read, a few at a time
+  async function printSubpages() {
+    if (!page || !pages || printLoading) {
+      return;
+    }
+    const order = printOrder(pages, page.id);
+    const read: WikiPage[] = new Array(order.length);
+    let next = 0;
+    printLoading = true;
+    try {
+      await Promise.all(
+        Array.from({ length: Math.min(5, order.length) }, async () => {
+          while (next < order.length) {
+            const at = next++;
+            read[at] = order[at].id === page?.id ? page : await data(`${pagesPath}/${order[at].id}`);
+          }
+        }),
+      );
+      printing = read.map((shown, at) => printed(shown, order[at].depth));
+    } catch {
+      notifications.danger($LL.wikiPrintError());
+    } finally {
+      printLoading = false;
+    }
+  }
+
+  async function loadPrintComments(id: string): Promise<PrintComment[]> {
+    const found: any[] = await data(`${apiPrefix}/wiki/pages/${id}/comments`);
+
+    return threadComments(found ?? []).flatMap(thread =>
+      [thread.comment, ...thread.replies].map(comment => ({
+        id: comment.id,
+        userName: (comment as any).user_name ?? '',
+        createdAt: comment.created_date,
+        html: comment.comment,
+        reply: comment.id !== thread.comment.id,
+        resolved: !!thread.comment.resolvedAt,
+      })),
+    );
+  }
+
+  // the browser's print, from the menu or Ctrl+P, prints the page open as the view does and not the app around it
+  function printBeforeBrowser() {
+    if (page && !form && !printing && !inTrash) {
+      printingFromBrowser = true;
+      printPage();
+      flushSync();
+    }
+  }
+
+  function printAfterBrowser() {
+    if (printingFromBrowser) {
+      printingFromBrowser = false;
+      printing = null;
+    }
   }
 
   const hasSubpages = $derived(!!pages?.some(other => other.parentId === page?.id));
@@ -901,8 +985,21 @@
       testId: 'wiki-download',
       onclick: () => download(`${pagesPath}/${page?.id}/markdown`),
     },
+    {
+      label: $LL.wikiPrint(),
+      icon: Printer,
+      testId: 'wiki-print-page',
+      onclick: printPage,
+    },
     ...(hasSubpages
       ? [
+          {
+            label: $LL.wikiPrintSubpages(),
+            icon: Printer,
+            testId: 'wiki-print-subpages',
+            disabled: printLoading,
+            onclick: printSubpages,
+          },
           {
             label: $LL.wikiExportPage(),
             icon: FileArchive,
@@ -1038,7 +1135,13 @@
             {/each}
           </ul>
         {:else}
-          <WikiTree {pages} {basePath} selected={pageId} />
+          <WikiTree
+            {pages}
+            {basePath}
+            selected={pageId}
+            canMove={canWrite && form === null}
+            onMove={(id, place) => move(place.parentId, place.position, id)}
+          />
         {/if}
       {:else}
         <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiNone()}</p>
@@ -1339,6 +1442,23 @@
           {notifications}
           onChange={shared => page && (page = { ...page, shared })}
           toggleClose={() => (sharing = false)}
+        />
+      {/if}
+      {#if printLoading}
+        <p class="mb-2 text-sm text-gray-500 dark:text-gray-400" role="status" data-testid="wiki-print-loading">
+          {$LL.wikiPrintLoading()}
+        </p>
+      {/if}
+      {#if printing}
+        <PrintView
+          title={printing[0].title}
+          pages={printing}
+          loadComments={loadPrintComments}
+          onCommentsError={() => notifications.danger($LL.wikiPrintCommentsError())}
+          onClose={() => {
+            printingFromBrowser = false;
+            printing = null;
+          }}
         />
       {/if}
       {#if choosingPlace && pages}
