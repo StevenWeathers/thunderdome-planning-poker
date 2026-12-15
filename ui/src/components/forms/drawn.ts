@@ -87,7 +87,7 @@ async function drawDiagram(block: HTMLElement, labels: DrawnLabels) {
     drawn.setAttribute('aria-label', labels.diagram);
     // the diagram is written in a left to right language whatever the page is read in
     drawn.dir = 'ltr';
-    drawn.innerHTML = svg;
+    drawn.append(vector(svg));
   } catch (error) {
     drawn = failure(source, reason(error), labels);
   }
@@ -192,4 +192,26 @@ export async function drawSource(
   block.textContent = source;
   target.replaceChildren(block);
   await drawAll(target, labels);
+}
+
+/**
+ * the drawing Mermaid made, as nodes. It is parsed as an image rather than set as HTML, so that nothing in it runs,
+ * and what an SVG can run or load is taken out as well, though Mermaid's strict mode has already done so.
+ */
+function vector(svg: string): SVGElement {
+  const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+  if (parsed.localName !== 'svg' || parsed.querySelector('parsererror')) {
+    throw new Error('not a drawing');
+  }
+  parsed.querySelectorAll('script, foreignObject, iframe, object, embed').forEach(unsafe => unsafe.remove());
+  [parsed, ...parsed.querySelectorAll('*')].forEach(element => {
+    for (const attribute of [...element.attributes]) {
+      const value = attribute.value.trim().toLowerCase();
+      if (attribute.name.toLowerCase().startsWith('on') || value.startsWith('javascript:')) {
+        element.removeAttribute(attribute.name);
+      }
+    }
+  });
+
+  return document.importNode(parsed, true) as SVGElement;
 }
