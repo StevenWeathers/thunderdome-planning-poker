@@ -177,3 +177,12 @@ body.shake {
     transform: translateY(7px);
   }
 }
+
+/* text of a wiki page that open comment threads are about, and the one being read */
+::highlight(wiki-comment) {
+  background-color: rgb(253 224 71 / 0.45);
+}
+
+::highlight(wiki-comment-active) {
+  background-color: rgb(251 146 60 / 0.6);
+}

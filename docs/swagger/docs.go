@@ -17654,6 +17654,88 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who\ncan write the wiki may. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Resolve Wiki Page Comment Thread",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the comment that starts the thread",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether the thread is resolved",
+                        "name": "resolved",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -33059,6 +33141,82 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who\ncan write the wiki may. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Resolve Wiki Page Comment Thread",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the comment that starts the thread",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether the thread is resolved",
+                        "name": "resolved",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -50785,6 +50943,82 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/wiki/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who\ncan write the wiki may. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Resolve Wiki Page Comment Thread",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the comment that starts the thread",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether the thread is resolved",
+                        "name": "resolved",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -66855,6 +67089,82 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/wiki/comments/{commentId}/resolved": {
+            "put": {
+                "description": "marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who\ncan write the wiki may. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Resolve Wiki Page Comment Thread",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the comment that starts the thread",
+                        "name": "commentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether the thread is resolved",
+                        "name": "resolved",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiCommentResolveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/wiki/convert": {
             "post": {
                 "description": "write a rich text body as Markdown",
@@ -78496,6 +78806,23 @@ const docTemplate = `{
                 }
             }
         },
+        "http.wikiCommentAnchorRequestBody": {
+            "type": "object",
+            "properties": {
+                "prefix": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "quote": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "suffix": {
+                    "type": "string",
+                    "maxLength": 64
+                }
+            }
+        },
         "http.wikiCommentReactionRequestBody": {
             "type": "object",
             "required": [
@@ -78514,12 +78841,28 @@ const docTemplate = `{
                 "comment"
             ],
             "properties": {
+                "anchor": {
+                    "description": "Anchor is the text of the page the comment is about, left out for one about the page as a whole",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/http.wikiCommentAnchorRequestBody"
+                        }
+                    ]
+                },
                 "comment": {
                     "type": "string"
                 },
                 "parentId": {
                     "description": "ParentID is the comment this replies to, left out for one that starts a thread and ignored when editing",
                     "type": "string"
+                }
+            }
+        },
+        "http.wikiCommentResolveRequestBody": {
+            "type": "object",
+            "properties": {
+                "resolved": {
+                    "type": "boolean"
                 }
             }
         },
@@ -85675,6 +86018,14 @@ const docTemplate = `{
         "thunderdome.WikiComment": {
             "type": "object",
             "properties": {
+                "anchor": {
+                    "description": "Anchor is the text of the page the thread is about, nil for one about the page as a whole",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.WikiCommentAnchor"
+                        }
+                    ]
+                },
                 "avatar": {
                     "type": "string"
                 },
@@ -85705,6 +86056,14 @@ const docTemplate = `{
                         "$ref": "#/definitions/thunderdome.WikiCommentReaction"
                     }
                 },
+                "resolvedAt": {
+                    "description": "ResolvedAt is when the thread was marked done, nil while it is open. Only the comment that starts a thread has it.",
+                    "type": "string"
+                },
+                "resolvedByName": {
+                    "description": "ResolvedByName is who did, empty when their account is gone",
+                    "type": "string"
+                },
                 "updated_date": {
                     "type": "string"
                 },
@@ -85712,6 +86071,20 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "user_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiCommentAnchor": {
+            "type": "object",
+            "properties": {
+                "prefix": {
+                    "type": "string"
+                },
+                "quote": {
+                    "type": "string"
+                },
+                "suffix": {
                     "type": "string"
                 }
             }

@@ -1489,6 +1489,11 @@ organization, department, team and project has one of its own. It is new and sti
 - Arrange pages with the **Organize** menu above a page, which has: up and down among its neighbors, in under the one above, or out a level.
   **Move to…** puts a page, and the pages below it, under any other page of the wiki or at the top, last among the pages
   there. A page can't go under itself or one of its own subpages.
+- **Comments** sit under a page. Everyone who can write the wiki can reply, react and **Resolve** a thread, which then
+  shows who resolved it and when, and **Reopen** it; the **All**, **Open** and **Resolved** buttons filter the threads.
+  Select text in a page and choose **Comment on selection** to start a thread about it: the text is marked in the page
+  while the thread is open, and **Show in page** leads to it. When the text is edited away the thread says so and stays
+  where it is. Mentions and replies notify as before. Viewers read comments and change none.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
   in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
   ones added later. Only people who can still read the page are told, and never the one who made the change. A run of

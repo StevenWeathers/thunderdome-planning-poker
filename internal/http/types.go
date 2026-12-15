@@ -1355,6 +1355,8 @@ type WikiDataSvc interface {
 	GetSharedPage(ctx context.Context, token string) (*thunderdome.SharedWikiPage, error)
 	ListComments(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiComment, error)
 	AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string) error
+	AddAnchoredComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string, anchor *thunderdome.WikiCommentAnchor) error
+	ResolveComment(ctx context.Context, wikiID string, userID string, commentID string, resolved bool) error
 	EditComment(ctx context.Context, wikiID string, userID string, commentID string, html string, moderator bool) error
 	DeleteComment(ctx context.Context, wikiID string, userID string, commentID string, moderator bool) error
 	AddCommentReaction(ctx context.Context, wikiID string, userID string, commentID string, reaction string) error

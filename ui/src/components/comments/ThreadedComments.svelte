@@ -33,6 +33,14 @@
     onDelete: (commentId: string) => void;
     /** adds the emoji, or removes the reaction the user already made */
     onReaction: (commentId: string, reaction: ReactionToggle) => void;
+    /** marks the thread a comment starts as done, or open again; the control is left out without it */
+    onResolve?: (commentId: string, resolved: boolean) => void;
+    /** threads whose text is gone from the page, which say so */
+    unanchored?: Set<string>;
+    /** the thread being read, which is marked */
+    activeId?: string | null;
+    /** moves to the text a thread is about; the control is left out without it */
+    onShow?: (commentId: string) => void;
   }
 
   let {
@@ -47,6 +55,10 @@
     onEdit,
     onDelete,
     onReaction,
+    onResolve,
+    unanchored = new Set<string>(),
+    activeId = null,
+    onShow,
   }: Props = $props();
 
   const viewOnly = useViewOnly();
@@ -117,6 +129,40 @@
       {/if}
     </header>
 
+    {#if !reply && comment.anchor}
+      <blockquote
+        class="mt-2 border-s-4 border-yellow-400 bg-yellow-50 px-3 py-1 text-sm text-gray-700 dark:border-yellow-500 dark:bg-yellow-900/20 dark:text-gray-300"
+        aria-label={$LL.wikiCommentQuoteLabel()}
+        data-testid="comment-anchor"
+      >
+        <p class="line-clamp-3 break-words">{comment.anchor.quote}</p>
+        {#if unanchored.has(comment.id)}
+          <p class="mt-1 text-xs italic text-gray-500 dark:text-gray-400" data-testid="comment-unanchored">
+            {$LL.wikiCommentUnanchored()}
+          </p>
+        {:else if onShow}
+          <button
+            type="button"
+            class="mt-1 text-xs font-semibold text-blue-600 hover:underline dark:text-sky-400"
+            data-testid="comment-show-in-page"
+            onclick={() => onShow(comment.id)}
+          >
+            {$LL.wikiCommentShowInPage()}
+          </button>
+        {/if}
+      </blockquote>
+    {/if}
+    {#if !reply && comment.resolvedAt}
+      <p class="mt-2 text-sm font-semibold text-green-700 dark:text-green-400" data-testid="comment-resolved">
+        {comment.resolvedByName
+          ? $LL.wikiCommentResolvedBy({
+              name: comment.resolvedByName,
+              date: new Date(comment.resolvedAt).toLocaleString($locale),
+            })
+          : $LL.wikiCommentResolvedOn({ date: new Date(comment.resolvedAt).toLocaleString($locale) })}
+      </p>
+    {/if}
+
     {#if editing[comment.id] && !viewOnly()}
       <div class="mt-2">
         <CommentEditor
@@ -152,6 +198,16 @@
               {$LL.commentReply()}
             </button>
           {/if}
+          {#if !reply && onResolve}
+            <button
+              type="button"
+              class={actionClass}
+              data-testid="comment-resolve"
+              onclick={() => onResolve(comment.id, !comment.resolvedAt)}
+            >
+              {comment.resolvedAt ? $LL.wikiCommentReopen() : $LL.wikiCommentResolve()}
+            </button>
+          {/if}
           {#if comment.user_id === $user.id || isAdmin}
             <button type="button" class={actionClass} onclick={() => (editing[comment.id] = true)}>
               {$LL.edit()}
@@ -172,7 +228,14 @@
   {#if threads.length > 0}
     <ul class="space-y-4">
       {#each threads as thread (thread.comment.id)}
-        <li class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="comment-thread">
+        <li
+          class="rounded-lg bg-white p-4 shadow dark:bg-gray-800 {thread.comment.resolvedAt ? 'opacity-75' : ''} {activeId ===
+          thread.comment.id
+            ? 'ring-2 ring-orange-400'
+            : ''}"
+          data-testid="comment-thread"
+          data-resolved={thread.comment.resolvedAt ? 'true' : 'false'}
+        >
           {@render entry(thread.comment, false)}
 
           {#if thread.replies.length || (replying[thread.comment.id] && !viewOnly())}

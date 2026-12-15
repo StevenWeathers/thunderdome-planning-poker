@@ -53,6 +53,8 @@ type Surface struct {
 	Targets string
 	// Carry are columns of t a new comment copies under the same name, such as storyboard_id
 	Carry []string
+	// Extra are columns of a comment that Add is given the values of, in this order
+	Extra []string
 	// InScope is true when t is in {scope}
 	InScope string
 	// MayWrite is true when {user} may comment on t and react to its comments; empty when anyone who reached it may
@@ -110,6 +112,11 @@ func compile(s Surface) statements {
 		carryColumns += ", " + column
 		carryValues += ", t." + column
 	}
+	// the values follow the five parameters every insert has
+	for i, column := range s.Extra {
+		carryColumns += ", " + column
+		carryValues += fmt.Sprintf(", $%d::text", i+6)
+	}
 	fill := strings.NewReplacer(
 		"{comments}", s.Comments, "{reactions}", s.Reactions, "{targets}", s.Targets, "{on}", s.On,
 		"{inScope}", s.InScope, "{mayWrite}", mayWrite, "{moderates}", moderates, "{moderator}", moderator,
@@ -149,8 +156,16 @@ func compile(s Surface) statements {
 
 // Add comments on the target, as a reply when it names the comment it is to. A reply goes under a comment that
 // started a thread, never under another reply. Those it mentions are told, and the writer of the comment it replies
-// to when it doesn't mention them.
-func (t *Thread) Add(ctx context.Context, scopeID string, targetID string, userID string, html string, parentID string) error {
+// to when it doesn't mention them. The values of the surface's Extra columns follow, NULL for those left out.
+func (t *Thread) Add(ctx context.Context, scopeID string, targetID string, userID string, html string, parentID string,
+	extra ...any,
+) error {
+	if len(extra) > len(t.surface.Extra) {
+		return fmt.Errorf("comment add given %d extra values for %d columns", len(extra), len(t.surface.Extra))
+	}
+	for len(extra) < len(t.surface.Extra) {
+		extra = append(extra, nil)
+	}
 	html, err := t.clean(html)
 	if err != nil {
 		return t.fail(err)
@@ -185,7 +200,8 @@ func (t *Thread) Add(ctx context.Context, scopeID string, targetID string, userI
 		}
 	}
 
-	result, err := t.db.ExecContext(ctx, t.sql.insert, scopeID, userID, targetID, html, nullIfEmpty(parentID))
+	result, err := t.db.ExecContext(ctx, t.sql.insert,
+		append([]any{scopeID, userID, targetID, html, nullIfEmpty(parentID)}, extra...)...)
 	if err != nil {
 		return fmt.Errorf("comment add query error: %w", err)
 	}

@@ -1491,6 +1491,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("POST "+pages+"/{pageId}/comments", member(s.handleWikiCommentCreate(pathName)))
 	router.Handle("PUT "+comments, member(s.handleWikiCommentUpdate(pathName)))
 	router.Handle("DELETE "+comments, member(s.handleWikiCommentDelete(pathName)))
+	router.Handle("PUT "+comments+"/resolved", member(s.handleWikiCommentResolve(pathName)))
 	router.Handle("POST "+comments+"/reactions", member(s.handleWikiCommentReactionAdd(pathName)))
 	router.Handle("DELETE "+comments+"/reactions/{reactionId}", member(s.handleWikiCommentReactionDelete(pathName)))
 	if s.Config.FeatureWikiPublicLinks {
