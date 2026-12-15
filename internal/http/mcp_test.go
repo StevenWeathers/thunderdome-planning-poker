@@ -335,7 +335,7 @@ func TestMCPRefusesBatches(t *testing.T) {
 
 func TestMCPToolAnnotations(t *testing.T) {
 	handler := mcpTestHandler(Config{
-		FeatureProject: true, FeatureMCP: true, ExternalAPIEnabled: true,
+		FeatureProject: true, FeatureWiki: true, FeatureMCP: true, ExternalAPIEnabled: true,
 	}, true, mcpRegistered, &mcpItemStub{})
 	session := mcpConnect(t, handler, mcpTestKey)
 	tools, err := session.ListTools(t.Context(), nil)
@@ -343,13 +343,13 @@ func TestMCPToolAnnotations(t *testing.T) {
 
 	for _, tool := range tools.Tools {
 		switch tool.Name {
-		case "update_work_item":
+		case "update_work_item", "update_wiki_page":
 			// clients ask before calls that overwrite what is there
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)
 			assert.True(t, *tool.Annotations.DestructiveHint)
 			assert.True(t, tool.Annotations.IdempotentHint)
-		case "create_work_item":
+		case "create_work_item", "create_wiki_page":
 			// clients ask before writes, so what an agent read can't be copied into another project unseen
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)

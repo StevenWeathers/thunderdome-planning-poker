@@ -1037,7 +1037,7 @@ const fr: Translation = {
   apiKeysEmpty: 'Vous n’avez encore aucune clé API.',
   mcpTitle: 'Connecter un agent IA',
   mcpDescription:
-    'Les agents IA compatibles avec le Model Context Protocol (MCP) peuvent lire vos projets, éléments de travail et l’activité de vos équipes, et mettre à jour des éléments de travail. Ils se connectent avec l’une de vos clés API et ne peuvent faire que ce que vous pouvez faire. Voter, les retours de rétro et les check-ins restent l’affaire des personnes.',
+    'Les agents IA compatibles avec le Model Context Protocol (MCP) peuvent lire vos projets, éléments de travail et l’activité de vos équipes, et mettre à jour des éléments de travail et des pages wiki. Ils se connectent avec l’une de vos clés API et ne peuvent faire que ce que vous pouvez faire. Voter, les retours de rétro et les check-ins restent l’affaire des personnes.',
   mcpSubscriptionRequired: 'Connecter un agent nécessite un abonnement actif.',
   mcpKeyWarning:
     'Remplacez l’espace réservé par l’une de vos clés API. Une clé ouvre tout ce que vous pouvez voir : gardez-la hors des fichiers partagés et demandez à votre agent de vous consulter avant de modifier quoi que ce soit.',

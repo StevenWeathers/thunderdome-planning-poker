@@ -149,7 +149,8 @@ func TestMCPToolsFollowFeatures(t *testing.T) {
 		names(&Config{FeatureStoryboard: true}))
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_team_health_checks", "get_team_health_check"),
 		names(&Config{FeatureHealthCheck: true}))
-	assert.ElementsMatch(t, append(slices.Clone(always), "search_wiki", "list_wiki_pages", "get_wiki_page"),
+	assert.ElementsMatch(t, append(slices.Clone(always), "search_wiki", "list_wiki_pages", "get_wiki_page",
+		"create_wiki_page", "update_wiki_page"),
 		names(&Config{FeatureWiki: true}))
 }
 

@@ -12111,9 +12111,10 @@ paths:
       description: |-
         Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's
         projects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features
-        on, poker games, retros, storyboards, health checks and wikis, and create and update project work items. Needs
-        feature.mcp and an API key, session cookies are refused (API_KEY_REQUIRED). Guests and global admins are
-        refused, and with subscriptions enabled an active subscription is required (REQUIRES_SUBSCRIBED_USER).
+        on, poker games, retros, storyboards, health checks and wikis, create and update project work items, and
+        create and update wiki pages. Needs feature.mcp and an API key, session cookies are refused
+        (API_KEY_REQUIRED). Guests and global admins are refused, and with subscriptions enabled an active
+        subscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.
       produces:
       - application/json
       responses:
@@ -12131,6 +12132,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       security:

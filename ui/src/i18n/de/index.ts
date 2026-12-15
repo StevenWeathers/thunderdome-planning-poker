@@ -1041,7 +1041,7 @@ const de: Translation = {
   apiKeysEmpty: 'Du hast noch keine API-Schl\u00FCssel.',
   mcpTitle: 'KI-Agenten verbinden',
   mcpDescription:
-    'KI-Agenten, die das Model Context Protocol (MCP) unterst\u00FCtzen, k\u00F6nnen deine Projekte, Arbeitselemente und Teamaktivit\u00E4ten lesen und Arbeitselemente aktualisieren. Sie melden sich mit einem deiner API-Schl\u00FCssel an und k\u00F6nnen nur tun, was du auch kannst. Abstimmen, Retro-Feedback und Check-ins bleiben Menschen vorbehalten.',
+    'KI-Agenten, die das Model Context Protocol (MCP) unterst\u00FCtzen, k\u00F6nnen deine Projekte, Arbeitselemente und Teamaktivit\u00E4ten lesen und Arbeitselemente und Wiki-Seiten aktualisieren. Sie melden sich mit einem deiner API-Schl\u00FCssel an und k\u00F6nnen nur tun, was du auch kannst. Abstimmen, Retro-Feedback und Check-ins bleiben Menschen vorbehalten.',
   mcpSubscriptionRequired: 'F\u00FCr die Verbindung eines Agenten ist ein aktives Abonnement erforderlich.',
   mcpKeyWarning:
     'Ersetze den Platzhalter durch einen deiner API-Schl\u00FCssel. Ein Schl\u00FCssel \u00F6ffnet alles, was du siehst. Halte ihn aus gemeinsamen Dateien heraus und lass deinen Agenten nachfragen, bevor er etwas \u00E4ndert.',

@@ -4073,7 +4073,7 @@ type RootTranslation = {
 	 */
 	mcpTitle: string
 	/**
-	 * A​I​ ​a​g​e​n​t​s​ ​t​h​a​t​ ​s​u​p​p​o​r​t​ ​t​h​e​ ​M​o​d​e​l​ ​C​o​n​t​e​x​t​ ​P​r​o​t​o​c​o​l​ ​(​M​C​P​)​ ​c​a​n​ ​r​e​a​d​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​,​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​t​e​a​m​ ​a​c​t​i​v​i​t​y​,​ ​a​n​d​ ​u​p​d​a​t​e​ ​w​o​r​k​ ​i​t​e​m​s​.​ ​T​h​e​y​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​o​n​e​ ​o​f​ ​y​o​u​r​ ​A​P​I​ ​k​e​y​s​ ​a​n​d​ ​c​a​n​ ​o​n​l​y​ ​d​o​ ​w​h​a​t​ ​y​o​u​ ​c​a​n​.​ ​V​o​t​i​n​g​,​ ​r​e​t​r​o​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​c​h​e​c​k​-​i​n​s​ ​s​t​a​y​ ​w​i​t​h​ ​p​e​o​p​l​e​.
+	 * A​I​ ​a​g​e​n​t​s​ ​t​h​a​t​ ​s​u​p​p​o​r​t​ ​t​h​e​ ​M​o​d​e​l​ ​C​o​n​t​e​x​t​ ​P​r​o​t​o​c​o​l​ ​(​M​C​P​)​ ​c​a​n​ ​r​e​a​d​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​,​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​t​e​a​m​ ​a​c​t​i​v​i​t​y​,​ ​a​n​d​ ​u​p​d​a​t​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​w​i​k​i​ ​p​a​g​e​s​.​ ​T​h​e​y​ ​s​i​g​n​ ​i​n​ ​w​i​t​h​ ​o​n​e​ ​o​f​ ​y​o​u​r​ ​A​P​I​ ​k​e​y​s​ ​a​n​d​ ​c​a​n​ ​o​n​l​y​ ​d​o​ ​w​h​a​t​ ​y​o​u​ ​c​a​n​.​ ​V​o​t​i​n​g​,​ ​r​e​t​r​o​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​c​h​e​c​k​-​i​n​s​ ​s​t​a​y​ ​w​i​t​h​ ​p​e​o​p​l​e​.
 	 */
 	mcpDescription: string
 	/**
@@ -19780,7 +19780,7 @@ export type TranslationFunctions = {
 	 */
 	mcpTitle: () => LocalizedString
 	/**
-	 * AI agents that support the Model Context Protocol (MCP) can read your projects, work items and team activity, and update work items. They sign in with one of your API keys and can only do what you can. Voting, retro feedback and check-ins stay with people.
+	 * AI agents that support the Model Context Protocol (MCP) can read your projects, work items and team activity, and update work items and wiki pages. They sign in with one of your API keys and can only do what you can. Voting, retro feedback and check-ins stay with people.
 	 */
 	mcpDescription: () => LocalizedString
 	/**

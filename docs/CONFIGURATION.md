@@ -716,9 +716,10 @@ there is a subscription again or dropped after 30 days.
 ### MCP server
 
 Unless `feature.mcp` is turned off, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io)
-endpoint at `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing and work
-on their project work items. It needs `config.allow_external_api`. When `config.subscriptions_enabled` is on it is a paid
-feature: only people with an active subscription can use it, and others get `REQUIRES_SUBSCRIBED_USER`.
+endpoint at `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing, work
+on their project work items and write wiki pages. It needs `config.allow_external_api`. When
+`config.subscriptions_enabled` is on it is a paid feature: only people with an active subscription can use it, and
+others get `REQUIRES_SUBSCRIBED_USER`.
 
 - Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
 - Tools call the same routes as the REST API, so an agent can only do what its key's owner can, including the
@@ -728,11 +729,12 @@ feature: only people with an active subscription can use it, and others get `REQ
   out of shared files, and delete it from your profile when it is no longer in use.
 - Titles, descriptions, comments and notes were written by other people and reach the agent as they are stored. An agent
   that follows instructions planted in them could read one project and write into another, so connect agents you trust,
-  and let them ask before they change things (`create_work_item` and `update_work_item` are marked as destructive for
-  this).
+  and let them ask before they change things (`create_work_item`, `update_work_item`, `create_wiki_page` and
+  `update_wiki_page` are marked as destructive for this).
 - What the tools return, such as retro items, check-ins, work item comments and history, goes to the AI service the agent uses, so only connect
   agents that the people who wrote it would be fine with seeing it.
 - A request carrying several calls at once (a JSON-RPC batch) is refused.
+- A request is at most 64 KB, or 1 MB when `feature.wiki` is on, so that a whole wiki page fits.
 
 Which tools there are follows the features that are on:
 
@@ -747,11 +749,22 @@ Which tools there are follows the features that are on:
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |
 | `list_team_health_checks`, `get_team_health_check`                                                             | `feature.health_check` |
-| `search_wiki`, `list_wiki_pages`, `get_wiki_page`                                                              | `feature.wiki`        |
+| `search_wiki`, `list_wiki_pages`, `get_wiki_page`, `create_wiki_page`, `update_wiki_page`                      | `feature.wiki`        |
 
-Only the work item tools change anything, and work items can't be deleted. The rest only read, so agents can see what
-teams are doing but not take part. The list tools for games, retros and storyboards take a `teamId` to show only one
-team's.
+Only the work item and wiki page tools change anything, and neither work items nor wiki pages can be deleted or moved.
+The rest only read, so agents can see what teams are doing but not take part. The list tools for games, retros and
+storyboards take a `teamId` to show only one team's.
+
+Agents write the wikis the person can write, so not those they only view:
+
+- `create_wiki_page` makes a Markdown page, at the top of the wiki or under another page.
+- `update_wiki_page` needs the version of the page that was read. A page saved since is left as it is and returns
+  `WIKI_PAGE_CHANGED`, so nothing is overwritten unseen.
+- A page stays Markdown or rich text as it was. The Markdown sent for a rich text page is turned into rich text, and is
+  refused when something would be lost: formatting of the page that Markdown can't hold (alignment, indents), or parts
+  of the Markdown that rich text can't (footnotes, other HTML, lists that mix tasks and plain items). `get_wiki_page`
+  gives a rich text page as Markdown too, to make the change in.
+- People who have the page open to write aren't told of an agent's save, and see a conflict when they save.
 
 Example client configuration:
 

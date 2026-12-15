@@ -235,7 +235,7 @@
             free: [],
             premium: [
               {
-                text: 'Connect AI agents over the Model Context Protocol to read your projects, sprints, reports and teams, and to create and update work items',
+                text: `Connect AI agents over the Model Context Protocol to read your projects, sprints, reports and teams, and to create and update work items${FeatureWiki ? ' and wiki pages' : ''}`,
                 tier: 'individual' as Tier,
               },
             ],
