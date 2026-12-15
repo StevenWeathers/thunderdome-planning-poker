@@ -8410,6 +8410,127 @@ type RootTranslation = {
 	 */
 	wikiPrintCommentsError: string
 	/**
+	 * B​r​e​a​d​c​r​u​m​b
+	 */
+	wikiBreadcrumb: string
+	/**
+	 * H​o​m​e
+	 */
+	wikiHome: string
+	/**
+	 * P​i​n​n​e​d
+	 */
+	wikiPinned: string
+	/**
+	 * R​e​c​e​n​t​l​y​ ​v​i​e​w​e​d
+	 */
+	wikiRecent: string
+	/**
+	 * P​i​n​ ​t​o​ ​t​o​p​ ​o​f​ ​t​h​e​ ​w​i​k​i
+	 */
+	wikiPin: string
+	/**
+	 * U​n​p​i​n
+	 */
+	wikiUnpin: string
+	/**
+	 * O​n​l​y​ ​2​0​ ​p​a​g​e​s​ ​c​a​n​ ​b​e​ ​p​i​n​n​e​d​.
+	 */
+	wikiPinFull: string
+	/**
+	 * T​h​e​ ​p​i​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	wikiPinError: string
+	/**
+	 * M​a​k​e​ ​t​h​i​s​ ​t​h​e​ ​w​i​k​i​ ​h​o​m​e​ ​p​a​g​e
+	 */
+	wikiSetHome: string
+	/**
+	 * R​e​m​o​v​e​ ​a​s​ ​h​o​m​e​ ​p​a​g​e
+	 */
+	wikiClearHome: string
+	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​i​s​ ​n​o​w​ ​t​h​e​ ​w​i​k​i​ ​h​o​m​e​ ​p​a​g​e​.
+	 */
+	wikiHomeSet: string
+	/**
+	 * T​h​e​ ​w​i​k​i​ ​h​o​m​e​ ​p​a​g​e​ ​w​a​s​ ​c​l​e​a​r​e​d​.
+	 */
+	wikiHomeCleared: string
+	/**
+	 * T​h​e​ ​h​o​m​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	wikiHomeError: string
+	/**
+	 * S​e​a​r​c​h​ ​t​h​i​s​ ​w​i​k​i
+	 */
+	wikiSearch: string
+	/**
+	 * S​e​a​r​c​h​ ​f​i​l​t​e​r​s
+	 */
+	wikiSearchFilters: string
+	/**
+	 * O​w​n​e​r
+	 */
+	wikiSearchOwner: string
+	/**
+	 * A​n​y​o​n​e
+	 */
+	wikiSearchAnyone: string
+	/**
+	 * C​h​a​n​g​e​d​ ​f​r​o​m
+	 */
+	wikiSearchFrom: string
+	/**
+	 * C​h​a​n​g​e​d​ ​t​o
+	 */
+	wikiSearchTo: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​w​o​r​d​s​ ​i​n​ ​t​h​e​ ​t​i​t​l​e​ ​o​r​ ​t​e​x​t​,​ ​o​r​ ​#​l​a​b​e​l​.
+	 */
+	wikiSearchHint: string
+	/**
+	 * R​e​s​u​l​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {unknown} count
+	 */
+	wikiSearchCount: RequiredParams<'count'>
+	/**
+	 * C​l​e​a​r​ ​s​e​a​r​c​h
+	 */
+	wikiSearchClear: string
+	/**
+	 * N​o​ ​p​a​g​e​s​ ​m​a​t​c​h​.
+	 */
+	wikiSearchNone: string
+	/**
+	 * T​h​e​ ​s​e​a​r​c​h​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​m​p​l​e​t​e​d​.
+	 */
+	wikiSearchError: string
+	/**
+	 * S​u​b​p​a​g​e​s
+	 */
+	wikiSubpages: string
+	/**
+	 * S​o​r​t​ ​s​u​b​p​a​g​e​s
+	 */
+	wikiSortSubpages: string
+	/**
+	 * B​y​ ​h​a​n​d
+	 */
+	wikiSortManual: string
+	/**
+	 * B​y​ ​t​i​t​l​e
+	 */
+	wikiSortTitle: string
+	/**
+	 * B​y​ ​l​a​s​t​ ​c​h​a​n​g​e​d
+	 */
+	wikiSortChanged: string
+	/**
+	 * L​i​s​t​ ​s​u​b​p​a​g​e​s​ ​b​e​l​o​w​ ​t​h​e​ ​p​a​g​e
+	 */
+	wikiShowSubpages: string
+	/**
 	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
 	 */
 	wikiDeleteError: string
@@ -24354,6 +24475,126 @@ export type TranslationFunctions = {
 	 * The comments could not be loaded for printing.
 	 */
 	wikiPrintCommentsError: () => LocalizedString
+	/**
+	 * Breadcrumb
+	 */
+	wikiBreadcrumb: () => LocalizedString
+	/**
+	 * Home
+	 */
+	wikiHome: () => LocalizedString
+	/**
+	 * Pinned
+	 */
+	wikiPinned: () => LocalizedString
+	/**
+	 * Recently viewed
+	 */
+	wikiRecent: () => LocalizedString
+	/**
+	 * Pin to top of the wiki
+	 */
+	wikiPin: () => LocalizedString
+	/**
+	 * Unpin
+	 */
+	wikiUnpin: () => LocalizedString
+	/**
+	 * Only 20 pages can be pinned.
+	 */
+	wikiPinFull: () => LocalizedString
+	/**
+	 * The pin could not be changed.
+	 */
+	wikiPinError: () => LocalizedString
+	/**
+	 * Make this the wiki home page
+	 */
+	wikiSetHome: () => LocalizedString
+	/**
+	 * Remove as home page
+	 */
+	wikiClearHome: () => LocalizedString
+	/**
+	 * This page is now the wiki home page.
+	 */
+	wikiHomeSet: () => LocalizedString
+	/**
+	 * The wiki home page was cleared.
+	 */
+	wikiHomeCleared: () => LocalizedString
+	/**
+	 * The home page could not be changed.
+	 */
+	wikiHomeError: () => LocalizedString
+	/**
+	 * Search this wiki
+	 */
+	wikiSearch: () => LocalizedString
+	/**
+	 * Search filters
+	 */
+	wikiSearchFilters: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	wikiSearchOwner: () => LocalizedString
+	/**
+	 * Anyone
+	 */
+	wikiSearchAnyone: () => LocalizedString
+	/**
+	 * Changed from
+	 */
+	wikiSearchFrom: () => LocalizedString
+	/**
+	 * Changed to
+	 */
+	wikiSearchTo: () => LocalizedString
+	/**
+	 * Search by words in the title or text, or #label.
+	 */
+	wikiSearchHint: () => LocalizedString
+	/**
+	 * Results: {count}
+	 */
+	wikiSearchCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Clear search
+	 */
+	wikiSearchClear: () => LocalizedString
+	/**
+	 * No pages match.
+	 */
+	wikiSearchNone: () => LocalizedString
+	/**
+	 * The search could not be completed.
+	 */
+	wikiSearchError: () => LocalizedString
+	/**
+	 * Subpages
+	 */
+	wikiSubpages: () => LocalizedString
+	/**
+	 * Sort subpages
+	 */
+	wikiSortSubpages: () => LocalizedString
+	/**
+	 * By hand
+	 */
+	wikiSortManual: () => LocalizedString
+	/**
+	 * By title
+	 */
+	wikiSortTitle: () => LocalizedString
+	/**
+	 * By last changed
+	 */
+	wikiSortChanged: () => LocalizedString
+	/**
+	 * List subpages below the page
+	 */
+	wikiShowSubpages: () => LocalizedString
 	/**
 	 * The page could not be deleted.
 	 */

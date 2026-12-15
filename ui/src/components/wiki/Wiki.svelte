@@ -3,9 +3,13 @@
   import { ArrowDown, ArrowUp, ImagePlus,
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
-    Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download } from '@lucide/svelte';
+    Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
+  import WikiSearch from './WikiSearch.svelte';
+  import WikiBreadcrumbs from './WikiBreadcrumbs.svelte';
+  import WikiSubpages from './WikiSubpages.svelte';
+  import WikiQuickLinks from './WikiQuickLinks.svelte';
   import { printOrder, type PrintComment, type PrintPage } from './wikiPrint';
   import { threadComments } from '../comments/threads';
   import WikiTemplates from './WikiTemplates.svelte';
@@ -51,6 +55,8 @@
   import type {
     WikiContent,
     WikiFileSettings,
+    WikiHome,
+    WikiRecentPage,
     WikiLabel,
     WikiPage,
     WikiPageSummary,
@@ -76,7 +82,8 @@
     notifications: NotificationService;
   }
 
-  let { apiPrefix, imagePrefix, basePath, pageId, canWrite, isAdmin, router, xfetch, notifications }: Props = $props();
+  let { apiPrefix, imagePrefix, basePath, pageId: routePageId, canWrite, isAdmin, router, xfetch, notifications }: Props =
+    $props();
 
   const pagesPath = $derived(`${apiPrefix}/wiki/pages`);
   // the trash has the address of a page, whose IDs can't be this
@@ -89,6 +96,15 @@
   $effect(() => {
     landing = localStorage.getItem(landingKey) !== null;
   });
+
+  // where the wiki opens, and the pages the person opened lately
+  let home = $state<WikiHome | null>(null);
+  let homeLoaded = $state(false);
+  let recent = $state.raw<WikiRecentPage[]>([]);
+  // whether a search is showing, which the page tree gives way to
+  let searching = $state(false);
+  // the page shown: the one named, or the home page when none is, unless the person chose to open on recent changes
+  const pageId = $derived(routePageId ?? (landing ? undefined : home?.homePageId || undefined));
 
   function setLanding(next: boolean) {
     landing = next;
@@ -346,7 +362,22 @@
 
   const when = (time: number) => new Date(time).toLocaleString();
 
+  function loadHome() {
+    data(`${apiPrefix}/wiki/home`)
+      .then(result => (home = Array.isArray(result?.pinnedIds) ? result : null))
+      // without it the wiki opens as it did before there was one
+      .catch(() => {})
+      .finally(() => (homeLoaded = true));
+  }
+
+  function loadRecent() {
+    data(`${apiPrefix}/wiki/recent`)
+      .then(result => (recent = Array.isArray(result) ? result : []))
+      .catch(() => {});
+  }
+
   function loadPages() {
+    loadHome();
     data(pagesPath)
       .then(result => (pages = result))
       .catch(() => notifications.danger($LL.wikiLoadError()));
@@ -368,11 +399,13 @@
     if (!id || id === 'trash' || id === 'changes') {
       return;
     }
-    data(`${pagesPath}/${id}`)
+    // opening a page is what puts it among the recent ones
+    data(`${pagesPath}/${id}?recent=true`)
       .then(result => {
         // another may have been chosen since
         if (id === pageId) {
           page = result;
+          loadRecent();
           // a recent change links to what it changed
           history = new URLSearchParams(window.location.search).has('history');
         }
@@ -781,6 +814,7 @@
 
   onMount(() => {
     loadPages();
+    loadRecent();
 
     const unguard = guardLeaving({
       holds: to => dirty() && (!to || to.pathname !== window.location.pathname),
@@ -882,6 +916,28 @@
     }
   }
 
+  const pinned = $derived(!!page && !!home?.pinnedIds.includes(page.id));
+  const isHome = $derived(!!page && home?.homePageId === page.id);
+
+  async function setPinned(on: boolean) {
+    try {
+      await xfetch(`${pagesPath}/${page?.id}/pin`, { method: 'PUT', body: { pinned: on } });
+      loadHome();
+    } catch (error) {
+      notifications.danger((await apiErrorCode(error)) === 'WIKI_PINNED_FULL' ? $LL.wikiPinFull() : $LL.wikiPinError());
+    }
+  }
+
+  async function setHome(on: boolean) {
+    try {
+      await xfetch(`${apiPrefix}/wiki/home`, { method: 'PUT', body: { pageId: on ? page?.id : '' } });
+      notifications.success(on ? $LL.wikiHomeSet() : $LL.wikiHomeCleared());
+      loadHome();
+    } catch {
+      notifications.danger($LL.wikiHomeError());
+    }
+  }
+
   const hasSubpages = $derived(!!pages?.some(other => other.parentId === page?.id));
 
   const importExportActions = $derived([
@@ -975,6 +1031,16 @@
     ...watchActions,
     ...(canWrite
       ? [{ label: $LL.wikiLook(), icon: ImagePlus, testId: 'wiki-look', onclick: () => (dressing = !dressing) }]
+      : []),
+    ...(isAdmin
+      ? [
+          pinned
+            ? { label: $LL.wikiUnpin(), icon: PinOff, testId: 'wiki-unpin', onclick: () => setPinned(false) }
+            : { label: $LL.wikiPin(), icon: Pin, testId: 'wiki-pin', onclick: () => setPinned(true) },
+          isHome
+            ? { label: $LL.wikiClearHome(), icon: House, testId: 'wiki-clear-home', onclick: () => setHome(false) }
+            : { label: $LL.wikiSetHome(), icon: House, testId: 'wiki-set-home', onclick: () => setHome(true) },
+        ]
       : []),
     ...(isAdmin && AppConfig.FeatureWikiPublicLinks
       ? [{ label: $LL.wikiShare(), icon: Globe, testId: 'wiki-share', onclick: () => (sharing = true) }]
@@ -1092,6 +1158,33 @@
     {/if}
     {#if pages}
       {#if pages.length}
+        <WikiSearch {apiPrefix} {basePath} {people} {xfetch} {notifications} onSearching={on => (searching = on)} />
+        {#if !searching}
+        {#if home?.homePageId && pages.some(other => other.id === home?.homePageId)}
+          <a
+            class="mb-2 flex items-center gap-1 rounded px-2 py-1 {pageId === home.homePageId
+              ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+              : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+            href="{basePath}/{home.homePageId}"
+            data-testid="wiki-home"
+          >
+            <House class="h-4 w-4" aria-hidden="true" />
+            {$LL.wikiHome()}
+          </a>
+        {/if}
+        <WikiQuickLinks
+          title={$LL.wikiPinned()}
+          testid="wiki-pinned"
+          items={(home?.pinnedIds ?? []).flatMap(id => pages?.filter(other => other.id === id) ?? [])}
+          {basePath}
+          selected={pageId}
+        />
+        <WikiQuickLinks
+          title={$LL.wikiRecent()}
+          testid="wiki-recent"
+          items={recent.filter(other => other.id !== pageId && pages?.some(known => known.id === other.id)).slice(0, 5)}
+          {basePath}
+        />
         {#if starred.length}
           <section class="mb-2 border-b border-gray-300 pb-2 dark:border-gray-600" data-testid="wiki-favorites">
             <h3 class="px-2 text-sm font-semibold text-gray-500 dark:text-gray-400">{$LL.wikiFavorites()}</h3>
@@ -1142,6 +1235,7 @@
             canMove={canWrite && form === null}
             onMove={(id, place) => move(place.parentId, place.position, id)}
           />
+        {/if}
         {/if}
       {:else}
         <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiNone()}</p>
@@ -1303,6 +1397,9 @@
       {:else if page.cover}
         <img src={page.cover} alt="" class="mb-4 h-48 w-full rounded-lg object-cover" data-testid="wiki-cover" />
       {/if}
+      {#if pages}
+        <WikiBreadcrumbs {pages} pageId={page.id} {basePath} />
+      {/if}
       <div class="mb-2 flex flex-wrap items-start justify-between gap-2">
         <h2 class="min-w-0 break-words text-3xl font-semibold dark:text-white" data-testid="wiki-page-title">
           {#if page.icon}<span class="me-2" aria-hidden="true">{page.icon}</span>{/if}{page.title}
@@ -1407,6 +1504,9 @@
       {:else}
         <p class="text-gray-500 dark:text-gray-400">{$LL.wikiPageEmpty()}</p>
       {/if}
+      {#if page.showChildren && pages}
+        <WikiSubpages {pages} pageId={page.id} {basePath} />
+      {/if}
       {#if page.backlinks?.length}
         <section class="mt-8 border-t border-gray-300 pt-3 dark:border-gray-600" data-testid="wiki-backlinks">
           <h3 class="mb-1 font-semibold dark:text-white">{$LL.wikiBacklinks()}</h3>
@@ -1498,7 +1598,7 @@
       {/key}
     {:else if missing || inTrash}
       <p data-testid="wiki-missing">{$LL.wikiPageMissing()}</p>
-    {:else if !pageId && pages?.length}
+    {:else if !pageId && pages?.length && homeLoaded}
       <p class="text-gray-500 dark:text-gray-400">{$LL.wikiChoosePage()}</p>
     {/if}
   </article>

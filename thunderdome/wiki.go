@@ -100,6 +100,11 @@ type WikiPageSummary struct {
 	LabelIDs []string `json:"labelIds"`
 	// ReviewOverdue is whether the date the page is to be reviewed by has passed
 	ReviewOverdue bool `json:"reviewOverdue"`
+	// UpdatedAt is when the page was last saved, which the pages under a page are ordered by when they are by change
+	UpdatedAt time.Time `json:"updatedAt"`
+	// ChildrenSort is how the pages under this one are ordered, and ShowChildren whether they are listed below it
+	ChildrenSort string `json:"childrenSort"`
+	ShowChildren bool   `json:"showChildren"`
 }
 
 // WikiPage is a page as it was last saved

@@ -1,3 +1,5 @@
+import { sortedChildren } from './treeOrder';
+
 import type { WikiPageSummary } from '../../types/wiki';
 
 /** a page as it is printed */
@@ -34,7 +36,7 @@ export function printOrder(pages: WikiPageSummary[], rootId: string): { id: stri
     }
     seen.add(id);
     order.push({ id, depth });
-    for (const child of pages.filter(page => page.parentId === id)) {
+    for (const child of sortedChildren(pages, id)) {
       walk(child.id, depth + 1);
     }
   };

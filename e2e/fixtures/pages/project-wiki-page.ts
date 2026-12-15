@@ -26,8 +26,8 @@ export class ProjectWikiPage {
   constructor(page: Page) {
     this.page = page;
     this.pages = page.getByRole("navigation", { name: "Pages" });
-    // the pages themselves, without the link to the trash under them
-    this.treeLinks = this.pages.locator("li > a");
+    // the pages of the tree itself, not the pinned, recent or favorite ones listed above it
+    this.treeLinks = this.pages.getByTestId("wiki-tree-page");
     this.addPageButton = page.getByTestId("wiki-add-page");
     this.addSubpageButton = page.getByTestId("wiki-add-subpage");
     this.editButton = page.getByTestId("wiki-edit");
@@ -99,6 +99,11 @@ export class ProjectWikiPage {
   }
 
   link(title: string) {
-    return this.pages.getByRole("link", { name: title, exact: true });
+    // not the copies of a page listed as pinned or recent above the tree
+    return this.pages
+      .locator(
+        "xpath=.//a[not(ancestor::*[@data-testid='wiki-recent' or @data-testid='wiki-pinned'])]",
+      )
+      .and(this.page.getByRole("link", { name: title, exact: true }));
   }
 }

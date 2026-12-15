@@ -3,6 +3,7 @@
   import { BookOpen } from '@lucide/svelte';
   import Modal from '../global/Modal.svelte';
   import { wikiPagePath } from '../wiki/wikiPath';
+  import SnippetText from '../wiki/SnippetText.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import FoundItemRow from '../workitem/FoundItemRow.svelte';
   import { user } from '../../stores';
@@ -294,7 +295,10 @@
                 <span class="font-semibold">{entry.page.title}</span>
                 <span class="ms-2 text-sm text-gray-500 dark:text-gray-400">{entry.page.ownerName}</span>
                 {#if entry.page.snippet}
-                  <span class="block text-sm text-gray-600 dark:text-gray-400">{entry.page.snippet}</span>
+                  <SnippetText
+                    class="block text-sm text-gray-600 dark:text-gray-400"
+                    text={entry.page.snippet}
+                  />
                 {/if}
               </span>
             </button>

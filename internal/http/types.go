@@ -1379,8 +1379,16 @@ type WikiDataSvc interface {
 	SetPageWatch(ctx context.Context, userID string, viewerID string, pageID string, watch thunderdome.WikiPageWatch) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error
-	SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int) (
+	SearchPages(ctx context.Context, viewerID string, params thunderdome.WikiSearchParams) (
 		[]*thunderdome.WikiSearchResult, int, error)
+	GetHome(ctx context.Context, wikiID string) (*thunderdome.WikiHome, error)
+	// SetHomePage chooses the page a wiki opens on, none when the ID is empty
+	SetHomePage(ctx context.Context, wikiID string, pageID string) error
+	SetPagePinned(ctx context.Context, wikiID string, pageID string, userID string, pinned bool) error
+	// RecordPageView notes that a person opened a page, and ListRecentPages lists those they opened last in a wiki
+	RecordPageView(ctx context.Context, wikiID string, pageID string, userID string) error
+	ListRecentPages(ctx context.Context, wikiID string, userID string) ([]*thunderdome.WikiRecentPage, error)
+	SetPageDisplay(ctx context.Context, wikiID string, pageID string, display thunderdome.WikiPageDisplay) error
 	PageLocation(ctx context.Context, pageID string) (*thunderdome.WikiItemPage, error)
 	// ItemPages gets the pages that name a work item, of those the viewer can read
 	ItemPages(ctx context.Context, projectID string, itemID string, viewerID string) ([]*thunderdome.WikiItemPage, error)

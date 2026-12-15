@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { dropPlace, keyPlace, zoneAt, type DropPlace, type DropZone, type KeyMove } from './treeDrop';
+  import { sortedChildren } from './treeOrder';
   import LL from '../../i18n/i18n-svelte';
 
   import type { WikiPageSummary } from '../../types/wiki';
@@ -21,7 +22,7 @@
 
   const MIME = 'application/x-thunderdome-wiki-page';
 
-  const children = (parentId: string | null) => pages.filter(page => page.parentId === parentId);
+  const children = (parentId: string | null) => sortedChildren(pages, parentId);
 
   let dragId = $state<string | null>(null);
   let over = $state<{ id: string; zone: DropZone } | null>(null);

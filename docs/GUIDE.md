@@ -1540,6 +1540,24 @@ organization, department, team and project has one of its own. It is new and sti
   marked. Toggles are printed open, and the document is always printed light, whatever theme is chosen. The browser's
   own print (Ctrl or Command with P) on an open page gives the same page. The PDF is made by your browser, so what it
   can do, such as paper size and margins, is set in its print dialog.
+- **Search** is full text, in the search box above the page tree and in the command palette. It matches words in the
+  title and in the text, including other forms of a word ("deploying" finds "deploy") and the start of a word as you
+  type, and every word you type has to be found. Pages with the words in their title come first, then the better
+  matches, and each result shows where the words are. `#label-name` finds pages with that label, alone or beside words.
+  In the wiki's search, **Filters** narrow the results by owner and by the date a page was last changed, and the
+  command palette finds pages the same way, with the same snippets. Results follow the rules for reading: pages in the trash and
+  pages of a project that is archived or has its wiki off are never listed. A very long page is searched up to its
+  first 100,000 characters.
+- **Home, pinned and recent pages:** admins choose a **home page** with **Make this the wiki home page** in **More
+  actions**, and the wiki opens on it when no page is named; with none chosen, or after **Remove as home page**, the
+  wiki opens as before, and **Show recent changes when the wiki opens** still wins for the person who turned it on.
+  Admins can also **Pin to top of the wiki** up to 20 pages, listed above the page tree in the order they were pinned.
+  **Recently viewed** lists the last pages you opened in this wiki, kept for you alone; the pages that others
+  opened, and pages you can no longer read, are never shown. The **breadcrumbs** above a page's title lead up through
+  the pages it is under. In **Edit labels, owner and review date**, writers can **Sort subpages** by hand (the
+  default), by title or by last changed, and tick **List subpages below the page** to show them under its text. The
+  page tree, the print order and the keyboard shortcuts follow the sort, and a page dragged under a page sorted by
+  title or date lands where the sort puts it.
 - **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
   that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
   like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as

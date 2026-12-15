@@ -41,7 +41,7 @@ function setup(pageId: string | undefined, canWrite = true) {
     if (path.endsWith('/pages')) {
       return ok(pages);
     }
-    return ok(pages.find(other => path.endsWith(`/pages/${other.id}`)) ?? []);
+    return ok(pages.find(other => path.split('?')[0].endsWith(`/pages/${other.id}`)) ?? []);
   });
   const router = { route: vi.fn() };
   render(Wiki, {

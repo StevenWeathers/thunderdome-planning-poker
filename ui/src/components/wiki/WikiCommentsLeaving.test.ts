@@ -32,7 +32,7 @@ describe('leaving a wiki page whose comments are still on the way', () => {
         return ok([handbook]);
       }
       // the page gone to never arrives, which leaves nothing shown
-      return path.endsWith('/pages/a') ? ok(handbook) : new Promise(() => {});
+      return path.split('?')[0].endsWith('/pages/a') ? ok(handbook) : new Promise(() => {});
     });
     const danger = vi.fn();
     const screen = render(Wiki, {

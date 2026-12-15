@@ -1,4 +1,10 @@
+import { sortedChildren } from './treeOrder';
+
 import type { WikiPageSummary } from '../../types/wiki';
+
+// pages under one that is ordered by title or by change have no place to put by hand, so a page goes last
+const byHand = (pages: WikiPageSummary[], parentId: string | null) =>
+  !parentId || (pages.find(page => page.id === parentId)?.childrenSort ?? 'manual') === 'manual';
 
 /** where over a page in the tree something is dropped: above it, onto it to go below it, or under it */
 export type DropZone = 'before' | 'inside' | 'after';
@@ -46,11 +52,15 @@ export function dropPlace(pages: WikiPageSummary[], dragId: string, overId: stri
 
   const parentId = zone === 'inside' ? over.id : over.parentId;
   const beside = pages.filter(page => page.parentId === parentId && page.id !== dragId);
+  const hand = byHand(pages, parentId);
   const position =
-    zone === 'inside' ? beside.length : beside.findIndex(page => page.id === overId) + (zone === 'after' ? 1 : 0);
+    zone === 'inside' || !hand
+      ? beside.length
+      : beside.findIndex(page => page.id === overId) + (zone === 'after' ? 1 : 0);
 
+  // where it already is, which under pages ordered by something else is wherever it is
   const there = pages.filter(page => page.parentId === dragged.parentId);
-  if (dragged.parentId === parentId && there.findIndex(page => page.id === dragId) === position) {
+  if (dragged.parentId === parentId && (!hand || there.findIndex(page => page.id === dragId) === position)) {
     return null;
   }
 
@@ -65,8 +75,12 @@ export function keyPlace(pages: WikiPageSummary[], pageId: string, move: KeyMove
   if (!page) {
     return null;
   }
-  const siblings = pages.filter(other => other.parentId === page.parentId);
+  const siblings = sortedChildren(pages, page.parentId);
   const at = siblings.findIndex(other => other.id === pageId);
+  // among pages ordered by something else there is no step up or down
+  if ((move === 'up' || move === 'down') && !byHand(pages, page.parentId)) {
+    return null;
+  }
 
   switch (move) {
     case 'up':

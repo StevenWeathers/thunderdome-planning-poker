@@ -42,7 +42,7 @@ func TestWikiSearch(t *testing.T) {
 
 	search := func(viewer string, words string) []*thunderdome.WikiSearchResult {
 		t.Helper()
-		found, count, err := svc.SearchPages(ctx, viewer, words, 10, 0)
+		found, count, err := svc.SearchPages(ctx, viewer, thunderdome.WikiSearchParams{Search: words, Limit: 10})
 		require.NoError(t, err)
 		assert.Len(t, found, count)
 		return found
@@ -63,7 +63,7 @@ func TestWikiSearch(t *testing.T) {
 	}, *found[0])
 	assert.Equal(t, "Search", found[1].OwnerName)
 	assert.Equal(t, projectID, found[1].ProjectID)
-	assert.Contains(t, found[1].Snippet, "zebra release")
+	assert.Equal(t, "Before the "+thunderdome.WikiSearchMarkStart+"zebra"+thunderdome.WikiSearchMarkEnd+" "+thunderdome.WikiSearchMarkStart+"release"+thunderdome.WikiSearchMarkEnd+", tag nothing", found[1].Snippet)
 
 	// all the words, and not the markup
 	assert.Empty(t, search(author, "zebra missing"))
