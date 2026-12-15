@@ -175,6 +175,69 @@ definitions:
     required:
     - name
     type: object
+  http.catalogLinkRequestBody:
+    properties:
+      kind:
+        enum:
+        - repository
+        - dashboard
+        - on_call
+        - documentation
+        - other
+        type: string
+      name:
+        type: string
+      url:
+        type: string
+    type: object
+  http.catalogRelatedRequestBody:
+    properties:
+      id:
+        description: ID is the project, wiki page, work item or release to link to
+        type: string
+    required:
+    - id
+    type: object
+  http.catalogServiceRequestBody:
+    properties:
+      dependsOn:
+        description: DependsOn are the IDs of services of the same owner that this
+          one depends on
+        items:
+          type: string
+        type: array
+      description:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      lifecycle:
+        description: Lifecycle is experimental, production or deprecated, experimental
+          when empty
+        enum:
+        - experimental
+        - production
+        - deprecated
+        type: string
+      links:
+        items:
+          $ref: '#/definitions/http.catalogLinkRequestBody'
+        type: array
+      name:
+        type: string
+      ownerTeamId:
+        description: OwnerTeamID is the team that runs the service, one of the owner's
+          teams
+        type: string
+      tier:
+        description: Tier is 1, the most critical, to 4, and 0 when it isn't set
+        maximum: 4
+        minimum: 0
+        type: integer
+    required:
+    - name
+    type: object
   http.changeEmailRequestBody:
     properties:
       email:
@@ -3199,6 +3262,151 @@ definitions:
         description: SlowAfterDays is the age past which an item is slow, nil until
           enough items have finished to say
         type: number
+    type: object
+  thunderdome.CatalogLink:
+    properties:
+      kind:
+        type: string
+      name:
+        type: string
+      url:
+        type: string
+    type: object
+  thunderdome.CatalogRelated:
+    properties:
+      detail:
+        type: string
+      id:
+        type: string
+      key:
+        description: Key is the work item's key, and Detail what else is worth saying
+          of the thing, such as its project
+        type: string
+      projectId:
+        description: 'ProjectID and OwnerPath say where to find it: a work item or
+          release by its project, a wiki page by its owner'
+        type: string
+      title:
+        type: string
+      wikiOwner:
+        description: WikiOwner is the path the page's wiki is at, such as teams/{id}
+          or projects/{id}
+        type: string
+    type: object
+  thunderdome.CatalogService:
+    properties:
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      dependsOnCount:
+        type: integer
+      description:
+        type: string
+      id:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      lifecycle:
+        type: string
+      name:
+        type: string
+      organizationId:
+        type: string
+      ownerTeamId:
+        description: OwnerTeamID is the team that runs the service, empty when none
+          does
+        type: string
+      ownerTeamName:
+        type: string
+      teamId:
+        description: the owner of the entry, only the one it has is set
+        type: string
+      tier:
+        description: Tier is 1 for the most critical to 4, and 0 when it isn't set
+        type: integer
+      updatedAt:
+        type: string
+      usedByCount:
+        type: integer
+    type: object
+  thunderdome.CatalogServiceDetail:
+    properties:
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      dependsOn:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogServiceRef'
+        type: array
+      dependsOnCount:
+        type: integer
+      description:
+        type: string
+      id:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogRelated'
+        type: array
+      labels:
+        items:
+          type: string
+        type: array
+      lifecycle:
+        type: string
+      links:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogLink'
+        type: array
+      name:
+        type: string
+      organizationId:
+        type: string
+      ownerTeamId:
+        description: OwnerTeamID is the team that runs the service, empty when none
+          does
+        type: string
+      ownerTeamName:
+        type: string
+      projects:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogRelated'
+        type: array
+      releases:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogRelated'
+        type: array
+      teamId:
+        description: the owner of the entry, only the one it has is set
+        type: string
+      tier:
+        description: Tier is 1 for the most critical to 4, and 0 when it isn't set
+        type: integer
+      updatedAt:
+        type: string
+      usedBy:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogServiceRef'
+        type: array
+      usedByCount:
+        type: integer
+      wikiPages:
+        items:
+          $ref: '#/definitions/thunderdome.CatalogRelated'
+        type: array
+    type: object
+  thunderdome.CatalogServiceRef:
+    properties:
+      id:
+        type: string
+      lifecycle:
+        type: string
+      name:
+        type: string
     type: object
   thunderdome.CheckinComment:
     properties:
@@ -15536,6 +15744,388 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/services:
+    get:
+      description: get the services of a team, department or organization by name,
+        narrowed by the filters given
+      parameters:
+      - description: the department ID, for a department's services
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's services
+        in: path
+        name: orgId
+        type: string
+      - description: text found in the name or description
+        in: query
+        name: q
+        type: string
+      - description: the ID of the team that runs the services
+        in: query
+        name: ownerTeamId
+        type: string
+      - description: only the services that no team runs
+        in: query
+        name: unowned
+        type: boolean
+      - description: only the services of the tier, 1 to 4
+        in: query
+        name: tier
+        type: integer
+      - description: only the services in the lifecycle
+        in: query
+        name: lifecycle
+        type: string
+      - description: only the services with the label
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogService'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Services
+      tags:
+      - catalog
+    post:
+      description: adds a service to the catalog of a team, department or organization,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/services/{serviceId}:
+    delete:
+      description: removes a service and what ties it to others, not the things it
+        was linked to, for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Catalog Service
+      tags:
+      - catalog
+    get:
+      description: |-
+        get a service with its links, what it depends on and is used by, and the projects, wiki pages, work
+        items and releases it is linked to that the viewer can open
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogServiceDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service
+      tags:
+      - catalog
+    put:
+      description: |-
+        replaces what a service says of itself, its links and what it depends on, for admins of a subscribed
+        owner. What it is linked to stays.
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/services/{serviceId}/candidates/{kind}:
+    get:
+      description: |-
+        find the projects, wiki pages, work items or releases that a service can be linked to: those of the
+        owner that the viewer can open and the service isn't linked to yet
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service Candidates
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/services/{serviceId}/related/{kind}:
+    post:
+      description: |-
+        links a service to a project, wiki page, work item or release of the owner that the person can open,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: what to link to
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/services/{serviceId}/related/{kind}/{targetId}:
+    delete:
+      description: takes a project, wiki page, work item or release off a service,
+        for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the ID of what it is linked to
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Catalog Service
+      tags:
+      - catalog
   /organizations/{orgId}/departments/{departmentId}/teams:
     get:
       description: Gets a list of organization department teams, non organization
@@ -17708,6 +18298,392 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services:
+    get:
+      description: get the services of a team, department or organization by name,
+        narrowed by the filters given
+      parameters:
+      - description: the team ID, for a team's services
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's services
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's services
+        in: path
+        name: orgId
+        type: string
+      - description: text found in the name or description
+        in: query
+        name: q
+        type: string
+      - description: the ID of the team that runs the services
+        in: query
+        name: ownerTeamId
+        type: string
+      - description: only the services that no team runs
+        in: query
+        name: unowned
+        type: boolean
+      - description: only the services of the tier, 1 to 4
+        in: query
+        name: tier
+        type: integer
+      - description: only the services in the lifecycle
+        in: query
+        name: lifecycle
+        type: string
+      - description: only the services with the label
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogService'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Services
+      tags:
+      - catalog
+    post:
+      description: adds a service to the catalog of a team, department or organization,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}:
+    delete:
+      description: removes a service and what ties it to others, not the things it
+        was linked to, for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Catalog Service
+      tags:
+      - catalog
+    get:
+      description: |-
+        get a service with its links, what it depends on and is used by, and the projects, wiki pages, work
+        items and releases it is linked to that the viewer can open
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogServiceDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service
+      tags:
+      - catalog
+    put:
+      description: |-
+        replaces what a service says of itself, its links and what it depends on, for admins of a subscribed
+        owner. What it is linked to stays.
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}/candidates/{kind}:
+    get:
+      description: |-
+        find the projects, wiki pages, work items or releases that a service can be linked to: those of the
+        owner that the viewer can open and the service isn't linked to yet
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service Candidates
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}/related/{kind}:
+    post:
+      description: |-
+        links a service to a project, wiki page, work item or release of the owner that the person can open,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: what to link to
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}/related/{kind}/{targetId}:
+    delete:
+      description: takes a project, wiki page, work item or release off a service,
+        for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the ID of what it is linked to
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Catalog Service
+      tags:
+      - catalog
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
@@ -26796,6 +27772,384 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/services:
+    get:
+      description: get the services of a team, department or organization by name,
+        narrowed by the filters given
+      parameters:
+      - description: the organization ID, for an organization's services
+        in: path
+        name: orgId
+        type: string
+      - description: text found in the name or description
+        in: query
+        name: q
+        type: string
+      - description: the ID of the team that runs the services
+        in: query
+        name: ownerTeamId
+        type: string
+      - description: only the services that no team runs
+        in: query
+        name: unowned
+        type: boolean
+      - description: only the services of the tier, 1 to 4
+        in: query
+        name: tier
+        type: integer
+      - description: only the services in the lifecycle
+        in: query
+        name: lifecycle
+        type: string
+      - description: only the services with the label
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogService'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Services
+      tags:
+      - catalog
+    post:
+      description: adds a service to the catalog of a team, department or organization,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/services/{serviceId}:
+    delete:
+      description: removes a service and what ties it to others, not the things it
+        was linked to, for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Catalog Service
+      tags:
+      - catalog
+    get:
+      description: |-
+        get a service with its links, what it depends on and is used by, and the projects, wiki pages, work
+        items and releases it is linked to that the viewer can open
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogServiceDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service
+      tags:
+      - catalog
+    put:
+      description: |-
+        replaces what a service says of itself, its links and what it depends on, for admins of a subscribed
+        owner. What it is linked to stays.
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/services/{serviceId}/candidates/{kind}:
+    get:
+      description: |-
+        find the projects, wiki pages, work items or releases that a service can be linked to: those of the
+        owner that the viewer can open and the service isn't linked to yet
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service Candidates
+      tags:
+      - catalog
+  /organizations/{orgId}/services/{serviceId}/related/{kind}:
+    post:
+      description: |-
+        links a service to a project, wiki page, work item or release of the owner that the person can open,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: what to link to
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/services/{serviceId}/related/{kind}/{targetId}:
+    delete:
+      description: takes a project, wiki page, work item or release off a service,
+        for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the ID of what it is linked to
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Catalog Service
+      tags:
+      - catalog
   /organizations/{orgId}/sso:
     delete:
       description: |-
@@ -29590,6 +30944,388 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/teams/{teamId}/services:
+    get:
+      description: get the services of a team, department or organization by name,
+        narrowed by the filters given
+      parameters:
+      - description: the team ID, for a team's services
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's services
+        in: path
+        name: orgId
+        type: string
+      - description: text found in the name or description
+        in: query
+        name: q
+        type: string
+      - description: the ID of the team that runs the services
+        in: query
+        name: ownerTeamId
+        type: string
+      - description: only the services that no team runs
+        in: query
+        name: unowned
+        type: boolean
+      - description: only the services of the tier, 1 to 4
+        in: query
+        name: tier
+        type: integer
+      - description: only the services in the lifecycle
+        in: query
+        name: lifecycle
+        type: string
+      - description: only the services with the label
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogService'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Services
+      tags:
+      - catalog
+    post:
+      description: adds a service to the catalog of a team, department or organization,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/teams/{teamId}/services/{serviceId}:
+    delete:
+      description: removes a service and what ties it to others, not the things it
+        was linked to, for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Catalog Service
+      tags:
+      - catalog
+    get:
+      description: |-
+        get a service with its links, what it depends on and is used by, and the projects, wiki pages, work
+        items and releases it is linked to that the viewer can open
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogServiceDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service
+      tags:
+      - catalog
+    put:
+      description: |-
+        replaces what a service says of itself, its links and what it depends on, for admins of a subscribed
+        owner. What it is linked to stays.
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/teams/{teamId}/services/{serviceId}/candidates/{kind}:
+    get:
+      description: |-
+        find the projects, wiki pages, work items or releases that a service can be linked to: those of the
+        owner that the viewer can open and the service isn't linked to yet
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service Candidates
+      tags:
+      - catalog
+  /organizations/{orgId}/teams/{teamId}/services/{serviceId}/related/{kind}:
+    post:
+      description: |-
+        links a service to a project, wiki page, work item or release of the owner that the person can open,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: what to link to
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Catalog Service
+      tags:
+      - catalog
+  /organizations/{orgId}/teams/{teamId}/services/{serviceId}/related/{kind}/{targetId}:
+    delete:
+      description: takes a project, wiki page, work item or release off a service,
+        for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the ID of what it is linked to
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Catalog Service
+      tags:
+      - catalog
   /organizations/{orgId}/teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
@@ -43636,6 +45372,44 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /projects/{projectId}/services:
+    get:
+      description: |-
+        get the services in the catalogs of the project's teams, departments and organizations that the project
+        is linked to, those whose owner the person is in
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogService'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Services
+      tags:
+      - catalog
   /projects/{projectId}/sprints:
     get:
       description: 'get a project''s sprints with their progress: the active one,
@@ -55995,6 +57769,384 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /teams/{teamId}/services:
+    get:
+      description: get the services of a team, department or organization by name,
+        narrowed by the filters given
+      parameters:
+      - description: the team ID, for a team's services
+        in: path
+        name: teamId
+        type: string
+      - description: text found in the name or description
+        in: query
+        name: q
+        type: string
+      - description: the ID of the team that runs the services
+        in: query
+        name: ownerTeamId
+        type: string
+      - description: only the services that no team runs
+        in: query
+        name: unowned
+        type: boolean
+      - description: only the services of the tier, 1 to 4
+        in: query
+        name: tier
+        type: integer
+      - description: only the services in the lifecycle
+        in: query
+        name: lifecycle
+        type: string
+      - description: only the services with the label
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogService'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Services
+      tags:
+      - catalog
+    post:
+      description: adds a service to the catalog of a team, department or organization,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Catalog Service
+      tags:
+      - catalog
+  /teams/{teamId}/services/{serviceId}:
+    delete:
+      description: removes a service and what ties it to others, not the things it
+        was linked to, for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Catalog Service
+      tags:
+      - catalog
+    get:
+      description: |-
+        get a service with its links, what it depends on and is used by, and the projects, wiki pages, work
+        items and releases it is linked to that the viewer can open
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogServiceDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service
+      tags:
+      - catalog
+    put:
+      description: |-
+        replaces what a service says of itself, its links and what it depends on, for admins of a subscribed
+        owner. What it is linked to stays.
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: the service
+        in: body
+        name: service
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogServiceRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CatalogService'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Catalog Service
+      tags:
+      - catalog
+  /teams/{teamId}/services/{serviceId}/candidates/{kind}:
+    get:
+      description: |-
+        find the projects, wiki pages, work items or releases that a service can be linked to: those of the
+        owner that the viewer can open and the service isn't linked to yet
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CatalogRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Catalog Service Candidates
+      tags:
+      - catalog
+  /teams/{teamId}/services/{serviceId}/related/{kind}:
+    post:
+      description: |-
+        links a service to a project, wiki page, work item or release of the owner that the person can open,
+        for admins of a subscribed owner
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: what to link to
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.catalogRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Catalog Service
+      tags:
+      - catalog
+  /teams/{teamId}/services/{serviceId}/related/{kind}/{targetId}:
+    delete:
+      description: takes a project, wiki page, work item or release off a service,
+        for admins
+      parameters:
+      - description: the service ID
+        in: path
+        name: serviceId
+        required: true
+        type: string
+      - description: projects, wiki-pages, items or releases
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the ID of what it is linked to
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Catalog Service
+      tags:
+      - catalog
   /teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team

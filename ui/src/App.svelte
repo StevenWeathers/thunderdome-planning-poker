@@ -558,6 +558,24 @@
         showPage(() => import('./pages/roadmap/Roadmaps.svelte'), params, 'roadmap');
       });
     }
+    // the service catalog of a team (on each of its paths), a department and an organization, and the services of a project
+    for (const owner of [
+      `${appRoutes.team}/:teamId`,
+      `${appRoutes.organization}/:organizationId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId`,
+      `${appRoutes.organization}/:organizationId`,
+    ]) {
+      router.on(`${owner}/services`, params => {
+        showPage(() => import('./pages/catalog/Services.svelte'), params, 'services');
+      });
+      router.on(`${owner}/services/:serviceId`, params => {
+        showPage(() => import('./pages/catalog/Services.svelte'), params, 'service');
+      });
+    }
+    router.on(`${appRoutes.projects}/:projectId/services`, params => {
+      showPage(() => import('./pages/catalog/Services.svelte'), params, 'project-services');
+    });
     router.on(`${appRoutes.projects}/:projectId/settings`, params => {
       showPage(() => import('./pages/project/ProjectSettings.svelte'), params, 'project-settings');
     });

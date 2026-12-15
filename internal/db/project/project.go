@@ -495,3 +495,23 @@ func (s *Service) DeleteTeamProject(ctx context.Context, teamID string, projectI
 	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
 		`DELETE FROM thunderdome.project WHERE id = $1 AND team_id = $2`, projectID, teamID)
 }
+
+// OwnerProjects is the condition over thunderdome.project that it is owned by, or takes part in, the team, department
+// or organization the column names, the owner's ID being the SQL expression. The column is team_id, department_id or
+// organization_id.
+func OwnerProjects(column string, owner string) string {
+	switch column {
+	case "team_id":
+		return TeamProjects(owner)
+	case "department_id":
+		return `(project.department_id = ` + owner + ` OR project.team_id IN (
+			SELECT id FROM thunderdome.team WHERE department_id = ` + owner + `))`
+	default:
+		return `(project.organization_id = ` + owner + `
+			OR project.department_id IN (
+				SELECT id FROM thunderdome.organization_department WHERE organization_id = ` + owner + `)
+			OR project.team_id IN (SELECT id FROM thunderdome.team
+				WHERE organization_id = ` + owner + ` OR department_id IN (
+					SELECT id FROM thunderdome.organization_department WHERE organization_id = ` + owner + `)))`
+	}
+}

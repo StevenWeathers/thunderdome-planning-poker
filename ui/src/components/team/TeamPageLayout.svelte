@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Users, User, Contact, Package, Route, HeartPulse, BookOpen, Settings } from '@lucide/svelte';
+  import { Users, User, Contact, Package, Route, Boxes, HeartPulse, BookOpen, Settings } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
 
@@ -63,6 +63,13 @@
             label: $LL.roadmaps(),
             path: `${routePrefix}/roadmaps`,
             icon: Route,
+            enabled: FeatureProject,
+          },
+          {
+            name: 'Services',
+            label: $LL.services(),
+            path: `${routePrefix}/services`,
+            icon: Boxes,
             enabled: FeatureProject,
           },
           {

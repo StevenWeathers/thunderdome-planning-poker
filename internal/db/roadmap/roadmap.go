@@ -40,22 +40,11 @@ func scopeColumn(scope thunderdome.RoadmapScope) (string, string, error) {
 // scopeProjects is the condition over thunderdome.project that it is owned by, or takes part in, the owner of the
 // roadmap, the owner's ID being the SQL expression
 func scopeProjects(column string, owner string) string {
-	switch column {
-	case "project_id":
+	if column == "project_id" {
 		return `project.id = ` + owner
-	case "team_id":
-		return project.TeamProjects(owner)
-	case "department_id":
-		return `(project.department_id = ` + owner + ` OR project.team_id IN (
-			SELECT id FROM thunderdome.team WHERE department_id = ` + owner + `))`
-	default:
-		return `(project.organization_id = ` + owner + `
-			OR project.department_id IN (
-				SELECT id FROM thunderdome.organization_department WHERE organization_id = ` + owner + `)
-			OR project.team_id IN (SELECT id FROM thunderdome.team
-				WHERE organization_id = ` + owner + ` OR department_id IN (
-					SELECT id FROM thunderdome.organization_department WHERE organization_id = ` + owner + `)))`
 	}
+
+	return project.OwnerProjects(column, owner)
 }
 
 // viewerParam is the viewer ID for the access conditions, empty for a global admin who can open every project
