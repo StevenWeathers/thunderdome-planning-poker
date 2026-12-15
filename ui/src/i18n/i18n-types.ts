@@ -8628,6 +8628,71 @@ type RootTranslation = {
 	 */
 	wikiLoadMore: string
 	/**
+	 * R​e​c​e​n​t​ ​c​h​a​n​g​e​s
+	 */
+	wikiChanges: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​i​n​ ​t​h​i​s​ ​w​i​k​i​ ​y​e​t​.
+	 */
+	wikiChangesEmpty: string
+	/**
+	 * N​o​ ​c​h​a​n​g​e​s​ ​m​a​t​c​h​ ​t​h​e​s​e​ ​f​i​l​t​e​r​s​.
+	 */
+	wikiChangesNone: string
+	/**
+	 * C​h​a​n​g​e​d​ ​b​y
+	 */
+	wikiChangesPerson: string
+	/**
+	 * A​n​y​o​n​e
+	 */
+	wikiChangesAnyone: string
+	/**
+	 * F​r​o​m
+	 */
+	wikiChangesFrom: string
+	/**
+	 * T​o
+	 */
+	wikiChangesTo: string
+	/**
+	 * S​h​o​w​ ​t​h​i​s​ ​w​h​e​n​ ​t​h​e​ ​w​i​k​i​ ​o​p​e​n​s
+	 */
+	wikiChangesLanding: string
+	/**
+	 * N​e​w
+	 */
+	wikiChangeCreated: string
+	/**
+	 * E​d​i​t​e​d
+	 */
+	wikiChangeEdited: string
+	/**
+	 * M​o​v​e​d
+	 */
+	wikiChangeMoved: string
+	/**
+	 * R​e​s​t​o​r​e​d
+	 */
+	wikiChangeRestored: string
+	/**
+	 * D​e​l​e​t​e​d
+	 */
+	wikiChangeDeleted: string
+	/**
+	 * S​h​o​w​ ​o​l​d​e​r​ ​c​h​a​n​g​e​s
+	 */
+	wikiChangesMore: string
+	/**
+	 * V​i​e​w​ ​c​h​a​n​g​e​s
+	 */
+	wikiChangesDiff: string
+	/**
+	 * V​i​e​w​ ​c​h​a​n​g​e​s​ ​t​o​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	wikiChangesDiffOf: RequiredParams<'title'>
+	/**
 	 * T​r​a​s​h
 	 */
 	wikiTrash: string
@@ -24211,6 +24276,70 @@ export type TranslationFunctions = {
 	 * Show older versions
 	 */
 	wikiLoadMore: () => LocalizedString
+	/**
+	 * Recent changes
+	 */
+	wikiChanges: () => LocalizedString
+	/**
+	 * Nothing has changed in this wiki yet.
+	 */
+	wikiChangesEmpty: () => LocalizedString
+	/**
+	 * No changes match these filters.
+	 */
+	wikiChangesNone: () => LocalizedString
+	/**
+	 * Changed by
+	 */
+	wikiChangesPerson: () => LocalizedString
+	/**
+	 * Anyone
+	 */
+	wikiChangesAnyone: () => LocalizedString
+	/**
+	 * From
+	 */
+	wikiChangesFrom: () => LocalizedString
+	/**
+	 * To
+	 */
+	wikiChangesTo: () => LocalizedString
+	/**
+	 * Show this when the wiki opens
+	 */
+	wikiChangesLanding: () => LocalizedString
+	/**
+	 * New
+	 */
+	wikiChangeCreated: () => LocalizedString
+	/**
+	 * Edited
+	 */
+	wikiChangeEdited: () => LocalizedString
+	/**
+	 * Moved
+	 */
+	wikiChangeMoved: () => LocalizedString
+	/**
+	 * Restored
+	 */
+	wikiChangeRestored: () => LocalizedString
+	/**
+	 * Deleted
+	 */
+	wikiChangeDeleted: () => LocalizedString
+	/**
+	 * Show older changes
+	 */
+	wikiChangesMore: () => LocalizedString
+	/**
+	 * View changes
+	 */
+	wikiChangesDiff: () => LocalizedString
+	/**
+	 * View changes to {title}
+	 */
+	wikiChangesDiffOf: (arg: { title: string }) => LocalizedString
 	/**
 	 * Trash
 	 */

@@ -7577,6 +7577,36 @@ definitions:
       size:
         type: integer
     type: object
+  thunderdome.WikiChange:
+    properties:
+      changedAt:
+        type: string
+      icon:
+        description: Icon is an emoji shown with the title, empty for none
+        type: string
+      id:
+        type: string
+      kind:
+        description: Kind is created, edited, moved, restored or deleted
+        type: string
+      title:
+        type: string
+      userName:
+        description: UserName is who made the change, empty when their account is
+          gone
+        type: string
+      version:
+        description: Version is the page's latest save, which for an edited page is
+          what to compare with the one before
+        type: integer
+    type: object
+  thunderdome.WikiChangeAuthor:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
   thunderdome.WikiComment:
     properties:
       avatar:
@@ -17237,6 +17267,120 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/changes:
+    get:
+      description: |-
+        get each page of a wiki by its last change, newest first: created, edited, moved, restored or deleted.
+        Deleted pages are left out for viewers, who can't see the trash, and those deleted along with a page
+        above them are left to it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: only changes made by this user
+        in: query
+        name: userId
+        type: string
+      - description: only changes made at or after this RFC 3339 time
+        in: query
+        name: from
+        type: string
+      - description: only changes made before this RFC 3339 time
+        in: query
+        name: to
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChange'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Changes
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/changes/authors:
+    get:
+      description: get those who made the last change of any page of a wiki, to filter
+        its recent changes by
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChangeAuthor'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Change Authors
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -18937,6 +19081,112 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Wiki File
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/changes:
+    get:
+      description: |-
+        get each page of a wiki by its last change, newest first: created, edited, moved, restored or deleted.
+        Deleted pages are left out for viewers, who can't see the trash, and those deleted along with a page
+        above them are left to it.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: only changes made by this user
+        in: query
+        name: userId
+        type: string
+      - description: only changes made at or after this RFC 3339 time
+        in: query
+        name: from
+        type: string
+      - description: only changes made before this RFC 3339 time
+        in: query
+        name: to
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChange'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Changes
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/changes/authors:
+    get:
+      description: get those who made the last change of any page of a wiki, to filter
+        its recent changes by
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChangeAuthor'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Change Authors
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}:
@@ -26759,6 +27009,112 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/changes:
+    get:
+      description: |-
+        get each page of a wiki by its last change, newest first: created, edited, moved, restored or deleted.
+        Deleted pages are left out for viewers, who can't see the trash, and those deleted along with a page
+        above them are left to it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: only changes made by this user
+        in: query
+        name: userId
+        type: string
+      - description: only changes made at or after this RFC 3339 time
+        in: query
+        name: from
+        type: string
+      - description: only changes made before this RFC 3339 time
+        in: query
+        name: to
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChange'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Changes
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/changes/authors:
+    get:
+      description: get those who made the last change of any page of a wiki, to filter
+        its recent changes by
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChangeAuthor'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Change Authors
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -28495,6 +28851,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Wiki File
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/changes:
+    get:
+      description: |-
+        get each page of a wiki by its last change, newest first: created, edited, moved, restored or deleted.
+        Deleted pages are left out for viewers, who can't see the trash, and those deleted along with a page
+        above them are left to it.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: only changes made by this user
+        in: query
+        name: userId
+        type: string
+      - description: only changes made at or after this RFC 3339 time
+        in: query
+        name: from
+        type: string
+      - description: only changes made before this RFC 3339 time
+        in: query
+        name: to
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChange'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Changes
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/changes/authors:
+    get:
+      description: get those who made the last change of any page of a wiki, to filter
+        its recent changes by
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChangeAuthor'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Change Authors
       tags:
       - wiki
   /organizations/{orgId}/wiki/comments/{commentId}:
@@ -39762,6 +40216,104 @@ paths:
       summary: Download Wiki File
       tags:
       - wiki
+  /projects/{projectId}/wiki/changes:
+    get:
+      description: |-
+        get each page of a wiki by its last change, newest first: created, edited, moved, restored or deleted.
+        Deleted pages are left out for viewers, who can't see the trash, and those deleted along with a page
+        above them are left to it.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: only changes made by this user
+        in: query
+        name: userId
+        type: string
+      - description: only changes made at or after this RFC 3339 time
+        in: query
+        name: from
+        type: string
+      - description: only changes made before this RFC 3339 time
+        in: query
+        name: to
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChange'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Changes
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/changes/authors:
+    get:
+      description: get those who made the last change of any page of a wiki, to filter
+        its recent changes by
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChangeAuthor'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Change Authors
+      tags:
+      - wiki
   /projects/{projectId}/wiki/comments/{commentId}:
     delete:
       description: removes a comment and its replies, for its writer or an admin of
@@ -49802,6 +50354,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Wiki File
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/changes:
+    get:
+      description: |-
+        get each page of a wiki by its last change, newest first: created, edited, moved, restored or deleted.
+        Deleted pages are left out for viewers, who can't see the trash, and those deleted along with a page
+        above them are left to it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: only changes made by this user
+        in: query
+        name: userId
+        type: string
+      - description: only changes made at or after this RFC 3339 time
+        in: query
+        name: from
+        type: string
+      - description: only changes made before this RFC 3339 time
+        in: query
+        name: to
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChange'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Changes
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/changes/authors:
+    get:
+      description: get those who made the last change of any page of a wiki, to filter
+        its recent changes by
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiChangeAuthor'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Recent Change Authors
       tags:
       - wiki
   /teams/{teamId}/wiki/comments/{commentId}:

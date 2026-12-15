@@ -450,3 +450,45 @@ describe('Wiki and Markdown', () => {
     expect(page.getByTestId('wiki-import-confluence').query()).toBeNull();
   });
 });
+
+describe('Wiki recent changes', () => {
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const changes = () => page.getByRole('region', { name: 'Recent changes' });
+
+  it('are at their own address, for viewers too', async () => {
+    setup({ pageId: 'changes', canWrite: false });
+
+    await expect.element(changes()).toBeVisible();
+    await expect.element(link('Recent changes')).toHaveAttribute('aria-current', 'page');
+    expect(page.getByTestId('wiki-missing').query()).toBeNull();
+  });
+
+  it('show with no page open once asked for', async () => {
+    localStorage.setItem('wikiShowChanges:me:/api/projects/p', 'true');
+    setup();
+
+    await expect.element(changes()).toBeVisible();
+  });
+
+  it('are not shown with no page open unless asked for', async () => {
+    setup();
+
+    await expect.element(page.getByText('Choose a page to read it.')).toBeVisible();
+    expect(changes().query()).toBeNull();
+  });
+
+  it('open a page in its history when linked to what changed', async () => {
+    window.history.replaceState(null, '', `${window.location.pathname}?history`);
+    setup({ pageId: 'a' });
+
+    await expect.element(page.getByTestId('wiki-history')).toBeVisible();
+    await userEvent.click(page.getByTestId('wiki-history-close'));
+
+    await expect.element(page.getByTestId('wiki-body')).toBeVisible();
+    expect(window.location.search).toBe('');
+  });
+});
