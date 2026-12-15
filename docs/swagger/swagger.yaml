@@ -2653,6 +2653,14 @@ definitions:
       bodyHtml:
         type: string
     type: object
+  http.wikiLabelRequestBody:
+    properties:
+      name:
+        maxLength: 200
+        type: string
+    required:
+    - name
+    type: object
   http.wikiPageCloneRequestBody:
     properties:
       includeChildren:
@@ -2681,6 +2689,16 @@ definitions:
     required:
     - title
     type: object
+  http.wikiPageLabelsRequestBody:
+    properties:
+      labelIds:
+        description: LabelIDs are all the labels the page is to have, which replace
+          those it has
+        items:
+          type: string
+        maxItems: 10
+        type: array
+    type: object
   http.wikiPageMoveRequestBody:
     properties:
       parentId:
@@ -2688,6 +2706,20 @@ definitions:
       position:
         minimum: 0
         type: integer
+    type: object
+  http.wikiPageOwnerRequestBody:
+    properties:
+      ownerId:
+        type: string
+    required:
+    - ownerId
+    type: object
+  http.wikiPageReviewRequestBody:
+    properties:
+      reviewBy:
+        description: ReviewBy is the day the page is to be reviewed by, such as 2027-03-31,
+          and empty for none
+        type: string
     type: object
   http.wikiPageTransferRequestBody:
     properties:
@@ -7776,6 +7808,17 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.WikiLabel:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      pages:
+        description: Pages is how many pages have it, which is left out of one listed
+          for a page
+        type: integer
+    type: object
   thunderdome.WikiLinkedItem:
     properties:
       id:
@@ -7826,15 +7869,39 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.WikiLinkedItem'
         type: array
+      labelIds:
+        description: LabelIDs are the labels the page has
+        items:
+          type: string
+        type: array
+      labels:
+        description: Labels are the wiki labels the page has
+        items:
+          $ref: '#/definitions/thunderdome.WikiLabel'
+        type: array
       markdown:
         description: Markdown is the source of a Markdown page, empty for a rich text
           one
+        type: string
+      ownerId:
+        description: OwnerID is who the page belongs to, its creator until someone
+          else is chosen, empty when neither has an account
+        type: string
+      ownerName:
         type: string
       parentId:
         description: ParentID is nil for a page at the top
         type: string
       position:
         type: integer
+      reviewBy:
+        description: ReviewBy is the day the page is to be reviewed by, empty for
+          none
+        type: string
+      reviewOverdue:
+        description: ReviewOverdue is whether the date the page is to be reviewed
+          by has passed
+        type: boolean
       shared:
         description: Shared is whether the page has a public link, which whoever writes
           it needs to know
@@ -7874,11 +7941,20 @@ definitions:
         type: string
       id:
         type: string
+      labelIds:
+        description: LabelIDs are the labels the page has
+        items:
+          type: string
+        type: array
       parentId:
         description: ParentID is nil for a page at the top
         type: string
       position:
         type: integer
+      reviewOverdue:
+        description: ReviewOverdue is whether the date the page is to be reviewed
+          by has passed
+        type: boolean
       title:
         type: string
     type: object
@@ -19859,6 +19935,191 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/labels:
+    get:
+      description: gets the labels pages of the wiki can have, by name, each with
+        how many pages have it
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiLabel'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Labels
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to the wiki, which is named as no other of its labels is, whatever the case. A wiki has up
+        to 100, each up to 30 characters. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the label
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Label
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/labels/{labelId}:
+    delete:
+      description: removes a label, from every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Label
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: renames a label, for every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Label
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -20360,6 +20621,64 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: gives a page exactly the labels, of those the wiki has, up to 10.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Labels
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -20444,6 +20763,61 @@ paths:
       summary: Download Wiki Page as Markdown
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/owner:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page to someone who can read it. A page belongs to its creator until it is given to someone else.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the new owner
+        in: body
+        name: owner
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageOwnerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Owner
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -20492,6 +20866,61 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/review:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets the day the page is to be reviewed by, or takes it away when empty. The page shows when it is
+        overdue, and its owner is told when the day comes. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the review date
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageReviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Review Date
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/share:
@@ -29640,6 +30069,175 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /organizations/{orgId}/wiki/labels:
+    get:
+      description: gets the labels pages of the wiki can have, by name, each with
+        how many pages have it
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiLabel'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Labels
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to the wiki, which is named as no other of its labels is, whatever the case. A wiki has up
+        to 100, each up to 30 characters. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the label
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Label
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/labels/{labelId}:
+    delete:
+      description: removes a label, from every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Label
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: renames a label, for every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Label
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -30117,6 +30715,60 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: gives a page exactly the labels, of those the wiki has, up to 10.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Labels
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -30193,6 +30845,57 @@ paths:
       summary: Download Wiki Page as Markdown
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/owner:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page to someone who can read it. A page belongs to its creator until it is given to someone else.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the new owner
+        in: body
+        name: owner
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageOwnerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Owner
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -30241,6 +30944,57 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/review:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets the day the page is to be reviewed by, or takes it away when empty. The page shows when it is
+        overdue, and its owner is told when the day comes. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the review date
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageReviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Review Date
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/share:
@@ -41062,6 +41816,175 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /projects/{projectId}/wiki/labels:
+    get:
+      description: gets the labels pages of the wiki can have, by name, each with
+        how many pages have it
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiLabel'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Labels
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to the wiki, which is named as no other of its labels is, whatever the case. A wiki has up
+        to 100, each up to 30 characters. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the label
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Label
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/labels/{labelId}:
+    delete:
+      description: removes a label, from every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Label
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: renames a label, for every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Label
+      tags:
+      - wiki
   /projects/{projectId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -41559,6 +42482,60 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: gives a page exactly the labels, of those the wiki has, up to 10.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Labels
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -41635,6 +42612,57 @@ paths:
       summary: Download Wiki Page as Markdown
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/owner:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page to someone who can read it. A page belongs to its creator until it is given to someone else.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the new owner
+        in: body
+        name: owner
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageOwnerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Owner
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -41688,6 +42716,57 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/review:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets the day the page is to be reviewed by, or takes it away when empty. The page shows when it is
+        overdue, and its owner is told when the day comes. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the review date
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageReviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Review Date
       tags:
       - wiki
   /projects/{projectId}/wiki/pages/{pageId}/share:
@@ -51332,6 +52411,175 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /teams/{teamId}/wiki/labels:
+    get:
+      description: gets the labels pages of the wiki can have, by name, each with
+        how many pages have it
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiLabel'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Labels
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a label to the wiki, which is named as no other of its labels is, whatever the case. A wiki has up
+        to 100, each up to 30 characters. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the label
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiLabel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Label
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/labels/{labelId}:
+    delete:
+      description: removes a label, from every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Label
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: renames a label, for every page that has it. Admins of the owner
+        only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the label ID
+        in: path
+        name: labelId
+        required: true
+        type: string
+      - description: the new name
+        in: body
+        name: label
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiLabelRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Label
+      tags:
+      - wiki
   /teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -51809,6 +53057,60 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/labels:
+    put:
+      consumes:
+      - application/json
+      description: gives a page exactly the labels, of those the wiki has, up to 10.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the labels
+        in: body
+        name: labels
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageLabelsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Labels
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -51885,6 +53187,57 @@ paths:
       summary: Download Wiki Page as Markdown
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/owner:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives a page to someone who can read it. A page belongs to its creator until it is given to someone else.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the new owner
+        in: body
+        name: owner
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageOwnerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Owner
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/position:
     put:
       consumes:
@@ -51933,6 +53286,57 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/review:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets the day the page is to be reviewed by, or takes it away when empty. The page shows when it is
+        overdue, and its owner is told when the day comes. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the review date
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageReviewRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Review Date
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/share:

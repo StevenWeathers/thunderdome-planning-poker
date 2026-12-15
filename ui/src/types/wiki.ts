@@ -7,6 +7,18 @@ export type WikiPageSummary = {
   position: number;
   /** an emoji shown with the title, empty for none */
   icon: string;
+  /** the labels the page has, which a wiki's list of them names */
+  labelIds?: string[];
+  /** whether the day the page is to be reviewed by has passed */
+  reviewOverdue?: boolean;
+};
+
+/** a label of a wiki, which its pages may have */
+export type WikiLabel = {
+  id: string;
+  name: string;
+  /** how many pages have it */
+  pages?: number;
 };
 
 export type WikiFormat = 'rich' | 'markdown';
@@ -42,6 +54,12 @@ export type WikiPage = WikiPageSummary & {
   /** whether the page has a public link */
   shared?: boolean;
   createdById: string;
+  labels?: WikiLabel[];
+  /** who the page belongs to, its creator until someone else is chosen */
+  ownerId?: string;
+  ownerName?: string;
+  /** the day, as YYYY-MM-DD, the page is to be reviewed by, empty for none */
+  reviewBy?: string;
   updatedByName: string;
   updatedAt: string;
   /** the other pages of the wiki that link to this one */

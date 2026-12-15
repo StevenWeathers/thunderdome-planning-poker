@@ -192,6 +192,18 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiTemplatesFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiParentInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiParentInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiLabelNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiLabelNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrWikiLabelInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiLabelInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiOwnerInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiOwnerInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiReviewDateInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiReviewDateInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiLabelExists):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiLabelExists.Error()))
+	case errors.Is(err, thunderdome.ErrWikiLabelsFull):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiLabelsFull.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 			zap.String("path", sanitizeUserInputForLogs(r.URL.Path)))
@@ -1492,6 +1504,14 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+comments, member(s.handleWikiCommentUpdate(pathName)))
 	router.Handle("DELETE "+comments, member(s.handleWikiCommentDelete(pathName)))
 	router.Handle("PUT "+comments+"/resolved", member(s.handleWikiCommentResolve(pathName)))
+	labels := path + "/labels"
+	router.Handle("GET "+labels, member(s.handleGetWikiLabels(pathName)))
+	router.Handle("POST "+labels, member(s.handleWikiLabelCreate(pathName)))
+	router.Handle("PUT "+labels+"/{labelId}", admin(s.handleWikiLabelUpdate(pathName)))
+	router.Handle("DELETE "+labels+"/{labelId}", admin(s.handleWikiLabelDelete(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/labels", member(s.handleWikiPageLabels(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/owner", member(s.handleWikiPageOwner(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/review", member(s.handleWikiPageReview(pathName)))
 	router.Handle("POST "+comments+"/reactions", member(s.handleWikiCommentReactionAdd(pathName)))
 	router.Handle("DELETE "+comments+"/reactions/{reactionId}", member(s.handleWikiCommentReactionDelete(pathName)))
 	if s.Config.FeatureWikiPublicLinks {

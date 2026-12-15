@@ -53,6 +53,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikireview"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
 	"github.com/StevenWeathers/thunderdome-planning-poker/ui"
@@ -353,6 +354,9 @@ func serve(embedUseOS bool) {
 	}
 
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
+	wikiService := &wiki.Service{
+		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs, AppURL: appURL,
+	}
 	h := http.New(http.Service{
 		WebAuthn:           passkeyAuth,
 		PasskeyLoginSealer: passkeyLoginSealer,
@@ -481,14 +485,12 @@ func serve(embedUseOS bool) {
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},
-		WikiDataSvc: &wiki.Service{
-			DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs, AppURL: appURL,
-		},
-		HealthCheckDataSvc:  healthCheckDataSvc,
-		NotificationDataSvc: notificationDataSvc,
-		InviteCodeDataSvc:   inviteCodeDataSvc,
-		WorkItemDataSvc:     workItemDataSvc,
-		RoadmapDataSvc:      roadmapDataSvc,
+		WikiDataSvc:                wikiService,
+		HealthCheckDataSvc:         healthCheckDataSvc,
+		NotificationDataSvc:        notificationDataSvc,
+		InviteCodeDataSvc:          inviteCodeDataSvc,
+		WorkItemDataSvc:            workItemDataSvc,
+		RoadmapDataSvc:             roadmapDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
 				AllowedPointValues:           c.Config.AllowedPointValues,
@@ -594,6 +596,11 @@ func serve(embedUseOS bool) {
 			Disconnect:           h.DisconnectUsers, Forget: h.OrgSSOProviders.Forget,
 		}
 		go ssoRunner.Run(context.Background())
+	}
+
+	// tells the owners of wiki pages that a page is due for review
+	if c.Feature.Wiki {
+		go (&wikireview.Runner{Store: wikiService, Logger: logger}).Run(context.Background())
 	}
 
 	// archives the work of projects that asked for it once it has been done for a while

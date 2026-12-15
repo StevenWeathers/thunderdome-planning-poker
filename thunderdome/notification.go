@@ -39,13 +39,15 @@ const (
 	NotificationTypeWikiPageCommented = "WIKI_PAGE_COMMENTED"
 	NotificationTypeWikiPageMoved     = "WIKI_PAGE_MOVED"
 	NotificationTypeWikiPageDeleted   = "WIKI_PAGE_DELETED"
+	// NotificationTypeWikiPageReviewDue tells a page's owner that the day it is to be reviewed by has come
+	NotificationTypeWikiPageReviewDue = "WIKI_PAGE_REVIEW_DUE"
 )
 
 // WikiNotificationTypes are the notifications about a wiki page, which their reference ID names
 var WikiNotificationTypes = []string{
 	NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned, NotificationTypeWikiCommentReply,
 	NotificationTypeWikiPageUpdated, NotificationTypeWikiPageCommented, NotificationTypeWikiPageMoved,
-	NotificationTypeWikiPageDeleted,
+	NotificationTypeWikiPageDeleted, NotificationTypeWikiPageReviewDue,
 }
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
@@ -96,7 +98,7 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps
 	case NotificationTypeWikiPageUpdated, NotificationTypeWikiPageCommented, NotificationTypeWikiPageMoved,
-		NotificationTypeWikiPageDeleted:
+		NotificationTypeWikiPageDeleted, NotificationTypeWikiPageReviewDue:
 		return ItemEmailWiki
 	default:
 		return ItemEmailWatched

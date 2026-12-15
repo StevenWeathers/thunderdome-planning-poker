@@ -14,8 +14,8 @@ import (
 )
 
 // ClonePage copies a page of the wiki to just after it, with the title given or, when that is empty, "Copy of" and its
-// own. The copy has the page's body, format, icon and cover, and starts its own history. Comments, favorites, the public
-// link and mentions aren't copied, so no one is notified again. With withChildren the pages below it are copied too,
+// own. The copy has the page's body, format, icon, cover, labels and review date, and starts its own history. Its owner is
+// whoever cloned it. Comments, favorites, the public link and mentions aren't copied, so no one is notified again. With withChildren the pages below it are copied too,
 // in the same order. Files stay as they are, as the copy is in the same wiki.
 func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, userID string, title string,
 	withChildren bool,
@@ -96,9 +96,10 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 			}
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.wiki_page
-					(id, wiki_id, parent_id, position, title, body_html, created_by, updated_by, format, markdown, icon, cover)
+					(id, wiki_id, parent_id, position, title, body_html, created_by, updated_by, format, markdown, icon, cover,
+						review_by)
 				SELECT $3::uuid, p.wiki_id, $4::uuid, `+position+`, CASE WHEN $5 THEN $6 ELSE p.title END, p.body_html,
-					NULLIF($7, '')::uuid, NULLIF($7, '')::uuid, p.format, p.markdown, p.icon, p.cover
+					NULLIF($7, '')::uuid, NULLIF($7, '')::uuid, p.format, p.markdown, p.icon, p.cover, p.review_by
 				FROM thunderdome.wiki_page p WHERE p.wiki_id = $1 AND p.id = $2`,
 				wikiID, from.id, id, parent, i == 0, title, userID,
 			); err != nil {
@@ -109,6 +110,9 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 				SELECT id, 1, title, body_html, created_by, format, markdown FROM thunderdome.wiki_page WHERE id = $1`, id,
 			); err != nil {
 				return fmt.Errorf("clone wiki page version error: %w", err)
+			}
+			if err := s.copyLabels(ctx, tx, wikiID, from.id, wikiID, id); err != nil {
+				return err
 			}
 			copied = append(copied, id)
 		}

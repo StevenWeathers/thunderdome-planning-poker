@@ -1494,6 +1494,13 @@ organization, department, team and project has one of its own. It is new and sti
   Select text in a page and choose **Comment on selection** to start a thread about it: the text is marked in the page
   while the thread is open, and **Show in page** leads to it. When the text is edited away the thread says so and stays
   where it is. Mentions and replies notify as before. Viewers read comments and change none.
+- **Labels, owner and review date** are set from **Edit labels, owner and review date** under a page's title, by everyone
+  who can write the wiki; viewers see them and change none. A wiki has up to 100 labels of up to 30 characters, any
+  writer can add one, and admins can rename or remove them, which takes them off the pages that have them. A page has up
+  to 10. Choose a label above the page tree to list just the pages that have it, or type `#label-name` in the search.
+  The **owner** is whoever created the page until another person who can read the wiki is chosen. Give a page a
+  **Review by** date and it shows as overdue once the day has passed; on the day the owner gets the page in their
+  notifications, and by email where it is on, once for that date. Clearing or changing the date starts over.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
   in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
   ones added later. Only people who can still read the page are told, and never the one who made the change. A run of
@@ -1506,6 +1513,8 @@ organization, department, team and project has one of its own. It is new and sti
   public link aren't copied, and no one is notified of mentions again. Tick **Also clone the pages below it** to copy
   its subpages too, in the same order. Images and files stay shared with the original, as they belong to the wiki. A
   wiki holds up to 2,000 pages, trash included, so a clone that wouldn't fit is refused.
+  A clone keeps the page's labels and review date, and is owned by whoever cloned it. Across wikis the labels follow by
+  name and are made in the other wiki when it lacks them, within its limit.
 - **Move or clone to another wiki…** sends a page to the wiki of another owner in the same line: a project's wiki
   can go to its team, department and organization, and an organization's to its departments, teams and projects. Only
   wikis you can write to are listed, and you choose the page it goes under there, or the top. The images and files the

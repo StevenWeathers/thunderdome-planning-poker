@@ -3,6 +3,7 @@ package wiki
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
@@ -29,22 +30,28 @@ func readablePages(viewer string) string {
 }
 
 // SearchPages gets a page of the wiki pages, of every wiki the viewer can read, holding all the words searched for.
-// Those with the words in their title come first. Pages of archived projects, and of projects with the wiki turned
+// A word that starts with # is a label instead, and the pages found have every label named, whatever the case. Those
+// with the words in their title come first. Pages of archived projects, and of projects with the wiki turned
 // off, are left out. An empty viewer is a global admin.
 func (s *Service) SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int,
 ) ([]*thunderdome.WikiSearchResult, int, error) {
 	results := make([]*thunderdome.WikiSearchResult, 0)
+	labels, search := labelTerms(search)
 	terms := thunderdome.SearchTerms(search)
-	if len(terms) == 0 {
+	if len(terms) == 0 && len(labels) == 0 {
 		return results, 0, nil
 	}
 
 	from := readablePages("$2") + `
 			AND NOT EXISTS (SELECT 1 FROM unnest($1::text[]) AS term
-				WHERE strpos(lower(wp.title || ' ' || wp.search_text), term) = 0)`
+				WHERE strpos(lower(wp.title || ' ' || wp.search_text), term) = 0)
+			AND NOT EXISTS (SELECT 1 FROM unnest($3::text[]) AS label
+				WHERE NOT EXISTS (SELECT 1 FROM thunderdome.wiki_page_label pl
+					JOIN thunderdome.wiki_label l ON l.id = pl.label_id
+					WHERE pl.page_id = wp.id AND lower(replace(l.name, ' ', '-')) = label))`
 
 	var count int
-	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+from, terms, viewerID).Scan(&count); err != nil {
+	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+from, terms, viewerID, labels).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("count wiki search results error: %w", err)
 	}
 
@@ -61,7 +68,7 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, search strin
 				WHEN EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE strpos(lower(wp.title), term) > 0) THEN 1
 				ELSE 2
 			END, wp.updated_at DESC, wp.id
-		LIMIT $3 OFFSET $4`, terms, viewerID, limit, offset)
+		LIMIT $4 OFFSET $5`, terms, viewerID, labels, limit, offset)
 	if err != nil {
 		return nil, 0, fmt.Errorf("search wiki pages error: %w", err)
 	}
@@ -89,4 +96,23 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, search strin
 	}
 
 	return results, count, nil
+}
+
+// labelTerms takes the labels out of what is searched for, which are the words that start with # and have more after
+// it, lower case and each once, and gives them with what is left
+func labelTerms(search string) ([]string, string) {
+	labels := make([]string, 0)
+	var rest []string
+	for _, word := range strings.Fields(search) {
+		name := strings.ToLower(strings.TrimPrefix(word, "#"))
+		if strings.HasPrefix(word, "#") && name != "" {
+			if !slices.Contains(labels, name) {
+				labels = append(labels, name)
+			}
+			continue
+		}
+		rest = append(rest, word)
+	}
+
+	return labels, strings.Join(rest, " ")
 }

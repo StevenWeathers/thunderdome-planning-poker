@@ -115,7 +115,7 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
 			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
 			thunderdome.NotificationTypeWikiPageCommented, thunderdome.NotificationTypeWikiPageMoved,
-			thunderdome.NotificationTypeWikiPageDeleted), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiPageDeleted, thunderdome.NotificationTypeWikiPageReviewDue), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,

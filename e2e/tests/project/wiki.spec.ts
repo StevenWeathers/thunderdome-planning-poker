@@ -1308,6 +1308,57 @@ test.describe("Wiki public links", { tag: ["@project"] }, () => {
   });
 });
 
+test.describe("Wiki labels, owner and review date", { tag: ["@project"] }, () => {
+  test("a page gets labels, an owner and an overdue review date, and is found by its label", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `l${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WL ${run}`, `wiki-label-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Label Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WLB', $1, $2) RETURNING id`,
+      [`Labels ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const create = async (title: string) => {
+      const made = await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+        data: { title, bodyHtml: `<p>${title}</p>` },
+      });
+      return (await made.json()).data.id as string;
+    };
+    const first = await create("Runbook");
+    await create("Unlabeled page");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, first);
+    await expect(page.getByTestId("wiki-page-owner")).toContainText(user.name);
+
+    await page.getByTestId("wiki-details-open").click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByTestId("wiki-label-new").fill("ops");
+    await dialog.getByTestId("wiki-label-add").click();
+    await expect(dialog.getByRole("checkbox", { name: "ops" })).toBeChecked();
+    await dialog.getByTestId("wiki-review-by").fill("2020-01-01");
+    await dialog.getByTestId("wiki-details-save").click();
+
+    const details = page.getByTestId("wiki-page-details");
+    await expect(details).toContainText("ops");
+    await expect(page.getByTestId("wiki-page-review")).toContainText("Review overdue");
+
+    await page.getByTestId("wiki-label-filter").selectOption({ label: "ops" });
+    await expect(page.getByTestId("wiki-labeled").getByRole("link")).toHaveText(["Runbook"]);
+  });
+});
+
 test.describe("Wiki co-editing", { tag: ["@project"] }, () => {
   test("two people write a page together and either can save it", async ({
     page,
