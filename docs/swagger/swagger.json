@@ -15698,6 +15698,94 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/transfer": {
+            "post": {
+                "description": "copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's\nowner that the person can write, under a page of it or at the top. The copies have the page's content,\nformat, icon and cover and start their history again. Its images and files are copied to the other\nwiki, which has to have room for them, and links to pages that aren't copied become text. All of it is\ndone or none. With move the pages are trashed here once they are copied, which only an admin may do\nto pages that others made.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Move or Clone Wiki Page to Another Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where it goes",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiPageTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.wikiTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/versions": {
             "get": {
                 "description": "get who saved a page and when, newest first, for everyone who can see its owner",
@@ -15948,6 +16036,84 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/http.wikiPreview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/transfer-targets": {
+            "get": {
+                "description": "get the wikis of the owners above and below the wiki's owner, whether a project, team, department or\norganization, that the person can write, which pages can be moved or cloned to. Viewers have none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiTarget"
+                                            }
                                         }
                                     }
                                 }
@@ -18656,6 +18822,94 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/transfer": {
+            "post": {
+                "description": "copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's\nowner that the person can write, under a page of it or at the top. The copies have the page's content,\nformat, icon and cover and start their history again. Its images and files are copied to the other\nwiki, which has to have room for them, and links to pages that aren't copied become text. All of it is\ndone or none. With move the pages are trashed here once they are copied, which only an admin may do\nto pages that others made.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Move or Clone Wiki Page to Another Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where it goes",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiPageTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.wikiTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/versions": {
             "get": {
                 "description": "get who saved a page and when, newest first, for everyone who can see its owner",
@@ -19179,6 +19433,78 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/transfer-targets": {
+            "get": {
+                "description": "get the wikis of the owners above and below the wiki's owner, whether a project, team, department or\norganization, that the person can write, which pages can be moved or cloned to. Viewers have none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -30101,6 +30427,94 @@
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/transfer": {
+            "post": {
+                "description": "copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's\nowner that the person can write, under a page of it or at the top. The copies have the page's content,\nformat, icon and cover and start their history again. Its images and files are copied to the other\nwiki, which has to have room for them, and links to pages that aren't copied become text. All of it is\ndone or none. With move the pages are trashed here once they are copied, which only an admin may do\nto pages that others made.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Move or Clone Wiki Page to Another Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where it goes",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiPageTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.wikiTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/versions": {
             "get": {
                 "description": "get who saved a page and when, newest first, for everyone who can see its owner",
@@ -30333,6 +30747,78 @@
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/http.wikiPreview"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/wiki/transfer-targets": {
+            "get": {
+                "description": "get the wikis of the owners above and below the wiki's owner, whether a project, team, department or\norganization, that the person can write, which pages can be moved or cloned to. Viewers have none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiTarget"
+                                            }
                                         }
                                     }
                                 }
@@ -33091,6 +33577,94 @@
                 ]
             }
         },
+        "/organizations/{orgId}/wiki/pages/{pageId}/transfer": {
+            "post": {
+                "description": "copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's\nowner that the person can write, under a page of it or at the top. The copies have the page's content,\nformat, icon and cover and start their history again. Its images and files are copied to the other\nwiki, which has to have room for them, and links to pages that aren't copied become text. All of it is\ndone or none. With move the pages are trashed here once they are copied, which only an admin may do\nto pages that others made.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Move or Clone Wiki Page to Another Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where it goes",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiPageTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.wikiTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/wiki/pages/{pageId}/versions": {
             "get": {
                 "description": "get who saved a page and when, newest first, for everyone who can see its owner",
@@ -33572,6 +34146,72 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/transfer-targets": {
+            "get": {
+                "description": "get the wikis of the owners above and below the wiki's owner, whether a project, team, department or\norganization, that the person can write, which pages can be moved or cloned to. Viewers have none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -50351,6 +50991,101 @@
                 ]
             }
         },
+        "/projects/{projectId}/wiki/pages/{pageId}/transfer": {
+            "post": {
+                "description": "copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's\nowner that the person can write, under a page of it or at the top. The copies have the page's content,\nformat, icon and cover and start their history again. Its images and files are copied to the other\nwiki, which has to have room for them, and links to pages that aren't copied become text. All of it is\ndone or none. With move the pages are trashed here once they are copied, which only an admin may do\nto pages that others made.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Move or Clone Wiki Page to Another Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where it goes",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiPageTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.wikiTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/pages/{pageId}/versions": {
             "get": {
                 "description": "get who saved a page and when, newest first, for everyone who can see its owner",
@@ -50832,6 +51567,72 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/transfer-targets": {
+            "get": {
+                "description": "get the wikis of the owners above and below the wiki's owner, whether a project, team, department or\norganization, that the person can write, which pages can be moved or cloned to. Viewers have none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -65902,6 +66703,94 @@
                 ]
             }
         },
+        "/teams/{teamId}/wiki/pages/{pageId}/transfer": {
+            "post": {
+                "description": "copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's\nowner that the person can write, under a page of it or at the top. The copies have the page's content,\nformat, icon and cover and start their history again. Its images and files are copied to the other\nwiki, which has to have room for them, and links to pages that aren't copied become text. All of it is\ndone or none. With move the pages are trashed here once they are copied, which only an admin may do\nto pages that others made.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Move or Clone Wiki Page to Another Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where it goes",
+                        "name": "transfer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiPageTransferRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.wikiTransferResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/wiki/pages/{pageId}/versions": {
             "get": {
                 "description": "get who saved a page and when, newest first, for everyone who can see its owner",
@@ -66383,6 +67272,72 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/transfer-targets": {
+            "get": {
+                "description": "get the wikis of the owners above and below the wiki's owner, whether a project, team, department or\norganization, that the person can write, which pages can be moved or cloned to. Viewers have none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Transfer Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -75627,6 +76582,44 @@
                 }
             }
         },
+        "http.wikiPageTransferRequestBody": {
+            "type": "object",
+            "required": [
+                "id",
+                "kind"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "includeChildren": {
+                    "type": "boolean"
+                },
+                "kind": {
+                    "description": "Kind and ID say whose wiki the page goes to",
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "team",
+                        "department",
+                        "organization"
+                    ]
+                },
+                "move": {
+                    "description": "Move trashes the pages in this wiki once they are in the other",
+                    "type": "boolean"
+                },
+                "parentId": {
+                    "description": "ParentID is the page of that wiki it goes under, none for the top",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "Title is the page's new one, its own when empty",
+                    "type": "string",
+                    "maxLength": 1000
+                }
+            }
+        },
         "http.wikiPageUpdateRequestBody": {
             "type": "object",
             "required": [
@@ -75711,6 +76704,18 @@
                 "pageId": {
                     "description": "PageID is the page to copy",
                     "type": "string"
+                }
+            }
+        },
+        "http.wikiTransferResult": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "ID is that of the page, which is in the wiki of Target",
+                    "type": "string"
+                },
+                "target": {
+                    "$ref": "#/definitions/thunderdome.WikiTarget"
                 }
             }
         },
@@ -82872,6 +83877,35 @@
                     "type": "string"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiTarget": {
+            "type": "object",
+            "properties": {
+                "apiPrefix": {
+                    "description": "APIPrefix is where the owner is in the API, which the wiki's routes are under, and WikiPath where its wiki is in\nthe app. Neither has the instance's path prefix.",
+                    "type": "string"
+                },
+                "departmentId": {
+                    "description": "DepartmentID and OrganizationID are those the owner is in, empty for none",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Kind is project, team, department or organization",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "wikiPath": {
                     "type": "string"
                 }
             }

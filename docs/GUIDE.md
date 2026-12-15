@@ -1489,6 +1489,15 @@ organization, department, team and project has one of its own. It is new and sti
   public link aren't copied, and no one is notified of mentions again. Tick **Also clone the pages below it** to copy
   its subpages too, in the same order. Images and files stay shared with the original, as they belong to the wiki. A
   wiki holds up to 2,000 pages, trash included, so a clone that wouldn't fit is refused.
+- **Move or clone to another wiki…** sends a page to the wiki of another owner in the same line: a project's wiki
+  can go to its team, department and organization, and an organization's to its departments, teams and projects. Only
+  wikis you can write to are listed, and you choose the page it goes under there, or the top. The images and files the
+  page uses are copied into the other wiki, which has to have room for them within its limits, so nothing breaks when
+  someone can read one wiki but not the other. Links to pages that aren't copied become plain text, and links to pages
+  that are copied follow them. Comments, favorites and the public link aren't copied, and the copies start their own
+  history. A clone leaves the page where it is; a move trashes it here once it is copied, and always takes the pages
+  below it. Only an admin can move pages that others wrote. All of it is done or none. You are warned when more people
+  can read the wiki the page is going to than the one it is in.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
   | Wiki of | Who reads | Who writes |

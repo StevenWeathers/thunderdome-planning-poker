@@ -87,6 +87,51 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     ]);
   });
 
+  test("a page is cloned to the wiki of its team, then moved there", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `x${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WX ${run}`, `wiki-transfer-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Transfer Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WXF', $1, $2) RETURNING id`,
+      [`Wiki Transfer ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+
+    // a clone leaves the page where it is, and is told who else can read it
+    await wiki.transferButton.click();
+    await page.getByTestId("wiki-transfer-target").filter({ hasText: team.name }).click();
+    await expect(page.getByTestId("wiki-transfer-wider")).toBeVisible();
+    await page.getByTestId("wiki-transfer-submit").click();
+    await expect(page).toHaveURL(new RegExp(`/team/${team.id}/wiki/`));
+    await expect(wiki.title).toHaveText("Handbook");
+    await expect(wiki.body).toContainText("How we work");
+    await wiki.goto(projectId);
+    await expect(wiki.treeLinks).toHaveText(["Handbook"]);
+
+    // a move takes it from there
+    await wiki.link("Handbook").click();
+    await wiki.transferTo(team.name, true);
+    await expect(page).toHaveURL(new RegExp(`/team/${team.id}/wiki/`));
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Handbook"]);
+    await wiki.goto(projectId);
+    await expect(wiki.treeLinks).toHaveCount(0);
+  });
+
   test("pages are written, nested, saved over and deleted", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
     const run = `w${uniqueSuffix()}`;

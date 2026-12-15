@@ -2667,6 +2667,35 @@ definitions:
         minimum: 0
         type: integer
     type: object
+  http.wikiPageTransferRequestBody:
+    properties:
+      id:
+        type: string
+      includeChildren:
+        type: boolean
+      kind:
+        description: Kind and ID say whose wiki the page goes to
+        enum:
+        - project
+        - team
+        - department
+        - organization
+        type: string
+      move:
+        description: Move trashes the pages in this wiki once they are in the other
+        type: boolean
+      parentId:
+        description: ParentID is the page of that wiki it goes under, none for the
+          top
+        type: string
+      title:
+        description: Title is the page's new one, its own when empty
+        maxLength: 1000
+        type: string
+    required:
+    - id
+    - kind
+    type: object
   http.wikiPageUpdateRequestBody:
     properties:
       bodyHtml:
@@ -2725,6 +2754,14 @@ definitions:
     required:
     - name
     - pageId
+    type: object
+  http.wikiTransferResult:
+    properties:
+      id:
+        description: ID is that of the page, which is in the wiki of Target
+        type: string
+      target:
+        $ref: '#/definitions/thunderdome.WikiTarget'
     type: object
   integration.Descriptor:
     properties:
@@ -7753,6 +7790,29 @@ definitions:
       teamId:
         type: string
       title:
+        type: string
+    type: object
+  thunderdome.WikiTarget:
+    properties:
+      apiPrefix:
+        description: |-
+          APIPrefix is where the owner is in the API, which the wiki's routes are under, and WikiPath where its wiki is in
+          the app. Neither has the instance's path prefix.
+        type: string
+      departmentId:
+        description: DepartmentID and OrganizationID are those the owner is in, empty
+          for none
+        type: string
+      id:
+        type: string
+      kind:
+        description: Kind is project, team, department or organization
+        type: string
+      name:
+        type: string
+      organizationId:
+        type: string
+      wikiPath:
         type: string
     type: object
   thunderdome.WikiTemplate:
@@ -18008,6 +18068,66 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/transfer:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's
+        owner that the person can write, under a page of it or at the top. The copies have the page's content,
+        format, icon and cover and start their history again. Its images and files are copied to the other
+        wiki, which has to have room for them, and links to pages that aren't copied become text. All of it is
+        done or none. With move the pages are trashed here once they are copied, which only an admin may do
+        to pages that others made.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move or Clone Wiki Page to Another Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -18183,6 +18303,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/transfer-targets:
+    get:
+      description: |-
+        get the wikis of the owners above and below the wiki's owner, whether a project, team, department or
+        organization, that the person can write, which pages can be moved or cloned to. Viewers have none.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Transfer Targets
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/trash:
@@ -19912,6 +20081,66 @@ paths:
       summary: Share Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/transfer:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's
+        owner that the person can write, under a page of it or at the top. The copies have the page's content,
+        format, icon and cover and start their history again. Its images and files are copied to the other
+        wiki, which has to have room for them, and links to pages that aren't copied become text. All of it is
+        done or none. With move the pages are trashed here once they are copied, which only an admin may do
+        to pages that others made.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move or Clone Wiki Page to Another Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -20247,6 +20476,51 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Template
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/transfer-targets:
+    get:
+      description: |-
+        get the wikis of the owners above and below the wiki's owner, whether a project, team, department or
+        organization, that the person can write, which pages can be moved or cloned to. Viewers have none.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Transfer Targets
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/trash:
@@ -27092,6 +27366,66 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/transfer:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's
+        owner that the person can write, under a page of it or at the top. The copies have the page's content,
+        format, icon and cover and start their history again. Its images and files are copied to the other
+        wiki, which has to have room for them, and links to pages that aren't copied become text. All of it is
+        done or none. With move the pages are trashed here once they are copied, which only an admin may do
+        to pages that others made.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move or Clone Wiki Page to Another Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -27255,6 +27589,51 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/transfer-targets:
+    get:
+      description: |-
+        get the wikis of the owners above and below the wiki's owner, whether a project, team, department or
+        organization, that the person can write, which pages can be moved or cloned to. Viewers have none.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Transfer Targets
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/trash:
@@ -29004,6 +29383,66 @@ paths:
       summary: Share Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/transfer:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's
+        owner that the person can write, under a page of it or at the top. The copies have the page's content,
+        format, icon and cover and start their history again. Its images and files are copied to the other
+        wiki, which has to have room for them, and links to pages that aren't copied become text. All of it is
+        done or none. With move the pages are trashed here once they are copied, which only an admin may do
+        to pages that others made.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move or Clone Wiki Page to Another Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -29311,6 +29750,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Template
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/transfer-targets:
+    get:
+      description: |-
+        get the wikis of the owners above and below the wiki's owner, whether a project, team, department or
+        organization, that the person can write, which pages can be moved or cloned to. Viewers have none.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Transfer Targets
       tags:
       - wiki
   /organizations/{orgId}/wiki/trash:
@@ -40079,6 +40559,71 @@ paths:
       summary: Share Wiki Page
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/transfer:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's
+        owner that the person can write, under a page of it or at the top. The copies have the page's content,
+        format, icon and cover and start their history again. Its images and files are copied to the other
+        wiki, which has to have room for them, and links to pages that aren't copied become text. All of it is
+        done or none. With move the pages are trashed here once they are copied, which only an admin may do
+        to pages that others made.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move or Clone Wiki Page to Another Wiki
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -40386,6 +40931,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Template
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/transfer-targets:
+    get:
+      description: |-
+        get the wikis of the owners above and below the wiki's owner, whether a project, team, department or
+        organization, that the person can write, which pages can be moved or cloned to. Viewers have none.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Transfer Targets
       tags:
       - wiki
   /projects/{projectId}/wiki/trash:
@@ -49876,6 +50462,66 @@ paths:
       summary: Share Wiki Page
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/transfer:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page, and those below it when asked, to the wiki of an owner above or below this wiki's
+        owner that the person can write, under a page of it or at the top. The copies have the page's content,
+        format, icon and cover and start their history again. Its images and files are copied to the other
+        wiki, which has to have room for them, and links to pages that aren't copied become text. All of it is
+        done or none. With move the pages are trashed here once they are copied, which only an admin may do
+        to pages that others made.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: transfer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageTransferRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiTransferResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move or Clone Wiki Page to Another Wiki
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -50183,6 +50829,47 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Template
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/transfer-targets:
+    get:
+      description: |-
+        get the wikis of the owners above and below the wiki's owner, whether a project, team, department or
+        organization, that the person can write, which pages can be moved or cloned to. Viewers have none.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Transfer Targets
       tags:
       - wiki
   /teams/{teamId}/wiki/trash:

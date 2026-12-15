@@ -1,6 +1,7 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -165,6 +166,8 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageForbidden):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
+	case errors.Is(err, thunderdome.ErrWikiTransferInvalid):
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiTransferInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageTooComplex):
@@ -987,7 +990,12 @@ func (s *Service) handleWikiPagePurge(pathName string) http.HandlerFunc {
 
 // wikiIsPaid says whether the wiki's owner has a subscription, or the instance doesn't require one
 func (s *Service) wikiIsPaid(r *http.Request, scope thunderdome.WikiScope) (bool, error) {
-	ctx := r.Context()
+	return s.wikiPaid(r.Context(), scope, r.PathValue("orgId"))
+}
+
+// wikiPaid is wikiIsPaid for a wiki that isn't the one in the request's path, whose organization is orgID where it has
+// one
+func (s *Service) wikiPaid(ctx context.Context, scope thunderdome.WikiScope, orgID string) (bool, error) {
 	switch {
 	case scope.ProjectID != "":
 		return s.projectIsPaid(ctx, scope.ProjectID)
@@ -997,7 +1005,7 @@ func (s *Service) wikiIsPaid(r *http.Request, scope thunderdome.WikiScope) (bool
 		return s.TeamDataSvc.TeamIsSubscribed(ctx, scope.TeamID)
 	default:
 		// a department is covered by its organization's subscription
-		return s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
+		return s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, orgID)
 	}
 }
 
@@ -1176,11 +1184,16 @@ func (s *Service) handleGetWikiAttachment(pathName string) http.HandlerFunc {
 
 // wikiImagesLimit is the most the images counting towards the same total as the wiki's may take up
 func (s *Service) wikiImagesLimit(r *http.Request, scope thunderdome.WikiScope) (int64, error) {
+	return s.wikiImagesLimitFor(r.Context(), scope, r.PathValue("orgId"))
+}
+
+// wikiImagesLimitFor is wikiImagesLimit for a wiki that isn't the one in the request's path
+func (s *Service) wikiImagesLimitFor(ctx context.Context, scope thunderdome.WikiScope, orgID string) (int64, error) {
 	if scope.ProjectID != "" {
-		return s.projectImagesLimit(r.Context(), scope.ProjectID)
+		return s.projectImagesLimit(ctx, scope.ProjectID)
 	}
 
-	paid, err := s.wikiIsPaid(r, scope)
+	paid, err := s.wikiPaid(ctx, scope, orgID)
 	if err != nil || !paid {
 		return thunderdome.ProjectImagesMaxFreeBytes, err
 	}
@@ -1453,6 +1466,8 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/position", member(s.handleWikiPageMove(pathName)))
 	router.Handle("POST "+pages+"/{pageId}/clone", member(s.handleWikiPageClone(pathName)))
+	router.Handle("POST "+pages+"/{pageId}/transfer", member(s.handleWikiPageTransfer(pathName)))
+	router.Handle("GET "+path+"/transfer-targets", member(s.handleGetWikiTransferTargets(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/appearance", member(s.handleWikiPageLook(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))

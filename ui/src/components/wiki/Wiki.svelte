@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, ImagePlus,
-    Copy, FolderInput,
+    Copy, FolderInput, ArrowRightLeft,
     Globe,
     Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
@@ -10,6 +10,8 @@
   import WikiShare from './WikiShare.svelte';
   import WikiMoveTo from './WikiMoveTo.svelte';
   import WikiClone from './WikiClone.svelte';
+  import WikiTransfer from './WikiTransfer.svelte';
+  import { apiErrorCode } from '../workitem/itemLookups';
   import WikiImport from './WikiImport.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
@@ -37,7 +39,15 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiContent, WikiFileSettings, WikiPage, WikiPageSummary, WikiPageVersion } from '../../types/wiki';
+  import type {
+    WikiContent,
+    WikiFileSettings,
+    WikiPage,
+    WikiPageSummary,
+    WikiPageVersion,
+    WikiTarget,
+    WikiTransferResult,
+  } from '../../types/wiki';
 
   interface Props {
     /** the API of whose wiki it is, such as /api/projects/{id} */
@@ -86,6 +96,8 @@
   let choosingPlace = $state(false);
   let cloning = $state(false);
   let cloneSaving = $state(false);
+  let transferring = $state(false);
+  let transferSaving = $state(false);
   let importing = $state(false);
   // the pages this person marked, of every wiki, null until they are known
   let favorites = $state.raw<string[] | null>(null);
@@ -569,6 +581,43 @@
       .finally(() => (cloneSaving = false));
   }
 
+  async function transferFailed(error: unknown) {
+    const code = await apiErrorCode(error);
+    notifications.danger(
+      code === 'WIKI_FULL'
+        ? $LL.wikiTransferFull()
+        : code === 'IMAGE_QUOTA_REACHED'
+          ? $LL.wikiTransferImages()
+          : code === 'ATTACHMENT_QUOTA_REACHED' || code === 'ATTACHMENTS_UNAVAILABLE'
+            ? $LL.wikiTransferFiles()
+            : code === 'WIKI_PAGE_CHANGED'
+              ? $LL.wikiTransferChanged()
+              : code === 'WIKI_TRANSFER_INVALID' || code === 'PROJECT_ARCHIVED'
+                ? $LL.wikiTransferUnavailable()
+                : $LL.wikiTransferError(),
+    );
+  }
+
+  function transfer(to: { target: WikiTarget; parentId: string | null; move: boolean; includeChildren: boolean }) {
+    transferSaving = true;
+    const body = {
+      kind: to.target.kind,
+      id: to.target.id,
+      parentId: to.parentId,
+      move: to.move,
+      includeChildren: to.includeChildren,
+    };
+    data(`${pagesPath}/${page?.id}/transfer`, { method: 'POST', body })
+      .then((result: WikiTransferResult) => {
+        transferring = false;
+        notifications.success(to.move ? $LL.wikiTransferMoved({ name: to.target.name }) : $LL.wikiTransferCloned({ name: to.target.name }));
+        loadPages();
+        router.route(`${AppConfig.PathPrefix}${result.target.wikiPath}/${result.id}`);
+      })
+      .catch(transferFailed)
+      .finally(() => (transferSaving = false));
+  }
+
   function saveLook(look: { icon: string; cover: string }) {
     const id = page?.id;
     xfetch(`${pagesPath}/${id}/appearance`, { method: 'PUT', body: look })
@@ -948,6 +997,17 @@
             <button
               type="button"
               class={moveClass}
+              aria-label={$LL.wikiTransfer()}
+              title={$LL.wikiTransfer()}
+              aria-haspopup="dialog"
+              data-testid="wiki-transfer"
+              onclick={() => (transferring = true)}
+            >
+              <ArrowRightLeft class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class={moveClass}
               aria-label={$LL.wikiLook()}
               title={$LL.wikiLook()}
               aria-expanded={dressing}
@@ -1039,6 +1099,17 @@
           saving={cloneSaving}
           onClone={clone}
           onClose={() => (cloning = false)}
+        />
+      {/if}
+      {#if transferring}
+        <WikiTransfer
+          {apiPrefix}
+          hasChildren={!!pages?.some(other => other.parentId === page?.id)}
+          saving={transferSaving}
+          {xfetch}
+          {notifications}
+          onTransfer={transfer}
+          onClose={() => (transferring = false)}
         />
       {/if}
       {#key page.id}

@@ -8456,6 +8456,93 @@ type RootTranslation = {
 	 */
 	wikiCloneFull: string
 	/**
+	 * M​o​v​e​ ​o​r​ ​c​l​o​n​e​ ​t​o​ ​a​n​o​t​h​e​r​ ​w​i​k​i​…
+	 */
+	wikiTransfer: string
+	/**
+	 * C​o​p​i​e​s​ ​t​h​e​ ​p​a​g​e​,​ ​w​i​t​h​ ​i​t​s​ ​i​m​a​g​e​s​ ​a​n​d​ ​f​i​l​e​s​,​ ​t​o​ ​t​h​e​ ​w​i​k​i​ ​o​f​ ​a​ ​p​r​o​j​e​c​t​,​ ​t​e​a​m​,​ ​d​e​p​a​r​t​m​e​n​t​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​b​o​v​e​ ​o​r​ ​b​e​l​o​w​ ​t​h​i​s​ ​o​n​e​.​ ​L​i​n​k​s​ ​t​o​ ​p​a​g​e​s​ ​t​h​a​t​ ​a​r​e​n​'​t​ ​c​o​p​i​e​d​ ​b​e​c​o​m​e​ ​p​l​a​i​n​ ​t​e​x​t​.​ ​C​o​m​m​e​n​t​s​,​ ​f​a​v​o​r​i​t​e​s​ ​a​n​d​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​a​r​e​n​'​t​ ​c​o​p​i​e​d​.
+	 */
+	wikiTransferHint: string
+	/**
+	 * W​i​k​i
+	 */
+	wikiTransferWhere: string
+	/**
+	 * U​n​d​e​r
+	 */
+	wikiTransferUnder: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​o​t​h​e​r​ ​w​i​k​i​ ​y​o​u​ ​c​a​n​ ​w​r​i​t​e​ ​t​o​.
+	 */
+	wikiTransferNone: string
+	/**
+	 * L​o​a​d​i​n​g​…
+	 */
+	wikiTransferLoading: string
+	/**
+	 * T​h​e​ ​w​i​k​i​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	wikiTransferLoadError: string
+	/**
+	 * C​l​o​n​e​ ​i​t​,​ ​l​e​a​v​i​n​g​ ​t​h​e​ ​p​a​g​e​ ​h​e​r​e
+	 */
+	wikiTransferCopy: string
+	/**
+	 * M​o​v​e​ ​i​t​,​ ​t​r​a​s​h​i​n​g​ ​t​h​e​ ​p​a​g​e​ ​h​e​r​e
+	 */
+	wikiTransferMove: string
+	/**
+	 * C​l​o​n​e
+	 */
+	wikiTransferCopyAction: string
+	/**
+	 * M​o​v​e
+	 */
+	wikiTransferMoveAction: string
+	/**
+	 * T​h​e​ ​p​a​g​e​s​ ​b​e​l​o​w​ ​i​t​ ​a​r​e​ ​m​o​v​e​d​ ​w​i​t​h​ ​i​t​.
+	 */
+	wikiTransferMoveChildren: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​r​e​a​d​ ​t​h​e​ ​w​i​k​i​ ​o​f​ ​{​n​a​m​e​}​ ​w​i​l​l​ ​b​e​ ​a​b​l​e​ ​t​o​ ​r​e​a​d​ ​t​h​i​s​ ​p​a​g​e​.
+	 * @param {string} name
+	 */
+	wikiTransferWider: RequiredParams<'name'>
+	/**
+	 * P​a​g​e​ ​m​o​v​e​d​ ​t​o​ ​{​n​a​m​e​}​.
+	 * @param {string} name
+	 */
+	wikiTransferMoved: RequiredParams<'name'>
+	/**
+	 * P​a​g​e​ ​c​l​o​n​e​d​ ​t​o​ ​{​n​a​m​e​}​.
+	 * @param {string} name
+	 */
+	wikiTransferCloned: RequiredParams<'name'>
+	/**
+	 * T​h​e​ ​w​i​k​i​ ​h​a​s​ ​n​o​ ​r​o​o​m​ ​f​o​r​ ​t​h​e​ ​p​a​g​e​s​.
+	 */
+	wikiTransferFull: string
+	/**
+	 * T​h​e​ ​w​i​k​i​ ​h​a​s​ ​n​o​ ​r​o​o​m​ ​f​o​r​ ​t​h​e​ ​i​m​a​g​e​s​.
+	 */
+	wikiTransferImages: string
+	/**
+	 * T​h​e​ ​w​i​k​i​ ​h​a​s​ ​n​o​ ​r​o​o​m​ ​f​o​r​ ​t​h​e​ ​f​i​l​e​s​.
+	 */
+	wikiTransferFiles: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​w​a​s​ ​c​h​a​n​g​e​d​ ​w​h​i​l​e​ ​i​t​ ​w​a​s​ ​b​e​i​n​g​ ​c​o​p​i​e​d​.​ ​T​r​y​ ​a​g​a​i​n​.
+	 */
+	wikiTransferChanged: string
+	/**
+	 * T​h​a​t​ ​w​i​k​i​ ​i​s​n​'​t​ ​a​v​a​i​l​a​b​l​e​ ​t​o​ ​r​e​c​e​i​v​e​ ​t​h​e​ ​p​a​g​e​.
+	 */
+	wikiTransferUnavailable: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​o​p​i​e​d​.
+	 */
+	wikiTransferError: string
+	/**
 	 * H​i​s​t​o​r​y
 	 */
 	wikiHistory: string
@@ -23866,6 +23953,90 @@ export type TranslationFunctions = {
 	 * The wiki has no room for the copy.
 	 */
 	wikiCloneFull: () => LocalizedString
+	/**
+	 * Move or clone to another wiki…
+	 */
+	wikiTransfer: () => LocalizedString
+	/**
+	 * Copies the page, with its images and files, to the wiki of a project, team, department or organization above or below this one. Links to pages that aren't copied become plain text. Comments, favorites and the public link aren't copied.
+	 */
+	wikiTransferHint: () => LocalizedString
+	/**
+	 * Wiki
+	 */
+	wikiTransferWhere: () => LocalizedString
+	/**
+	 * Under
+	 */
+	wikiTransferUnder: () => LocalizedString
+	/**
+	 * There is no other wiki you can write to.
+	 */
+	wikiTransferNone: () => LocalizedString
+	/**
+	 * Loading…
+	 */
+	wikiTransferLoading: () => LocalizedString
+	/**
+	 * The wikis could not be loaded.
+	 */
+	wikiTransferLoadError: () => LocalizedString
+	/**
+	 * Clone it, leaving the page here
+	 */
+	wikiTransferCopy: () => LocalizedString
+	/**
+	 * Move it, trashing the page here
+	 */
+	wikiTransferMove: () => LocalizedString
+	/**
+	 * Clone
+	 */
+	wikiTransferCopyAction: () => LocalizedString
+	/**
+	 * Move
+	 */
+	wikiTransferMoveAction: () => LocalizedString
+	/**
+	 * The pages below it are moved with it.
+	 */
+	wikiTransferMoveChildren: () => LocalizedString
+	/**
+	 * Everyone who can read the wiki of {name} will be able to read this page.
+	 */
+	wikiTransferWider: (arg: { name: string }) => LocalizedString
+	/**
+	 * Page moved to {name}.
+	 */
+	wikiTransferMoved: (arg: { name: string }) => LocalizedString
+	/**
+	 * Page cloned to {name}.
+	 */
+	wikiTransferCloned: (arg: { name: string }) => LocalizedString
+	/**
+	 * The wiki has no room for the pages.
+	 */
+	wikiTransferFull: () => LocalizedString
+	/**
+	 * The wiki has no room for the images.
+	 */
+	wikiTransferImages: () => LocalizedString
+	/**
+	 * The wiki has no room for the files.
+	 */
+	wikiTransferFiles: () => LocalizedString
+	/**
+	 * The page was changed while it was being copied. Try again.
+	 */
+	wikiTransferChanged: () => LocalizedString
+	/**
+	 * That wiki isn't available to receive the page.
+	 */
+	wikiTransferUnavailable: () => LocalizedString
+	/**
+	 * The page could not be copied.
+	 */
+	wikiTransferError: () => LocalizedString
 	/**
 	 * History
 	 */
