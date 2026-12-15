@@ -1,0 +1,172 @@
+package http
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+const (
+	exportPageA = "11111111-1111-4111-8111-111111111111"
+	exportPageB = "22222222-2222-4222-8222-222222222222"
+	exportImage = "44444444-4444-4444-8444-444444444444"
+	exportFile  = "55555555-5555-4555-8555-555555555555"
+)
+
+type wikiExportStub struct {
+	*wikiStub
+	pages []*thunderdome.WikiPageSummary
+	files []*thunderdome.WikiExportFile
+}
+
+func (s *wikiExportStub) ListPages(context.Context, string) ([]*thunderdome.WikiPageSummary, error) {
+	return s.pages, nil
+}
+
+func (s *wikiExportStub) GetPage(_ context.Context, _ string, id string) (*thunderdome.WikiPage, error) {
+	for _, page := range s.pages {
+		if page.ID != id {
+			continue
+		}
+		found := &thunderdome.WikiPage{WikiPageSummary: *page, Format: thunderdome.WikiFormatMarkdown}
+		if id == exportPageA {
+			found.Markdown = "See [more](/projects/p/wiki/" + exportPageB + ") and [gone](/projects/p/wiki/99999999-9999-4999-8999-999999999999)\n\n" +
+				"![](/api/projects/p/wiki/files/" + exportImage + ") [plan](/api/projects/p/wiki/attachments/" + exportFile + ")"
+		} else {
+			found.Format, found.BodyHTML = thunderdome.WikiFormatRich, "<p>rich</p>"
+		}
+		return found, nil
+	}
+	return nil, thunderdome.ErrWikiPageNotFound
+}
+
+func (s *wikiExportStub) ExportFiles(_ context.Context, _ string, ids []string) ([]*thunderdome.WikiExportFile, error) {
+	found := make([]*thunderdome.WikiExportFile, 0)
+	for _, file := range s.files {
+		if slices.Contains(ids, file.ID) {
+			found = append(found, file)
+		}
+	}
+
+	return found, nil
+}
+
+func (s *wikiExportStub) GetAttachment(context.Context, string, string) (*thunderdome.WikiAttachment, []byte, error) {
+	return &thunderdome.WikiAttachment{}, []byte("file bytes"), nil
+}
+
+func exportStub() *wikiExportStub {
+	parent := exportPageA
+	return &wikiExportStub{
+		wikiStub: &wikiStub{wikiID: "w1"},
+		pages: []*thunderdome.WikiPageSummary{
+			{ID: exportPageA, Title: "Handbook", Icon: "📘"},
+			{ID: exportPageB, ParentID: &parent, Title: "Onboarding"},
+		},
+		files: []*thunderdome.WikiExportFile{
+			{ID: exportImage, Image: true, ContentType: "image/png", Size: 6},
+			{ID: exportFile, Name: "Plan v2.pdf", ContentType: "application/pdf", Size: 10},
+		},
+	}
+}
+
+func serveExport(stub *wikiExportStub, role string, query string) *httptest.ResponseRecorder {
+	s := wikiService(stub.wikiStub)
+	s.WikiDataSvc = stub
+	req := httptest.NewRequest(http.MethodGet, "/?"+query, nil)
+	req.SetPathValue("projectId", testProjectID)
+	ctx := context.WithValue(req.Context(), contextKeyUserID, testUserID)
+	ctx = context.WithValue(ctx, contextKeyUserType, "REGISTERED")
+	ctx = context.WithValue(ctx, contextKeyUserProjectRole, role)
+	rec := httptest.NewRecorder()
+	s.handleWikiExport("projectId")(rec, req.WithContext(ctx))
+
+	return rec
+}
+
+func zipFiles(t *testing.T, rec *httptest.ResponseRecorder) map[string]string {
+	t.Helper()
+	body := rec.Body.Bytes()
+	archive, err := zip.NewReader(bytes.NewReader(body), int64(len(body)))
+	require.NoError(t, err)
+	found := make(map[string]string)
+	for _, file := range archive.File {
+		opened, err := file.Open()
+		require.NoError(t, err)
+		data, err := io.ReadAll(opened)
+		require.NoError(t, err)
+		found[file.Name] = string(data)
+	}
+
+	return found
+}
+
+func names(files map[string]string) []string {
+	found := make([]string, 0, len(files))
+	for name := range files {
+		found = append(found, name)
+	}
+	slices.Sort(found)
+
+	return found
+}
+
+func TestWikiExport(t *testing.T) {
+	t.Run("an admin gets the whole wiki, its pages pointed at each other and at the images and files", func(t *testing.T) {
+		rec := serveExport(exportStub(), "ADMIN", "")
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Equal(t, "application/zip", rec.Header().Get("Content-Type"))
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "wiki.zip")
+		files := zipFiles(t, rec)
+		assert.Equal(t, []string{
+			"Handbook.md", "Handbook/Onboarding.md",
+			"_assets/files/" + exportFile + "/Plan v2.pdf", "_assets/images/" + exportImage + ".png",
+		}, names(files))
+		assert.Equal(t, "---\ntitle: \"Handbook\"\nicon: \"📘\"\n---\n\n"+
+			"See [more](Handbook/Onboarding.md) and gone\n\n"+
+			"![](_assets/images/"+exportImage+".png) [plan](_assets/files/"+exportFile+"/Plan%20v2.pdf)", files["Handbook.md"])
+		// a rich text page is converted, as its own download is
+		assert.Equal(t, "---\ntitle: \"Onboarding\"\n---\n\n**converted**", files["Handbook/Onboarding.md"])
+		assert.Equal(t, "pixels", files["_assets/images/"+exportImage+".png"])
+		assert.Equal(t, "file bytes", files["_assets/files/"+exportFile+"/Plan v2.pdf"])
+	})
+
+	t.Run("a member gets a page and those below it, named after it, and not the wiki", func(t *testing.T) {
+		rec := serveExport(exportStub(), "MEMBER", "pageId="+exportPageB)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "Onboarding.zip")
+		assert.Equal(t, []string{"Onboarding.md"}, names(zipFiles(t, rec)))
+
+		assert.Equal(t, http.StatusForbidden, serveExport(exportStub(), "MEMBER", "").Code)
+		assert.Equal(t, http.StatusOK, serveExport(exportStub(), "VIEWER", "pageId="+exportPageA).Code)
+	})
+
+	t.Run("refuses what it can't find or what is too much, before sending any of it", func(t *testing.T) {
+		assert.Equal(t, http.StatusBadRequest, serveExport(exportStub(), "ADMIN", "pageId=nope").Code)
+		assert.Equal(t, http.StatusNotFound,
+			serveExport(exportStub(), "ADMIN", "pageId=99999999-9999-4999-8999-999999999999").Code)
+		empty := exportStub()
+		empty.pages = nil
+		assert.Equal(t, http.StatusNotFound, serveExport(empty, "ADMIN", "").Code)
+		none := exportStub()
+		none.wikiID = ""
+		assert.Equal(t, http.StatusNotFound, serveExport(none, "ADMIN", "").Code)
+
+		big := exportStub()
+		big.files[0].Size = thunderdome.WikiExportMaxBytes
+		rec := serveExport(big, "ADMIN", "")
+		assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
+		assert.Contains(t, rec.Body.String(), "WIKI_EXPORT_TOO_LARGE")
+	})
+}

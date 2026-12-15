@@ -8543,6 +8543,26 @@ type RootTranslation = {
 	 */
 	wikiTransferError: string
 	/**
+	 * E​x​p​o​r​t​ ​w​i​k​i​ ​a​s​ ​z​i​p
+	 */
+	wikiExport: string
+	/**
+	 * E​x​p​o​r​t​ ​p​a​g​e​ ​a​n​d​ ​s​u​b​p​a​g​e​s​ ​a​s​ ​z​i​p
+	 */
+	wikiExportPage: string
+	/**
+	 * O​r​g​a​n​i​z​e
+	 */
+	wikiOrganize: string
+	/**
+	 * M​o​r​e​ ​a​c​t​i​o​n​s
+	 */
+	wikiMore: string
+	/**
+	 * I​m​p​o​r​t​ ​&​ ​e​x​p​o​r​t
+	 */
+	wikiImportExport: string
+	/**
 	 * H​i​s​t​o​r​y
 	 */
 	wikiHistory: string
@@ -24066,6 +24086,26 @@ export type TranslationFunctions = {
 	 * The page could not be copied.
 	 */
 	wikiTransferError: () => LocalizedString
+	/**
+	 * Export wiki as zip
+	 */
+	wikiExport: () => LocalizedString
+	/**
+	 * Export page and subpages as zip
+	 */
+	wikiExportPage: () => LocalizedString
+	/**
+	 * Organize
+	 */
+	wikiOrganize: () => LocalizedString
+	/**
+	 * More actions
+	 */
+	wikiMore: () => LocalizedString
+	/**
+	 * Import & export
+	 */
+	wikiImportExport: () => LocalizedString
 	/**
 	 * History
 	 */

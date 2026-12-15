@@ -20,6 +20,8 @@
     testId?: string;
     disabled?: boolean;
     iconSize?: 'small' | 'medium' | 'large';
+    /** text beside the icon, for a menu that has to be found by its name */
+    label?: string;
     /** the least width of the menu, for labels longer than a word */
     minWidthClass?: string;
   }
@@ -32,6 +34,7 @@
     disabled = false,
     iconSize = 'small',
     minWidthClass = 'min-w-32',
+    label = '',
   }: Props = $props();
 
   let showActions = $state(false);
@@ -70,13 +73,14 @@
 <div class="relative" use:clickOutsideActions>
   <button
     onclick={toggleActions}
-    class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+    class="{label ? 'flex items-center text-gray-600 dark:text-gray-300' : 'text-gray-400'} p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
     aria-label={ariaLabel}
     aria-expanded={showActions}
     data-testid={testId}
     {disabled}
   >
     <Icon class={iconSize === 'small' ? 'w-4 h-4' : iconSize === 'large' ? 'w-6 h-6' : 'w-5 h-5'} />
+    {#if label}<span class="ms-1 text-sm">{label}</span>{/if}
   </button>
 
   {#if showActions}

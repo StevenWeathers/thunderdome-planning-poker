@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Modal from '../global/Modal.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -19,7 +19,8 @@
 
   let { title, hasChildren, saving, onClone, onClose }: Props = $props();
 
-  let name = $state($LL.wikiCloneTitle({ title }));
+  // the dialog is opened for one page, so the title is only where the name starts
+  let name = $state(untrack(() => $LL.wikiCloneTitle({ title })));
   let includeChildren = $state(false);
   let nameInput: { focus: () => void } | undefined;
 

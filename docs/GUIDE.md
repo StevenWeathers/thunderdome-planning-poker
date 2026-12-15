@@ -1481,7 +1481,11 @@ organization, department, team and project has one of its own. It is new and sti
   Cancelling leaves what you typed there while others are still writing. Changes nobody saved are forgotten once the
   last writer leaves (your browser keeps your draft). [Markdown pages](#markdown-pages), and new pages, are written by
   one person at a time. A server running several instances must send a page's writers to the same one.
-- Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
+- The sidebar has **Add page** and an **Import & export** menu (Markdown import for writers, Confluence import and the
+  export of the whole wiki for admins). Above a page, **Organize** holds moving and cloning it, **More actions** its icon
+  and cover, public link, downloads and delete, and the page's favorite star, **Add subpage**, **History** and **Edit**
+  stay in view.
+- Arrange pages with the **Organize** menu above a page, which has: up and down among its neighbors, in under the one above, or out a level.
   **Move to…** puts a page, and the pages below it, under any other page of the wiki or at the top, last among the pages
   there. A page can't go under itself or one of its own subpages.
 - **Clone page** copies a page to just after it, under the same parent, named "Copy of" and its title unless you choose
@@ -1498,6 +1502,14 @@ organization, department, team and project has one of its own. It is new and sti
   history. A clone leaves the page where it is; a move trashes it here once it is copied, and always takes the pages
   below it. Only an admin can move pages that others wrote. All of it is done or none. You are warned when more people
   can read the wiki the page is going to than the one it is in.
+- **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
+  that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
+  like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as
+  front matter, and rich text pages are converted to Markdown as their own download is. The images and files the pages
+  use are in the `_assets` folder, and the links in the pages are pointed at them and at each other, so the folder can
+  be opened as it is by tools that read Markdown. Links to pages that aren't in the zip are left as their text. The zip
+  is sent as it is made, and an export of more than 1 GiB is refused before anything is sent. Importing a Markdown file
+  takes its title and icon from the front matter.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
   | Wiki of | Who reads | Who writes |
@@ -1523,7 +1535,7 @@ organization, department, team and project has one of its own. It is new and sti
 - Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
   delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.
-- Give a page an emoji icon and a cover, a color or an uploaded image, with the **Icon and cover** button above it. They are not part of the page's history.
+- Give a page an emoji icon and a cover, a color or an uploaded image, with **Icon and cover** in the **More actions** menu above it. They are not part of the page's history.
 - While writing a page, drag the grip beside a paragraph, list, table or other block to move it, or press Alt+Shift+Up or Down with the cursor in it.
 - Click an image on a page being written to choose its width and give it a caption. In Markdown the caption is the image's title, `![description](address "caption")`.
 - Owner admins can **import from Confluence**: export a space as HTML and upload the zip, up to 200 MB. Its pages keep

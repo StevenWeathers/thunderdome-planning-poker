@@ -1468,6 +1468,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("POST "+pages+"/{pageId}/clone", member(s.handleWikiPageClone(pathName)))
 	router.Handle("POST "+pages+"/{pageId}/transfer", member(s.handleWikiPageTransfer(pathName)))
 	router.Handle("GET "+path+"/transfer-targets", member(s.handleGetWikiTransferTargets(pathName)))
+	router.Handle("GET "+path+"/export", member(s.handleWikiExport(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/appearance", member(s.handleWikiPageLook(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))
