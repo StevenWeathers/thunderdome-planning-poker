@@ -8,6 +8,7 @@ import (
 	"mime"
 	"net/http"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -206,6 +207,14 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiEmbedProject.Error()))
 	case errors.Is(err, thunderdome.ErrWikiReviewDateInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiReviewDateInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiApprovalInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiApprovalInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiApprovalNotReviewer):
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiApprovalNotReviewer.Error()))
+	case errors.Is(err, thunderdome.ErrWikiApprovalNotRequested):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiApprovalNotRequested.Error()))
+	case errors.Is(err, thunderdome.ErrWikiApprovalVersionChanged):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiApprovalVersionChanged.Error()))
 	case errors.Is(err, thunderdome.ErrWikiLabelExists):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiLabelExists.Error()))
 	case errors.Is(err, thunderdome.ErrWikiDisplayInvalid):
@@ -1541,6 +1550,11 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+pages+"/{pageId}/labels", member(s.handleWikiPageLabels(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/owner", member(s.handleWikiPageOwner(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/review", member(s.handleWikiPageReview(pathName)))
+	approval := pages + "/{pageId}/approval"
+	router.Handle("GET "+approval, member(s.handleGetWikiApproval(pathName)))
+	router.Handle("PUT "+approval, member(s.handleWikiApprovalSet(pathName)))
+	router.Handle("POST "+approval+"/request", member(s.handleWikiApprovalRequest(pathName)))
+	router.Handle("POST "+approval+"/decision", member(s.handleWikiApprovalDecide(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/restriction", member(s.handleGetWikiRestriction(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/restriction", member(s.handleWikiRestrictionSet(pathName)))
 	router.Handle("POST "+comments+"/reactions", member(s.handleWikiCommentReactionAdd(pathName)))
@@ -1579,8 +1593,9 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 func (s *Service) wikiSearchParams(w http.ResponseWriter, r *http.Request) (thunderdome.WikiSearchParams, bool) {
 	query := r.URL.Query()
 	params := thunderdome.WikiSearchParams{
-		Search:  strings.TrimSpace(query.Get("q")),
-		OwnerID: query.Get("ownerId"),
+		Search:         strings.TrimSpace(query.Get("q")),
+		OwnerID:        query.Get("ownerId"),
+		ApprovalStatus: query.Get("approval"),
 	}
 	if utf8.RuneCountInString(params.Search) > thunderdome.ItemSearchMaxLength {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid q"))
@@ -1592,6 +1607,10 @@ func (s *Service) wikiSearchParams(w http.ResponseWriter, r *http.Request) (thun
 			return params, false
 		}
 	}
+	if params.ApprovalStatus != "" && !slices.Contains(thunderdome.WikiApprovalStatuses, params.ApprovalStatus) {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid approval"))
+		return params, false
+	}
 	var err error
 	if params.ChangedFrom, err = thunderdome.ParseWikiSearchDate(query.Get("changedFrom")); err != nil {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid changedFrom"))
@@ -1601,7 +1620,7 @@ func (s *Service) wikiSearchParams(w http.ResponseWriter, r *http.Request) (thun
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid changedTo"))
 		return params, false
 	}
-	if params.Search == "" && params.OwnerID == "" && params.ChangedFrom == "" && params.ChangedTo == "" {
+	if params.Search == "" && params.OwnerID == "" && params.ApprovalStatus == "" && params.ChangedFrom == "" && params.ChangedTo == "" {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid q"))
 		return params, false
 	}
@@ -1625,6 +1644,7 @@ func (s *Service) wikiSearchParams(w http.ResponseWriter, r *http.Request) (thun
 //	@Param			ownerId		query		string	false	"only the pages this user owns"
 //	@Param			changedFrom	query		string	false	"only the pages saved on or after this day, as 2026-12-31"
 //	@Param			changedTo	query		string	false	"only the pages saved on or before this day, as 2026-12-31"
+//	@Param			approval	query		string	false	"only the pages in this state of sign off: draft, in_review, approved or changes_requested"
 //	@Param			limit		query		int		false	"Max number of results to return, at most 100"
 //	@Param			offset		query		int		false	"Starting point to return rows from"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiSearchResult}
@@ -1675,6 +1695,7 @@ func (s *Service) handleSearchUserWikiPages() http.HandlerFunc {
 //	@Param			ownerId			query		string	false	"only the pages this user owns"
 //	@Param			changedFrom		query		string	false	"only the pages saved on or after this day, as 2026-12-31"
 //	@Param			changedTo		query		string	false	"only the pages saved on or before this day, as 2026-12-31"
+//	@Param			approval		query		string	false	"only the pages in this state of sign off: draft, in_review, approved or changes_requested"
 //	@Param			limit			query		int		false	"Max number of results to return, at most 100"
 //	@Param			offset			query		int		false	"Starting point to return rows from"
 //	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiSearchResult}

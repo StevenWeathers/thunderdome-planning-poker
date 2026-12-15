@@ -2608,6 +2608,53 @@ definitions:
     required:
     - email
     type: object
+  http.wikiApprovalDecisionRequestBody:
+    properties:
+      comment:
+        description: Comment is needed to ask for changes
+        maxLength: 2000
+        type: string
+      decision:
+        enum:
+        - approved
+        - changes_requested
+        type: string
+      version:
+        description: Version is the one of the page the reviewer read, which must
+          still be the page's
+        minimum: 1
+        type: integer
+    required:
+    - decision
+    - version
+    type: object
+  http.wikiApprovalSettingsRequestBody:
+    properties:
+      min:
+        maximum: 20
+        minimum: 0
+        type: integer
+      reviewerIds:
+        description: ReviewerIDs are all who sign the page off, which replace those
+          it has. None ends the sign off.
+        items:
+          type: string
+        maxItems: 20
+        type: array
+      rule:
+        description: Rule is all, for every reviewer, or min, for at least Min of
+          them
+        enum:
+        - all
+        - min
+        type: string
+      tolerance:
+        description: Tolerance is how many characters a save may change the text by
+          and leave decisions as they are, 0 for any
+        maximum: 10000
+        minimum: 0
+        type: integer
+    type: object
   http.wikiAttachmentSettings:
     properties:
       canUpload:
@@ -7810,6 +7857,74 @@ definitions:
       webhookId:
         type: string
     type: object
+  thunderdome.WikiApproval:
+    properties:
+      changed:
+        description: Changed is whether the page shows as changed since it was approved
+        type: boolean
+      history:
+        items:
+          $ref: '#/definitions/thunderdome.WikiApprovalDecision'
+        type: array
+      min:
+        type: integer
+      requested:
+        description: Requested is whether the reviewers were asked
+        type: boolean
+      reviewers:
+        items:
+          $ref: '#/definitions/thunderdome.WikiApprovalReviewer'
+        type: array
+      rule:
+        description: Rule is all, or min for at least Min of the reviewers
+        type: string
+      status:
+        description: Status is empty for a page with no reviewers
+        type: string
+      tolerance:
+        description: Tolerance is how many characters a save may change the text by
+          without taking decisions back, 0 for any
+        type: integer
+      version:
+        description: Version is the page's, which decisions are made on
+        type: integer
+    type: object
+  thunderdome.WikiApprovalDecision:
+    properties:
+      comment:
+        type: string
+      createdAt:
+        type: string
+      current:
+        description: Current is whether it still counts, as the page hasn't changed
+          by enough since
+        type: boolean
+      decision:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      userId:
+        description: UserID is empty when their account is gone
+        type: string
+      version:
+        type: integer
+    type: object
+  thunderdome.WikiApprovalReviewer:
+    properties:
+      decision:
+        description: Decision is what they last decided, empty when they haven't
+        type: string
+      name:
+        type: string
+      stale:
+        description: Stale is whether the page was changed since, by enough to need
+          the decision again
+        type: boolean
+      userId:
+        type: string
+    type: object
   thunderdome.WikiAttachment:
     properties:
       contentType:
@@ -8111,6 +8226,13 @@ definitions:
     type: object
   thunderdome.WikiPage:
     properties:
+      approvalChanged:
+        type: boolean
+      approvalStatus:
+        description: |-
+          ApprovalStatus is where the page is in being signed off, empty when it has no reviewers, and ApprovalChanged
+          whether it was changed since it was approved
+        type: string
       backlinks:
         description: Backlinks are the other pages of the wiki that link to this one,
           by title
@@ -8231,6 +8353,13 @@ definitions:
     type: object
   thunderdome.WikiPageSummary:
     properties:
+      approvalChanged:
+        type: boolean
+      approvalStatus:
+        description: |-
+          ApprovalStatus is where the page is in being signed off, empty when it has no reviewers, and ApprovalChanged
+          whether it was changed since it was approved
+        type: string
       childrenSort:
         description: ChildrenSort is how the pages under this one are ordered, and
           ShowChildren whether they are listed below it
@@ -18979,6 +19108,233 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval:
+    get:
+      description: |-
+        gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the page was changed since by
+        more than the tolerance, and the page shows as changed since it was approved.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Approval
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
+        able to read the page. The tolerance is how many characters a save may change the text by without taking
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
+        instance requires one. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the
+        version they read. A page that has been saved since is refused with a conflict, for the reviewer to read
+        again. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided
+        are told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Wiki Page Approval
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/clone:
     post:
       consumes:
@@ -19669,6 +20025,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query
@@ -21666,6 +22027,217 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval:
+    get:
+      description: |-
+        gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the page was changed since by
+        more than the tolerance, and the page shows as changed since it was approved.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Approval
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
+        able to read the page. The tolerance is how many characters a save may change the text by without taking
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
+        instance requires one. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the
+        version they read. A page that has been saved since is refused with a conflict, for the reviewer to read
+        again. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided
+        are told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Wiki Page Approval
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/clone:
     post:
       consumes:
@@ -22829,6 +23401,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query
@@ -30337,6 +30914,217 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval:
+    get:
+      description: |-
+        gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the page was changed since by
+        more than the tolerance, and the page shows as changed since it was approved.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Approval
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
+        able to read the page. The tolerance is how many characters a save may change the text by without taking
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
+        instance requires one. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the
+        version they read. A page that has been saved since is refused with a conflict, for the reviewer to read
+        again. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided
+        are told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Wiki Page Approval
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/clone:
     post:
       consumes:
@@ -30987,6 +31775,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query
@@ -32980,6 +33773,201 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/approval:
+    get:
+      description: |-
+        gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the page was changed since by
+        more than the tolerance, and the page shows as changed since it was approved.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Approval
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
+        able to read the page. The tolerance is how many characters a save may change the text by without taking
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
+        instance requires one. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the
+        version they read. A page that has been saved since is refused with a conflict, for the reviewer to read
+        again. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided
+        are told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Wiki Page Approval
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Wiki Page Approval
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/clone:
     post:
       consumes:
@@ -34063,6 +35051,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query
@@ -45497,6 +46490,201 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/approval:
+    get:
+      description: |-
+        gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the page was changed since by
+        more than the tolerance, and the page shows as changed since it was approved.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Approval
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
+        able to read the page. The tolerance is how many characters a save may change the text by without taking
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
+        instance requires one. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Approval
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the
+        version they read. A page that has been saved since is refused with a conflict, for the reviewer to read
+        again. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided
+        are told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Wiki Page Approval
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Wiki Page Approval
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/clone:
     post:
       consumes:
@@ -46595,6 +47783,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query
@@ -56691,6 +57884,201 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/approval:
+    get:
+      description: |-
+        gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the page was changed since by
+        more than the tolerance, and the page shows as changed since it was approved.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Approval
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
+        able to read the page. The tolerance is how many characters a save may change the text by without taking
+        decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
+        instance requires one. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Approval
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the
+        version they read. A page that has been saved since is refused with a conflict, for the reviewer to read
+        again. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided
+        are told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Wiki Page Approval
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Wiki Page Approval
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/clone:
     post:
       consumes:
@@ -57774,6 +59162,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query
@@ -61150,6 +62543,11 @@ paths:
       - description: only the pages saved on or before this day, as 2026-12-31
         in: query
         name: changedTo
+        type: string
+      - description: 'only the pages in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
         type: string
       - description: Max number of results to return, at most 100
         in: query

@@ -23,6 +23,9 @@ const (
 	WebhookEventWikiPageMoved     = "wiki.page_moved"
 	WebhookEventWikiPageDeleted   = "wiki.page_deleted"
 	WebhookEventWikiPageRestored  = "wiki.page_restored"
+	// the sign off of a wiki page, asked of its reviewers and decided by one
+	WebhookEventWikiApprovalRequested = "wiki.approval_requested"
+	WebhookEventWikiApprovalDecided   = "wiki.approval_decided"
 	// WebhookEventPing is sent to try an endpoint, it can't be chosen
 	WebhookEventPing = "ping"
 )
@@ -32,7 +35,7 @@ var WebhookEvents = []string{
 	WebhookEventItemCreated, WebhookEventItemUpdated, WebhookEventItemStatusChanged, WebhookEventItemDeleted,
 	WebhookEventItemCommented, WebhookEventSprintStarted, WebhookEventSprintCompleted, WebhookEventReleaseReleased,
 	WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
-	WebhookEventWikiPageRestored,
+	WebhookEventWikiPageRestored, WebhookEventWikiApprovalRequested, WebhookEventWikiApprovalDecided,
 }
 
 // Limits of a project's outbound webhooks

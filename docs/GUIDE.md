@@ -1686,6 +1686,32 @@ organization, department, team and project has one of its own. It is new and sti
   needs the right to change every page below it. Setting a restriction needs a subscription where the instance requires
   one, lifting one doesn't. Images and files are kept per wiki and are served by their unguessable address to anyone who
   can open the wiki, whichever page shows them.
+- **Sign-off** (premium) asks named people to approve a page before it is relied on, such as a runbook or a decision
+  record. Anyone who can change the page opens **Ask for sign-off** under its title, picks up to 20 **reviewers** from the
+  people who can open the wiki, and chooses whether **every reviewer** or **at least a number of them** must approve.
+  The page is a **Draft** until **Ask for review** is chosen, which notifies the reviewers (and emails them where it is
+  on) and makes it **In review**; **Ask again** nudges those who haven't decided on the version as it is now. A reviewer
+  who reads the page chooses **Approve**, or **Request changes** with a comment saying what is needed, on the version they
+  read: if it was saved since, the decision is refused and they read it again. The page is **Approved** once enough
+  reviewers approved, and **Changes requested** while any reviewer's request stands. The page's owner and creator, and
+  those watching it, are notified of each decision. The status shows on the page, in the page tree, and can be searched
+  from the wiki search **Filters**. Each decision is kept in the **Sign-off history** with who, when and which version.
+  A later edit takes decisions back, so a page that was approved is **In review** again and shows **Changed since
+  approval**; the **Edits that leave decisions standing** setting lets a save that changes the text by no more than that
+  many characters keep them, measured against the version each was made on (0 is any edit). Removing every reviewer ends
+  the sign-off but keeps its history. Setting reviewers, asking and deciding need a subscription where the instance
+  requires one, and reviewers who only have viewer access to the wiki can't decide. A project's webhooks can choose
+  `wiki.approval_requested` and `wiki.approval_decided`.
+
+  ![A page in review, with who has decided](img/wiki-approval-in-review.png)
+
+  ![Choosing reviewers and the rule](img/wiki-approval-reviewers.png)
+
+  ![A reviewer requesting changes with a comment](img/wiki-approval-decision.png)
+
+  ![A page changed since it was approved, with its history](img/wiki-approval-changed.png)
+
+  ![Searching the wiki for pages in review](img/wiki-approval-search.png)
 - Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
   delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.
@@ -2804,6 +2830,8 @@ enters the address (http or https) and ticks the events to send. The signing sec
 | `wiki.page_moved` | A wiki page is moved or reordered in its wiki |
 | `wiki.page_deleted` | A wiki page is deleted, or moved out to another wiki |
 | `wiki.page_restored` | A deleted wiki page is restored |
+| `wiki.approval_requested` | A wiki page's reviewers are asked to sign it off |
+| `wiki.approval_decided` | A reviewer approves a wiki page or asks for changes. The event has an `approval` with the `decision`, `comment` and `version`, and the page's `approvalStatus` |
 
 Importing work items sends nothing.
 
