@@ -3,6 +3,7 @@
 //
 // The source stays in the saved text: a diagram is a code block of mermaid, an equation one of math, or $ ... $ among
 // words. Nothing here changes what is saved, it only draws what a reader sees.
+import DOMPurify from 'dompurify';
 import 'katex/dist/katex.min.css';
 import { DIAGRAM_LANGUAGE, MATH_LANGUAGE } from './drawnLanguages';
 
@@ -195,23 +196,19 @@ export async function drawSource(
 }
 
 /**
- * the drawing Mermaid made, as nodes. It is parsed as an image rather than set as HTML, so that nothing in it runs,
- * and what an SVG can run or load is taken out as well, though Mermaid's strict mode has already done so.
+ * the drawing Mermaid made, as nodes. Mermaid's strict mode has cleaned it, and it is cleaned again here as an image,
+ * with no script, handler, link out or embedded HTML, so that nothing in a diagram's source can run.
  */
 function vector(svg: string): SVGElement {
-  const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-  if (parsed.localName !== 'svg' || parsed.querySelector('parsererror')) {
+  const clean = DOMPurify.sanitize(svg, {
+    USE_PROFILES: { svg: true, svgFilters: true },
+    ADD_TAGS: ['style'],
+    FORBID_TAGS: ['script', 'foreignObject', 'iframe', 'object', 'embed'],
+    RETURN_DOM: true,
+  }).querySelector('svg');
+  if (!clean) {
     throw new Error('not a drawing');
   }
-  parsed.querySelectorAll('script, foreignObject, iframe, object, embed').forEach(unsafe => unsafe.remove());
-  [parsed, ...parsed.querySelectorAll('*')].forEach(element => {
-    for (const attribute of [...element.attributes]) {
-      const value = attribute.value.trim().toLowerCase();
-      if (attribute.name.toLowerCase().startsWith('on') || value.startsWith('javascript:')) {
-        element.removeAttribute(attribute.name);
-      }
-    }
-  });
 
-  return document.importNode(parsed, true) as SVGElement;
+  return clean;
 }

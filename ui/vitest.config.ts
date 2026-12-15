@@ -17,6 +17,7 @@ export default defineConfig({
     include: [
       'prismjs',
       'katex',
+      'dompurify',
       'mermaid',
       'prismjs/components/prism-bash.js',
       'prismjs/components/prism-c.js',
