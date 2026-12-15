@@ -1482,6 +1482,13 @@ organization, department, team and project has one of its own. It is new and sti
   last writer leaves (your browser keeps your draft). [Markdown pages](#markdown-pages), and new pages, are written by
   one person at a time. A server running several instances must send a page's writers to the same one.
 - Arrange pages with the arrows above a page: up and down among its neighbors, in under the one above, or out a level.
+  **Move to…** puts a page, and the pages below it, under any other page of the wiki or at the top, last among the pages
+  there. A page can't go under itself or one of its own subpages.
+- **Clone page** copies a page to just after it, under the same parent, named "Copy of" and its title unless you choose
+  another. The copy has the page's content, icon and cover, and starts its own history. Comments, favorites and the
+  public link aren't copied, and no one is notified of mentions again. Tick **Also clone the pages below it** to copy
+  its subpages too, in the same order. Images and files stay shared with the original, as they belong to the wiki. A
+  wiki holds up to 2,000 pages, trash included, so a clone that wouldn't fit is refused.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
   | Wiki of | Who reads | Who writes |

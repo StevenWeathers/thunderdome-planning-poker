@@ -8395,6 +8395,67 @@ type RootTranslation = {
 	 */
 	wikiMoveOut: string
 	/**
+	 * M​o​v​e​ ​t​o​…
+	 */
+	wikiMoveTo: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​t​h​e​ ​p​a​g​e​ ​g​o​e​s​.​ ​T​h​e​ ​p​a​g​e​s​ ​b​e​l​o​w​ ​i​t​ ​m​o​v​e​ ​w​i​t​h​ ​i​t​,​ ​a​n​d​ ​i​t​ ​g​o​e​s​ ​l​a​s​t​ ​a​m​o​n​g​ ​t​h​e​ ​p​a​g​e​s​ ​t​h​e​r​e​.
+	 */
+	wikiMoveToHint: string
+	/**
+	 * S​e​a​r​c​h​ ​p​a​g​e​s
+	 */
+	wikiMoveToSearch: string
+	/**
+	 * T​o​p​ ​l​e​v​e​l
+	 */
+	wikiMoveToTop: string
+	/**
+	 * c​u​r​r​e​n​t​ ​l​o​c​a​t​i​o​n
+	 */
+	wikiMoveToCurrent: string
+	/**
+	 * N​o​ ​p​a​g​e​s​ ​m​a​t​c​h​.
+	 */
+	wikiMoveToNone: string
+	/**
+	 * P​a​g​e​ ​m​o​v​e​d​.
+	 */
+	wikiMoved: string
+	/**
+	 * C​l​o​n​e​ ​p​a​g​e
+	 */
+	wikiClone: string
+	/**
+	 * M​a​k​e​s​ ​a​ ​c​o​p​y​ ​o​f​ ​t​h​e​ ​p​a​g​e​,​ ​w​i​t​h​ ​i​t​s​ ​c​o​n​t​e​n​t​,​ ​i​c​o​n​ ​a​n​d​ ​c​o​v​e​r​,​ ​r​i​g​h​t​ ​a​f​t​e​r​ ​i​t​.​ ​C​o​m​m​e​n​t​s​,​ ​f​a​v​o​r​i​t​e​s​ ​a​n​d​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​a​r​e​n​'​t​ ​c​o​p​i​e​d​.
+	 */
+	wikiCloneHint: string
+	/**
+	 * T​i​t​l​e​ ​o​f​ ​t​h​e​ ​c​o​p​y
+	 */
+	wikiCloneTitleLabel: string
+	/**
+	 * C​o​p​y​ ​o​f​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	wikiCloneTitle: RequiredParams<'title'>
+	/**
+	 * A​l​s​o​ ​c​l​o​n​e​ ​t​h​e​ ​p​a​g​e​s​ ​b​e​l​o​w​ ​i​t
+	 */
+	wikiCloneChildren: string
+	/**
+	 * P​a​g​e​ ​c​l​o​n​e​d​.
+	 */
+	wikiCloned: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​l​o​n​e​d​.
+	 */
+	wikiCloneError: string
+	/**
+	 * T​h​e​ ​w​i​k​i​ ​h​a​s​ ​n​o​ ​r​o​o​m​ ​f​o​r​ ​t​h​e​ ​c​o​p​y​.
+	 */
+	wikiCloneFull: string
+	/**
 	 * H​i​s​t​o​r​y
 	 */
 	wikiHistory: string
@@ -23774,6 +23835,66 @@ export type TranslationFunctions = {
 	 * Move out a level
 	 */
 	wikiMoveOut: () => LocalizedString
+	/**
+	 * Move to…
+	 */
+	wikiMoveTo: () => LocalizedString
+	/**
+	 * Choose where the page goes. The pages below it move with it, and it goes last among the pages there.
+	 */
+	wikiMoveToHint: () => LocalizedString
+	/**
+	 * Search pages
+	 */
+	wikiMoveToSearch: () => LocalizedString
+	/**
+	 * Top level
+	 */
+	wikiMoveToTop: () => LocalizedString
+	/**
+	 * current location
+	 */
+	wikiMoveToCurrent: () => LocalizedString
+	/**
+	 * No pages match.
+	 */
+	wikiMoveToNone: () => LocalizedString
+	/**
+	 * Page moved.
+	 */
+	wikiMoved: () => LocalizedString
+	/**
+	 * Clone page
+	 */
+	wikiClone: () => LocalizedString
+	/**
+	 * Makes a copy of the page, with its content, icon and cover, right after it. Comments, favorites and the public link aren't copied.
+	 */
+	wikiCloneHint: () => LocalizedString
+	/**
+	 * Title of the copy
+	 */
+	wikiCloneTitleLabel: () => LocalizedString
+	/**
+	 * Copy of {title}
+	 */
+	wikiCloneTitle: (arg: { title: string }) => LocalizedString
+	/**
+	 * Also clone the pages below it
+	 */
+	wikiCloneChildren: () => LocalizedString
+	/**
+	 * Page cloned.
+	 */
+	wikiCloned: () => LocalizedString
+	/**
+	 * The page could not be cloned.
+	 */
+	wikiCloneError: () => LocalizedString
+	/**
+	 * The wiki has no room for the copy.
+	 */
+	wikiCloneFull: () => LocalizedString
 	/**
 	 * History
 	 */

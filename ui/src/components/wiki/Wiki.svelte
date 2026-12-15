@@ -1,12 +1,15 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, ImagePlus,
+    Copy, FolderInput,
     Globe,
     Star, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
+  import WikiMoveTo from './WikiMoveTo.svelte';
+  import WikiClone from './WikiClone.svelte';
   import WikiImport from './WikiImport.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
@@ -79,6 +82,10 @@
   let history = $state(false);
   // whether the public link of the page is being managed
   let sharing = $state(false);
+  // whether a place for the page, or a copy of it, is being chosen
+  let choosingPlace = $state(false);
+  let cloning = $state(false);
+  let cloneSaving = $state(false);
   let importing = $state(false);
   // the pages this person marked, of every wiki, null until they are known
   let favorites = $state.raw<string[] | null>(null);
@@ -521,14 +528,45 @@
 
   function move(parentId: string | null, position: number) {
     const id = page?.id;
-    xfetch(`${pagesPath}/${id}/position`, { method: 'PUT', body: { parentId, position } })
+    return xfetch(`${pagesPath}/${id}/position`, { method: 'PUT', body: { parentId, position } })
       .then(() => {
         if (page && page.id === id) {
           page.parentId = parentId;
         }
         loadPages();
+        return true;
       })
-      .catch(() => notifications.danger($LL.wikiMoveError()));
+      .catch(() => {
+        notifications.danger($LL.wikiMoveError());
+        return false;
+      });
+  }
+
+  // last among the pages at the new place, which the page itself isn't one of
+  function moveTo(parentId: string | null) {
+    const id = page?.id;
+    const position = (pages ?? []).filter(other => other.parentId === parentId && other.id !== id).length;
+    move(parentId, position).then(moved => {
+      if (moved) {
+        choosingPlace = false;
+        notifications.success($LL.wikiMoved());
+      }
+    });
+  }
+
+  function clone(title: string, includeChildren: boolean) {
+    cloneSaving = true;
+    data(`${pagesPath}/${page?.id}/clone`, { method: 'POST', body: { title, includeChildren } })
+      .then((copy: WikiPage) => {
+        cloning = false;
+        notifications.success($LL.wikiCloned());
+        loadPages();
+        router.route(`${basePath}/${copy.id}`);
+      })
+      .catch((error: any) =>
+        notifications.danger(error?.[1]?.status === 409 ? $LL.wikiCloneFull() : $LL.wikiCloneError()),
+      )
+      .finally(() => (cloneSaving = false));
   }
 
   function saveLook(look: { icon: string; cover: string }) {
@@ -888,6 +926,28 @@
             <button
               type="button"
               class={moveClass}
+              aria-label={$LL.wikiMoveTo()}
+              title={$LL.wikiMoveTo()}
+              aria-haspopup="dialog"
+              data-testid="wiki-move-to"
+              onclick={() => (choosingPlace = true)}
+            >
+              <FolderInput class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class={moveClass}
+              aria-label={$LL.wikiClone()}
+              title={$LL.wikiClone()}
+              aria-haspopup="dialog"
+              data-testid="wiki-clone"
+              onclick={() => (cloning = true)}
+            >
+              <Copy class="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class={moveClass}
               aria-label={$LL.wikiLook()}
               title={$LL.wikiLook()}
               aria-expanded={dressing}
@@ -967,6 +1027,18 @@
           {notifications}
           onChange={shared => page && (page = { ...page, shared })}
           toggleClose={() => (sharing = false)}
+        />
+      {/if}
+      {#if choosingPlace && pages}
+        <WikiMoveTo {pages} pageId={page.id} onMove={moveTo} onClose={() => (choosingPlace = false)} />
+      {/if}
+      {#if cloning}
+        <WikiClone
+          title={page.title}
+          hasChildren={!!pages?.some(other => other.parentId === page?.id)}
+          saving={cloneSaving}
+          onClone={clone}
+          onClose={() => (cloning = false)}
         />
       {/if}
       {#key page.id}

@@ -206,6 +206,125 @@ describe('Wiki', () => {
     await vi.waitFor(() => expect(moves()).toEqual([{ parentId: null, position: 1 }]));
   });
 
+  it('moves a page to any place chosen from the tree, last among the pages there', async () => {
+    const { xfetch, notifications } = setup({ pageId: 'b', start: { id: 'b', parentId: 'a', title: 'Onboarding' } });
+    const moves = () =>
+      xfetch.mock.calls.filter(([path]) => path.endsWith('/position')).map(([, options]) => options.body);
+
+    await userEvent.click(page.getByTestId('wiki-move-to'));
+    const places = page.getByTestId('wiki-move-places');
+    await expect.element(places.getByRole('button', { name: 'Decisions' })).toBeEnabled();
+    // where it is now can't be chosen
+    await expect.element(places.getByRole('button', { name: 'Handbook (current location)' })).toBeDisabled();
+    await userEvent.click(places.getByRole('button', { name: 'Decisions' }));
+
+    await vi.waitFor(() => expect(moves()).toEqual([{ parentId: 'c', position: 0 }]));
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Page moved.'));
+    expect(page.getByTestId('wiki-move-places').query()).toBeNull();
+  });
+
+  it('moves a page to the top, and never offers it or those below it as its new parent', async () => {
+    const { xfetch } = setup({ pageId: 'b', start: { id: 'b', parentId: 'a', title: 'Onboarding' } });
+
+    await userEvent.click(page.getByTestId('wiki-move-to'));
+    await userEvent.click(page.getByTestId('wiki-move-top'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/b/position', {
+        method: 'PUT',
+        body: { parentId: null, position: 2 },
+      }),
+    );
+  });
+
+  it('leaves out the page and those below it, and finds a place by its title', async () => {
+    setup({ pageId: 'a' });
+
+    await userEvent.click(page.getByTestId('wiki-move-to'));
+    const places = page.getByTestId('wiki-move-places');
+    await expect.element(places.getByRole('button', { name: 'Decisions' })).toBeVisible();
+    expect(places.getByRole('button', { name: 'Onboarding' }).query()).toBeNull();
+    expect(places.getByRole('button', { name: 'Handbook' }).query()).toBeNull();
+
+    await userEvent.fill(page.getByLabelText('Search pages'), 'zzz');
+    await expect.element(page.getByText('No pages match.')).toBeVisible();
+    await userEvent.fill(page.getByLabelText('Search pages'), 'decis');
+    await expect.element(places.getByRole('button', { name: 'Decisions' })).toBeVisible();
+    expect(page.getByTestId('wiki-move-top').query()).toBeNull();
+  });
+
+  it('keeps the dialog open and says so when the move fails', async () => {
+    const { notifications } = setup({
+      pageId: 'b',
+      start: { id: 'b', parentId: 'a', title: 'Onboarding' },
+      save: () => Promise.reject([new Error('no'), { status: 500 }]),
+    });
+
+    await userEvent.click(page.getByTestId('wiki-move-to'));
+    await userEvent.click(page.getByTestId('wiki-move-top'));
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('The page could not be moved.'));
+    await expect.element(page.getByTestId('wiki-move-places')).toBeVisible();
+  });
+
+  it('clones a page under a title that can be changed, and goes to the copy', async () => {
+    const { xfetch, router, notifications } = setup({
+      pageId: 'c',
+      start: { id: 'c', parentId: null, title: 'Decisions' },
+      save: () => ok({ ...handbook, id: 'copy', title: 'Copy of Decisions' }),
+    });
+
+    await userEvent.click(page.getByTestId('wiki-clone'));
+    await expect.element(page.getByLabelText('Title of the copy')).toHaveValue('Copy of Decisions');
+    // a page with nothing below it has nothing more to ask
+    expect(page.getByLabelText('Also clone the pages below it').query()).toBeNull();
+    await userEvent.fill(page.getByLabelText('Title of the copy'), 'Decisions, again');
+    await userEvent.click(page.getByTestId('wiki-clone-submit'));
+
+    await vi.waitFor(() => expect(router.route).toHaveBeenCalledWith('/projects/p/wiki/copy'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/c/clone', {
+      method: 'POST',
+      body: { title: 'Decisions, again', includeChildren: false },
+    });
+    expect(notifications.success).toHaveBeenCalledWith('Page cloned.');
+  });
+
+  it('clones the pages below too when asked', async () => {
+    const { xfetch } = setup({ pageId: 'a', save: () => ok({ ...handbook, id: 'copy' }) });
+
+    await userEvent.click(page.getByTestId('wiki-clone'));
+    await userEvent.click(page.getByLabelText('Also clone the pages below it'));
+    await userEvent.click(page.getByTestId('wiki-clone-submit'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/a/clone', {
+        method: 'POST',
+        body: { title: 'Copy of Handbook', includeChildren: true },
+      }),
+    );
+  });
+
+  it('says when the wiki has no room for the copy, and stays on the page', async () => {
+    const { notifications, router } = setup({
+      pageId: 'a',
+      save: () => Promise.reject([new Error('full'), { status: 409 }]),
+    });
+
+    await userEvent.click(page.getByTestId('wiki-clone'));
+    await userEvent.click(page.getByTestId('wiki-clone-submit'));
+
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('The wiki has no room for the copy.'));
+    expect(router.route).not.toHaveBeenCalled();
+  });
+
+  it('offers readers neither moving nor cloning', async () => {
+    setup({ pageId: 'a', canWrite: false });
+
+    await expect.element(page.getByTestId('wiki-download')).toBeVisible();
+    expect(page.getByTestId('wiki-move-to').query()).toBeNull();
+    expect(page.getByTestId('wiki-clone').query()).toBeNull();
+  });
+
   it('deletes after being sure, and says when others made a page below', async () => {
     const { notifications, router } = setup({
       pageId: 'a',

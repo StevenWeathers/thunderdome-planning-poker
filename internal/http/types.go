@@ -1383,6 +1383,8 @@ type WikiDataSvc interface {
 	ImportPages(ctx context.Context, wikiID string, userID string, pages []thunderdome.WikiImportPage) error
 	UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int, input thunderdome.WikiPageInput) error
 	MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error
+	// ClonePage copies a page to just after it, with those below it when asked, and gets the copy's ID
+	ClonePage(ctx context.Context, wikiID string, pageID string, userID string, title string, withChildren bool) (string, error)
 	SetPageLook(ctx context.Context, wikiID string, pageID string, look thunderdome.WikiPageLook) error
 	DeletePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
 	ListVersions(ctx context.Context, wikiID string, pageID string, limit int, offset int) ([]*thunderdome.WikiPageVersionSummary, error)
