@@ -1603,6 +1603,26 @@ organization, department, team and project has one of its own. It is new and sti
 - A page holds up to 1 MB, and a wiki up to 2,000 pages, those in the trash included.
 - Removing an organization, department, team or project removes its wiki.
 
+#### Keyboard shortcuts for wikis
+
+On a wiki, press **?** to list them. Keys that type a character work when you aren't typing in a field and no dialog is
+open. Viewers are only offered what they can do, and **?** works for everyone who can read the wiki, with Projects on or
+off.
+
+| Keys | What they do |
+|---|---|
+| **J**, **K** | Open the next and the previous page, in the order of the page list |
+| **E** | Edit the open page (writers) |
+| **N** | Start a new page below the open one (writers) |
+| **M** | Go to the box for a new comment (writers) |
+| **W** | Watch the open page, or stop watching it |
+| **Ctrl** or **Command** with **Enter** | Save the page being written, from inside the editor too |
+| **?** | List the shortcuts |
+
+Single keys can be turned off in your profile, as described under
+[keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects); **Ctrl** or **Command** with **Enter** still works.
+They follow the key's place on the keyboard where a layout types another alphabet.
+
 #### Wiki files
 
 Where the server allows [attachments](#attachments), the paperclip above a page's body, `/file`, dropping or pasting adds
