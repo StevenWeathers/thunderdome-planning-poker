@@ -203,6 +203,18 @@ type WikiLinkedItem struct {
 	Key       string `json:"key"`
 	Title     string `json:"title"`
 	ProjectID string `json:"projectId"`
+	// The rest is what a card in the page shows
+	Status         string   `json:"status"`
+	StatusCategory string   `json:"statusCategory"`
+	StatusKey      string   `json:"statusKey"`
+	StatusGlobal   bool     `json:"statusGlobal"`
+	Type           string   `json:"type"`
+	TypeKey        string   `json:"typeKey"`
+	TypeGlobal     bool     `json:"typeGlobal"`
+	Priority       string   `json:"priority"`
+	PriorityKey    string   `json:"priorityKey"`
+	PriorityGlobal bool     `json:"priorityGlobal"`
+	Assignees      []string `json:"assignees"`
 }
 
 // WikiItemPage is a wiki page that names a work item, with the IDs that say where it is

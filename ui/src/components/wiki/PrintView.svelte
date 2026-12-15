@@ -3,6 +3,7 @@
   import RichText from '../workitem/RichText.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import { embedWorkItems } from './workItemEmbeds';
   import { linkPrintedPages, openFolds, printAnchor, type PrintComment, type PrintPage } from './wikiPrint';
   import LL from '../../i18n/i18n-svelte';
 
@@ -13,6 +14,9 @@
     title: string;
     /** a page, or a page followed by those below it */
     pages: PrintPage[];
+    /** where the wiki is in the API, and how to ask it for the items of a table in a page */
+    apiPrefix?: string;
+    xfetch?: (path: string, options?: any) => Promise<any>;
     /** the comments of a page, asked for only when they are to be printed */
     loadComments: (pageId: string) => Promise<PrintComment[]>;
     onClose: () => void;
@@ -20,7 +24,43 @@
     onCommentsError: () => void;
   }
 
-  let { title, pages, loadComments, onClose, onCommentsError }: Props = $props();
+  let { title, pages, apiPrefix = '', xfetch, loadComments, onClose, onCommentsError }: Props = $props();
+
+  // tables of work items still being read, which paper would otherwise get empty
+  let loadingItems = $state(0);
+
+  // cards and tables of work items, read once for the pages shown, and put back if the pages change
+  $effect(() => {
+    pages;
+    if (!root || !xfetch) {
+      return;
+    }
+    const stops: (() => void)[] = [];
+    let current = true;
+    tick().then(() => {
+      if (!current) {
+        return;
+      }
+      root!.querySelectorAll<HTMLElement>('[data-print-body]').forEach(body => {
+        const shown = pages.find(page => page.id === body.dataset.printBody);
+        stops.push(
+          embedWorkItems(body, shown?.items ?? [], {
+            apiPrefix,
+            xfetch,
+            track: loaded => {
+              loadingItems += 1;
+              loaded.finally(() => (loadingItems -= 1));
+            },
+          }),
+        );
+      });
+    });
+
+    return () => {
+      current = false;
+      stops.forEach(stop => stop());
+    };
+  });
 
   const multiple = $derived(pages.length > 1);
   let includeContents = $state(true);
@@ -115,7 +155,7 @@
     <span class="ms-auto flex gap-2">
       <SolidButton
         onClick={() => window.print()}
-        disabled={loadingComments}
+        disabled={loadingComments || loadingItems > 0}
         testid="wiki-print-now"
       >
         {$LL.wikiPrintNow()}
@@ -147,7 +187,9 @@
           {#if page.icon}<span class="me-1" aria-hidden="true">{page.icon}</span>{/if}{page.title}
         </svelte:element>
         {#if page.bodyHtml}
-          <RichText html={page.bodyHtml} />
+          <div data-print-body={page.id}>
+            <RichText html={page.bodyHtml} />
+          </div>
         {/if}
         {#if includeComments && comments?.[page.id]?.length}
           <section class="wiki-print-comments mt-6 border-t border-gray-400 pt-3" data-testid="wiki-print-comments">

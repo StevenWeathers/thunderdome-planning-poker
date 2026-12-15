@@ -11,12 +11,24 @@ const markdown = (source: string): WikiContent => ({ format: 'markdown', bodyHtm
 
 function setup(content: WikiContent, { lost = [] as string[] } = {}) {
   const xfetch = vi.fn((path: string, options?: any) =>
-    path.endsWith('/convert')
-      ? ok({ markdown: '**converted**', lost })
-      : ok({
-          bodyHtml: options.body.format === 'markdown' ? '<p>rendered</p>' : options.body.bodyHtml,
-          lost,
-        }),
+    path.includes('/wiki/items/options')
+      ? ok({
+          projects: [{ key: 'KEY', name: 'Keyed' }],
+          statuses: [],
+          types: [],
+          sprints: [],
+          releases: [],
+          labels: [],
+          assignees: [],
+        })
+      : path.includes('/wiki/items?')
+        ? ok([])
+        : path.endsWith('/convert')
+          ? ok({ markdown: '**converted**', lost })
+          : ok({
+              bodyHtml: options.body.format === 'markdown' ? '<p>rendered</p>' : options.body.bodyHtml,
+              lost,
+            }),
   );
   const notifications = { danger: vi.fn() };
   const onChange = vi.fn();
@@ -37,6 +49,22 @@ const toMarkdown = () => userEvent.click(page.getByTestId('wiki-mode-markdown'))
 const toRich = () => userEvent.click(page.getByTestId('wiki-mode-rich'));
 
 describe('WikiEditor', () => {
+  it('builds a table of work items in Markdown from choices, on a line of its own', async () => {
+    const { latest } = setup(markdown('# Plan'));
+
+    await userEvent.click(source());
+    await userEvent.keyboard('{Control>}{End}{/Control}');
+    await userEvent.click(page.getByTestId('wiki-insert-work-items'));
+    await userEvent.selectOptions(page.getByTestId('wiki-items-project'), 'KEY');
+    await userEvent.click(page.getByTestId('wiki-items-apply'));
+
+    await vi.waitFor(() =>
+      expect(latest()).toEqual(
+        markdown('# Plan\n```work-items\nproject: KEY\ncolumns: key, title, status, assignee\n```\n'),
+      ),
+    );
+  });
+
   it('writes Markdown, and previews what the server renders', async () => {
     const { xfetch, latest } = setup(markdown('# Plan'));
 
@@ -146,5 +174,39 @@ describe('WikiEditor files', () => {
 
     expect(dropped.defaultPrevented).toBe(true);
     await expect.element(source()).toHaveValue('# Plan');
+  });
+});
+
+describe('WikiEditor tables of work items', () => {
+  it('changes the table the cursor is in, in Markdown, and nothing else', async () => {
+    const text = '# Plan\n```work-items\nproject: KEY\nstatus: open\ncolumns: key, title\n```\nafter';
+    const { latest } = setup(markdown(text));
+
+    await userEvent.click(source());
+    // the cursor is moved into the block
+    await source().element().setSelectionRange(text.indexOf('status'), text.indexOf('status'));
+    await userEvent.click(page.getByTestId('wiki-insert-work-items'));
+    await expect.element(page.getByTestId('wiki-items-status')).toHaveValue('open');
+    await userEvent.selectOptions(page.getByTestId('wiki-items-status'), 'done');
+    await userEvent.click(page.getByTestId('wiki-items-apply'));
+
+    await vi.waitFor(() =>
+      expect(latest()).toEqual(
+        markdown('# Plan\n```work-items\nproject: KEY\nstatus: done\ncolumns: key, title\n```\nafter'),
+      ),
+    );
+  });
+
+  it('puts one in rich text from the same choices, as a code block of its own', async () => {
+    const { latest } = setup(rich('<p>Intro</p>'));
+
+    await expect.element(body()).toBeVisible();
+    await userEvent.click(page.getByTestId('rich-text-insert-work-items'));
+    await userEvent.selectOptions(page.getByTestId('wiki-items-project'), 'KEY');
+    await userEvent.click(page.getByTestId('wiki-items-apply'));
+
+    await vi.waitFor(() => expect(latest().bodyHtml).toContain('data-language="work-items"'));
+    expect(latest().bodyHtml).toContain('project: KEY');
+    expect(latest().bodyHtml).toContain('Intro');
   });
 });

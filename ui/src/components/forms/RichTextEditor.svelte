@@ -17,6 +17,7 @@
     Subscript,
     Superscript,
     Table,
+    TableProperties,
     Underline,
     Undo2,
   } from '@lucide/svelte';
@@ -63,9 +64,18 @@
     pageLinks?: { id: string; title: string; url: string }[];
     /** grows with what is written instead of scrolling within itself, keeping the toolbar in view */
     fullPage?: boolean;
+    /**
+     * Offers a table of work items to be built from choices. It is given the text of the table at the cursor, none when
+     * there isn't one, and what to call with the text the table is to have.
+     */
+    onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems }: Props = $props();
+
+  function chooseWorkItems() {
+    onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
+  }
 
   const listId = $props.id();
   // what follows the @ or / at the cursor, null when there is none
@@ -116,6 +126,16 @@
       ? [{ id: 'toggle', keyword: 'toggle', label: $LL.richTextInsertToggle(), choose: () => editor?.insertToggle() }]
       : []),
     { id: 'code', keyword: 'code', label: $LL.richTextCode(), choose: () => editor?.setBlock('code') },
+    ...(fullPage && onWorkItems && !current.inTable
+      ? [
+          {
+            id: 'work-items',
+            keyword: 'items',
+            label: $LL.richTextInsertWorkItems(),
+            choose: chooseWorkItems,
+          },
+        ]
+      : []),
     { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
     // a table can't hold another one
     ...(current.inTable
@@ -672,6 +692,22 @@
       >
         <ListCollapse class="h-4 w-4" aria-hidden="true" />
       </button>
+      {#if onWorkItems}
+        {@const editing = current.blockType === 'code' && current.codeLanguage === 'work-items'}
+        <button
+          type="button"
+          class="{buttonClass} disabled:cursor-not-allowed disabled:opacity-40 {editing
+            ? 'bg-indigo-100 dark:bg-indigo-900'
+            : ''}"
+          aria-label={editing ? $LL.wikiItemsEdit() : $LL.richTextInsertWorkItems()}
+          title={editing ? $LL.wikiItemsEdit() : $LL.richTextInsertWorkItems()}
+          disabled={current.inTable}
+          data-testid="rich-text-insert-work-items"
+          onclick={chooseWorkItems}
+        >
+          <TableProperties class="h-4 w-4" aria-hidden="true" />
+        </button>
+      {/if}
     {/if}
 
     {#if current.blockType === 'code'}

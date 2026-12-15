@@ -96,6 +96,26 @@ export type WikiLinkedItem = {
   key: string;
   title: string;
   projectId: string;
+  status: string;
+  /** todo, in_progress or done */
+  statusCategory: string;
+  /** a global entry is shown translated by its key, not by its name */
+  statusKey: string;
+  statusGlobal: boolean;
+  type: string;
+  typeKey: string;
+  typeGlobal: boolean;
+  priority: string;
+  priorityKey: string;
+  priorityGlobal: boolean;
+  assignees: string[];
+};
+
+/** a work item as a table in a page shows it */
+export type WikiEmbeddedItem = Omit<WikiLinkedItem, 'statusCategory'> & {
+  statusCategory: string;
+  sprint: string;
+  release: string;
 };
 
 /** a wiki page found by a search, with the IDs that say where it is */
@@ -168,4 +188,16 @@ export type WikiTarget = {
 export type WikiTransferResult = {
   id: string;
   target: WikiTarget;
+};
+
+/** what a table of work items in a page can be made from */
+export type WikiEmbedOptions = {
+  projects: { key: string; name: string }[];
+  /** matched by name, shown translated when global */
+  statuses: { name: string; key: string; isGlobal: boolean }[];
+  types: { name: string; key: string; isGlobal: boolean }[];
+  sprints: string[];
+  releases: string[];
+  labels: string[];
+  assignees: string[];
 };

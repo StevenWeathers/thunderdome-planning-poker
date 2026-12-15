@@ -1,6 +1,6 @@
 import { sortedChildren } from './treeOrder';
 
-import type { WikiPageSummary } from '../../types/wiki';
+import type { WikiLinkedItem, WikiPageSummary } from '../../types/wiki';
 
 /** a page as it is printed */
 export type PrintPage = {
@@ -11,6 +11,8 @@ export type PrintPage = {
   depth: number;
   /** HTML the server has sanitized */
   bodyHtml: string;
+  /** the work items the page names that the reader can open, which cards in it show */
+  items?: WikiLinkedItem[] | null;
 };
 
 /** what a comment looks like on paper */

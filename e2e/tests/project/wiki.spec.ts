@@ -1780,3 +1780,98 @@ test.describe("Wiki search, home and navigation", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("wiki-recent")).toContainText("Releases");
   });
 });
+
+test.describe("Live work items in wiki pages", { tag: ["@project"] }, () => {
+  test("a key alone is a card and a work-items block a table, shown only to those who can open the items", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `l${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WL ${run}`, `wiki-live-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Live Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WLV', $1, $2) RETURNING id`,
+      [`Wiki Live ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const items = new ProjectItemsPage(page);
+    await items.goto(projectId);
+    await items.create("Ship it");
+
+    // the page is written as rich text, with a card and a table
+    const made = await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+      data: {
+        title: "Status",
+        bodyHtml:
+          '<p>WLV-1</p><p>Then WLV-1 and more</p><pre data-language="work-items">project: WLV\nstatus: open\ncolumns: key, title, status</pre>',
+      },
+    });
+    const pageId = (await made.json()).data.id;
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, pageId);
+    const card = wiki.body.getByTestId("wiki-item-card");
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText("Ship it");
+    const table = wiki.body.getByTestId("wiki-item-table");
+    await expect(table.getByTestId("wiki-item-row")).toHaveCount(1);
+    await expect(table).toContainText("WLV-1");
+    await expect(table).toContainText("Ship it");
+
+    // on paper too, where Print waits for the table
+    await wiki.moreMenu.click();
+    await page.getByTestId("wiki-print-page").click();
+    await expect(
+      wiki.printView.getByTestId("wiki-item-table").getByTestId("wiki-item-row"),
+    ).toHaveCount(1);
+    await expect(wiki.printView.getByTestId("wiki-item-card")).toContainText("Ship it");
+    await expect(page.getByTestId("wiki-print-now")).toBeEnabled();
+    await page.getByTestId("wiki-print-close").click();
+
+    // a project that isn't there is told no more than that its items can't be shown
+    await page.request.put(`/api/projects/${projectId}/wiki/pages/${pageId}`, {
+      data: {
+        title: "Status",
+        version: 1,
+        bodyHtml: '<pre data-language="work-items">project: NOPE</pre>',
+      },
+    });
+    await page.reload();
+    await expect(wiki.body.getByTestId("wiki-item-table-unavailable")).toBeVisible();
+
+    // a table is built from choices, without writing any of it
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Built");
+    await wiki.bodyField.click();
+    await page.keyboard.type("Open work:");
+    await page.getByTestId("rich-text-insert-work-items").click();
+    const dialog = page.getByTestId("wiki-items-dialog");
+    await dialog.getByTestId("wiki-items-project").selectOption("WLV");
+    await dialog.getByTestId("wiki-items-status").selectOption("open");
+    await dialog.getByTestId("wiki-items-column-priority").check();
+    await expect(dialog.getByTestId("wiki-item-row")).toHaveCount(1);
+    await dialog.getByTestId("wiki-items-apply").click();
+    await wiki.saveButton.click();
+    await expect(wiki.title).toHaveText("Built");
+    await expect(wiki.body.getByTestId("wiki-item-row")).toHaveCount(1);
+    await expect(wiki.body.getByTestId("wiki-item-table")).toContainText("Ship it");
+
+    // and changed the same way, from the table where the cursor is
+    await wiki.editButton.click();
+    await wiki.bodyField.getByText("project: WLV").click();
+    await page.getByTestId("rich-text-insert-work-items").click();
+    await expect(dialog.getByTestId("wiki-items-status")).toHaveValue("open");
+    await dialog.getByTestId("wiki-items-status").selectOption("done");
+    await dialog.getByTestId("wiki-items-apply").click();
+    await wiki.saveButton.click();
+    await expect(wiki.body.getByTestId("wiki-item-table")).toContainText("No work items match.");
+  });
+});
