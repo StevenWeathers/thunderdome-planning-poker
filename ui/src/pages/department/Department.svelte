@@ -221,6 +221,13 @@
         {organization.name}
       </a>
     </div>
+    <a
+      class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+      href="{appRoutes.organization}/{organizationId}/department/{departmentId}/directory"
+      data-testid="department-directory-link"
+    >
+      {$LL.directory()}
+    </a>
     {#if AppConfig.FeatureWiki}
       <a
         class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"

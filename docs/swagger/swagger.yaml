@@ -403,6 +403,25 @@ definitions:
       teamRole:
         type: string
     type: object
+  http.directoryProfileRequestBody:
+    properties:
+      askMeAbout:
+        type: string
+      showAskMeAbout:
+        type: boolean
+      showSkills:
+        type: boolean
+      showTimezone:
+        type: boolean
+      showTitle:
+        type: boolean
+      skills:
+        items:
+          type: string
+        type: array
+      timezone:
+        type: string
+    type: object
   http.endGameRequestBody:
     properties:
       endReason:
@@ -3447,6 +3466,66 @@ definitions:
       invite_id:
         type: string
       role:
+        type: string
+    type: object
+  thunderdome.DirectoryEntry:
+    properties:
+      askMeAbout:
+        type: string
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
+      skills:
+        items:
+          type: string
+        type: array
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      timezone:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.DirectoryProfile:
+    properties:
+      askMeAbout:
+        type: string
+      showAskMeAbout:
+        type: boolean
+      showSkills:
+        type: boolean
+      showTimezone:
+        type: boolean
+      showTitle:
+        type: boolean
+      skills:
+        items:
+          type: string
+        type: array
+      timezone:
+        type: string
+    type: object
+  thunderdome.DirectorySkill:
+    properties:
+      count:
+        type: integer
+      name:
+        type: string
+    type: object
+  thunderdome.DirectoryTeam:
+    properties:
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.EpicTimeline:
@@ -13289,6 +13368,92 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Department
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory:
+    get:
+      description: Lists the members of an organization with what they chose to share,
+        searchable by name, title and skill
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: matches name and shared title, skills and ask me about
+        in: query
+        name: search
+        type: string
+      - description: matches people who share exactly this skill
+        in: query
+        name: skill
+        type: string
+      - description: matches people on this team ID
+        in: query
+        name: team
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectoryEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/skills:
+    get:
+      description: Lists the skills members of an organization chose to share, with
+        how many share each
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectorySkill'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Skills
       tags:
       - organization
   /organizations/{orgId}/departments/{departmentId}/invites:
@@ -23253,6 +23418,92 @@ paths:
       summary: Get Department Retro Settings
       tags:
       - retro-settings
+  /organizations/{orgId}/directory:
+    get:
+      description: Lists the members of an organization with what they chose to share,
+        searchable by name, title and skill
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: matches name and shared title, skills and ask me about
+        in: query
+        name: search
+        type: string
+      - description: matches people who share exactly this skill
+        in: query
+        name: skill
+        type: string
+      - description: matches people on this team ID
+        in: query
+        name: team
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectoryEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory
+      tags:
+      - organization
+  /organizations/{orgId}/directory/skills:
+    get:
+      description: Lists the skills members of an organization chose to share, with
+        how many share each
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectorySkill'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Skills
+      tags:
+      - organization
   /organizations/{orgId}/estimation-scales:
     get:
       description: get list of estimation scales for a specific organization
@@ -26901,6 +27152,92 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /organizations/{orgId}/teams/{teamId}/directory:
+    get:
+      description: Lists the members of an organization with what they chose to share,
+        searchable by name, title and skill
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: matches name and shared title, skills and ask me about
+        in: query
+        name: search
+        type: string
+      - description: matches people who share exactly this skill
+        in: query
+        name: skill
+        type: string
+      - description: matches people on this team ID
+        in: query
+        name: team
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectoryEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/skills:
+    get:
+      description: Lists the skills members of an organization chose to share, with
+        how many share each
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectorySkill'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Skills
+      tags:
+      - organization
   /organizations/{orgId}/teams/{teamId}/item-lookups:
     get:
       description: get the item types, statuses and priorities available to a team,
@@ -50549,6 +50886,81 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /teams/{teamId}/directory:
+    get:
+      description: Lists the members of an organization with what they chose to share,
+        searchable by name, title and skill
+      parameters:
+      - description: matches name and shared title, skills and ask me about
+        in: query
+        name: search
+        type: string
+      - description: matches people who share exactly this skill
+        in: query
+        name: skill
+        type: string
+      - description: matches people on this team ID
+        in: query
+        name: team
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectoryEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory
+      tags:
+      - organization
+  /teams/{teamId}/directory/skills:
+    get:
+      description: Lists the skills members of an organization chose to share, with
+        how many share each
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DirectorySkill'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Skills
+      tags:
+      - organization
   /teams/{teamId}/estimation-scales:
     get:
       description: get list of estimation scales for a specific team
@@ -58717,6 +59129,77 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get User Credential
+      tags:
+      - user
+  /users/{userId}/directory-profile:
+    get:
+      description: Gets the user's people directory profile, what they fill in and
+        which parts others may see
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DirectoryProfile'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Profile
+      tags:
+      - user
+    put:
+      description: Saves the user's people directory profile, nothing is visible to
+        others until its show flag is set
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: directory profile
+        in: body
+        name: profile
+        required: true
+        schema:
+          $ref: '#/definitions/http.directoryProfileRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DirectoryProfile'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Directory Profile
       tags:
       - user
   /users/{userId}/email-change/{token}/confirm:

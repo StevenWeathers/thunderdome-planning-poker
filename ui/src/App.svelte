@@ -209,6 +209,9 @@
   router.on(`${appRoutes.organization}/:organizationId`, params => {
     showPage(() => import('./pages/organization/Organization.svelte'), params, 'organization');
   });
+  router.on(`${appRoutes.organization}/:organizationId/directory`, params => {
+    showPage(() => import('./pages/organization/OrganizationDirectory.svelte'), params, 'organization-directory');
+  });
   router.on(`${appRoutes.organization}/:organizationId/users`, params => {
     showPage(() => import('./pages/organization/OrganizationUsers.svelte'), params, 'organization-users');
   });
@@ -232,6 +235,15 @@
   });
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId`, params => {
     showPage(() => import('./pages/team/Team.svelte'), params, 'team');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/directory`, params => {
+    showPage(() => import('./pages/team/TeamDirectory.svelte'), params, 'team-directory');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/directory`, params => {
+    showPage(() => import('./pages/department/DepartmentDirectory.svelte'), params, 'department-directory');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/directory`, params => {
+    showPage(() => import('./pages/team/TeamDirectory.svelte'), params, 'team-directory');
   });
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId/users`, params => {
     showPage(() => import('./pages/team/TeamUsers.svelte'), params, 'team-users');
@@ -270,6 +282,9 @@
   }
   router.on(`${appRoutes.team}/:teamId`, params => {
     showPage(() => import('./pages/team/Team.svelte'), params, 'team');
+  });
+  router.on(`${appRoutes.team}/:teamId/directory`, params => {
+    showPage(() => import('./pages/team/TeamDirectory.svelte'), params, 'team-directory');
   });
   router.on(`${appRoutes.team}/:teamId/users`, params => {
     showPage(() => import('./pages/team/TeamUsers.svelte'), params, 'team-users');

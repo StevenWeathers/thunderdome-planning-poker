@@ -16589,6 +16589,111 @@ type RootTranslation = {
 	 * @param {unknown} actor
 	 */
 	notificationParkingLotAssigned: RequiredParams<'actor'>
+	/**
+	 * D​i​r​e​c​t​o​r​y
+	 */
+	directory: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e​,​ ​r​o​l​e​ ​o​r​ ​s​k​i​l​l
+	 */
+	directorySearchPlaceholder: string
+	/**
+	 * N​o​ ​o​n​e​ ​m​a​t​c​h​e​s
+	 */
+	directoryNoPeople: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​d​i​r​e​c​t​o​r​y
+	 */
+	directoryGetError: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​t​e​a​m
+	 */
+	directoryTeamFilter: string
+	/**
+	 * A​l​l​ ​t​e​a​m​s
+	 */
+	directoryAllTeams: string
+	/**
+	 * W​h​o​ ​k​n​o​w​s​ ​a​b​o​u​t
+	 */
+	directoryWhoKnows: string
+	/**
+	 * S​h​o​w​ ​e​v​e​r​y​o​n​e
+	 */
+	directoryClearSkill: string
+	/**
+	 * A​s​k​ ​m​e​ ​a​b​o​u​t
+	 */
+	directoryAskMeAbout: string
+	/**
+	 * F​i​l​l​ ​i​n​ ​w​h​a​t​ ​y​o​u​ ​w​a​n​t​ ​c​o​l​l​e​a​g​u​e​s​ ​t​o​ ​f​i​n​d​ ​y​o​u​ ​b​y​.​ ​N​o​t​h​i​n​g​ ​i​s​ ​s​h​o​w​n​ ​t​o​ ​t​h​e​ ​t​e​a​m​s​,​ ​d​e​p​a​r​t​m​e​n​t​s​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​y​o​u​ ​b​e​l​o​n​g​ ​t​o​ ​u​n​t​i​l​ ​y​o​u​ ​c​h​o​o​s​e​ ​t​o​ ​s​h​a​r​e​ ​i​t​.
+	 */
+	directoryProfileIntro: string
+	/**
+	 * S​k​i​l​l​s​ ​a​n​d​ ​e​x​p​e​r​t​i​s​e
+	 */
+	directoryProfileSkills: string
+	/**
+	 * A​d​d​ ​a​ ​s​k​i​l​l​ ​a​n​d​ ​p​r​e​s​s​ ​E​n​t​e​r
+	 */
+	directoryProfileSkillPlaceholder: string
+	/**
+	 * A​d​d​ ​s​k​i​l​l
+	 */
+	directoryProfileSkillAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​{​s​k​i​l​l​}
+	 * @param {string} skill
+	 */
+	directoryProfileSkillRemove: RequiredParams<'skill'>
+	/**
+	 * T​i​m​e​ ​z​o​n​e
+	 */
+	directoryProfileTimezone: string
+	/**
+	 * N​o​t​ ​s​e​t
+	 */
+	directoryProfileTimezoneNone: string
+	/**
+	 * A​s​k​ ​m​e​ ​a​b​o​u​t
+	 */
+	directoryProfileAskMeAbout: string
+	/**
+	 * T​h​e​ ​t​o​p​i​c​s​ ​p​e​o​p​l​e​ ​c​a​n​ ​c​o​m​e​ ​t​o​ ​y​o​u​ ​w​i​t​h
+	 */
+	directoryProfileAskMeAboutPlaceholder: string
+	/**
+	 * S​h​o​w​ ​m​y​ ​r​o​l​e​ ​o​r​ ​t​i​t​l​e
+	 */
+	directoryProfileShowTitle: string
+	/**
+	 * S​h​o​w​ ​m​y​ ​s​k​i​l​l​s
+	 */
+	directoryProfileShowSkills: string
+	/**
+	 * S​h​o​w​ ​m​y​ ​t​i​m​e​ ​z​o​n​e
+	 */
+	directoryProfileShowTimezone: string
+	/**
+	 * S​h​o​w​ ​m​y​ ​a​s​k​ ​m​e​ ​a​b​o​u​t​ ​l​i​n​e
+	 */
+	directoryProfileShowAskMeAbout: string
+	/**
+	 * D​i​r​e​c​t​o​r​y​ ​p​r​o​f​i​l​e​ ​s​a​v​e​d
+	 */
+	directoryProfileSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​y​o​u​r​ ​d​i​r​e​c​t​o​r​y​ ​p​r​o​f​i​l​e
+	 */
+	directoryProfileGetError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​y​o​u​r​ ​d​i​r​e​c​t​o​r​y​ ​p​r​o​f​i​l​e
+	 */
+	directoryProfileSaveError: string
+	/**
+	 * D​i​r​e​c​t​o​r​y
+	 */
+	profileTabDirectory: string
 }
 
 export type TranslationFunctions = {
@@ -32602,6 +32707,110 @@ export type TranslationFunctions = {
 	 * {actor} assigned you a parking lot topic
 	 */
 	notificationParkingLotAssigned: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * Directory
+	 */
+	directory: () => LocalizedString
+	/**
+	 * Search by name, role or skill
+	 */
+	directorySearchPlaceholder: () => LocalizedString
+	/**
+	 * No one matches
+	 */
+	directoryNoPeople: () => LocalizedString
+	/**
+	 * Failed to get the directory
+	 */
+	directoryGetError: () => LocalizedString
+	/**
+	 * Filter by team
+	 */
+	directoryTeamFilter: () => LocalizedString
+	/**
+	 * All teams
+	 */
+	directoryAllTeams: () => LocalizedString
+	/**
+	 * Who knows about
+	 */
+	directoryWhoKnows: () => LocalizedString
+	/**
+	 * Show everyone
+	 */
+	directoryClearSkill: () => LocalizedString
+	/**
+	 * Ask me about
+	 */
+	directoryAskMeAbout: () => LocalizedString
+	/**
+	 * Fill in what you want colleagues to find you by. Nothing is shown to the teams, departments and organizations you belong to until you choose to share it.
+	 */
+	directoryProfileIntro: () => LocalizedString
+	/**
+	 * Skills and expertise
+	 */
+	directoryProfileSkills: () => LocalizedString
+	/**
+	 * Add a skill and press Enter
+	 */
+	directoryProfileSkillPlaceholder: () => LocalizedString
+	/**
+	 * Add skill
+	 */
+	directoryProfileSkillAdd: () => LocalizedString
+	/**
+	 * Remove {skill}
+	 */
+	directoryProfileSkillRemove: (arg: { skill: string }) => LocalizedString
+	/**
+	 * Time zone
+	 */
+	directoryProfileTimezone: () => LocalizedString
+	/**
+	 * Not set
+	 */
+	directoryProfileTimezoneNone: () => LocalizedString
+	/**
+	 * Ask me about
+	 */
+	directoryProfileAskMeAbout: () => LocalizedString
+	/**
+	 * The topics people can come to you with
+	 */
+	directoryProfileAskMeAboutPlaceholder: () => LocalizedString
+	/**
+	 * Show my role or title
+	 */
+	directoryProfileShowTitle: () => LocalizedString
+	/**
+	 * Show my skills
+	 */
+	directoryProfileShowSkills: () => LocalizedString
+	/**
+	 * Show my time zone
+	 */
+	directoryProfileShowTimezone: () => LocalizedString
+	/**
+	 * Show my ask me about line
+	 */
+	directoryProfileShowAskMeAbout: () => LocalizedString
+	/**
+	 * Directory profile saved
+	 */
+	directoryProfileSaved: () => LocalizedString
+	/**
+	 * Failed to get your directory profile
+	 */
+	directoryProfileGetError: () => LocalizedString
+	/**
+	 * Failed to save your directory profile
+	 */
+	directoryProfileSaveError: () => LocalizedString
+	/**
+	 * Directory
+	 */
+	profileTabDirectory: () => LocalizedString
 }
 
 export type Formatters = {}
