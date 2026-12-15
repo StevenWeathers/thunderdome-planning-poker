@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ImagePlus, Paperclip } from '@lucide/svelte';
+  import { ImagePlus, Paperclip, TableProperties } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -112,6 +112,13 @@
     requestAnimationFrame(() => field?.setSelectionRange(start + added.length, start + added.length));
   }
 
+  // a table of work items starts as a fenced block with its settings, on a line of its own
+  function insertWorkItems() {
+    const start = field?.selectionStart ?? source.length;
+    const lead = start > 0 && source[start - 1] !== '\n' ? '\n' : '';
+    insert(`${lead}\`\`\`work-items\nproject: KEY\nstatus: open\ncolumns: key, title, status, assignee\n\`\`\`\n`);
+  }
+
   // images go into the text where they can, anything else is linked to
   function addFiles(files: File[]) {
     const images = uploadImage ? files.filter(file => file.type.startsWith('image/')) : [];
@@ -164,10 +171,21 @@
         {option.label}
       </button>
     {/each}
+    <button
+      type="button"
+      class="ms-auto rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
+      aria-label={$LL.richTextInsertWorkItems()}
+      title={$LL.richTextInsertWorkItems()}
+      disabled={view === 'preview'}
+      data-testid="wiki-insert-work-items"
+      onclick={insertWorkItems}
+    >
+      <TableProperties class="h-4 w-4" aria-hidden="true" />
+    </button>
     {#if uploadImage}
       <button
         type="button"
-        class="ms-auto rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
+        class="rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
         aria-label={$LL.richTextInsertImage()}
         title={$LL.richTextInsertImage()}
         disabled={view === 'preview'}
@@ -188,7 +206,7 @@
     {#if uploadFile}
       <button
         type="button"
-        class="rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700 {uploadImage ? '' : 'ms-auto'}"
+        class="rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
         aria-label={$LL.richTextAttachFile()}
         title={$LL.richTextAttachFile()}
         disabled={view === 'preview'}

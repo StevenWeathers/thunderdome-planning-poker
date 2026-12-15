@@ -137,4 +137,66 @@ describe('PrintView', () => {
     await vi.waitFor(() => expect(onCommentsError).toHaveBeenCalled());
     await expect.element(page.getByTestId('wiki-print-comments-option')).not.toBeChecked();
   });
+
+  it('prints a work-items block as the table it reads, and holds Print until it has', async () => {
+    let arrive = () => {};
+    const xfetch = vi.fn(
+      () =>
+        new Promise(resolve => {
+          arrive = () =>
+            resolve({
+              json: () =>
+                Promise.resolve({
+                  data: [{ id: 'i1', key: 'TD-1', title: 'Fix it', projectId: 'p', status: 'Open', assignees: [] }],
+                }),
+            });
+        }),
+    );
+    const pages: PrintPage[] = [
+      {
+        id: 'a',
+        title: 'Status',
+        icon: '',
+        depth: 0,
+        bodyHtml: '<pre data-language="work-items">project: TD\ncolumns: key, title</pre>',
+      },
+    ];
+    setup(pages, { xfetch, apiPrefix: '/api/projects/p' });
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/items?project=TD'));
+    await expect.element(page.getByTestId('wiki-print-now')).toBeDisabled();
+    arrive();
+
+    await expect.element(page.getByTestId('wiki-item-row')).toBeVisible();
+    await expect.element(page.getByTestId('wiki-print-now')).toBeEnabled();
+    expect(document.querySelector('[data-testid="wiki-print"] pre')).toBeNull();
+  });
+
+  it('prints a key alone as a card from the items its page names', async () => {
+    const pages: PrintPage[] = [
+      {
+        id: 'a',
+        title: 'Status',
+        icon: '',
+        depth: 0,
+        bodyHtml: '<p>TD-1</p>',
+        items: [
+          {
+            id: 'i1',
+            key: 'TD-1',
+            title: 'Fix it',
+            projectId: 'p',
+            status: 'Open',
+            statusCategory: 'todo',
+            type: 'Bug',
+            priority: 'High',
+            assignees: [],
+          },
+        ],
+      },
+    ];
+    setup(pages, { xfetch: vi.fn(), apiPrefix: '/api/projects/p' });
+
+    await expect.element(page.getByTestId('wiki-item-card')).toHaveTextContent('Fix it');
+  });
 });

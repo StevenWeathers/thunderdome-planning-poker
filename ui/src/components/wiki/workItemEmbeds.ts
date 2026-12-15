@@ -59,7 +59,12 @@ const KEY = /^[A-Z0-9]{2,10}-[0-9]{1,9}$/;
 export function embedWorkItems(
   root: HTMLElement,
   items: WikiLinkedItem[],
-  context: { apiPrefix: string; xfetch: (path: string, options?: any) => Promise<any> },
+  context: {
+    apiPrefix: string;
+    xfetch: (path: string, options?: any) => Promise<any>;
+    /** is given, for each table, a promise that settles once its items have been read, such as to print after it */
+    track?: (loaded: Promise<void>) => void;
+  },
 ): () => void {
   const restore: (() => void)[] = [];
   const place = (original: HTMLElement, show: (target: HTMLElement) => Record<string, any>) => {
@@ -77,7 +82,12 @@ export function embedWorkItems(
   root.querySelectorAll<HTMLElement>(`pre[data-language="${WORK_ITEMS_LANGUAGE}"]`).forEach(block => {
     const table = parseEmbed(block.textContent ?? '');
     if (table) {
-      place(block, target => mount(WikiItemTable, { target, props: { ...context, table } }));
+      place(block, target => {
+        let onSettled: () => void = () => {};
+        context.track?.(new Promise<void>(settled => (onSettled = settled)));
+
+        return mount(WikiItemTable, { target, props: { ...context, table, onSettled } });
+      });
     }
   });
 

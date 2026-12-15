@@ -37,6 +37,20 @@ const toMarkdown = () => userEvent.click(page.getByTestId('wiki-mode-markdown'))
 const toRich = () => userEvent.click(page.getByTestId('wiki-mode-rich'));
 
 describe('WikiEditor', () => {
+  it('starts a table of work items in Markdown, on a line of its own', async () => {
+    const { latest } = setup(markdown('# Plan'));
+
+    await userEvent.click(source());
+    await userEvent.keyboard('{Control>}{End}{/Control}');
+    await userEvent.click(page.getByTestId('wiki-insert-work-items'));
+
+    await vi.waitFor(() =>
+      expect(latest()).toEqual(
+        markdown('# Plan\n```work-items\nproject: KEY\nstatus: open\ncolumns: key, title, status, assignee\n```\n'),
+      ),
+    );
+  });
+
   it('writes Markdown, and previews what the server renders', async () => {
     const { xfetch, latest } = setup(markdown('# Plan'));
 

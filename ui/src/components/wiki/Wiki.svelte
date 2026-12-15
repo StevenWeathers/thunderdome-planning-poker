@@ -856,6 +856,7 @@
     icon: shown.icon ?? '',
     depth,
     bodyHtml: shown.bodyHtml,
+    items: shown.items,
   });
 
   function printPage() {
@@ -1558,6 +1559,8 @@
         <PrintView
           title={printing[0].title}
           pages={printing}
+          {apiPrefix}
+          {xfetch}
           loadComments={loadPrintComments}
           onCommentsError={() => notifications.danger($LL.wikiPrintCommentsError())}
           onClose={() => {

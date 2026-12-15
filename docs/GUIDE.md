@@ -1561,7 +1561,8 @@ organization, department, team and project has one of its own. It is new and sti
 - **Live work items in pages:** a work item key such as `TD-12` standing alone in a paragraph shows as a **card** with
   the item's key, title, status, priority and who it is assigned to; keys among other words stay links. A **table** is
   a code block written as `work-items`, one `name: value` to a line, which **Insert a table of work items** in the
-  editor (or `/items`) starts for you, and in a Markdown page is a fenced block:
+  editor (or `/items`) and the same button in the Markdown editor start for you, and in a Markdown page is a fenced
+  block:
 
   ````text
   ```work-items
@@ -1579,7 +1580,9 @@ organization, department, team and project has one of its own. It is new and sti
   are always current, and the page keeps working as rich text or Markdown with the table in it. A reader sees only
   items of projects they can open, and the project has to be the wiki owner's or within it: otherwise a card is plain
   text, and a table says its items can't be shown, without saying why. Public links show the block as the code it is,
-  with no items. It is free. Saved views aren't named in a table, as they belong to the person who made them.
+  with no items. Printing or saving a page as PDF prints the cards and tables as they are shown, and **Print** waits
+  until the tables have been read. The editors and the Markdown preview show the block as the code it is until the page
+  is saved. It is free. Saved views aren't named in a table, as they belong to the person who made them.
 - **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
   that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
   like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as

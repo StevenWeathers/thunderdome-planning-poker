@@ -1826,6 +1826,16 @@ test.describe("Live work items in wiki pages", { tag: ["@project"] }, () => {
     await expect(table).toContainText("WLV-1");
     await expect(table).toContainText("Ship it");
 
+    // on paper too, where Print waits for the table
+    await wiki.moreMenu.click();
+    await page.getByTestId("wiki-print-page").click();
+    await expect(
+      wiki.printView.getByTestId("wiki-item-table").getByTestId("wiki-item-row"),
+    ).toHaveCount(1);
+    await expect(wiki.printView.getByTestId("wiki-item-card")).toContainText("Ship it");
+    await expect(page.getByTestId("wiki-print-now")).toBeEnabled();
+    await page.getByTestId("wiki-print-close").click();
+
     // a project that isn't there is told no more than that its items can't be shown
     await page.request.put(`/api/projects/${projectId}/wiki/pages/${pageId}`, {
       data: {

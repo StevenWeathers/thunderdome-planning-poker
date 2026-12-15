@@ -10,9 +10,11 @@
     table: EmbedTable;
     apiPrefix: string;
     xfetch: (path: string, options?: any) => Promise<any>;
+    /** called once the items have been read, or couldn't be */
+    onSettled?: () => void;
   }
 
-  let { table, apiPrefix, xfetch }: Props = $props();
+  let { table, apiPrefix, xfetch, onSettled }: Props = $props();
 
   let items = $state.raw<WikiEmbeddedItem[] | null>(null);
   let failed = $state(false);
@@ -38,7 +40,11 @@
       .then((response: Response) => response.json())
       .then((result: { data: WikiEmbeddedItem[] }) => (items = result.data))
       // whatever the reason, the reader is told no more than that
-      .catch(() => (failed = true));
+      .catch(() => (failed = true))
+      .finally(() => onSettled?.());
+
+    // one taken away before its items came has nothing more to wait for
+    return () => onSettled?.();
   });
 </script>
 
