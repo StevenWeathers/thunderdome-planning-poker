@@ -15367,6 +15367,75 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/items/options": {
+            "get": {
+                "description": "lists the projects of the wiki's owner that the person asking can open, and with a project's key the\nnames of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be\nfiltered by. A project that can't be used gets only the projects.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Table Options for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the key of a project",
+                        "name": "project",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbedOptions"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/mentionable": {
             "get": {
                 "description": "get those who can be mentioned in the pages of a wiki, which are those who can read it, for those who can write it",
@@ -19090,6 +19159,69 @@ const docTemplate = `{
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/items/options": {
+            "get": {
+                "description": "lists the projects of the wiki's owner that the person asking can open, and with a project's key the\nnames of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be\nfiltered by. A project that can't be used gets only the projects.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Table Options for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the key of a project",
+                        "name": "project",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbedOptions"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -32546,6 +32678,69 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/wiki/items/options": {
+            "get": {
+                "description": "lists the projects of the wiki's owner that the person asking can open, and with a project's key the\nnames of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be\nfiltered by. A project that can't be used gets only the projects.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Table Options for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the key of a project",
+                        "name": "project",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbedOptions"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/wiki/mentionable": {
             "get": {
                 "description": "get those who can be mentioned in the pages of a wiki, which are those who can read it, for those who can write it",
@@ -36259,6 +36454,63 @@ const docTemplate = `{
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/items/options": {
+            "get": {
+                "description": "lists the projects of the wiki's owner that the person asking can open, and with a project's key the\nnames of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be\nfiltered by. A project that can't be used gets only the projects.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Table Options for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the key of a project",
+                        "name": "project",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbedOptions"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -55104,6 +55356,63 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/wiki/items/options": {
+            "get": {
+                "description": "lists the projects of the wiki's owner that the person asking can open, and with a project's key the\nnames of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be\nfiltered by. A project that can't be used gets only the projects.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Table Options for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the key of a project",
+                        "name": "project",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbedOptions"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/labels": {
             "get": {
                 "description": "gets the labels pages of the wiki can have, by name, each with how many pages have it",
@@ -72389,6 +72698,63 @@ const docTemplate = `{
                         "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/items/options": {
+            "get": {
+                "description": "lists the projects of the wiki's owner that the person asking can open, and with a project's key the\nnames of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be\nfiltered by. A project that can't be used gets only the projects.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Work Item Table Options for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the key of a project",
+                        "name": "project",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbedOptions"
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     },
                     "500": {
@@ -91810,6 +92176,79 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.WikiEmbedLookup": {
+            "type": "object",
+            "properties": {
+                "isGlobal": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiEmbedOptions": {
+            "type": "object",
+            "properties": {
+                "assignees": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "projects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiEmbedProject"
+                    }
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sprints": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "statuses": {
+                    "description": "The rest is of that project, by name",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiEmbedLookup"
+                    }
+                },
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiEmbedLookup"
+                    }
+                }
+            }
+        },
+        "thunderdome.WikiEmbedProject": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.WikiEmbeddedItem": {
             "type": "object",
             "properties": {
@@ -91828,6 +92267,12 @@ const docTemplate = `{
                 "priority": {
                     "type": "string"
                 },
+                "priorityGlobal": {
+                    "type": "boolean"
+                },
+                "priorityKey": {
+                    "type": "string"
+                },
                 "projectId": {
                     "type": "string"
                 },
@@ -91844,10 +92289,23 @@ const docTemplate = `{
                 "statusCategory": {
                     "type": "string"
                 },
+                "statusGlobal": {
+                    "type": "boolean"
+                },
+                "statusKey": {
+                    "description": "The key and whether it is a global entry, which are shown translated rather than by name",
+                    "type": "string"
+                },
                 "title": {
                     "type": "string"
                 },
                 "type": {
+                    "type": "string"
+                },
+                "typeGlobal": {
+                    "type": "boolean"
+                },
+                "typeKey": {
                     "type": "string"
                 }
             }
@@ -91958,6 +92416,12 @@ const docTemplate = `{
                 "priority": {
                     "type": "string"
                 },
+                "priorityGlobal": {
+                    "type": "boolean"
+                },
+                "priorityKey": {
+                    "type": "string"
+                },
                 "projectId": {
                     "type": "string"
                 },
@@ -91968,10 +92432,22 @@ const docTemplate = `{
                 "statusCategory": {
                     "type": "string"
                 },
+                "statusGlobal": {
+                    "type": "boolean"
+                },
+                "statusKey": {
+                    "type": "string"
+                },
                 "title": {
                     "type": "string"
                 },
                 "type": {
+                    "type": "string"
+                },
+                "typeGlobal": {
+                    "type": "boolean"
+                },
+                "typeKey": {
                     "type": "string"
                 }
             }

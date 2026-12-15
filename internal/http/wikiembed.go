@@ -3,6 +3,7 @@ package http
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -59,4 +60,66 @@ func (s *Service) handleGetWikiItems(pathName string) http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, items, nil)
 	}
+}
+
+// handleGetWikiItemOptions lists what a table of work items can be made from
+//
+//	@Summary		Get Work Item Table Options for a Wiki
+//	@Description	lists the projects of the wiki's owner that the person asking can open, and with a project's key the
+//	@Description	names of its statuses, types, sprints, releases, labels and assignees, which a table in a page can be
+//	@Description	filtered by. A project that can't be used gets only the projects.
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			project			query		string	false	"the key of a project"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiEmbedOptions}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/items/options [get]
+//	@Router			/teams/{teamId}/wiki/items/options [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/items/options [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/items/options [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/items/options [get]
+//	@Router			/organizations/{orgId}/wiki/items/options [get]
+func (s *Service) handleGetWikiItemOptions(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, ok := s.wikiLabelsRequest(w, r, pathName, false)
+		if !ok {
+			return
+		}
+		options, err := s.WikiDataSvc.EmbedOptions(r.Context(), wikiID, viewerID(r), r.URL.Query().Get("project"))
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki embed options", err)
+			return
+		}
+		if options.ProjectID != "" {
+			lookups, err := s.WorkItemDataSvc.GetProjectItemLookups(r.Context(), options.ProjectID)
+			if err != nil {
+				s.wikiFailure(w, r, "get wiki embed lookups", err)
+				return
+			}
+			// the ones hidden from new use are still on items, and so are still worth a table of
+			options.Statuses = lookupNames(lookups.Statuses)
+			options.Types = lookupNames(lookups.Types)
+		}
+
+		s.Success(w, r, http.StatusOK, options, nil)
+	}
+}
+
+func lookupNames(lookups []*thunderdome.ItemLookup) []*thunderdome.WikiEmbedLookup {
+	names := make([]*thunderdome.WikiEmbedLookup, 0, len(lookups))
+	seen := make(map[string]bool, len(lookups))
+	for _, lookup := range lookups {
+		// a table matches by name, so one name is offered once
+		if key := strings.ToLower(lookup.Name); !seen[key] {
+			seen[key] = true
+			names = append(names, &thunderdome.WikiEmbedLookup{Name: lookup.Name, Key: lookup.Key, IsGlobal: lookup.IsGlobal})
+		}
+	}
+
+	return names
 }

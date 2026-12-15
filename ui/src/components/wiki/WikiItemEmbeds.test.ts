@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { embedWorkItems, parseEmbed } from './workItemEmbeds';
+import { embedWorkItems, formatEmbed, parseEmbed, type EmbedColumn } from './workItemEmbeds';
 import { linkItemKeys } from './itemLinks';
 
 const item = {
@@ -7,10 +7,16 @@ const item = {
   key: 'TD-12',
   title: 'Fix the build',
   projectId: 'p1',
-  status: 'In progress',
+  status: 'in_progress',
+  statusKey: 'in-progress',
+  statusGlobal: true,
   statusCategory: 'in_progress',
   type: 'Bug',
-  priority: 'High',
+  typeKey: '',
+  typeGlobal: false,
+  priority: 'high',
+  priorityKey: 'high',
+  priorityGlobal: true,
   assignees: ['Ada Lovelace'],
 };
 const row = { ...item, sprint: 'Sprint 4', release: '' };
@@ -29,6 +35,18 @@ describe('the settings of a table of work items', () => {
     expect(parseEmbed('status: open')).toBeNull();
     expect(parseEmbed('a few words, no more')).toBeNull();
     expect(parseEmbed('project: TD\nbogus: 1\nsecret: x')?.query).toEqual({ project: 'TD' });
+  });
+});
+
+describe('writing a table', () => {
+  it('gives the text parseEmbed reads back as the same settings', () => {
+    const table = {
+      query: { project: 'TD', status: 'open', sprint: 'current', limit: '5' },
+      columns: ['key', 'priority'] as EmbedColumn[],
+    };
+
+    expect(formatEmbed(table)).toBe('project: TD\nstatus: open\nsprint: current\nlimit: 5\ncolumns: key, priority');
+    expect(parseEmbed(formatEmbed(table))).toEqual(table);
   });
 });
 

@@ -8414,6 +8414,54 @@ type RootTranslation = {
 	 */
 	wikiItemsKey: string
 	/**
+	 * T​a​b​l​e​ ​o​f​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	wikiItemsTitle: string
+	/**
+	 * T​h​e​ ​c​h​o​i​c​e​s​ ​f​o​r​ ​t​h​e​ ​t​a​b​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	wikiItemsOptionsError: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	wikiItemsChooseProject: string
+	/**
+	 * A​n​y
+	 */
+	wikiItemsAny: string
+	/**
+	 * N​o​t​ ​d​o​n​e
+	 */
+	wikiItemsNotDone: string
+	/**
+	 * D​o​n​e
+	 */
+	wikiItemsDone: string
+	/**
+	 * T​h​e​ ​r​u​n​n​i​n​g​ ​s​p​r​i​n​t
+	 */
+	wikiItemsCurrentSprint: string
+	/**
+	 * M​e
+	 */
+	wikiItemsMe: string
+	/**
+	 * C​o​l​u​m​n​s
+	 */
+	wikiItemsColumns: string
+	/**
+	 * P​r​e​v​i​e​w
+	 */
+	wikiItemsPreview: string
+	/**
+	 * I​n​s​e​r​t​ ​t​a​b​l​e
+	 */
+	wikiItemsInsert: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​t​a​b​l​e​ ​o​f​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	wikiItemsEdit: string
+	/**
 	 * W​o​r​k​ ​i​t​e​m​s
 	 */
 	wikiItemsTable: string
@@ -24503,6 +24551,54 @@ export type TranslationFunctions = {
 	 * Key
 	 */
 	wikiItemsKey: () => LocalizedString
+	/**
+	 * Table of work items
+	 */
+	wikiItemsTitle: () => LocalizedString
+	/**
+	 * The choices for the table could not be loaded.
+	 */
+	wikiItemsOptionsError: () => LocalizedString
+	/**
+	 * Choose a project
+	 */
+	wikiItemsChooseProject: () => LocalizedString
+	/**
+	 * Any
+	 */
+	wikiItemsAny: () => LocalizedString
+	/**
+	 * Not done
+	 */
+	wikiItemsNotDone: () => LocalizedString
+	/**
+	 * Done
+	 */
+	wikiItemsDone: () => LocalizedString
+	/**
+	 * The running sprint
+	 */
+	wikiItemsCurrentSprint: () => LocalizedString
+	/**
+	 * Me
+	 */
+	wikiItemsMe: () => LocalizedString
+	/**
+	 * Columns
+	 */
+	wikiItemsColumns: () => LocalizedString
+	/**
+	 * Preview
+	 */
+	wikiItemsPreview: () => LocalizedString
+	/**
+	 * Insert table
+	 */
+	wikiItemsInsert: () => LocalizedString
+	/**
+	 * Edit the table of work items
+	 */
+	wikiItemsEdit: () => LocalizedString
 	/**
 	 * Work items
 	 */

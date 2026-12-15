@@ -1560,9 +1560,12 @@ organization, department, team and project has one of its own. It is new and sti
   title or date lands where the sort puts it.
 - **Live work items in pages:** a work item key such as `TD-12` standing alone in a paragraph shows as a **card** with
   the item's key, title, status, priority and who it is assigned to; keys among other words stay links. A **table** is
-  a code block written as `work-items`, one `name: value` to a line, which **Insert a table of work items** in the
-  editor (or `/items`) and the same button in the Markdown editor start for you, and in a Markdown page is a fenced
-  block:
+  made with **Insert a table of work items** in the toolbar of either editor (or `/items` in rich text): choose the
+  project, narrow it by status, type, sprint, release, assignee or label from what the project has, tick the columns,
+  and a preview shows the table as the page will. With the cursor in a table, the same button changes it. The choices
+  are the projects of the wiki's owner that you can open, and what each has. A table is kept in the page as a code
+  block written as `work-items`, one `name: value` to a line, which can also be written by hand, and in a Markdown
+  page is a fenced block:
 
   ````text
   ```work-items

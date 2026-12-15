@@ -1353,6 +1353,10 @@ type WikiDataSvc interface {
 	// project it names is not one of the owner's or can't be opened
 	EmbeddedItems(ctx context.Context, wikiID string, viewerID string, query thunderdome.WikiEmbedQuery,
 	) ([]*thunderdome.WikiEmbeddedItem, error)
+	// EmbedOptions lists the projects of the wiki's owner the viewer can open, and the names of what a project of them has
+	// to filter a table by
+	EmbedOptions(ctx context.Context, wikiID string, viewerID string, projectKey string,
+	) (*thunderdome.WikiEmbedOptions, error)
 	GetPageShare(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiShare, error)
 	CreatePageShare(ctx context.Context, wikiID string, pageID string, subpages bool) (string, error)
 	DeletePageShare(ctx context.Context, wikiID string, pageID string) error

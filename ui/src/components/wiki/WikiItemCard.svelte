@@ -1,6 +1,7 @@
 <script lang="ts">
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { embedItemName } from './workItemEmbeds';
   import type { WikiLinkedItem } from '../../types/wiki';
 
   // a work item shown in a page, read when the page was opened
@@ -26,9 +27,13 @@
 >
   <span class="font-semibold text-indigo-700 dark:text-indigo-300" dir="ltr">{item.key}</span>
   <span class="min-w-0 flex-1 break-words text-gray-900 dark:text-gray-100">{item.title}</span>
-  <span class="rounded px-2 py-0.5 text-sm {category}" data-testid="wiki-item-card-status">{item.status}</span>
+  <span class="rounded px-2 py-0.5 text-sm {category}" data-testid="wiki-item-card-status"
+    >{embedItemName(item, 'status', $LL)}</span
+  >
   {#if item.priority}
-    <span class="text-sm text-gray-600 dark:text-gray-400">{$LL.workItemPriority()}: {item.priority}</span>
+    <span class="text-sm text-gray-600 dark:text-gray-400"
+      >{$LL.workItemPriority()}: {embedItemName(item, 'priority', $LL)}</span
+    >
   {/if}
   {#if item.assignees?.length}
     <span class="text-sm text-gray-600 dark:text-gray-400">{item.assignees.join(', ')}</span>

@@ -767,32 +767,50 @@ export function createRichTextEditor(
       });
       editor.focus();
     },
-    /** puts a code block that holds the settings of a table of work items at the cursor, with the project to be named */
-    insertWorkItems() {
-      editor.update(() => {
+    /** the settings written in the table of work items the cursor is in, none when it isn't in one */
+    workItemsText(): string | null {
+      return editor.getEditorState().read(() => {
         const selection = $getSelection();
         if (!$isRangeSelection(selection)) {
-          return;
+          return null;
         }
-        let block: LexicalNode = selection.anchor.getNode();
-        let parent = block.getParent();
-        while (parent && !$isRootOrShadowRoot(parent)) {
-          block = parent;
-          parent = block.getParent();
+        const anchor = selection.anchor.getNode();
+        const code = [anchor, ...anchor.getParents()].find($isCodeNode);
+
+        return code?.getLanguage() === 'work-items' ? code.getTextContent() : null;
+      });
+    },
+    /** gives the settings to the table of work items the cursor is in, or puts a table with them at the cursor */
+    setWorkItems(text: string) {
+      editor.update(() => {
+        const selection = $getSelection();
+        // with no cursor, as when the page was never clicked in, the table goes at the end
+        const anchor = $isRangeSelection(selection) ? selection.anchor.getNode() : null;
+        let code = anchor ? [anchor, ...anchor.getParents()].find($isCodeNode) : undefined;
+        if (code?.getLanguage() !== 'work-items') {
+          const made = $createCodeNode('work-items');
+          let block: LexicalNode | null = anchor;
+          let parent = block?.getParent() ?? null;
+          while (block && parent && !$isRootOrShadowRoot(parent)) {
+            block = parent;
+            parent = block.getParent();
+          }
+          if (!block || $isRootOrShadowRoot(block)) {
+            $getRoot().append(made);
+          } else if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+            block.replace(made);
+          } else {
+            block.insertAfter(made);
+          }
+          code = made;
         }
-        const code = $createCodeNode('work-items');
-        const lines = ['project: KEY', 'status: open', 'columns: key, title, status, assignee'];
-        lines.forEach((line, index) => {
+        code.clear();
+        text.split('\n').forEach((line, index) => {
           if (index) {
             code.append($createLineBreakNode());
           }
           code.append($createTextNode(line));
         });
-        if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
-          block.replace(code);
-        } else {
-          block.insertAfter(code);
-        }
         code.select(0, 0);
       });
       editor.focus();

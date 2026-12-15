@@ -135,6 +135,46 @@ func TestWikiEmbeddedItems(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrWikiEmbedProject, "a wiki nobody has written in")
 	})
 
+	t.Run("a person building a table is offered the projects they can open, and a project's own names", func(t *testing.T) {
+		insert(`INSERT INTO thunderdome.project_sprint (project_id, name) VALUES ($1, 'Sprint 1') RETURNING id`, projectID)
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '1.0')`, projectID)
+		require.NoError(t, err)
+
+		options, err := svc.EmbedOptions(ctx, wikiID, author, "emb")
+		require.NoError(t, err)
+		keys := make([]string, 0)
+		for _, found := range options.Projects {
+			keys = append(keys, found.Key)
+		}
+		assert.ElementsMatch(t, []string{"EMB", "SAME"}, keys, "the owner's, and not another owner's")
+		assert.Equal(t, projectID, options.ProjectID)
+		assert.Equal(t, []string{"Sprint 1"}, options.Sprints)
+		assert.Equal(t, []string{"1.0"}, options.Releases)
+		assert.Equal(t, []string{"ops"}, options.Labels)
+		assert.Equal(t, []string{"Ada Lovelace"}, options.Assignees)
+
+		none, err := svc.EmbedOptions(ctx, wikiID, author, "")
+		require.NoError(t, err)
+		assert.NotEmpty(t, none.Projects)
+		assert.Empty(t, none.ProjectID)
+		assert.Empty(t, none.Sprints)
+
+		for _, key := range []string{"AWAY", "NOPE", "SAME"} {
+			other, err := svc.EmbedOptions(ctx, wikiID, author, key)
+			require.NoError(t, err)
+			assert.Empty(t, other.ProjectID, key)
+			assert.Empty(t, other.Labels, key)
+		}
+
+		stranger, err := svc.EmbedOptions(ctx, wikiID, reader, "EMB")
+		require.NoError(t, err)
+		assert.Empty(t, stranger.ProjectID, "who can't open the project is offered nothing of it")
+		assert.Empty(t, stranger.Labels)
+		for _, found := range stranger.Projects {
+			assert.NotEqual(t, "EMB", found.Key)
+		}
+	})
+
 	t.Run("a page's linked items carry what a card shows, for those who can open them", func(t *testing.T) {
 		pageID, err := svc.CreatePage(ctx, wikiID, author, nil,
 			thunderdome.WikiPageInput{Title: "Plans", BodyHTML: "<p>" + first.ItemKey + "</p>"})

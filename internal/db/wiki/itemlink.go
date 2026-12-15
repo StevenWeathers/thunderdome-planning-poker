@@ -71,7 +71,9 @@ func (s *Service) LinkedItems(ctx context.Context, pageID string, viewerID strin
 		}
 		items = append(items, &thunderdome.WikiLinkedItem{
 			ID: found.ID, Key: found.Key, Title: found.Title, ProjectID: found.ProjectID, Status: found.Status,
-			StatusCategory: found.StatusCategory, Type: found.Type, Priority: found.Priority, Assignees: found.Assignees,
+			StatusCategory: found.StatusCategory, StatusKey: found.StatusKey, StatusGlobal: found.StatusGlobal,
+			Type: found.Type, TypeKey: found.TypeKey, TypeGlobal: found.TypeGlobal, Priority: found.Priority,
+			PriorityKey: found.PriorityKey, PriorityGlobal: found.PriorityGlobal, Assignees: found.Assignees,
 		})
 	}
 	if err := rows.Err(); err != nil {

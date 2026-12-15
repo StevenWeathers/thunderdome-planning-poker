@@ -1846,5 +1846,32 @@ test.describe("Live work items in wiki pages", { tag: ["@project"] }, () => {
     });
     await page.reload();
     await expect(wiki.body.getByTestId("wiki-item-table-unavailable")).toBeVisible();
+
+    // a table is built from choices, without writing any of it
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Built");
+    await wiki.bodyField.click();
+    await page.keyboard.type("Open work:");
+    await page.getByTestId("rich-text-insert-work-items").click();
+    const dialog = page.getByTestId("wiki-items-dialog");
+    await dialog.getByTestId("wiki-items-project").selectOption("WLV");
+    await dialog.getByTestId("wiki-items-status").selectOption("open");
+    await dialog.getByTestId("wiki-items-column-priority").check();
+    await expect(dialog.getByTestId("wiki-item-row")).toHaveCount(1);
+    await dialog.getByTestId("wiki-items-apply").click();
+    await wiki.saveButton.click();
+    await expect(wiki.title).toHaveText("Built");
+    await expect(wiki.body.getByTestId("wiki-item-row")).toHaveCount(1);
+    await expect(wiki.body.getByTestId("wiki-item-table")).toContainText("Ship it");
+
+    // and changed the same way, from the table where the cursor is
+    await wiki.editButton.click();
+    await wiki.bodyField.getByText("project: WLV").click();
+    await page.getByTestId("rich-text-insert-work-items").click();
+    await expect(dialog.getByTestId("wiki-items-status")).toHaveValue("open");
+    await dialog.getByTestId("wiki-items-status").selectOption("done");
+    await dialog.getByTestId("wiki-items-apply").click();
+    await wiki.saveButton.click();
+    await expect(wiki.body.getByTestId("wiki-item-table")).toContainText("No work items match.");
   });
 });

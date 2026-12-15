@@ -2,12 +2,9 @@ package wiki
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"fmt"
 	"strings"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -16,8 +13,12 @@ const assigneeSeparator = "\x1f"
 
 // embedColumns and embedTables are what a card or table of work items in a page shows, over thunderdome.project_item
 // as `i`
-const embedColumns = `i.id, i.item_key, i.title, i.project_id, st.name, st.category, ty.name,
-	COALESCE(pr.name, ''), COALESCE(sp.name, ''), COALESCE(rel.name, ''),
+const embedColumns = `i.id, i.item_key, i.title, i.project_id, st.name, st.category,
+	st.status_key, (st.organization_id IS NULL AND st.department_id IS NULL AND st.team_id IS NULL),
+	ty.name, ty.type_key, (ty.organization_id IS NULL AND ty.department_id IS NULL AND ty.team_id IS NULL),
+	COALESCE(pr.name, ''), COALESCE(pr.priority_key, ''),
+	COALESCE(pr.organization_id IS NULL AND pr.department_id IS NULL AND pr.team_id IS NULL, false),
+	COALESCE(sp.name, ''), COALESCE(rel.name, ''),
 	COALESCE((SELECT string_agg(u.name, '` + assigneeSeparator + `' ORDER BY lower(u.name), u.id)
 		FROM thunderdome.project_item_assignee a JOIN thunderdome.users u ON u.id = a.user_id
 		WHERE a.item_id = i.id), '')`
@@ -37,7 +38,8 @@ func scanEmbedded(row embedScanner) (*thunderdome.WikiEmbeddedItem, error) {
 	item := &thunderdome.WikiEmbeddedItem{}
 	var assignees string
 	if err := row.Scan(&item.ID, &item.Key, &item.Title, &item.ProjectID, &item.Status, &item.StatusCategory,
-		&item.Type, &item.Priority, &item.Sprint, &item.Release, &assignees); err != nil {
+		&item.StatusKey, &item.StatusGlobal, &item.Type, &item.TypeKey, &item.TypeGlobal, &item.Priority,
+		&item.PriorityKey, &item.PriorityGlobal, &item.Sprint, &item.Release, &assignees); err != nil {
 		return nil, err
 	}
 	item.Assignees = make([]string, 0)
@@ -59,22 +61,13 @@ func (s *Service) EmbeddedItems(ctx context.Context, wikiID string, viewerID str
 		return nil, thunderdome.ErrWikiEmbedProject
 	}
 
-	// a key two of the owner's projects share names neither
-	var projectID sql.NullString
-	err := s.DB.QueryRowContext(ctx,
-		`SELECT MIN(project.id::text) FROM thunderdome.wiki w
-		JOIN thunderdome.project ON `+ownerProjects+`
-		WHERE w.id = $1 AND lower(project.project_key) = lower($2) AND `+project.VisibleTo("$3")+`
-		HAVING COUNT(*) = 1`, wikiID, projectKey, viewerID).Scan(&projectID)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !projectID.Valid) {
-		return nil, thunderdome.ErrWikiEmbedProject
-	}
+	projectID, err := s.embedProject(ctx, wikiID, viewerID, projectKey)
 	if err != nil {
-		return nil, fmt.Errorf("get wiki embed project error: %w", err)
+		return nil, err
 	}
 
 	conditions := []string{"i.project_id = $1", "i.archived_at IS NULL"}
-	args := []any{projectID.String}
+	args := []any{projectID}
 	add := func(condition string, value string) {
 		value = strings.TrimSpace(value)
 		if value == "" {

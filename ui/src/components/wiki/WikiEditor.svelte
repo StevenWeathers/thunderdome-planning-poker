@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
+  import WikiItemsDialog from './WikiItemsDialog.svelte';
   import RichText from '../workitem/RichText.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import LL from '../../i18n/i18n-svelte';
@@ -48,6 +49,10 @@
   let busy = $state(false);
   let switching = $state(false);
   let ask = $state<{ lost: string[]; proceed: () => void } | null>(null);
+
+  // a table of work items being built from choices, for either way of writing
+  let picking = $state<{ existing: string | null; apply: (text: string) => void } | null>(null);
+  const chooseWorkItems = (existing: string | null, apply: (text: string) => void) => (picking = { existing, apply });
   // the preview of rich text, null while it isn't showing
   let shown = $state<string | null>(null);
 
@@ -305,6 +310,7 @@
         {uploadFile}
         onBusy={setBusy}
         onChange={(next: string) => (source = next)}
+        onWorkItems={chooseWorkItems}
       />
     {:else}
       <!-- kept while the preview shows, so that nothing typed or its undo history is lost -->
@@ -326,6 +332,7 @@
               {people}
               {pageLinks}
               onBusy={setBusy}
+              onWorkItems={chooseWorkItems}
               onChange={(next: string) => (html = next)}
             />
             {/key}
@@ -344,6 +351,19 @@
     {/if}
   {/key}
 </div>
+
+{#if picking}
+  <WikiItemsDialog
+    {apiPrefix}
+    {xfetch}
+    existing={picking.existing}
+    onApply={text => {
+      picking?.apply(text);
+      picking = null;
+    }}
+    onClose={() => (picking = null)}
+  />
+{/if}
 
 {#if ask}
   <DeleteConfirmation

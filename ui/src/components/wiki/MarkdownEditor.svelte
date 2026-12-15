@@ -17,9 +17,11 @@
     uploadFile?: (file: File) => Promise<{ url: string; name: string }>;
     /** tells whether uploads are still running, saving before they finish would lose them */
     onBusy?: (busy: boolean) => void;
+    /** builds a table of work items from choices: given the text of the one at the cursor, if any, and what to call with the text it is to have */
+    onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
   }
 
-  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {} }: Props = $props();
+  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems }: Props = $props();
 
   type View = 'write' | 'preview' | 'split';
 
@@ -112,11 +114,30 @@
     requestAnimationFrame(() => field?.setSelectionRange(start + added.length, start + added.length));
   }
 
-  // a table of work items starts as a fenced block with its settings, on a line of its own
-  function insertWorkItems() {
-    const start = field?.selectionStart ?? source.length;
-    const lead = start > 0 && source[start - 1] !== '\n' ? '\n' : '';
-    insert(`${lead}\`\`\`work-items\nproject: KEY\nstatus: open\ncolumns: key, title, status, assignee\n\`\`\`\n`);
+  // the fenced block of a table of work items that the cursor is in, from its opening line to the end of its closing one
+  function workItemsBlock(at: number): { start: number; end: number; text: string } | null {
+    const block = /^```work-items[ \t]*\n([\s\S]*?)^```[ \t]*(?:\n|$)/gm;
+    for (const found of source.matchAll(block)) {
+      if (at >= found.index && at <= found.index + found[0].length) {
+        return { start: found.index, end: found.index + found[0].length, text: found[1].replace(/\n$/, '') };
+      }
+    }
+
+    return null;
+  }
+
+  // a table of work items is built from choices, and goes into the text as a fenced block on a line of its own
+  function chooseWorkItems() {
+    const at = field?.selectionStart ?? source.length;
+    const existing = workItemsBlock(at);
+    onWorkItems?.(existing?.text ?? null, text => {
+      const fence = `\`\`\`work-items\n${text}\n\`\`\`\n`;
+      if (existing) {
+        change(source.slice(0, existing.start) + fence + source.slice(existing.end));
+        return;
+      }
+      insert(`${at > 0 && source[at - 1] !== '\n' ? '\n' : ''}${fence}`);
+    });
   }
 
   // images go into the text where they can, anything else is linked to
@@ -171,17 +192,19 @@
         {option.label}
       </button>
     {/each}
-    <button
-      type="button"
-      class="ms-auto rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
-      aria-label={$LL.richTextInsertWorkItems()}
-      title={$LL.richTextInsertWorkItems()}
-      disabled={view === 'preview'}
-      data-testid="wiki-insert-work-items"
-      onclick={insertWorkItems}
-    >
-      <TableProperties class="h-4 w-4" aria-hidden="true" />
-    </button>
+    {#if onWorkItems}
+      <button
+        type="button"
+        class="ms-auto rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
+        aria-label={$LL.richTextInsertWorkItems()}
+        title={$LL.richTextInsertWorkItems()}
+        disabled={view === 'preview'}
+        data-testid="wiki-insert-work-items"
+        onclick={chooseWorkItems}
+      >
+        <TableProperties class="h-4 w-4" aria-hidden="true" />
+      </button>
+    {/if}
     {#if uploadImage}
       <button
         type="button"

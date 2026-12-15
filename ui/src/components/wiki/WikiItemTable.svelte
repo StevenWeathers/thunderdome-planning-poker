@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import type { EmbedColumn, EmbedTable } from './workItemEmbeds';
+  import { embedItemName, type EmbedColumn, type EmbedTable } from './workItemEmbeds';
   import type { WikiEmbeddedItem } from '../../types/wiki';
 
   // a table of a project's work items in a page, read when the page is opened
@@ -31,7 +31,11 @@
   });
 
   function cell(item: WikiEmbeddedItem, column: EmbedColumn) {
-    return column === 'assignee' ? item.assignees.join(', ') : item[column as Exclude<EmbedColumn, 'assignee'>];
+    if (column === 'status' || column === 'type' || column === 'priority') {
+      return embedItemName(item, column, $LL);
+    }
+
+    return column === 'assignee' ? item.assignees.join(', ') : item[column as 'key' | 'title' | 'sprint' | 'release'];
   }
 
   onMount(() => {

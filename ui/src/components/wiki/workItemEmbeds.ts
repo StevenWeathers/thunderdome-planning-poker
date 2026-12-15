@@ -1,7 +1,37 @@
 import { mount, unmount } from 'svelte';
 import WikiItemCard from './WikiItemCard.svelte';
 import WikiItemTable from './WikiItemTable.svelte';
+import { itemLookupName } from '../workitem/itemLookups';
+import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { WikiLinkedItem } from '../../types/wiki';
+import type { ItemLookup, ItemLookupKind } from '../../types/workitem';
+
+/** a status, type or priority as the person reads it: a global one translated, a custom one as named */
+export function embedLookupName(
+  entry: { name: string; key: string; isGlobal: boolean },
+  kind: ItemLookupKind,
+  LL: TranslationFunctions,
+): string {
+  return itemLookupName(entry as ItemLookup, kind, LL);
+}
+
+/** the status, type or priority of an item, by what it is called to the reader */
+export function embedItemName(
+  item: WikiLinkedItem,
+  field: 'status' | 'type' | 'priority',
+  LL: TranslationFunctions,
+): string {
+  const kind = { status: 'statuses', type: 'types', priority: 'priorities' } as const;
+  if (!item[field]) {
+    return '';
+  }
+
+  return embedLookupName(
+    { name: item[field], key: item[`${field}Key`], isGlobal: item[`${field}Global`] },
+    kind[field],
+    LL,
+  );
+}
 
 /** the language of the code block that holds a table of work items, which Markdown writes as a fenced block */
 export const WORK_ITEMS_LANGUAGE = 'work-items';
@@ -107,4 +137,12 @@ export function embedWorkItems(
   }
 
   return () => restore.forEach(undo => undo());
+}
+
+/** Writes a table's settings as the text of its block, the way parseEmbed reads them. */
+export function formatEmbed(table: EmbedTable): string {
+  const lines = FILTERS.filter(name => table.query[name]).map(name => `${name}: ${table.query[name]}`);
+  lines.push(`columns: ${table.columns.join(', ')}`);
+
+  return lines.join('\n');
 }
