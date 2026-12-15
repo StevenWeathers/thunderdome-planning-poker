@@ -243,7 +243,7 @@ func TestWikiPageTransfer(t *testing.T) {
 	})
 
 	t.Run("a move trashes the pages it took, with their public links", func(t *testing.T) {
-		_, err := svc.CreatePageShare(ctx, fromWiki, runbook)
+		_, err := svc.CreatePageShare(ctx, fromWiki, runbook, false)
 		require.NoError(t, err)
 
 		id, err := svc.TransferPage(ctx, transfer(func(t *thunderdome.WikiTransfer) {

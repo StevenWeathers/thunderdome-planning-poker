@@ -944,6 +944,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			shared := prefix + "/api/shared/wiki-pages/{token}"
 			router.Handle("GET "+shared, a.handleGetSharedWikiPage())
 			router.Handle("GET "+shared+"/files/{fileId}", a.handleGetSharedWikiFile())
+			router.Handle("GET "+shared+"/pages/{pageId}", a.handleGetSharedWikiPage())
+			router.Handle("GET "+shared+"/pages/{pageId}/files/{fileId}", a.handleGetSharedWikiFile())
 		}
 		favorites := prefix + "/api/users/{userId}/wiki-favorites"
 		router.Handle("GET "+favorites,

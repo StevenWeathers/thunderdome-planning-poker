@@ -1545,7 +1545,10 @@ organization, department, team and project has one of its own. It is new and sti
   content; pages already made from it are left as they are, and the images it shows are kept.
 - Where the instance turns it on, owner admins can give a page a **public link** that anyone who has it reads without
   signing in: that page and its images only. The page is marked as public for everyone who opens it. Deleting the page
-  removes the link. Making one needs a subscription where the instance requires one.
+  removes the link. Making one needs a subscription where the instance requires one. Choose **This page and its sub
+  pages** and visitors also get the tree below the page, to move between its pages, and nothing above or outside it:
+  pages added under it later are included, pages moved out or deleted stop being served, and links in them to other
+  pages of the wiki show as plain text. **Stop sharing** ends all of it, and a new link keeps no earlier choice.
 - Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
   delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.

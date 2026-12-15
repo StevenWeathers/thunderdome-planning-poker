@@ -2262,6 +2262,12 @@ const ru: Translation = {
   wikiSharePublic: 'Публичная: любой со ссылкой может читать эту страницу',
   wikiShareUpdated: 'Обновлено {date:string}',
   wikiShareMissing: 'Страница не открыта для доступа, или ссылка удалена.',
+  wikiShareScope: 'Что открывает ссылка',
+  wikiShareScopePage: 'Эта страница',
+  wikiShareScopeSubpages: 'Эта страница и её подстраницы',
+  wikiShareSubpagesHint:
+    'Посетители могут переходить между страницами ниже этой и ничего не видят выше или вне её. Страницы, добавленные позже, включаются; перемещённые или удалённые — нет.',
+  wikiSharePages: 'Страницы по этой ссылке',
   wikiTemplates: 'Шаблоны',
   wikiTemplateNewPage: 'Новая страница из шаблона',
   wikiTemplateName: 'Название шаблона',

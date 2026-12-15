@@ -62,7 +62,7 @@ func TestWikiPageClone(t *testing.T) {
 	require.NoError(t, svc.SetPageLook(ctx, wikiID, plan, thunderdome.WikiPageLook{Icon: "🚀", Cover: "color:blue"}))
 	require.NoError(t, svc.UpdatePage(ctx, wikiID, plan, author, 1,
 		thunderdome.WikiPageInput{Title: "Plan", BodyHTML: "<p>the plan, saved again</p>"}))
-	_, err = svc.CreatePageShare(ctx, wikiID, plan)
+	_, err = svc.CreatePageShare(ctx, wikiID, plan, false)
 	require.NoError(t, err)
 	require.NoError(t, svc.AddComment(ctx, wikiID, plan, author, "<p>hm</p>", ""))
 	require.NoError(t, svc.SetPageFavorite(ctx, author, "", plan, true))

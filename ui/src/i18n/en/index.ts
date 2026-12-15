@@ -2260,6 +2260,12 @@ const en: BaseTranslation = {
   wikiSharePublic: 'Public: anyone with the link can read this page',
   wikiShareUpdated: 'Last updated {date:string}',
   wikiShareMissing: 'This page isn\’t shared, or its link has been removed.',
+  wikiShareScope: 'What the link shares',
+  wikiShareScopePage: 'This page',
+  wikiShareScopeSubpages: 'This page and its sub pages',
+  wikiShareSubpagesHint:
+    'Visitors can move between the pages below this one, and see nothing above or outside it. Pages added later are included; pages moved out or deleted are not.',
+  wikiSharePages: 'Pages in this link',
   wikiTemplates: 'Templates',
   wikiTemplateNewPage: 'New page from template',
   wikiTemplateName: 'Template name',

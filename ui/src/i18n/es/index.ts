@@ -2272,6 +2272,12 @@ const es: Translation = {
   wikiSharePublic: 'Pública: cualquiera con el enlace puede leer esta página',
   wikiShareUpdated: 'Última actualización: {date:string}',
   wikiShareMissing: 'Esta página no está compartida o su enlace se ha eliminado.',
+  wikiShareScope: 'Qué comparte el enlace',
+  wikiShareScopePage: 'Esta página',
+  wikiShareScopeSubpages: 'Esta página y sus subpáginas',
+  wikiShareSubpagesHint:
+    'Los visitantes pueden moverse entre las páginas que hay debajo de esta y no ven nada por encima ni fuera de ella. Se incluyen las páginas añadidas después; las movidas fuera o eliminadas no.',
+  wikiSharePages: 'Páginas de este enlace',
   wikiTemplates: 'Plantillas',
   wikiTemplateNewPage: 'Nueva página desde plantilla',
   wikiTemplateName: 'Nombre de la plantilla',

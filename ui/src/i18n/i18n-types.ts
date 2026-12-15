@@ -9020,6 +9020,26 @@ type RootTranslation = {
 	 */
 	wikiShareMissing: string
 	/**
+	 * W​h​a​t​ ​t​h​e​ ​l​i​n​k​ ​s​h​a​r​e​s
+	 */
+	wikiShareScope: string
+	/**
+	 * T​h​i​s​ ​p​a​g​e
+	 */
+	wikiShareScopePage: string
+	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​a​n​d​ ​i​t​s​ ​s​u​b​ ​p​a​g​e​s
+	 */
+	wikiShareScopeSubpages: string
+	/**
+	 * V​i​s​i​t​o​r​s​ ​c​a​n​ ​m​o​v​e​ ​b​e​t​w​e​e​n​ ​t​h​e​ ​p​a​g​e​s​ ​b​e​l​o​w​ ​t​h​i​s​ ​o​n​e​,​ ​a​n​d​ ​s​e​e​ ​n​o​t​h​i​n​g​ ​a​b​o​v​e​ ​o​r​ ​o​u​t​s​i​d​e​ ​i​t​.​ ​P​a​g​e​s​ ​a​d​d​e​d​ ​l​a​t​e​r​ ​a​r​e​ ​i​n​c​l​u​d​e​d​;​ ​p​a​g​e​s​ ​m​o​v​e​d​ ​o​u​t​ ​o​r​ ​d​e​l​e​t​e​d​ ​a​r​e​ ​n​o​t​.
+	 */
+	wikiShareSubpagesHint: string
+	/**
+	 * P​a​g​e​s​ ​i​n​ ​t​h​i​s​ ​l​i​n​k
+	 */
+	wikiSharePages: string
+	/**
 	 * T​e​m​p​l​a​t​e​s
 	 */
 	wikiTemplates: string
@@ -24767,6 +24787,26 @@ export type TranslationFunctions = {
 	 * This page isn’t shared, or its link has been removed.
 	 */
 	wikiShareMissing: () => LocalizedString
+	/**
+	 * What the link shares
+	 */
+	wikiShareScope: () => LocalizedString
+	/**
+	 * This page
+	 */
+	wikiShareScopePage: () => LocalizedString
+	/**
+	 * This page and its sub pages
+	 */
+	wikiShareScopeSubpages: () => LocalizedString
+	/**
+	 * Visitors can move between the pages below this one, and see nothing above or outside it. Pages added later are included; pages moved out or deleted are not.
+	 */
+	wikiShareSubpagesHint: () => LocalizedString
+	/**
+	 * Pages in this link
+	 */
+	wikiSharePages: () => LocalizedString
 	/**
 	 * Templates
 	 */

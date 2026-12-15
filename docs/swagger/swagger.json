@@ -19284,7 +19284,10 @@
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of\nthe owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -19311,6 +19314,14 @@
                         "name": "pageId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "whether the link covers the sub pages too",
+                        "name": "share",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiShareRequestBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -34699,7 +34710,10 @@
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of\nthe owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -34720,6 +34734,14 @@
                         "name": "pageId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "whether the link covers the sub pages too",
+                        "name": "share",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiShareRequestBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -52512,7 +52534,10 @@
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of\nthe owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -52533,6 +52558,14 @@
                         "name": "pageId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "whether the link covers the sub pages too",
+                        "name": "share",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiShareRequestBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -55110,7 +55143,7 @@
         },
         "/shared/wiki-pages/{token}": {
             "get": {
-                "description": "gets a page by the token of its public link, for anyone who has it. Links into the app become their\ntext, and nothing says who wrote the page.",
+                "description": "gets a page by the token of its public link, for anyone who has it. Links into the app become their\ntext, and nothing says who wrote the page. For a link that covers sub pages it also lists the pages\nbelow it, and links to those lead to them.",
                 "produces": [
                     "application/json"
                 ],
@@ -55162,6 +55195,110 @@
             }
         },
         "/shared/wiki-pages/{token}/files/{fileId}": {
+            "get": {
+                "description": "gets an image that the page of a public link shows, and no other",
+                "produces": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif",
+                    "image/webp"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Shared Wiki Page Image",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the share token",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the image ID",
+                        "name": "fileId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/shared/wiki-pages/{token}/pages/{pageId}": {
+            "get": {
+                "description": "gets a page by the token of its public link, for anyone who has it. Links into the app become their\ntext, and nothing says who wrote the page. For a link that covers sub pages it also lists the pages\nbelow it, and links to those lead to them.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Shared Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the share token",
+                        "name": "token",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SharedWikiPage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/shared/wiki-pages/{token}/pages/{pageId}/files/{fileId}": {
             "get": {
                 "description": "gets an image that the page of a public link shows, and no other",
                 "produces": [
@@ -68623,7 +68760,10 @@
                 ]
             },
             "post": {
-                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of\nthe owner only, and it must be subscribed when subscriptions are on.",
+                "description": "gives a page a link that anyone who has it can read, without signing in. It shows the page as it is\nnow saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they\nare read, so ones added later are included and ones moved out or deleted are not. A new link replaces the\nold one. Admins of the owner only, and it must be subscribed when subscriptions are on.",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
@@ -68644,6 +68784,14 @@
                         "name": "pageId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "whether the link covers the sub pages too",
+                        "name": "share",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiShareRequestBody"
+                        }
                     }
                 ],
                 "responses": {
@@ -79050,9 +79198,22 @@
                 }
             }
         },
+        "http.wikiShareRequestBody": {
+            "type": "object",
+            "properties": {
+                "subpages": {
+                    "description": "Subpages makes the link cover the pages below the page too, those added later included",
+                    "type": "boolean"
+                }
+            }
+        },
         "http.wikiShareResponse": {
             "type": "object",
             "properties": {
+                "subpages": {
+                    "description": "Subpages is whether the link covers the pages below the page too",
+                    "type": "boolean"
+                },
                 "token": {
                     "description": "Token is empty when the page has no public link",
                     "type": "string"
@@ -84005,10 +84166,42 @@
                 "icon": {
                     "type": "string"
                 },
+                "id": {
+                    "type": "string"
+                },
+                "rootId": {
+                    "description": "RootID is the page the link is to",
+                    "type": "string"
+                },
                 "title": {
                     "type": "string"
                 },
+                "tree": {
+                    "description": "Tree is the page the link is to and the pages below it, in the order they are shown, for a link that covers sub\npages. It is empty for one that doesn't.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SharedWikiPageSummary"
+                    }
+                },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SharedWikiPageSummary": {
+            "type": "object",
+            "properties": {
+                "icon": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "parentId": {
+                    "description": "ParentID is nil for the page the link is to, whatever is above it",
+                    "type": "string"
+                },
+                "title": {
                     "type": "string"
                 }
             }

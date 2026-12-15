@@ -1238,6 +1238,74 @@ test.describe("Wiki public links", { tag: ["@project"] }, () => {
     await expect(reading.getByTestId("shared-wiki-missing")).toBeVisible();
     await stranger.close();
   });
+
+  test("one link reads a page and its sub pages, and nothing outside them", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `s${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WS ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Tree Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKS', $1, $2) RETURNING id`,
+      [`Tree ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const create = async (title: string, parentId?: string) => {
+      const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+        data: { title, bodyHtml: `<p>${title} body</p>`, parentId },
+      });
+      return (await made.json()).data.id as string;
+    };
+    const home = await create("Handbook home");
+    await create("Handbook guide", home);
+    await create("Private notes");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, home);
+    await wiki.moreMenu.click();
+    await page.getByRole("button", { name: "Public link", exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("radio", { name: "This page and its sub pages" }).click();
+    await dialog.getByRole("button", { name: "Create link" }).click();
+    const link = await dialog.getByRole("textbox", { name: "Link" }).inputValue();
+
+    const stranger = await browser.newContext();
+    const reading = await stranger.newPage();
+    await reading.goto(link);
+    const tree = reading.getByRole("navigation", { name: "Pages in this link" });
+    await expect(tree.getByRole("link")).toHaveText(["Handbook home", "Handbook guide"]);
+    await expect(reading.getByText("Private notes")).toHaveCount(0);
+
+    await tree.getByRole("link", { name: "Handbook guide" }).click();
+    await expect(reading.getByTestId("shared-wiki-body")).toContainText("Handbook guide body");
+    await expect(tree.getByRole("link", { name: "Handbook guide" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    // a page added later is in it, with no new link
+    await create("Handbook later", home);
+    await reading.reload();
+    await expect(tree.getByRole("link")).toHaveText([
+      "Handbook home",
+      "Handbook guide",
+      "Handbook later",
+    ]);
+
+    await dialog.getByRole("button", { name: "Stop sharing" }).click();
+    await reading.reload();
+    await expect(reading.getByTestId("shared-wiki-missing")).toBeVisible();
+    await stranger.close();
+  });
 });
 
 test.describe("Wiki co-editing", { tag: ["@project"] }, () => {
