@@ -30,8 +30,15 @@ test.describe("Storyboard story comments", { tag: ["@storyboard"] }, () => {
     await reader.page.getByTestId("user-notifications").click();
     const dialog = reader.page.getByRole("dialog", { name: "Notifications" });
     await expect(dialog).toContainText(`${registeredPage.user.name} mentioned you`);
-    await dialog.getByRole("link", { name: /e2e comments/ }).click();
+    // the newest is first, older ones stay from earlier tries of this test
+    await dialog
+      .getByRole("link", { name: /e2e comments/ })
+      .first()
+      .click();
     await expect(reader.page.getByTestId("column-story")).toHaveCount(1);
+    // the notifications, and a story the link opens, are put away before the board is used
+    await reader.page.keyboard.press("Escape");
+    await expect(reader.page.getByRole("dialog")).toHaveCount(0);
 
     // they reply inside the thread, which the author sees without reloading
     await reader.page.getByTestId("story-comments").click();
