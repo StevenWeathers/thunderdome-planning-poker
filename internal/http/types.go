@@ -245,6 +245,7 @@ type Service struct {
 	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
 	RoadmapDataSvc             RoadmapDataSvc
+	CatalogDataSvc             CatalogDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
 	EntityLogoDataSvc EntityLogoDataSvc
 }
@@ -1460,4 +1461,17 @@ type DirectoryDataSvc interface {
 	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
 	DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error)
 	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error)
+}
+
+// CatalogDataSvc represents the interface for the service catalogs of teams, departments and organizations
+type CatalogDataSvc interface {
+	ListServices(ctx context.Context, scope thunderdome.CatalogScope, filter thunderdome.CatalogFilter) ([]*thunderdome.CatalogService, error)
+	GetService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, viewer thunderdome.ItemViewer) (*thunderdome.CatalogServiceDetail, error)
+	CreateService(ctx context.Context, scope thunderdome.CatalogScope, userID string, input thunderdome.CatalogServiceInput) (*thunderdome.CatalogService, error)
+	UpdateService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, input thunderdome.CatalogServiceInput) (*thunderdome.CatalogService, error)
+	DeleteService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string) error
+	ListCandidates(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, viewer thunderdome.ItemViewer, kind string, text string) ([]thunderdome.CatalogRelated, error)
+	AddRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, userID string, viewer thunderdome.ItemViewer, kind string, targetID string) error
+	RemoveRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, kind string, targetID string) error
+	ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]*thunderdome.CatalogService, error)
 }

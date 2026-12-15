@@ -254,6 +254,13 @@
       </a>
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/services"
+        data-testid="department-services-link"
+      >
+        {$LL.services()}
+      </a>
+      <a
+        class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/settings"
         data-testid="department-settings-link"
       >

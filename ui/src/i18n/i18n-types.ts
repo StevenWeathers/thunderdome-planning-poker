@@ -10989,6 +10989,239 @@ type RootTranslation = {
 	 */
 	roadmapsError: string
 	/**
+	 * S​e​r​v​i​c​e​s
+	 */
+	services: string
+	/**
+	 * C​r​e​a​t​e​ ​s​e​r​v​i​c​e
+	 */
+	serviceCreate: string
+	/**
+	 * E​d​i​t​ ​s​e​r​v​i​c​e
+	 */
+	serviceEdit: string
+	/**
+	 * S​e​r​v​i​c​e​ ​n​a​m​e
+	 */
+	serviceName: string
+	/**
+	 * S​e​r​v​i​c​e​ ​s​a​v​e​d​.
+	 */
+	serviceSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceSaveError: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​s​e​r​v​i​c​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	serviceExists: string
+	/**
+	 * T​h​e​ ​s​e​r​v​i​c​e​ ​i​s​ ​n​o​t​ ​v​a​l​i​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​t​e​a​m​,​ ​t​h​e​ ​l​i​n​k​s​ ​a​n​d​ ​w​h​a​t​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​.
+	 */
+	serviceInvalid: string
+	/**
+	 * C​r​e​a​t​i​n​g​ ​a​n​d​ ​c​h​a​n​g​i​n​g​ ​s​e​r​v​i​c​e​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	serviceSubscription: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​y​e​t​.
+	 */
+	servicesNone: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​m​a​t​c​h​ ​t​h​e​ ​f​i​l​t​e​r​s​.
+	 */
+	servicesNoMatch: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​s​e​r​v​i​c​e​s​.
+	 */
+	servicesError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​e​r​v​i​c​e​?​ ​W​h​a​t​ ​i​t​ ​i​s​ ​l​i​n​k​e​d​ ​t​o​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​.
+	 */
+	serviceDeleteConfirm: string
+	/**
+	 * S​e​r​v​i​c​e​ ​d​e​l​e​t​e​d​.
+	 */
+	serviceDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceDeleteError: string
+	/**
+	 * S​e​a​r​c​h​ ​s​e​r​v​i​c​e​s
+	 */
+	serviceSearch: string
+	/**
+	 * L​i​f​e​c​y​c​l​e
+	 */
+	serviceLifecycle: string
+	/**
+	 * E​x​p​e​r​i​m​e​n​t​a​l
+	 */
+	serviceLifecycleExperimental: string
+	/**
+	 * P​r​o​d​u​c​t​i​o​n
+	 */
+	serviceLifecycleProduction: string
+	/**
+	 * D​e​p​r​e​c​a​t​e​d
+	 */
+	serviceLifecycleDeprecated: string
+	/**
+	 * T​i​e​r
+	 */
+	serviceTier: string
+	/**
+	 * T​i​e​r​ ​{​t​i​e​r​}
+	 * @param {number} tier
+	 */
+	serviceTierValue: RequiredParams<'tier'>
+	/**
+	 * N​o​ ​t​i​e​r
+	 */
+	serviceTierNone: string
+	/**
+	 * A​n​y​ ​t​i​e​r
+	 */
+	serviceAnyTier: string
+	/**
+	 * A​n​y​ ​l​i​f​e​c​y​c​l​e
+	 */
+	serviceAnyLifecycle: string
+	/**
+	 * A​n​y​ ​t​e​a​m
+	 */
+	serviceAnyTeam: string
+	/**
+	 * O​w​n​i​n​g​ ​t​e​a​m
+	 */
+	serviceOwnerTeam: string
+	/**
+	 * N​o​ ​o​w​n​e​r
+	 */
+	serviceNoOwner: string
+	/**
+	 * W​i​t​h​o​u​t​ ​a​n​ ​o​w​n​e​r
+	 */
+	serviceUnowned: string
+	/**
+	 * L​a​b​e​l
+	 */
+	serviceLabel: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	serviceLabels: string
+	/**
+	 * S​e​p​a​r​a​t​e​ ​l​a​b​e​l​s​ ​w​i​t​h​ ​c​o​m​m​a​s
+	 */
+	serviceLabelsHint: string
+	/**
+	 * L​i​n​k​s
+	 */
+	serviceLinks: string
+	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	serviceLinkAdd: string
+	/**
+	 * K​i​n​d​ ​o​f​ ​l​i​n​k
+	 */
+	serviceLinkKind: string
+	/**
+	 * L​i​n​k​ ​n​a​m​e
+	 */
+	serviceLinkName: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	serviceLinkUrl: string
+	/**
+	 * R​e​p​o​s​i​t​o​r​y
+	 */
+	serviceLinkRepository: string
+	/**
+	 * D​a​s​h​b​o​a​r​d
+	 */
+	serviceLinkDashboard: string
+	/**
+	 * O​n​-​c​a​l​l
+	 */
+	serviceLinkOnCall: string
+	/**
+	 * D​o​c​u​m​e​n​t​a​t​i​o​n
+	 */
+	serviceLinkDocumentation: string
+	/**
+	 * O​t​h​e​r
+	 */
+	serviceLinkOther: string
+	/**
+	 * D​e​p​e​n​d​s​ ​o​n
+	 */
+	serviceDependsOn: string
+	/**
+	 * U​s​e​d​ ​b​y
+	 */
+	serviceUsedBy: string
+	/**
+	 * N​o​n​e
+	 */
+	serviceDependenciesNone: string
+	/**
+	 * D​e​p​e​n​d​e​n​c​y​ ​g​r​a​p​h
+	 */
+	serviceGraph: string
+	/**
+	 * R​u​n​b​o​o​k​s​ ​a​n​d​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	serviceRunbooks: string
+	/**
+	 * L​i​n​k
+	 */
+	serviceRelatedAdd: string
+	/**
+	 * L​i​n​k​e​d​ ​t​o​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceRelatedAdded: string
+	/**
+	 * U​n​l​i​n​k
+	 */
+	serviceRelatedRemove: string
+	/**
+	 * U​n​l​i​n​k​e​d​ ​f​r​o​m​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceRelatedRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​i​s​ ​l​i​n​k​e​d​.
+	 */
+	serviceRelatedError: string
+	/**
+	 * T​h​e​ ​s​e​r​v​i​c​e​ ​i​s​ ​l​i​n​k​e​d​ ​t​o​ ​a​s​ ​m​a​n​y​ ​a​s​ ​i​t​ ​c​a​n​ ​b​e​.
+	 */
+	serviceRelatedFull: string
+	/**
+	 * N​o​t​h​i​n​g​ ​l​i​n​k​e​d​.
+	 */
+	serviceRelatedNone: string
+	/**
+	 * S​e​a​r​c​h​ ​w​h​a​t​ ​t​o​ ​l​i​n​k
+	 */
+	serviceRelatedSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​t​o​ ​l​i​n​k​ ​w​a​s​ ​f​o​u​n​d​.
+	 */
+	serviceRelatedCandidatesNone: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​a​r​e​ ​l​i​n​k​e​d​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	projectServicesNone: string
+	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​o​a​d​m​a​p​.
 	 */
 	roadmapError: string
@@ -27475,6 +27708,238 @@ export type TranslationFunctions = {
 	 * Failed to load roadmaps.
 	 */
 	roadmapsError: () => LocalizedString
+	/**
+	 * Services
+	 */
+	services: () => LocalizedString
+	/**
+	 * Create service
+	 */
+	serviceCreate: () => LocalizedString
+	/**
+	 * Edit service
+	 */
+	serviceEdit: () => LocalizedString
+	/**
+	 * Service name
+	 */
+	serviceName: () => LocalizedString
+	/**
+	 * Service saved.
+	 */
+	serviceSaved: () => LocalizedString
+	/**
+	 * Failed to save the service.
+	 */
+	serviceSaveError: () => LocalizedString
+	/**
+	 * There is already a service with that name.
+	 */
+	serviceExists: () => LocalizedString
+	/**
+	 * The service is not valid. Check the team, the links and what it depends on.
+	 */
+	serviceInvalid: () => LocalizedString
+	/**
+	 * Creating and changing services needs a subscription.
+	 */
+	serviceSubscription: () => LocalizedString
+	/**
+	 * No services yet.
+	 */
+	servicesNone: () => LocalizedString
+	/**
+	 * No services match the filters.
+	 */
+	servicesNoMatch: () => LocalizedString
+	/**
+	 * Failed to load services.
+	 */
+	servicesError: () => LocalizedString
+	/**
+	 * Failed to load the service.
+	 */
+	serviceError: () => LocalizedString
+	/**
+	 * Delete this service? What it is linked to stays where it is.
+	 */
+	serviceDeleteConfirm: () => LocalizedString
+	/**
+	 * Service deleted.
+	 */
+	serviceDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the service.
+	 */
+	serviceDeleteError: () => LocalizedString
+	/**
+	 * Search services
+	 */
+	serviceSearch: () => LocalizedString
+	/**
+	 * Lifecycle
+	 */
+	serviceLifecycle: () => LocalizedString
+	/**
+	 * Experimental
+	 */
+	serviceLifecycleExperimental: () => LocalizedString
+	/**
+	 * Production
+	 */
+	serviceLifecycleProduction: () => LocalizedString
+	/**
+	 * Deprecated
+	 */
+	serviceLifecycleDeprecated: () => LocalizedString
+	/**
+	 * Tier
+	 */
+	serviceTier: () => LocalizedString
+	/**
+	 * Tier {tier}
+	 */
+	serviceTierValue: (arg: { tier: number }) => LocalizedString
+	/**
+	 * No tier
+	 */
+	serviceTierNone: () => LocalizedString
+	/**
+	 * Any tier
+	 */
+	serviceAnyTier: () => LocalizedString
+	/**
+	 * Any lifecycle
+	 */
+	serviceAnyLifecycle: () => LocalizedString
+	/**
+	 * Any team
+	 */
+	serviceAnyTeam: () => LocalizedString
+	/**
+	 * Owning team
+	 */
+	serviceOwnerTeam: () => LocalizedString
+	/**
+	 * No owner
+	 */
+	serviceNoOwner: () => LocalizedString
+	/**
+	 * Without an owner
+	 */
+	serviceUnowned: () => LocalizedString
+	/**
+	 * Label
+	 */
+	serviceLabel: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	serviceLabels: () => LocalizedString
+	/**
+	 * Separate labels with commas
+	 */
+	serviceLabelsHint: () => LocalizedString
+	/**
+	 * Links
+	 */
+	serviceLinks: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	serviceLinkAdd: () => LocalizedString
+	/**
+	 * Kind of link
+	 */
+	serviceLinkKind: () => LocalizedString
+	/**
+	 * Link name
+	 */
+	serviceLinkName: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	serviceLinkUrl: () => LocalizedString
+	/**
+	 * Repository
+	 */
+	serviceLinkRepository: () => LocalizedString
+	/**
+	 * Dashboard
+	 */
+	serviceLinkDashboard: () => LocalizedString
+	/**
+	 * On-call
+	 */
+	serviceLinkOnCall: () => LocalizedString
+	/**
+	 * Documentation
+	 */
+	serviceLinkDocumentation: () => LocalizedString
+	/**
+	 * Other
+	 */
+	serviceLinkOther: () => LocalizedString
+	/**
+	 * Depends on
+	 */
+	serviceDependsOn: () => LocalizedString
+	/**
+	 * Used by
+	 */
+	serviceUsedBy: () => LocalizedString
+	/**
+	 * None
+	 */
+	serviceDependenciesNone: () => LocalizedString
+	/**
+	 * Dependency graph
+	 */
+	serviceGraph: () => LocalizedString
+	/**
+	 * Runbooks and wiki pages
+	 */
+	serviceRunbooks: () => LocalizedString
+	/**
+	 * Link
+	 */
+	serviceRelatedAdd: () => LocalizedString
+	/**
+	 * Linked to the service.
+	 */
+	serviceRelatedAdded: () => LocalizedString
+	/**
+	 * Unlink
+	 */
+	serviceRelatedRemove: () => LocalizedString
+	/**
+	 * Unlinked from the service.
+	 */
+	serviceRelatedRemoved: () => LocalizedString
+	/**
+	 * Failed to load or change what is linked.
+	 */
+	serviceRelatedError: () => LocalizedString
+	/**
+	 * The service is linked to as many as it can be.
+	 */
+	serviceRelatedFull: () => LocalizedString
+	/**
+	 * Nothing linked.
+	 */
+	serviceRelatedNone: () => LocalizedString
+	/**
+	 * Search what to link
+	 */
+	serviceRelatedSearch: () => LocalizedString
+	/**
+	 * Nothing to link was found.
+	 */
+	serviceRelatedCandidatesNone: () => LocalizedString
+	/**
+	 * No services are linked to this project.
+	 */
+	projectServicesNone: () => LocalizedString
 	/**
 	 * Failed to load the roadmap.
 	 */

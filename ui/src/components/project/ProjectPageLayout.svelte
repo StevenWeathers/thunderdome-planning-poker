@@ -23,6 +23,7 @@
     Rocket,
     ChartGantt,
     Route,
+    Boxes,
     ListOrdered,
     ChartLine,
     ClipboardClock,
@@ -136,6 +137,13 @@
             path: `${appRoutes.projects}/${projectId}/roadmaps`,
             icon: Route,
             enabled: on('roadmaps'),
+          },
+          {
+            name: 'services',
+            label: $LL.services(),
+            path: `${appRoutes.projects}/${projectId}/services`,
+            icon: Boxes,
+            enabled: true,
           },
           {
             name: 'reports',

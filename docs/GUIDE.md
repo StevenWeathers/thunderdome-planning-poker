@@ -2584,6 +2584,37 @@ dialog is open.
 Single keys can be turned off in your profile, as described under
 [keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
 
+### Service catalog
+
+The **Service catalog** lists the services an organization, department or team runs, who owns them, what they depend on
+and the work and documents about them. It is under **Services** in the navigation of an organization or team (for a
+department, on its page), and each project lists the services linked to it under **Services**. Reading is free.
+Creating and changing services needs a subscription, where subscriptions are turned on, as for a team's or
+organization's other premium features. Deleting and unlinking are always allowed.
+
+- Everyone in the organization, department or team can read its services. Its admins create, change and delete them,
+  and link what they relate to. A service belongs to one of them and is shared by its projects.
+- A service has a name, description, lifecycle (**Experimental**, **Production** or **Deprecated**), a tier from 1 (the
+  most critical) to 4, or none, labels, an owning team and up to 20 links to its repository, dashboard, on-call,
+  documentation or elsewhere. Links must be `http` or `https` addresses. A name is unique within the owner, ignoring
+  case. The owning team has to be a team of the owner: a team's own services can only be owned by that team, and a
+  department's or organization's by a team below it.
+- **Depends on** and **Used by** are set on the service that depends on another, among the owner's services, up to 50
+  of them. A service can't depend on itself. The service's page lists both sides and draws a graph, with the services
+  that use it on the left and those it depends on on the right. Selecting a service in the graph opens it.
+- **Projects**, **Runbooks and wiki pages**, **Work items** and **Releases** link a service to what concerns it. Choose
+  **Link**, search, and pick one. The choices are those within the owner that you can open, so a wiki page you can't
+  read, or a project you aren't in, isn't offered and isn't shown to others who can't open it either. A service can be
+  linked to 200 of each. Unlinking, or deleting the service, doesn't change what was linked.
+- Search the list by name or description, and filter by owning team, tier, lifecycle and label. **Without an owner**
+  lists the services no team owns.
+- A project's **Services** page lists the services linked to it. It only shows those of a team, department or
+  organization you are in, so a collaborator from outside doesn't see them.
+
+![Service catalog list with filters](img/service-catalog-list.png)
+
+![A service with its links, dependency graph and linked work](img/service-catalog-detail.png)
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see
