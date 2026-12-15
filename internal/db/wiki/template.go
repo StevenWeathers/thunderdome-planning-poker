@@ -102,3 +102,31 @@ func (s *Service) DeleteTemplate(ctx context.Context, wikiID string, templateID 
 
 	return nil
 }
+
+// UpdateTemplate changes one of the wiki's templates to the name and body, which is rendered and sanitized as a page's
+// is. Pages made from it are left as they are.
+func (s *Service) UpdateTemplate(ctx context.Context, wikiID string, templateID string, name string,
+	input thunderdome.WikiPageInput,
+) error {
+	body, _, err := s.RenderPage(input)
+	if err != nil {
+		return err
+	}
+
+	result, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.wiki_template SET name = $3, format = $4, markdown = $5, body_html = $6
+		WHERE wiki_id = $1 AND id = $2`,
+		wikiID, templateID, name, input.Format, input.Markdown, body)
+	var pgErr *pgconn.PgError
+	switch {
+	case errors.As(err, &pgErr) && pgErr.Code == "23505":
+		return thunderdome.ErrWikiTemplateNameTaken
+	case err != nil:
+		return fmt.Errorf("update wiki template error: %w", err)
+	}
+	if n, err := result.RowsAffected(); err == nil && n == 0 {
+		return thunderdome.ErrWikiTemplateNotFound
+	}
+
+	return nil
+}

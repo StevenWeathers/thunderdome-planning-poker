@@ -48,4 +48,75 @@ describe('wiki page templates', () => {
     await screen.getByRole('button', { name: 'Delete', exact: true }).click();
     expect(xfetch).toHaveBeenCalledWith('/api/teams/1/wiki/templates/t', { method: 'DELETE' });
   });
+
+  describe('editing', () => {
+    const markdown = { ...notes, format: 'markdown', markdown: '# Hi', bodyHtml: '<h1>Hi</h1>' };
+
+    function setupEdit(fail?: number) {
+      const xfetch = vi.fn((path: string, options?: any) => {
+        if (options?.method === 'PUT') {
+          return fail ? Promise.reject([new Error('failed'), { status: fail }]) : ok({ id: 't', name: 'x' });
+        }
+        return ok(path.endsWith('/t') ? markdown : [notes]);
+      });
+      const notifications = { danger: vi.fn(), success: vi.fn() };
+      render(WikiTemplates, {
+        path: '/api/teams/1/wiki/templates',
+        page: null,
+        isAdmin: true,
+        disabled: false,
+        apiPrefix: '/api/teams/1',
+        xfetch: xfetch as any,
+        notifications: notifications as any,
+        onUse: vi.fn(),
+      });
+
+      return { xfetch, notifications };
+    }
+
+    async function open() {
+      await screen.getByText('Templates', { exact: true }).click();
+      await screen.getByRole('button', { name: 'Edit template Retro notes' }).click();
+    }
+
+    it('changes the name and the body, written as the template was', async () => {
+      const { xfetch, notifications } = setupEdit();
+      await open();
+
+      await expect.element(screen.getByRole('textbox', { name: 'Template name' })).toHaveValue('Retro notes');
+      await expect.element(screen.getByTestId('wiki-markdown')).toHaveValue('# Hi');
+      await screen.getByRole('textbox', { name: 'Template name' }).fill('Retro');
+      await screen.getByTestId('wiki-markdown').fill('# Hello');
+      await screen.getByTestId('wiki-template-edit-save').click();
+
+      await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Template saved.'));
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/1/wiki/templates/t', {
+        method: 'PUT',
+        body: { name: 'Retro', format: 'markdown', bodyHtml: '', markdown: '# Hello' },
+      });
+      // the list is read again, and the dialog is gone
+      await expect.element(screen.getByTestId('wiki-template-edit-save')).not.toBeInTheDocument();
+    });
+
+    it('keeps the dialog open and says why when the name is taken', async () => {
+      const { notifications } = setupEdit(409);
+      await open();
+
+      await screen.getByTestId('wiki-template-edit-save').click();
+
+      await vi.waitFor(() =>
+        expect(notifications.danger).toHaveBeenCalledWith('A template with that name already exists.'),
+      );
+      await expect.element(screen.getByTestId('wiki-template-edit-save')).toBeVisible();
+    });
+
+    it('says when it could not be saved', async () => {
+      const { notifications } = setupEdit(500);
+      await open();
+
+      await screen.getByTestId('wiki-template-edit-save').click();
+
+      await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith("Couldn't save the template."));
+    });
+  });
 });

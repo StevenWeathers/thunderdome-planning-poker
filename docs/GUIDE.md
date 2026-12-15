@@ -1528,7 +1528,8 @@ organization, department, team and project has one of its own. It is new and sti
   `[@Name](mention:their-user-id)`. Whoever a save newly mentions is notified, and emailed if they choose to be emailed
   about mentions.
 - Owner admins can save a page as a template from **Templates** beside the page tree, up to 50 a wiki, and anyone who
-  writes can start a new page from one. Saving templates needs a subscription where the instance requires one.
+  writes can start a new page from one. Saving templates needs a subscription where the instance requires one. The pencil beside a template opens it in the page editor, in rich text or Markdown, to change its name and
+  content; pages already made from it are left as they are, and the images it shows are kept.
 - Where the instance turns it on, owner admins can give a page a **public link** that anyone who has it reads without
   signing in: that page and its images only. The page is marked as public for everyone who opens it. Deleting the page
   removes the link. Making one needs a subscription where the instance requires one.

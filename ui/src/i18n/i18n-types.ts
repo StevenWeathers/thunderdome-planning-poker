@@ -8925,6 +8925,27 @@ type RootTranslation = {
 	 */
 	wikiTemplateDeleteError: string
 	/**
+	 * E​d​i​t​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	wikiTemplateEdit: RequiredParams<'name'>
+	/**
+	 * E​d​i​t​ ​t​e​m​p​l​a​t​e
+	 */
+	wikiTemplateEditTitle: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d​.
+	 */
+	wikiTemplateUpdated: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​.
+	 */
+	wikiTemplateUpdateError: string
+	/**
+	 * A​ ​t​e​m​p​l​a​t​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	wikiTemplateNameTaken: string
+	/**
 	 * I​c​o​n​ ​a​n​d​ ​c​o​v​e​r
 	 */
 	wikiLook: string
@@ -24458,6 +24479,26 @@ export type TranslationFunctions = {
 	 * Couldn't delete the template.
 	 */
 	wikiTemplateDeleteError: () => LocalizedString
+	/**
+	 * Edit template {name}
+	 */
+	wikiTemplateEdit: (arg: { name: string }) => LocalizedString
+	/**
+	 * Edit template
+	 */
+	wikiTemplateEditTitle: () => LocalizedString
+	/**
+	 * Template saved.
+	 */
+	wikiTemplateUpdated: () => LocalizedString
+	/**
+	 * Couldn't save the template.
+	 */
+	wikiTemplateUpdateError: () => LocalizedString
+	/**
+	 * A template with that name already exists.
+	 */
+	wikiTemplateNameTaken: () => LocalizedString
 	/**
 	 * Icon and cover
 	 */

@@ -989,6 +989,54 @@ test.describe("Wiki templates", { tag: ["@project"] }, () => {
     await expect(wiki.title).toHaveText("Monday");
     await expect(wiki.body).toContainText("What is in the way");
   });
+
+  test("a saved template is renamed and rewritten, and new pages start from the new one", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `n${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WN ${run}`, `wiki-template-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Template Edit Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKN', $1, $2) RETURNING id`,
+      [`Template Edit ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Standup", format: "markdown", markdown: "What is in the way" },
+    });
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, (await made.json()).data.id);
+    await page.getByTestId("wiki-templates").getByText("Templates", { exact: true }).click();
+    await page.getByRole("button", { name: "Save this page as a template" }).click();
+    await page.getByRole("button", { name: "Edit template Standup" }).click();
+
+    await page
+      .getByRole("dialog")
+      .getByRole("textbox", { name: "Template name" })
+      .fill("Weekly standup");
+    await page.getByTestId("wiki-markdown").fill("What did you ship?");
+    await page.getByTestId("wiki-template-edit-save").click();
+    await expect(page.getByTestId("wiki-template-edit-save")).toHaveCount(0);
+
+    await expect(page.getByRole("button", { name: "Edit template Weekly standup" })).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "New page from template" })
+      .selectOption({ label: "Weekly standup" });
+    await wiki.titleField.fill("Monday");
+    await wiki.saveButton.click();
+
+    await expect(wiki.title).toHaveText("Monday");
+    await expect(wiki.body).toContainText("What did you ship?");
+    await expect(wiki.body).not.toContainText("What is in the way");
+  });
 });
 
 test.describe("Wiki comments", { tag: ["@project"] }, () => {

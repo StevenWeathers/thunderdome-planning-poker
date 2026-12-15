@@ -77,10 +77,10 @@ type wikiPageCloneRequestBody struct {
 // The wiki handlers serve every owner of a wiki: a project, a team, a department or an organization. Each is made
 // with the name of the path value holding the owner's ID.
 
-// wikiBodyPath matches the routes that save, preview or convert a page or upload an image, which take a larger body than other JSON
+// wikiBodyPath matches the routes that save a page or template, preview or convert a page or upload an image, which take a larger body than other JSON
 // requests and apply their own limits after confirming who is asking
 var wikiBodyPath = regexp.MustCompile(`^/api/(projects/[^/]+|teams/[^/]+|organizations/[^/]+(?:/departments/[^/]+)?(?:/teams/[^/]+)?)` +
-	`/wiki/(pages|pages/[^/]+|preview|convert|files|attachments|import/confluence)$`)
+	`/wiki/(pages|pages/[^/]+|templates/[^/]+|preview|convert|files|attachments|import/confluence)$`)
 
 // wikiUpload is what a request to a wiki carries that may be larger than other requests
 type wikiUpload int
@@ -1500,6 +1500,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+templates, member(s.handleGetWikiTemplates(pathName)))
 	router.Handle("POST "+templates, admin(s.handleWikiTemplateCreate(pathName)))
 	router.Handle("GET "+templates+"/{templateId}", member(s.handleGetWikiTemplate(pathName)))
+	router.Handle("PUT "+templates+"/{templateId}", admin(s.handleWikiTemplateUpdate(pathName)))
 	router.Handle("DELETE "+templates+"/{templateId}", admin(s.handleWikiTemplateDelete(pathName)))
 	router.Handle("GET "+trash, member(s.handleGetWikiTrash(pathName)))
 	router.Handle("POST "+trash+"/{pageId}/restore", member(s.handleWikiPageRestore(pathName)))

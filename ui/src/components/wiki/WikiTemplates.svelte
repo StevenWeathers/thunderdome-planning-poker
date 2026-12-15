@@ -1,11 +1,13 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Trash2 } from '@lucide/svelte';
+  import { Pencil, Trash2 } from '@lucide/svelte';
+  import WikiTemplateEdit from './WikiTemplateEdit.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
+  import type { UploadedFile } from '../../types/wiki';
 
   interface Template {
     id: string;
@@ -23,14 +25,20 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     onUse: (template: any) => void;
+    /** what editing a template needs, which is what writing a page does */
+    apiPrefix?: string;
+    uploadImage?: (file: File) => Promise<string>;
+    uploadFile?: (file: File) => Promise<UploadedFile>;
   }
 
-  let { path, page, isAdmin, disabled, xfetch, notifications, onUse }: Props = $props();
+  let { path, page, isAdmin, disabled, xfetch, notifications, onUse, apiPrefix = '', uploadImage, uploadFile }: Props =
+    $props();
 
   let templates = $state.raw<Template[]>([]);
   let name = $state('');
   let saving = $state(false);
   let deleting = $state.raw<Template | null>(null);
+  let editing = $state.raw<Template | null>(null);
 
   const data = (url: string, options?: Parameters<ApiClient>[1]) =>
     xfetch(url, options).then(res => res.json().then((result: any) => result.data));
@@ -121,6 +129,16 @@
         {#each templates as template (template.id)}
           <li class="flex items-center justify-between gap-2 py-0.5">
             <span class="min-w-0 break-words">{template.name}</span>
+            <span class="flex shrink-0 items-center">
+              <button
+                type="button"
+                class="rounded p-1 text-gray-500 hover:text-blue-600 disabled:opacity-40 dark:text-gray-400 dark:hover:text-sky-400"
+                aria-label={$LL.wikiTemplateEdit({ name: template.name })}
+                title={$LL.edit()}
+                onclick={() => (editing = template)}
+              >
+                <Pencil class="h-4 w-4" aria-hidden="true" />
+              </button>
             <button
               type="button"
               class="rounded p-1 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
@@ -130,6 +148,7 @@
             >
               <Trash2 class="h-4 w-4" aria-hidden="true" />
             </button>
+            </span>
           </li>
         {/each}
       </ul>
@@ -150,6 +169,20 @@
       </form>
     {/if}
   </details>
+{/if}
+
+{#if editing}
+  <WikiTemplateEdit
+    {path}
+    template={editing}
+    {apiPrefix}
+    {xfetch}
+    {notifications}
+    {uploadImage}
+    {uploadFile}
+    onSaved={load}
+    onClose={() => (editing = null)}
+  />
 {/if}
 
 {#if deleting}
