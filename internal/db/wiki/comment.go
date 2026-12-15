@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/google/uuid"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/comment"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
@@ -25,6 +27,7 @@ func (s *Service) comments(moderator bool) *comment.Thread {
 		Reactions: "thunderdome.wiki_page_comment_reaction",
 		On:        "page_id",
 		Targets:   "thunderdome.wiki_page",
+		Extra:     []string{"anchor_quote", "anchor_prefix", "anchor_suffix"},
 		InScope:   "t.wiki_id = {scope} AND t.deleted_at IS NULL",
 		Moderates: moderates,
 		Mentioned: thunderdome.NotificationTypeWikiCommentMentioned,
@@ -58,9 +61,12 @@ func (s *Service) ListComments(ctx context.Context, wikiID string, pageID string
 
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT c.id, c.user_id, COALESCE(u.name, ''), COALESCE(u.email, ''), COALESCE(u.avatar, ''),
-			COALESCE(u.picture, ''), c.comment, c.created_date, c.updated_date, c.parent_id
+			COALESCE(u.picture, ''), c.comment, c.created_date, c.updated_date, c.parent_id,
+			c.anchor_quote, COALESCE(c.anchor_prefix, ''), COALESCE(c.anchor_suffix, ''),
+			c.resolved_at, COALESCE(ru.name, '')
 		FROM thunderdome.wiki_page_comment c
 		JOIN thunderdome.users u ON u.id = c.user_id
+		LEFT JOIN thunderdome.users ru ON ru.id = c.resolved_by
 		WHERE c.page_id = $1 ORDER BY c.created_date, c.id`, pageID)
 	if err != nil {
 		return nil, fmt.Errorf("list wiki comments error: %w", err)
@@ -71,10 +77,15 @@ func (s *Service) ListComments(ctx context.Context, wikiID string, pageID string
 	byID := make(map[string]*thunderdome.WikiComment)
 	for rows.Next() {
 		c := &thunderdome.WikiComment{Reactions: make([]*thunderdome.WikiCommentReaction, 0)}
-		var email string
+		var email, prefix, suffix string
+		var quote sql.NullString
 		if err := rows.Scan(&c.ID, &c.UserID, &c.UserName, &email, &c.Avatar, &c.PictureURL, &c.Comment,
-			&c.CreatedDate, &c.UpdatedDate, &c.ParentID); err != nil {
+			&c.CreatedDate, &c.UpdatedDate, &c.ParentID, &quote, &prefix, &suffix, &c.ResolvedAt,
+			&c.ResolvedByName); err != nil {
 			return nil, fmt.Errorf("scan wiki comment error: %w", err)
+		}
+		if quote.Valid && quote.String != "" {
+			c.Anchor = &thunderdome.WikiCommentAnchor{Quote: quote.String, Prefix: prefix, Suffix: suffix}
 		}
 		c.GravatarHash = db.CreateGravatarHash(email)
 		comments = append(comments, c)
@@ -115,7 +126,23 @@ func (s *Service) ListComments(ctx context.Context, wikiID string, pageID string
 func (s *Service) AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string,
 	parentID string,
 ) error {
-	if err := s.comments(false).Add(ctx, wikiID, pageID, userID, html, parentID); err != nil {
+	return s.AddAnchoredComment(ctx, wikiID, pageID, userID, html, parentID, nil)
+}
+
+// AddAnchoredComment is AddComment about the text of the page that the anchor quotes, which a reply has no use for as it
+// is part of its thread
+func (s *Service) AddAnchoredComment(ctx context.Context, wikiID string, pageID string, userID string, html string,
+	parentID string, anchor *thunderdome.WikiCommentAnchor,
+) error {
+	anchor, err := anchor.Normalize()
+	if err != nil || (anchor != nil && parentID != "") {
+		return thunderdome.ErrWikiCommentInvalid
+	}
+	var extra []any
+	if anchor != nil {
+		extra = []any{anchor.Quote, anchor.Prefix, anchor.Suffix}
+	}
+	if err := s.comments(false).Add(ctx, wikiID, pageID, userID, html, parentID, extra...); err != nil {
 		return err
 	}
 	mentioned := notification.Mentioned(html, thunderdome.CommentMaxMentions)
@@ -150,4 +177,49 @@ func (s *Service) AddCommentReaction(ctx context.Context, wikiID string, userID 
 // DeleteCommentReaction removes the user's own reaction
 func (s *Service) DeleteCommentReaction(ctx context.Context, wikiID string, userID string, reactionID string) error {
 	return s.comments(false).Unreact(ctx, wikiID, userID, reactionID)
+}
+
+// ResolveComment marks the thread a comment starts as done by the user, or open again. Anyone who can write the wiki
+// may, as they may all comment there, and a reply isn't a thread.
+func (s *Service) ResolveComment(ctx context.Context, wikiID string, userID string, commentID string,
+	resolved bool,
+) error {
+	if _, err := uuid.Parse(commentID); err != nil {
+		return thunderdome.ErrWikiCommentNotFound
+	}
+	var result sql.Result
+	var err error
+	if resolved {
+		result, err = s.DB.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page_comment c SET resolved_at = NOW(), resolved_by = $3
+			FROM thunderdome.wiki_page p
+			WHERE c.id = $2 AND p.id = c.page_id AND p.wiki_id = $1 AND p.deleted_at IS NULL
+				AND c.parent_id IS NULL AND c.resolved_at IS NULL`, wikiID, commentID, userID)
+	} else {
+		result, err = s.DB.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page_comment c SET resolved_at = NULL, resolved_by = NULL
+			FROM thunderdome.wiki_page p
+			WHERE c.id = $2 AND p.id = c.page_id AND p.wiki_id = $1 AND p.deleted_at IS NULL
+				AND c.parent_id IS NULL AND c.resolved_at IS NOT NULL`, wikiID, commentID)
+	}
+	if err != nil {
+		return fmt.Errorf("resolve wiki comment error: %w", err)
+	}
+	if rows, err := result.RowsAffected(); err != nil {
+		return fmt.Errorf("resolve wiki comment error: %w", err)
+	} else if rows == 0 {
+		// one already in the state asked for is as good as done, one that isn't there or is a reply isn't
+		var found bool
+		if err := s.DB.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.wiki_page_comment c JOIN thunderdome.wiki_page p ON p.id = c.page_id
+				WHERE c.id = $2 AND p.wiki_id = $1 AND p.deleted_at IS NULL AND c.parent_id IS NULL)`,
+			wikiID, commentID).Scan(&found); err != nil {
+			return fmt.Errorf("find wiki comment error: %w", err)
+		}
+		if !found {
+			return thunderdome.ErrWikiCommentNotFound
+		}
+	}
+
+	return nil
 }

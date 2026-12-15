@@ -2586,6 +2586,18 @@ definitions:
       maxFileBytes:
         type: integer
     type: object
+  http.wikiCommentAnchorRequestBody:
+    properties:
+      prefix:
+        maxLength: 64
+        type: string
+      quote:
+        maxLength: 500
+        type: string
+      suffix:
+        maxLength: 64
+        type: string
+    type: object
   http.wikiCommentReactionRequestBody:
     properties:
       reaction:
@@ -2596,6 +2608,11 @@ definitions:
     type: object
   http.wikiCommentRequestBody:
     properties:
+      anchor:
+        allOf:
+        - $ref: '#/definitions/http.wikiCommentAnchorRequestBody'
+        description: Anchor is the text of the page the comment is about, left out
+          for one about the page as a whole
       comment:
         type: string
       parentId:
@@ -2604,6 +2621,11 @@ definitions:
         type: string
     required:
     - comment
+    type: object
+  http.wikiCommentResolveRequestBody:
+    properties:
+      resolved:
+        type: boolean
     type: object
   http.wikiConnectionImportBody:
     properties:
@@ -7623,6 +7645,11 @@ definitions:
     type: object
   thunderdome.WikiComment:
     properties:
+      anchor:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WikiCommentAnchor'
+        description: Anchor is the text of the page the thread is about, nil for one
+          about the page as a whole
       avatar:
         type: string
       comment:
@@ -7645,11 +7672,27 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.WikiCommentReaction'
         type: array
+      resolvedAt:
+        description: ResolvedAt is when the thread was marked done, nil while it is
+          open. Only the comment that starts a thread has it.
+        type: string
+      resolvedByName:
+        description: ResolvedByName is who did, empty when their account is gone
+        type: string
       updated_date:
         type: string
       user_id:
         type: string
       user_name:
+        type: string
+    type: object
+  thunderdome.WikiCommentAnchor:
+    properties:
+      prefix:
+        type: string
+      quote:
+        type: string
+      suffix:
         type: string
     type: object
   thunderdome.WikiCommentReaction:
@@ -19398,6 +19441,61 @@ paths:
       summary: Delete Wiki Page Comment Reaction
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who
+        can write the wiki may. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the ID of the comment that starts the thread
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: whether the thread is resolved
+        in: body
+        name: resolved
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Wiki Page Comment Thread
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -29142,6 +29240,57 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Wiki Page Comment Reaction
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who
+        can write the wiki may. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the ID of the comment that starts the thread
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: whether the thread is resolved
+        in: body
+        name: resolved
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Wiki Page Comment Thread
       tags:
       - wiki
   /organizations/{orgId}/wiki/convert:
@@ -40507,6 +40656,57 @@ paths:
       summary: Delete Wiki Page Comment Reaction
       tags:
       - wiki
+  /projects/{projectId}/wiki/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who
+        can write the wiki may. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the ID of the comment that starts the thread
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: whether the thread is resolved
+        in: body
+        name: resolved
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Wiki Page Comment Thread
+      tags:
+      - wiki
   /projects/{projectId}/wiki/convert:
     post:
       description: write a rich text body as Markdown
@@ -50645,6 +50845,57 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Delete Wiki Page Comment Reaction
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/comments/{commentId}/resolved:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who
+        can write the wiki may. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the ID of the comment that starts the thread
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: whether the thread is resolved
+        in: body
+        name: resolved
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiCommentResolveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Resolve Wiki Page Comment Thread
       tags:
       - wiki
   /teams/{teamId}/wiki/convert:

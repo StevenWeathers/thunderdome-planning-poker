@@ -8900,6 +8900,69 @@ type RootTranslation = {
 	 */
 	wikiCommentError: string
 	/**
+	 * R​e​s​o​l​v​e
+	 */
+	wikiCommentResolve: string
+	/**
+	 * R​e​o​p​e​n
+	 */
+	wikiCommentReopen: string
+	/**
+	 * R​e​s​o​l​v​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	wikiCommentResolvedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * R​e​s​o​l​v​e​d​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	wikiCommentResolvedOn: RequiredParams<'date'>
+	/**
+	 * S​h​o​w​ ​c​o​m​m​e​n​t​ ​t​h​r​e​a​d​s
+	 */
+	wikiCommentFilter: string
+	/**
+	 * A​l​l
+	 */
+	wikiCommentFilterAll: string
+	/**
+	 * O​p​e​n
+	 */
+	wikiCommentFilterOpen: string
+	/**
+	 * R​e​s​o​l​v​e​d
+	 */
+	wikiCommentFilterResolved: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​c​o​m​m​e​n​t​ ​t​h​r​e​a​d​s​.
+	 */
+	wikiCommentsNoOpen: string
+	/**
+	 * N​o​ ​r​e​s​o​l​v​e​d​ ​c​o​m​m​e​n​t​ ​t​h​r​e​a​d​s​.
+	 */
+	wikiCommentsNoResolved: string
+	/**
+	 * T​h​e​ ​t​e​x​t​ ​t​h​i​s​ ​c​o​m​m​e​n​t​ ​w​a​s​ ​a​b​o​u​t​ ​h​a​s​ ​c​h​a​n​g​e​d​ ​o​r​ ​b​e​e​n​ ​r​e​m​o​v​e​d​.
+	 */
+	wikiCommentUnanchored: string
+	/**
+	 * S​h​o​w​ ​i​n​ ​p​a​g​e
+	 */
+	wikiCommentShowInPage: string
+	/**
+	 * C​o​m​m​e​n​t​ ​o​n​ ​s​e​l​e​c​t​i​o​n
+	 */
+	wikiCommentOnSelection: string
+	/**
+	 * C​o​m​m​e​n​t​i​n​g​ ​o​n​ ​t​h​e​ ​t​e​x​t
+	 */
+	wikiCommentAbout: string
+	/**
+	 * T​h​e​ ​t​e​x​t​ ​t​h​i​s​ ​c​o​m​m​e​n​t​ ​i​s​ ​a​b​o​u​t
+	 */
+	wikiCommentQuoteLabel: string
+	/**
 	 * P​u​b​l​i​c​ ​l​i​n​k
 	 */
 	wikiShare: string
@@ -24588,6 +24651,66 @@ export type TranslationFunctions = {
 	 * Couldn't save the comment.
 	 */
 	wikiCommentError: () => LocalizedString
+	/**
+	 * Resolve
+	 */
+	wikiCommentResolve: () => LocalizedString
+	/**
+	 * Reopen
+	 */
+	wikiCommentReopen: () => LocalizedString
+	/**
+	 * Resolved by {name} on {date}
+	 */
+	wikiCommentResolvedBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Resolved on {date}
+	 */
+	wikiCommentResolvedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Show comment threads
+	 */
+	wikiCommentFilter: () => LocalizedString
+	/**
+	 * All
+	 */
+	wikiCommentFilterAll: () => LocalizedString
+	/**
+	 * Open
+	 */
+	wikiCommentFilterOpen: () => LocalizedString
+	/**
+	 * Resolved
+	 */
+	wikiCommentFilterResolved: () => LocalizedString
+	/**
+	 * No open comment threads.
+	 */
+	wikiCommentsNoOpen: () => LocalizedString
+	/**
+	 * No resolved comment threads.
+	 */
+	wikiCommentsNoResolved: () => LocalizedString
+	/**
+	 * The text this comment was about has changed or been removed.
+	 */
+	wikiCommentUnanchored: () => LocalizedString
+	/**
+	 * Show in page
+	 */
+	wikiCommentShowInPage: () => LocalizedString
+	/**
+	 * Comment on selection
+	 */
+	wikiCommentOnSelection: () => LocalizedString
+	/**
+	 * Commenting on the text
+	 */
+	wikiCommentAbout: () => LocalizedString
+	/**
+	 * The text this comment is about
+	 */
+	wikiCommentQuoteLabel: () => LocalizedString
 	/**
 	 * Public link
 	 */

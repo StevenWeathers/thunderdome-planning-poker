@@ -1237,6 +1237,8 @@
         <WikiComments
           path="{apiPrefix}/wiki"
           pageId={page.id}
+          bodyRoot={shownBody}
+          bodyHtml={page.bodyHtml}
           {canWrite}
           {isAdmin}
           {xfetch}

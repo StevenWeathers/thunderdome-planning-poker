@@ -1147,6 +1147,55 @@ test.describe("Wiki comments", { tag: ["@project"] }, () => {
 
     await expect(comments.getByTestId("comment-reply-item")).toContainText("Yes");
   });
+
+  test("comment on selected text, resolve the thread and filter", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `r${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WR ${run}`, `wiki-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Resolve Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WKR', $1, $2) RETURNING id`,
+      [`Resolve ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const made = await page.request.post(`/api/projects/${rows[0].id}/wiki/pages`, {
+      data: { title: "Launch plan", bodyHtml: "<p>Friday</p>" },
+    });
+    const pageId = (await made.json()).data.id;
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id, pageId);
+
+    await wiki.body.getByText("Friday").click({ clickCount: 3 });
+    await page.getByTestId("wiki-comment-on-selection").click();
+    const comments = page.getByTestId("wiki-comments");
+    await comments
+      .getByTestId("wiki-comment-anchored-form")
+      .getByRole("textbox")
+      .fill("Is Friday final?");
+    await comments.getByRole("button", { name: "Post comment" }).click();
+    await expect(comments.getByTestId("comment-anchor")).toContainText("Friday");
+
+    await comments.getByTestId("comment-resolve").click();
+    await expect(comments.getByTestId("comment-resolved")).toContainText("Resolved by");
+    await comments.getByTestId("wiki-comment-filter-open").click();
+    await expect(comments.getByTestId("comment-thread")).toHaveCount(0);
+    await comments.getByTestId("wiki-comment-filter-resolved").click();
+    await expect(comments.getByTestId("comment-thread")).toHaveCount(1);
+
+    await comments.getByTestId("comment-resolve").click();
+    await comments.getByTestId("wiki-comment-filter-open").click();
+    await expect(comments.getByTestId("comment-thread")).toHaveCount(1);
+    await expect(comments.getByTestId("comment-resolved")).toHaveCount(0);
+  });
 });
 
 test.describe("Wiki public links", { tag: ["@project"] }, () => {

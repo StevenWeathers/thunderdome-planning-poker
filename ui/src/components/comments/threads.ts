@@ -9,6 +9,11 @@ export type ThreadedComment = {
   /** the comment this replies to, empty for one that starts a thread */
   parent_id?: string | null;
   reactions?: { id: string; reaction: string; user_id: string }[];
+  /** the text of a page the thread is about, where comments can be */
+  anchor?: { quote: string; prefix: string; suffix: string } | null;
+  /** when the thread was marked done, for the comment that starts it */
+  resolvedAt?: string | null;
+  resolvedByName?: string;
 };
 
 export type CommentThread<T extends ThreadedComment = ThreadedComment> = { comment: T; replies: T[] };

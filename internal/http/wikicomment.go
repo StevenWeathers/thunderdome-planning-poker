@@ -1,11 +1,27 @@
 package http
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
 
 type wikiCommentRequestBody struct {
 	Comment string `json:"comment" validate:"required"`
 	// ParentID is the comment this replies to, left out for one that starts a thread and ignored when editing
 	ParentID string `json:"parentId" validate:"omitempty,uuid"`
+	// Anchor is the text of the page the comment is about, left out for one about the page as a whole
+	Anchor *wikiCommentAnchorRequestBody `json:"anchor" validate:"omitempty"`
+}
+
+type wikiCommentAnchorRequestBody struct {
+	Quote  string `json:"quote" validate:"max=500"`
+	Prefix string `json:"prefix" validate:"max=64"`
+	Suffix string `json:"suffix" validate:"max=64"`
+}
+
+type wikiCommentResolveRequestBody struct {
+	Resolved bool `json:"resolved"`
 }
 
 type wikiCommentReactionRequestBody struct {
@@ -138,7 +154,8 @@ func (s *Service) handleWikiCommentCreate(pathName string) http.HandlerFunc {
 		}
 
 		s.wikiCommentDone(w, r, "create wiki comment",
-			s.WikiDataSvc.AddComment(r.Context(), target.wikiID, target.id, target.userID, body.Comment, body.ParentID))
+			s.WikiDataSvc.AddAnchoredComment(r.Context(), target.wikiID, target.id, target.userID, body.Comment, body.ParentID,
+				body.anchor()))
 	}
 }
 
@@ -281,5 +298,54 @@ func (s *Service) handleWikiCommentReactionDelete(pathName string) http.HandlerF
 
 		s.wikiCommentDone(w, r, "delete wiki comment reaction",
 			s.WikiDataSvc.DeleteCommentReaction(r.Context(), target.wikiID, target.userID, target.id))
+	}
+}
+
+// anchor is the text the comment is about, nil when it is about the page
+func (b *wikiCommentRequestBody) anchor() *thunderdome.WikiCommentAnchor {
+	if b.Anchor == nil {
+		return nil
+	}
+
+	return &thunderdome.WikiCommentAnchor{Quote: b.Anchor.Quote, Prefix: b.Anchor.Prefix, Suffix: b.Anchor.Suffix}
+}
+
+// handleWikiCommentResolve marks the thread a comment starts as done, or open again
+//
+//	@Summary		Resolve Wiki Page Comment Thread
+//	@Description	marks the thread that starts with a comment as resolved, or reopens it, showing who and when. Anyone who
+//	@Description	can write the wiki may. Viewers can't.
+//	@Tags			wiki
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId		path		string							false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string							false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string							false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string							false	"the department ID, for a department's wiki"
+//	@Param			commentId		path		string							true	"the ID of the comment that starts the thread"
+//	@Param			resolved		body		wikiCommentResolveRequestBody	true	"whether the thread is resolved"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/comments/{commentId}/resolved [put]
+//	@Router			/teams/{teamId}/wiki/comments/{commentId}/resolved [put]
+//	@Router			/organizations/{orgId}/wiki/comments/{commentId}/resolved [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/comments/{commentId}/resolved [put]
+func (s *Service) handleWikiCommentResolve(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		target, ok := s.wikiCommentRequest(w, r, pathName, "commentId")
+		if !ok {
+			return
+		}
+		var body wikiCommentResolveRequestBody
+		if !s.wikiBody(w, r, &body) {
+			return
+		}
+
+		s.wikiCommentDone(w, r, "resolve wiki comment",
+			s.WikiDataSvc.ResolveComment(r.Context(), target.wikiID, target.userID, target.id, body.Resolved))
 	}
 }
