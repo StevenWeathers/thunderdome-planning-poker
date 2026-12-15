@@ -262,7 +262,10 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 	if err != nil {
 		return "", err
 	}
-	s.notifyMentioned(ctx, id, userID, 1, body)
+	mentioned := s.notifyMentioned(ctx, id, userID, 1, body)
+	s.autoWatch(ctx, id, []string{userID})
+	// those mentioned were told of that already
+	s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageUpdated, id, userID, false, mentioned)
 	s.saveItemLinks(ctx, id, body)
 	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageCreated, id, userID)
 
@@ -302,7 +305,10 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 		}
 		return thunderdome.ErrWikiPageChanged
 	}
-	s.notifyMentioned(ctx, pageID, userID, version+1, body)
+	mentioned := s.notifyMentioned(ctx, pageID, userID, version+1, body)
+	s.autoWatch(ctx, pageID, []string{userID})
+	// those mentioned were told of that already
+	s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageUpdated, pageID, userID, false, mentioned)
 	s.saveItemLinks(ctx, pageID, body)
 	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageUpdated, pageID, userID)
 
@@ -313,6 +319,7 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, userID string, parentID *string,
 	position int,
 ) error {
+	var moved bool
 	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
 		if err := requireParent(ctx, tx, wikiID, parentID); err != nil {
 			return err
@@ -366,6 +373,7 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, us
 		samePlace := (from == nil) == (parentID == nil) && (from == nil || *from == *parentID) &&
 			slices.Index(before, pageID) == at
 		if !samePlace {
+			moved = true
 			if _, err := tx.ExecContext(ctx,
 				`UPDATE thunderdome.wiki_page SET change_kind = 'moved', changed_by = NULLIF($3, '')::uuid,
 					changed_at = CURRENT_TIMESTAMP
@@ -379,6 +387,9 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, us
 	})
 	if err == nil {
 		s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageMoved, pageID, userID)
+		if moved {
+			s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageMoved, pageID, userID, false)
+		}
 	}
 
 	return err
@@ -432,6 +443,7 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 	})
 	if err == nil {
 		s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageDeleted, pageID, userID)
+		s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageDeleted, pageID, userID, true)
 	}
 
 	return err

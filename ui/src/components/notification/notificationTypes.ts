@@ -126,6 +126,11 @@ export const notificationTypes: Record<string, NotificationType> = {
   WIKI_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_MENTIONED: wikiPage((LL, actor) => LL.notificationItemMentioned({ actor })),
   WIKI_COMMENT_REPLY: wikiPage((LL, actor) => LL.notificationItemReply({ actor })),
+  // changes to a wiki page the person watches
+  WIKI_PAGE_UPDATED: wikiPage((LL, actor) => LL.notificationWikiPageUpdated({ actor })),
+  WIKI_PAGE_COMMENTED: wikiPage((LL, actor) => LL.notificationWikiPageCommented({ actor })),
+  WIKI_PAGE_MOVED: wikiPage((LL, actor) => LL.notificationWikiPageMoved({ actor })),
+  WIKI_PAGE_DELETED: wikiPage((LL, actor) => LL.notificationWikiPageDeleted({ actor })),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

@@ -18,6 +18,8 @@
     watched: boolean;
     replies: boolean;
     roadmaps: boolean;
+    wiki: boolean;
+    wikiAutoWatch: boolean;
     retros: boolean;
   };
 
@@ -35,6 +37,13 @@
         { key: 'replies', label: () => $LL.itemEmailReplies() },
         { key: 'watched', label: () => $LL.itemEmailWatched() },
         { key: 'roadmaps', label: () => $LL.itemEmailRoadmaps() },
+      ],
+    },
+    {
+      title: () => $LL.itemEmailGroupWiki(),
+      choices: [
+        { key: 'wiki', label: () => $LL.itemEmailWiki() },
+        { key: 'wikiAutoWatch', label: () => $LL.itemEmailWikiAutoWatch() },
       ],
     },
     {

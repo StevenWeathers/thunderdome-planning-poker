@@ -74023,6 +74023,205 @@ const docTemplate = `{
                 ]
             }
         },
+        "/users/{userId}/wiki-watches": {
+            "get": {
+                "description": "get the pages a user watches, of every wiki, those they can still read",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get User Wiki Watches",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiPageWatchEntry"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/users/{userId}/wiki-watches/{pageId}": {
+            "put": {
+                "description": "starts the user watching a page, to be notified when it is saved, commented on, moved or deleted, and\nwith includeChildren the pages under it too. DELETE stops watching. Viewers can.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Watch Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether to watch the pages under it too",
+                        "name": "watch",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiWatchRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "starts the user watching a page, to be notified when it is saved, commented on, moved or deleted, and\nwith includeChildren the pages under it too. DELETE stops watching. Viewers can.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Watch Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether to watch the pages under it too",
+                        "name": "watch",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiWatchRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/users/{userId}/work-items": {
             "get": {
                 "description": "get the active work items assigned to, reported by or watched by a user, across the projects they can\nopen",
@@ -78578,6 +78777,15 @@ const docTemplate = `{
                 }
             }
         },
+        "http.wikiWatchRequestBody": {
+            "type": "object",
+            "properties": {
+                "includeChildren": {
+                    "description": "IncludeChildren is whether the pages under the page are watched too",
+                    "type": "boolean"
+                }
+            }
+        },
         "integration.Descriptor": {
             "type": "object",
             "properties": {
@@ -80543,6 +80751,14 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "watched": {
+                    "type": "boolean"
+                },
+                "wiki": {
+                    "description": "Wiki is the changes to the wiki pages a person watches",
+                    "type": "boolean"
+                },
+                "wikiAutoWatch": {
+                    "description": "WikiAutoWatch is whether a person starts watching the wiki pages they write, comment on or are mentioned in",
                     "type": "boolean"
                 }
             }
@@ -85748,6 +85964,20 @@ const docTemplate = `{
                 },
                 "version": {
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.WikiPageWatchEntry": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "includeChildren": {
+                    "type": "boolean"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },

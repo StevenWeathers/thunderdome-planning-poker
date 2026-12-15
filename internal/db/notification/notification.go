@@ -120,7 +120,7 @@ func (s *Service) GetUserNotifications(
 			WHEN n.type = ANY($18::text[]) THEN ($3::boolean OR NOT EXISTS (
 					SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki w ON w.id = wp.wiki_id
 					WHERE wp.id = n.reference_id AND w.project_id IS NOT NULL))
-				AND `+wikiAudience("u", "n.user_id", "n.reference_id")+`
+				AND `+wikiNoticeAudience("n.type", "u", "n.user_id", "n.reference_id")+`
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i

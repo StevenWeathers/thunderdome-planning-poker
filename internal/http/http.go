@@ -952,6 +952,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiFavorite(true)))))
 		router.Handle("DELETE "+favorites+"/{pageId}",
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiFavorite(false)))))
+		watches := prefix + "/api/users/{userId}/wiki-watches"
+		router.Handle("GET "+watches,
+			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserWikiWatches()))))
+		router.Handle("PUT "+watches+"/{pageId}",
+			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiWatch(true)))))
+		router.Handle("DELETE "+watches+"/{pageId}",
+			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiWatch(false)))))
 		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId",
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })

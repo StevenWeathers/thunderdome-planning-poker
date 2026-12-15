@@ -559,6 +559,76 @@ test.describe("Wiki mentions", { tag: ["@project", "@notifications"] }, () => {
   });
 });
 
+test.describe("Wiki page watching", { tag: ["@project"] }, () => {
+  test("a watcher is notified when the page is saved, and is not told of their own saves", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `w${uniqueSuffix()}`;
+    const author = await seeder.createUser(`WA ${run}`, `wiki-wa-${run}@thunderdome.dev`);
+    const watcher = await seeder.createUser(`WW ${run}`, `wiki-ww-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = ANY($1::uuid[])", [
+      [author.id, watcher.id],
+    ]);
+    const team = await seeder.createUserTeam(`Watch Team ${run}`, author.id);
+    await seeder.addUserToTeam(watcher.id, team.id, "MEMBER");
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WWT', $1, $2) RETURNING id`,
+      [`Watching ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(author.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+    const made = await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+      data: { title: "Runbook", bodyHtml: "<p>Restart it</p>" },
+    });
+    const pageId = (await made.json()).data.id;
+
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+    await login.goto();
+    await login.login(watcher.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, pageId);
+    await page.getByTestId("wiki-more").click();
+    await page.getByTestId("wiki-watch").click();
+    await page.getByTestId("wiki-more").click();
+    await expect(page.getByTestId("wiki-unwatch")).toBeVisible();
+
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+    await login.goto();
+    await login.login(author.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+    const saved = await page.request.put(`/api/projects/${projectId}/wiki/pages/${pageId}`, {
+      data: { title: "Runbook", bodyHtml: "<p>Restart it twice</p>", version: 1 },
+    });
+    expect(saved.ok()).toBeTruthy();
+    // the one who saved wasn't told, though they watch the page they wrote
+    await page.getByTestId("user-notifications").click();
+    await expect(page.getByRole("dialog", { name: "Notifications" })).not.toContainText("Runbook");
+
+    await page.context().clearCookies();
+    await page.evaluate(() => localStorage.clear());
+    await login.goto();
+    await login.login(watcher.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    await page.getByTestId("user-notifications").click();
+    const notice = page.getByRole("dialog", { name: "Notifications" });
+    await expect(notice).toContainText(`WA ${run} saved changes to a wiki page you watch`);
+    await notice.getByRole("link", { name: /Runbook/ }).click();
+
+    await expect(wiki.title).toHaveText("Runbook");
+  });
+});
+
 test.describe("Wiki page links", { tag: ["@project"] }, () => {
   test("are made by typing [[, followed, and listed on the page linked to", async ({
     page,

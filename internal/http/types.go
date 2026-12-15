@@ -1365,6 +1365,9 @@ type WikiDataSvc interface {
 	// UpdateTemplate changes a template to the name and body, rendered as a page's is
 	UpdateTemplate(ctx context.Context, wikiID string, templateID string, name string, input thunderdome.WikiPageInput) error
 	DeleteTemplate(ctx context.Context, wikiID string, templateID string) error
+	// ListWatchedPages and SetPageWatch are the pages a person is told of changes to, with those under them when chosen
+	ListWatchedPages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageWatchEntry, error)
+	SetPageWatch(ctx context.Context, userID string, viewerID string, pageID string, watch thunderdome.WikiPageWatch) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error
 	SearchPages(ctx context.Context, viewerID string, search string, limit int, offset int) (

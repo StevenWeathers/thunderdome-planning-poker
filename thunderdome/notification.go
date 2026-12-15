@@ -34,11 +34,18 @@ const (
 	NotificationTypeWikiMentioned          = "WIKI_MENTIONED"
 	NotificationTypeWikiCommentMentioned   = "WIKI_COMMENT_MENTIONED"
 	NotificationTypeWikiCommentReply       = "WIKI_COMMENT_REPLY"
+	// the changes to a wiki page its watchers are told of
+	NotificationTypeWikiPageUpdated   = "WIKI_PAGE_UPDATED"
+	NotificationTypeWikiPageCommented = "WIKI_PAGE_COMMENTED"
+	NotificationTypeWikiPageMoved     = "WIKI_PAGE_MOVED"
+	NotificationTypeWikiPageDeleted   = "WIKI_PAGE_DELETED"
 )
 
 // WikiNotificationTypes are the notifications about a wiki page, which their reference ID names
 var WikiNotificationTypes = []string{
 	NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned, NotificationTypeWikiCommentReply,
+	NotificationTypeWikiPageUpdated, NotificationTypeWikiPageCommented, NotificationTypeWikiPageMoved,
+	NotificationTypeWikiPageDeleted,
 }
 
 // ProjectNotificationTypes are the notifications about a project, which their reference ID names
@@ -71,6 +78,7 @@ const (
 	ItemEmailWatched   = "watched"
 	ItemEmailReplies   = "replies"
 	ItemEmailRoadmaps  = "roadmaps"
+	ItemEmailWiki      = "wiki"
 )
 
 // ItemEmailGroup is the preference that decides whether a work item notification of the type is emailed.
@@ -87,6 +95,9 @@ func ItemEmailGroup(notificationType string) string {
 		return ItemEmailReplies
 	case NotificationTypeRoadmapHealth:
 		return ItemEmailRoadmaps
+	case NotificationTypeWikiPageUpdated, NotificationTypeWikiPageCommented, NotificationTypeWikiPageMoved,
+		NotificationTypeWikiPageDeleted:
+		return ItemEmailWiki
 	default:
 		return ItemEmailWatched
 	}
@@ -100,6 +111,10 @@ type ItemEmailPreferences struct {
 	Replies   bool `json:"replies"`
 	// Roadmaps is the status updates of the roadmaps a person follows or administers
 	Roadmaps bool `json:"roadmaps"`
+	// Wiki is the changes to the wiki pages a person watches
+	Wiki bool `json:"wiki"`
+	// WikiAutoWatch is whether a person starts watching the wiki pages they write, comment on or are mentioned in
+	WikiAutoWatch bool `json:"wikiAutoWatch"`
 	// Retros is the overview emailed when a retro the person joined is completed
 	Retros bool `json:"retros"`
 }

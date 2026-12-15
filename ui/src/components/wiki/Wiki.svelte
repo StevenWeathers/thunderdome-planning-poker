@@ -2,7 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { ArrowDown, ArrowUp, ImagePlus,
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
-    Globe,
+    Globe, Bell, BellOff, BellPlus,
     Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiTemplates from './WikiTemplates.svelte';
@@ -129,6 +129,19 @@
       .then((result: { id: string }[]) => (favorites = result.map(other => other.id)))
       // the wiki works without them, so there is nothing to say
       .catch(() => (favorites = null));
+  });
+
+  // the pages this person watches, of every wiki, and whether each is with the pages under it, null until known
+  let watches = $state.raw<Record<string, boolean> | null>(null);
+  const watchesPath = $derived(`/api/users/${$user.id}/wiki-watches`);
+  $effect(() => {
+    const path = watchesPath;
+    data(path)
+      .then((result: { id: string; includeChildren: boolean }[]) => {
+        watches = Object.fromEntries(result.map(other => [other.id, other.includeChildren]));
+      })
+      // the wiki works without them, so there is nothing to say
+      .catch(() => (watches = null));
   });
 
   // whether the icon and cover are being chosen
@@ -678,6 +691,20 @@
       .catch(() => notifications.danger($LL.wikiFavoriteError()));
   }
 
+  function setWatch(id: string, watching: boolean, includeChildren = false) {
+    xfetch(`${watchesPath}/${id}`, watching ? { method: 'PUT', body: { includeChildren } } : { method: 'DELETE' })
+      .then(() => {
+        const next = { ...watches };
+        if (watching) {
+          next[id] = includeChildren;
+        } else {
+          delete next[id];
+        }
+        watches = next;
+      })
+      .catch(() => notifications.danger($LL.wikiWatchError()));
+  }
+
   function moveOut() {
     const parent = pages?.find(other => other.id === page?.parentId);
     if (!parent) {
@@ -795,7 +822,35 @@
     },
   ]);
 
+  const watchActions = $derived.by(() => {
+    if (!watches || !page) {
+      return [];
+    }
+    const id = page.id;
+    const watching = id in watches;
+
+    return [
+      ...(!watching
+        ? [{ label: $LL.wikiWatch(), icon: Bell, testId: 'wiki-watch', onclick: () => setWatch(id, true) }]
+        : []),
+      ...(hasSubpages && !(watching && watches[id])
+        ? [
+            {
+              label: $LL.wikiWatchWithChildren(),
+              icon: BellPlus,
+              testId: 'wiki-watch-children',
+              onclick: () => setWatch(id, true, true),
+            },
+          ]
+        : []),
+      ...(watching
+        ? [{ label: $LL.wikiUnwatch(), icon: BellOff, testId: 'wiki-unwatch', onclick: () => setWatch(id, false) }]
+        : []),
+    ];
+  });
+
   const moreActions = $derived([
+    ...watchActions,
     ...(canWrite
       ? [{ label: $LL.wikiLook(), icon: ImagePlus, testId: 'wiki-look', onclick: () => (dressing = !dressing) }]
       : []),

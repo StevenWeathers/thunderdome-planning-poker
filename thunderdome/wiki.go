@@ -353,3 +353,17 @@ type WikiExportFile struct {
 	ContentType string `json:"contentType"`
 	Size        int64  `json:"size"`
 }
+
+// WikiPageWatchEntry is a page a person watches
+type WikiPageWatchEntry struct {
+	ID              string `json:"id"`
+	Title           string `json:"title"`
+	IncludeChildren bool   `json:"includeChildren"`
+}
+
+// WikiPageWatch is whether a person watches a page, to be told when it is saved, commented on, moved or deleted, and
+// whether the pages under it are watched too
+type WikiPageWatch struct {
+	Watching        bool `json:"watching"`
+	IncludeChildren bool `json:"includeChildren"`
+}

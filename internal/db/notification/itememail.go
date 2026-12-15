@@ -15,14 +15,19 @@ import (
 // back after being down, doesn't send what is no longer news
 const itemEmailMaxAge = "24 hours"
 
+// wikiSaveQuietWindow is how long a wiki page must go without another save before its watchers are emailed of them.
+// A newer save replaces the notice and starts the wait again, so a live editing session or a run of saves sends one.
+const wikiSaveQuietWindow = "5 minutes"
+
 // GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
 func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
-	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Retros: true}
+	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Wiki: true,
+		WikiAutoWatch: true, Retros: true}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT assigned, mentioned, watched, replies, roadmaps, retros FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		`SELECT assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
 		userID,
-	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Retros)
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Wiki, &prefs.WikiAutoWatch, &prefs.Retros)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
 	}
@@ -35,11 +40,12 @@ func (s *Service) SetItemEmailPreferences(
 	ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
 ) error {
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, retros)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		ON CONFLICT (user_id) DO UPDATE SET assigned = EXCLUDED.assigned, mentioned = EXCLUDED.mentioned,
-			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, retros = EXCLUDED.retros, updated_date = NOW()`,
-		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps, prefs.Retros,
+			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, wiki = EXCLUDED.wiki,
+			wiki_auto_watch = EXCLUDED.wiki_auto_watch, retros = EXCLUDED.retros, updated_date = NOW()`,
+		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps, prefs.Wiki, prefs.WikiAutoWatch, prefs.Retros,
 	); err != nil {
 		return fmt.Errorf("set item email preferences error: %w", err)
 	}
@@ -63,6 +69,7 @@ func (s *Service) ItemEmailClaim(
 				WHERE email_pending AND type = ANY($4::text[]) AND email_attempts < $1
 					AND read_date IS NULL AND dismissed_date IS NULL
 					AND created_date > NOW() - $5::interval
+					AND (type <> $13 OR created_date < NOW() - $14::interval)
 					AND (email_last_attempt_date IS NULL OR email_last_attempt_date < NOW() - email_attempts * $2::interval)
 				ORDER BY created_date LIMIT $3
 				FOR UPDATE SKIP LOCKED
@@ -95,7 +102,7 @@ func (s *Service) ItemEmailClaim(
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
 					OR `+OwnerReader("c.user_id")+`))
-				OR (wp.id IS NOT NULL AND `+wikiAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (wp.id IS NOT NULL AND `+wikiNoticeAudience("c.type", "u", "c.user_id", "c.reference_id")+`)
 				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
@@ -106,10 +113,13 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
-			thunderdome.NotificationTypeWikiCommentReply), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
+			thunderdome.NotificationTypeWikiPageCommented, thunderdome.NotificationTypeWikiPageMoved,
+			thunderdome.NotificationTypeWikiPageDeleted), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
+		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)

@@ -174,7 +174,8 @@ func wikiPagePath(n thunderdome.QueuedItemEmail) string {
 	}
 }
 
-// sendWikiNotification emails a person about being mentioned in a wiki page or its comments, or replied to there
+// sendWikiNotification emails a person about being mentioned in a wiki page or its comments, replied to there, or a
+// change to a page they watch
 func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 	actor := n.Actor
 	if actor == "" {
@@ -186,6 +187,14 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 		summary = "%s mentioned you in a comment on the wiki page %s."
 	case thunderdome.NotificationTypeWikiCommentReply:
 		summary = "%s replied to your comment on the wiki page %s."
+	case thunderdome.NotificationTypeWikiPageUpdated:
+		summary = "%s saved changes to the wiki page %s, which you watch."
+	case thunderdome.NotificationTypeWikiPageCommented:
+		summary = "%s commented on the wiki page %s, which you watch."
+	case thunderdome.NotificationTypeWikiPageMoved:
+		summary = "%s moved the wiki page %s, which you watch."
+	case thunderdome.NotificationTypeWikiPageDeleted:
+		summary = "%s deleted the wiki page %s, which you watch."
 	}
 	emailBody, err := s.generateBody(
 		hermes.Body{

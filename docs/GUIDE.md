@@ -135,7 +135,7 @@ dismiss them.
 Work item notifications (assigned, mentioned, replies and changes to items you watch), parking lot topics assigned to you, mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
-five work item and roadmap kinds you want by email. They are all on until you turn them off. Only a verified email
+kinds you want by email, among them changes to the [wiki](#wiki) pages you watch. They are all on until you turn them off. Only a verified email
 address is emailed, each email links to the work item and to those choices, and one that couldn't be sent is tried again
 a few times.
 
@@ -1489,6 +1489,13 @@ organization, department, team and project has one of its own. It is new and sti
 - Arrange pages with the **Organize** menu above a page, which has: up and down among its neighbors, in under the one above, or out a level.
   **Move to…** puts a page, and the pages below it, under any other page of the wiki or at the top, last among the pages
   there. A page can't go under itself or one of its own subpages.
+- **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
+  in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
+  ones added later. Only people who can still read the page are told, and never the one who made the change. A run of
+  saves replaces its notice, and is emailed once the page has been quiet for five minutes. You start watching the pages
+  you write, comment on or are mentioned in, unless you turn **Watch the wiki pages I write, comment on or am mentioned
+  in** off on the **Notifications** tab of your [Profile](#profile); stopping watching a page is kept. Emailing these
+  changes has its own choice there, **Changes to wiki pages I watch**.
 - **Clone page** copies a page to just after it, under the same parent, named "Copy of" and its title unless you choose
   another. The copy has the page's content, icon and cover, and starts its own history. Comments, favorites and the
   public link aren't copied, and no one is notified of mentions again. Tick **Also clone the pages below it** to copy
