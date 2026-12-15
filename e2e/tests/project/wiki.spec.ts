@@ -15,6 +15,78 @@ const pixel = Buffer.from(
 const password = "kentRules!";
 
 test.describe("Project wiki", { tag: ["@project"] }, () => {
+  test("pages are cloned beside themselves and moved to any place in the tree", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `c${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WC ${run}`, `wiki-clone-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Clone Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WCL', $1, $2) RETURNING id`,
+      [`Wiki Clone ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+    await wiki.addSubpageButton.click();
+    await wiki.write("Onboarding", "Your first day");
+    await wiki.addPageButton.click();
+    await wiki.write("Decisions", "What we decided");
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Onboarding", "Decisions"]);
+
+    // the copy follows the page, with those below it
+    await wiki.link("Handbook").click();
+    await wiki.clone("Copy of Handbook", true);
+    await expect(wiki.body).toContainText("How we work");
+    await expect(wiki.treeLinks).toHaveText([
+      "Handbook",
+      "Onboarding",
+      "Copy of Handbook",
+      "Onboarding",
+      "Decisions",
+    ]);
+
+    // a page goes under a page far from it, last among the pages there
+    await wiki.link("Decisions").click();
+    await wiki.moveTo("Handbook");
+    await expect(wiki.treeLinks).toHaveText([
+      "Handbook",
+      "Onboarding",
+      "Decisions",
+      "Copy of Handbook",
+      "Onboarding",
+    ]);
+    await page.reload();
+    await expect(wiki.treeLinks).toHaveText([
+      "Handbook",
+      "Onboarding",
+      "Decisions",
+      "Copy of Handbook",
+      "Onboarding",
+    ]);
+
+    // and back to the top
+    await wiki.moveTo();
+    await expect(wiki.treeLinks).toHaveText([
+      "Handbook",
+      "Onboarding",
+      "Copy of Handbook",
+      "Onboarding",
+      "Decisions",
+    ]);
+  });
+
   test("pages are written, nested, saved over and deleted", async ({ page, testDatabase }) => {
     const { seeder, pool } = testDatabase;
     const run = `w${uniqueSuffix()}`;

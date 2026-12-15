@@ -66,6 +66,13 @@ type wikiPageMoveRequestBody struct {
 	Position int     `json:"position" validate:"min=0"`
 }
 
+type wikiPageCloneRequestBody struct {
+	// Title is the copy's, "Copy of" and the page's own when empty
+	Title string `json:"title"`
+	// IncludeChildren copies the pages below it as well
+	IncludeChildren bool `json:"includeChildren"`
+}
+
 // The wiki handlers serve every owner of a wiki: a project, a team, a department or an organization. Each is made
 // with the name of the path value holding the owner's ID.
 
@@ -608,6 +615,60 @@ func (s *Service) handleWikiPageMove(pathName string) http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleWikiPageClone copies a page within its wiki
+//
+//	@Summary		Clone Wiki Page
+//	@Description	copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+//	@Description	those of the pages below it when asked. The copy starts its own history, and has none of the original's
+//	@Description	comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+//	@Description	and archived projects are read only.
+//	@Tags			wiki
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string						true	"the project ID"
+//	@Param			pageId		path		string						true	"the page ID"
+//	@Param			clone		body		wikiPageCloneRequestBody	true	"the copy"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.WikiPage}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/pages/{pageId}/clone [post]
+//	@Router			/teams/{teamId}/wiki/pages/{pageId}/clone [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/clone [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/clone [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/clone [post]
+//	@Router			/organizations/{orgId}/wiki/pages/{pageId}/clone [post]
+func (s *Service) handleWikiPageClone(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, pageID, ok := s.wikiPage(w, r, pathName)
+		if !ok {
+			return
+		}
+		var body wikiPageCloneRequestBody
+		if !s.decodeValid(w, r, &body) {
+			return
+		}
+		ctx := r.Context()
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+
+		cloneID, err := s.WikiDataSvc.ClonePage(ctx, wikiID, pageID, userID, body.Title, body.IncludeChildren)
+		if err != nil {
+			s.wikiFailure(w, r, "clone wiki page", err)
+			return
+		}
+		page, err := s.WikiDataSvc.GetPage(ctx, wikiID, cloneID)
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki page", err)
+			return
+		}
+
+		s.sendWikiPage(w, r, page)
 	}
 }
 
@@ -1391,6 +1452,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+pages+"/{pageId}", member(s.handleGetWikiPage(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/position", member(s.handleWikiPageMove(pathName)))
+	router.Handle("POST "+pages+"/{pageId}/clone", member(s.handleWikiPageClone(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/appearance", member(s.handleWikiPageLook(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))

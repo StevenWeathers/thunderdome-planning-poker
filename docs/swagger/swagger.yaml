@@ -2631,6 +2631,15 @@ definitions:
       bodyHtml:
         type: string
     type: object
+  http.wikiPageCloneRequestBody:
+    properties:
+      includeChildren:
+        description: IncludeChildren copies the pages below it as well
+        type: boolean
+      title:
+        description: Title is the copy's, "Copy of" and the page's own when empty
+        type: string
+    type: object
   http.wikiPageCreateRequestBody:
     properties:
       bodyHtml:
@@ -17799,6 +17808,64 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+        those of the pages below it when asked. The copy starts its own history, and has none of the original's
+        comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+        and archived projects are read only.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the copy
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -19424,6 +19491,64 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+        those of the pages below it when asked. The copy starts its own history, and has none of the original's
+        comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+        and archived projects are read only.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the copy
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/comments:
@@ -26775,6 +26900,64 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+        those of the pages below it when asked. The copy starts its own history, and has none of the original's
+        comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+        and archived projects are read only.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the copy
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -28428,6 +28611,64 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+        those of the pages below it when asked. The copy starts its own history, and has none of the original's
+        comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+        and archived projects are read only.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the copy
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/comments:
@@ -39437,6 +39678,69 @@ paths:
       summary: Set Wiki Page Icon and Cover
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+        those of the pages below it when asked. The copy starts its own history, and has none of the original's
+        comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+        and archived projects are read only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the copy
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Wiki Page
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/comments:
     get:
       description: gets what has been said about a page, oldest first, each with its
@@ -49179,6 +49483,64 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Icon and Cover
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/clone:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        copies a page to just after it, under the same parent, with its body, format, icon and cover, and
+        those of the pages below it when asked. The copy starts its own history, and has none of the original's
+        comments, favorites or public link. Without a title it is named "Copy of" and the page's own. Viewers
+        and archived projects are read only.
+      parameters:
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the copy
+        in: body
+        name: clone
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageCloneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clone Wiki Page
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/comments:

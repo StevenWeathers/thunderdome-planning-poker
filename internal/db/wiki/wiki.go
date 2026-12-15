@@ -341,17 +341,22 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, pa
 			return err
 		}
 		ids = slices.DeleteFunc(ids, func(id string) bool { return id == pageID })
-		ids = slices.Insert(ids, max(0, min(position, len(ids))), pageID)
-		for i, id := range ids {
-			if _, err := tx.ExecContext(ctx,
-				`UPDATE thunderdome.wiki_page SET position = $3 WHERE wiki_id = $1 AND id = $2`, wikiID, id, i,
-			); err != nil {
-				return fmt.Errorf("order wiki pages error: %w", err)
-			}
-		}
 
-		return nil
+		return setOrder(ctx, tx, wikiID, slices.Insert(ids, max(0, min(position, len(ids))), pageID))
 	})
+}
+
+// setOrder gives the pages, which share a parent, the positions of their place in the list
+func setOrder(ctx context.Context, tx *sql.Tx, wikiID string, ids []string) error {
+	for i, id := range ids {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page SET position = $3 WHERE wiki_id = $1 AND id = $2`, wikiID, id, i,
+		); err != nil {
+			return fmt.Errorf("order wiki pages error: %w", err)
+		}
+	}
+
+	return nil
 }
 
 // DeletePage moves a page and those below it to the trash. Unless they are an admin, all of them have to be ones the

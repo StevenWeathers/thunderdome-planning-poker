@@ -8,6 +8,8 @@ export class ProjectWikiPage {
   readonly addSubpageButton: Locator;
   readonly editButton: Locator;
   readonly deleteButton: Locator;
+  readonly cloneButton: Locator;
+  readonly moveToButton: Locator;
   readonly saveButton: Locator;
   readonly titleField: Locator;
   readonly bodyField: Locator;
@@ -23,6 +25,8 @@ export class ProjectWikiPage {
     this.addSubpageButton = page.getByTestId("wiki-add-subpage");
     this.editButton = page.getByTestId("wiki-edit");
     this.deleteButton = page.getByTestId("wiki-delete");
+    this.cloneButton = page.getByTestId("wiki-clone");
+    this.moveToButton = page.getByTestId("wiki-move-to");
     this.saveButton = page.getByTestId("wiki-save");
     this.titleField = page.getByTestId("wiki-title");
     this.bodyField = page.getByRole("textbox", { name: "Page content" });
@@ -41,6 +45,29 @@ export class ProjectWikiPage {
     await this.page.keyboard.type(body);
     await this.saveButton.click();
     await expect(this.title).toHaveText(title);
+  }
+
+  // clones the page being read, with those below it when asked, and waits for the copy to open
+  async clone(title: string, withChildren = false) {
+    await this.cloneButton.click();
+    await this.page.getByLabel("Title of the copy").fill(title);
+    if (withChildren) {
+      await this.page.getByText("Also clone the pages below it").click();
+    }
+    await this.page.getByTestId("wiki-clone-submit").click();
+    await expect(this.title).toHaveText(title);
+  }
+
+  // moves the page being read, and those below it, under another, or to the top without a title
+  async moveTo(title?: string) {
+    await this.moveToButton.click();
+    const places = this.page.getByTestId("wiki-move-places");
+    if (title) {
+      await places.getByRole("button", { name: title, exact: true }).click();
+    } else {
+      await this.page.getByTestId("wiki-move-top").click();
+    }
+    await expect(places).toHaveCount(0);
   }
 
   link(title: string) {
