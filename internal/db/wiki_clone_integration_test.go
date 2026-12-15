@@ -257,7 +257,7 @@ func TestWikiPageMoveAcrossTheTree(t *testing.T) {
 	create(&other, "Existing")
 
 	t.Run("a page deep in the tree goes under one far from it, with those below it", func(t *testing.T) {
-		require.NoError(t, svc.MovePage(ctx, wikiID, b, &other, 99))
+		require.NoError(t, svc.MovePage(ctx, wikiID, b, "", &other, 99))
 
 		assert.Equal(t, other, parentOf(b))
 		assert.Equal(t, b, parentOf(c), "those below it go along")
@@ -274,10 +274,10 @@ func TestWikiPageMoveAcrossTheTree(t *testing.T) {
 	})
 
 	t.Run("it can go to the top, and never under what is below it", func(t *testing.T) {
-		require.NoError(t, svc.MovePage(ctx, wikiID, b, nil, 0))
+		require.NoError(t, svc.MovePage(ctx, wikiID, b, "", nil, 0))
 		assert.Empty(t, parentOf(b))
 		assert.Equal(t, b, parentOf(c))
 
-		assert.ErrorIs(t, svc.MovePage(ctx, wikiID, b, &c, 0), thunderdome.ErrWikiParentInvalid)
+		assert.ErrorIs(t, svc.MovePage(ctx, wikiID, b, "", &c, 0), thunderdome.ErrWikiParentInvalid)
 	})
 }

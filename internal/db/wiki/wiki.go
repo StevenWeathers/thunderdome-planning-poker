@@ -24,6 +24,8 @@ type Service struct {
 	HTMLSanitizerPolicy *bluemonday.Policy
 	// Storage keeps images outside the database when the site is set to
 	Storage *storage.Store
+	// AppURL is where the app is, without a closing slash, which links in what webhooks are told begin with
+	AppURL string
 }
 
 // owner is the column that says whose wiki it is, and the owner's ID
@@ -262,6 +264,7 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 	}
 	s.notifyMentioned(ctx, id, userID, 1, body)
 	s.saveItemLinks(ctx, id, body)
+	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageCreated, id, userID)
 
 	return id, nil
 }
@@ -300,13 +303,16 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 	}
 	s.notifyMentioned(ctx, pageID, userID, version+1, body)
 	s.saveItemLinks(ctx, pageID, body)
+	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageUpdated, pageID, userID)
 
 	return nil
 }
 
 // MovePage puts a page under a parent, or at the top when it is nil, as that one of its siblings
-func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error {
-	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, userID string, parentID *string,
+	position int,
+) error {
+	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
 		if err := requireParent(ctx, tx, wikiID, parentID); err != nil {
 			return err
 		}
@@ -344,6 +350,11 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, pa
 
 		return setOrder(ctx, tx, wikiID, slices.Insert(ids, max(0, min(position, len(ids))), pageID))
 	})
+	if err == nil {
+		s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageMoved, pageID, userID)
+	}
+
+	return err
 }
 
 // setOrder gives the pages, which share a parent, the positions of their place in the list
@@ -368,7 +379,7 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 		WHERE c.deleted_at IS NULL
 	) `
 
-	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
 		var pages, others int
 		if err := tx.QueryRowContext(ctx,
 			subtree+`SELECT COUNT(*), COUNT(*) FILTER (WHERE created_by IS DISTINCT FROM NULLIF($3, '')::uuid)
@@ -392,6 +403,11 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 
 		return nil
 	})
+	if err == nil {
+		s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageDeleted, pageID, userID)
+	}
+
+	return err
 }
 
 // ListVersions gets the saves of one of the wiki's pages, newest first
@@ -497,7 +513,7 @@ func (s *Service) ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.
 // RestorePage takes a page and those deleted with it out of the trash. It goes back where it was, or to the top when
 // the page it was under is still deleted. Unless they are an admin, all of them have to be ones the person made.
 func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error {
-	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
 		var pages, others int
 		if err := tx.QueryRowContext(ctx,
 			deleted+`SELECT COUNT(*), COUNT(*) FILTER (WHERE created_by IS DISTINCT FROM NULLIF($3, '')::uuid)
@@ -529,6 +545,11 @@ func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string,
 
 		return nil
 	})
+	if err == nil {
+		s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageRestored, pageID, userID)
+	}
+
+	return err
 }
 
 // PurgePage removes a page in the trash for good, with its history and the pages deleted with it

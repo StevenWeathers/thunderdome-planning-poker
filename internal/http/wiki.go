@@ -612,7 +612,8 @@ func (s *Service) handleWikiPageMove(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.WikiDataSvc.MovePage(r.Context(), wikiID, pageID, body.ParentID, body.Position); err != nil {
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		if err := s.WikiDataSvc.MovePage(r.Context(), wikiID, pageID, userID, body.ParentID, body.Position); err != nil {
 			s.wikiFailure(w, r, "move wiki page", err)
 			return
 		}
