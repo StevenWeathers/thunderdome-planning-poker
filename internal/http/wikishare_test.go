@@ -17,7 +17,7 @@ type wikiShareStub struct {
 	asked string
 }
 
-func (s *wikiShareStub) GetSharedPage(_ context.Context, token string) (*thunderdome.SharedWikiPage, error) {
+func (s *wikiShareStub) GetSharedPage(_ context.Context, token string, _ string) (*thunderdome.SharedWikiPage, error) {
 	if token != "token" {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}
@@ -58,4 +58,116 @@ func TestSharedWikiPage(t *testing.T) {
 	assert.Equal(t, http.StatusOK, code)
 	assert.Equal(t, "png", body)
 	assert.Equal(t, "wiki "+testImageID, stub.asked)
+}
+
+const (
+	treeRootID  = "1f8fad5b-d9cb-469f-a165-70867728950e"
+	treeChildID = "2f8fad5b-d9cb-469f-a165-70867728950e"
+	treeOtherID = "3f8fad5b-d9cb-469f-a165-70867728950e"
+)
+
+type wikiShareTreeStub struct {
+	WikiDataSvc
+	askedPage  string
+	subpages   []bool
+}
+
+func (s *wikiShareTreeStub) GetSharedPage(_ context.Context, token string, pageID string) (*thunderdome.SharedWikiPage, error) {
+	s.askedPage = pageID
+	if token != "token" || (pageID != "" && pageID != treeRootID && pageID != treeChildID) {
+		return nil, thunderdome.ErrWikiPageNotFound
+	}
+	tree := []*thunderdome.SharedWikiPageSummary{
+		{ID: treeRootID, Title: "Home"}, {ID: treeChildID, ParentID: &[]string{treeRootID}[0], Title: "Guide"},
+	}
+	page := &thunderdome.SharedWikiPage{
+		ID: treeRootID, RootID: treeRootID, Title: "Home", WikiID: "wiki", Tree: tree,
+		BodyHTML: `<p><a href="/teams/t/wiki/` + treeChildID + `#setup">Guide</a> <a href="/teams/t/wiki/` + treeOtherID +
+			`">Secret</a> <a href="/teams/t/wiki/` + treeRootID + `">Home</a> <img src="/api/teams/t/wiki/files/` + testImageID + `"></p>`,
+	}
+	if pageID == treeChildID {
+		page.ID, page.Title = treeChildID, "Guide"
+	}
+
+	return page, nil
+}
+
+func (s *wikiShareTreeStub) GetPageShare(context.Context, string, string) (*thunderdome.WikiShare, error) {
+	return &thunderdome.WikiShare{Token: "token", Subpages: true}, nil
+}
+
+func (s *wikiShareTreeStub) CreatePageShare(_ context.Context, _ string, _ string, subpages bool) (string, error) {
+	s.subpages = append(s.subpages, subpages)
+	return "token", nil
+}
+
+func (s *wikiShareTreeStub) GetImage(context.Context, string, string) (*thunderdome.ProjectImage, error) {
+	return &thunderdome.ProjectImage{ContentType: "image/png", Data: []byte("png")}, nil
+}
+
+func TestSharedWikiTree(t *testing.T) {
+	stub := &wikiShareTreeStub{}
+	s := wikiService(&wikiStub{})
+	s.WikiDataSvc = stub
+	serve := func(handler http.HandlerFunc, path map[string]string) (int, string) {
+		rec := serveProject(handler, http.MethodGet, "", "", "", path)
+		return rec.Code, rec.Body.String()
+	}
+
+	t.Run("links lead to the pages of the tree and are text for any other", func(t *testing.T) {
+		code, body := serve(s.handleGetSharedWikiPage(), map[string]string{"token": "token"})
+		assert.Equal(t, http.StatusOK, code)
+		assert.Contains(t, body, `href=\"/shared/wiki/token/`+treeChildID+`#setup\"`)
+		assert.Contains(t, body, `href=\"/shared/wiki/token\"`, "the page of the link is the link")
+		assert.Contains(t, body, "Secret")
+		assert.NotContains(t, body, treeOtherID, "nothing of a page outside the tree, not even its address")
+		assert.NotContains(t, body, "/teams/t/wiki/")
+		assert.Contains(t, body, `"tree":[{"id":"`+treeRootID+`","parentId":null`)
+	})
+
+	t.Run("a sub page is asked for by its ID, and its images are served by it", func(t *testing.T) {
+		code, body := serve(s.handleGetSharedWikiPage(), map[string]string{"token": "token", "pageId": treeChildID})
+		assert.Equal(t, http.StatusOK, code)
+		assert.Equal(t, treeChildID, stub.askedPage)
+		assert.Contains(t, body, "/api/shared/wiki-pages/token/pages/"+treeChildID+"/files/"+testImageID)
+
+		code, _ = serve(s.handleGetSharedWikiFile(),
+			map[string]string{"token": "token", "pageId": treeChildID, "fileId": testImageID})
+		assert.Equal(t, http.StatusOK, code)
+		code, _ = serve(s.handleGetSharedWikiFile(),
+			map[string]string{"token": "token", "pageId": treeChildID, "fileId": treeOtherID})
+		assert.Equal(t, http.StatusNotFound, code, "only the images the page shows")
+	})
+
+	t.Run("a page outside the tree is not found", func(t *testing.T) {
+		code, _ := serve(s.handleGetSharedWikiPage(), map[string]string{"token": "token", "pageId": treeOtherID})
+		assert.Equal(t, http.StatusNotFound, code)
+		code, _ = serve(s.handleGetSharedWikiFile(),
+			map[string]string{"token": "token", "pageId": treeOtherID, "fileId": testImageID})
+		assert.Equal(t, http.StatusNotFound, code)
+	})
+
+	t.Run("a link is made for the page, or with its sub pages", func(t *testing.T) {
+		path := map[string]string{"projectId": testProjectID, "pageId": testPageID}
+		create := func(body string) (int, string) {
+			rec := serveProject(s.handleWikiShareCreate("projectId"), http.MethodPost, body, "ADMIN", "ADMIN", path)
+			return rec.Code, rec.Body.String()
+		}
+
+		code, _ := create("")
+		assert.Equal(t, http.StatusOK, code)
+		code, body := create(`{"subpages":true}`)
+		assert.Equal(t, http.StatusOK, code)
+		assert.Contains(t, body, `"subpages":true`)
+		code, _ = create(`{"subpages":`)
+		assert.Equal(t, http.StatusBadRequest, code)
+		assert.Equal(t, []bool{false, true}, stub.subpages)
+
+		rec := serveProject(s.handleGetWikiShare("projectId"), http.MethodGet, "", "ADMIN", "ADMIN", path)
+		assert.Contains(t, rec.Body.String(), `"subpages":true`)
+	})
+}
+
+func (s *wikiShareTreeStub) WikiID(context.Context, thunderdome.WikiScope) (string, error) {
+	return "wiki", nil
 }

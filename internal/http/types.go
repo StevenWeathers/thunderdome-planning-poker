@@ -1349,10 +1349,10 @@ type WikiDataSvc interface {
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
 	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
-	GetPageShare(ctx context.Context, wikiID string, pageID string) (string, error)
-	CreatePageShare(ctx context.Context, wikiID string, pageID string) (string, error)
+	GetPageShare(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiShare, error)
+	CreatePageShare(ctx context.Context, wikiID string, pageID string, subpages bool) (string, error)
 	DeletePageShare(ctx context.Context, wikiID string, pageID string) error
-	GetSharedPage(ctx context.Context, token string) (*thunderdome.SharedWikiPage, error)
+	GetSharedPage(ctx context.Context, token string, pageID string) (*thunderdome.SharedWikiPage, error)
 	ListComments(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiComment, error)
 	AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string) error
 	AddAnchoredComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string, anchor *thunderdome.WikiCommentAnchor) error

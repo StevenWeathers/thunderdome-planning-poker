@@ -8,6 +8,8 @@ import (
 	"golang.org/x/net/html"
 )
 
+var wikiPagePath = regexp.MustCompile(`^/[^/].*/wiki/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})([?#].*)?$`)
+
 var wikiFilePath = regexp.MustCompile(`^/[^/].*/wiki/files/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$`)
 
 // outside reports whether an address leads out of the app, which is all a reader without an account can follow
@@ -34,6 +36,12 @@ func PublicImage(src string, fileURL func(fileID string) string) string {
 // PublicPage makes sanitized rich text fit to be read without an account. Links into the app, attachments among them,
 // become their text, images are those PublicImage gives, and mentions lose whose they are.
 func PublicPage(body string, fileURL func(fileID string) string) string {
+	return PublicPageIn(body, fileURL, nil)
+}
+
+// PublicPageIn is PublicPage for a page read among others: a link to a wiki page leads to the address pageURL gives
+// for it, and stays text when that is empty, as for a page outside what is shared.
+func PublicPageIn(body string, fileURL func(fileID string) string, pageURL func(pageID string) string) string {
 	var out strings.Builder
 	// links don't nest, so the end of one left out is the next to come
 	unlinked := false
@@ -52,6 +60,15 @@ func PublicPage(body string, fileURL func(fileID string) string) string {
 		case token.Data == "a":
 			href := attr(token, "href")
 			if !outside(href) && !strings.HasPrefix(href, "#") {
+				if address := sharedPageAddress(href, pageURL); address != "" {
+					for i := range token.Attr {
+						if token.Attr[i].Key == "href" {
+							token.Attr[i].Val = address
+						}
+					}
+					out.WriteString(token.String())
+					continue
+				}
 				unlinked = true
 				continue
 			}
@@ -79,4 +96,25 @@ func attr(token html.Token, name string) string {
 	}
 
 	return ""
+}
+
+// sharedPageAddress gives where a link to a wiki page of the app leads among the pages shared, empty when there is
+// none for it. The part after the page, such as a heading, is kept.
+func sharedPageAddress(href string, pageURL func(pageID string) string) string {
+	if pageURL == nil {
+		return ""
+	}
+	match := wikiPagePath.FindStringSubmatch(href)
+	if match == nil {
+		return ""
+	}
+	address := pageURL(strings.ToLower(match[1]))
+	if address == "" {
+		return ""
+	}
+	if i := strings.Index(match[2], "#"); i >= 0 {
+		address += match[2][i:]
+	}
+
+	return address
 }

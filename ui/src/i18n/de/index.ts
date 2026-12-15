@@ -2292,6 +2292,12 @@ const de: Translation = {
   wikiSharePublic: 'Öffentlich: Jeder mit dem Link kann diese Seite lesen',
   wikiShareUpdated: 'Zuletzt aktualisiert am {date:string}',
   wikiShareMissing: 'Diese Seite ist nicht freigegeben, oder ihr Link wurde entfernt.',
+  wikiShareScope: 'Was der Link teilt',
+  wikiShareScopePage: 'Diese Seite',
+  wikiShareScopeSubpages: 'Diese Seite und ihre Unterseiten',
+  wikiShareSubpagesHint:
+    'Besucher können zwischen den Seiten unterhalb dieser Seite wechseln und sehen nichts darüber oder außerhalb. Später hinzugefügte Seiten sind eingeschlossen; verschobene oder gelöschte Seiten nicht.',
+  wikiSharePages: 'Seiten in diesem Link',
   wikiTemplates: 'Vorlagen',
   wikiTemplateNewPage: 'Neue Seite aus Vorlage',
   wikiTemplateName: 'Name der Vorlage',

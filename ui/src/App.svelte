@@ -518,6 +518,10 @@
     router.on(`${appRoutes.sharedWikiPage}/:token`, params => {
       showPage(() => import('./pages/wiki/SharedWikiPage.svelte'), params, 'shared-wiki');
     });
+    // a page below the one that link shares
+    router.on(`${appRoutes.sharedWikiPage}/:token/:pageId`, params => {
+      showPage(() => import('./pages/wiki/SharedWikiPage.svelte'), params, 'shared-wiki');
+    });
     // a roadmap shared by link, which anyone with the link can read
     router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
       showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');

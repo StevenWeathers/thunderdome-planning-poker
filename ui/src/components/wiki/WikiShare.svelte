@@ -24,15 +24,20 @@
   let token = $state('');
   let loaded = $state(false);
   let saving = $state(false);
+  // whether the link covers the pages below the page too
+  let subpages = $state(false);
 
   const link = $derived(token ? `${window.location.origin}${appRoutes.sharedWikiPage}/${token}` : '');
 
   function change(method: 'POST' | 'DELETE') {
     saving = true;
-    xfetch(path, { method })
+    xfetch(path, method === 'POST' ? { method, body: { subpages } } : { method })
       .then(res => res.json())
       .then(result => {
         token = method === 'POST' ? result.data.token : '';
+        if (method === 'DELETE') {
+          subpages = false;
+        }
         onChange(method === 'POST');
         if (method === 'DELETE') {
           notifications.success($LL.wikiShareStopped());
@@ -56,6 +61,7 @@
       .then(res => res.json())
       .then(result => {
         token = result.data.token;
+        subpages = !!result.data.subpages;
         loaded = true;
       })
       .catch(() => notifications.danger($LL.wikiShareError()));
@@ -68,6 +74,20 @@
     <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiShareHint()}</p>
 
     {#if loaded}
+      <fieldset class="space-y-2" data-testid="wiki-share-scope">
+        <legend class="mb-1 font-bold text-gray-700 dark:text-gray-400">{$LL.wikiShareScope()}</legend>
+        <label class="flex items-center gap-2">
+          <input type="radio" name="wikiShareScope" checked={!subpages} onchange={() => (subpages = false)} />
+          {$LL.wikiShareScopePage()}
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="radio" name="wikiShareScope" checked={subpages} onchange={() => (subpages = true)} />
+          {$LL.wikiShareScopeSubpages()}
+        </label>
+        {#if subpages}
+          <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiShareSubpagesHint()}</p>
+        {/if}
+      </fieldset>
       {#if link}
         <div>
           <label class="mb-2 block font-bold text-gray-700 dark:text-gray-400" for="wikiShareLink">

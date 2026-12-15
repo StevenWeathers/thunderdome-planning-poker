@@ -27,3 +27,31 @@ func TestPublicPage(t *testing.T) {
 		})
 	}
 }
+
+func TestPublicPageIn(t *testing.T) {
+	const inside = "0f8fad5b-d9cb-469f-a165-70867728950e"
+	const outside = "1f8fad5b-d9cb-469f-a165-70867728950e"
+	fileURL := func(fileID string) string { return "/public/" + fileID }
+	pageURL := func(pageID string) string {
+		if pageID == inside {
+			return "/shared/wiki/token/" + pageID
+		}
+		return ""
+	}
+	tests := []struct{ name, body, want string }{
+		{"leads to a page that is shared", `<a href="/teams/t/wiki/` + inside + `">Plan</a>`,
+			`<a href="/shared/wiki/token/` + inside + `">Plan</a>`},
+		{"keeps the heading it goes to", `<a class="x" href="/projects/p/wiki/` + inside + `#costs">Costs</a>`,
+			`<a class="x" href="/shared/wiki/token/` + inside + `#costs">Costs</a>`},
+		{"leaves a page that isn't as its text", `<a href="/teams/t/wiki/` + outside + `">Secret <em>plan</em></a> after`,
+			`Secret <em>plan</em> after`},
+		{"leaves a page of another path as text", `<a href="/x/wiki/` + inside + `/edit">Plan</a>`, `Plan`},
+		{"leaves attachments as text", `<a href="/api/teams/t/wiki/attachments/` + inside + `">spec</a>`, `spec`},
+		{"keeps links that leave the app", `<a href="https://go.dev">Go</a>`, `<a href="https://go.dev">Go</a>`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, PublicPageIn(tt.body, fileURL, pageURL))
+		})
+	}
+}

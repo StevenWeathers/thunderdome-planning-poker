@@ -2249,6 +2249,12 @@ const fa: Translation = {
   wikiSharePublic: 'عمومی: هر کسی با پیوند می‌تواند این صفحه را بخواند',
   wikiShareUpdated: 'آخرین به‌روزرسانی: {date:string}',
   wikiShareMissing: 'این صفحه به اشتراک گذاشته نشده یا پیوند آن حذف شده است.',
+  wikiShareScope: 'آنچه پیوند به اشتراک می‌گذارد',
+  wikiShareScopePage: 'این صفحه',
+  wikiShareScopeSubpages: 'این صفحه و زیرصفحه‌های آن',
+  wikiShareSubpagesHint:
+    'بازدیدکنندگان می‌توانند بین صفحه‌های زیر این صفحه جابه‌جا شوند و چیزی بالاتر یا بیرون از آن نمی‌بینند. صفحه‌های افزوده‌شده بعدی شامل می‌شوند؛ صفحه‌های جابه‌جاشده یا حذف‌شده نه.',
+  wikiSharePages: 'صفحه‌های این پیوند',
   wikiTemplates: 'الگوها',
   wikiTemplateNewPage: 'صفحه جدید از الگو',
   wikiTemplateName: 'نام الگو',

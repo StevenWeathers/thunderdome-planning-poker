@@ -2290,6 +2290,12 @@ const fr: Translation = {
   wikiSharePublic: 'Publique : toute personne disposant du lien peut lire cette page',
   wikiShareUpdated: 'Dernière mise à jour le {date:string}',
   wikiShareMissing: 'Cette page n’est pas partagée, ou son lien a été supprimé.',
+  wikiShareScope: 'Ce que le lien partage',
+  wikiShareScopePage: 'Cette page',
+  wikiShareScopeSubpages: 'Cette page et ses sous-pages',
+  wikiShareSubpagesHint:
+    'Les visiteurs peuvent passer d’une page à l’autre sous celle-ci, sans rien voir au-dessus ni en dehors. Les pages ajoutées plus tard sont incluses ; celles déplacées ailleurs ou supprimées ne le sont pas.',
+  wikiSharePages: 'Pages de ce lien',
   wikiTemplates: 'Modèles',
   wikiTemplateNewPage: 'Nouvelle page à partir d’un modèle',
   wikiTemplateName: 'Nom du modèle',

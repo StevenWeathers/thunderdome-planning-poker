@@ -16,6 +16,13 @@ import (
 type wikiShareResponse struct {
 	// Token is empty when the page has no public link
 	Token string `json:"token"`
+	// Subpages is whether the link covers the pages below the page too
+	Subpages bool `json:"subpages"`
+}
+
+type wikiShareRequestBody struct {
+	// Subpages makes the link cover the pages below the page too, those added later included
+	Subpages bool `json:"subpages"`
 }
 
 // handleGetWikiShare gets the token of a wiki page's public link
@@ -43,13 +50,13 @@ func (s *Service) handleGetWikiShare(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		token, err := s.WikiDataSvc.GetPageShare(r.Context(), wikiID, pageID)
+		share, err := s.WikiDataSvc.GetPageShare(r.Context(), wikiID, pageID)
 		if err != nil {
 			s.wikiFailure(w, r, "get wiki share", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, wikiShareResponse{Token: token}, nil)
+		s.Success(w, r, http.StatusOK, wikiShareResponse{Token: share.Token, Subpages: share.Subpages}, nil)
 	}
 }
 
@@ -57,15 +64,18 @@ func (s *Service) handleGetWikiShare(pathName string) http.HandlerFunc {
 //
 //	@Summary		Share Wiki Page
 //	@Description	gives a page a link that anyone who has it can read, without signing in. It shows the page as it is
-//	@Description	now saved, with its images, and nothing else of the wiki. A new link replaces the old one. Admins of
-//	@Description	the owner only, and it must be subscribed when subscriptions are on.
+//	@Description	now saved, with its images, and nothing else of the wiki; with subpages, also the pages below it as they
+//	@Description	are read, so ones added later are included and ones moved out or deleted are not. A new link replaces the
+//	@Description	old one. Admins of the owner only, and it must be subscribed when subscriptions are on.
 //	@Tags			wiki
+//	@Accept			json
 //	@Produce		json
-//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
-//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
-//	@Param			orgId			path		string	false	"the organization ID, for an organization's or department's wiki"
-//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
-//	@Param			pageId			path		string	true	"the page ID"
+//	@Param			projectId		path		string					false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string					false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string					false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string					false	"the department ID, for a department's wiki"
+//	@Param			pageId			path		string					true	"the page ID"
+//	@Param			share			body		wikiShareRequestBody	false	"whether the link covers the sub pages too"
 //	@Success		200				{object}	standardJsonResponse{data=wikiShareResponse}
 //	@Failure		403				{object}	standardJsonResponse{}
 //	@Failure		404				{object}	standardJsonResponse{}
@@ -90,16 +100,22 @@ func (s *Service) handleWikiShareCreate(pathName string) http.HandlerFunc {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
 			return
 		}
-		token, err := s.WikiDataSvc.CreatePageShare(r.Context(), wikiID, pageID)
+		// a request without a body is for the page alone, as it was before sub pages
+		var body wikiShareRequestBody
+		if r.ContentLength != 0 && !s.wikiBody(w, r, &body) {
+			return
+		}
+		token, err := s.WikiDataSvc.CreatePageShare(r.Context(), wikiID, pageID, body.Subpages)
 		if err != nil {
 			s.wikiFailure(w, r, "share wiki page", err)
 			return
 		}
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
 		s.Logger.Ctx(r.Context()).Info("wiki page shared by public link",
-			zap.String("wiki_page_id", pageID), zap.String("session_user_id", userID))
+			zap.String("wiki_page_id", pageID), zap.Bool("subpages", body.Subpages),
+			zap.String("session_user_id", userID))
 
-		s.Success(w, r, http.StatusOK, wikiShareResponse{Token: token}, nil)
+		s.Success(w, r, http.StatusOK, wikiShareResponse{Token: token, Subpages: body.Subpages}, nil)
 	}
 }
 
@@ -140,8 +156,9 @@ func (s *Service) handleWikiShareDelete(pathName string) http.HandlerFunc {
 	}
 }
 
-// sharedWikiPage gets the page of a public link, made fit for a reader without an account, along with the IDs of the
-// files it shows. It answers for itself when it can't, without logging the address, which holds the token.
+// sharedWikiPage gets the page of a public link, or the sub page its route names, made fit for a reader without an
+// account, along with the IDs of the files it shows. It answers for itself when it can't, without logging the address,
+// which holds the token.
 func (s *Service) sharedWikiPage(w http.ResponseWriter, r *http.Request) (
 	page *thunderdome.SharedWikiPage, files map[string]bool, ok bool,
 ) {
@@ -149,7 +166,7 @@ func (s *Service) sharedWikiPage(w http.ResponseWriter, r *http.Request) (
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex")
 	token := r.PathValue("token")
-	page, err := s.WikiDataSvc.GetSharedPage(r.Context(), token)
+	page, err := s.WikiDataSvc.GetSharedPage(r.Context(), token, r.PathValue("pageId"))
 	if err == nil && page.ProjectID != "" && !s.Config.FeatureProject {
 		err = thunderdome.ErrWikiPageNotFound
 	}
@@ -164,11 +181,30 @@ func (s *Service) sharedWikiPage(w http.ResponseWriter, r *http.Request) (
 	}
 
 	files = make(map[string]bool)
+	filesPath := s.Config.PathPrefix + "/api/shared/wiki-pages/" + token
+	if page.ID != page.RootID {
+		filesPath += "/pages/" + page.ID
+	}
 	fileURL := func(fileID string) string {
 		files[fileID] = true
-		return s.Config.PathPrefix + "/api/shared/wiki-pages/" + token + "/files/" + fileID
+		return filesPath + "/files/" + fileID
 	}
-	page.BodyHTML = sanitize.PublicPage(page.BodyHTML, fileURL)
+	// a link to a page of the tree leads to it, and one to any other page is its text
+	covered := make(map[string]bool, len(page.Tree))
+	for _, summary := range page.Tree {
+		covered[summary.ID] = true
+	}
+	pageURL := func(pageID string) string {
+		switch {
+		case !covered[pageID]:
+			return ""
+		case pageID == page.RootID:
+			return s.Config.PathPrefix + "/shared/wiki/" + token
+		default:
+			return s.Config.PathPrefix + "/shared/wiki/" + token + "/" + pageID
+		}
+	}
+	page.BodyHTML = sanitize.PublicPageIn(page.BodyHTML, fileURL, pageURL)
 	if !strings.HasPrefix(page.Cover, "color:") {
 		page.Cover = sanitize.PublicImage(page.Cover, fileURL)
 	}
@@ -180,7 +216,8 @@ func (s *Service) sharedWikiPage(w http.ResponseWriter, r *http.Request) (
 //
 //	@Summary		Get Shared Wiki Page
 //	@Description	gets a page by the token of its public link, for anyone who has it. Links into the app become their
-//	@Description	text, and nothing says who wrote the page.
+//	@Description	text, and nothing says who wrote the page. For a link that covers sub pages it also lists the pages
+//	@Description	below it, and links to those lead to them.
 //	@Tags			wiki
 //	@Produce		json
 //	@Param			token	path		string	true	"the share token"
@@ -188,6 +225,7 @@ func (s *Service) sharedWikiPage(w http.ResponseWriter, r *http.Request) (
 //	@Failure		404		{object}	standardJsonResponse{}
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Router			/shared/wiki-pages/{token} [get]
+//	@Router			/shared/wiki-pages/{token}/pages/{pageId} [get]
 func (s *Service) handleGetSharedWikiPage() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		page, _, ok := s.sharedWikiPage(w, r)
@@ -211,6 +249,7 @@ func (s *Service) handleGetSharedWikiPage() http.HandlerFunc {
 //	@Failure		404		{object}	standardJsonResponse{}
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Router			/shared/wiki-pages/{token}/files/{fileId} [get]
+//	@Router			/shared/wiki-pages/{token}/pages/{pageId}/files/{fileId} [get]
 func (s *Service) handleGetSharedWikiFile() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		page, files, ok := s.sharedWikiPage(w, r)
