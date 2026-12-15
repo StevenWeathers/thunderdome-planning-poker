@@ -16929,6 +16929,96 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/report": {
+            "get": {
+                "description": "lists the pages of the wiki that have what a properties report in a page asks for: a label, a review\nthat is overdue, due within 30 days or not set, and the person asking as the owner, up to 100",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get a Properties Report for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the name of a wiki label",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "overdue, due or none",
+                        "name": "review",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "me for the pages of the person asking",
+                        "name": "owner",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiReportRow"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/search": {
             "get": {
                 "description": "search the titles and text of the pages of a wiki, as the search of every wiki a user can read does",
@@ -21543,6 +21633,90 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.WikiRecentPage"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/report": {
+            "get": {
+                "description": "lists the pages of the wiki that have what a properties report in a page asks for: a label, a review\nthat is overdue, due within 30 days or not set, and the person asking as the owner, up to 100",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get a Properties Report for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the name of a wiki label",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "overdue, due or none",
+                        "name": "review",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "me for the pages of the person asking",
+                        "name": "owner",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiReportRow"
                                             }
                                         }
                                     }
@@ -34162,6 +34336,90 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/wiki/report": {
+            "get": {
+                "description": "lists the pages of the wiki that have what a properties report in a page asks for: a label, a review\nthat is overdue, due within 30 days or not set, and the person asking as the owner, up to 100",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get a Properties Report for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the name of a wiki label",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "overdue, due or none",
+                        "name": "review",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "me for the pages of the person asking",
+                        "name": "owner",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiReportRow"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/wiki/search": {
             "get": {
                 "description": "search the titles and text of the pages of a wiki, as the search of every wiki a user can read does",
@@ -38688,6 +38946,84 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.WikiRecentPage"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/report": {
+            "get": {
+                "description": "lists the pages of the wiki that have what a properties report in a page asks for: a label, a review\nthat is overdue, due within 30 days or not set, and the person asking as the owner, up to 100",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get a Properties Report for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the name of a wiki label",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "overdue, due or none",
+                        "name": "review",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "me for the pages of the person asking",
+                        "name": "owner",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiReportRow"
                                             }
                                         }
                                     }
@@ -57637,6 +57973,84 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/wiki/report": {
+            "get": {
+                "description": "lists the pages of the wiki that have what a properties report in a page asks for: a label, a review\nthat is overdue, due within 30 days or not set, and the person asking as the owner, up to 100",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get a Properties Report for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the name of a wiki label",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "overdue, due or none",
+                        "name": "review",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "me for the pages of the person asking",
+                        "name": "owner",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiReportRow"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/search": {
             "get": {
                 "description": "search the titles and text of the pages of a wiki, as the search of every wiki a user can read does",
@@ -74932,6 +75346,84 @@ const docTemplate = `{
                                             "type": "array",
                                             "items": {
                                                 "$ref": "#/definitions/thunderdome.WikiRecentPage"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/report": {
+            "get": {
+                "description": "lists the pages of the wiki that have what a properties report in a page asks for: a label, a review\nthat is overdue, due within 30 days or not set, and the person asking as the owner, up to 100",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get a Properties Report for a Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the name of a wiki label",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "overdue, due or none",
+                        "name": "review",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "me for the pages of the person asking",
+                        "name": "owner",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.WikiReportRow"
                                             }
                                         }
                                     }
@@ -92729,6 +93221,37 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "viewedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiReportRow": {
+            "type": "object",
+            "properties": {
+                "icon": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "ownerName": {
+                    "description": "OwnerName is empty when the page's owner has no account",
+                    "type": "string"
+                },
+                "reviewBy": {
+                    "description": "ReviewBy is the day the page is to be reviewed by, empty for none",
+                    "type": "string"
+                },
+                "reviewOverdue": {
+                    "type": "boolean"
+                },
+                "title": {
                     "type": "string"
                 }
             }

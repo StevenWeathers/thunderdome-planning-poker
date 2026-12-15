@@ -3,7 +3,7 @@
   import { ImagePlus, Paperclip, TableProperties } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { blockChoices, inlineAt, parseInline, type BlockChoice } from './wikiBlocks';
+  import { blockChoices, inlineAt, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice } from './wikiBlocks';
   import WikiBlockDialog from './WikiBlockDialog.svelte';
 
   // a page written as Markdown: its source, and what it will show once saved, which the server renders
@@ -21,9 +21,13 @@
     onBusy?: (busy: boolean) => void;
     /** builds a table of work items from choices: given the text of the one at the cursor, if any, and what to call with the text it is to have */
     onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
+    /** the other pages, which one can be included */
+    pageLinks?: { id: string; title: string; url: string }[];
+    /** the names of the wiki's labels, which a report of pages can be for */
+    labelNames?: string[];
   }
 
-  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems }: Props = $props();
+  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, pageLinks = [], labelNames = [] }: Props = $props();
 
   type View = 'write' | 'preview' | 'split';
 
@@ -118,7 +122,7 @@
 
   // a date or status is made in a dialog, which changes the one the cursor is in when there is one
   let blockDialog = $state<{
-    kind: 'date' | 'status';
+    kind: 'date' | 'status' | 'report' | 'include';
     existing: { start: number; end: number; token: string } | null;
   } | null>(null);
 
@@ -131,7 +135,21 @@
     const at = field?.selectionStart ?? source.length;
     // a line of the source is searched, as a block doesn't span them
     const lineStart = source.lastIndexOf('\n', at - 1) + 1;
-    const found = inlineAt(source.slice(lineStart, source.indexOf('\n', at) < 0 ? undefined : source.indexOf('\n', at)), at - lineStart);
+    const lineEnd = source.indexOf('\n', at) < 0 ? source.length : source.indexOf('\n', at);
+    const line = source.slice(lineStart, lineEnd);
+    if (isParagraphDialog(choice.dialog!)) {
+      const trimmed = line.trim();
+      const prefix = paragraphPrefix(choice.dialog as 'report' | 'include');
+      blockDialog = {
+        kind: choice.dialog!,
+        existing:
+          trimmed.startsWith(prefix) && trimmed.endsWith('}}')
+            ? { start: lineStart, end: lineEnd, token: trimmed }
+            : null,
+      };
+      return;
+    }
+    const found = inlineAt(line, at - lineStart);
     const existing = found && parseInline(found.token)?.kind === choice.dialog ? found : null;
     blockDialog = {
       kind: choice.dialog!,
@@ -141,12 +159,13 @@
 
   function applyBlock(text: string) {
     const existing = blockDialog?.existing;
+    const alone = !!blockDialog && isParagraphDialog(blockDialog.kind);
     blockDialog = null;
     if (existing) {
       change(source.slice(0, existing.start) + text + source.slice(existing.end));
       return;
     }
-    insert(text);
+    insertBlock(text, alone);
   }
 
   // a block that stands alone is kept apart from the lines around it, as Markdown makes a paragraph of each
@@ -349,6 +368,8 @@
   <WikiBlockDialog
     kind={blockDialog.kind}
     existing={blockDialog.existing?.token ?? null}
+    labels={labelNames}
+    pages={pageLinks}
     onApply={applyBlock}
     onClose={() => (blockDialog = null)}
   />

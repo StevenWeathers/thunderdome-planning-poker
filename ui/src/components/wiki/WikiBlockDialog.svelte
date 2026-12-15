@@ -3,30 +3,49 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
-  import { STATUS_COLORS, dateToken, parseInline, statusClasses, statusToken, type StatusColor } from './wikiBlocks';
+  import {
+    STATUS_COLORS,
+    dateToken,
+    includeToken,
+    parseInline,
+    parseReport,
+    reportToken,
+    statusClasses,
+    statusToken,
+    type StatusColor,
+  } from './wikiBlocks';
   import LL from '../../i18n/i18n-svelte';
 
-  // Makes, or changes, a date or a status that stands among the words of a page, from choices rather than from the
-  // text it is kept as.
+  // Makes, or changes, a block from choices rather than from the text it is kept as: a date or a status that stands
+  // among the words of a page, or a report of pages or an included page that stands in a paragraph of its own.
   interface Props {
-    kind: 'date' | 'status';
+    kind: 'date' | 'status' | 'report' | 'include';
     /** the text of the one being changed, none for a new one */
     existing: string | null;
+    /** the names of the wiki's labels, which a report can be for */
+    labels?: string[];
+    /** the pages that can be included */
+    pages?: { id: string; title: string }[];
     onApply: (text: string) => void;
     onClose: () => void;
   }
 
-  let { kind, existing, onApply, onClose }: Props = $props();
+  let { kind, existing, labels = [], pages = [], onApply, onClose }: Props = $props();
 
-  const today = () => {
-    const now = new Date();
-
-    return dateToken(now).slice('{{date:'.length, -2);
-  };
+  const today = () => dateToken(new Date()).slice('{{date:'.length, -2);
   const start = untrack(() => parseInline(existing ?? ''));
+  const report = untrack(() =>
+    kind === 'report' && existing?.startsWith('{{report:') ? parseReport(existing.slice('{{report:'.length, -2)) : {},
+  );
   let date = $state(start?.kind === 'date' ? start.date : today());
   let color = $state<StatusColor>(start?.kind === 'status' ? start.color : 'gray');
   let label = $state(start?.kind === 'status' ? start.label : '');
+  let reportLabel = $state(report.label ?? '');
+  let review = $state(report.review ?? '');
+  let owner = $state(report.owner ?? '');
+  let page = $state(
+    untrack(() => (kind === 'include' && existing?.startsWith('{{include:') ? existing.slice('{{include:'.length, -2).trim() : '')),
+  );
 
   const colorNames = $derived<Record<StatusColor, string>>({
     gray: $LL.wikiBlockColorGray(),
@@ -37,43 +56,53 @@
     purple: $LL.colorPurple(),
   });
 
+  const title = $derived(
+    {
+      date: $LL.wikiBlockDate(),
+      status: $LL.workItemStatus(),
+      report: $LL.wikiBlockReport(),
+      include: $LL.wikiBlockInclude(),
+    }[kind],
+  );
+
   // a brace would end the text it is kept as
   const cleanLabel = $derived(label.replace(/[{}]/g, '').trim());
-  const canApply = $derived(kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(date) : !!cleanLabel);
+  const canApply = $derived(
+    kind === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(date) : kind === 'status' ? !!cleanLabel : kind === 'include' ? !!page : true,
+  );
   const field =
     'w-full rounded border-2 border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100';
 
   function apply(event: SubmitEvent) {
     event.preventDefault();
-    if (canApply) {
-      onApply(kind === 'date' ? `{{date:${date}}}` : statusToken(color, cleanLabel));
+    if (!canApply) {
+      return;
     }
+    onApply(
+      kind === 'date'
+        ? `{{date:${date}}}`
+        : kind === 'status'
+          ? statusToken(color, cleanLabel)
+          : kind === 'include'
+            ? includeToken(page)
+            : reportToken({ label: reportLabel, review, owner }),
+    );
   }
 </script>
 
-<Modal
-  closeModal={onClose}
-  ariaLabel={kind === 'date' ? $LL.wikiBlockDate() : $LL.workItemStatus()}
-  widthClasses="md:w-1/3"
->
+<Modal closeModal={onClose} ariaLabel={title} widthClasses="md:w-1/3">
   <form class="space-y-4 text-gray-800 dark:text-gray-200" onsubmit={apply} data-testid="wiki-block-dialog">
-    <h2 class="text-xl font-semibold">{kind === 'date' ? $LL.wikiBlockDate() : $LL.workItemStatus()}</h2>
+    <h2 class="text-xl font-semibold">{title}</h2>
 
     {#if kind === 'date'}
       <label class="block">
         <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiBlockDate()}</span>
         <input type="date" class={field} bind:value={date} required data-testid="wiki-block-date" />
       </label>
-    {:else}
+    {:else if kind === 'status'}
       <label class="block">
         <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiBlockStatusLabel()}</span>
-        <input
-          class={field}
-          bind:value={label}
-          maxlength="50"
-          required
-          data-testid="wiki-block-label"
-        />
+        <input class={field} bind:value={label} maxlength="50" required data-testid="wiki-block-label" />
       </label>
       <label class="block">
         <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiBlockStatusColor()}</span>
@@ -88,6 +117,45 @@
           <span class="rounded px-2 py-0.5 text-sm font-medium {statusClasses[color]}">{cleanLabel}</span>
         </p>
       {/if}
+    {:else if kind === 'include'}
+      <label class="block">
+        <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiBlockChoosePage()}</span>
+        <select class={field} bind:value={page} required data-testid="wiki-block-page">
+          <option value="">{$LL.wikiBlockChoosePage()}</option>
+          {#each pages as found (found.id)}
+            <option value={found.id}>{found.title}</option>
+          {/each}
+        </select>
+      </label>
+    {:else}
+      <label class="block">
+        <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiLabels()}</span>
+        <select class={field} bind:value={reportLabel} data-testid="wiki-block-report-label">
+          <option value="">{$LL.wikiBlockAnyLabel()}</option>
+          {#each labels as name (name)}
+            <option value={name}>{name}</option>
+          {/each}
+          {#if reportLabel && !labels.some(name => name.toLowerCase() === reportLabel.toLowerCase())}
+            <option value={reportLabel}>{reportLabel}</option>
+          {/if}
+        </select>
+      </label>
+      <label class="block">
+        <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiReviewBy()}</span>
+        <select class={field} bind:value={review} data-testid="wiki-block-report-review">
+          <option value="">{$LL.wikiBlockReviewAny()}</option>
+          <option value="overdue">{$LL.wikiBlockReviewOverdue()}</option>
+          <option value="due">{$LL.wikiBlockReviewDue()}</option>
+          <option value="none">{$LL.wikiBlockReviewNone()}</option>
+        </select>
+      </label>
+      <label class="block">
+        <span class="mb-1 block font-bold text-gray-700 dark:text-gray-400">{$LL.wikiOwner()}</span>
+        <select class={field} bind:value={owner} data-testid="wiki-block-report-owner">
+          <option value="">{$LL.wikiBlockOwnerAny()}</option>
+          <option value="me">{$LL.wikiBlockOwnerMe()}</option>
+        </select>
+      </label>
     {/if}
 
     <div class="flex justify-end gap-2">

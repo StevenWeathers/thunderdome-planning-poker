@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   blockChoices,
   columnsBlock,
   dateToken,
   hasBlock,
+  includeToken,
   inlineAt,
+  parseReport,
+  reportToken,
   parseInline,
   renderWikiBlocks,
   statusToken,
@@ -127,5 +130,124 @@ describe('the inline blocks of a text', () => {
     // beside one is where the next is put in, not where it is changed
     expect(inlineAt(text, 2)).toBeNull();
     expect(inlineAt(text, 21)).toBeNull();
+  });
+});
+
+describe('the blocks that read the wiki', () => {
+  const pause = () => new Promise(resolve => setTimeout(resolve, 0));
+  const id = '0198a8b2-7c1e-7d0a-9a3f-2b6c4d5e6f70';
+
+  it('write a report as name=value pairs, and read them back', () => {
+    expect(reportToken({ label: 'Ops', review: 'overdue', owner: '' })).toBe('{{report:label=Ops;review=overdue}}');
+    expect(reportToken({ label: 'a;b{c}', review: '', owner: 'me' })).toBe('{{report:label=abc;owner=me}}');
+    expect(parseReport('label=Ops;review=overdue;nonsense;other=x;owner=')).toEqual({
+      label: 'Ops',
+      review: 'overdue',
+    });
+    expect(includeToken(id)).toBe(`{{include:${id}}}`);
+  });
+
+  it('show the properties of the page', () => {
+    const properties = { labels: ['Ops', 'Docs'], ownerName: 'Ada', reviewBy: '2026-12-15', reviewOverdue: true };
+    const { root, stop } = show('<p>{{properties}}</p>', { properties });
+
+    const block = root.querySelector('[data-testid="wiki-properties-block"]')!;
+    expect(block.textContent).toContain('Ops');
+    expect(block.textContent).toContain('Ada');
+    expect(block.textContent).toMatch(/2026/);
+    stop();
+    expect(root.innerHTML).toBe('<p>{{properties}}</p>');
+
+    // where the page's own are not known, nothing shows
+    const bare = show('<p>{{properties}}</p>');
+    expect(bare.root.textContent).toBe('');
+    bare.stop();
+    root.remove();
+    bare.root.remove();
+  });
+
+  it('list the pages a report asks for, and put the text back', async () => {
+    const report = vi.fn().mockResolvedValue([
+      {
+        id: 'p1',
+        title: 'Runbook',
+        icon: '📘',
+        ownerName: 'Ada',
+        reviewBy: '2026-01-02',
+        reviewOverdue: true,
+        labels: ['Ops'],
+      },
+    ]);
+    const { root, stop } = show('<p>{{report:label=Ops;review=overdue}}</p>', { report, basePath: '/wiki' });
+    await pause();
+
+    expect(report).toHaveBeenCalledWith({ label: 'Ops', review: 'overdue' });
+    expect(root.querySelectorAll('[data-testid="wiki-report-row"]')).toHaveLength(1);
+    expect(root.querySelector('a')!.getAttribute('href')).toBe('/wiki/p1');
+    expect(root.textContent).toContain('📘 Runbook');
+    stop();
+    expect(root.innerHTML).toBe('<p>{{report:label=Ops;review=overdue}}</p>');
+    root.remove();
+  });
+
+  it('say so when a report has nothing, or can not be read, and leave a page put back alone', async () => {
+    const none = show('<p>{{report:label=Ops}}</p>', { report: vi.fn().mockResolvedValue([]) });
+    const failed = show('<p>{{report:}}</p>', { report: vi.fn().mockRejectedValue(new Error('no')) });
+    const early = show('<p>{{report:}}</p>', {
+      report: vi.fn().mockResolvedValue([{ id: 'x', title: 'X', labels: [] }]),
+    });
+    early.stop();
+    await pause();
+
+    expect(none.root.textContent).toBe('No pages match.');
+    expect(failed.root.textContent).toBe('This can’t be shown.');
+    expect(early.root.innerHTML).toBe('<p>{{report:}}</p>');
+    for (const found of [none, failed, early]) {
+      found.stop();
+      found.root.remove();
+    }
+  });
+
+  it('show an included page in place, with its own blocks laid out and nothing it includes', async () => {
+    const include = vi.fn().mockResolvedValue({
+      title: 'Terms',
+      bodyHtml: `<p>Be kind</p><p>{{date:2026-12-15}}</p><p>{{include:${id}}}</p>`,
+    });
+    const { root, stop } = show(`<p>Before</p><p>{{include:${id}}}</p>`, {
+      include,
+      pageId: 'other',
+      basePath: '/wiki',
+    });
+    await pause();
+
+    expect(include).toHaveBeenCalledWith(id);
+    const box = root.querySelector('[data-testid="wiki-include-block"]')!;
+    expect(box.textContent).toContain('Terms');
+    expect(box.textContent).toContain('Be kind');
+    expect(box.querySelector('time')).not.toBeNull();
+    expect(box.querySelectorAll('[data-testid="wiki-include-block"]')).toHaveLength(1);
+    expect(box.querySelector('a')!.getAttribute('href')).toBe(`/wiki/${id}`);
+
+    stop();
+    expect(root.innerHTML).toBe(`<p>Before</p><p>{{include:${id}}}</p>`);
+    root.remove();
+  });
+
+  it('say nothing of why an included page can not be shown, and never include a page in itself', async () => {
+    const gone = show(`<p>{{include:${id}}}</p>`, { include: vi.fn().mockResolvedValue(null), pageId: 'other' });
+    const same = show(`<p>{{include:${id}}}</p>`, {
+      include: vi.fn().mockResolvedValue({ title: 'T', bodyHtml: '<p>x</p>' }),
+      pageId: id,
+    });
+    const bad = show('<p>{{include:not-an-id}}</p>', { include: vi.fn() });
+    await pause();
+
+    expect(gone.root.textContent).toBe('This can’t be shown.');
+    expect(same.root.textContent).toBe('This can’t be shown.');
+    expect(bad.root.textContent).toBe('');
+    for (const found of [gone, same, bad]) {
+      found.stop();
+      found.root.remove();
+    }
   });
 });

@@ -147,3 +147,54 @@ func TestWikiItemOptionsHandler(t *testing.T) {
 		assert.Contains(t, body, `"statuses":[]`)
 	})
 }
+
+type wikiReportStub struct {
+	WikiDataSvc
+	err     error
+	wiki    string
+	queried thunderdome.WikiReportQuery
+}
+
+func (s *wikiReportStub) WikiID(context.Context, thunderdome.WikiScope) (string, error) {
+	return "wiki", nil
+}
+
+func (s *wikiReportStub) ReportPages(_ context.Context, wikiID string, query thunderdome.WikiReportQuery,
+) ([]*thunderdome.WikiReportRow, error) {
+	s.wiki, s.queried = wikiID, query
+	return []*thunderdome.WikiReportRow{{ID: "p1", Title: "Runbook", Labels: []string{"ops"}}}, s.err
+}
+
+func TestWikiReportHandler(t *testing.T) {
+	serve := func(stub *wikiReportStub, target string) (int, string) {
+		s := wikiService(&wikiStub{})
+		s.WikiDataSvc = stub
+		req := httptest.NewRequest(http.MethodGet, target, nil)
+		req.SetPathValue("projectId", testProjectID)
+		ctx := context.WithValue(req.Context(), contextKeyUserID, testUserID)
+		ctx = context.WithValue(ctx, contextKeyUserType, "REGISTERED")
+		ctx = context.WithValue(ctx, contextKeyUserProjectRole, "VIEWER")
+		rec := httptest.NewRecorder()
+		s.handleGetWikiReport("projectId")(rec, req.WithContext(ctx))
+		return rec.Code, rec.Body.String()
+	}
+
+	t.Run("anyone who reads the wiki gets the pages asked for", func(t *testing.T) {
+		stub := &wikiReportStub{}
+		code, body := serve(stub, "/report?label=ops&review=overdue&owner=me&limit=5")
+
+		assert.Equal(t, http.StatusOK, code)
+		assert.Contains(t, body, `"title":"Runbook"`)
+		assert.Equal(t, "wiki", stub.wiki)
+		assert.Equal(t, thunderdome.WikiReportQuery{
+			Label: "ops", Review: "overdue", Owner: "me", UserID: testUserID, Limit: 5,
+		}, stub.queried)
+	})
+
+	t.Run("a failure reads as an internal error", func(t *testing.T) {
+		code, body := serve(&wikiReportStub{err: assert.AnError}, "/report")
+
+		assert.Equal(t, http.StatusInternalServerError, code)
+		assert.NotContains(t, body, assert.AnError.Error())
+	})
+}

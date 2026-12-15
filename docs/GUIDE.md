@@ -1597,13 +1597,18 @@ organization, department, team and project has one of its own. It is new and sti
   | Columns (`/columns`) | `{{columns}}`, then each column's paragraphs, with `{{column}}` between columns and `{{/columns}}` last | two or three columns side by side, one under another on a narrow screen |
   | Date (`/date`) | `{{date:2026-12-15}}` among words | the date in the reader's language, chosen with a date picker |
   | Status (`/status`) | `{{status:green:Done}}` among words | a coloured label: choose its text and its colour (gray, blue, green, yellow, red or purple) |
+  | Page properties (`/properties`) | `{{properties}}` in a paragraph | the page's labels, owner and review date, the review date in red once it has passed. Shown only in the app, not on public links or in print |
+  | Properties report (`/report`) | `{{report:label=ops;review=overdue;owner=me}}` in a paragraph | a table of the wiki's pages with what is asked for, up to 100: a **label**, a **review** that is `overdue`, `due` (today or within 30 days) or `none`, and an **owner** of `me` for the pages of whoever reads the page. Each shows its page, owner, review date and labels, read when the page is shown. A report with nothing asked for lists every page |
+  | Include a page (`/include`) | `{{include:<page ID>}}` in a paragraph | another page of the same wiki shown in place, with the page's title linking to it. It is read as the person reading would read it, so a page that is gone, or not in this wiki, shows only that it can't be shown, and a page never includes itself or what the page it includes includes. Work item cards and tables in an included page show as their text. Shown in the app and in print, not on public links |
 
-  The same blocks are in the **Insert block** menu in the toolbar of both editors. A date or status is made in a small
-  dialog, and choosing the same entry with the cursor inside one changes it.
+  The same blocks are in the **Insert block** menu in the toolbar of both editors. A date, status, report or included
+  page is made in a small dialog, and choosing the same entry with the cursor in one changes it.
 
   The editors and the Markdown preview show the blocks as the text they are until the page is saved. A block written
-  wrongly, such as a date that isn't one or columns with no end, stays as written. Blocks work on public links and in
-  print, and are free.
+  wrongly, such as a date that isn't one or columns with no end, stays as written. The table of contents, columns, dates
+  and statuses work on public links and in print. The blocks that read the wiki (child pages, properties, reports and
+  included pages) are shown only to those who open the page in the app, so a public link hides them, and print shows
+  all but properties and child pages. Blocks are free.
 - **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
   that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
   like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as

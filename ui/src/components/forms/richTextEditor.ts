@@ -846,6 +846,43 @@ export function createRichTextEditor(
       });
       editor.focus();
     },
+    /** the text of the paragraph the cursor is in when it starts with the prefix, as a report or included page does */
+    paragraphBlockText(prefix: string): string | null {
+      return editor.getEditorState().read(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          return null;
+        }
+        const block = selection.anchor.getNode().getTopLevelElement();
+        const text = $isParagraphNode(block) ? block.getTextContent().trim() : '';
+
+        return text.startsWith(prefix) && text.endsWith('}}') ? text : null;
+      });
+    },
+    /** gives the text to the paragraph the cursor is in when it starts with the prefix, or puts it in as a paragraph */
+    setParagraphBlock(prefix: string, text: string) {
+      editor.update(() => {
+        const selection = $getSelection();
+        const block = $isRangeSelection(selection) ? selection.anchor.getNode().getTopLevelElement() : null;
+        if ($isParagraphNode(block) && block.getTextContent().trim().startsWith(prefix)) {
+          block.clear().append($createTextNode(text));
+          block.selectEnd();
+          return;
+        }
+        const paragraph = $createParagraphNode().append($createTextNode(text));
+        if (block && !$isRootOrShadowRoot(block)) {
+          if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+            block.replace(paragraph);
+          } else {
+            block.insertAfter(paragraph);
+          }
+        } else {
+          $getRoot().append(paragraph);
+        }
+        paragraph.selectEnd();
+      });
+      editor.focus();
+    },
     /** the date or status the cursor is in or beside, as it is written, none when it isn't */
     inlineBlockText(): string | null {
       return editor.getEditorState().read(() => {

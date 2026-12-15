@@ -33,7 +33,7 @@
   import { wikiFileUploader } from './uploadFile';
   import { linkItemKeys } from './itemLinks';
   import { embedWorkItems } from './workItemEmbeds';
-  import { hasBlock, renderWikiBlocks } from './wikiBlocks';
+  import { blockReaders, hasBlock, renderWikiBlocks } from './wikiBlocks';
   import PageContents from './PageContents.svelte';
   import PageLook from './PageLook.svelte';
   import { COVER_COLORS } from './covers';
@@ -216,7 +216,20 @@
     page?.bodyHtml;
     // the page's own blocks, laid out as it is shown, and gone with it
     const stopBlocks =
-      shownBody && page?.bodyHtml ? renderWikiBlocks(shownBody, { pages, pageId: page.id, basePath }) : undefined;
+      shownBody && page?.bodyHtml
+        ? renderWikiBlocks(shownBody, {
+            pages,
+            pageId: page.id,
+            basePath,
+            properties: {
+              labels: (page.labels ?? []).map(label => label.name),
+              ownerName: page.ownerName ?? '',
+              reviewBy: page.reviewBy ?? '',
+              reviewOverdue: !!page.reviewOverdue,
+            },
+            ...blockReaders(apiPrefix, xfetch),
+          })
+        : undefined;
     if (shownBody && page?.items) {
       linkItemKeys(shownBody, page.items);
     }
@@ -397,7 +410,7 @@
       .catch(() => notifications.danger($LL.wikiLoadError()));
     // without them the pages are still read, only not told apart by them
     data(`${apiPrefix}/wiki/labels`)
-      .then(result => (labels = result ?? []))
+      .then(result => (labels = Array.isArray(result) ? result : []))
       .catch(() => {});
   }
 
@@ -1351,6 +1364,7 @@
             {uploadFile}
             {people}
             {pageLinks}
+            labelNames={labels.map(label => label.name)}
             onBusy={(busy: boolean) => (uploading = busy)}
             onChange={(next: WikiContent) => (content = next)}
           />

@@ -8169,6 +8169,28 @@ definitions:
       viewedAt:
         type: string
     type: object
+  thunderdome.WikiReportRow:
+    properties:
+      icon:
+        type: string
+      id:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      ownerName:
+        description: OwnerName is empty when the page's owner has no account
+        type: string
+      reviewBy:
+        description: ReviewBy is the day the page is to be reviewed by, empty for
+          none
+        type: string
+      reviewOverdue:
+        type: boolean
+      title:
+        type: string
+    type: object
   thunderdome.WikiSearchResult:
     properties:
       departmentId:
@@ -19263,6 +19285,63 @@ paths:
       summary: Get Recently Viewed Wiki Pages
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/report:
+    get:
+      description: |-
+        lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+        that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the name of a wiki label
+        in: query
+        name: label
+        type: string
+      - description: overdue, due or none
+        in: query
+        name: review
+        type: string
+      - description: me for the pages of the person asking
+        in: query
+        name: owner
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiReportRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/search:
     get:
       description: search the titles and text of the pages of a wiki, as the search
@@ -22262,6 +22341,59 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/report:
+    get:
+      description: |-
+        lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+        that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the name of a wiki label
+        in: query
+        name: label
+        type: string
+      - description: overdue, due or none
+        in: query
+        name: review
+        type: string
+      - description: me for the pages of the person asking
+        in: query
+        name: owner
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiReportRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a Properties Report for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/search:
@@ -30197,6 +30329,59 @@ paths:
       summary: Get Recently Viewed Wiki Pages
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/report:
+    get:
+      description: |-
+        lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+        that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the name of a wiki label
+        in: query
+        name: label
+        type: string
+      - description: overdue, due or none
+        in: query
+        name: review
+        type: string
+      - description: me for the pages of the person asking
+        in: query
+        name: owner
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiReportRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/search:
     get:
       description: search the titles and text of the pages of a wiki, as the search
@@ -33124,6 +33309,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/report:
+    get:
+      description: |-
+        lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+        that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the name of a wiki label
+        in: query
+        name: label
+        type: string
+      - description: overdue, due or none
+        in: query
+        name: review
+        type: string
+      - description: me for the pages of the person asking
+        in: query
+        name: owner
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiReportRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a Properties Report for a Wiki
       tags:
       - wiki
   /organizations/{orgId}/wiki/search:
@@ -45291,6 +45525,55 @@ paths:
       summary: Get Recently Viewed Wiki Pages
       tags:
       - wiki
+  /projects/{projectId}/wiki/report:
+    get:
+      description: |-
+        lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+        that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the name of a wiki label
+        in: query
+        name: label
+        type: string
+      - description: overdue, due or none
+        in: query
+        name: review
+        type: string
+      - description: me for the pages of the person asking
+        in: query
+        name: owner
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiReportRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
   /projects/{projectId}/wiki/search:
     get:
       description: search the titles and text of the pages of a wiki, as the search
@@ -56242,6 +56525,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/report:
+    get:
+      description: |-
+        lists the pages of the wiki that have what a properties report in a page asks for: a label, a review
+        that is overdue, due within 30 days or not set, and the person asking as the owner, up to 100
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the name of a wiki label
+        in: query
+        name: label
+        type: string
+      - description: overdue, due or none
+        in: query
+        name: review
+        type: string
+      - description: me for the pages of the person asking
+        in: query
+        name: owner
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiReportRow'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get a Properties Report for a Wiki
       tags:
       - wiki
   /teams/{teamId}/wiki/search:
