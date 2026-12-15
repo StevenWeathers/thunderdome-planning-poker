@@ -3,7 +3,7 @@
   import { ArrowDown, ArrowUp, ImagePlus,
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe,
-    Star, FileArchive, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
+    Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Trash2, Upload, Download } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
@@ -16,6 +16,7 @@
   import WikiImport from './WikiImport.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
+  import WikiChanges from './WikiChanges.svelte';
   import WikiEditor from './WikiEditor.svelte';
   import { getWebsocketAddress } from '../../websocketUtil';
   import type { LiveSession } from './liveSession';
@@ -73,6 +74,23 @@
   const pagesPath = $derived(`${apiPrefix}/wiki/pages`);
   // the trash has the address of a page, whose IDs can't be this
   const inTrash = $derived(pageId === 'trash');
+  // as have the recent changes, which may also be what shows when no page is open
+  const atChanges = $derived(pageId === 'changes');
+  // kept for this browser, by wiki however its API is reached
+  const landingKey = $derived(`wikiShowChanges:${$user.id}:${imagePrefix ?? apiPrefix}`);
+  let landing = $state(false);
+  $effect(() => {
+    landing = localStorage.getItem(landingKey) !== null;
+  });
+
+  function setLanding(next: boolean) {
+    landing = next;
+    if (next) {
+      localStorage.setItem(landingKey, 'true');
+    } else {
+      localStorage.removeItem(landingKey);
+    }
+  }
 
   let pages = $state<WikiPageSummary[] | null>(null);
   let page = $state<WikiPage | null>(null);
@@ -312,7 +330,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash') {
+    if (!id || id === 'trash' || id === 'changes') {
       return;
     }
     data(`${pagesPath}/${id}`)
@@ -320,6 +338,8 @@
         // another may have been chosen since
         if (id === pageId) {
           page = result;
+          // a recent change links to what it changed
+          history = new URLSearchParams(window.location.search).has('history');
         }
       })
       .catch(error => {
@@ -532,7 +552,7 @@
       loadPages();
       if (id === pageId) {
         page = saved;
-        history = false;
+        closeHistory();
       }
     } catch (error: any) {
       if (error?.[1]?.status === 409) {
@@ -541,6 +561,14 @@
       } else {
         notifications.danger($LL.wikiRestoreError());
       }
+    }
+  }
+
+  function closeHistory() {
+    history = false;
+    // so that reloading shows the page; the router isn't told, as the page is the same
+    if (new URLSearchParams(window.location.search).has('history')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname);
     }
   }
 
@@ -878,9 +906,19 @@
         <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiNone()}</p>
       {/if}
     {/if}
+    <a
+      class="mt-4 flex items-center gap-1 rounded px-2 py-1 {atChanges
+        ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+        : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+      href="{basePath}/changes"
+      aria-current={atChanges ? 'page' : undefined}
+    >
+      <History class="h-4 w-4" aria-hidden="true" />
+      {$LL.wikiChanges()}
+    </a>
     {#if canWrite}
       <a
-        class="mt-4 flex items-center gap-1 rounded px-2 py-1 {inTrash
+        class="flex items-center gap-1 rounded px-2 py-1 {inTrash
           ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
           : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
         href="{basePath}/trash"
@@ -992,6 +1030,18 @@
           {/if}
         </div>
       </form>
+    {:else if atChanges || (!pageId && landing && pages?.length)}
+      {#key apiPrefix}
+        <WikiChanges
+          changesPath="{apiPrefix}/wiki/changes"
+          {basePath}
+          canSeeTrash={canWrite}
+          {landing}
+          onLanding={setLanding}
+          {xfetch}
+          {notifications}
+        />
+      {/key}
     {:else if page && history}
       <WikiHistory
         pagePath="{pagesPath}/{page.id}"
@@ -1000,7 +1050,7 @@
         {xfetch}
         {notifications}
         onRestore={restore}
-        onClose={() => (history = false)}
+        onClose={closeHistory}
       />
     {:else if page}
       {#if page.cover?.startsWith('color:')}

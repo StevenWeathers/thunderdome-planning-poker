@@ -20,6 +20,7 @@ export class ProjectWikiPage {
   readonly bodyField: Locator;
   readonly title: Locator;
   readonly body: Locator;
+  readonly changes: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -42,6 +43,7 @@ export class ProjectWikiPage {
     this.bodyField = page.getByRole("textbox", { name: "Page content" });
     this.title = page.getByTestId("wiki-page-title");
     this.body = page.getByTestId("wiki-body");
+    this.changes = page.getByTestId("wiki-change");
   }
 
   async goto(projectId: string, pageId?: string) {

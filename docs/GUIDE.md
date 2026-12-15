@@ -1563,6 +1563,12 @@ organization, department, team and project has one of its own. It is new and sti
 - **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs
   from the page now, or the page as it was. The comparison is of the text; a change of formatting alone is only pointed
   out. **Restore this version** saves the old title and text as a new version, so nothing is lost.
+- **Recent changes**, below the page list, lists the wiki's pages by their last change, newest first, with who made it
+  and when: new, edited, moved and restored pages, and, for those who can see the trash, deleted ones. Narrow it by
+  person and by dates. An edited page's **View changes** opens its history at what that save changed. Tick **Show this
+  when the wiki opens** to see it whenever you open that wiki without a page; this is kept by your browser. Each page is
+  listed once, so a move or restore replaces the edit before it, and only the page you moved, deleted or restored is
+  listed, not those that went with it. Changing only the icon or cover is not listed.
 - Deleting a page moves it and the pages under it to the **Trash**, below the page list. Admins of whose wiki it is, and
   admins above them, can delete any page, others only pages they created, and only when they also created everything
   under them.

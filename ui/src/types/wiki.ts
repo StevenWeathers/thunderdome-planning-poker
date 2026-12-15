@@ -87,6 +87,18 @@ export type WikiPageVersion = WikiPageVersionSummary & {
   bodyHtml: string;
 };
 
+/** the last thing that happened to a page */
+export type WikiChange = {
+  id: string;
+  title: string;
+  icon: string;
+  kind: 'created' | 'edited' | 'moved' | 'restored' | 'deleted';
+  version: number;
+  /** empty when their account is gone */
+  userName: string;
+  changedAt: string;
+};
+
 export type WikiTrashedPage = {
   id: string;
   title: string;

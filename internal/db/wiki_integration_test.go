@@ -93,7 +93,7 @@ func TestWikiPages(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
 		err = svc.UpdatePage(ctx, elsewhere, first, author, 2, thunderdome.WikiPageInput{Title: "x"})
 		assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
-		assert.ErrorIs(t, svc.MovePage(ctx, elsewhere, first, nil, 0), thunderdome.ErrWikiPageNotFound)
+		assert.ErrorIs(t, svc.MovePage(ctx, elsewhere, first, "", nil, 0), thunderdome.ErrWikiPageNotFound)
 		assert.ErrorIs(t, svc.DeletePage(ctx, elsewhere, first, author, true), thunderdome.ErrWikiPageNotFound)
 		_, err = svc.CreatePage(ctx, elsewhere, author, &first, thunderdome.WikiPageInput{Title: "x"})
 		assert.ErrorIs(t, err, thunderdome.ErrWikiParentInvalid)
@@ -102,14 +102,14 @@ func TestWikiPages(t *testing.T) {
 	t.Run("pages move among and under each other, never under themselves", func(t *testing.T) {
 		assert.Equal(t, []string{"First", "First/Child", "Second"}, tree())
 
-		require.NoError(t, svc.MovePage(ctx, wikiID, second, nil, 0))
+		require.NoError(t, svc.MovePage(ctx, wikiID, second, "", nil, 0))
 		assert.Equal(t, []string{"Second", "First", "First/Child"}, tree())
 
-		require.NoError(t, svc.MovePage(ctx, wikiID, second, &first, 99))
+		require.NoError(t, svc.MovePage(ctx, wikiID, second, "", &first, 99))
 		assert.Equal(t, []string{"First", "First/Child", "First/Second"}, tree())
 
-		assert.ErrorIs(t, svc.MovePage(ctx, wikiID, first, &first, 0), thunderdome.ErrWikiParentInvalid)
-		assert.ErrorIs(t, svc.MovePage(ctx, wikiID, first, &child, 0), thunderdome.ErrWikiParentInvalid)
+		assert.ErrorIs(t, svc.MovePage(ctx, wikiID, first, "", &first, 0), thunderdome.ErrWikiParentInvalid)
+		assert.ErrorIs(t, svc.MovePage(ctx, wikiID, first, "", &child, 0), thunderdome.ErrWikiParentInvalid)
 	})
 
 	t.Run("deleting takes the pages below, which only an admin may when others made them", func(t *testing.T) {

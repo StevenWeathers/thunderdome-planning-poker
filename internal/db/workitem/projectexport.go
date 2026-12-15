@@ -138,7 +138,8 @@ var exportQueries = []exportQuery{
 			UNION SELECT created_by FROM thunderdome.project_update WHERE project_id = $1
 			UNION SELECT user_id FROM thunderdome.project_sprint_capacity c
 				JOIN thunderdome.project_sprint s ON s.id = c.sprint_id WHERE s.project_id = $1
-			UNION SELECT unnest(ARRAY[p.created_by, p.updated_by, p.deleted_by]) FROM thunderdome.wiki_page p
+			UNION SELECT unnest(ARRAY[p.created_by, p.updated_by, p.deleted_by, p.changed_by])
+				FROM thunderdome.wiki_page p
 				JOIN thunderdome.wiki w ON w.id = p.wiki_id WHERE w.project_id = $1
 			UNION SELECT v.created_by FROM thunderdome.wiki_page_version v
 				JOIN thunderdome.wiki_page p ON p.id = v.page_id

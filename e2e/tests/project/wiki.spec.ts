@@ -1287,3 +1287,64 @@ test.describe("Wiki Confluence import", { tag: ["@project"] }, () => {
     await expect(wiki.title).toContainText("On call");
   });
 });
+
+test.describe("Project wiki recent changes", { tag: ["@project"] }, () => {
+  test("lists what changed, links to the difference and can be the landing view", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `rc${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WR ${run}`, `wiki-recent-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Recent Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WRC', $1, $2) RETURNING id`,
+      [`Wiki Recent ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+    await wiki.addPageButton.click();
+    await wiki.write("Old notes", "To be thrown away");
+    await wiki.moreMenu.click();
+    await wiki.deleteButton.click();
+    await page.getByTestId("confirm-confirm").click();
+    await expect(wiki.treeLinks).toHaveText(["Handbook"]);
+    await wiki.link("Handbook").click();
+    await wiki.editButton.click();
+    await wiki.bodyField.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" together");
+    await wiki.saveButton.click();
+    await expect(wiki.body).toContainText("together");
+
+    await wiki.link("Recent changes").click();
+    await expect(wiki.changes).toHaveCount(2);
+    await expect(wiki.changes.nth(0)).toContainText("Edited");
+    await expect(wiki.changes.nth(0)).toContainText(`WR ${run}`);
+    await expect(wiki.changes.nth(1)).toContainText("Deleted");
+    await page.getByLabel("Changed by").selectOption({ label: `WR ${run}` });
+    await expect(wiki.changes).toHaveCount(2);
+    await page.getByLabel("To", { exact: true }).fill("2000-01-01");
+    await expect(page.getByText("No changes match these filters.")).toBeVisible();
+    await page.getByTestId("wiki-changes-clear").click();
+    await expect(wiki.changes).toHaveCount(2);
+
+    await page.getByText("Show this when the wiki opens").click();
+    await wiki.goto(projectId);
+    await expect(wiki.changes).toHaveCount(2);
+
+    await page.getByRole("link", { name: "View changes to Handbook" }).click();
+    await expect(page.getByTestId("wiki-history")).toBeVisible();
+    await expect(page.getByTestId("wiki-diff")).toContainText("How we work together");
+  });
+});

@@ -205,6 +205,17 @@ func (s *Service) TransferPage(ctx context.Context, t thunderdome.WikiTransfer) 
 		return "", err
 	}
 	if t.Move {
+		// those moved here are told of as such, not as new
+		newIDs := make([]string, 0, len(pages))
+		for _, page := range pages {
+			newIDs = append(newIDs, copied.pages[page.id])
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page SET change_kind = 'moved', changed_by = NULLIF($3, '')::uuid
+			WHERE wiki_id = $1 AND id::text = ANY($2::text[])`, t.DestWikiID, newIDs, t.UserID,
+		); err != nil {
+			return "", fmt.Errorf("record moved wiki pages error: %w", err)
+		}
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.wiki_page SET deleted_at = CURRENT_TIMESTAMP, deleted_by = NULLIF($3, '')::uuid,
 				share_token = NULL

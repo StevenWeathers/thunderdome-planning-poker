@@ -280,7 +280,8 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 		`WITH saved AS (
 			UPDATE thunderdome.wiki_page
 			SET title = $4, body_html = $5, format = COALESCE(NULLIF($7, ''), 'rich'), markdown = $8, version = version + 1, updated_by = NULLIF($6, '')::uuid,
-				updated_at = CURRENT_TIMESTAMP
+				updated_at = CURRENT_TIMESTAMP, change_kind = 'edited', changed_by = NULLIF($6, '')::uuid,
+				changed_at = CURRENT_TIMESTAMP
 			WHERE wiki_id = $1 AND id = $2 AND version = $3 AND deleted_at IS NULL
 			RETURNING id, version, title, body_html, updated_by, format, markdown
 		)
@@ -305,7 +306,9 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 }
 
 // MovePage puts a page under a parent, or at the top when it is nil, as that one of its siblings
-func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error {
+func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, userID string, parentID *string,
+	position int,
+) error {
 	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
 		if err := requireParent(ctx, tx, wikiID, parentID); err != nil {
 			return err
@@ -326,14 +329,26 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, pa
 			}
 		}
 
-		result, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.wiki_page SET parent_id = $3::uuid
-			WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`, wikiID, pageID, parentID)
-		if err != nil {
-			return fmt.Errorf("move wiki page error: %w", err)
-		}
-		if n, err := result.RowsAffected(); err == nil && n == 0 {
+		var from *string
+		err := tx.QueryRowContext(ctx,
+			`SELECT parent_id FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`,
+			wikiID, pageID,
+		).Scan(&from)
+		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrWikiPageNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("get wiki page error: %w", err)
+		}
+		before, err := siblings(ctx, tx, wikiID, from)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page SET parent_id = $3::uuid
+			WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`, wikiID, pageID, parentID,
+		); err != nil {
+			return fmt.Errorf("move wiki page error: %w", err)
 		}
 
 		ids, err := siblings(ctx, tx, wikiID, parentID)
@@ -341,8 +356,22 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, pa
 			return err
 		}
 		ids = slices.DeleteFunc(ids, func(id string) bool { return id == pageID })
+		at := max(0, min(position, len(ids)))
 
-		return setOrder(ctx, tx, wikiID, slices.Insert(ids, max(0, min(position, len(ids))), pageID))
+		// putting a page where it already is changes nothing to tell of
+		samePlace := (from == nil) == (parentID == nil) && (from == nil || *from == *parentID) &&
+			slices.Index(before, pageID) == at
+		if !samePlace {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.wiki_page SET change_kind = 'moved', changed_by = NULLIF($3, '')::uuid,
+					changed_at = CURRENT_TIMESTAMP
+				WHERE wiki_id = $1 AND id = $2`, wikiID, pageID, userID,
+			); err != nil {
+				return fmt.Errorf("record wiki page move error: %w", err)
+			}
+		}
+
+		return setOrder(ctx, tx, wikiID, slices.Insert(ids, at, pageID))
 	})
 }
 
@@ -525,6 +554,14 @@ func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string,
 			WHERE wiki_id = $1 AND id IN (SELECT id FROM deleted)`, wikiID, pageID,
 		); err != nil {
 			return fmt.Errorf("restore wiki page error: %w", err)
+		}
+		// only the page asked for is told of, as with those deleted along with it
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page SET change_kind = 'restored', changed_by = NULLIF($3, '')::uuid,
+				changed_at = CURRENT_TIMESTAMP
+			WHERE wiki_id = $1 AND id = $2`, wikiID, pageID, userID,
+		); err != nil {
+			return fmt.Errorf("record wiki page restore error: %w", err)
 		}
 
 		return nil

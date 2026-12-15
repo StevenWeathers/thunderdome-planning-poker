@@ -612,7 +612,8 @@ func (s *Service) handleWikiPageMove(pathName string) http.HandlerFunc {
 			return
 		}
 
-		if err := s.WikiDataSvc.MovePage(r.Context(), wikiID, pageID, body.ParentID, body.Position); err != nil {
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		if err := s.WikiDataSvc.MovePage(r.Context(), wikiID, pageID, userID, body.ParentID, body.Position); err != nil {
 			s.wikiFailure(w, r, "move wiki page", err)
 			return
 		}
@@ -1462,6 +1463,8 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+pages, member(s.handleGetWikiPages(pathName)))
 	router.Handle("GET "+path+"/mentionable", member(s.handleGetWikiMentionable(pathName)))
 	router.Handle("POST "+pages, member(s.handleWikiPageCreate(pathName)))
+	router.Handle("GET "+path+"/changes", member(s.handleGetWikiChanges(pathName)))
+	router.Handle("GET "+path+"/changes/authors", member(s.handleGetWikiChangeAuthors(pathName)))
 	router.Handle("GET "+pages+"/{pageId}", member(s.handleGetWikiPage(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}", member(s.handleWikiPageUpdate(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/position", member(s.handleWikiPageMove(pathName)))
