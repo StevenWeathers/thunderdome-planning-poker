@@ -233,6 +233,7 @@ type Service struct {
 	RetroTemplateDataSvc       RetroTemplateDataSvc
 	RetroTagDataSvc            RetroTagDataSvc
 	UserTitleDataSvc           UserTitleDataSvc
+	DirectoryDataSvc           DirectoryDataSvc
 	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
@@ -1445,4 +1446,12 @@ type WikiDataSvc interface {
 	// would then take up more than maxTotalBytes
 	CreateAttachment(ctx context.Context, scope thunderdome.WikiScope, wikiID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (string, error)
 	GetAttachment(ctx context.Context, wikiID string, fileID string) (*thunderdome.WikiAttachment, []byte, error)
+}
+
+// DirectoryDataSvc serves the people directory of teams, departments and organizations
+type DirectoryDataSvc interface {
+	DirectoryProfileGet(ctx context.Context, userID string) (*thunderdome.DirectoryProfile, error)
+	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
+	DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error)
+	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error)
 }

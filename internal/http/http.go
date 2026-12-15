@@ -262,6 +262,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+prefix+"/api/users/{userId}/avatar", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.subscribedEntityUserOnly(a.handleUserAvatarUpload())))))
 	}
 	a.registerEntityLogoRoutes(router, prefix)
+	router.Handle("GET "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileGet()))))
+	router.Handle("PUT "+prefix+"/api/users/{userId}/directory-profile", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleDirectoryProfileSave()))))
 	router.Handle("GET "+prefix+"/api/users/{userId}/credential", a.userOnly(a.entityUserOnly(a.handleUserCredential())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/request-verify", a.userOnly(a.entityUserOnly(a.handleVerifyRequest())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/email-change", a.userOnly(a.entityUserOnly(a.handleChangeEmailRequest())))
@@ -489,6 +491,20 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
+
+	// people directory
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory", a.userOnly(a.departmentUserOnly(a.handleGetDirectory())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/skills", a.userOnly(a.departmentUserOnly(a.handleGetDirectorySkills())))
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		router.Handle("GET "+prefix+teamPath+"/directory", a.userOnly(a.teamUserOnly(a.handleGetDirectory())))
+		router.Handle("GET "+prefix+teamPath+"/directory/skills", a.userOnly(a.teamUserOnly(a.handleGetDirectorySkills())))
+	}
 	// org users
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users", a.userOnly(a.orgUserOnly(a.handleGetOrganizationUsers())))
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationUpdateUser())))

@@ -78,3 +78,32 @@ export type UserTitle = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type DirectoryProfile = {
+  skills: string[];
+  timezone: string;
+  askMeAbout: string;
+  showTitle: boolean;
+  showSkills: boolean;
+  showTimezone: boolean;
+  showAskMeAbout: boolean;
+};
+
+export type DirectoryEntry = {
+  id: string;
+  name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl?: string;
+  /** only the fields the person chose to share are filled in */
+  title: string;
+  skills: string[];
+  timezone: string;
+  askMeAbout: string;
+  teams: { id: string; name: string }[];
+};
+
+export type DirectorySkill = {
+  name: string;
+  count: number;
+};

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { clearDrafts } from '../../components/wiki/drafts';
   import { onMount, tick } from 'svelte';
-  import { Bell, Plug, ShieldCheck, UserRound } from '@lucide/svelte';
+  import { Bell, Contact, Plug, ShieldCheck, UserRound } from '@lucide/svelte';
 
   import PageLayout from '../../components/PageLayout.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
@@ -13,6 +13,7 @@
   import McpConnection from '../../components/user/McpConnection.svelte';
   import SecuritySettings, { securityPasswordAvailable } from '../../components/user/SecuritySettings.svelte';
   import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
+  import DirectoryProfileForm from '../../components/user/DirectoryProfileForm.svelte';
   import OrgSSOLinks from '../../components/user/OrgSSOLinks.svelte';
   import Connections from '../../components/integration/Connections.svelte';
   import UserSubscriptionsList from '../../components/subscription/UserSubscriptionsList.svelte';
@@ -34,7 +35,7 @@
 
   let { xfetch, router, notifications }: Props = $props();
 
-  type Tab = 'profile' | 'notifications' | 'connections' | 'security';
+  type Tab = 'profile' | 'directory' | 'notifications' | 'connections' | 'security';
 
   let userProfile = $state<any>({});
   let userCredential = $state<{ mfa_enabled?: boolean } | null>(null);
@@ -55,6 +56,7 @@
   const tabs = $derived(
     [
       { id: 'profile' as Tab, label: $LL.profile(), icon: UserRound as Component, enabled: true },
+      { id: 'directory' as Tab, label: $LL.profileTabDirectory(), icon: Contact as Component, enabled: !isGuest },
       {
         id: 'notifications' as Tab,
         label: $LL.profileTabNotifications(),
@@ -320,6 +322,8 @@
           </HollowButton>
         </section>
       {/if}
+    {:else if activeTab === 'directory'}
+      <DirectoryProfileForm {xfetch} {notifications} userId={$user.id} />
     {:else if activeTab === 'notifications'}
       <div class="max-w-3xl">
         <ItemEmailPreferences {xfetch} {notifications} userId={$user.id} />

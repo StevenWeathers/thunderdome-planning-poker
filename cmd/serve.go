@@ -482,6 +482,7 @@ func serve(embedUseOS bool) {
 		StoryboardTemplateDataSvc:  storyboardService,
 		RetroTagDataSvc:            retroService,
 		UserTitleDataSvc:           organizationService,
+		DirectoryDataSvc:           teamService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},

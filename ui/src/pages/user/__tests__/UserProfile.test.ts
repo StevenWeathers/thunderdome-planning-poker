@@ -180,6 +180,8 @@ describe('UserProfile page', () => {
     await expect.element(profileTab).toHaveAttribute('aria-selected', 'true');
     await userEvent.click(profileTab);
     await userEvent.keyboard('{ArrowRight}');
+    await expect.element(page.getByRole('tab', { name: 'Directory' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
 
     await expect.element(page.getByRole('tab', { name: 'External Connections' })).toHaveFocus();
     await expect
@@ -187,6 +189,18 @@ describe('UserProfile page', () => {
       .toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{End}');
     await expect.element(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('has a directory tab for registered users', async () => {
+    show();
+    await expect.element(page.getByRole('tab', { name: 'Directory' })).toBeVisible();
+  });
+
+  it('has no directory tab for a guest', async () => {
+    show({ rank: 'GUEST', credential: null });
+
+    await expect.element(page.getByTestId('profile-name')).toBeVisible();
+    expect(page.getByRole('tab', { name: 'Directory' }).query()).toBeNull();
   });
 
   it('has no security tab for a guest', async () => {

@@ -48,6 +48,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Create Department](#create-department)
   - [Teams](#teams)
   - [Create Team](#create-team)
+  - [People Directory](#people-directory)
   - [Add User](#add-user)
   - [Checkins](#checkins)
     - [Check In](#check-in)
@@ -163,13 +164,14 @@ on the Dashboard and in your email.
 
 User, it is all about you! Control your Thunderdome experience.
 
-The profile has up to four tabs:
+The profile has up to five tabs:
 
 - **Profile:** your details, subscriptions and deleting your account.
 - **Notifications:** what you are emailed about, when an admin has turned work item emails on. Guests don't have this
   tab.
 - **External Connections:** [API keys](#api-access) and [connections](#connections-premium-only) to other tools.
 - **Security:** your [password](#change-password), 2FA and passkeys. Guests don't have this tab.
+- **Directory:** what you share in the [people directory](#people-directory). Guests don't have this tab.
 
 The address keeps the tab, so `/profile?tab=notifications`, `/profile?tab=connections` and `/profile?tab=security` open
 those tabs.
@@ -1381,6 +1383,28 @@ enabled, the groups need a subscription of the team or organization, and the pag
 Admins change the settings, and everyone else in the team, department or organization can read them. Admins also
 use the page to rename (**Edit**) and **Delete** the team, department or organization, after confirming. A team of an
 organization is deleted from the organization's **Teams** page, or from its department's page, instead.
+
+### People Directory
+
+Every team, department and organization has a **Directory** of its members, so you can find who to ask about a topic.
+It is free, and open to anyone who can see the team, department or organization. A team's directory lists its members,
+a department's lists those of its teams and the department itself, and an organization's lists everyone in it.
+
+Each person has a card with their name, their teams in that scope, and whatever else they chose to share:
+
+- Role or title, taken from the [title set for them](#add-user) in the team, department or organization
+- Skills and areas of expertise
+- Time zone, with the current time there
+- An "Ask me about" line
+
+Search by name, or by any of the shared fields, or choose a skill under **Who knows about** to see who has it, and
+select it again to show everyone. Larger directories can also be filtered by team.
+
+**People choose what is shown.** Open **Profile**, then the **Directory** tab, to add your skills, time zone and "Ask
+me about" line, and choose which of those and your title others can see. Nothing is shown until you tick it, and search
+never matches anything that is hidden. Only people in the same team, department or organization can see your card, and
+the directory never shows email addresses. Guests don't have a directory profile.
+
 
 ## Projects
 
