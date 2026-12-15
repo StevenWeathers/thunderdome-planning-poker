@@ -1386,6 +1386,8 @@ organization is deleted from the organization's **Teams** page, or from its depa
 
 ### People Directory
 
+![People Directory](img/directory-team.png)
+
 Every team, department and organization has a **Directory** of its members, so you can find who to ask about a topic.
 It is free, and open to anyone who can see the team, department or organization. A team's directory lists its members,
 a department's lists those of its teams and the department itself, and an organization's lists everyone in it.
