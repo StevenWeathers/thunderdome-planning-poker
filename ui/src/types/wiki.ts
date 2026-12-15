@@ -96,3 +96,22 @@ export type WikiTrashedPage = {
   deletedByName: string;
   deletedAt: string;
 };
+
+/** the owner of a wiki that a page can be sent to */
+export type WikiTarget = {
+  kind: 'project' | 'team' | 'department' | 'organization';
+  id: string;
+  name: string;
+  departmentId: string;
+  organizationId: string;
+  /** where the owner is in the API, which the wiki's routes are under */
+  apiPrefix: string;
+  /** where its wiki is in the app, without the instance's path prefix */
+  wikiPath: string;
+};
+
+/** where a page sent to another wiki went */
+export type WikiTransferResult = {
+  id: string;
+  target: WikiTarget;
+};

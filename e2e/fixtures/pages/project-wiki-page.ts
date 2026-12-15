@@ -10,6 +10,7 @@ export class ProjectWikiPage {
   readonly deleteButton: Locator;
   readonly cloneButton: Locator;
   readonly moveToButton: Locator;
+  readonly transferButton: Locator;
   readonly saveButton: Locator;
   readonly titleField: Locator;
   readonly bodyField: Locator;
@@ -27,6 +28,7 @@ export class ProjectWikiPage {
     this.deleteButton = page.getByTestId("wiki-delete");
     this.cloneButton = page.getByTestId("wiki-clone");
     this.moveToButton = page.getByTestId("wiki-move-to");
+    this.transferButton = page.getByTestId("wiki-transfer");
     this.saveButton = page.getByTestId("wiki-save");
     this.titleField = page.getByTestId("wiki-title");
     this.bodyField = page.getByRole("textbox", { name: "Page content" });
@@ -68,6 +70,17 @@ export class ProjectWikiPage {
       await this.page.getByTestId("wiki-move-top").click();
     }
     await expect(places).toHaveCount(0);
+  }
+
+  // sends the page being read to the wiki of another owner, and waits for it to open there
+  async transferTo(owner: string, move = false) {
+    await this.transferButton.click();
+    await this.page.getByTestId("wiki-transfer-target").filter({ hasText: owner }).click();
+    await expect(this.page.getByTestId("wiki-transfer-places")).toBeVisible();
+    if (move) {
+      await this.page.getByTestId("wiki-transfer-move").check();
+    }
+    await this.page.getByTestId("wiki-transfer-submit").click();
   }
 
   link(title: string) {

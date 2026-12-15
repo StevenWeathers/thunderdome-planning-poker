@@ -33,6 +33,9 @@ var (
 	ErrWikiFull = errors.New("WIKI_FULL")
 	// ErrWikiPageForbidden is returned when someone other than an admin deletes or restores pages that others made
 	ErrWikiPageForbidden = errors.New("WIKI_PAGE_FORBIDDEN")
+	// ErrWikiTransferInvalid is returned when a page is sent to the wiki it is in, or to one that isn't in the chain of
+	// owners above or below its own, or that the person can't write
+	ErrWikiTransferInvalid = errors.New("WIKI_TRANSFER_INVALID")
 )
 
 // How a wiki page is written
@@ -246,4 +249,91 @@ type WikiImportResult struct {
 	SkippedFiles  int `json:"skippedFiles"`
 	// EmptiedPages are those too large to save, which were made without their content
 	EmptiedPages int `json:"emptiedPages"`
+}
+
+// The kinds of owner a wiki has, from the narrowest to the widest, which is the order of its audience
+const (
+	WikiOwnerProject      = "project"
+	WikiOwnerTeam         = "team"
+	WikiOwnerDepartment   = "department"
+	WikiOwnerOrganization = "organization"
+)
+
+// WikiTargetsMax is the most wikis a page is offered to be sent to
+const WikiTargetsMax = 300
+
+// WikiTarget is a wiki that a page can be sent to: one of an owner above or below the page's wiki
+type WikiTarget struct {
+	// Kind is project, team, department or organization
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// DepartmentID and OrganizationID are those the owner is in, empty for none
+	DepartmentID   string `json:"departmentId"`
+	OrganizationID string `json:"organizationId"`
+	// APIPrefix is where the owner is in the API, which the wiki's routes are under, and WikiPath where its wiki is in
+	// the app. Neither has the instance's path prefix.
+	APIPrefix string `json:"apiPrefix"`
+	WikiPath  string `json:"wikiPath"`
+}
+
+// Scope is the wiki's owner as a scope
+func (t *WikiTarget) Scope() WikiScope {
+	switch t.Kind {
+	case WikiOwnerProject:
+		return WikiScope{ProjectID: t.ID}
+	case WikiOwnerTeam:
+		return WikiScope{TeamID: t.ID}
+	case WikiOwnerDepartment:
+		return WikiScope{DepartmentID: t.ID}
+	}
+
+	return WikiScope{OrganizationID: t.ID}
+}
+
+// Level is how wide the owner's audience is, a project's being the narrowest
+func (t *WikiTarget) Level() int {
+	return WikiOwnerLevel(t.Kind)
+}
+
+// WikiOwnerLevel is how wide the audience of a kind of owner is, 0 for a project up to 3 for an organization
+func WikiOwnerLevel(kind string) int {
+	switch kind {
+	case WikiOwnerProject:
+		return 0
+	case WikiOwnerTeam:
+		return 1
+	case WikiOwnerDepartment:
+		return 2
+	}
+
+	return 3
+}
+
+// WikiTransfer is a page sent to another wiki, with those below it when asked
+type WikiTransfer struct {
+	SourceWikiID string
+	PageID       string
+	DestWikiID   string
+	DestScope    WikiScope
+	// ParentID is the destination's page it goes under, nil for the top
+	ParentID *string
+	// Title is the page's new one, its own when empty
+	Title string
+	// IncludeChildren copies those below the page too, which a move always does
+	IncludeChildren bool
+	// Move trashes the pages in the source wiki once they are in the destination
+	Move   bool
+	UserID string
+	// Admin lets a move take pages that others made
+	Admin bool
+	// FilesAddress and PagesAddress are where the destination's images and files, and its pages, are in the API and
+	// the app, without the instance's path prefix, as links to them are written
+	FilesAddress string
+	PagesAddress string
+	// MaxImagesBytes and MaxAttachmentsBytes are the most the destination's images, and its files, may take up in all
+	MaxImagesBytes      int64
+	MaxAttachmentsBytes int64
+	// AttachmentsAllowed is whether the destination may take files, which needs a subscription where one is required
+	AttachmentsAllowed bool
 }
