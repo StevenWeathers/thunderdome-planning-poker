@@ -9124,6 +9124,18 @@ type RootTranslation = {
 	 */
 	wikiBlockInsert: string
 	/**
+	 * G​r​a​y
+	 */
+	wikiBlockColorGray: string
+	/**
+	 * C​o​l​o​r
+	 */
+	wikiBlockStatusColor: string
+	/**
+	 * L​a​b​e​l
+	 */
+	wikiBlockStatusLabel: string
+	/**
 	 * F​a​v​o​r​i​t​e
 	 */
 	wikiFavorite: string
@@ -25263,6 +25275,18 @@ export type TranslationFunctions = {
 	 * Insert block
 	 */
 	wikiBlockInsert: () => LocalizedString
+	/**
+	 * Gray
+	 */
+	wikiBlockColorGray: () => LocalizedString
+	/**
+	 * Color
+	 */
+	wikiBlockStatusColor: () => LocalizedString
+	/**
+	 * Label
+	 */
+	wikiBlockStatusLabel: () => LocalizedString
 	/**
 	 * Favorite
 	 */

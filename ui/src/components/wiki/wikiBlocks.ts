@@ -42,7 +42,7 @@ export const hasBlock = (html: string | undefined, block: 'toc' | 'children') =>
 const INLINE = /\{\{(date|status):([^{}]{1,200})\}\}/g;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const statusClasses: Record<StatusColor, string> = {
+export const statusClasses: Record<StatusColor, string> = {
   gray: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200',
   blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
   green: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
@@ -297,29 +297,49 @@ export type BlockChoice = {
   /** what typing / finds it by, besides its label */
   keyword: string;
   label: string;
-  /** the paragraphs of a block that stands alone, or the words of one that stands among others */
+  /** the paragraphs of a block that stands alone */
   lines?: () => string[];
-  inline?: () => string;
+  /** a block that stands among words, which is made, or changed, in a dialog */
+  dialog?: 'date' | 'status';
 };
 
 /** what a writer can add, in the words of their language */
 export function blockChoices(text: TranslationFunctions): BlockChoice[] {
-  const status = (color: StatusColor, name: string, id: string): BlockChoice => ({
-    id: `status-${id}`,
-    keyword: 'status',
-    label: `${text.workItemStatus()}: ${name}`,
-    inline: () => statusToken(color, name),
-  });
-
   return [
     { id: 'toc', keyword: 'toc', label: text.wikiContents(), lines: () => ['{{toc}}'] },
     { id: 'children', keyword: 'children', label: text.wikiSubpages(), lines: () => ['{{children}}'] },
     { id: 'columns-2', keyword: 'columns', label: text.wikiBlockColumnsTwo(), lines: () => columnsBlock(2) },
     { id: 'columns-3', keyword: 'columns', label: text.wikiBlockColumnsThree(), lines: () => columnsBlock(3) },
-    { id: 'date', keyword: 'date', label: text.wikiBlockDate(), inline: () => dateToken(new Date()) },
-    status('gray', text.workItemStatusToDo(), 'todo'),
-    status('blue', text.workItemStatusInProgress(), 'progress'),
-    status('green', text.workItemStatusDone(), 'done'),
-    status('red', text.workItemStatusBlocked(), 'blocked'),
+    { id: 'date', keyword: 'date', label: text.wikiBlockDate(), dialog: 'date' },
+    { id: 'status', keyword: 'status', label: text.workItemStatus(), dialog: 'status' },
   ];
+}
+
+export type InlineBlock = { kind: 'date'; date: string } | { kind: 'status'; color: StatusColor; label: string };
+
+/** what an inline block written as text holds, none for anything that isn't one that shows */
+export function parseInline(token: string): InlineBlock | null {
+  const found = /^\{\{(date|status):([^{}]{1,200})\}\}$/.exec(token.trim());
+  if (!found) {
+    return null;
+  }
+  if (found[1] === 'date') {
+    return formatDate(found[2]) ? { kind: 'date', date: found[2].trim() } : null;
+  }
+  const split = found[2].indexOf(':');
+  const color = found[2].slice(0, split) as StatusColor;
+  const label = found[2].slice(split + 1).trim();
+
+  return split >= 0 && label && STATUS_COLORS.includes(color) ? { kind: 'status', color, label } : null;
+}
+
+/** the inline block in the text that the offset is inside of, with where it is */
+export function inlineAt(text: string, offset: number): { start: number; end: number; token: string } | null {
+  for (const found of text.matchAll(INLINE)) {
+    if (offset > found.index && offset < found.index + found[0].length) {
+      return { start: found.index, end: found.index + found[0].length, token: found[0] };
+    }
+  }
+
+  return null;
 }

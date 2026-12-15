@@ -50,6 +50,7 @@ import {
   RichTextExtension,
 } from '@lexical/rich-text';
 import { $createCalloutNode, $isCalloutNode, CalloutImportRule, CalloutNode, type CalloutKind } from './calloutNode';
+import { inlineAt } from '../wiki/wikiBlocks';
 import {
   $createDetailsNode,
   $createSummaryNode,
@@ -845,12 +846,36 @@ export function createRichTextEditor(
       });
       editor.focus();
     },
-    /** puts the text in at the cursor, which a block that stands in its words is written as */
-    insertInline(text: string) {
+    /** the date or status the cursor is in or beside, as it is written, none when it isn't */
+    inlineBlockText(): string | null {
+      return editor.getEditorState().read(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection) || !selection.isCollapsed()) {
+          return null;
+        }
+        const anchor = selection.anchor;
+        const node = anchor.getNode();
+
+        return $isTextNode(node) ? (inlineAt(node.getTextContent(), anchor.offset)?.token ?? null) : null;
+      });
+    },
+    /** puts the text in at the cursor, in place of the date or status there if there is one */
+    setInlineBlock(text: string) {
       editor.update(() => {
         const selection = $getSelection();
         if (!$isRangeSelection(selection)) {
           $getRoot().selectEnd();
+        }
+        const now = $getSelection();
+        if ($isRangeSelection(now) && now.isCollapsed() && $isTextNode(now.anchor.getNode())) {
+          const node = now.anchor.getNode() as TextNode;
+          const found = inlineAt(node.getTextContent(), now.anchor.offset);
+          if (found) {
+            const value = node.getTextContent();
+            node.setTextContent(value.slice(0, found.start) + text + value.slice(found.end));
+            node.select(found.start + text.length, found.start + text.length);
+            return;
+          }
         }
         $insertNodes([$createTextNode(text)]);
       });

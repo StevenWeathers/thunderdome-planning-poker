@@ -3,7 +3,8 @@
   import { ImagePlus, Paperclip, TableProperties } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { blockChoices } from './wikiBlocks';
+  import { blockChoices, inlineAt, parseInline, type BlockChoice } from './wikiBlocks';
+  import WikiBlockDialog from './WikiBlockDialog.svelte';
 
   // a page written as Markdown: its source, and what it will show once saved, which the server renders
   interface Props {
@@ -115,6 +116,39 @@
     requestAnimationFrame(() => field?.setSelectionRange(start + added.length, start + added.length));
   }
 
+  // a date or status is made in a dialog, which changes the one the cursor is in when there is one
+  let blockDialog = $state<{
+    kind: 'date' | 'status';
+    existing: { start: number; end: number; token: string } | null;
+  } | null>(null);
+
+  function chooseBlock(choice: BlockChoice) {
+    const lines = choice.lines?.();
+    if (lines) {
+      insertBlock(lines.join('\n'), true);
+      return;
+    }
+    const at = field?.selectionStart ?? source.length;
+    // a line of the source is searched, as a block doesn't span them
+    const lineStart = source.lastIndexOf('\n', at - 1) + 1;
+    const found = inlineAt(source.slice(lineStart, source.indexOf('\n', at) < 0 ? undefined : source.indexOf('\n', at)), at - lineStart);
+    const existing = found && parseInline(found.token)?.kind === choice.dialog ? found : null;
+    blockDialog = {
+      kind: choice.dialog!,
+      existing: existing ? { ...existing, start: existing.start + lineStart, end: existing.end + lineStart } : null,
+    };
+  }
+
+  function applyBlock(text: string) {
+    const existing = blockDialog?.existing;
+    blockDialog = null;
+    if (existing) {
+      change(source.slice(0, existing.start) + text + source.slice(existing.end));
+      return;
+    }
+    insert(text);
+  }
+
   // a block that stands alone is kept apart from the lines around it, as Markdown makes a paragraph of each
   function insertBlock(text: string, alone: boolean) {
     if (!alone) {
@@ -214,7 +248,7 @@
         const choice = blockChoices($LL).find(found => found.id === event.currentTarget.value);
         event.currentTarget.value = '';
         if (choice) {
-          insertBlock(choice.lines?.().join('\n') ?? choice.inline!(), !choice.inline);
+          chooseBlock(choice);
         }
       }}
     >
@@ -310,3 +344,12 @@
     {/if}
   </div>
 </div>
+
+{#if blockDialog}
+  <WikiBlockDialog
+    kind={blockDialog.kind}
+    existing={blockDialog.existing?.token ?? null}
+    onApply={applyBlock}
+    onClose={() => (blockDialog = null)}
+  />
+{/if}

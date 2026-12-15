@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { blockChoices, columnsBlock, dateToken, hasBlock, renderWikiBlocks, statusToken } from './wikiBlocks';
+import {
+  blockChoices,
+  columnsBlock,
+  dateToken,
+  hasBlock,
+  inlineAt,
+  parseInline,
+  renderWikiBlocks,
+  statusToken,
+} from './wikiBlocks';
 import { LL } from '../../i18n/i18n-svelte';
 import { get } from 'svelte/store';
 
@@ -103,5 +112,20 @@ describe('the blocks of a wiki page', () => {
     stop();
     expect(root.innerHTML).toBe(html);
     root.remove();
+  });
+});
+
+describe('the inline blocks of a text', () => {
+  it('are read, and found only when the cursor is inside one', () => {
+    expect(parseInline('{{status:green:Done}}')).toEqual({ kind: 'status', color: 'green', label: 'Done' });
+    expect(parseInline('{{date:2026-12-15}}')).toEqual({ kind: 'date', date: '2026-12-15' });
+    expect(parseInline('{{date:2026-02-31}}')).toBeNull();
+    expect(parseInline('{{status:pink:No}}')).toBeNull();
+
+    const text = 'A {{date:2026-12-15}} b';
+    expect(inlineAt(text, 10)?.token).toBe('{{date:2026-12-15}}');
+    // beside one is where the next is put in, not where it is changed
+    expect(inlineAt(text, 2)).toBeNull();
+    expect(inlineAt(text, 21)).toBeNull();
   });
 });

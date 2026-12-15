@@ -1595,8 +1595,11 @@ organization, department, team and project has one of its own. It is new and sti
   | Table of contents (`/toc`) | `{{toc}}` in a paragraph | the page's headings, linking to each, where the writer put it. A page that has one doesn't also get **On this page** above its text |
   | Child pages (`/children`) | `{{children}}` in a paragraph | the pages under the page, in the order the tree has them. A page that has one doesn't also list its subpages below its text. Not shown on public links or in print |
   | Columns (`/columns`) | `{{columns}}`, then each column's paragraphs, with `{{column}}` between columns and `{{/columns}}` last | two or three columns side by side, one under another on a narrow screen |
-  | Date (`/date`) | `{{date:2026-12-15}}` among words | the date in the reader's language. The slash menu puts in today's |
-  | Status (`/todo`, `/progress`, `/done`, `/blocked`) | `{{status:green:Done}}` among words | a coloured label: gray, blue, green, yellow, red or purple, then its text |
+  | Date (`/date`) | `{{date:2026-12-15}}` among words | the date in the reader's language, chosen with a date picker |
+  | Status (`/status`) | `{{status:green:Done}}` among words | a coloured label: choose its text and its colour (gray, blue, green, yellow, red or purple) |
+
+  The same blocks are in the **Insert block** menu in the toolbar of both editors. A date or status is made in a small
+  dialog, and choosing the same entry with the cursor inside one changes it.
 
   The editors and the Markdown preview show the blocks as the text they are until the page is saved. A block written
   wrongly, such as a date that isn't one or columns with no end, stays as written. Blocks work on public links and in

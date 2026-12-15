@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
-  import { blockChoices } from '../wiki/wikiBlocks';
+  import { blockChoices, parseInline, type BlockChoice } from '../wiki/wikiBlocks';
+  import WikiBlockDialog from '../wiki/WikiBlockDialog.svelte';
   import {
     Bold,
     ImagePlus, Paperclip,
@@ -78,6 +79,22 @@
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
   }
 
+  // a date or status is made in a dialog, which changes the one the cursor is in when there is one
+  let blockDialog = $state<{ kind: 'date' | 'status'; existing: string | null } | null>(null);
+
+  function chooseBlock(choice: BlockChoice) {
+    const lines = choice.lines?.();
+    if (lines) {
+      editor?.insertBlockLines(lines);
+      return;
+    }
+    const existing = editor?.inlineBlockText() ?? null;
+    blockDialog = {
+      kind: choice.dialog!,
+      existing: existing && parseInline(existing)?.kind === choice.dialog ? existing : null,
+    };
+  }
+
   const listId = $props.id();
   // what follows the @ or / at the cursor, null when there is none
   let mention = $state<string | null>(null);
@@ -143,14 +160,7 @@
           id: choice.id,
           keyword: choice.keyword,
           label: choice.label,
-          choose: () => {
-            const lines = choice.lines?.();
-            if (lines) {
-              editor?.insertBlockLines(lines);
-            } else {
-              editor?.insertInline(choice.inline!());
-            }
-          },
+          choose: () => chooseBlock(choice),
         }))
       : []),
     { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
@@ -709,6 +719,25 @@
       >
         <ListCollapse class="h-4 w-4" aria-hidden="true" />
       </button>
+      <select
+        class="rounded border border-gray-300 bg-white py-1 pe-8 ps-2 text-sm disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-600 dark:bg-gray-900"
+        aria-label={$LL.wikiBlockInsert()}
+        disabled={current.inTable}
+        value=""
+        data-testid="rich-text-insert-block"
+        onchange={event => {
+          const choice = blockChoices($LL).find(found => found.id === event.currentTarget.value);
+          event.currentTarget.value = '';
+          if (choice) {
+            chooseBlock(choice);
+          }
+        }}
+      >
+        <option value="">{$LL.wikiBlockInsert()}</option>
+        {#each blockChoices($LL) as choice (choice.id)}
+          <option value={choice.id}>{choice.label}</option>
+        {/each}
+      </select>
       {#if onWorkItems}
         {@const editing = current.blockType === 'code' && current.codeLanguage === 'work-items'}
         <button
@@ -929,6 +958,20 @@
     </div>
   {/if}
 
+  {#if blockDialog}
+    <WikiBlockDialog
+      kind={blockDialog.kind}
+      existing={blockDialog.existing}
+      onApply={text => {
+        editor?.setInlineBlock(text);
+        blockDialog = null;
+      }}
+      onClose={() => {
+        blockDialog = null;
+        editor?.focus();
+      }}
+    />
+  {/if}
   {#if suggestions.length}
     <ul
       bind:this={list}
