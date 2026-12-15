@@ -77,6 +77,10 @@ var workItemErrors = []struct {
 	{thunderdome.ErrChecklistEntryInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrChecklistLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrChecklistNoSubItemType, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrChecklistEntryFromDefinition, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrDefinitionCriterionNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrDefinitionInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrDefinitionLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrCodeEventInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCodeWebhookNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemTemplateNotFound, http.StatusNotFound, ENOTFOUND},
@@ -183,6 +187,11 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 	var required *thunderdome.ItemFieldsRequiredError
 	if errors.As(err, &required) {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, required.Error()))
+		return
+	}
+	var unmet *thunderdome.DefinitionUnmetError
+	if errors.As(err, &unmet) {
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, unmet.Error()))
 		return
 	}
 	for _, known := range workItemErrors {

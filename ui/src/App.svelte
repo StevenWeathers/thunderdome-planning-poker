@@ -20,6 +20,7 @@
   import ItemModalHost from './components/workitem/ItemModalHost.svelte';
   import Notifications from './components/global/Notifications.svelte';
   import GlobalHeader from './components/global/GlobalHeader.svelte';
+  import DefinitionOverrideModal from './components/workitem/DefinitionOverrideModal.svelte';
   import GlobalAlerts from './components/alert/GlobalAlerts.svelte';
   import GlobalFooter from './components/global/GlobalFooter.svelte';
   import FullpageLoader from './components/global/FullpageLoader.svelte';
@@ -696,6 +697,7 @@
   <!-- last, so that its dialog covers the header as well -->
   {#if AppConfig.FeatureProject && notifications}
     <ItemModalHost {xfetch} {notifications} />
+    <DefinitionOverrideModal />
   {/if}
 {/if}
 

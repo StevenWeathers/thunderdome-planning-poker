@@ -1,5 +1,6 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import { customFieldRefName } from './customFields';
+import { askDefinitionOverride } from './definitionOverride';
 import type {
   CustomField,
   ItemCategory,
@@ -179,6 +180,12 @@ export function workflowErrorMessage(code: string, LL: TranslationFunctions): st
   if (code === 'ITEM_TRANSITION_NOT_ALLOWED') {
     return LL.workItemTransitionNotAllowed();
   }
+  const unmet = parseDefinitionUnmet(code);
+  if (unmet) {
+    const message = definitionUnmetText(unmet, LL);
+
+    return unmet.mode === 'block' ? LL.definitionBlocked({ message }) : message;
+  }
   if (code === 'ITEM_LOCKED') {
     return LL.workItemInUse();
   }
@@ -193,4 +200,57 @@ export function workflowErrorMessage(code: string, LL: TranslationFunctions): st
   }
 
   return '';
+}
+
+export type DefinitionUnmet = { kind: 'done' | 'ready'; mode: 'warn' | 'block'; count: number };
+
+/** reads the error of a move that leaves criteria of a definition unticked, null for other errors */
+export function parseDefinitionUnmet(code: string): DefinitionUnmet | null {
+  const match = /^ITEM_DEFINITION_UNMET:(done|ready):(warn|block):(\d+)$/.exec(code);
+
+  return match
+    ? { kind: match[1] as 'done' | 'ready', mode: match[2] as 'warn' | 'block', count: Number(match[3]) }
+    : null;
+}
+
+function definitionUnmetText(unmet: DefinitionUnmet, LL: TranslationFunctions): string {
+  return unmet.kind === 'done'
+    ? LL.definitionUnmetDone({ count: unmet.count })
+    : LL.definitionUnmetReady({ count: unmet.count });
+}
+
+/** the header that asks the server to go past the criteria left unticked, which only a project admin can for a block */
+export const definitionOverrideHeaders = { 'X-Definition-Override': 'true' };
+
+/** asks whether to try again going past the unticked criteria: an admin is needed to override a block */
+export async function confirmDefinitionOverride(
+  code: string,
+  isAdmin: boolean,
+  LL: TranslationFunctions,
+): Promise<boolean> {
+  const unmet = parseDefinitionUnmet(code);
+  if (!unmet || (unmet.mode === 'block' && !isAdmin)) {
+    return false;
+  }
+
+  return askDefinitionOverride(definitionUnmetText(unmet, LL), unmet.mode);
+}
+
+/** sends a change, and sends it again going past the unticked criteria of a definition if the person confirms */
+export async function sendWithDefinitionOverride(
+  send: (headers?: Record<string, string>) => Promise<Response>,
+  isAdmin: boolean,
+  LL: TranslationFunctions,
+): Promise<Response> {
+  try {
+    return await send();
+  } catch (error: any) {
+    const response = error?.[1];
+    // read from a copy, so the error can still be read by whoever gets it
+    const code = response?.clone ? await apiErrorCode([error[0], response.clone()]) : '';
+    if (await confirmDefinitionOverride(code, isAdmin, LL)) {
+      return send(definitionOverrideHeaders);
+    }
+    throw error;
+  }
 }

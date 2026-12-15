@@ -261,7 +261,8 @@ func createTemplateChecklist(ctx context.Context, tx *sql.Tx, projectID string, 
 
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.project_item_checklist_entry (project_id, item_id, text, position)
-		SELECT $1, $2, t.text, t.position - 1 FROM unnest($3::text[]) WITH ORDINALITY AS t(text, position)`,
+		SELECT $1, $2, t.text, t.position - 1 + COALESCE((SELECT MAX(e.position) + 1
+			FROM thunderdome.project_item_checklist_entry e WHERE e.item_id = $2), 0) FROM unnest($3::text[]) WITH ORDINALITY AS t(text, position)`,
 		projectID, itemID, texts,
 	); err != nil {
 		return fmt.Errorf("add template checklist error: %w", err)

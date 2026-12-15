@@ -264,7 +264,7 @@ func (s *Service) moveByCodeRule(ctx context.Context, tx *sql.Tx, projectID stri
 	}
 	var missing *thunderdome.ItemFieldsRequiredError
 	if !errors.Is(err, thunderdome.ErrItemTransitionNotAllowed) && !errors.Is(err, thunderdome.ErrItemStatusUnavailable) &&
-		!errors.As(err, &missing) {
+		!errors.As(err, &missing) && !errors.Is(err, thunderdome.ErrDefinitionUnmet) {
 		return codeRuleUnchanged, err
 	}
 

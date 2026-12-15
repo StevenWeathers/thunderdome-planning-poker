@@ -258,6 +258,8 @@ export type ItemChecklistEntry = {
   itemId: string;
   text: string;
   checked: boolean;
+  /** the criterion of the project definitions the entry comes from, empty for the item's own */
+  criterionId: string;
   /** from 0 */
   position: number;
   createdAt: string;
@@ -513,4 +515,30 @@ export type ProjectLabel = {
   color: string;
   itemCount: number;
   createdAt: string;
+};
+
+export type DefinitionKind = 'done' | 'ready';
+export type DefinitionMode = 'warn' | 'block';
+
+/** one thing every work item has to meet, ticked on each item */
+export type DefinitionCriterion = {
+  id: string;
+  kind: DefinitionKind;
+  /** empty for every type */
+  typeId: string;
+  text: string;
+  position: number;
+};
+
+/** what happens when an item enters the status, or a sprint for a definition of ready, with criteria unticked */
+export type DefinitionRule = {
+  kind: DefinitionKind;
+  /** empty for a definition of ready */
+  statusId: string;
+  mode: DefinitionMode;
+};
+
+export type ProjectDefinition = {
+  criteria: DefinitionCriterion[];
+  rules: DefinitionRule[];
 };

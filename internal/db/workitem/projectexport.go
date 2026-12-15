@@ -410,6 +410,14 @@ func (s *Service) exportOwned(ctx context.Context, tx *sql.Tx, out *exportWriter
 	if err != nil {
 		return err
 	}
+	criteria, err := listCriteria(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
+	rules, err := listDefinitionRules(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
 	fields, err := scopeCustomFields(ctx, tx, c)
 	if err != nil {
 		return err
@@ -423,6 +431,8 @@ func (s *Service) exportOwned(ctx context.Context, tx *sql.Tx, out *exportWriter
 		{"item_statuses", toAny(lookups.Statuses)},
 		{"item_priorities", toAny(lookups.Priorities)},
 		{"workflows", toAny(workflows)},
+		{"definition_criteria", toAny(criteria)},
+		{"definition_rules", toAny(rules)},
 		{"custom_fields", toAny(fields)},
 	} {
 		if err := out.writeLines(owned.file, owned.list); err != nil {

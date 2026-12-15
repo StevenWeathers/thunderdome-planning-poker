@@ -22,7 +22,13 @@
   import { itemPageSize, loadItems, type ItemList } from '../../components/workitem/loadItems';
   import { formatReleaseDate } from '../../components/release/releases';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
-  import { apiErrorCode, canMoveStatus, workflowErrorMessage } from '../../components/workitem/itemLookups';
+  import {
+    apiErrorCode,
+    canMoveStatus,
+    parseDefinitionUnmet,
+    sendWithDefinitionOverride,
+    workflowErrorMessage,
+  } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
@@ -165,6 +171,8 @@
       notifications.danger($LL.sprintOtherActive());
     } else if (code === 'ITEM_LOCKED') {
       notifications.warning($LL.workItemInUse());
+    } else if (parseDefinitionUnmet(code)) {
+      notifications.danger(workflowErrorMessage(code, $LL));
     } else {
       notifications.danger(fallback);
     }
@@ -172,7 +180,11 @@
 
   /** runs a change, then shows what it left, which also puts back anything that couldn't move */
   function change(path: string, method: string, body: object | undefined, done: string, failed: string) {
-    return xfetch(`${projectPrefix}${path}`, { method, body })
+    return sendWithDefinitionOverride(
+      headers => xfetch(`${projectPrefix}${path}`, { method, body, headers }),
+      isAdmin,
+      $LL,
+    )
       .then(() => {
         if (done) {
           notifications.success(done);
@@ -233,10 +245,16 @@
       refresh();
       return;
     }
-    xfetch(`${projectPrefix}/items/${item.id}/move`, {
-      method: 'PUT',
-      body: { statusId: status.id, afterId, beforeId },
-    })
+    sendWithDefinitionOverride(
+      headers =>
+        xfetch(`${projectPrefix}/items/${item.id}/move`, {
+          method: 'PUT',
+          body: { statusId: status.id, afterId, beforeId },
+          headers,
+        }),
+      isAdmin,
+      $LL,
+    )
       .catch(async error => {
         const message = workflowErrorMessage(await apiErrorCode(error), $LL);
         notifications.danger(message || $LL.workItemRankError());

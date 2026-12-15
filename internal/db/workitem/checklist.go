@@ -9,11 +9,11 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-const checklistColumns = `id, item_id, text, checked, position, created_at`
+const checklistColumns = `id, item_id, text, checked, position, created_at, COALESCE(criterion_id::text, '')`
 
 func scanChecklistEntry(row interface{ Scan(dest ...any) error }) (*thunderdome.ItemChecklistEntry, error) {
 	e := &thunderdome.ItemChecklistEntry{}
-	if err := row.Scan(&e.ID, &e.ItemID, &e.Text, &e.Checked, &e.Position, &e.CreatedAt); err != nil {
+	if err := row.Scan(&e.ID, &e.ItemID, &e.Text, &e.Checked, &e.Position, &e.CreatedAt, &e.CriterionID); err != nil {
 		return nil, err
 	}
 
@@ -153,6 +153,9 @@ func (s *Service) UpdateItemChecklistEntry(ctx context.Context, projectID string
 		}
 
 		if patch.Text != nil && *patch.Text != entry.Text {
+			if err := ensureNotDefinition(ctx, tx, entryID); err != nil {
+				return err
+			}
 			// history keeps what an entry was said to be, so it reads as one entry replaced by another
 			if err := recordChecklist(ctx, tx, itemID, userID, thunderdome.ItemHistoryChecklist, true, entry); err != nil {
 				return err
@@ -254,6 +257,10 @@ func (s *Service) DeleteItemChecklistEntry(ctx context.Context, projectID string
 			return err
 		}
 
+		if err := ensureNotDefinition(ctx, tx, entryID); err != nil {
+			return err
+		}
+
 		return removeChecklistEntry(ctx, tx, projectID, itemID, entryID, userID)
 	})
 }
@@ -279,6 +286,10 @@ func (s *Service) ConvertItemChecklistEntry(ctx context.Context, projectID strin
 		}
 		if err != nil {
 			return fmt.Errorf("get item checklist entry error: %w", err)
+		}
+
+		if err := ensureNotDefinition(ctx, tx, entryID); err != nil {
+			return err
 		}
 
 		var level int

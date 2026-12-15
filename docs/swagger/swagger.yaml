@@ -377,6 +377,18 @@ definitions:
     - issueTypeId
     - title
     type: object
+  http.definitionCriterionUpdateRequestBody:
+    properties:
+      text:
+        type: string
+    type: object
+  http.definitionRulesRequestBody:
+    properties:
+      rules:
+        items:
+          $ref: '#/definitions/thunderdome.DefinitionRule'
+        type: array
+    type: object
   http.departmentResponse:
     properties:
       department:
@@ -3401,6 +3413,40 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.DefinitionCriterion:
+    properties:
+      id:
+        type: string
+      kind:
+        type: string
+      position:
+        type: integer
+      text:
+        type: string
+      typeId:
+        description: TypeID is the item type it is for, empty for every type
+        type: string
+    type: object
+  thunderdome.DefinitionCriterionInput:
+    properties:
+      kind:
+        type: string
+      text:
+        type: string
+      typeId:
+        type: string
+    type: object
+  thunderdome.DefinitionRule:
+    properties:
+      kind:
+        type: string
+      mode:
+        type: string
+      statusId:
+        description: StatusID is the status a definition of done is checked for, empty
+          for a definition of ready
+        type: string
+    type: object
   thunderdome.Department:
     properties:
       color:
@@ -4209,6 +4255,10 @@ definitions:
       checked:
         type: boolean
       createdAt:
+        type: string
+      criterionId:
+        description: CriterionID is the criterion of the project's definitions it
+          comes from, empty for an entry of the item's own
         type: string
       id:
         type: string
@@ -5447,6 +5497,17 @@ definitions:
         description: DefaultAssigneeID is who a new work item is assigned to when
           nobody is named, empty for nobody
         type: string
+    type: object
+  thunderdome.ProjectDefinition:
+    properties:
+      criteria:
+        items:
+          $ref: '#/definitions/thunderdome.DefinitionCriterion'
+        type: array
+      rules:
+        items:
+          $ref: '#/definitions/thunderdome.DefinitionRule'
+        type: array
     type: object
   thunderdome.ProjectFeatures:
     properties:
@@ -35686,6 +35747,222 @@ paths:
       summary: Get Project Cycle Time
       tags:
       - report
+  /projects/{projectId}/definition:
+    get:
+      description: get the criteria of a project's definitions of done and ready,
+        and the rules they are held to
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectDefinition'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Definition
+      tags:
+      - project
+  /projects/{projectId}/definition/criteria:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a criterion to the end of a project's definition of done or ready, for one item type or all of
+        them. Items that aren't done get it as an unticked checklist entry. A definition has at most 50.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the criterion
+        in: body
+        name: criterion
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.DefinitionCriterionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DefinitionCriterion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Definition Criterion
+      tags:
+      - project
+  /projects/{projectId}/definition/criteria/{criterionId}:
+    delete:
+      description: removes a criterion, and its entries from the items that aren't
+        done. Done items keep theirs.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the criterion ID
+        in: path
+        name: criterionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Definition Criterion
+      tags:
+      - project
+    put:
+      consumes:
+      - application/json
+      description: changes the text of a criterion, which changes the entries of the
+        items that aren't done
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the criterion ID
+        in: path
+        name: criterionId
+        required: true
+        type: string
+      - description: the text
+        in: body
+        name: criterion
+        required: true
+        schema:
+          $ref: '#/definitions/http.definitionCriterionUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DefinitionCriterion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Definition Criterion
+      tags:
+      - project
+  /projects/{projectId}/definition/rules:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        replaces what happens when an item enters a status, or a sprint, with criteria unticked: warn asks
+        to confirm, block refuses unless an administrator of the project overrides it. The override is the
+        X-Definition-Override: true header on the request that moves the item.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the rules
+        in: body
+        name: rules
+        required: true
+        schema:
+          $ref: '#/definitions/http.definitionRulesRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.DefinitionRule'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Definition Rules
+      tags:
+      - project
   /projects/{projectId}/epic-timeline:
     get:
       description: gives the progress of the work directly under each epic and which

@@ -260,10 +260,10 @@ func (s *Service) projectWorkflows(ctx context.Context, q querier, projectID str
 	return chainWorkflows(ctx, q, c)
 }
 
-// checkWorkflow confirms an item may enter the status: the type's workflow must allow moving from the status the item
+// checkWorkflowRules confirms an item may enter the status: the type's workflow must allow moving from the status the item
 // has, none when creating it, and the item must have the fields it requires. The item is the one being changed, empty
 // when creating it, which holds the custom field values the input is given.
-func (s *Service) checkWorkflow(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
+func (s *Service) checkWorkflowRules(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
 	fromStatusID string, toStatusID string, input thunderdome.ItemInput,
 ) error {
 	if fromStatusID == toStatusID {
@@ -370,4 +370,22 @@ func checkWorkflowCustomFields(ctx context.Context, tx *sql.Tx, c chain, workflo
 	}
 
 	return nil
+}
+
+// checkWorkflow confirms an item may enter the status, by the workflow of its type and the definition of done the
+// project holds it to. A new item has no criteria ticked to speak of, so only the workflow applies when creating one.
+func (s *Service) checkWorkflow(ctx context.Context, tx *sql.Tx, projectID string, itemID string,
+	fromStatusID string, toStatusID string, input thunderdome.ItemInput,
+) error {
+	if fromStatusID == toStatusID {
+		return nil
+	}
+	if err := s.checkWorkflowRules(ctx, tx, projectID, itemID, fromStatusID, toStatusID, input); err != nil {
+		return err
+	}
+	if itemID == "" {
+		return nil
+	}
+
+	return checkDefinitionDone(ctx, tx, projectID, itemID, toStatusID)
 }

@@ -549,6 +549,11 @@ func (s *Service) SetItemsSprint(ctx context.Context, projectID string, userID s
 		if err != nil {
 			return err
 		}
+		if sprintID != "" {
+			if err := checkDefinitionReady(ctx, tx, projectID, ids...); err != nil {
+				return err
+			}
+		}
 		if err := setGroup(ctx, tx, userID, sprintColumn, ids, sprintID); err != nil {
 			return err
 		}
