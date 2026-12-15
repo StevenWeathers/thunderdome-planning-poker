@@ -48,6 +48,9 @@ func (s *Service) comments(moderator bool) *comment.Thread {
 
 // ListComments gets the comments on one of the wiki's pages, oldest first
 func (s *Service) ListComments(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiComment, error) {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return nil, err
+	}
 	var id string
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT id FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`, wikiID, pageID,
@@ -134,6 +137,9 @@ func (s *Service) AddComment(ctx context.Context, wikiID string, pageID string, 
 func (s *Service) AddAnchoredComment(ctx context.Context, wikiID string, pageID string, userID string, html string,
 	parentID string, anchor *thunderdome.WikiCommentAnchor,
 ) error {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return err
+	}
 	anchor, err := anchor.Normalize()
 	if err != nil || (anchor != nil && parentID != "") {
 		return thunderdome.ErrWikiCommentInvalid
@@ -157,6 +163,10 @@ func (s *Service) AddAnchoredComment(ctx context.Context, wikiID string, pageID 
 func (s *Service) EditComment(ctx context.Context, wikiID string, userID string, commentID string, html string,
 	moderator bool,
 ) error {
+	if err := s.requireComment(ctx, wikiID, commentID, false); err != nil {
+		return err
+	}
+
 	return s.comments(moderator).Edit(ctx, wikiID, userID, commentID, html)
 }
 
@@ -164,6 +174,10 @@ func (s *Service) EditComment(ctx context.Context, wikiID string, userID string,
 func (s *Service) DeleteComment(ctx context.Context, wikiID string, userID string, commentID string,
 	moderator bool,
 ) error {
+	if err := s.requireComment(ctx, wikiID, commentID, false); err != nil {
+		return err
+	}
+
 	return s.comments(moderator).Delete(ctx, wikiID, userID, commentID)
 }
 
@@ -171,11 +185,19 @@ func (s *Service) DeleteComment(ctx context.Context, wikiID string, userID strin
 func (s *Service) AddCommentReaction(ctx context.Context, wikiID string, userID string, commentID string,
 	reaction string,
 ) error {
+	if err := s.requireComment(ctx, wikiID, commentID, false); err != nil {
+		return err
+	}
+
 	return s.comments(false).React(ctx, wikiID, userID, commentID, reaction)
 }
 
 // DeleteCommentReaction removes the user's own reaction
 func (s *Service) DeleteCommentReaction(ctx context.Context, wikiID string, userID string, reactionID string) error {
+	if err := s.requireComment(ctx, wikiID, reactionID, true); err != nil {
+		return err
+	}
+
 	return s.comments(false).Unreact(ctx, wikiID, userID, reactionID)
 }
 
@@ -186,6 +208,9 @@ func (s *Service) ResolveComment(ctx context.Context, wikiID string, userID stri
 ) error {
 	if _, err := uuid.Parse(commentID); err != nil {
 		return thunderdome.ErrWikiCommentNotFound
+	}
+	if err := s.requireComment(ctx, wikiID, commentID, false); err != nil {
+		return err
 	}
 	var result sql.Result
 	var err error
@@ -219,6 +244,39 @@ func (s *Service) ResolveComment(ctx context.Context, wikiID string, userID stri
 		if !found {
 			return thunderdome.ErrWikiCommentNotFound
 		}
+	}
+
+	return nil
+}
+
+// requireComment is the check that the context's viewer can read the page of a comment, or of the reaction when
+// reaction is true, as it is named by the ID. It does nothing when the context has no viewer.
+func (s *Service) requireComment(ctx context.Context, wikiID string, id string, reaction bool) error {
+	if !accessOf(ctx).on {
+		return nil
+	}
+	if _, err := uuid.Parse(id); err != nil {
+		return thunderdome.ErrWikiCommentNotFound
+	}
+	query := `SELECT c.page_id FROM thunderdome.wiki_page_comment c WHERE c.id = $1`
+	if reaction {
+		query = `SELECT c.page_id FROM thunderdome.wiki_page_comment_reaction r
+			JOIN thunderdome.wiki_page_comment c ON c.id = r.comment_id WHERE r.id = $1`
+	}
+	var pageID string
+	if err := s.DB.QueryRowContext(ctx, query, id).Scan(&pageID); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrWikiCommentNotFound
+		}
+
+		return fmt.Errorf("find wiki comment page error: %w", err)
+	}
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		if errors.Is(err, thunderdome.ErrWikiPageNotFound) {
+			return thunderdome.ErrWikiCommentNotFound
+		}
+
+		return err
 	}
 
 	return nil

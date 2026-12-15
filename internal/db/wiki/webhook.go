@@ -20,7 +20,7 @@ const updateCoalesceWindow = 30 * time.Second
 // tellWebhooks queues the event for the outbound webhooks of the project a page's wiki belongs to that chose it. A
 // wiki of another owner has none for now, which is the only reason for nothing to be queued. Failing to queue is
 // logged and not returned, as what happened to the page has been saved and a missed notification is not a reason to
-// say it hasn't.
+// say it hasn't. Pages that only some can read are not told of, as the endpoints are outside the app.
 func (s *Service) tellWebhooks(ctx context.Context, event string, pageID string, actorID string) {
 	if err := s.queueWebhooks(context.WithoutCancel(ctx), event, pageID, actorID); err != nil {
 		s.Logger.Ctx(ctx).Error("queue wiki webhook error", zap.Error(err), zap.String("event", event),
@@ -37,7 +37,8 @@ func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string
 		FROM thunderdome.wiki_page p
 		JOIN thunderdome.wiki w ON w.id = p.wiki_id
 		JOIN thunderdome.project pr ON pr.id = w.project_id
-		WHERE p.id = $1`, pageID,
+		WHERE p.id = $1
+			AND `+publicPage("p"), pageID,
 	).Scan(&projectID, &key, &name, &title, &parentID, &version)
 	if err == sql.ErrNoRows {
 		return nil

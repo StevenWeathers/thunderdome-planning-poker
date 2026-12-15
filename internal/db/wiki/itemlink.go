@@ -101,6 +101,7 @@ func (s *Service) ItemPages(ctx context.Context, projectID string, itemID string
 		LEFT JOIN thunderdome.organization_department tmdep ON tmdep.id = tm.department_id
 		WHERE i.project_id = $1 AND i.id = $2
 			AND ($3::text = '' OR `+notification.OwnerReader("NULLIF($3::text, '')::uuid")+`)
+			AND `+canAs("wp", false, "NULLIF($3::text, '')::uuid", "FALSE")+`
 		ORDER BY wp.title, wp.id`, projectID, itemID, viewerID)
 	if err != nil {
 		return nil, fmt.Errorf("get item wiki pages error: %w", err)

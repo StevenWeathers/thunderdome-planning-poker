@@ -17,6 +17,27 @@ export type WikiPageSummary = {
   childrenSort?: WikiChildrenSort;
   /** whether the pages under this one are listed below its text */
   showChildren?: boolean;
+  /** whether the page limits who can read or change it, by itself or by a page above it */
+  restricted?: boolean;
+  /** whether the person can read the page but not change it, because of a restriction */
+  readOnly?: boolean;
+};
+
+/** someone a restricted page lets in */
+export type WikiRestrictionPerson = {
+  userId: string;
+  name: string;
+  /** whether they may change the page, and not only read it */
+  canEdit: boolean;
+};
+
+/** who can read and change a page, of those who can open the wiki */
+export type WikiRestriction = {
+  readRestricted: boolean;
+  editRestricted: boolean;
+  people: WikiRestrictionPerson[];
+  /** the page above that restricts this one, which this one can only narrow */
+  inherited: { id: string; title: string } | null;
 };
 
 export type WikiChildrenSort = 'manual' | 'title' | 'changed';

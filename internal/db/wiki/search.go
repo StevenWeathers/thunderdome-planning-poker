@@ -14,7 +14,7 @@ import (
 
 // readablePages is a query's FROM and WHERE for the pages, as wp, that can be read by the viewer the parameter names,
 // who is a global admin when it is empty. Pages in the trash, of archived projects, and of projects with the wiki
-// turned off, are left out.
+// turned off, are left out, and so are those restricted to others.
 func readablePages(viewer string) string {
 	return `FROM thunderdome.wiki_page wp
 		JOIN thunderdome.wiki r ON r.id = wp.wiki_id
@@ -25,6 +25,7 @@ func readablePages(viewer string) string {
 		LEFT JOIN thunderdome.organization_department tmdep ON tmdep.id = tm.department_id
 		WHERE wp.deleted_at IS NULL
 			AND (` + viewer + `::text = '' OR ` + notification.OwnerReader("NULLIF("+viewer+"::text, '')::uuid") + `)
+			AND ` + canAs("wp", false, "NULLIF("+viewer+"::text, '')::uuid", "FALSE") + `
 			AND ` + project.Active + `
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature f
 				WHERE f.project_id = r.project_id AND f.feature = '` + thunderdome.ProjectFeatureWiki + `')`

@@ -10,10 +10,12 @@ import (
 // GetHome gets the page a wiki opens on and the pages pinned to it, leaving out those in the trash
 func (s *Service) GetHome(ctx context.Context, wikiID string) (*thunderdome.WikiHome, error) {
 	home := &thunderdome.WikiHome{PinnedIDs: make([]string, 0)}
+	visible, visibleArgs := accessOf(ctx).can("p", false, 2)
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT COALESCE(p.id::text, '') FROM thunderdome.wiki w
 		LEFT JOIN thunderdome.wiki_page p ON p.id = w.home_page_id AND p.wiki_id = w.id AND p.deleted_at IS NULL
-		WHERE w.id = $1`, wikiID,
+			AND `+visible+`
+		WHERE w.id = $1`, append([]any{wikiID}, visibleArgs...)...,
 	).Scan(&home.HomePageID); err != nil {
 		return nil, fmt.Errorf("get wiki home error: %w", err)
 	}
@@ -21,7 +23,8 @@ func (s *Service) GetHome(ctx context.Context, wikiID string) (*thunderdome.Wiki
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT pin.page_id FROM thunderdome.wiki_pinned_page pin
 		JOIN thunderdome.wiki_page p ON p.id = pin.page_id AND p.deleted_at IS NULL
-		WHERE pin.wiki_id = $1 ORDER BY pin.pinned_at, pin.page_id`, wikiID)
+		WHERE pin.wiki_id = $1 AND `+visible+`
+		ORDER BY pin.pinned_at, pin.page_id`, append([]any{wikiID}, visibleArgs...)...)
 	if err != nil {
 		return nil, fmt.Errorf("list wiki pinned pages error: %w", err)
 	}
@@ -42,6 +45,9 @@ func (s *Service) GetHome(ctx context.Context, wikiID string) (*thunderdome.Wiki
 
 // pageExists says whether the wiki has the page, which isn't in the trash
 func (s *Service) pageExists(ctx context.Context, wikiID string, pageID string) error {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return err
+	}
 	var found bool
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL)`,
@@ -140,11 +146,13 @@ func (s *Service) RecordPageView(ctx context.Context, wikiID string, pageID stri
 
 // ListRecentPages gets the pages a person opened last in a wiki, newest first, leaving out those in the trash
 func (s *Service) ListRecentPages(ctx context.Context, wikiID string, userID string) ([]*thunderdome.WikiRecentPage, error) {
+	visible, visibleArgs := accessOf(ctx).can("p", false, 4)
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT p.id, p.title, p.icon, v.viewed_at FROM thunderdome.wiki_page_view v
 		JOIN thunderdome.wiki_page p ON p.id = v.page_id AND p.deleted_at IS NULL
-		WHERE v.wiki_id = $1 AND v.user_id = $2
-		ORDER BY v.viewed_at DESC, p.id LIMIT $3`, wikiID, userID, thunderdome.WikiRecentShown)
+		WHERE v.wiki_id = $1 AND v.user_id = $2 AND `+visible+`
+		ORDER BY v.viewed_at DESC, p.id LIMIT $3`,
+		append([]any{wikiID, userID, thunderdome.WikiRecentShown}, visibleArgs...)...)
 	if err != nil {
 		return nil, fmt.Errorf("list recent wiki pages error: %w", err)
 	}
@@ -169,6 +177,9 @@ func (s *Service) ListRecentPages(ctx context.Context, wikiID string, userID str
 // its version stays.
 func (s *Service) SetPageDisplay(ctx context.Context, wikiID string, pageID string, display thunderdome.WikiPageDisplay,
 ) error {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
 	result, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.wiki_page SET children_sort = $3, show_children = $4
 		WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`, wikiID, pageID, display.ChildrenSort, display.ShowChildren)

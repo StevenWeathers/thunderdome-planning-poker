@@ -105,6 +105,10 @@ type WikiPageSummary struct {
 	// ChildrenSort is how the pages under this one are ordered, and ShowChildren whether they are listed below it
 	ChildrenSort string `json:"childrenSort"`
 	ShowChildren bool   `json:"showChildren"`
+	// Restricted is whether the page limits who can read it or change it, by itself or by a page above it
+	Restricted bool `json:"restricted"`
+	// ReadOnly is whether the reader may read the page but not change it, as it is restricted
+	ReadOnly bool `json:"readOnly"`
 }
 
 // WikiPage is a page as it was last saved

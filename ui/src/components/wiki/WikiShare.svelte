@@ -44,9 +44,17 @@
         }
       })
       .catch(error =>
-        notifications.danger(error?.[1]?.status === 403 ? $LL.wikiShareSubscription() : $LL.wikiShareError()),
+        notifications.danger(shareError(error?.[1]?.status)),
       )
       .finally(() => (saving = false));
+  }
+
+  function shareError(status?: number) {
+    if (status === 403) {
+      return $LL.wikiShareSubscription();
+    }
+
+    return status === 409 ? $LL.wikiShareRestricted() : $LL.wikiShareError();
   }
 
   function copy() {

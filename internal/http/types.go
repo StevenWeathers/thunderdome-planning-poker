@@ -1428,6 +1428,11 @@ type WikiDataSvc interface {
 	// ClonePage copies a page to just after it, with those below it when asked, and gets the copy's ID
 	ClonePage(ctx context.Context, wikiID string, pageID string, userID string, title string, withChildren bool) (string, error)
 	SetPageLook(ctx context.Context, wikiID string, pageID string, look thunderdome.WikiPageLook) error
+	// GetPageRestriction gets who can read and change a page, which the context's viewer must be able to read
+	GetPageRestriction(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiRestriction, error)
+	// SetPageRestriction restricts who can read and change a page, for an admin or its owner
+	SetPageRestriction(ctx context.Context, wikiID string, pageID string, userID string, admin bool,
+		input thunderdome.WikiRestrictionInput) error
 	DeletePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error
 	ListVersions(ctx context.Context, wikiID string, pageID string, limit int, offset int) ([]*thunderdome.WikiPageVersionSummary, error)
 	GetVersion(ctx context.Context, wikiID string, pageID string, version int) (*thunderdome.WikiPageVersion, error)

@@ -108,6 +108,9 @@ func (s *Service) TransferPage(ctx context.Context, t thunderdome.WikiTransfer) 
 	}
 	// those below a page that is trashed would be left under a page that isn't there
 	t.IncludeChildren = t.IncludeChildren || t.Move
+	if err := s.requireTransferable(ctx, t); err != nil {
+		return "", err
+	}
 
 	pages, others, err := s.transferPages(ctx, s.DB, t)
 	if err != nil {
@@ -270,6 +273,7 @@ type querier interface {
 // transferPages gets the page and, when asked, those below it that aren't in the trash, those above first, and how many
 // of them someone other than the person made
 func (s *Service) transferPages(ctx context.Context, db querier, t thunderdome.WikiTransfer) ([]transferPage, int, error) {
+	visible, visibleArgs := accessOf(ctx).can("c", false, 5)
 	rows, err := db.QueryContext(ctx,
 		`WITH RECURSIVE tree AS (
 			SELECT id, parent_id, position, created_by, 0 AS depth FROM thunderdome.wiki_page
@@ -277,9 +281,10 @@ func (s *Service) transferPages(ctx context.Context, db querier, t thunderdome.W
 			UNION ALL
 			SELECT c.id, c.parent_id, c.position, c.created_by, tree.depth + 1 FROM thunderdome.wiki_page c
 			JOIN tree ON c.parent_id = tree.id WHERE $3 AND c.wiki_id = $1 AND c.deleted_at IS NULL
+				AND `+visible+`
 		)
 		SELECT id, parent_id, created_by IS DISTINCT FROM NULLIF($4, '')::uuid FROM tree ORDER BY depth, position, id`,
-		t.SourceWikiID, t.PageID, t.IncludeChildren, t.UserID)
+		append([]any{t.SourceWikiID, t.PageID, t.IncludeChildren, t.UserID}, visibleArgs...)...)
 	if err != nil {
 		return nil, 0, fmt.Errorf("get wiki subtree error: %w", err)
 	}
@@ -563,6 +568,9 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 		if err := s.copyLabels(ctx, tx, t.SourceWikiID, page.id, t.DestWikiID, id); err != nil {
 			return "", err
 		}
+		if err := copyRestriction(ctx, tx, page.id, id, t.DestWikiID, t.UserID); err != nil {
+			return "", err
+		}
 	}
 
 	return copied.pages[pages[0].id], nil
@@ -576,4 +584,39 @@ func (s *Service) ownsFile(ctx context.Context, tx *sql.Tx, wikiID string, fileI
 	).Scan(&found)
 
 	return err == nil && found
+}
+
+// requireTransferable is the check that the context's viewer can read the page to be copied, or change it and all below
+// it to move it, and change the page it is to go under in the other wiki. A page that something above it restricts
+// can't be sent to another wiki, which couldn't hold what restricts it.
+func (s *Service) requireTransferable(ctx context.Context, t thunderdome.WikiTransfer) error {
+	if err := requireNoInheritedRestriction(ctx, s.DB, t.SourceWikiID, t.PageID); err != nil {
+		return err
+	}
+	if err := s.requirePage(ctx, t.SourceWikiID, t.PageID, t.Move); err != nil {
+		return err
+	}
+	if t.Move {
+		tx, err := s.DB.BeginTx(ctx, nil)
+		if err != nil {
+			return fmt.Errorf("begin wiki transfer check error: %w", err)
+		}
+		defer func() { _ = tx.Rollback() }()
+		if err := requireSubtreeEdit(ctx, tx, `WITH RECURSIVE subtree AS (
+			SELECT id FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL
+			UNION SELECT c.id FROM thunderdome.wiki_page c JOIN subtree s ON c.parent_id = s.id WHERE c.deleted_at IS NULL
+		) `, t.SourceWikiID, t.PageID); err != nil {
+			return err
+		}
+	}
+	if t.ParentID != nil {
+		// who the destination's admins are is not told by the source wiki's request
+		viewer, _ := thunderdome.WikiViewerFrom(ctx)
+		viewer.Admin = false
+		if err := s.requirePage(thunderdome.WithWikiViewer(ctx, viewer), t.DestWikiID, *t.ParentID, true); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

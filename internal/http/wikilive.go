@@ -51,6 +51,11 @@ func (s *Service) handleWikiLive(pathName string) http.HandlerFunc {
 			s.wikiFailure(w, r, "join wiki page", err)
 			return
 		}
+		// a page that is restricted to those who can change it is read as it was last saved by the rest
+		if page.ReadOnly {
+			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
+			return
+		}
 		if page.Format == thunderdome.WikiFormatMarkdown {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiPageInvalid.Error()))
 			return

@@ -17,6 +17,9 @@ import (
 
 // GetPageShare gets a page's public link, with no token when it has none
 func (s *Service) GetPageShare(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiShare, error) {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return nil, err
+	}
 	var token sql.NullString
 	share := &thunderdome.WikiShare{}
 	err := s.DB.QueryRowContext(ctx,
@@ -39,6 +42,12 @@ func (s *Service) GetPageShare(ctx context.Context, wikiID string, pageID string
 // CreatePageShare gives a page a new public link, which replaces any it had. The link covers the pages below the page
 // too when subpages is true.
 func (s *Service) CreatePageShare(ctx context.Context, wikiID string, pageID string, subpages bool) (string, error) {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return "", err
+	}
+	if err := requireUnrestricted(ctx, s.DB, wikiID, pageID); err != nil {
+		return "", err
+	}
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		return "", fmt.Errorf("create wiki page share error: %w", err)
@@ -50,6 +59,9 @@ func (s *Service) CreatePageShare(ctx context.Context, wikiID string, pageID str
 
 // DeletePageShare takes a page's public link away, so that it no longer works
 func (s *Service) DeletePageShare(ctx context.Context, wikiID string, pageID string) error {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
 	return s.setPageShare(ctx, wikiID, pageID, nil, false)
 }
 
@@ -93,6 +105,7 @@ func (s *Service) GetSharedPage(ctx context.Context, token string, pageID string
 		JOIN thunderdome.wiki w ON w.id = p.wiki_id
 		LEFT JOIN thunderdome.project ON project.id = w.project_id
 		WHERE p.share_token = $1 AND p.deleted_at IS NULL
+			AND `+publicPage("p")+`
 			AND (w.project_id IS NULL OR (`+project.Active+` AND NOT EXISTS (
 				SELECT 1 FROM thunderdome.project_disabled_feature f
 				WHERE f.project_id = w.project_id AND f.feature = '`+thunderdome.ProjectFeatureWiki+`')))`, token,
@@ -148,6 +161,7 @@ func (s *Service) sharedTree(ctx context.Context, wikiID string, rootID string) 
 			SELECT c.id, c.parent_id, c.title, c.icon, c.position, t.depth + 1
 			FROM thunderdome.wiki_page c JOIN tree t ON c.parent_id = t.id
 			WHERE c.wiki_id = $1 AND c.deleted_at IS NULL AND t.depth < $3
+				AND `+publicPage("c")+`
 		)
 		SELECT id, parent_id, title, icon FROM tree ORDER BY depth, position, title, id LIMIT $4`,
 		wikiID, rootID, sharedTreeDepthMax, thunderdome.WikiPagesMax)

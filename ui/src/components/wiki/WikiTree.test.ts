@@ -109,3 +109,17 @@ describe('WikiTree', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 });
+
+describe('WikiTree restricted pages', () => {
+  it('marks the pages that only some can read or change', async () => {
+    render(WikiTree, {
+      pages: [{ ...row('a', null, 0), restricted: true }, row('b', null, 1)],
+      basePath: '/wiki',
+    } as any);
+
+    await expect
+      .element(page.getByRole('link', { name: 'A', exact: false }).getByLabelText('Restricted'))
+      .toBeVisible();
+    expect(rowOf('B').element().querySelector('svg')).toBeNull();
+  });
+});

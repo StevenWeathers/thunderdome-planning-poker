@@ -66,6 +66,9 @@ func (s *Service) CreateTemplate(ctx context.Context, wikiID string, pageID stri
 		if count >= thunderdome.WikiTemplatesMax {
 			return thunderdome.ErrWikiTemplatesFull
 		}
+		if err := requireUnrestricted(ctx, tx, wikiID, pageID); err != nil {
+			return err
+		}
 
 		err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.wiki_template (wiki_id, name, format, markdown, body_html)

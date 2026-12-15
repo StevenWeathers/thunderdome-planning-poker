@@ -133,6 +133,9 @@ func (s *Service) DeleteLabel(ctx context.Context, wikiID string, labelID string
 // SetPageLabels gives a page exactly the labels, which are the wiki's own. A page has up to
 // thunderdome.WikiPageLabelsMax.
 func (s *Service) SetPageLabels(ctx context.Context, wikiID string, pageID string, labelIDs []string) error {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
 	ids := make([]string, 0, len(labelIDs))
 	for _, id := range labelIDs {
 		parsed, err := uuid.Parse(id)

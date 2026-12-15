@@ -9343,6 +9343,93 @@ type RootTranslation = {
 	 */
 	wikiShareSubscription: string
 	/**
+	 * R​e​s​t​r​i​c​t​i​o​n​s
+	 */
+	wikiRestrictions: string
+	/**
+	 * R​e​s​t​r​i​c​t​e​d
+	 */
+	wikiRestricted: string
+	/**
+	 * L​i​m​i​t​ ​w​h​o​ ​c​a​n​ ​r​e​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​t​h​i​s​ ​p​a​g​e​ ​a​n​d​ ​t​h​e​ ​p​a​g​e​s​ ​b​e​l​o​w​ ​i​t​.​ ​I​t​s​ ​o​w​n​e​r​ ​a​n​d​ ​t​h​e​ ​a​d​m​i​n​s​ ​c​a​n​ ​a​l​w​a​y​s​ ​d​o​ ​b​o​t​h​.
+	 */
+	wikiRestrictionsHint: string
+	/**
+	 * W​h​o​ ​c​a​n​ ​r​e​a​d​ ​i​t
+	 */
+	wikiRestrictionRead: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​o​p​e​n​ ​t​h​e​ ​w​i​k​i
+	 */
+	wikiRestrictionReadEveryone: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​p​e​o​p​l​e​ ​c​h​o​s​e​n​ ​b​e​l​o​w
+	 */
+	wikiRestrictionReadPeople: string
+	/**
+	 * W​h​o​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t
+	 */
+	wikiRestrictionEdit: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​r​e​a​d​ ​i​t
+	 */
+	wikiRestrictionEditEveryone: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​p​e​o​p​l​e​ ​c​h​o​s​e​n​ ​b​e​l​o​w
+	 */
+	wikiRestrictionEditPeople: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	wikiRestrictionPeople: string
+	/**
+	 * L​e​t​ ​i​n​ ​p​e​o​p​l​e​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​p​a​g​e​,​ ​a​n​d​ ​c​h​o​o​s​e​ ​w​h​o​ ​o​f​ ​t​h​e​m​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t​ ​t​o​o​.
+	 */
+	wikiRestrictionPeopleHint: string
+	/**
+	 * L​e​t​ ​i​n​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	wikiRestrictionLetIn: RequiredParams<'name'>
+	/**
+	 * C​a​n​ ​c​h​a​n​g​e​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	wikiRestrictionCanEdit: RequiredParams<'name'>
+	/**
+	 * I​t​ ​i​s​ ​a​l​s​o​ ​h​e​l​d​ ​t​o​ ​t​h​e​ ​r​e​s​t​r​i​c​t​i​o​n​s​ ​o​f​ ​{​t​i​t​l​e​}​,​ ​w​h​i​c​h​ ​i​t​ ​c​a​n​ ​o​n​l​y​ ​n​a​r​r​o​w​.
+	 * @param {unknown} title
+	 */
+	wikiRestrictionInherited: RequiredParams<'title'>
+	/**
+	 * O​n​l​y​ ​s​o​m​e​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​p​a​g​e​,​ ​s​o​ ​i​t​s​ ​p​u​b​l​i​c​ ​l​i​n​k​,​ ​a​n​d​ ​t​h​o​s​e​ ​o​f​ ​t​h​e​ ​p​a​g​e​s​ ​b​e​l​o​w​ ​i​t​,​ ​w​i​l​l​ ​s​t​o​p​ ​w​o​r​k​i​n​g​.
+	 */
+	wikiRestrictionShareEnds: string
+	/**
+	 * S​a​v​e​d​ ​t​h​e​ ​r​e​s​t​r​i​c​t​i​o​n​s​.
+	 */
+	wikiRestrictionSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​r​e​s​t​r​i​c​t​i​o​n​s​.
+	 */
+	wikiRestrictionError: string
+	/**
+	 * R​e​s​t​r​i​c​t​i​n​g​ ​p​a​g​e​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiRestrictionSubscription: string
+	/**
+	 * Y​o​u​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​p​a​g​e​ ​b​u​t​ ​o​n​l​y​ ​s​o​m​e​ ​p​e​o​p​l​e​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t​.
+	 */
+	wikiRestrictionReadOnly: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​o​n​e​ ​e​l​s​e​ ​t​o​ ​l​e​t​ ​i​n​.
+	 */
+	wikiRestrictionNoPeople: string
+	/**
+	 * A​ ​p​a​g​e​ ​t​h​a​t​ ​o​n​l​y​ ​s​o​m​e​ ​c​a​n​ ​r​e​a​d​ ​h​a​s​ ​n​o​ ​p​u​b​l​i​c​ ​l​i​n​k​.
+	 */
+	wikiShareRestricted: string
+	/**
 	 * P​u​b​l​i​c​:​ ​a​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​l​i​n​k​ ​c​a​n​ ​r​e​a​d​ ​t​h​i​s​ ​p​a​g​e
 	 */
 	wikiSharePublic: string
@@ -25551,6 +25638,90 @@ export type TranslationFunctions = {
 	 * Public links need a subscription.
 	 */
 	wikiShareSubscription: () => LocalizedString
+	/**
+	 * Restrictions
+	 */
+	wikiRestrictions: () => LocalizedString
+	/**
+	 * Restricted
+	 */
+	wikiRestricted: () => LocalizedString
+	/**
+	 * Limit who can read or change this page and the pages below it. Its owner and the admins can always do both.
+	 */
+	wikiRestrictionsHint: () => LocalizedString
+	/**
+	 * Who can read it
+	 */
+	wikiRestrictionRead: () => LocalizedString
+	/**
+	 * Everyone who can open the wiki
+	 */
+	wikiRestrictionReadEveryone: () => LocalizedString
+	/**
+	 * Only the people chosen below
+	 */
+	wikiRestrictionReadPeople: () => LocalizedString
+	/**
+	 * Who can change it
+	 */
+	wikiRestrictionEdit: () => LocalizedString
+	/**
+	 * Everyone who can read it
+	 */
+	wikiRestrictionEditEveryone: () => LocalizedString
+	/**
+	 * Only the people chosen below
+	 */
+	wikiRestrictionEditPeople: () => LocalizedString
+	/**
+	 * People
+	 */
+	wikiRestrictionPeople: () => LocalizedString
+	/**
+	 * Let in people to read the page, and choose who of them can change it too.
+	 */
+	wikiRestrictionPeopleHint: () => LocalizedString
+	/**
+	 * Let in {name}
+	 */
+	wikiRestrictionLetIn: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Can change {name}
+	 */
+	wikiRestrictionCanEdit: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * It is also held to the restrictions of {title}, which it can only narrow.
+	 */
+	wikiRestrictionInherited: (arg: { title: unknown }) => LocalizedString
+	/**
+	 * Only some can read this page, so its public link, and those of the pages below it, will stop working.
+	 */
+	wikiRestrictionShareEnds: () => LocalizedString
+	/**
+	 * Saved the restrictions.
+	 */
+	wikiRestrictionSaved: () => LocalizedString
+	/**
+	 * Couldn't save the restrictions.
+	 */
+	wikiRestrictionError: () => LocalizedString
+	/**
+	 * Restricting pages needs a subscription.
+	 */
+	wikiRestrictionSubscription: () => LocalizedString
+	/**
+	 * You can read this page but only some people can change it.
+	 */
+	wikiRestrictionReadOnly: () => LocalizedString
+	/**
+	 * There is no one else to let in.
+	 */
+	wikiRestrictionNoPeople: () => LocalizedString
+	/**
+	 * A page that only some can read has no public link.
+	 */
+	wikiShareRestricted: () => LocalizedString
 	/**
 	 * Public: anyone with the link can read this page
 	 */
