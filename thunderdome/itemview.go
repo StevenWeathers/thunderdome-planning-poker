@@ -31,7 +31,7 @@ var (
 // ItemViewFilters are the filters of a work item list by the names the list's address gives them
 var ItemViewFilters = []string{
 	"search", "typeId", "statusId", "priorityId", "assigneeId", "reporterId", "parentId", "label", "releaseId",
-	"sprintId", "archived", "flagged",
+	"sprintId", "archived", "flagged", "approval",
 }
 
 // ItemViewLayout are how the list is shown, kept in a view beside its filters under these names. The values are

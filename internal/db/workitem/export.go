@@ -72,6 +72,7 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		out.ExternalReferenceID, out.ExternalReferenceLink = item.ExternalReferenceID, item.ExternalReferenceLink
 		out.CreatedAt, out.UpdatedAt, out.ArchivedAt = item.CreatedAt, item.UpdatedAt, item.ArchivedAt
 		// who was mentioned is of no use outside the project, the name stays as text
+		out.Approval = item.ApprovalStatus
 		out.Description = imageTags.ReplaceAllString(
 			mentionAttributes.ReplaceAllString(s.sanitize(item.Description), ""), "")
 		out.Assignees = make([]string, 0, len(item.Assignees))

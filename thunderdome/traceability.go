@@ -53,6 +53,8 @@ type TraceRequirement struct {
 	WorkDone  int `json:"workDone"`
 	// Progress is the share of that work done, whole numbers
 	Progress int `json:"progress"`
+	// ApprovalStatus is where its sign off is, empty without reviewers
+	ApprovalStatus string `json:"approvalStatus"`
 	// Verified is set when done work verifies it
 	Verified bool `json:"verified"`
 	// Children is how many requirements derive from it

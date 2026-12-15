@@ -11,6 +11,7 @@
   import ProjectCodeWebhook from '../../components/project/ProjectCodeWebhook.svelte';
   import ProjectCodeStatusRules from '../../components/project/ProjectCodeStatusRules.svelte';
   import ProjectAutomation from '../../components/project/ProjectAutomation.svelte';
+  import RequirementApprovalSetting from '../../components/project/RequirementApprovalSetting.svelte';
   import ProjectDefinition from '../../components/project/ProjectDefinition.svelte';
   import ProjectWorkItemSettings from '../../components/project/ProjectWorkItemSettings.svelte';
   import ProjectBoardSettings from '../../components/project/ProjectBoardSettings.svelte';
@@ -253,6 +254,14 @@
         <ProjectWorkItemSettings {xfetch} {notifications} {projectId} paid={meta.paid !== false} />
 
         <ProjectAutomation {xfetch} {notifications} {projectId} />
+
+        <RequirementApprovalSetting
+          {xfetch}
+          {notifications}
+          {projectId}
+          enabled={Boolean(meta.requirementApproval)}
+          onSaved={requirementApproval => (meta = { ...meta, requirementApproval })}
+        />
 
         <ProjectDefinition {xfetch} {notifications} {projectId} />
 

@@ -21,7 +21,9 @@ type ExportedItem struct {
 	Status         string `json:"status" xml:"status"`
 	StatusCategory string `json:"statusCategory" xml:"statusCategory"`
 	Priority       string `json:"priority" xml:"priority"`
-	StoryPoints    string `json:"storyPoints" xml:"storyPoints"`
+	// Approval is where a requirement is in its sign off, left out for other items
+	Approval    string `json:"approval,omitempty" xml:"approval,omitempty"`
+	StoryPoints string `json:"storyPoints" xml:"storyPoints"`
 	// ParentKey may name an item that isn't in the export
 	ParentKey string   `json:"parentKey" xml:"parentKey"`
 	Assignees []string `json:"assignees" xml:"assignees>assignee"`

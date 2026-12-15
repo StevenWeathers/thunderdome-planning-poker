@@ -1105,6 +1105,11 @@ type WorkItemDataSvc interface {
 	SetBoardSettings(ctx context.Context, projectID string, boardID string, settings thunderdome.BoardSettings) error
 	GetProjectAutomation(ctx context.Context, projectID string) (thunderdome.ProjectAutomation, error)
 	SetProjectAutomation(ctx context.Context, projectID string, automation thunderdome.ProjectAutomation) error
+	GetItemApproval(ctx context.Context, projectID string, itemID string) (*thunderdome.ItemApproval, error)
+	SetItemApproval(ctx context.Context, projectID string, itemID string, userID string, settings thunderdome.ItemApprovalSettings) error
+	RequestItemApproval(ctx context.Context, projectID string, itemID string, userID string) error
+	DecideItemApproval(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemApprovalDecisionInput) error
+	SetRequirementApproval(ctx context.Context, projectID string, enabled bool) error
 	ListItemViews(ctx context.Context, projectID string, userID string) ([]*thunderdome.ItemView, error)
 	CreateItemView(ctx context.Context, projectID string, userID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
 	UpdateItemView(ctx context.Context, projectID string, userID string, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)

@@ -10,7 +10,7 @@ import (
 )
 
 // requirementBase reads the requirements of a project that are still being worked, in the order they were made
-const requirementBase = `SELECT ` + linkedColumns + `, COALESCE(i.release_id::text, ''), COALESCE(r.name, '')
+const requirementBase = `SELECT ` + linkedColumns + `, COALESCE(i.release_id::text, ''), COALESCE(r.name, ''), i.approval_status
 	FROM thunderdome.project_item i
 	JOIN thunderdome.item_type t ON t.id = i.type_id AND t.is_requirement
 	LEFT JOIN thunderdome.project_release r ON r.id = i.release_id AND r.project_id = i.project_id
@@ -72,7 +72,7 @@ func (s *Service) GetTraceability(ctx context.Context, projectID string, release
 	byID := make(map[string]*thunderdome.TraceRequirement)
 	for rows.Next() {
 		r := &thunderdome.TraceRequirement{Work: make([]*thunderdome.TraceWork, 0)}
-		if err := scanLinked(rows, &r.LinkedItem, &r.ReleaseID, &r.ReleaseName); err != nil {
+		if err := scanLinked(rows, &r.LinkedItem, &r.ReleaseID, &r.ReleaseName, &r.ApprovalStatus); err != nil {
 			return nil, fmt.Errorf("scan requirement error: %w", err)
 		}
 		all = append(all, r)

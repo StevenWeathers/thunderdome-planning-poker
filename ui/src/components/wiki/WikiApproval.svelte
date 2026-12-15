@@ -16,8 +16,12 @@
     path: string;
     /** the API of those who can open the wiki, who may be asked */
     peoplePath: string;
-    /** the version of the page being read, which a decision is made on */
-    version: number;
+    /** the version of the page being read, which a decision is made on, a requirement's own when left out */
+    version?: number;
+    /** what a change of tells the sign-off to be read again, the version when left out */
+    refreshOn?: unknown;
+    /** what is signed off, which the wording follows */
+    kind?: 'page' | 'requirement';
     userId: string;
     /** those who can change the page choose reviewers and ask them */
     canManage: boolean;
@@ -29,7 +33,7 @@
     onStale: () => void;
   }
 
-  let { path, peoplePath, version, userId, canManage, xfetch, notifications, onChange, onStale }: Props = $props();
+  let { path, peoplePath, version, refreshOn, kind = 'page', userId, canManage, xfetch, notifications, onChange, onStale }: Props = $props();
 
   let approval = $state<WikiApproval | null>(null);
   let managing = $state(false);
@@ -37,6 +41,7 @@
   let comment = $state('');
   let busy = $state(false);
 
+  const readVersion = $derived(version ?? approval?.version ?? 1);
   const me = $derived(approval?.reviewers.find(reviewer => reviewer.userId === userId));
   // asked, and not decided on this version of the page yet
   const canDecide = $derived(!!me && !!approval?.requested && (!me.decision || me.stale));
@@ -59,8 +64,9 @@
   const failed = (error: any) => {
     const status = error?.[1]?.status;
     if (status === 409) {
-      notifications.danger($LL.wikiApprovalPageChanged());
+      notifications.danger(kind === 'page' ? $LL.wikiApprovalPageChanged() : $LL.requirementApprovalChanged());
       onStale();
+      load();
     } else if (status === 403) {
       notifications.danger($LL.wikiApprovalSubscription());
     } else {
@@ -86,7 +92,7 @@
       return;
     }
     busy = true;
-    xfetch(`${path}/decision`, { method: 'POST', body: { version, decision: deciding, comment: comment.trim() } })
+    xfetch(`${path}/decision`, { method: 'POST', body: { version: readVersion, decision: deciding, comment: comment.trim() } })
       .then(() => {
         notifications.success($LL.wikiApprovalDecided());
         deciding = null;
@@ -100,16 +106,17 @@
 
   onMount(load);
   // a save of the page, by anyone, may take decisions back
-  let seen = untrack(() => version);
+  let seen = untrack(() => refreshOn ?? version);
   $effect(() => {
-    if (version !== seen) {
-      seen = version;
+    const now = refreshOn ?? version;
+    if (now !== seen) {
+      seen = now;
       load();
     }
   });
 </script>
 
-{#if approval && (approval.status || canManage)}
+{#if approval && approval.enabled !== false && (approval.status || canManage)}
   <section class="mb-4 rounded border border-gray-300 p-3 text-sm dark:border-gray-600" data-testid="wiki-approval">
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="font-semibold dark:text-white">{$LL.wikiApproval()}</h3>
@@ -191,7 +198,9 @@
                   {new Date(entry.createdAt).toLocaleString()}
                 </p>
                 {#if !entry.current}
-                  <p class="text-gray-500 dark:text-gray-400">{$LL.wikiApprovalStale()}</p>
+                  <p class="text-gray-500 dark:text-gray-400">
+                    {kind === 'page' ? $LL.wikiApprovalStale() : $LL.requirementApprovalStale()}
+                  </p>
                 {/if}
                 {#if entry.comment}
                   <p class="whitespace-pre-wrap">{entry.comment}</p>

@@ -653,6 +653,53 @@ definitions:
     required:
     - query
     type: object
+  http.itemApprovalDecisionRequestBody:
+    properties:
+      comment:
+        description: Comment is needed to ask for changes
+        maxLength: 2000
+        type: string
+      decision:
+        enum:
+        - approved
+        - changes_requested
+        type: string
+      version:
+        description: Version is the one of the requirement the reviewer read, which
+          must still be its
+        minimum: 1
+        type: integer
+    required:
+    - decision
+    - version
+    type: object
+  http.itemApprovalSettingsRequestBody:
+    properties:
+      min:
+        maximum: 20
+        minimum: 0
+        type: integer
+      reviewerIds:
+        description: ReviewerIDs are all who sign the requirement off, which replace
+          those it has. None ends the sign off.
+        items:
+          type: string
+        maxItems: 20
+        type: array
+      rule:
+        description: Rule is all, for every reviewer, or min, for at least Min of
+          them
+        enum:
+        - all
+        - min
+        type: string
+      tolerance:
+        description: Tolerance is how many characters a save may change the text by
+          and leave decisions as they are, 0 for any
+        maximum: 10000
+        minimum: 0
+        type: integer
+    type: object
   http.itemBulkRequestBody:
     properties:
       addLabels:
@@ -1751,6 +1798,11 @@ definitions:
         type: string
     required:
     - unfinished
+    type: object
+  http.requirementApprovalRequestBody:
+    properties:
+      enabled:
+        type: boolean
     type: object
   http.resetPasswordRequestBody:
     properties:
@@ -4151,6 +4203,13 @@ definitions:
     type: object
   thunderdome.Item:
     properties:
+      approvalChanged:
+        type: boolean
+      approvalStatus:
+        description: |-
+          ApprovalStatus is where a requirement is in its sign off, empty when it has no reviewers, and ApprovalChanged
+          whether it was changed since it was approved
+        type: string
       archivedAt:
         description: 'ArchivedAt is set while the item is archived: kept with its
           history, but out of the way and read only'
@@ -4245,6 +4304,79 @@ definitions:
       typeId:
         type: string
       updatedAt:
+        type: string
+    type: object
+  thunderdome.ItemApproval:
+    properties:
+      changed:
+        description: Changed is whether the requirement shows as changed since it
+          was approved
+        type: boolean
+      enabled:
+        description: Enabled is whether the project asks for sign off of its requirements
+        type: boolean
+      history:
+        items:
+          $ref: '#/definitions/thunderdome.ItemApprovalDecision'
+        type: array
+      min:
+        type: integer
+      requested:
+        description: Requested is whether the reviewers were asked
+        type: boolean
+      reviewers:
+        items:
+          $ref: '#/definitions/thunderdome.ItemApprovalReviewer'
+        type: array
+      rule:
+        description: Rule is all, or min for at least Min of the reviewers
+        type: string
+      status:
+        description: Status is empty for a requirement with no reviewers
+        type: string
+      tolerance:
+        description: |-
+          Tolerance is how many characters a save may change the title and description by without taking decisions back,
+          0 for any
+        type: integer
+      version:
+        description: Version is the requirement's, which decisions are made on
+        type: integer
+    type: object
+  thunderdome.ItemApprovalDecision:
+    properties:
+      comment:
+        type: string
+      createdAt:
+        type: string
+      current:
+        description: Current is whether it still counts, as the requirement hasn't
+          changed by enough since
+        type: boolean
+      decision:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      userId:
+        description: UserID is empty when their account is gone
+        type: string
+      version:
+        type: integer
+    type: object
+  thunderdome.ItemApprovalReviewer:
+    properties:
+      decision:
+        description: Decision is what they last decided, empty when they haven't
+        type: string
+      name:
+        type: string
+      stale:
+        description: Stale is whether the requirement was changed since, by enough
+          to need the decision again
+        type: boolean
+      userId:
         type: string
     type: object
   thunderdome.ItemAssignee:
@@ -7671,6 +7803,9 @@ definitions:
     type: object
   thunderdome.TraceRequirement:
     properties:
+      approvalStatus:
+        description: ApprovalStatus is where its sign off is, empty without reviewers
+        type: string
       archived:
         type: boolean
       children:
@@ -39051,6 +39186,11 @@ paths:
         in: query
         name: flagged
         type: boolean
+      - description: 'only requirements in this state of sign off: draft, in_review,
+          approved or changes_requested'
+        in: query
+        name: approval
+        type: string
       - description: only items planned on or after this day, YYYY-MM-DD, by their
           start and end dates
         in: query
@@ -39360,6 +39500,215 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Project Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/approval:
+    get:
+      description: |-
+        gets who signs a requirement off, the rule, where it is in the sign off (draft, in_review, approved or
+        changes_requested, empty without reviewers), what each reviewer decided and every decision made, newest
+        first, with the version it was made on. A decision no longer stands when the requirement was changed since
+        by more than the tolerance, and the requirement shows as changed since it was approved. enabled is false
+        for an item that isn't a requirement, or in a project that doesn't ask for sign off.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemApproval'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Approval
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses who signs a requirement off, and the rule: every reviewer, or at least min of them. Reviewers must
+        be able to open the project. The tolerance is how many characters a save may change the title and
+        description by without taking decisions back, where 0 is any save. Without reviewers the sign off ends.
+        Only for requirements of a project that asks for sign off. Needs a subscription where the instance
+        requires one.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the reviewers and rule
+        in: body
+        name: approval
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemApprovalSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Item Approval
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/approval/decision:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        a reviewer approves the requirement or asks for changes, with a comment which asking for changes needs,
+        on the version they read. A requirement changed since answers with a conflict. The requirement's reporter
+        and creator, and those watching it, are notified, and project webhooks that chose item.approval_decided
+        are told. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the decision
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemApprovalDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decide Item Approval
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/approval/request:
+    post:
+      description: |-
+        asks the reviewers to sign the requirement off, moving it from draft to in review. Reviewers who haven't
+        decided on it as it is are notified, and project webhooks that chose item.approval_requested are told.
+        It can be done again to ask again. Needs a subscription where the instance requires one.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Request Item Approval
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/archive:
@@ -42708,6 +43057,54 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Search Reporter Candidates
+      tags:
+      - workItem
+  /projects/{projectId}/requirement-approval:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        turns on or off that the project asks for sign off of its requirements. It is off for a new project.
+        Turning it off keeps what was decided. Turning it on needs a subscription where the instance requires one.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: whether it is on
+        in: body
+        name: setting
+        required: true
+        schema:
+          $ref: '#/definitions/http.requirementApprovalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Requirement Approval
       tags:
       - workItem
   /projects/{projectId}/retro-templates:

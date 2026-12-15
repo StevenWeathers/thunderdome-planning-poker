@@ -5,6 +5,8 @@ export const webhookEvents = [
   'item.status_changed',
   'item.deleted',
   'item.commented',
+  'item.approval_requested',
+  'item.approval_decided',
   'sprint.started',
   'sprint.completed',
   'release.released',

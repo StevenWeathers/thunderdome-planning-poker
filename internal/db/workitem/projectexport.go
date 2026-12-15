@@ -92,6 +92,10 @@ var exportQueries = []exportQuery{
 		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.created_at, t.id`},
 	{"links", `SELECT to_jsonb(t) FROM thunderdome.project_item_link t
 		JOIN thunderdome.project_item i ON i.id = t.source_item_id WHERE i.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"approval_reviewers", `SELECT to_jsonb(t) FROM thunderdome.project_item_approval_reviewer t
+		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.user_id`},
+	{"approval_decisions", `SELECT to_jsonb(t) FROM thunderdome.project_item_approval_decision t
+		JOIN thunderdome.project_item i ON i.id = t.item_id WHERE i.project_id = $1 ORDER BY t.item_id, t.created_at, t.id`},
 	{"web_links", `SELECT to_jsonb(t) FROM thunderdome.project_item_web_link t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"checklist_entries", `SELECT to_jsonb(t) FROM thunderdome.project_item_checklist_entry t WHERE t.project_id = $1
 		ORDER BY t.item_id, t.position, t.id`},
@@ -127,6 +131,10 @@ var exportQueries = []exportQuery{
 				JOIN thunderdome.project_item i ON i.id = c.item_id WHERE i.project_id = $1
 			UNION SELECT h.user_id FROM thunderdome.project_item_history h
 				JOIN thunderdome.project_item i ON i.id = h.item_id WHERE i.project_id = $1
+			UNION SELECT d.user_id FROM thunderdome.project_item_approval_decision d
+				JOIN thunderdome.project_item i ON i.id = d.item_id WHERE i.project_id = $1
+			UNION SELECT r.user_id FROM thunderdome.project_item_approval_reviewer r
+				JOIN thunderdome.project_item i ON i.id = r.item_id WHERE i.project_id = $1
 			UNION SELECT l.created_by FROM thunderdome.project_item_link l
 				JOIN thunderdome.project_item i ON i.id = l.source_item_id WHERE i.project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_item_web_link WHERE project_id = $1

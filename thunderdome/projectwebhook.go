@@ -15,14 +15,17 @@ const (
 	WebhookEventItemStatusChanged = "item.status_changed"
 	WebhookEventItemDeleted       = "item.deleted"
 	WebhookEventItemCommented     = "item.commented"
-	WebhookEventSprintStarted     = "sprint.started"
-	WebhookEventSprintCompleted   = "sprint.completed"
-	WebhookEventReleaseReleased   = "release.released"
-	WebhookEventWikiPageCreated   = "wiki.page_created"
-	WebhookEventWikiPageUpdated   = "wiki.page_updated"
-	WebhookEventWikiPageMoved     = "wiki.page_moved"
-	WebhookEventWikiPageDeleted   = "wiki.page_deleted"
-	WebhookEventWikiPageRestored  = "wiki.page_restored"
+	// the sign off of a requirement, asked of its reviewers and decided by one
+	WebhookEventItemApprovalRequested = "item.approval_requested"
+	WebhookEventItemApprovalDecided   = "item.approval_decided"
+	WebhookEventSprintStarted         = "sprint.started"
+	WebhookEventSprintCompleted       = "sprint.completed"
+	WebhookEventReleaseReleased       = "release.released"
+	WebhookEventWikiPageCreated       = "wiki.page_created"
+	WebhookEventWikiPageUpdated       = "wiki.page_updated"
+	WebhookEventWikiPageMoved         = "wiki.page_moved"
+	WebhookEventWikiPageDeleted       = "wiki.page_deleted"
+	WebhookEventWikiPageRestored      = "wiki.page_restored"
 	// the sign off of a wiki page, asked of its reviewers and decided by one
 	WebhookEventWikiApprovalRequested = "wiki.approval_requested"
 	WebhookEventWikiApprovalDecided   = "wiki.approval_decided"
@@ -33,7 +36,8 @@ const (
 // WebhookEvents are the events an endpoint can choose
 var WebhookEvents = []string{
 	WebhookEventItemCreated, WebhookEventItemUpdated, WebhookEventItemStatusChanged, WebhookEventItemDeleted,
-	WebhookEventItemCommented, WebhookEventSprintStarted, WebhookEventSprintCompleted, WebhookEventReleaseReleased,
+	WebhookEventItemCommented, WebhookEventItemApprovalRequested, WebhookEventItemApprovalDecided,
+	WebhookEventSprintStarted, WebhookEventSprintCompleted, WebhookEventReleaseReleased,
 	WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
 	WebhookEventWikiPageRestored, WebhookEventWikiApprovalRequested, WebhookEventWikiApprovalDecided,
 }

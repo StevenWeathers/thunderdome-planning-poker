@@ -112,6 +112,13 @@ export const notificationTypes: Record<string, NotificationType> = {
   ITEM_STATUS: workItem((LL, actor, data) => LL.notificationItemStatus({ actor, status: statusName(LL, data) })),
   ITEM_ARCHIVED: workItem((LL, actor) => LL.notificationItemArchived({ actor })),
   ITEM_RESTORED: workItem((LL, actor) => LL.notificationItemRestored({ actor })),
+  // a reviewer asked to sign a requirement off, and the answer to those who asked
+  ITEM_APPROVAL_REQUESTED: workItem((LL, actor) => LL.notificationRequirementApprovalRequested({ actor })),
+  ITEM_APPROVAL_DECIDED: workItem((LL, actor, data) =>
+    data.decision === 'approved'
+      ? LL.notificationRequirementApprovalApproved({ actor })
+      : LL.notificationRequirementApprovalChanges({ actor }),
+  ),
   // about a comment on a storyboard story, whose name is shown below the message
   STORYBOARD_MENTIONED: storyboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   STORYBOARD_REPLY: storyboardComment((LL, actor) => LL.notificationItemReply({ actor })),

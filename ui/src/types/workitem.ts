@@ -1,3 +1,4 @@
+import type { WikiApprovalStatus } from './wiki';
 export type ItemLookupKind = 'types' | 'statuses' | 'priorities';
 
 export type ItemCategory = 'todo' | 'in_progress' | 'done';
@@ -233,6 +234,10 @@ export type WorkItem = {
   sprintName?: string;
   /** null when the item isn't flagged */
   flag?: ItemFlag | null;
+  /** where a requirement is in its sign-off, empty without reviewers */
+  approvalStatus?: WikiApprovalStatus;
+  /** whether the requirement changed since it was approved */
+  approvalChanged?: boolean;
   /** how many entries the item's checklist has, and how many are checked */
   checklistTotal?: number;
   checklistDone?: number;

@@ -2791,7 +2791,37 @@ along with the other types. Make one like any work item, choosing the type **Req
 - Through the API, `GET /api/projects/{projectId}/traceability` and `GET .../traceability/export`, each with the
   optional `releaseId` (a release ID, or `none`). Links take the relations `satisfies`, `satisfiedBy`, `verifies`,
   `verifiedBy`, `derivedFrom` and `parentOf`.
-- Approval sign-off for requirements follows the shared approval mechanism, which is not part of this yet.
+- **Sign-off** (premium) asks named people to approve a requirement before it is built, in the way a [wiki page](#wiki)
+  is signed off. A project admin turns it on under **Settings** > **Work items** > **Requirement sign-off**, which is
+  off for a new project. Then a requirement shows **Sign-off** under its details, where anyone who can change it picks
+  up to 20 **reviewers**, whether **every reviewer** or **at least** a number of them must approve, and how many
+  characters of the title and description an edit may change without taking decisions back. **Ask for review** notifies
+  the reviewers, and each approves or requests changes, with a comment which requesting changes needs, on the version
+  they read.
+- An edit to a requirement's title or description is a new version. Decisions made on an earlier one no longer count,
+  unless the edit stayed within the tolerance, the requirement shows **Changed since approval** and the reviewers are
+  asked again. Other changes, such as its status or assignee, don't. Each decision is kept in the **Sign-off history**
+  with who, when and which version.
+- The status (**Draft**, **In review**, **Approved** or **Changes requested**) shows beside the requirement in lists,
+  boards, tables and the traceability report, and the work item filters narrow to one of them. A requirement without
+  reviewers has none. The reviewers are told when asked, and the requirement's reporter, creator and watchers when a
+  decision is made, in the app and by email, and project webhooks can choose `item.approval_requested` and
+  `item.approval_decided`. Setting reviewers, asking and deciding need a subscription where the instance requires
+  one. Turning the setting off keeps what was decided.
+- Through the API, `GET` and `PUT /api/projects/{projectId}/items/{itemId}/approval`, `POST .../approval/request`,
+  `POST .../approval/decision`, `PUT /api/projects/{projectId}/requirement-approval`, and the `approval` filter
+  (`draft`, `in_review`, `approved` or `changes_requested`) of the work item list. The decisions and reviewers are in
+  the [project export](#export-a-project), and the status in the work item export.
+
+  ![Turning on requirement sign-off in the project settings](img/requirement-approval-setting.png)
+
+  ![Choosing the reviewers of a requirement](img/requirement-approval-reviewers.png)
+
+  ![A requirement with changes requested, and its history](img/requirement-approval-decisions.png)
+
+  ![A requirement changed since it was approved](img/requirement-approval-changed.png)
+
+  ![The work items narrowed to requirements in review](img/requirement-approval-filter.png)
 
 ### Web links
 

@@ -35,6 +35,7 @@
   import Modal from '../global/Modal.svelte';
   import ItemHistory from './ItemHistory.svelte';
   import ItemLinks from './ItemLinks.svelte';
+  import WikiApproval from '../wiki/WikiApproval.svelte';
   import ItemMove from './ItemMove.svelte';
   import ItemPrint from './ItemPrint.svelte';
   import ItemTitle from './ItemTitle.svelte';
@@ -734,6 +735,21 @@
           {notifications}
           readOnly={locked}
         />
+
+        {#if lookups.types.find(entry => entry.id === item.typeId)?.isRequirement}
+          <WikiApproval
+            path={`/api/projects/${projectId}/items/${item.id}/approval`}
+            peoplePath={`/api/projects/${projectId}/assignable-users`}
+            refreshOn={item.updatedAt}
+            kind="requirement"
+            userId={$user.id}
+            canManage={!locked}
+            {xfetch}
+            {notifications}
+            onChange={changed}
+            onStale={changed}
+          />
+        {/if}
 
         <ItemLinks
           {xfetch}

@@ -1,3 +1,4 @@
+import type { WikiApprovalStatus } from './wiki';
 import type { LinkedItem } from './workitem';
 
 export type TraceWork = LinkedItem & {
@@ -28,6 +29,8 @@ export type TraceRequirement = LinkedItem & {
   workDone: number;
   progress: number;
   verified: boolean;
+  /** where its sign-off is, empty without reviewers */
+  approvalStatus?: WikiApprovalStatus;
   /** requirements derived from it */
   children: number;
   gap: '' | 'noWork' | 'workNotDone';

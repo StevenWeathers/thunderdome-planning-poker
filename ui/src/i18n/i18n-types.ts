@@ -9729,6 +9729,62 @@ type RootTranslation = {
 	 */
 	wikiApprovalAny: string
 	/**
+	 * N​o​ ​l​o​n​g​e​r​ ​c​o​u​n​t​s​,​ ​t​h​e​ ​r​e​q​u​i​r​e​m​e​n​t​ ​c​h​a​n​g​e​d​ ​s​i​n​c​e
+	 */
+	requirementApprovalStale: string
+	/**
+	 * T​h​e​ ​r​e​q​u​i​r​e​m​e​n​t​ ​w​a​s​ ​s​a​v​e​d​ ​s​i​n​c​e​ ​y​o​u​ ​r​e​a​d​ ​i​t​.​ ​R​e​l​o​a​d​ ​i​t​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​n​e​w​ ​v​e​r​s​i​o​n​.
+	 */
+	requirementApprovalChanged: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​o​f​f​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 * @param {unknown} actor
+	 */
+	notificationRequirementApprovalRequested: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 * @param {unknown} actor
+	 */
+	notificationRequirementApprovalApproved: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 * @param {unknown} actor
+	 */
+	notificationRequirementApprovalChanges: RequiredParams<'actor'>
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​ ​s​i​g​n​-​o​f​f​ ​a​s​k​e​d
+	 */
+	projectWebhookEventItemApprovalRequested: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​ ​s​i​g​n​-​o​f​f​ ​d​e​c​i​d​e​d
+	 */
+	projectWebhookEventItemApprovalDecided: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​ ​s​i​g​n​-​o​f​f
+	 */
+	requirementApprovalTitle: string
+	/**
+	 * L​e​t​ ​r​e​v​i​e​w​e​r​s​ ​s​i​g​n​ ​o​f​f​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​b​e​f​o​r​e​ ​t​h​e​y​ ​a​r​e​ ​b​u​i​l​t​.​ ​E​a​c​h​ ​r​e​q​u​i​r​e​m​e​n​t​ ​g​e​t​s​ ​i​t​s​ ​r​e​v​i​e​w​e​r​s​,​ ​a​ ​r​u​l​e​ ​a​n​d​ ​a​ ​h​i​s​t​o​r​y​ ​o​f​ ​d​e​c​i​s​i​o​n​s​.​ ​N​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​w​h​e​r​e​ ​t​h​e​ ​i​n​s​t​a​n​c​e​ ​r​e​q​u​i​r​e​s​ ​o​n​e​.
+	 */
+	requirementApprovalDescription: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​s​i​g​n​-​o​f​f​ ​o​f​ ​r​e​q​u​i​r​e​m​e​n​t​s
+	 */
+	requirementApprovalEnable: string
+	/**
+	 * T​h​e​ ​s​e​t​t​i​n​g​ ​w​a​s​ ​s​a​v​e​d​.
+	 */
+	requirementApprovalSaved: string
+	/**
+	 * T​h​e​ ​s​e​t​t​i​n​g​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​ ​(​{​c​o​d​e​}​)​.
+	 * @param {unknown} code
+	 */
+	requirementApprovalError: RequiredParams<'code'>
+	/**
+	 * S​i​g​n​-​o​f​f​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	requirementApprovalSubscription: string
+	/**
 	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​o​f​f​ ​a​ ​w​i​k​i​ ​p​a​g​e
 	 * @param {unknown} actor
 	 */
@@ -26598,6 +26654,58 @@ export type TranslationFunctions = {
 	 * Any
 	 */
 	wikiApprovalAny: () => LocalizedString
+	/**
+	 * No longer counts, the requirement changed since
+	 */
+	requirementApprovalStale: () => LocalizedString
+	/**
+	 * The requirement was saved since you read it. Reload it to read the new version.
+	 */
+	requirementApprovalChanged: () => LocalizedString
+	/**
+	 * {actor} asked you to sign off a requirement
+	 */
+	notificationRequirementApprovalRequested: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} approved a requirement
+	 */
+	notificationRequirementApprovalApproved: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} asked for changes to a requirement
+	 */
+	notificationRequirementApprovalChanges: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * Requirement sign-off asked
+	 */
+	projectWebhookEventItemApprovalRequested: () => LocalizedString
+	/**
+	 * Requirement sign-off decided
+	 */
+	projectWebhookEventItemApprovalDecided: () => LocalizedString
+	/**
+	 * Requirement sign-off
+	 */
+	requirementApprovalTitle: () => LocalizedString
+	/**
+	 * Let reviewers sign off requirements before they are built. Each requirement gets its reviewers, a rule and a history of decisions. Needs a subscription where the instance requires one.
+	 */
+	requirementApprovalDescription: () => LocalizedString
+	/**
+	 * Ask for sign-off of requirements
+	 */
+	requirementApprovalEnable: () => LocalizedString
+	/**
+	 * The setting was saved.
+	 */
+	requirementApprovalSaved: () => LocalizedString
+	/**
+	 * The setting could not be saved ({code}).
+	 */
+	requirementApprovalError: (arg: { code: unknown }) => LocalizedString
+	/**
+	 * Sign-off needs a subscription.
+	 */
+	requirementApprovalSubscription: () => LocalizedString
 	/**
 	 * {actor} asked you to sign off a wiki page
 	 */

@@ -39,6 +39,10 @@ func itemEmailSummary(n thunderdome.QueuedItemEmail) string {
 		return actor + " archived a work item you watch."
 	case thunderdome.NotificationTypeItemRestored:
 		return actor + " restored a work item you watch."
+	case thunderdome.NotificationTypeItemApprovalRequested:
+		return actor + " asked you to sign off a requirement."
+	case thunderdome.NotificationTypeItemApprovalDecided:
+		return actor + " made a decision on the sign off of a requirement."
 	default:
 		return actor + " updated a work item."
 	}

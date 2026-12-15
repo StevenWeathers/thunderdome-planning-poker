@@ -5,6 +5,7 @@
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
   import ItemBadge from '../../components/workitem/ItemBadge.svelte';
+  import WikiApprovalBadge from '../../components/wiki/WikiApprovalBadge.svelte';
   import { loadProjectItemContext } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
@@ -289,7 +290,12 @@
                           </div>
                         {/if}
                       </td>
-                      <td class={cellClass}><ItemBadge entry={requirement.status as any} kind="statuses" /></td>
+                      <td class={cellClass}>
+                        <ItemBadge entry={requirement.status as any} kind="statuses" />
+                        {#if requirement.approvalStatus}
+                          <WikiApprovalBadge status={requirement.approvalStatus} compact />
+                        {/if}
+                      </td>
                       <td class="{cellClass} min-w-32">
                         {#if requirement.workTotal}
                           <div
