@@ -96,6 +96,19 @@ export type WikiLinkedItem = {
   key: string;
   title: string;
   projectId: string;
+  status: string;
+  /** todo, in_progress or done */
+  statusCategory: string;
+  type: string;
+  priority: string;
+  assignees: string[];
+};
+
+/** a work item as a table in a page shows it */
+export type WikiEmbeddedItem = Omit<WikiLinkedItem, 'statusCategory'> & {
+  statusCategory: string;
+  sprint: string;
+  release: string;
 };
 
 /** a wiki page found by a search, with the IDs that say where it is */

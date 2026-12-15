@@ -1780,3 +1780,61 @@ test.describe("Wiki search, home and navigation", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("wiki-recent")).toContainText("Releases");
   });
 });
+
+test.describe("Live work items in wiki pages", { tag: ["@project"] }, () => {
+  test("a key alone is a card and a work-items block a table, shown only to those who can open the items", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `l${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WL ${run}`, `wiki-live-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Live Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WLV', $1, $2) RETURNING id`,
+      [`Wiki Live ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const items = new ProjectItemsPage(page);
+    await items.goto(projectId);
+    await items.create("Ship it");
+
+    // the page is written as rich text, with a card and a table
+    const made = await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+      data: {
+        title: "Status",
+        bodyHtml:
+          '<p>WLV-1</p><p>Then WLV-1 and more</p><pre data-language="work-items">project: WLV\nstatus: open\ncolumns: key, title, status</pre>',
+      },
+    });
+    const pageId = (await made.json()).data.id;
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, pageId);
+    const card = wiki.body.getByTestId("wiki-item-card");
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText("Ship it");
+    const table = wiki.body.getByTestId("wiki-item-table");
+    await expect(table.getByTestId("wiki-item-row")).toHaveCount(1);
+    await expect(table).toContainText("WLV-1");
+    await expect(table).toContainText("Ship it");
+
+    // a project that isn't there is told no more than that its items can't be shown
+    await page.request.put(`/api/projects/${projectId}/wiki/pages/${pageId}`, {
+      data: {
+        title: "Status",
+        version: 1,
+        bodyHtml: '<pre data-language="work-items">project: NOPE</pre>',
+      },
+    });
+    await page.reload();
+    await expect(wiki.body.getByTestId("wiki-item-table-unavailable")).toBeVisible();
+  });
+});

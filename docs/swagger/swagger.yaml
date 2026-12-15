@@ -7772,6 +7772,35 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.WikiEmbeddedItem:
+    properties:
+      assignees:
+        items:
+          type: string
+        type: array
+      id:
+        type: string
+      key:
+        type: string
+      priority:
+        type: string
+      projectId:
+        type: string
+      release:
+        type: string
+      sprint:
+        type: string
+      status:
+        description: Status and Type are names, StatusCategory is todo, in_progress
+          or done
+        type: string
+      statusCategory:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
   thunderdome.WikiHome:
     properties:
       homePageId:
@@ -7837,13 +7866,26 @@ definitions:
     type: object
   thunderdome.WikiLinkedItem:
     properties:
+      assignees:
+        items:
+          type: string
+        type: array
       id:
         type: string
       key:
         type: string
+      priority:
+        type: string
       projectId:
         type: string
+      status:
+        description: The rest is what a card in the page shows
+        type: string
+      statusCategory:
+        type: string
       title:
+        type: string
+      type:
         type: string
     type: object
   thunderdome.WikiMentionable:
@@ -18059,6 +18101,85 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/items:
+    get:
+      description: |-
+        lists the work items a table in a wiki page asks for, read when the page is shown. The project, by its
+        key, has to be the wiki owner's or within it, and only the items the person asking can open are listed,
+        up to 100. A project that isn't found, isn't the owner's or can't be opened gets the same 404.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the key of the project, such as TD
+        in: query
+        name: project
+        required: true
+        type: string
+      - description: a status name, or open or done for each status of that kind
+        in: query
+        name: status
+        type: string
+      - description: an item type name
+        in: query
+        name: type
+        type: string
+      - description: a sprint name, or current for the one running
+        in: query
+        name: sprint
+        type: string
+      - description: a release name
+        in: query
+        name: release
+        type: string
+      - description: a person's name, or me
+        in: query
+        name: assignee
+        type: string
+      - description: a label
+        in: query
+        name: label
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiEmbeddedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Items for a Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -20403,6 +20524,81 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Space
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/items:
+    get:
+      description: |-
+        lists the work items a table in a wiki page asks for, read when the page is shown. The project, by its
+        key, has to be the wiki owner's or within it, and only the items the person asking can open are listed,
+        up to 100. A project that isn't found, isn't the owner's or can't be opened gets the same 404.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the key of the project, such as TD
+        in: query
+        name: project
+        required: true
+        type: string
+      - description: a status name, or open or done for each status of that kind
+        in: query
+        name: status
+        type: string
+      - description: an item type name
+        in: query
+        name: type
+        type: string
+      - description: a sprint name, or current for the one running
+        in: query
+        name: sprint
+        type: string
+      - description: a release name
+        in: query
+        name: release
+        type: string
+      - description: a person's name, or me
+        in: query
+        name: assignee
+        type: string
+      - description: a label
+        in: query
+        name: label
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiEmbeddedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Items for a Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/labels:
@@ -28811,6 +29007,81 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/items:
+    get:
+      description: |-
+        lists the work items a table in a wiki page asks for, read when the page is shown. The project, by its
+        key, has to be the wiki owner's or within it, and only the items the person asking can open are listed,
+        up to 100. A project that isn't found, isn't the owner's or can't be opened gets the same 404.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the key of the project, such as TD
+        in: query
+        name: project
+        required: true
+        type: string
+      - description: a status name, or open or done for each status of that kind
+        in: query
+        name: status
+        type: string
+      - description: an item type name
+        in: query
+        name: type
+        type: string
+      - description: a sprint name, or current for the one running
+        in: query
+        name: sprint
+        type: string
+      - description: a release name
+        in: query
+        name: release
+        type: string
+      - description: a person's name, or me
+        in: query
+        name: assignee
+        type: string
+      - description: a label
+        in: query
+        name: label
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiEmbeddedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Items for a Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -31139,6 +31410,77 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Space
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/items:
+    get:
+      description: |-
+        lists the work items a table in a wiki page asks for, read when the page is shown. The project, by its
+        key, has to be the wiki owner's or within it, and only the items the person asking can open are listed,
+        up to 100. A project that isn't found, isn't the owner's or can't be opened gets the same 404.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the key of the project, such as TD
+        in: query
+        name: project
+        required: true
+        type: string
+      - description: a status name, or open or done for each status of that kind
+        in: query
+        name: status
+        type: string
+      - description: an item type name
+        in: query
+        name: type
+        type: string
+      - description: a sprint name, or current for the one running
+        in: query
+        name: sprint
+        type: string
+      - description: a release name
+        in: query
+        name: release
+        type: string
+      - description: a person's name, or me
+        in: query
+        name: assignee
+        type: string
+      - description: a label
+        in: query
+        name: label
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiEmbeddedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Items for a Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/wiki/labels:
@@ -43169,6 +43511,77 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /projects/{projectId}/wiki/items:
+    get:
+      description: |-
+        lists the work items a table in a wiki page asks for, read when the page is shown. The project, by its
+        key, has to be the wiki owner's or within it, and only the items the person asking can open are listed,
+        up to 100. A project that isn't found, isn't the owner's or can't be opened gets the same 404.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the key of the project, such as TD
+        in: query
+        name: project
+        required: true
+        type: string
+      - description: a status name, or open or done for each status of that kind
+        in: query
+        name: status
+        type: string
+      - description: an item type name
+        in: query
+        name: type
+        type: string
+      - description: a sprint name, or current for the one running
+        in: query
+        name: sprint
+        type: string
+      - description: a release name
+        in: query
+        name: release
+        type: string
+      - description: a person's name, or me
+        in: query
+        name: assignee
+        type: string
+      - description: a label
+        in: query
+        name: label
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiEmbeddedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Items for a Wiki Page
+      tags:
+      - wiki
   /projects/{projectId}/wiki/labels:
     get:
       description: gets the labels pages of the wiki can have, by name, each with
@@ -54043,6 +54456,77 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Space
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/items:
+    get:
+      description: |-
+        lists the work items a table in a wiki page asks for, read when the page is shown. The project, by its
+        key, has to be the wiki owner's or within it, and only the items the person asking can open are listed,
+        up to 100. A project that isn't found, isn't the owner's or can't be opened gets the same 404.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the key of the project, such as TD
+        in: query
+        name: project
+        required: true
+        type: string
+      - description: a status name, or open or done for each status of that kind
+        in: query
+        name: status
+        type: string
+      - description: an item type name
+        in: query
+        name: type
+        type: string
+      - description: a sprint name, or current for the one running
+        in: query
+        name: sprint
+        type: string
+      - description: a release name
+        in: query
+        name: release
+        type: string
+      - description: a person's name, or me
+        in: query
+        name: assignee
+        type: string
+      - description: a label
+        in: query
+        name: label
+        type: string
+      - description: how many, up to 100
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiEmbeddedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Items for a Wiki Page
       tags:
       - wiki
   /teams/{teamId}/wiki/labels:

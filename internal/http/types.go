@@ -1349,6 +1349,10 @@ type WikiDataSvc interface {
 	EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// LinkedItems gets the work items a page names that the viewer can open, an empty viewer being a global admin
 	LinkedItems(ctx context.Context, pageID string, viewerID string) ([]*thunderdome.WikiLinkedItem, error)
+	// EmbeddedItems lists the work items a table in a page asks for that the viewer can open, ErrWikiEmbedProject when the
+	// project it names is not one of the owner's or can't be opened
+	EmbeddedItems(ctx context.Context, wikiID string, viewerID string, query thunderdome.WikiEmbedQuery,
+	) ([]*thunderdome.WikiEmbeddedItem, error)
 	GetPageShare(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiShare, error)
 	CreatePageShare(ctx context.Context, wikiID string, pageID string, subpages bool) (string, error)
 	DeletePageShare(ctx context.Context, wikiID string, pageID string) error

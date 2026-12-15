@@ -52,9 +52,9 @@ func (s *Service) saveItemLinks(ctx context.Context, pageID string, body string)
 func (s *Service) LinkedItems(ctx context.Context, pageID string, viewerID string,
 ) ([]*thunderdome.WikiLinkedItem, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT i.id, i.item_key, i.title, i.project_id
-		FROM thunderdome.wiki_page_item_link l
-		JOIN thunderdome.project_item i ON i.id = l.item_id
+		`SELECT `+embedColumns+`
+		`+embedTables+`
+		JOIN thunderdome.wiki_page_item_link l ON l.item_id = i.id
 		JOIN thunderdome.project ON project.id = i.project_id
 		WHERE l.page_id = $1 AND `+project.VisibleTo("$2")+`
 		ORDER BY i.item_key`, pageID, viewerID)
@@ -65,11 +65,14 @@ func (s *Service) LinkedItems(ctx context.Context, pageID string, viewerID strin
 
 	items := make([]*thunderdome.WikiLinkedItem, 0)
 	for rows.Next() {
-		item := &thunderdome.WikiLinkedItem{}
-		if err := rows.Scan(&item.ID, &item.Key, &item.Title, &item.ProjectID); err != nil {
+		found, err := scanEmbedded(rows)
+		if err != nil {
 			return nil, fmt.Errorf("scan wiki linked item error: %w", err)
 		}
-		items = append(items, item)
+		items = append(items, &thunderdome.WikiLinkedItem{
+			ID: found.ID, Key: found.Key, Title: found.Title, ProjectID: found.ProjectID, Status: found.Status,
+			StatusCategory: found.StatusCategory, Type: found.Type, Priority: found.Priority, Assignees: found.Assignees,
+		})
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("get wiki linked items rows error: %w", err)

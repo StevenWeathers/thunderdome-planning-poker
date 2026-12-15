@@ -1558,6 +1558,28 @@ organization, department, team and project has one of its own. It is new and sti
   default), by title or by last changed, and tick **List subpages below the page** to show them under its text. The
   page tree, the print order and the keyboard shortcuts follow the sort, and a page dragged under a page sorted by
   title or date lands where the sort puts it.
+- **Live work items in pages:** a work item key such as `TD-12` standing alone in a paragraph shows as a **card** with
+  the item's key, title, status, priority and who it is assigned to; keys among other words stay links. A **table** is
+  a code block written as `work-items`, one `name: value` to a line, which **Insert a table of work items** in the
+  editor (or `/items`) starts for you, and in a Markdown page is a fenced block:
+
+  ````text
+  ```work-items
+  project: TD
+  status: open
+  sprint: current
+  columns: key, title, status, assignee
+  ```
+  ````
+
+  `project` (the project's key) is needed. `status` is a status name, or `open` or `done` for every status of that
+  kind, and `type`, `sprint` (a name, or `current` for the running one), `release`, `assignee` (a name, or `me`) and
+  `label` narrow it further. `columns` chooses from `key`, `title`, `status`, `type`, `priority`, `assignee`, `sprint`
+  and `release`, and `limit` shows up to 100 items. The items are read when the page is shown, not saved in it, so they
+  are always current, and the page keeps working as rich text or Markdown with the table in it. A reader sees only
+  items of projects they can open, and the project has to be the wiki owner's or within it: otherwise a card is plain
+  text, and a table says its items can't be shown, without saying why. Public links show the block as the code it is,
+  with no items. It is free. Saved views aren't named in a table, as they belong to the person who made them.
 - **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
   that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
   like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as

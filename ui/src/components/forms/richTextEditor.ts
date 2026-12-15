@@ -1,5 +1,6 @@
 // Lexical's $ functions live here because Svelte reserves the prefix in components
 import {
+  $createLineBreakNode,
   $createParagraphNode,
   $createTextNode,
   $getNearestNodeFromDOMNode,
@@ -763,6 +764,36 @@ export function createRichTextEditor(
           block.insertAfter(details);
         }
         title.select();
+      });
+      editor.focus();
+    },
+    /** puts a code block that holds the settings of a table of work items at the cursor, with the project to be named */
+    insertWorkItems() {
+      editor.update(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          return;
+        }
+        let block: LexicalNode = selection.anchor.getNode();
+        let parent = block.getParent();
+        while (parent && !$isRootOrShadowRoot(parent)) {
+          block = parent;
+          parent = block.getParent();
+        }
+        const code = $createCodeNode('work-items');
+        const lines = ['project: KEY', 'status: open', 'columns: key, title, status, assignee'];
+        lines.forEach((line, index) => {
+          if (index) {
+            code.append($createLineBreakNode());
+          }
+          code.append($createTextNode(line));
+        });
+        if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+          block.replace(code);
+        } else {
+          block.insertAfter(code);
+        }
+        code.select(0, 0);
       });
       editor.focus();
     },

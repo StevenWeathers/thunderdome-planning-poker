@@ -203,6 +203,12 @@ type WikiLinkedItem struct {
 	Key       string `json:"key"`
 	Title     string `json:"title"`
 	ProjectID string `json:"projectId"`
+	// The rest is what a card in the page shows
+	Status         string   `json:"status"`
+	StatusCategory string   `json:"statusCategory"`
+	Type           string   `json:"type"`
+	Priority       string   `json:"priority"`
+	Assignees      []string `json:"assignees"`
 }
 
 // WikiItemPage is a wiki page that names a work item, with the IDs that say where it is

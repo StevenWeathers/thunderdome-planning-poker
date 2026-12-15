@@ -17,6 +17,7 @@
     Subscript,
     Superscript,
     Table,
+    TableProperties,
     Underline,
     Undo2,
   } from '@lucide/svelte';
@@ -116,6 +117,16 @@
       ? [{ id: 'toggle', keyword: 'toggle', label: $LL.richTextInsertToggle(), choose: () => editor?.insertToggle() }]
       : []),
     { id: 'code', keyword: 'code', label: $LL.richTextCode(), choose: () => editor?.setBlock('code') },
+    ...(fullPage && !current.inTable
+      ? [
+          {
+            id: 'work-items',
+            keyword: 'items',
+            label: $LL.richTextInsertWorkItems(),
+            choose: () => editor?.insertWorkItems(),
+          },
+        ]
+      : []),
     { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
     // a table can't hold another one
     ...(current.inTable
@@ -671,6 +682,17 @@
         onclick={() => editor?.insertToggle()}
       >
         <ListCollapse class="h-4 w-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        class="{buttonClass} disabled:cursor-not-allowed disabled:opacity-40"
+        aria-label={$LL.richTextInsertWorkItems()}
+        title={$LL.richTextInsertWorkItems()}
+        disabled={current.inTable}
+        data-testid="rich-text-insert-work-items"
+        onclick={() => editor?.insertWorkItems()}
+      >
+        <TableProperties class="h-4 w-4" aria-hidden="true" />
       </button>
     {/if}
 
