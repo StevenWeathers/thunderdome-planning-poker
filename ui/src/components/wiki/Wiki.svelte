@@ -33,6 +33,7 @@
   import { wikiFileUploader } from './uploadFile';
   import { linkItemKeys } from './itemLinks';
   import { embedWorkItems } from './workItemEmbeds';
+  import { hasBlock, renderWikiBlocks } from './wikiBlocks';
   import PageContents from './PageContents.svelte';
   import PageLook from './PageLook.svelte';
   import { COVER_COLORS } from './covers';
@@ -213,12 +214,20 @@
   let shownBody = $state<HTMLDivElement>();
   $effect(() => {
     page?.bodyHtml;
+    // the page's own blocks, laid out as it is shown, and gone with it
+    const stopBlocks =
+      shownBody && page?.bodyHtml ? renderWikiBlocks(shownBody, { pages, pageId: page.id, basePath }) : undefined;
     if (shownBody && page?.items) {
       linkItemKeys(shownBody, page.items);
     }
     // cards and tables of work items, read as the page is shown, and gone with it
     if (shownBody && page?.bodyHtml) {
-      return embedWorkItems(shownBody, page.items ?? [], { apiPrefix, xfetch });
+      const stopEmbeds = embedWorkItems(shownBody, page.items ?? [], { apiPrefix, xfetch });
+
+      return () => {
+        stopEmbeds();
+        stopBlocks?.();
+      };
     }
   });
 
@@ -1503,14 +1512,16 @@
         />
       {/if}
       {#if page.bodyHtml}
-        <PageContents root={shownBody} html={page.bodyHtml} />
+        {#if !hasBlock(page.bodyHtml, 'toc')}
+          <PageContents root={shownBody} html={page.bodyHtml} />
+        {/if}
         <div bind:this={shownBody}>
           <RichText html={page.bodyHtml} testid="wiki-body" />
         </div>
       {:else}
         <p class="text-gray-500 dark:text-gray-400">{$LL.wikiPageEmpty()}</p>
       {/if}
-      {#if page.showChildren && pages}
+      {#if page.showChildren && pages && !hasBlock(page.bodyHtml, 'children')}
         <WikiSubpages {pages} pageId={page.id} {basePath} />
       {/if}
       {#if page.backlinks?.length}

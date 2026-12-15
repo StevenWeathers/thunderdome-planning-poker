@@ -815,6 +815,47 @@ export function createRichTextEditor(
       });
       editor.focus();
     },
+    /** puts the lines in as paragraphs of their own after the block at the cursor, or at the end with no cursor */
+    insertBlockLines(lines: string[]) {
+      editor.update(() => {
+        const selection = $getSelection();
+        let block: LexicalNode | null = $isRangeSelection(selection) ? selection.anchor.getNode() : null;
+        let parent = block?.getParent() ?? null;
+        while (block && parent && !$isRootOrShadowRoot(parent)) {
+          block = parent;
+          parent = block.getParent();
+        }
+        const made = lines.map(line => {
+          const paragraph = $createParagraphNode();
+          if (line) {
+            paragraph.append($createTextNode(line));
+          }
+
+          return paragraph;
+        });
+        if (!block || $isRootOrShadowRoot(block)) {
+          $getRoot().append(...made);
+        } else if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+          block.replace(made[0]);
+          made.slice(1).reduce<LexicalNode>((after, next) => after.insertAfter(next) && next, made[0]);
+        } else {
+          made.reduce<LexicalNode>((after, next) => after.insertAfter(next) && next, block);
+        }
+        made[made.length - 1].selectEnd();
+      });
+      editor.focus();
+    },
+    /** puts the text in at the cursor, which a block that stands in its words is written as */
+    insertInline(text: string) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          $getRoot().selectEnd();
+        }
+        $insertNodes([$createTextNode(text)]);
+      });
+      editor.focus();
+    },
     insertDivider() {
       editor.dispatchCommand(INSERT_HORIZONTAL_RULE_COMMAND, undefined);
       editor.focus();

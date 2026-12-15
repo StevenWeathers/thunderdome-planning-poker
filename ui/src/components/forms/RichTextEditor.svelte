@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
+  import { blockChoices } from '../wiki/wikiBlocks';
   import {
     Bold,
     ImagePlus, Paperclip,
@@ -135,6 +136,22 @@
             choose: chooseWorkItems,
           },
         ]
+      : []),
+    // a page's own blocks, kept out of a table and of the small editors
+    ...(fullPage && !current.inTable
+      ? blockChoices($LL).map(choice => ({
+          id: choice.id,
+          keyword: choice.keyword,
+          label: choice.label,
+          choose: () => {
+            const lines = choice.lines?.();
+            if (lines) {
+              editor?.insertBlockLines(lines);
+            } else {
+              editor?.insertInline(choice.inline!());
+            }
+          },
+        }))
       : []),
     { id: 'divider', keyword: 'hr', label: $LL.richTextInsertDivider(), choose: () => editor?.insertDivider() },
     // a table can't hold another one

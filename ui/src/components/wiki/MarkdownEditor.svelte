@@ -3,6 +3,7 @@
   import { ImagePlus, Paperclip, TableProperties } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { blockChoices } from './wikiBlocks';
 
   // a page written as Markdown: its source, and what it will show once saved, which the server renders
   interface Props {
@@ -114,6 +115,17 @@
     requestAnimationFrame(() => field?.setSelectionRange(start + added.length, start + added.length));
   }
 
+  // a block that stands alone is kept apart from the lines around it, as Markdown makes a paragraph of each
+  function insertBlock(text: string, alone: boolean) {
+    if (!alone) {
+      insert(text);
+      return;
+    }
+    const at = field?.selectionStart ?? source.length;
+    const before = at === 0 ? '' : source.slice(0, at).endsWith('\n\n') ? '' : source.slice(0, at).endsWith('\n') ? '\n' : '\n\n';
+    insert(`${before}${text.split('\n').filter(Boolean).join('\n\n')}\n\n`);
+  }
+
   // the fenced block of a table of work items that the cursor is in, from its opening line to the end of its closing one
   function workItemsBlock(at: number): { start: number; end: number; text: string } | null {
     const block = /^```work-items[ \t]*\n([\s\S]*?)^```[ \t]*(?:\n|$)/gm;
@@ -192,10 +204,29 @@
         {option.label}
       </button>
     {/each}
+    <select
+      class="ms-auto rounded border border-gray-300 bg-white py-1 pe-8 ps-2 text-sm disabled:opacity-40 dark:border-gray-600 dark:bg-gray-900"
+      aria-label={$LL.wikiBlockInsert()}
+      disabled={view === 'preview'}
+      value=""
+      data-testid="wiki-insert-block"
+      onchange={event => {
+        const choice = blockChoices($LL).find(found => found.id === event.currentTarget.value);
+        event.currentTarget.value = '';
+        if (choice) {
+          insertBlock(choice.lines?.().join('\n') ?? choice.inline!(), !choice.inline);
+        }
+      }}
+    >
+      <option value="">{$LL.wikiBlockInsert()}</option>
+      {#each blockChoices($LL) as choice (choice.id)}
+        <option value={choice.id}>{choice.label}</option>
+      {/each}
+    </select>
     {#if onWorkItems}
       <button
         type="button"
-        class="ms-auto rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
+        class="rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
         aria-label={$LL.richTextInsertWorkItems()}
         title={$LL.richTextInsertWorkItems()}
         disabled={view === 'preview'}

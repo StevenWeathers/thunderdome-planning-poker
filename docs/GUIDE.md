@@ -1586,6 +1586,21 @@ organization, department, team and project has one of its own. It is new and sti
   with no items. Printing or saving a page as PDF prints the cards and tables as they are shown, and **Print** waits
   until the tables have been read. The editors and the Markdown preview show the block as the code it is until the page
   is saved. It is free. Saved views aren't named in a table, as they belong to the person who made them.
+- **Page blocks:** type `/` in rich text, or use **Insert block** in a Markdown page, to add a block that is laid out
+  when the page is shown. Each is kept in the page as plain text, so it is the same in rich text, Markdown, history and
+  in a Markdown export, and a page keeps working without them:
+
+  | Block | Written as | Shows |
+  |---|---|---|
+  | Table of contents (`/toc`) | `{{toc}}` in a paragraph | the page's headings, linking to each, where the writer put it. A page that has one doesn't also get **On this page** above its text |
+  | Child pages (`/children`) | `{{children}}` in a paragraph | the pages under the page, in the order the tree has them. A page that has one doesn't also list its subpages below its text. Not shown on public links or in print |
+  | Columns (`/columns`) | `{{columns}}`, then each column's paragraphs, with `{{column}}` between columns and `{{/columns}}` last | two or three columns side by side, one under another on a narrow screen |
+  | Date (`/date`) | `{{date:2026-12-15}}` among words | the date in the reader's language. The slash menu puts in today's |
+  | Status (`/todo`, `/progress`, `/done`, `/blocked`) | `{{status:green:Done}}` among words | a coloured label: gray, blue, green, yellow, red or purple, then its text |
+
+  The editors and the Markdown preview show the blocks as the text they are until the page is saved. A block written
+  wrongly, such as a date that isn't one or columns with no end, stays as written. Blocks work on public links and in
+  print, and are free.
 - **Export wiki as zip** (admins) and **Export page and subpages as zip** (anyone who can read the wiki, shown on pages
   that have subpages) download Markdown files in folders that follow the tree: a page with subpages has a folder named
   like it beside its file, and pages that share a name are numbered. Each file begins with the page's title and icon as

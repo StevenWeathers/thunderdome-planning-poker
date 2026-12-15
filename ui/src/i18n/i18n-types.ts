@@ -9108,6 +9108,22 @@ type RootTranslation = {
 	 */
 	wikiContents: string
 	/**
+	 * T​w​o​ ​c​o​l​u​m​n​s
+	 */
+	wikiBlockColumnsTwo: string
+	/**
+	 * T​h​r​e​e​ ​c​o​l​u​m​n​s
+	 */
+	wikiBlockColumnsThree: string
+	/**
+	 * D​a​t​e
+	 */
+	wikiBlockDate: string
+	/**
+	 * I​n​s​e​r​t​ ​b​l​o​c​k
+	 */
+	wikiBlockInsert: string
+	/**
 	 * F​a​v​o​r​i​t​e
 	 */
 	wikiFavorite: string
@@ -25231,6 +25247,22 @@ export type TranslationFunctions = {
 	 * On this page
 	 */
 	wikiContents: () => LocalizedString
+	/**
+	 * Two columns
+	 */
+	wikiBlockColumnsTwo: () => LocalizedString
+	/**
+	 * Three columns
+	 */
+	wikiBlockColumnsThree: () => LocalizedString
+	/**
+	 * Date
+	 */
+	wikiBlockDate: () => LocalizedString
+	/**
+	 * Insert block
+	 */
+	wikiBlockInsert: () => LocalizedString
 	/**
 	 * Favorite
 	 */
