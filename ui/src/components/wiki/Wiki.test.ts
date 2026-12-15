@@ -31,6 +31,8 @@ function setup({
   isAdmin = false,
   save,
   start = {},
+  home = '',
+  pinned = [],
 }: {
   pageId?: string;
   canWrite?: boolean;
@@ -38,6 +40,9 @@ function setup({
   save?: () => Promise<any>;
   /** what the page is, over the usual */
   start?: Record<string, unknown>;
+  /** the page the wiki opens on, if one was chosen */
+  home?: string;
+  pinned?: string[];
 } = {}) {
   user.create({ id: 'me', name: 'Me', rank: 'REGISTERED' });
   let current = { ...handbook, ...start };
@@ -48,8 +53,14 @@ function setup({
     if (path.endsWith('/pages')) {
       return ok(pages);
     }
-    // a page of its own, whichever is asked for
-    const asked = path.match(/\/wiki\/pages\/([^/]+)$/)?.[1];
+    if (path.endsWith('/wiki/home')) {
+      return ok({ homePageId: home, pinnedIds: pinned });
+    }
+    if (path.endsWith('/wiki/recent')) {
+      return ok([]);
+    }
+    // a page of its own, whichever is asked for; opening one asks to count it as viewed
+    const asked = path.match(/\/wiki\/pages\/([^/?]+)(\?.*)?$/)?.[1];
     return ok(asked && asked !== current.id ? { ...current, id: asked, title: asked } : current);
   });
   const router = { route: vi.fn() };
@@ -572,5 +583,60 @@ describe('Wiki printing', () => {
     await userEvent.click(page.getByTestId('wiki-more'));
     await expect.element(page.getByTestId('wiki-print-page')).toBeVisible();
     expect(page.getByTestId('wiki-print-subpages').query()).toBeNull();
+  });
+});
+
+describe('Wiki home and pinned pages', () => {
+  it('opens on the home page when no page is named', async () => {
+    const { xfetch } = setup({ home: 'c' });
+
+    await expect.element(page.getByTestId('wiki-page-title')).toHaveTextContent('c');
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/c?recent=true', undefined);
+    await expect.element(page.getByTestId('wiki-home')).toBeVisible();
+  });
+
+  it('opens on recent changes instead when the person chose that', async () => {
+    localStorage.setItem('wikiShowChanges:me:/api/projects/p', 'true');
+    setup({ home: 'c' });
+
+    await expect.element(page.getByRole('region', { name: 'Recent changes' })).toBeVisible();
+    localStorage.removeItem('wikiShowChanges:me:/api/projects/p');
+  });
+
+  it('lists pinned pages above the tree', async () => {
+    setup({ pageId: 'a', pinned: ['c'] });
+
+    await expect.element(page.getByTestId('wiki-pinned').getByRole('link', { name: 'Decisions' })).toBeVisible();
+  });
+
+  it('shows the breadcrumbs of a subpage', async () => {
+    setup({ pageId: 'b', start: { id: 'b', parentId: 'a', title: 'Onboarding' } });
+
+    await expect.element(page.getByTestId('wiki-breadcrumbs').getByRole('link', { name: 'Handbook' })).toBeVisible();
+  });
+
+  it('lets admins make the open page the home page and pin it', async () => {
+    const { xfetch } = setup({ pageId: 'a', isAdmin: true });
+
+    await choose('wiki-more', 'wiki-set-home');
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/home', { method: 'PUT', body: { pageId: 'a' } }),
+    );
+
+    await choose('wiki-more', 'wiki-pin');
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p/wiki/pages/a/pin', {
+        method: 'PUT',
+        body: { pinned: true },
+      }),
+    );
+  });
+
+  it('does not offer them to anyone else', async () => {
+    setup({ pageId: 'a', isAdmin: false });
+
+    await userEvent.click(page.getByTestId('wiki-more'));
+    expect(page.getByTestId('wiki-set-home').query()).toBeNull();
+    expect(page.getByTestId('wiki-pin').query()).toBeNull();
   });
 });

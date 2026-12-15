@@ -202,6 +202,10 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiReviewDateInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiLabelExists):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiLabelExists.Error()))
+	case errors.Is(err, thunderdome.ErrWikiDisplayInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiDisplayInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiPinnedFull):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiPinnedFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiLabelsFull):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiLabelsFull.Error()))
 	default:
@@ -439,6 +443,7 @@ func (s *Service) handleGetWikiPages(pathName string) http.HandlerFunc {
 //	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
 //	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
 //	@Param			pageId			path		string	true	"the page ID"
+//	@Param			recent			query		bool	false	"true to add the page to the recently viewed pages of the person asking"
 //	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiPage}
 //	@Failure		400				{object}	standardJsonResponse{}
 //	@Failure		403				{object}	standardJsonResponse{}
@@ -462,6 +467,12 @@ func (s *Service) handleGetWikiPage(pathName string) http.HandlerFunc {
 		if err != nil {
 			s.wikiFailure(w, r, "get wiki page", err)
 			return
+		}
+		// only for the app opening a page, so that what reads pages for someone doesn't fill their recent ones
+		if userID, _ := r.Context().Value(contextKeyUserID).(string); userID != "" && r.URL.Query().Get("recent") == "true" {
+			if err := s.WikiDataSvc.RecordPageView(r.Context(), wikiID, pageID, userID); err != nil {
+				s.Logger.Ctx(r.Context()).Warn("record wiki page view error", zap.Error(err))
+			}
 		}
 
 		s.sendWikiPage(w, r, page)
@@ -1485,6 +1496,12 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+path+"/transfer-targets", member(s.handleGetWikiTransferTargets(pathName)))
 	router.Handle("GET "+path+"/export", member(s.handleWikiExport(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/appearance", member(s.handleWikiPageLook(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/display", member(s.handleWikiPageDisplay(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/pin", admin(s.handleWikiPagePin(pathName)))
+	router.Handle("GET "+path+"/home", member(s.handleGetWikiHome(pathName)))
+	router.Handle("PUT "+path+"/home", admin(s.handleWikiHomeSet(pathName)))
+	router.Handle("GET "+path+"/recent", member(s.handleGetWikiRecent(pathName)))
+	router.Handle("GET "+path+"/search", member(s.handleSearchWikiPages(pathName)))
 	router.Handle("DELETE "+pages+"/{pageId}", member(s.handleWikiPageDelete(pathName)))
 	router.Handle("GET "+pages+"/{pageId}/markdown", member(s.handleGetWikiPageMarkdown(pathName)))
 	router.Handle("POST "+path+"/preview", member(s.handleWikiPreview(pathName)))
@@ -1543,20 +1560,62 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	}
 }
 
+// wikiSearchParams reads what a search of wiki pages asks for, answering for itself when it is wrong. The words may
+// be left out when the search is narrowed by who owns the pages or when they were saved.
+func (s *Service) wikiSearchParams(w http.ResponseWriter, r *http.Request) (thunderdome.WikiSearchParams, bool) {
+	query := r.URL.Query()
+	params := thunderdome.WikiSearchParams{
+		Search:  strings.TrimSpace(query.Get("q")),
+		OwnerID: query.Get("ownerId"),
+	}
+	if utf8.RuneCountInString(params.Search) > thunderdome.ItemSearchMaxLength {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid q"))
+		return params, false
+	}
+	if params.OwnerID != "" {
+		if err := validate.Var(params.OwnerID, "uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid ownerId"))
+			return params, false
+		}
+	}
+	var err error
+	if params.ChangedFrom, err = thunderdome.ParseWikiSearchDate(query.Get("changedFrom")); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid changedFrom"))
+		return params, false
+	}
+	if params.ChangedTo, err = thunderdome.ParseWikiSearchDate(query.Get("changedTo")); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid changedTo"))
+		return params, false
+	}
+	if params.Search == "" && params.OwnerID == "" && params.ChangedFrom == "" && params.ChangedTo == "" {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid q"))
+		return params, false
+	}
+	params.Limit, params.Offset = getLimitOffsetFromRequest(r)
+	params.Limit = min(params.Limit, thunderdome.ItemListMaxLimit)
+
+	return params, true
+}
+
 // handleSearchUserWikiPages searches the wiki pages a user can read
 //
 //	@Summary		Search User Wiki Pages
 //	@Description	search the titles and text of the pages of every wiki the user can read, for pages holding all the words,
-//	@Description	those with them in the title first
+//	@Description	each as written, by its stem or by its start. Those with them in the title come first, then the best match.
+//	@Description	A word that starts with # is a label. Each result has a snippet around the words found, which are between
+//	@Description	U+E000 and U+E001. Only the first 100,000 characters of a page are searched.
 //	@Tags			wiki
 //	@Produce		json
-//	@Param			userId	path		string	true	"the user ID"
-//	@Param			q		query		string	true	"the words to search for"
-//	@Param			limit	query		int		false	"Max number of results to return, at most 100"
-//	@Param			offset	query		int		false	"Starting point to return rows from"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.WikiSearchResult}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
+//	@Param			userId		path		string	true	"the user ID"
+//	@Param			q			query		string	false	"the words to search for, which may be left out when ownerId or a date is given"
+//	@Param			ownerId		query		string	false	"only the pages this user owns"
+//	@Param			changedFrom	query		string	false	"only the pages saved on or after this day, as 2026-12-31"
+//	@Param			changedTo	query		string	false	"only the pages saved on or before this day, as 2026-12-31"
+//	@Param			limit		query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset		query		int		false	"Starting point to return rows from"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.WikiSearchResult}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/wiki-search [get]
 func (s *Service) handleSearchUserWikiPages() http.HandlerFunc {
@@ -1565,13 +1624,10 @@ func (s *Service) handleSearchUserWikiPages() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		search := strings.TrimSpace(r.URL.Query().Get("q"))
-		if search == "" || utf8.RuneCountInString(search) > thunderdome.ItemSearchMaxLength {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid q"))
+		params, ok := s.wikiSearchParams(w, r)
+		if !ok {
 			return
 		}
-		limit, offset := getLimitOffsetFromRequest(r)
-		limit = min(limit, thunderdome.ItemListMaxLimit)
 
 		viewer := s.userViewer(r, ids[0])
 		viewerID := viewer.UserID
@@ -1579,7 +1635,7 @@ func (s *Service) handleSearchUserWikiPages() http.HandlerFunc {
 			viewerID = ""
 		}
 
-		results, count, err := s.WikiDataSvc.SearchPages(r.Context(), viewerID, search, limit, offset)
+		results, count, err := s.WikiDataSvc.SearchPages(r.Context(), viewerID, params)
 		if err != nil {
 			s.Logger.Ctx(r.Context()).Error("handleSearchUserWikiPages error", zap.Error(err),
 				zap.String("user_id", ids[0]))
@@ -1587,6 +1643,59 @@ func (s *Service) handleSearchUserWikiPages() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, results, &pagination{Count: count, Offset: offset, Limit: limit})
+		s.Success(w, r, http.StatusOK, results, &pagination{Count: count, Offset: params.Offset, Limit: params.Limit})
+	}
+}
+
+// handleSearchWikiPages searches the pages of one wiki
+//
+//	@Summary		Search Wiki Pages
+//	@Description	search the titles and text of the pages of a wiki, as the search of every wiki a user can read does
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's wiki"
+//	@Param			q				query		string	false	"the words to search for, which may be left out when ownerId or a date is given"
+//	@Param			ownerId			query		string	false	"only the pages this user owns"
+//	@Param			changedFrom		query		string	false	"only the pages saved on or after this day, as 2026-12-31"
+//	@Param			changedTo		query		string	false	"only the pages saved on or before this day, as 2026-12-31"
+//	@Param			limit			query		int		false	"Max number of results to return, at most 100"
+//	@Param			offset			query		int		false	"Starting point to return rows from"
+//	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.WikiSearchResult}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/search [get]
+//	@Router			/teams/{teamId}/wiki/search [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/search [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/search [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/search [get]
+//	@Router			/organizations/{orgId}/wiki/search [get]
+func (s *Service) handleSearchWikiPages(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		access, ok := s.wikiRequest(w, r, pathName)
+		if !ok {
+			return
+		}
+		params, ok := s.wikiSearchParams(w, r)
+		if !ok {
+			return
+		}
+
+		results := make([]*thunderdome.WikiSearchResult, 0)
+		count := 0
+		wikiID, err := s.WikiDataSvc.WikiID(r.Context(), access.scope)
+		if err == nil && wikiID != "" {
+			params.WikiID = wikiID
+			results, count, err = s.WikiDataSvc.SearchPages(r.Context(), viewerID(r), params)
+		}
+		if err != nil {
+			s.wikiFailure(w, r, "search wiki pages", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, results, &pagination{Count: count, Offset: params.Offset, Limit: params.Limit})
 	}
 }

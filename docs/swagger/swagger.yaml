@@ -7772,6 +7772,22 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.WikiHome:
+    properties:
+      homePageId:
+        description: HomePageID is the page opened when none is named, empty for none
+        type: string
+      pinnedIds:
+        description: PinnedIDs are the pages pinned, in the order they were
+        items:
+          type: string
+        type: array
+    type: object
+  thunderdome.WikiHomeInput:
+    properties:
+      pageId:
+        type: string
+    type: object
   thunderdome.WikiImportResult:
     properties:
       emptiedPages:
@@ -7848,6 +7864,10 @@ definitions:
       bodyHtml:
         description: BodyHTML is sanitized
         type: string
+      childrenSort:
+        description: ChildrenSort is how the pages under this one are ordered, and
+          ShowChildren whether they are listed below it
+        type: string
       cover:
         description: Cover is what is across the top of the page, as WikiPageLook
           has it
@@ -7906,6 +7926,8 @@ definitions:
         description: Shared is whether the page has a public link, which whoever writes
           it needs to know
         type: boolean
+      showChildren:
+        type: boolean
       title:
         type: string
       updatedAt:
@@ -7916,6 +7938,15 @@ definitions:
         description: Version goes up with each save, which must say the one it started
           from
         type: integer
+    type: object
+  thunderdome.WikiPageDisplay:
+    properties:
+      childrenSort:
+        description: ChildrenSort is manual, title or changed
+        type: string
+      showChildren:
+        description: ShowChildren lists the pages under the page, below its text
+        type: boolean
     type: object
   thunderdome.WikiPageLink:
     properties:
@@ -7936,6 +7967,10 @@ definitions:
     type: object
   thunderdome.WikiPageSummary:
     properties:
+      childrenSort:
+        description: ChildrenSort is how the pages under this one are ordered, and
+          ShowChildren whether they are listed below it
+        type: string
       icon:
         description: Icon is an emoji shown with the title, empty for none
         type: string
@@ -7955,7 +7990,13 @@ definitions:
         description: ReviewOverdue is whether the date the page is to be reviewed
           by has passed
         type: boolean
+      showChildren:
+        type: boolean
       title:
+        type: string
+      updatedAt:
+        description: UpdatedAt is when the page was last saved, which the pages under
+          a page are ordered by when they are by change
         type: string
     type: object
   thunderdome.WikiPageVersion:
@@ -7994,6 +8035,22 @@ definitions:
       includeChildren:
         type: boolean
       title:
+        type: string
+    type: object
+  thunderdome.WikiPinInput:
+    properties:
+      pinned:
+        type: boolean
+    type: object
+  thunderdome.WikiRecentPage:
+    properties:
+      icon:
+        type: string
+      id:
+        type: string
+      title:
+        type: string
+      viewedAt:
         type: string
     type: object
   thunderdome.WikiSearchResult:
@@ -17781,6 +17838,98 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/home:
+    get:
+      description: |-
+        gets the page the wiki opens on when none is named, empty for none, and the pages pinned to the top of
+        it, in the order they were pinned. Pages in the trash are left out.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiHome'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Home
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the page the wiki opens on when none is named, or takes the choice away when the page ID is
+        empty. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page
+        in: body
+        name: home
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiHomeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Home Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/confluence:
     post:
       consumes:
@@ -18131,6 +18280,11 @@ paths:
         name: pageId
         required: true
         type: string
+      - description: true to add the page to the recently viewed pages of the person
+          asking
+        in: query
+        name: recent
+        type: boolean
       produces:
       - application/json
       responses:
@@ -18328,6 +18482,65 @@ paths:
       summary: Clone Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/display:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the pages under a page are ordered, by hand, by title or by when they were last saved, and
+        whether they are listed below the page. It isn't a save of the page, so its version stays.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how the subpages show
+        in: body
+        name: display
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageDisplay'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Display
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -18418,6 +18631,69 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/pin:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        pins a page to the top of the wiki's page list for everyone who reads it, or takes it off. A wiki
+        keeps up to 20 pinned. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether it is pinned
+        in: body
+        name: pin
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPinInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Pin Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/position:
@@ -18705,6 +18981,116 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/recent:
+    get:
+      description: |-
+        gets the pages the person asking opened last in the wiki, newest first, up to 10. Opening a page with
+        recent=true on its request adds it. Pages in the trash are left out.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRecentPage'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/search:
+    get:
+      description: search the titles and text of the pages of a wiki, as the search
+        of every wiki a user can read does
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
+        in: query
+        name: q
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Wiki Pages
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/transfer-targets:
@@ -19814,6 +20200,90 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/home:
+    get:
+      description: |-
+        gets the page the wiki opens on when none is named, empty for none, and the pages pinned to the top of
+        it, in the order they were pinned. Pages in the trash are left out.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiHome'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Home
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the page the wiki opens on when none is named, or takes the choice away when the page ID is
+        empty. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page
+        in: body
+        name: home
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiHomeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Home Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/import/confluence:
     post:
       consumes:
@@ -20325,6 +20795,11 @@ paths:
         name: pageId
         required: true
         type: string
+      - description: true to add the page to the recently viewed pages of the person
+          asking
+        in: query
+        name: recent
+        type: boolean
       produces:
       - application/json
       responses:
@@ -20621,6 +21096,61 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/display:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the pages under a page are ordered, by hand, by title or by when they were last saved, and
+        whether they are listed below the page. It isn't a save of the page, so its version stays.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how the subpages show
+        in: body
+        name: display
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageDisplay'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Display
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/labels:
     put:
       consumes:
@@ -20816,6 +21346,65 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Owner
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/pin:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        pins a page to the top of the wiki's page list for everyone who reads it, or takes it off. A wiki
+        keeps up to 20 pinned. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether it is pinned
+        in: body
+        name: pin
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPinInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Pin Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/position:
@@ -21282,6 +21871,108 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/recent:
+    get:
+      description: |-
+        gets the pages the person asking opened last in the wiki, newest first, up to 10. Opening a page with
+        recent=true on its request adds it. Pages in the trash are left out.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRecentPage'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/search:
+    get:
+      description: search the titles and text of the pages of a wiki, as the search
+        of every wiki a user can read does
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
+        in: query
+        name: q
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Wiki Pages
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/templates:
@@ -27915,6 +28606,90 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/home:
+    get:
+      description: |-
+        gets the page the wiki opens on when none is named, empty for none, and the pages pinned to the top of
+        it, in the order they were pinned. Pages in the trash are left out.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiHome'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Home
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the page the wiki opens on when none is named, or takes the choice away when the page ID is
+        empty. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page
+        in: body
+        name: home
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiHomeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Home Page
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/import/confluence:
     post:
       consumes:
@@ -28241,6 +29016,11 @@ paths:
         name: pageId
         required: true
         type: string
+      - description: true to add the page to the recently viewed pages of the person
+          asking
+        in: query
+        name: recent
+        type: boolean
       produces:
       - application/json
       responses:
@@ -28438,6 +29218,61 @@ paths:
       summary: Clone Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/display:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the pages under a page are ordered, by hand, by title or by when they were last saved, and
+        whether they are listed below the page. It isn't a save of the page, so its version stays.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how the subpages show
+        in: body
+        name: display
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageDisplay'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Display
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/live:
     get:
       description: |-
@@ -28520,6 +29355,65 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Wiki Page as Markdown
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/pin:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        pins a page to the top of the wiki's page list for everyone who reads it, or takes it off. A wiki
+        keeps up to 20 pinned. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether it is pinned
+        in: body
+        name: pin
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPinInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Pin Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/position:
@@ -28795,6 +29689,108 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/recent:
+    get:
+      description: |-
+        gets the pages the person asking opened last in the wiki, newest first, up to 10. Opening a page with
+        recent=true on its request adds it. Pages in the trash are left out.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRecentPage'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/search:
+    get:
+      description: search the titles and text of the pages of a wiki, as the search
+        of every wiki a user can read does
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
+        in: query
+        name: q
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Wiki Pages
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/transfer-targets:
@@ -29956,6 +30952,82 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /organizations/{orgId}/wiki/home:
+    get:
+      description: |-
+        gets the page the wiki opens on when none is named, empty for none, and the pages pinned to the top of
+        it, in the order they were pinned. Pages in the trash are left out.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiHome'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Home
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the page the wiki opens on when none is named, or takes the choice away when the page ID is
+        empty. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page
+        in: body
+        name: home
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiHomeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Home Page
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/import/confluence:
     post:
       consumes:
@@ -30427,6 +31499,11 @@ paths:
         name: pageId
         required: true
         type: string
+      - description: true to add the page to the recently viewed pages of the person
+          asking
+        in: query
+        name: recent
+        type: boolean
       produces:
       - application/json
       responses:
@@ -30715,6 +31792,57 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/display:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the pages under a page are ordered, by hand, by title or by when they were last saved, and
+        whether they are listed below the page. It isn't a save of the page, so its version stays.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how the subpages show
+        in: body
+        name: display
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageDisplay'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Display
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/labels:
     put:
       consumes:
@@ -30894,6 +32022,61 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Owner
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/pin:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        pins a page to the top of the wiki's page list for everyone who reads it, or takes it off. A wiki
+        keeps up to 20 pinned. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether it is pinned
+        in: body
+        name: pin
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPinInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Pin Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/position:
@@ -31332,6 +32515,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/recent:
+    get:
+      description: |-
+        gets the pages the person asking opened last in the wiki, newest first, up to 10. Opening a page with
+        recent=true on its request adds it. Pages in the trash are left out.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRecentPage'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/search:
+    get:
+      description: search the titles and text of the pages of a wiki, as the search
+        of every wiki a user can read does
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
+        in: query
+        name: q
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Wiki Pages
       tags:
       - wiki
   /organizations/{orgId}/wiki/templates:
@@ -41703,6 +42980,82 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /projects/{projectId}/wiki/home:
+    get:
+      description: |-
+        gets the page the wiki opens on when none is named, empty for none, and the pages pinned to the top of
+        it, in the order they were pinned. Pages in the trash are left out.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiHome'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Home
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the page the wiki opens on when none is named, or takes the choice away when the page ID is
+        empty. Admins of the owner only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page
+        in: body
+        name: home
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiHomeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Home Page
+      tags:
+      - wiki
   /projects/{projectId}/wiki/import/confluence:
     post:
       consumes:
@@ -42179,6 +43532,11 @@ paths:
         name: pageId
         required: true
         type: string
+      - description: true to add the page to the recently viewed pages of the person
+          asking
+        in: query
+        name: recent
+        type: boolean
       produces:
       - application/json
       responses:
@@ -42482,6 +43840,57 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/display:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the pages under a page are ordered, by hand, by title or by when they were last saved, and
+        whether they are listed below the page. It isn't a save of the page, so its version stays.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how the subpages show
+        in: body
+        name: display
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageDisplay'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Display
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/labels:
     put:
       consumes:
@@ -42661,6 +44070,61 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Owner
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/pin:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        pins a page to the top of the wiki's page list for everyone who reads it, or takes it off. A wiki
+        keeps up to 20 pinned. Admins of the owner only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether it is pinned
+        in: body
+        name: pin
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPinInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Pin Wiki Page
       tags:
       - wiki
   /projects/{projectId}/wiki/pages/{pageId}/position:
@@ -43109,6 +44573,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/recent:
+    get:
+      description: |-
+        gets the pages the person asking opened last in the wiki, newest first, up to 10. Opening a page with
+        recent=true on its request adds it. Pages in the trash are left out.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRecentPage'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/search:
+    get:
+      description: search the titles and text of the pages of a wiki, as the search
+        of every wiki a user can read does
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
+        in: query
+        name: q
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Wiki Pages
       tags:
       - wiki
   /projects/{projectId}/wiki/templates:
@@ -52298,6 +53856,82 @@ paths:
       summary: Get Wiki Image
       tags:
       - wiki
+  /teams/{teamId}/wiki/home:
+    get:
+      description: |-
+        gets the page the wiki opens on when none is named, empty for none, and the pages pinned to the top of
+        it, in the order they were pinned. Pages in the trash are left out.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiHome'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Home
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the page the wiki opens on when none is named, or takes the choice away when the page ID is
+        empty. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page
+        in: body
+        name: home
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiHomeInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Home Page
+      tags:
+      - wiki
   /teams/{teamId}/wiki/import/confluence:
     post:
       consumes:
@@ -52769,6 +54403,11 @@ paths:
         name: pageId
         required: true
         type: string
+      - description: true to add the page to the recently viewed pages of the person
+          asking
+        in: query
+        name: recent
+        type: boolean
       produces:
       - application/json
       responses:
@@ -53057,6 +54696,57 @@ paths:
       summary: Create Wiki Page Comment
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/display:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how the pages under a page are ordered, by hand, by title or by when they were last saved, and
+        whether they are listed below the page. It isn't a save of the page, so its version stays.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how the subpages show
+        in: body
+        name: display
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPageDisplay'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Page Display
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/labels:
     put:
       consumes:
@@ -53236,6 +54926,61 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Wiki Page Owner
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/pin:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        pins a page to the top of the wiki's page list for everyone who reads it, or takes it off. A wiki
+        keeps up to 20 pinned. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: whether it is pinned
+        in: body
+        name: pin
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiPinInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Pin Wiki Page
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/position:
@@ -53674,6 +55419,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/recent:
+    get:
+      description: |-
+        gets the pages the person asking opened last in the wiki, newest first, up to 10. Opening a page with
+        recent=true on its request adds it. Pages in the trash are left out.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRecentPage'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Recently Viewed Wiki Pages
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/search:
+    get:
+      description: search the titles and text of the pages of a wiki, as the search
+        of every wiki a user can read does
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
+        in: query
+        name: q
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiSearchResult'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Wiki Pages
       tags:
       - wiki
   /teams/{teamId}/wiki/templates:
@@ -56920,17 +58759,31 @@ paths:
     get:
       description: |-
         search the titles and text of the pages of every wiki the user can read, for pages holding all the words,
-        those with them in the title first
+        each as written, by its stem or by its start. Those with them in the title come first, then the best match.
+        A word that starts with # is a label. Each result has a snippet around the words found, which are between
+        U+E000 and U+E001. Only the first 100,000 characters of a page are searched.
       parameters:
       - description: the user ID
         in: path
         name: userId
         required: true
         type: string
-      - description: the words to search for
+      - description: the words to search for, which may be left out when ownerId or
+          a date is given
         in: query
         name: q
-        required: true
+        type: string
+      - description: only the pages this user owns
+        in: query
+        name: ownerId
+        type: string
+      - description: only the pages saved on or after this day, as 2026-12-31
+        in: query
+        name: changedFrom
+        type: string
+      - description: only the pages saved on or before this day, as 2026-12-31
+        in: query
+        name: changedTo
         type: string
       - description: Max number of results to return, at most 100
         in: query

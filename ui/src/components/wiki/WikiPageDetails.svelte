@@ -8,7 +8,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiLabel, WikiPage } from '../../types/wiki';
+  import type { WikiChildrenSort, WikiLabel, WikiPage } from '../../types/wiki';
 
   interface Props {
     /** the API of whose wiki it is, such as /api/projects/{id} */
@@ -35,6 +35,8 @@
   let chosen = $state<string[]>(untrack(() => (page.labels ?? []).map(label => label.id)));
   let ownerId = $state(untrack(() => page.ownerId ?? ''));
   let reviewBy = $state(untrack(() => page.reviewBy ?? ''));
+  let childrenSort = $state<WikiChildrenSort>(untrack(() => page.childrenSort ?? 'manual'));
+  let showChildren = $state(untrack(() => page.showChildren ?? false));
   let people = $state.raw<{ id: string; name: string }[]>([]);
   let newName = $state('');
   let renaming = $state<{ id: string; name: string } | null>(null);
@@ -118,6 +120,9 @@
       if (reviewBy !== (page.reviewBy ?? '')) {
         await xfetch(`${base}/review`, { method: 'PUT', body: { reviewBy } });
       }
+      if (childrenSort !== (page.childrenSort ?? 'manual') || showChildren !== (page.showChildren ?? false)) {
+        await xfetch(`${base}/display`, { method: 'PUT', body: { childrenSort, showChildren } });
+      }
       const owner = people.find(person => person.id === ownerId);
       const today = new Date().toISOString().slice(0, 10);
       onSaved(
@@ -128,6 +133,8 @@
           ownerName: owner?.name ?? page.ownerName,
           reviewBy,
           reviewOverdue: !!reviewBy && reviewBy < today,
+          childrenSort,
+          showChildren,
         },
         known,
       );
@@ -237,6 +244,25 @@
           {/if}
         </div>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{$LL.wikiReviewHint()}</p>
+      </div>
+      <div>
+        <label class="mb-2 block font-bold text-gray-700 dark:text-gray-400" for="wikiChildrenSort">
+          {$LL.wikiSortSubpages()}
+        </label>
+        <select
+          id="wikiChildrenSort"
+          bind:value={childrenSort}
+          class="w-full rounded border-2 border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
+          data-testid="wiki-children-sort"
+        >
+          <option value="manual">{$LL.wikiSortManual()}</option>
+          <option value="title">{$LL.wikiSortTitle()}</option>
+          <option value="changed">{$LL.wikiSortChanged()}</option>
+        </select>
+        <label class="mt-2 flex cursor-pointer items-center gap-2">
+          <input type="checkbox" bind:checked={showChildren} data-testid="wiki-show-children" />
+          {$LL.wikiShowSubpages()}
+        </label>
       </div>
       <div class="flex justify-end gap-2">
         <HollowButton onClick={onClose}>{$LL.cancel()}</HollowButton>

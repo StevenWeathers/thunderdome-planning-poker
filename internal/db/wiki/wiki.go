@@ -72,7 +72,8 @@ func (s *Service) EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (
 // ListPages gets the wiki's pages, in order among their siblings
 func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, parent_id, title, position, icon, COALESCE(review_by < CURRENT_DATE, false)
+		`SELECT id, parent_id, title, position, icon, COALESCE(review_by < CURRENT_DATE, false), updated_at,
+			children_sort, show_children
 		FROM thunderdome.wiki_page
 		WHERE wiki_id = $1 AND deleted_at IS NULL ORDER BY position, created_at, id`, wikiID)
 	if err != nil {
@@ -84,7 +85,7 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 	for rows.Next() {
 		page := &thunderdome.WikiPageSummary{}
 		if err := rows.Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Icon,
-			&page.ReviewOverdue); err != nil {
+			&page.ReviewOverdue, &page.UpdatedAt, &page.ChildrenSort, &page.ShowChildren); err != nil {
 			return nil, fmt.Errorf("scan wiki page error: %w", err)
 		}
 		page.LabelIDs = make([]string, 0)
@@ -115,7 +116,8 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 		`SELECT p.id, p.parent_id, p.title, p.position, p.format, p.markdown, p.body_html, p.version, COALESCE(p.created_by::text, ''),
 			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover, p.share_token IS NOT NULL,
 			COALESCE(p.owner_id, p.created_by)::text, COALESCE(ou.name, ''),
-			COALESCE(to_char(p.review_by, 'YYYY-MM-DD'), ''), COALESCE(p.review_by < CURRENT_DATE, false)
+			COALESCE(to_char(p.review_by, 'YYYY-MM-DD'), ''), COALESCE(p.review_by < CURRENT_DATE, false),
+			p.children_sort, p.show_children
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		LEFT JOIN thunderdome.users ou ON ou.id = COALESCE(p.owner_id, p.created_by)
@@ -123,7 +125,7 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Format, &page.Markdown, &page.BodyHTML,
 		&page.Version, &page.CreatedByID,
 		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover, &page.Shared, &owner, &page.OwnerName,
-		&page.ReviewBy, &page.ReviewOverdue)
+		&page.ReviewBy, &page.ReviewOverdue, &page.ChildrenSort, &page.ShowChildren)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}

@@ -110,7 +110,7 @@ func TestWikiLabels(t *testing.T) {
 		viewer := insertUser(t, d)
 		_, err := d.DB.ExecContext(ctx, `UPDATE thunderdome.users SET type = 'ADMIN' WHERE id = $1`, viewer)
 		require.NoError(t, err)
-		found, count, err := svc.SearchPages(ctx, "", "#docs", 10, 0)
+		found, count, err := svc.SearchPages(ctx, "", thunderdome.WikiSearchParams{Search: "#docs", Limit: 10})
 		require.NoError(t, err)
 		ids := []string{}
 		for _, r := range found {
@@ -119,14 +119,14 @@ func TestWikiLabels(t *testing.T) {
 		assert.Equal(t, 2, count)
 		assert.ElementsMatch(t, []string{runbook, handbook}, ids)
 
-		found, _, err = svc.SearchPages(ctx, "", "#docs #ops-team", 10, 0)
+		found, _, err = svc.SearchPages(ctx, "", thunderdome.WikiSearchParams{Search: "#docs #ops-team", Limit: 10})
 		require.NoError(t, err)
 		require.Len(t, found, 1, "every label named")
 		assert.Equal(t, runbook, found[0].ID)
-		found, _, err = svc.SearchPages(ctx, "", "#DOCS runbook", 10, 0)
+		found, _, err = svc.SearchPages(ctx, "", thunderdome.WikiSearchParams{Search: "#DOCS runbook", Limit: 10})
 		require.NoError(t, err)
 		require.Len(t, found, 1, "with words, whatever the case")
-		found, _, err = svc.SearchPages(ctx, "", "#nothing", 10, 0)
+		found, _, err = svc.SearchPages(ctx, "", thunderdome.WikiSearchParams{Search: "#nothing", Limit: 10})
 		require.NoError(t, err)
 		assert.Empty(t, found)
 	})

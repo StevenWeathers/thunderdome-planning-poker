@@ -253,10 +253,14 @@ func (s *wikiStub) PageLocation(_ context.Context, pageID string) (*thunderdome.
 	return &thunderdome.WikiItemPage{ID: pageID}, nil
 }
 
-func (s *wikiStub) SearchPages(_ context.Context, viewerID string, search string, limit int, offset int) (
+func (s *wikiStub) SearchPages(_ context.Context, viewerID string, params thunderdome.WikiSearchParams) (
 	[]*thunderdome.WikiSearchResult, int, error,
 ) {
-	s.searched = fmt.Sprintf("search %q %q %d %d", viewerID, search, limit, offset)
+	s.searched = fmt.Sprintf("search %q %q %d %d", viewerID, params.Search, params.Limit, params.Offset)
+	if params.WikiID != "" || params.OwnerID != "" || params.ChangedFrom != "" || params.ChangedTo != "" {
+		s.searched += fmt.Sprintf(" wiki=%q owner=%q from=%q to=%q", params.WikiID, params.OwnerID, params.ChangedFrom,
+			params.ChangedTo)
+	}
 	return []*thunderdome.WikiSearchResult{}, 0, s.err
 }
 
@@ -277,6 +281,17 @@ func TestSearchUserWikiPages(t *testing.T) {
 			http.StatusOK, `search "" "plans" 10 0`},
 		{"an admin searching for someone else sees what they do", "q=plans&limit=10", otherID,
 			thunderdome.AdminUserType, http.StatusOK, fmt.Sprintf(`search %q "plans" 10 0`, userID)},
+		{"narrowed to a person and the days a page was saved in", "q=plans&limit=10&ownerId=" + otherID +
+			"&changedFrom=2026-12-01&changedTo=2026-12-31", userID, thunderdome.RegisteredUserType, http.StatusOK,
+			fmt.Sprintf(`search %q "plans" 10 0 wiki="" owner=%q from="2026-12-01" to="2026-12-31"`, userID, otherID)},
+		{"narrowed with no words", "limit=10&ownerId=" + otherID, userID, thunderdome.RegisteredUserType,
+			http.StatusOK, fmt.Sprintf(`search %q "" 10 0 wiki="" owner=%q from="" to=""`, userID, otherID)},
+		{"the owner is an ID", "q=plans&ownerId=someone", userID, thunderdome.RegisteredUserType,
+			http.StatusBadRequest, ""},
+		{"the days are days", "q=plans&changedFrom=yesterday", userID, thunderdome.RegisteredUserType,
+			http.StatusBadRequest, ""},
+		{"the days are real days", "q=plans&changedTo=2026-13-01", userID, thunderdome.RegisteredUserType,
+			http.StatusBadRequest, ""},
 		{"nothing to search for", "q=%20", userID, thunderdome.RegisteredUserType, http.StatusBadRequest, ""},
 		{"too long", "q=" + strings.Repeat("a", thunderdome.ItemSearchMaxLength+1), userID,
 			thunderdome.RegisteredUserType, http.StatusBadRequest, ""},

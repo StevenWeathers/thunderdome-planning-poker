@@ -1698,3 +1698,85 @@ test.describe("Wiki printing", { tag: ["@project"] }, () => {
     );
   });
 });
+
+test.describe("Wiki search, home and navigation", { tag: ["@project"] }, () => {
+  test("search finds stemmed words and labels, a home page and pins lead the sidebar, subpages are listed", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `h${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WH ${run}`, `wiki-home-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Home Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WHM', $1, $2) RETURNING id`,
+      [`Wiki Home ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const create = async (data: Record<string, unknown>) =>
+      (await (await page.request.post(`/api/projects/${projectId}/wiki/pages`, { data })).json())
+        .data.id;
+    const handbook = await create({ title: "Handbook", bodyHtml: "<p>How we work</p>" });
+    const deploys = await create({
+      title: "Releases",
+      parentId: handbook,
+      bodyHtml: `<p>We are deploying ${run} on Fridays</p>`,
+    });
+    await create({ title: "Onboarding", parentId: handbook, bodyHtml: "<p>Your first day</p>" });
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await expect(wiki.treeLinks.first()).toBeVisible();
+
+    // another form of the word, and just the start of one, find the page, with the words marked
+    const search = page.getByTestId("wiki-search");
+    await search.fill(`deploy ${run.slice(0, 4)}`);
+    const found = page.getByTestId("wiki-search-result");
+    await expect(found).toHaveCount(1);
+    await expect(found).toContainText("Releases");
+    await expect(found.locator("mark").first()).toBeVisible();
+    await found.click();
+    await expect(wiki.title).toHaveText("Releases");
+    await expect(page.getByTestId("wiki-breadcrumbs")).toContainText("Handbook");
+
+    // the home page is where the wiki opens, and a pin is listed above the tree
+    await wiki.goto(projectId, handbook);
+    await wiki.moreMenu.click();
+    await page.getByTestId("wiki-set-home").click();
+    await expect(page.getByTestId("wiki-home")).toBeVisible();
+    await wiki.moreMenu.click();
+    await page.getByTestId("wiki-pin").click();
+    await expect(page.getByTestId("wiki-pinned")).toContainText("Handbook");
+
+    await wiki.goto(projectId);
+    await expect(wiki.title).toHaveText("Handbook");
+
+    // subpages are listed below a page once asked for, sorted by title
+    await wiki.goto(projectId, handbook);
+    await expect(page.getByTestId("wiki-subpages")).toHaveCount(0);
+    const saved = await page.request.put(
+      `/api/projects/${projectId}/wiki/pages/${handbook}/display`,
+      {
+        data: { childrenSort: "title", showChildren: true },
+      },
+    );
+    expect(saved.ok()).toBeTruthy();
+    await page.reload();
+    await expect(page.getByTestId("wiki-subpages").getByRole("link")).toHaveText([
+      "Onboarding",
+      "Releases",
+    ]);
+
+    // what was opened lately is listed
+    await wiki.goto(projectId, deploys);
+    await wiki.goto(projectId, handbook);
+    await expect(page.getByTestId("wiki-recent")).toContainText("Releases");
+  });
+});

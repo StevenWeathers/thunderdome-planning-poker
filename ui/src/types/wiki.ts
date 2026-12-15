@@ -11,6 +11,29 @@ export type WikiPageSummary = {
   labelIds?: string[];
   /** whether the day the page is to be reviewed by has passed */
   reviewOverdue?: boolean;
+  /** when the page was last saved, which the pages under it are ordered by when they are ordered by change */
+  updatedAt?: string;
+  /** how the pages under this one are ordered, by hand when it isn't said */
+  childrenSort?: WikiChildrenSort;
+  /** whether the pages under this one are listed below its text */
+  showChildren?: boolean;
+};
+
+export type WikiChildrenSort = 'manual' | 'title' | 'changed';
+
+/** where a wiki opens, and what is pinned above its tree */
+export type WikiHome = {
+  /** empty for none */
+  homePageId: string;
+  pinnedIds: string[];
+};
+
+/** a page the person opened lately */
+export type WikiRecentPage = {
+  id: string;
+  title: string;
+  icon: string;
+  viewedAt: string;
 };
 
 /** a label of a wiki, which its pages may have */
@@ -78,6 +101,7 @@ export type WikiLinkedItem = {
 /** a wiki page found by a search, with the IDs that say where it is */
 export type WikiSearchResult = WikiItemPage & {
   ownerName: string;
+  /** the words around those found, which are between U+E000 and U+E001, empty when only the title has them */
   snippet: string;
 };
 
