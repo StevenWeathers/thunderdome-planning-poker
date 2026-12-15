@@ -9,6 +9,7 @@ const entry = (id: string, text: string, checked = false, position = 0) => ({
   itemId: 'i1',
   text,
   checked,
+  criterionId: '',
   position,
   createdAt: new Date().toISOString(),
 });
@@ -121,5 +122,16 @@ describe('ChecklistBadge', () => {
   it('is left out with no entries', async () => {
     render(ChecklistBadge, { done: 0, total: 0 });
     expect(page.getByTestId('item-checklist-progress').query()).toBeNull();
+  });
+});
+
+describe('ItemChecklist entries from a definition', () => {
+  it("can be ticked but not edited or removed, as the project's settings change them", async () => {
+    setup({ data: [{ ...entry('e1', 'Tests pass'), criterionId: 'c1' }, entry('e2', 'Own step', false, 1)] });
+
+    await expect.element(page.getByTestId('checklist-definition-entry')).toBeDisabled();
+    await expect.element(page.getByRole('checkbox', { name: 'Mark Tests pass as done' })).toBeEnabled();
+    expect(page.getByRole('button', { name: 'Remove Tests pass' }).query()).toBeNull();
+    expect(page.getByRole('button', { name: 'Remove Own step' }).query()).not.toBeNull();
   });
 });

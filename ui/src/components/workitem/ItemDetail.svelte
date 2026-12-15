@@ -44,7 +44,7 @@
   import { branchName } from './branchName';
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
-  import { apiErrorCode, workflowErrorMessage } from './itemLookups';
+  import { apiErrorCode, sendWithDefinitionOverride, workflowErrorMessage } from './itemLookups';
   import { itemAlong, itemPath, itemTrail, liveProjectId, onRemoteItemsChanged, type ItemRef } from './itemModal';
   import { copyText, registerAction, registerActions, runShortcut, singleKeysEnabled, type PageAction } from '../work/shortcuts';
   import { rememberItem } from '../work/recentItems';
@@ -430,7 +430,11 @@
   function save(changes: Record<string, unknown>): Promise<boolean> {
     const id = itemId;
     const result = queue.then(() =>
-      xfetch(`${projectPrefix}/items/${id}`, { method: 'PATCH', body: changes })
+      sendWithDefinitionOverride(
+        headers => xfetch(`${projectPrefix}/items/${id}`, { method: 'PATCH', body: changes, headers }),
+        isAdmin,
+        $LL,
+      )
         .then(res => res.json())
         .then(answer => {
           onChanged();

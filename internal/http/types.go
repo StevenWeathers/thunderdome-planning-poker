@@ -1154,6 +1154,12 @@ type WorkItemDataSvc interface {
 	DeleteItemChecklistEntry(ctx context.Context, projectID string, itemID string, entryID string, userID string) error
 	ConvertItemChecklistEntry(ctx context.Context, projectID string, itemID string, entryID string, userID string) (*thunderdome.Item, error)
 
+	GetProjectDefinition(ctx context.Context, projectID string) (*thunderdome.ProjectDefinition, error)
+	CreateDefinitionCriterion(ctx context.Context, projectID string, userID string, input thunderdome.DefinitionCriterionInput) (*thunderdome.DefinitionCriterion, error)
+	UpdateDefinitionCriterion(ctx context.Context, projectID string, criterionID string, userID string, text string) (*thunderdome.DefinitionCriterion, error)
+	DeleteDefinitionCriterion(ctx context.Context, projectID string, criterionID string, userID string) error
+	SetDefinitionRules(ctx context.Context, projectID string, rules []*thunderdome.DefinitionRule) error
+
 	ListItemCodeLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemCodeLink, error)
 	RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) (thunderdome.CodeEventResult, error)
 	GetCodeStatusRules(ctx context.Context, projectID string) (thunderdome.CodeStatusRules, error)

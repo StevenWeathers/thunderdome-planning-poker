@@ -87,9 +87,10 @@ type ProjectTemplateContent struct {
 	Statuses   []TemplateLookup `json:"statuses"`
 	Priorities []TemplateLookup `json:"priorities"`
 	// The keys of the entries the project hides for itself
-	Hidden    TemplateHidden     `json:"hidden"`
-	Workflows []TemplateWorkflow `json:"workflows"`
-	Items     []TemplateItem     `json:"items"`
+	Hidden     TemplateHidden     `json:"hidden"`
+	Workflows  []TemplateWorkflow `json:"workflows"`
+	Definition TemplateDefinition `json:"definition"`
+	Items      []TemplateItem     `json:"items"`
 }
 
 // TemplateBoard is how the project's board was set up. Limits are by category, or by status as "status:<key>".
@@ -170,4 +171,24 @@ type TemplateItem struct {
 	StoryPoints           string   `json:"storyPoints"`
 	OriginalEstimateHours float64  `json:"originalEstimateHours"`
 	Labels                []string `json:"labels"`
+}
+
+// TemplateDefinition is the criteria and rules of a project's definitions of done and ready
+type TemplateDefinition struct {
+	Criteria []TemplateCriterion `json:"criteria"`
+	Rules    []TemplateRule      `json:"rules"`
+}
+
+// TemplateCriterion is a criterion, with the key of the item type it is for, empty for every type
+type TemplateCriterion struct {
+	Kind string `json:"kind"`
+	Type string `json:"type"`
+	Text string `json:"text"`
+}
+
+// TemplateRule is a rule of a definition, with the key of the status it is for when it is for one
+type TemplateRule struct {
+	Kind   string `json:"kind"`
+	Status string `json:"status"`
+	Mode   string `json:"mode"`
 }

@@ -63,6 +63,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Comments](#comments)
   - [Attachments](#attachments)
   - [Checklists](#checklists)
+  - [Definition of done and ready](#definition-of-done-and-ready)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -2662,6 +2663,33 @@ checklist. Checklists are free. Type an entry and press Enter to add it. Pasting
   `.../checklist/{entryId}` and `POST .../checklist/{entryId}/convert`. `POST` takes `text`, which adds an entry for
   each of its lines, and `PUT` any of `text`, `checked` and `position` (from 0). Items carry `checklistTotal` and
   `checklistDone`.
+
+### Definition of done and ready
+
+A project can keep a **definition of done** and a **definition of ready**: criteria every work item is held to, such as
+"Tests pass" or "Acceptance criteria written". They are free, and set by project admins in **Settings**, under **Work
+items**.
+
+- Each criterion is for one item type or for all of them. A definition has up to 50 criteria of up to 255 characters.
+- Criteria show in each item's **Checklist** as entries that are ticked per item, and the count on the card includes
+  them. They can be ticked and moved like other entries, but their text is changed and removed in the project's
+  settings, not on the item.
+- Changes apply to items not yet done. Adding a criterion adds an unticked entry to them, changing its text changes
+  theirs, and removing it removes theirs. A done item keeps the entries it had, as the work was done by them. Each
+  change shows in the history of the items it reached. New items start with the criteria of their type.
+- A **rule** for each status says what happens when an item with criteria of the definition of done unticked moves to
+  it, usually a done status. **Warn** asks the person to confirm. **Block** refuses, unless a project admin confirms
+  that they override it. A rule for the definition of ready does the same when an item is planned into a sprint.
+  Without a rule, nothing is checked.
+- Where the move is automatic, such as closing a parent whose sub-items are done, completing a sprint or a code
+  webhook, an item that a rule holds back stays where it is.
+- Project templates carry the criteria and rules, and the [project export](#export-a-project) includes them as
+  `definition_criteria` and `definition_rules`.
+- Through the API, `GET /api/projects/{projectId}/definition`, `POST .../definition/criteria` with `kind` (`done` or
+  `ready`), `typeId` and `text`, `PUT` and `DELETE` `.../definition/criteria/{criterionId}`, and `PUT
+  .../definition/rules` with `rules`, each a `kind`, a `statusId` (empty for ready) and a `mode`. A move held back by
+  a rule answers 409 `ITEM_DEFINITION_UNMET:<kind>:<mode>:<count>`. Repeat it with the header `X-Definition-Override:
+  true` to go past a warning, or a block as an admin of the project.
 
 ### Web links
 

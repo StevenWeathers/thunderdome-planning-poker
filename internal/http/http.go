@@ -1120,7 +1120,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 		// Project operations
 		projectUser := func(h http.HandlerFunc) http.HandlerFunc {
-			return a.userOnly(a.projectUserOnly(a.announceChange(h)))
+			return a.userOnly(a.projectUserOnly(a.definitionOverride(a.announceChange(h))))
 		}
 		projectAdmin := func(h http.HandlerFunc) http.HandlerFunc {
 			return a.userOnly(a.projectAdminOnly(a.announceChange(h)))
@@ -1309,6 +1309,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleGetItemWebLinks()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links", projectUser(a.handleItemWebLinkCreate()))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/web-links/{webLinkId}", projectUser(a.handleItemWebLinkDelete()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/definition", projectUser(a.handleGetProjectDefinition()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/definition/criteria", projectAdmin(a.handleDefinitionCriterionCreate()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/definition/criteria/{criterionId}", projectAdmin(a.handleDefinitionCriterionUpdate()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/definition/criteria/{criterionId}", projectAdmin(a.handleDefinitionCriterionDelete()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/definition/rules", projectAdmin(a.handleDefinitionRulesSave()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/checklist", projectUser(a.handleGetItemChecklist()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/checklist", projectUser(a.handleItemChecklistAdd()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/checklist/{entryId}", projectUser(a.handleItemChecklistUpdate()))

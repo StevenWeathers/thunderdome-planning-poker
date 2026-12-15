@@ -31,6 +31,8 @@ type ItemChecklistEntry struct {
 	ItemID  string `json:"itemId"`
 	Text    string `json:"text"`
 	Checked bool   `json:"checked"`
+	// CriterionID is the criterion of the project's definitions it comes from, empty for an entry of the item's own
+	CriterionID string `json:"criterionId"`
 	// Position orders the entries of an item from 0
 	Position  int       `json:"position"`
 	CreatedAt time.Time `json:"createdAt"`

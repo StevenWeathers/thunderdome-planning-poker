@@ -294,6 +294,26 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 		content.Workflows = append(content.Workflows, workflow)
 	}
 
+	definition, err := listCriteria(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+	rules, err := listDefinitionRules(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+	content.Definition = thunderdome.TemplateDefinition{
+		Criteria: make([]thunderdome.TemplateCriterion, 0), Rules: make([]thunderdome.TemplateRule, 0),
+	}
+	for _, c := range definition {
+		content.Definition.Criteria = append(content.Definition.Criteria,
+			thunderdome.TemplateCriterion{Kind: c.Kind, Type: keys[c.TypeID], Text: c.Text})
+	}
+	for _, r := range rules {
+		content.Definition.Rules = append(content.Definition.Rules,
+			thunderdome.TemplateRule{Kind: r.Kind, Status: keys[r.StatusID], Mode: r.Mode})
+	}
+
 	board, err := s.GetBoardSettings(ctx, projectID, "")
 	if err != nil {
 		return nil, 0, err
@@ -581,6 +601,9 @@ func (s *Service) applyTemplate(ctx context.Context, tx *sql.Tx, projectID strin
 		return err
 	}
 	if err := applyTemplateItemTemplates(ctx, tx, projectID, content, ids); err != nil {
+		return err
+	}
+	if err := applyTemplateDefinition(ctx, tx, projectID, content, ids); err != nil {
 		return err
 	}
 	if err := s.applyTemplateItems(ctx, tx, projectID, userID, content, ids); err != nil {
@@ -923,4 +946,42 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 	}
 
 	return nil
+}
+
+// applyTemplateDefinition gives the project the criteria and rules of the template, those whose type and status the
+// project has. It is not a premium feature, so it applies for any project.
+func applyTemplateDefinition(ctx context.Context, tx *sql.Tx, projectID string, content *thunderdome.ProjectTemplateContent,
+	ids *templateIDs,
+) error {
+	next := make(map[string]int)
+	for _, saved := range content.Definition.Criteria {
+		typeID := ids.types[saved.Type]
+		if (saved.Type != "" && typeID == "") || !thunderdome.ValidDefinitionKind(saved.Kind) ||
+			next[saved.Kind] >= thunderdome.DefinitionMaxCriteria {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_definition_criterion (project_id, kind, type_id, text, position)
+			VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5)`, projectID, saved.Kind, typeID, saved.Text, next[saved.Kind],
+		); err != nil {
+			return fmt.Errorf("apply template criterion error: %w", err)
+		}
+		next[saved.Kind]++
+	}
+
+	rules := make([]*thunderdome.DefinitionRule, 0, len(content.Definition.Rules))
+	for _, saved := range content.Definition.Rules {
+		rule := &thunderdome.DefinitionRule{Kind: saved.Kind, Mode: saved.Mode}
+		if saved.Kind == thunderdome.DefinitionDone {
+			if rule.StatusID = ids.statuses[saved.Status]; rule.StatusID == "" {
+				continue
+			}
+		}
+		rules = append(rules, rule)
+	}
+	if thunderdome.NormalizeDefinitionRules(rules) != nil {
+		return nil
+	}
+
+	return setDefinitionRules(ctx, tx, projectID, rules)
 }

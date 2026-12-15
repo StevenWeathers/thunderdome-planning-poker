@@ -136,7 +136,7 @@
   }
 
   function startEdit(entry: ItemChecklistEntry) {
-    if (readOnly) {
+    if (readOnly || entry.criterionId) {
       return;
     }
     editingId = entry.id;
@@ -264,7 +264,9 @@
                   ? 'text-gray-500 line-through dark:text-gray-400'
                   : ''}"
                 dir="auto"
-                disabled={readOnly}
+                disabled={readOnly || !!entry.criterionId}
+                title={entry.criterionId ? $LL.definitionFromDefinition() : undefined}
+                data-testid={entry.criterionId ? 'checklist-definition-entry' : undefined}
                 onclick={() => startEdit(entry)}
               >
                 {entry.text}
@@ -291,7 +293,7 @@
               >
                 <ArrowDown class="h-4 w-4" aria-hidden="true" />
               </button>
-              {#if canConvert}
+              {#if canConvert && !entry.criterionId}
                 <button
                   type="button"
                   class={buttonClass}
@@ -303,15 +305,17 @@
                   <ListTree class="h-4 w-4" aria-hidden="true" />
                 </button>
               {/if}
-              <button
-                type="button"
-                class="{buttonClass} hover:text-red-700 dark:hover:text-red-300"
-                aria-label={$LL.workItemChecklistRemove({ text: entry.text })}
-                title={$LL.workItemChecklistRemove({ text: entry.text })}
-                onclick={() => remove(entry)}
-              >
-                <X class="h-4 w-4" aria-hidden="true" />
-              </button>
+              {#if !entry.criterionId}
+                <button
+                  type="button"
+                  class="{buttonClass} hover:text-red-700 dark:hover:text-red-300"
+                  aria-label={$LL.workItemChecklistRemove({ text: entry.text })}
+                  title={$LL.workItemChecklistRemove({ text: entry.text })}
+                  onclick={() => remove(entry)}
+                >
+                  <X class="h-4 w-4" aria-hidden="true" />
+                </button>
+              {/if}
             {/if}
           </li>
         {/each}

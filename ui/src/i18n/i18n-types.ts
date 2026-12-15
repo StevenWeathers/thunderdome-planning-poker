@@ -14219,6 +14219,125 @@ type RootTranslation = {
 	 */
 	workItemChecklistNoSubItemType: string
 	/**
+	 * D​e​f​i​n​i​t​i​o​n​ ​o​f​ ​d​o​n​e​ ​a​n​d​ ​r​e​a​d​y
+	 */
+	definitionTitle: string
+	/**
+	 * C​r​i​t​e​r​i​a​ ​e​v​e​r​y​ ​w​o​r​k​ ​i​t​e​m​ ​i​s​ ​h​e​l​d​ ​t​o​.​ ​T​h​e​y​ ​a​r​e​ ​a​d​d​e​d​ ​t​o​ ​t​h​e​ ​c​h​e​c​k​l​i​s​t​ ​o​f​ ​e​a​c​h​ ​i​t​e​m​ ​t​h​a​t​ ​i​s​n​'​t​ ​d​o​n​e​,​ ​a​n​d​ ​t​i​c​k​e​d​ ​p​e​r​ ​i​t​e​m​.​ ​C​h​a​n​g​e​s​ ​a​p​p​l​y​ ​t​o​ ​i​t​e​m​s​ ​n​o​t​ ​y​e​t​ ​d​o​n​e​.
+	 */
+	definitionDescription: string
+	/**
+	 * D​e​f​i​n​i​t​i​o​n​ ​o​f​ ​d​o​n​e
+	 */
+	definitionDoneTitle: string
+	/**
+	 * D​e​f​i​n​i​t​i​o​n​ ​o​f​ ​r​e​a​d​y
+	 */
+	definitionReadyTitle: string
+	/**
+	 * C​h​e​c​k​e​d​ ​w​h​e​n​ ​a​n​ ​i​t​e​m​ ​m​o​v​e​s​ ​t​o​ ​a​ ​s​t​a​t​u​s​ ​c​h​o​s​e​n​ ​b​e​l​o​w​.
+	 */
+	definitionDoneHint: string
+	/**
+	 * C​h​e​c​k​e​d​ ​w​h​e​n​ ​a​n​ ​i​t​e​m​ ​i​s​ ​p​l​a​n​n​e​d​ ​i​n​t​o​ ​a​ ​s​p​r​i​n​t​.
+	 */
+	definitionReadyHint: string
+	/**
+	 * A​d​d​ ​c​r​i​t​e​r​i​o​n
+	 */
+	definitionAdd: string
+	/**
+	 * A​ ​c​r​i​t​e​r​i​o​n​,​ ​s​u​c​h​ ​a​s​ ​"​T​e​s​t​s​ ​p​a​s​s​"
+	 */
+	definitionPlaceholder: string
+	/**
+	 * A​l​l​ ​t​y​p​e​s
+	 */
+	definitionAllTypes: string
+	/**
+	 * I​t​e​m​ ​t​y​p​e
+	 */
+	definitionType: string
+	/**
+	 * R​e​m​o​v​e​ ​{​t​e​x​t​}
+	 * @param {string} text
+	 */
+	definitionRemove: RequiredParams<'text'>
+	/**
+	 * N​o​ ​c​r​i​t​e​r​i​a​ ​y​e​t
+	 */
+	definitionNone: string
+	/**
+	 * A​ ​d​e​f​i​n​i​t​i​o​n​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​c​r​i​t​e​r​i​a
+	 * @param {number} max
+	 */
+	definitionLimit: RequiredParams<'max'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​d​e​f​i​n​i​t​i​o​n​s
+	 */
+	definitionLoadError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​d​e​f​i​n​i​t​i​o​n​s
+	 */
+	definitionSaveError: string
+	/**
+	 * D​e​f​i​n​i​t​i​o​n​s​ ​s​a​v​e​d
+	 */
+	definitionSaved: string
+	/**
+	 * R​u​l​e​s
+	 */
+	definitionRulesTitle: string
+	/**
+	 * W​a​r​n​ ​a​s​k​s​ ​t​o​ ​c​o​n​f​i​r​m​ ​m​o​v​i​n​g​ ​a​n​ ​i​t​e​m​ ​w​i​t​h​ ​c​r​i​t​e​r​i​a​ ​u​n​t​i​c​k​e​d​.​ ​B​l​o​c​k​ ​r​e​f​u​s​e​s​ ​u​n​l​e​s​s​ ​a​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​o​v​e​r​r​i​d​e​s​ ​i​t​.
+	 */
+	definitionRulesHint: string
+	/**
+	 * N​o​ ​r​u​l​e
+	 */
+	definitionRuleNone: string
+	/**
+	 * W​a​r​n
+	 */
+	definitionRuleWarn: string
+	/**
+	 * B​l​o​c​k
+	 */
+	definitionRuleBlock: string
+	/**
+	 * W​h​e​n​ ​p​l​a​n​n​e​d​ ​i​n​t​o​ ​a​ ​s​p​r​i​n​t
+	 */
+	definitionReadyRule: string
+	/**
+	 * F​r​o​m​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​d​e​f​i​n​i​t​i​o​n​s
+	 */
+	definitionFromDefinition: string
+	/**
+	 * {​c​o​u​n​t​}​ ​d​e​f​i​n​i​t​i​o​n​ ​o​f​ ​d​o​n​e​ ​c​r​i​t​e​r​i​a​ ​a​r​e​n​'​t​ ​t​i​c​k​e​d​.
+	 * @param {number} count
+	 */
+	definitionUnmetDone: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​d​e​f​i​n​i​t​i​o​n​ ​o​f​ ​r​e​a​d​y​ ​c​r​i​t​e​r​i​a​ ​a​r​e​n​'​t​ ​t​i​c​k​e​d​.
+	 * @param {number} count
+	 */
+	definitionUnmetReady: RequiredParams<'count'>
+	/**
+	 * {​m​e​s​s​a​g​e​}​ ​C​o​n​t​i​n​u​e​ ​a​n​y​w​a​y​?
+	 * @param {string} message
+	 */
+	definitionConfirmWarn: RequiredParams<'message'>
+	/**
+	 * {​m​e​s​s​a​g​e​}​ ​A​s​ ​a​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​y​o​u​ ​c​a​n​ ​o​v​e​r​r​i​d​e​ ​t​h​i​s​.​ ​C​o​n​t​i​n​u​e​ ​a​n​y​w​a​y​?
+	 * @param {string} message
+	 */
+	definitionConfirmOverride: RequiredParams<'message'>
+	/**
+	 * {​m​e​s​s​a​g​e​}​ ​T​i​c​k​ ​t​h​e​m​ ​f​i​r​s​t​,​ ​o​r​ ​a​s​k​ ​a​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​ ​t​o​ ​o​v​e​r​r​i​d​e​.
+	 * @param {string} message
+	 */
+	definitionBlocked: RequiredParams<'message'>
+	/**
 	 * A​ ​c​h​e​c​k​l​i​s​t​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​e​n​t​r​i​e​s
 	 * @param {number} max
 	 */
@@ -30298,6 +30417,118 @@ export type TranslationFunctions = {
 	 * This type of item can't have sub-items
 	 */
 	workItemChecklistNoSubItemType: () => LocalizedString
+	/**
+	 * Definition of done and ready
+	 */
+	definitionTitle: () => LocalizedString
+	/**
+	 * Criteria every work item is held to. They are added to the checklist of each item that isn't done, and ticked per item. Changes apply to items not yet done.
+	 */
+	definitionDescription: () => LocalizedString
+	/**
+	 * Definition of done
+	 */
+	definitionDoneTitle: () => LocalizedString
+	/**
+	 * Definition of ready
+	 */
+	definitionReadyTitle: () => LocalizedString
+	/**
+	 * Checked when an item moves to a status chosen below.
+	 */
+	definitionDoneHint: () => LocalizedString
+	/**
+	 * Checked when an item is planned into a sprint.
+	 */
+	definitionReadyHint: () => LocalizedString
+	/**
+	 * Add criterion
+	 */
+	definitionAdd: () => LocalizedString
+	/**
+	 * A criterion, such as "Tests pass"
+	 */
+	definitionPlaceholder: () => LocalizedString
+	/**
+	 * All types
+	 */
+	definitionAllTypes: () => LocalizedString
+	/**
+	 * Item type
+	 */
+	definitionType: () => LocalizedString
+	/**
+	 * Remove {text}
+	 */
+	definitionRemove: (arg: { text: string }) => LocalizedString
+	/**
+	 * No criteria yet
+	 */
+	definitionNone: () => LocalizedString
+	/**
+	 * A definition has at most {max} criteria
+	 */
+	definitionLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * Failed to load the definitions
+	 */
+	definitionLoadError: () => LocalizedString
+	/**
+	 * Failed to save the definitions
+	 */
+	definitionSaveError: () => LocalizedString
+	/**
+	 * Definitions saved
+	 */
+	definitionSaved: () => LocalizedString
+	/**
+	 * Rules
+	 */
+	definitionRulesTitle: () => LocalizedString
+	/**
+	 * Warn asks to confirm moving an item with criteria unticked. Block refuses unless a project admin overrides it.
+	 */
+	definitionRulesHint: () => LocalizedString
+	/**
+	 * No rule
+	 */
+	definitionRuleNone: () => LocalizedString
+	/**
+	 * Warn
+	 */
+	definitionRuleWarn: () => LocalizedString
+	/**
+	 * Block
+	 */
+	definitionRuleBlock: () => LocalizedString
+	/**
+	 * When planned into a sprint
+	 */
+	definitionReadyRule: () => LocalizedString
+	/**
+	 * From the project's definitions
+	 */
+	definitionFromDefinition: () => LocalizedString
+	/**
+	 * {count} definition of done criteria aren't ticked.
+	 */
+	definitionUnmetDone: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} definition of ready criteria aren't ticked.
+	 */
+	definitionUnmetReady: (arg: { count: number }) => LocalizedString
+	/**
+	 * {message} Continue anyway?
+	 */
+	definitionConfirmWarn: (arg: { message: string }) => LocalizedString
+	/**
+	 * {message} As a project admin you can override this. Continue anyway?
+	 */
+	definitionConfirmOverride: (arg: { message: string }) => LocalizedString
+	/**
+	 * {message} Tick them first, or ask a project admin to override.
+	 */
+	definitionBlocked: (arg: { message: string }) => LocalizedString
 	/**
 	 * A checklist has at most {max} entries
 	 */

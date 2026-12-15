@@ -921,6 +921,10 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		return "", err
 	}
 
+	if err := addDefinitionEntries(ctx, tx, projectID, itemID, input.TypeID); err != nil {
+		return "", err
+	}
+
 	return itemID, recordCreated(ctx, tx, itemID, userID)
 }
 
@@ -1092,6 +1096,9 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		sprintID = *input.SprintID
 		if sprintID != "" {
 			if err := checkSprint(ctx, tx, projectID, sprintID); err != nil {
+				return err
+			}
+			if err := checkDefinitionReady(ctx, tx, projectID, itemID); err != nil {
 				return err
 			}
 		}

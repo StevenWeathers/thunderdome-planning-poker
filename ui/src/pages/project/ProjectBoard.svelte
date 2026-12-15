@@ -37,10 +37,14 @@
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { registerAction } from '../../components/work/shortcuts';
-  import { validateUserIsRegistered } from '../../validationUtils';
+  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
-  import { apiErrorCode, workflowErrorMessage } from '../../components/workitem/itemLookups';
+  import {
+    apiErrorCode,
+    sendWithDefinitionOverride,
+    workflowErrorMessage,
+  } from '../../components/workitem/itemLookups';
   import { rememberCustomFields, rememberPeople } from '../../components/workitem/customFields';
   import LL from '../../i18n/i18n-svelte';
 
@@ -79,6 +83,7 @@
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
   const viewOnly = $derived(meta.role === 'VIEWER');
+  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
   provideViewOnly(() => viewOnly);
   let lookups = $state<ItemLookups>(emptyLookups());
   let workflows = $state<ItemWorkflow[]>([]);
@@ -393,7 +398,11 @@
 
   // loading again afterwards shows what was saved, which also puts a card that couldn't move back
   function handleMove(itemId: string, move: ItemMove) {
-    xfetch(`${projectPrefix}/items/${itemId}/move`, { method: 'PUT', body: move })
+    sendWithDefinitionOverride(
+      headers => xfetch(`${projectPrefix}/items/${itemId}/move`, { method: 'PUT', body: move, headers }),
+      isAdmin,
+      $LL,
+    )
       .then(getItems)
       .catch(async error => {
         const message = workflowErrorMessage(await apiErrorCode(error), $LL);
