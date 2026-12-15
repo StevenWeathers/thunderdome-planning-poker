@@ -1384,7 +1384,7 @@ type WikiDataSvc interface {
 	// ImportPages saves pages brought from another tool, each after the one it is under, all of them or none
 	ImportPages(ctx context.Context, wikiID string, userID string, pages []thunderdome.WikiImportPage) error
 	UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int, input thunderdome.WikiPageInput) error
-	MovePage(ctx context.Context, wikiID string, pageID string, parentID *string, position int) error
+	MovePage(ctx context.Context, wikiID string, pageID string, userID string, parentID *string, position int) error
 	// ExportFiles says what the images and files of the wiki with these IDs are, leaving out any that are gone
 	ExportFiles(ctx context.Context, wikiID string, ids []string) ([]*thunderdome.WikiExportFile, error)
 	// TransferTargets gets the owners above and below the wiki's owner, whose wikis a page can be sent to

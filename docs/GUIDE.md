@@ -2592,8 +2592,21 @@ enters the address (http or https) and ticks the events to send. The signing sec
 | `item.commented` | A comment or reply is added |
 | `sprint.started`, `sprint.completed` | A sprint starts or is completed |
 | `release.released` | A release is shipped |
+| `wiki.page_created` | A wiki page is created, or copied or moved in from another wiki |
+| `wiki.page_updated` | A wiki page's title or body is saved |
+| `wiki.page_moved` | A wiki page is moved or reordered in its wiki |
+| `wiki.page_deleted` | A wiki page is deleted, or moved out to another wiki |
+| `wiki.page_restored` | A deleted wiki page is restored |
 
 Importing work items sends nothing.
+
+**Wiki events.** Wiki events are sent only for a project's own wiki, and only to webhooks that chose them. They have a
+`wiki` (`owner` is `project`, with the `id` and a `url`) and a `page` (`id`, `title`, `parentId`, `version` and `url`).
+The page body is never sent; fetch it with the API if you need it. Drafts and live editing states send nothing.
+Saves of the same page that come in a quick run, within 30 seconds, are joined into one `wiki.page_updated` with the
+latest values, and it is sent after that wait. Importing a wiki sends nothing. Team, department and organization wikis
+send nothing yet; they would reuse these events with `wiki.owner` set to `team`, `department` or `organization`, once
+those scopes have outbound webhooks of their own.
 
 **What is sent.** The body is JSON with the event, when it happened (`createdAt`), the `project`, the `actor` (null when
 it isn't known or no one did it) and, for work items, the `item` (its `key`, `title`, `type`, `status`,

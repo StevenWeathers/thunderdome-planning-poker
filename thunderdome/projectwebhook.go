@@ -18,6 +18,11 @@ const (
 	WebhookEventSprintStarted     = "sprint.started"
 	WebhookEventSprintCompleted   = "sprint.completed"
 	WebhookEventReleaseReleased   = "release.released"
+	WebhookEventWikiPageCreated   = "wiki.page_created"
+	WebhookEventWikiPageUpdated   = "wiki.page_updated"
+	WebhookEventWikiPageMoved     = "wiki.page_moved"
+	WebhookEventWikiPageDeleted   = "wiki.page_deleted"
+	WebhookEventWikiPageRestored  = "wiki.page_restored"
 	// WebhookEventPing is sent to try an endpoint, it can't be chosen
 	WebhookEventPing = "ping"
 )
@@ -26,6 +31,8 @@ const (
 var WebhookEvents = []string{
 	WebhookEventItemCreated, WebhookEventItemUpdated, WebhookEventItemStatusChanged, WebhookEventItemDeleted,
 	WebhookEventItemCommented, WebhookEventSprintStarted, WebhookEventSprintCompleted, WebhookEventReleaseReleased,
+	WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
+	WebhookEventWikiPageRestored,
 }
 
 // Limits of a project's outbound webhooks

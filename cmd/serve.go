@@ -316,6 +316,11 @@ func serve(embedUseOS bool) {
 		SessionCookieName:   c.Http.SessionCookieName,
 		AuthStateCookieName: c.Http.AuthStateCookieName,
 	})
+	// where links in what webhooks are told of begin
+	appURL := "https://" + c.Http.Domain + c.Http.PathPrefix
+	if !c.Http.SecureProtocol {
+		appURL = "http://" + c.Http.Domain + c.Http.PathPrefix
+	}
 	emailSvc := email.New(&email.Config{
 		AppURL:            "https://" + c.Http.Domain + c.Http.PathPrefix + "/",
 		RepoURL:           repoURL,
@@ -476,12 +481,14 @@ func serve(embedUseOS bool) {
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},
-		WikiDataSvc:                &wiki.Service{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs},
-		HealthCheckDataSvc:         healthCheckDataSvc,
-		NotificationDataSvc:        notificationDataSvc,
-		InviteCodeDataSvc:          inviteCodeDataSvc,
-		WorkItemDataSvc:            workItemDataSvc,
-		RoadmapDataSvc:             roadmapDataSvc,
+		WikiDataSvc: &wiki.Service{
+			DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs, AppURL: appURL,
+		},
+		HealthCheckDataSvc:  healthCheckDataSvc,
+		NotificationDataSvc: notificationDataSvc,
+		InviteCodeDataSvc:   inviteCodeDataSvc,
+		WorkItemDataSvc:     workItemDataSvc,
+		RoadmapDataSvc:      roadmapDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
 				AllowedPointValues:           c.Config.AllowedPointValues,

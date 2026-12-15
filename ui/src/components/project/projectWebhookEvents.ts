@@ -8,6 +8,11 @@ export const webhookEvents = [
   'sprint.started',
   'sprint.completed',
   'release.released',
+  'wiki.page_created',
+  'wiki.page_updated',
+  'wiki.page_moved',
+  'wiki.page_deleted',
+  'wiki.page_restored',
 ] as const;
 
 export type WebhookEvent = (typeof webhookEvents)[number];
