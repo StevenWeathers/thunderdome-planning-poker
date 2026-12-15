@@ -22,6 +22,7 @@
     SquareKanban,
     Rocket,
     ChartGantt,
+    Network,
     Route,
     Boxes,
     ListOrdered,
@@ -132,6 +133,13 @@
             path: `${appRoutes.projects}/${projectId}/timeline`,
             icon: ChartGantt,
             enabled: on('timeline'),
+          },
+          {
+            name: 'dependencies',
+            label: $LL.dependencies(),
+            path: `${appRoutes.projects}/${projectId}/dependencies`,
+            icon: Network,
+            enabled: true,
           },
           {
             name: 'roadmaps',

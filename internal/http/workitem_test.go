@@ -332,6 +332,32 @@ func TestWorkItemHandlers(t *testing.T) {
 			query: "search=%20arc%20", status: http.StatusOK,
 			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, "arc", s.filter.Search) }},
 		{name: "lists blocked items", handler: (*Service).handleGetProjectBlockedItems, status: http.StatusOK},
+		{name: "names the blockers as the session user", handler: (*Service).handleGetProjectItemBlockers,
+			status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
+			}},
+		{name: "draws the project by default", handler: (*Service).handleGetProjectDependencyGraph,
+			status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, "project:", s.filter.Search)
+				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
+			}},
+		{name: "draws a release", handler: (*Service).handleGetProjectDependencyGraph,
+			query: "scope=release&releaseId=" + scopeLookupID, status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, "release:"+scopeLookupID, s.filter.Search) }},
+		{name: "draws an item", handler: (*Service).handleGetProjectDependencyGraph,
+			query: "scope=item&itemId=" + scopeItemID, status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) { assert.Equal(t, "item:"+scopeItemID, s.filter.Search) }},
+		{name: "a sprint graph needs the sprint", handler: (*Service).handleGetProjectDependencyGraph,
+			query: "scope=sprint", status: http.StatusBadRequest},
+		{name: "the sprint must be an id", handler: (*Service).handleGetProjectDependencyGraph,
+			query: "scope=sprint&sprintId=nope", status: http.StatusBadRequest},
+		{name: "unknown graph scope", handler: (*Service).handleGetProjectDependencyGraph,
+			query: "scope=team", status: http.StatusBadRequest},
+		{name: "a release the project lacks", handler: (*Service).handleGetProjectDependencyGraph,
+			query: "scope=release&releaseId=" + scopeLookupID, err: thunderdome.ErrDependencyScopeInvalid,
+			status: http.StatusBadRequest},
 		{name: "watches as the session user",
 			handler: func(s *Service) http.HandlerFunc { return s.handleProjectItemWatch(true) }, status: http.StatusOK,
 			check: func(t *testing.T, s *workItemStub) {
@@ -417,6 +443,8 @@ func TestWorkItemRoutes(t *testing.T) {
 		{http.MethodGet, base + "/blocked-items"},
 		{http.MethodGet, base + "/traceability"},
 		{http.MethodGet, base + "/traceability/export"},
+		{http.MethodGet, base + "/item-blockers"},
+		{http.MethodGet, base + "/dependency-graph"},
 		{http.MethodGet, item + "/watch"},
 		{http.MethodPut, item + "/watch"},
 		{http.MethodDelete, item + "/watch"},
@@ -453,3 +481,16 @@ func TestWorkItemRoutes(t *testing.T) {
 }
 
 func (s routeProjectStub) IsProjectArchived(context.Context, string) (bool, error) { return false, nil }
+
+func (s *workItemStub) GetDependencyGraph(_ context.Context, _ string, scope thunderdome.DependencyScope,
+	viewer thunderdome.ItemViewer,
+) (*thunderdome.DependencyGraph, error) {
+	s.viewer, s.filter.Search = viewer, scope.Kind+":"+scope.ID
+	return &thunderdome.DependencyGraph{}, s.err
+}
+
+func (s *workItemStub) ListItemBlockers(_ context.Context, _ string, viewer thunderdome.ItemViewer,
+) (map[string][]*thunderdome.LinkedItem, error) {
+	s.viewer = viewer
+	return map[string][]*thunderdome.LinkedItem{}, s.err
+}

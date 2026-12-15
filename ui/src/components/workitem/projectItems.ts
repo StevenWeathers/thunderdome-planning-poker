@@ -4,7 +4,7 @@ import type { ApiClient } from '../../types/apiclient';
 import type { ProjectMeta } from '../../types/project';
 import type { Release } from '../../types/release';
 import type { Sprint } from '../../types/sprint';
-import type { ItemAssignee, ItemLookups, ItemWorkflow } from '../../types/workitem';
+import type { ItemAssignee, ItemLookups, ItemWorkflow, LinkedItem } from '../../types/workitem';
 
 export type ProjectItemContext = {
   projectName: string;
@@ -60,9 +60,12 @@ export async function loadProjectItemContext(xfetch: ApiClient, projectPrefix: s
   };
 }
 
-/** which of the project's items are blocked */
-export async function loadBlockedItems(xfetch: ApiClient, projectPrefix: string): Promise<Set<string>> {
-  const result = await xfetch(`${projectPrefix}/blocked-items`).then(res => res.json());
+/** the unfinished items that block each of the project's blocked items, by item ID */
+export async function loadItemBlockers(
+  xfetch: ApiClient,
+  projectPrefix: string,
+): Promise<Record<string, LinkedItem[]>> {
+  const result = await xfetch(`${projectPrefix}/item-blockers`).then(res => res.json());
 
-  return new Set<string>(result.data);
+  return result.data ?? {};
 }

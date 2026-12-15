@@ -14,7 +14,7 @@
   import { formatHours } from './worklogTime';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import type { CustomField, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { CustomField, ItemLookups, LinkedItem, WorkItem } from '../../types/workitem';
 
   interface Props {
     items: WorkItem[];
@@ -25,6 +25,8 @@
     fields?: CustomField[];
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
+    /** what blocks each blocked item, by item ID */
+    blockers?: Record<string, LinkedItem[]>;
     /** the IDs of the chosen items */
     selected?: string[];
     maxSelected?: number;
@@ -40,6 +42,7 @@
     layout,
     fields = [],
     blocked = new Set(),
+    blockers = {},
     selected = [],
     maxSelected = Infinity,
     onSelect = () => {},
@@ -199,7 +202,7 @@
                   href="{appRoutes.projects}/{projectId}/items/{item.id}">{item.title}</a
                 >
                 {#if blocked.has(item.id)}
-                  <BlockedBadge />
+                  <BlockedBadge by={blockers[item.id]} />
                 {/if}
                 {#if item.flag}
                   <ItemFlagBadge reason={item.flag.reason} />

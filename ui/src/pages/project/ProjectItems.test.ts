@@ -65,7 +65,7 @@ function setup(items: any[] = [item]) {
     '/api/projects/p1/item-labels': { data: ['api'] },
     '/api/projects/p1/releases': { data: [] },
     '/api/projects/p1/sprints': { data: [] },
-    '/api/projects/p1/blocked-items': { data: ['item-1'] },
+    '/api/projects/p1/item-blockers': { data: { 'item-1': [] } },
     '/api/projects/p1/item-views': { data: [] },
     '/api/projects/p1/custom-fields': {
       data: [

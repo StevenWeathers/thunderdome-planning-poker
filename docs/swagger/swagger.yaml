@@ -3856,6 +3856,107 @@ definitions:
       role:
         type: string
     type: object
+  thunderdome.DependencyEdge:
+    properties:
+      from:
+        type: string
+      to:
+        type: string
+    type: object
+  thunderdome.DependencyGraph:
+    properties:
+      criticalPath:
+        description: |-
+          CriticalPath is the longest chain of unfinished items, first to do first. It is empty without a chain of two
+          or more, and leaves out items in cycles.
+        items:
+          type: string
+        type: array
+      criticalPathHours:
+        description: |-
+          CriticalPathHours adds up the original estimates on the critical path, CriticalPathUnestimated counts the items
+          on it that have none
+        type: number
+      criticalPathUnestimated:
+        type: integer
+      cycles:
+        description: Cycles lists the items of each cycle, which can never be finished
+          in order
+        items:
+          items:
+            type: string
+          type: array
+        type: array
+      edges:
+        items:
+          $ref: '#/definitions/thunderdome.DependencyEdge'
+        type: array
+      nodes:
+        items:
+          $ref: '#/definitions/thunderdome.DependencyNode'
+        type: array
+      truncated:
+        description: Truncated is set when the chains were larger than DependencyGraphMaxItems
+        type: boolean
+    type: object
+  thunderdome.DependencyNode:
+    properties:
+      archived:
+        type: boolean
+      assignees:
+        items:
+          $ref: '#/definitions/thunderdome.ItemAssignee'
+        type: array
+      blockedBy:
+        description: BlockedBy lists the unfinished items that block this unfinished
+          item
+        items:
+          type: string
+        type: array
+      blocksCount:
+        description: BlocksCount is how many unfinished items wait on this one, directly
+          or through a chain
+        type: integer
+      done:
+        description: Done is set when the item's status is in the done category, such
+          as for canceled work too
+        type: boolean
+      estimateHours:
+        type: number
+      id:
+        type: string
+      inCycle:
+        description: InCycle is set when the item is part of a cycle of items that
+          block each other
+        type: boolean
+      itemKey:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      onCriticalPath:
+        description: OnCriticalPath is set when the item is on the longest chain of
+          unfinished items
+        type: boolean
+      projectId:
+        type: string
+      projectName:
+        type: string
+      restricted:
+        type: boolean
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      storyPoints:
+        description: StoryPoints is as written on the item, EstimateHours is its original
+          estimate, 0 when nobody gave one
+        type: string
+      title:
+        type: string
+      type:
+        description: Type is the name of the item's type
+        type: string
+    type: object
   thunderdome.DigestCheckin:
     properties:
       blockers:
@@ -39095,6 +39196,59 @@ paths:
       summary: Save Definition Rules
       tags:
       - project
+  /projects/{projectId}/dependency-graph:
+    get:
+      description: |-
+        get the work items that block or are blocked by others as a directed graph, with the blocked chains,
+        what blocks the most work, cycles and the critical path. Chains reach into other projects; items in
+        projects the user can't open are marked restricted and give only their key.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: project (default), release, sprint or item
+        in: query
+        name: scope
+        type: string
+      - description: the release, for the release scope
+        in: query
+        name: releaseId
+        type: string
+      - description: the sprint, for the sprint scope
+        in: query
+        name: sprintId
+        type: string
+      - description: the work item, for the item scope
+        in: query
+        name: itemId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DependencyGraph'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Dependency Graph
+      tags:
+      - workItem
   /projects/{projectId}/epic-timeline:
     get:
       description: gives the progress of the work directly under each epic and which
@@ -39915,6 +40069,42 @@ paths:
       summary: Resend Project Invite
       tags:
       - project
+  /projects/{projectId}/item-blockers:
+    get:
+      description: |-
+        get, by item ID, the unfinished items that block each of the project's unfinished work items. Items
+        in projects the user can't open are marked restricted and give only their key.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    items:
+                      $ref: '#/definitions/thunderdome.LinkedItem'
+                    type: array
+                  type: object
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Blockers
+      tags:
+      - workItem
   /projects/{projectId}/item-bulk:
     put:
       consumes:

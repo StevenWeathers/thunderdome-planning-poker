@@ -122,6 +122,15 @@
       <h2 id="item-links" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
         {$LL.workItemLinks()}
       </h2>
+      {#if links.some(link => link.relation === 'blocks' || link.relation === 'blockedBy')}
+        <a
+          class="text-sm text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
+          href="{appRoutes.projects}/{projectId}/dependencies?scope=item&itemId={itemId}"
+          data-testid="item-dependency-graph"
+        >
+          {$LL.dependencyViewGraph()}
+        </a>
+      {/if}
       {#if !readOnly}
         <HollowButton onClick={() => (adding = !adding)} testid="item-add-link">
           {adding ? $LL.cancel() : $LL.workItemLinkAdd()}

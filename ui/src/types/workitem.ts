@@ -560,3 +560,33 @@ export type ProjectDefinition = {
   criteria: DefinitionCriterion[];
   rules: DefinitionRule[];
 };
+
+/** a work item in a dependency graph, which may be in another project */
+export type DependencyNode = LinkedItem & {
+  type: string;
+  assignees: ItemAssignee[];
+  labels: string[];
+  storyPoints: string;
+  /** its original estimate, 0 for none */
+  estimateHours: number;
+  done: boolean;
+  /** the unfinished items that block it */
+  blockedBy: string[];
+  /** how many unfinished items wait on it, directly or through a chain */
+  blocksCount: number;
+  inCycle: boolean;
+  onCriticalPath: boolean;
+};
+
+/** the blocks links between work items, an edge reads from the item that blocks to the one that is blocked */
+export type DependencyGraph = {
+  nodes: DependencyNode[];
+  edges: { from: string; to: string }[];
+  cycles: string[][];
+  criticalPath: string[];
+  criticalPathHours: number;
+  criticalPathUnestimated: number;
+  truncated: boolean;
+};
+
+export type DependencyScopeKind = 'project' | 'release' | 'sprint' | 'item';

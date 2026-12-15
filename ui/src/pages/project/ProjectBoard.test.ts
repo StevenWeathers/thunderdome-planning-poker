@@ -101,7 +101,9 @@ function setup({
       '/api/projects/p1/item-labels': { data: ['api'] },
       '/api/projects/p1/releases': { data: [] },
       '/api/projects/p1/sprints': { data: [] },
-      '/api/projects/p1/blocked-items': { data: ['2'] },
+      '/api/projects/p1/item-blockers': {
+        data: { '2': [{ id: 'x1', itemKey: 'APP-9', title: 'Upstream', restricted: false }] },
+      },
       '/api/projects/p1/card-ages': { data: ages },
       '/api/projects/p1/item-views': { data: [] },
     };
@@ -513,6 +515,7 @@ describe('ProjectBoard', () => {
     const { column } = setup();
 
     await expect.element(column('in_progress').getByTestId('item-blocked')).toBeVisible();
+    await expect.element(column('in_progress').getByTestId('item-blocked')).toHaveTextContent('Blocked by APP-9');
     expect(column('todo').getByTestId('item-blocked').query()).toBeNull();
   });
 

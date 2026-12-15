@@ -178,6 +178,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemApprovalNotReviewer, http.StatusForbidden, EUNAUTHORIZED},
 	{thunderdome.ErrItemApprovalNotRequested, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemApprovalVersionChanged, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrDependencyScopeInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrGameItemInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrProjectTemplateNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrProjectTemplateExists, http.StatusConflict, ECONFLICT},

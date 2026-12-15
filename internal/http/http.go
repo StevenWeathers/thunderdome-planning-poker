@@ -1336,6 +1336,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability", projectUser(a.handleGetProjectTraceability()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability/export", projectUser(a.handleProjectTraceabilityExport()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-blockers", projectUser(a.handleGetProjectItemBlockers()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/dependency-graph", projectUser(a.handleGetProjectDependencyGraph()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(true))))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(false))))
