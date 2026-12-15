@@ -240,6 +240,11 @@ func (s *Service) TransferPage(ctx context.Context, t thunderdome.WikiTransfer) 
 		}
 	}
 
+	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageCreated, rootID, t.UserID)
+	if t.Move {
+		s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageDeleted, t.PageID, t.UserID)
+	}
+
 	return rootID, nil
 }
 

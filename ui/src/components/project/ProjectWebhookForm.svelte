@@ -45,6 +45,11 @@
     'sprint.started': () => $LL.projectWebhookEventSprintStarted(),
     'sprint.completed': () => $LL.projectWebhookEventSprintCompleted(),
     'release.released': () => $LL.projectWebhookEventReleaseReleased(),
+    'wiki.page_created': () => $LL.projectWebhookEventWikiPageCreated(),
+    'wiki.page_updated': () => $LL.projectWebhookEventWikiPageUpdated(),
+    'wiki.page_moved': () => $LL.projectWebhookEventWikiPageMoved(),
+    'wiki.page_deleted': () => $LL.projectWebhookEventWikiPageDeleted(),
+    'wiki.page_restored': () => $LL.projectWebhookEventWikiPageRestored(),
   };
 
   async function failed(error: unknown) {

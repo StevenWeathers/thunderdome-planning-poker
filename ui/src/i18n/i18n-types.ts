@@ -14222,6 +14222,26 @@ type RootTranslation = {
 	 */
 	projectWebhookEventReleaseReleased: string
 	/**
+	 * W​i​k​i​ ​p​a​g​e​ ​c​r​e​a​t​e​d
+	 */
+	projectWebhookEventWikiPageCreated: string
+	/**
+	 * W​i​k​i​ ​p​a​g​e​ ​c​h​a​n​g​e​d
+	 */
+	projectWebhookEventWikiPageUpdated: string
+	/**
+	 * W​i​k​i​ ​p​a​g​e​ ​m​o​v​e​d
+	 */
+	projectWebhookEventWikiPageMoved: string
+	/**
+	 * W​i​k​i​ ​p​a​g​e​ ​d​e​l​e​t​e​d
+	 */
+	projectWebhookEventWikiPageDeleted: string
+	/**
+	 * W​i​k​i​ ​p​a​g​e​ ​r​e​s​t​o​r​e​d
+	 */
+	projectWebhookEventWikiPageRestored: string
+	/**
 	 * W​e​b​h​o​o​k​ ​a​d​d​r​e​s​s
 	 */
 	projectCodeWebhookAddress: string
@@ -29620,6 +29640,26 @@ export type TranslationFunctions = {
 	 * Release shipped
 	 */
 	projectWebhookEventReleaseReleased: () => LocalizedString
+	/**
+	 * Wiki page created
+	 */
+	projectWebhookEventWikiPageCreated: () => LocalizedString
+	/**
+	 * Wiki page changed
+	 */
+	projectWebhookEventWikiPageUpdated: () => LocalizedString
+	/**
+	 * Wiki page moved
+	 */
+	projectWebhookEventWikiPageMoved: () => LocalizedString
+	/**
+	 * Wiki page deleted
+	 */
+	projectWebhookEventWikiPageDeleted: () => LocalizedString
+	/**
+	 * Wiki page restored
+	 */
+	projectWebhookEventWikiPageRestored: () => LocalizedString
 	/**
 	 * Webhook address
 	 */

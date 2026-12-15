@@ -100,6 +100,29 @@ describe('ProjectWebhooks', () => {
     await expect.element(page.getByTestId('webhook-secret')).toHaveValue('whsec_abc');
   });
 
+  it('offers the wiki page events and sends the ones chosen', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('webhook-add').click();
+    await page.getByTestId('webhook-url').fill('https://example.com/hook');
+    await page.getByLabelText('Wiki page created').click();
+    await page.getByLabelText('Wiki page changed').click();
+    await expect.element(page.getByLabelText('Wiki page moved')).toBeVisible();
+    await expect.element(page.getByLabelText('Wiki page deleted')).toBeVisible();
+    await expect.element(page.getByLabelText('Wiki page restored')).toBeVisible();
+    await page.getByTestId('webhook-save').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(base, {
+        method: 'POST',
+        body: {
+          url: 'https://example.com/hook',
+          events: ['item.created', 'item.status_changed', 'wiki.page_created', 'wiki.page_updated'],
+        },
+      }),
+    );
+  });
+
   it('keeps the form from saving without an address or an event', async () => {
     setup();
 

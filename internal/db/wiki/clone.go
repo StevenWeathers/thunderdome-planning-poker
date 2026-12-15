@@ -136,5 +136,7 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 		}
 	}
 
+	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageCreated, cloneID, userID)
+
 	return cloneID, nil
 }
