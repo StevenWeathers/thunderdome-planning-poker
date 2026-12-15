@@ -68,8 +68,8 @@ const (
 
 type wikiShareTreeStub struct {
 	WikiDataSvc
-	askedPage  string
-	subpages   []bool
+	askedPage string
+	subpages  []bool
 }
 
 func (s *wikiShareTreeStub) GetSharedPage(_ context.Context, token string, pageID string) (*thunderdome.SharedWikiPage, error) {
