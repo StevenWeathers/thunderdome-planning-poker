@@ -14670,6 +14670,35 @@ type RootTranslation = {
 	 */
 	healthCheckShortcutSubmit: string
 	/**
+	 * N​e​x​t​ ​i​t​e​m
+	 */
+	roadmapShortcutNext: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​i​t​e​m
+	 */
+	roadmapShortcutPrevious: string
+	/**
+	 * C​h​a​n​g​e​ ​t​h​e​ ​i​t​e​m​'​s​ ​d​a​t​e​s​ ​o​n​ ​t​h​e​ ​t​i​m​e​l​i​n​e
+	 */
+	roadmapShortcutDates: string
+	/**
+	 * O​n​ ​a​ ​t​i​m​e​l​i​n​e​ ​b​a​r​,​ ​m​o​v​e​ ​i​t​ ​b​y​ ​a​ ​d​a​y
+	 */
+	roadmapShortcutMove: string
+	/**
+	 * O​n​ ​a​ ​t​i​m​e​l​i​n​e​ ​b​a​r​,​ ​c​h​a​n​g​e​ ​i​t​s​ ​e​n​d​ ​b​y​ ​a​ ​d​a​y
+	 */
+	roadmapShortcutEnd: string
+	/**
+	 * R​e​t​u​r​n​ ​f​r​o​m​ ​t​h​e​ ​t​i​m​e​l​i​n​e​ ​t​o​ ​t​h​e​ ​i​t​e​m
+	 */
+	roadmapShortcutBack: string
+	/**
+	 * S​h​o​w​ ​a​s​:​ ​{​v​i​e​w​}
+	 * @param {string} view
+	 */
+	roadmapShortcutView: RequiredParams<'view'>
+	/**
 	 * R​e​c​e​n​t​l​y​ ​o​p​e​n​e​d
 	 */
 	shortcutRecent: string
@@ -29769,6 +29798,34 @@ export type TranslationFunctions = {
 	 * Submit your response
 	 */
 	healthCheckShortcutSubmit: () => LocalizedString
+	/**
+	 * Next item
+	 */
+	roadmapShortcutNext: () => LocalizedString
+	/**
+	 * Previous item
+	 */
+	roadmapShortcutPrevious: () => LocalizedString
+	/**
+	 * Change the item's dates on the timeline
+	 */
+	roadmapShortcutDates: () => LocalizedString
+	/**
+	 * On a timeline bar, move it by a day
+	 */
+	roadmapShortcutMove: () => LocalizedString
+	/**
+	 * On a timeline bar, change its end by a day
+	 */
+	roadmapShortcutEnd: () => LocalizedString
+	/**
+	 * Return from the timeline to the item
+	 */
+	roadmapShortcutBack: () => LocalizedString
+	/**
+	 * Show as: {view}
+	 */
+	roadmapShortcutView: (arg: { view: string }) => LocalizedString
 	/**
 	 * Recently opened
 	 */

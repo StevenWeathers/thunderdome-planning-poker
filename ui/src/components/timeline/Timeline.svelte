@@ -223,6 +223,7 @@
               style="inset-inline-start: {shown.offset * pixels}px; width: {shown.length * pixels}px; min-width: 6px"
               aria-label="{bar.entry.label}, {bar.entry.title}"
               title={bar.entry.title}
+              data-row-id={bar.entry.id}
               data-testid="timeline-bar"
               onpointerdown={(event: PointerEvent) => pointerDown(event, bar.entry)}
               onpointermove={pointerMove}
@@ -316,6 +317,7 @@
               value={chosen[entry.id]?.start ?? ''}
               aria-label="{$LL.workItemStartDate()}: {entry.label}"
               onchange={(event: Event) => choose(entry, 'start', (event.currentTarget as HTMLInputElement).value)}
+              data-row-id={entry.id}
               data-testid="timeline-undated-start"
             />
             <input
@@ -325,6 +327,7 @@
               min={chosen[entry.id]?.start || undefined}
               aria-label="{$LL.workItemEndDate()}: {entry.label}"
               onchange={(event: Event) => choose(entry, 'end', (event.currentTarget as HTMLInputElement).value)}
+              data-row-id={entry.id}
               data-testid="timeline-undated-end"
             />
           {/if}
