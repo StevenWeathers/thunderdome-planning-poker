@@ -1875,3 +1875,67 @@ test.describe("Live work items in wiki pages", { tag: ["@project"] }, () => {
     await expect(wiki.body.getByTestId("wiki-item-table")).toContainText("No work items match.");
   });
 });
+
+test.describe("Blocks in wiki pages", { tag: ["@project"] }, () => {
+  test("a table of contents, child pages, columns, a date and a status are laid out, and can be added from the slash menu", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `b${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WB ${run}`, `wiki-blocks-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Blocks Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WBK', $1, $2) RETURNING id`,
+      [`Wiki Blocks ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const create = async (data: Record<string, unknown>) =>
+      (await (await page.request.post(`/api/projects/${projectId}/wiki/pages`, { data })).json())
+        .data.id;
+    const parent = await create({
+      title: "Plan",
+      bodyHtml:
+        "<p>{{toc}}</p><h2>Goals</h2><p>Due {{date:2026-12-15}} is {{status:green:Done}}</p><h2>Pages</h2><p>{{children}}</p>" +
+        "<p>{{columns}}</p><p>Left side</p><p>{{column}}</p><p>Right side</p><p>{{/columns}}</p>",
+    });
+    await create({ title: "Details", parentId: parent, bodyHtml: "<p>More</p>" });
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, parent);
+    await expect(wiki.body.getByTestId("wiki-toc-block")).toContainText("Goals");
+    await expect(wiki.body.getByTestId("wiki-toc-block")).toContainText("Pages");
+    await expect(wiki.body.getByTestId("wiki-date-chip")).toHaveAttribute("datetime", "2026-12-15");
+    await expect(wiki.body.getByTestId("wiki-status-chip")).toHaveText("Done");
+    await expect(wiki.body.getByTestId("wiki-children-block")).toContainText("Details");
+    await expect(wiki.body.getByTestId("wiki-column")).toHaveCount(2);
+    await expect(wiki.body).not.toContainText("{{");
+
+    // added from the slash menu while writing
+    await wiki.addPageButton.click();
+    await wiki.titleField.fill("Written");
+    await wiki.bodyField.click();
+    await page.keyboard.type("Ready ");
+    await page.getByTestId("rich-text-insert-block").selectOption("status");
+    await page.getByTestId("wiki-block-label").fill("Shipped");
+    await page.getByTestId("wiki-block-color").selectOption("green");
+    await page.getByTestId("wiki-block-apply").click();
+    await wiki.bodyField.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" on ");
+    await page.getByTestId("rich-text-insert-block").selectOption("date");
+    await page.getByTestId("wiki-block-date").fill("2027-01-02");
+    await page.getByTestId("wiki-block-apply").click();
+    await wiki.saveButton.click();
+    await expect(wiki.title).toHaveText("Written");
+    await expect(wiki.body.getByTestId("wiki-status-chip")).toHaveText("Shipped");
+    await expect(wiki.body.getByTestId("wiki-date-chip")).toHaveAttribute("datetime", "2027-01-02");
+  });
+});

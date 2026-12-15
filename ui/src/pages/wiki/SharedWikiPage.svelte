@@ -2,6 +2,7 @@
   import PageLayout from '../../components/PageLayout.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import PageContents from '../../components/wiki/PageContents.svelte';
+  import { hasBlock, renderWikiBlocks } from '../../components/wiki/wikiBlocks';
   import { COVER_COLORS } from '../../components/wiki/covers';
   import { appRoutes } from '../../config';
   import LL, { locale } from '../../i18n/i18n-svelte';
@@ -33,6 +34,12 @@
   let shared = $state.raw<SharedPage | null>(null);
   let missing = $state(false);
   let body = $state<HTMLDivElement>();
+  // the blocks of the page laid out as it is shown, and put back with it
+  $effect(() => {
+    if (body && shared?.bodyHtml) {
+      return renderWikiBlocks(body);
+    }
+  });
 
   // what is read again when the link moves to another page of the tree
   $effect(() => {
@@ -126,7 +133,9 @@
         <p class="mb-6 text-sm text-gray-500 dark:text-gray-400">
           {$LL.wikiShareUpdated({ date: new Date(shared.updatedAt).toLocaleDateString($locale) })}
         </p>
-        <PageContents root={body} html={shared.bodyHtml} />
+        {#if !hasBlock(shared.bodyHtml, 'toc')}
+          <PageContents root={body} html={shared.bodyHtml} />
+        {/if}
         <div bind:this={body}>
           <RichText html={shared.bodyHtml} testid="shared-wiki-body" />
         </div>

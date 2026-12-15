@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { embedWorkItems } from './workItemEmbeds';
+  import { renderWikiBlocks } from './wikiBlocks';
   import { linkPrintedPages, openFolds, printAnchor, type PrintComment, type PrintPage } from './wikiPrint';
   import LL from '../../i18n/i18n-svelte';
 
@@ -43,6 +44,7 @@
       }
       root!.querySelectorAll<HTMLElement>('[data-print-body]').forEach(body => {
         const shown = pages.find(page => page.id === body.dataset.printBody);
+        stops.push(renderWikiBlocks(body, { pages: [], pageId: shown?.id }));
         stops.push(
           embedWorkItems(body, shown?.items ?? [], {
             apiPrefix,

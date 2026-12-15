@@ -50,6 +50,7 @@ import {
   RichTextExtension,
 } from '@lexical/rich-text';
 import { $createCalloutNode, $isCalloutNode, CalloutImportRule, CalloutNode, type CalloutKind } from './calloutNode';
+import { inlineAt } from '../wiki/wikiBlocks';
 import {
   $createDetailsNode,
   $createSummaryNode,
@@ -812,6 +813,71 @@ export function createRichTextEditor(
           code.append($createTextNode(line));
         });
         code.select(0, 0);
+      });
+      editor.focus();
+    },
+    /** puts the lines in as paragraphs of their own after the block at the cursor, or at the end with no cursor */
+    insertBlockLines(lines: string[]) {
+      editor.update(() => {
+        const selection = $getSelection();
+        let block: LexicalNode | null = $isRangeSelection(selection) ? selection.anchor.getNode() : null;
+        let parent = block?.getParent() ?? null;
+        while (block && parent && !$isRootOrShadowRoot(parent)) {
+          block = parent;
+          parent = block.getParent();
+        }
+        const made = lines.map(line => {
+          const paragraph = $createParagraphNode();
+          if (line) {
+            paragraph.append($createTextNode(line));
+          }
+
+          return paragraph;
+        });
+        if (!block || $isRootOrShadowRoot(block)) {
+          $getRoot().append(...made);
+        } else if ($isParagraphNode(block) && block.getChildrenSize() === 0) {
+          block.replace(made[0]);
+          made.slice(1).reduce<LexicalNode>((after, next) => after.insertAfter(next) && next, made[0]);
+        } else {
+          made.reduce<LexicalNode>((after, next) => after.insertAfter(next) && next, block);
+        }
+        made[made.length - 1].selectEnd();
+      });
+      editor.focus();
+    },
+    /** the date or status the cursor is in or beside, as it is written, none when it isn't */
+    inlineBlockText(): string | null {
+      return editor.getEditorState().read(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection) || !selection.isCollapsed()) {
+          return null;
+        }
+        const anchor = selection.anchor;
+        const node = anchor.getNode();
+
+        return $isTextNode(node) ? (inlineAt(node.getTextContent(), anchor.offset)?.token ?? null) : null;
+      });
+    },
+    /** puts the text in at the cursor, in place of the date or status there if there is one */
+    setInlineBlock(text: string) {
+      editor.update(() => {
+        const selection = $getSelection();
+        if (!$isRangeSelection(selection)) {
+          $getRoot().selectEnd();
+        }
+        const now = $getSelection();
+        if ($isRangeSelection(now) && now.isCollapsed() && $isTextNode(now.anchor.getNode())) {
+          const node = now.anchor.getNode() as TextNode;
+          const found = inlineAt(node.getTextContent(), now.anchor.offset);
+          if (found) {
+            const value = node.getTextContent();
+            node.setTextContent(value.slice(0, found.start) + text + value.slice(found.end));
+            node.select(found.start + text.length, found.start + text.length);
+            return;
+          }
+        }
+        $insertNodes([$createTextNode(text)]);
       });
       editor.focus();
     },

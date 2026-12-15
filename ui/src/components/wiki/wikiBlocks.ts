@@ -1,0 +1,345 @@
+import { get } from 'svelte/store';
+import { LL, locale } from '../../i18n/i18n-svelte';
+import { sortedChildren } from './treeOrder';
+import type { TranslationFunctions } from '../../i18n/i18n-types';
+import type { WikiPageSummary } from '../../types/wiki';
+
+// Blocks a page can hold beyond its text. Each is written as plain text, a paragraph of its own or, for the inline
+// ones, a word among others, so that it is the same in the rich text editor, in Markdown and in history, and is laid
+// out when the page is shown:
+//   {{toc}}                      the headings of the page
+//   {{children}}                 the pages under the page
+//   {{columns}} … {{column}} … {{/columns}}   what lies between is set side by side
+//   {{date:2026-12-15}}          a date, shown in the reader's language
+//   {{status:green:Done}}        a coloured label
+
+export const STATUS_COLORS = ['gray', 'blue', 'green', 'yellow', 'red', 'purple'] as const;
+export type StatusColor = (typeof STATUS_COLORS)[number];
+
+/** the most columns a row of them has */
+export const MAX_COLUMNS = 3;
+
+/** the lines that make a row of the given number of empty columns */
+export function columnsBlock(count: number): string[] {
+  const lines = ['{{columns}}', ''];
+  for (let column = 1; column < Math.min(Math.max(count, 2), MAX_COLUMNS); column++) {
+    lines.push('{{column}}', '');
+  }
+  lines.push('{{/columns}}');
+
+  return lines;
+}
+
+export const dateToken = (date: Date) =>
+  `{{date:${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}}}`;
+
+export const statusToken = (color: StatusColor, label: string) => `{{status:${color}:${label}}}`;
+
+/** whether the page's text has a block that stands in for what the page shows below it anyway */
+export const hasBlock = (html: string | undefined, block: 'toc' | 'children') =>
+  !!html && html.includes(`{{${block}}}`);
+
+const INLINE = /\{\{(date|status):([^{}]{1,200})\}\}/g;
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export const statusClasses: Record<StatusColor, string> = {
+  gray: 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200',
+  blue: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+  green: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+  yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+  red: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+  purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+};
+
+export interface BlockContext {
+  /** the pages of the wiki, for the ones under the page; without them a list of those shows nothing */
+  pages?: WikiPageSummary[];
+  pageId?: string;
+  /** the address of the wiki, a page's is under it */
+  basePath?: string;
+}
+
+type Swap = { placed: Node[]; original: Node[] };
+
+const marker = (element: Element) => element.tagName === 'P' && element.textContent?.trim();
+
+/** the date as the reader's language writes it, none for one that isn't a date */
+function formatDate(text: string): string | null {
+  const parts = DATE.exec(text.trim());
+  if (!parts) {
+    return null;
+  }
+  const date = new Date(Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3])));
+  if (Number.isNaN(date.getTime()) || date.getUTCMonth() !== Number(parts[2]) - 1) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat(get(locale) || undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(date);
+}
+
+function tocBlock(root: HTMLElement, own: Node[]): HTMLElement {
+  const text = get(LL);
+  const nav = document.createElement('nav');
+  nav.className = 'not-prose my-3 rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600';
+  nav.setAttribute('aria-label', text.wikiContents());
+  nav.dataset.testid = 'wiki-toc-block';
+  const title = document.createElement('p');
+  title.className = 'font-semibold';
+  title.textContent = text.wikiContents();
+  const list = document.createElement('ul');
+  list.className = 'mt-1 space-y-1';
+  nav.append(title, list);
+
+  const found = [...root.querySelectorAll<HTMLHeadingElement>('h1, h2, h3, h4, h5, h6')].filter(
+    heading => heading.textContent?.trim() && !own.some(node => node.contains(heading)),
+  );
+  const top = Math.min(...found.map(heading => Number(heading.tagName[1])));
+  for (const heading of found) {
+    const item = document.createElement('li');
+    item.style.paddingInlineStart = `${Number(heading.tagName[1]) - top}rem`;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'break-words text-start text-blue-600 hover:underline dark:text-sky-400';
+    button.textContent = heading.textContent!.trim();
+    // the address is left alone, the router would take a change to it as going somewhere
+    button.onclick = () => {
+      for (let fold = heading.closest('details'); fold; fold = fold.parentElement?.closest('details') ?? null) {
+        fold.open = true;
+      }
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+    };
+    item.append(button);
+    list.append(item);
+  }
+  nav.hidden = !found.length;
+
+  return nav;
+}
+
+function childrenBlock(context: BlockContext): HTMLElement {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'not-prose my-3';
+  wrapper.dataset.testid = 'wiki-children-block';
+  const subpages = context.pages && context.pageId ? sortedChildren(context.pages, context.pageId) : [];
+  if (!subpages.length) {
+    wrapper.hidden = true;
+
+    return wrapper;
+  }
+  const list = document.createElement('ul');
+  for (const subpage of subpages) {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'break-words text-blue-600 hover:underline dark:text-sky-400';
+    link.href = `${context.basePath ?? ''}/${subpage.id}`;
+    link.textContent = `${subpage.icon ? `${subpage.icon} ` : ''}${subpage.title}`;
+    item.append(link);
+    list.append(item);
+  }
+  wrapper.append(list);
+
+  return wrapper;
+}
+
+/** the paragraphs from the opening of a row of columns to its end, which may be missing from a page edited by hand */
+function columnsBlocks(opening: Element): { nodes: Element[]; closing: Element } | null {
+  const nodes: Element[] = [];
+  for (let next = opening.nextElementSibling; next; next = next.nextElementSibling) {
+    if (marker(next) === '{{/columns}}') {
+      return { nodes, closing: next };
+    }
+    if (marker(next) === '{{columns}}') {
+      return null;
+    }
+    nodes.push(next);
+  }
+
+  return null;
+}
+
+function chip(token: RegExpExecArray): Node {
+  if (token[1] === 'date') {
+    const shown = formatDate(token[2]);
+    if (!shown) {
+      return document.createTextNode(token[0]);
+    }
+    const time = document.createElement('time');
+    time.dateTime = token[2].trim();
+    time.className = 'rounded bg-gray-100 px-1.5 py-0.5 text-sm dark:bg-gray-700';
+    time.dataset.testid = 'wiki-date-chip';
+    time.textContent = shown;
+
+    return time;
+  }
+  const split = token[2].indexOf(':');
+  const color = token[2].slice(0, split) as StatusColor;
+  const label = token[2].slice(split + 1).trim();
+  if (split < 0 || !label || !STATUS_COLORS.includes(color)) {
+    return document.createTextNode(token[0]);
+  }
+  const span = document.createElement('span');
+  span.className = `rounded px-2 py-0.5 text-sm font-medium ${statusClasses[color]}`;
+  span.dataset.testid = 'wiki-status-chip';
+  span.textContent = label;
+
+  return span;
+}
+
+/**
+ * Lays out the blocks of the page shown in root, and returns what puts the page back as it was. A block that can't be
+ * shown, such as a date that isn't one, stays as written.
+ */
+export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}): () => void {
+  const swaps: Swap[] = [];
+  const swap = (original: Node[], placed: Node[]) => {
+    original[0].before(...placed);
+    original.forEach(node => node.parentNode?.removeChild(node));
+    swaps.push({ placed, original });
+  };
+
+  // rows of columns first, since what they hold is laid out as the rest is
+  for (const opening of [...root.querySelectorAll('p')].filter(p => marker(p) === '{{columns}}')) {
+    if (!opening.isConnected) {
+      continue;
+    }
+    const found = columnsBlocks(opening);
+    if (!found) {
+      continue;
+    }
+    const cells: Element[][] = [[]];
+    for (const node of found.nodes) {
+      if (marker(node) === '{{column}}') {
+        cells.push([]);
+      } else {
+        cells[cells.length - 1].push(node);
+      }
+    }
+    if (cells.length < 2 || cells.length > MAX_COLUMNS) {
+      continue;
+    }
+    const row = document.createElement('div');
+    row.className = `my-3 grid grid-cols-1 gap-4 ${cells.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`;
+    row.dataset.testid = 'wiki-columns';
+    for (const cell of cells) {
+      const column = document.createElement('div');
+      column.className = 'min-w-0';
+      column.dataset.testid = 'wiki-column';
+      row.append(column);
+      // the nodes are the page's own, so they go back as they were
+      cell.forEach(node => column.append(node));
+    }
+    const original = [opening, ...found.nodes, found.closing];
+    // the nodes now sit in the columns, so they are put back from there
+    const anchor = document.createComment('');
+    opening.before(anchor);
+    opening.remove();
+    found.nodes.filter(node => marker(node) === '{{column}}').forEach(node => node.remove());
+    found.closing.replaceWith(row);
+    swaps.push({ placed: [anchor, row], original });
+  }
+
+  for (const paragraph of [...root.querySelectorAll('p')]) {
+    const text = marker(paragraph);
+    if (text === '{{toc}}') {
+      swap([paragraph], [tocBlock(root, [paragraph])]);
+    } else if (text === '{{children}}') {
+      swap([paragraph], [childrenBlock(context)]);
+    }
+  }
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: node =>
+      node.nodeValue?.includes('{{') && node.parentElement && !node.parentElement.closest('pre, code')
+        ? NodeFilter.FILTER_ACCEPT
+        : NodeFilter.FILTER_SKIP,
+  });
+  const texts: Text[] = [];
+  while (walker.nextNode()) {
+    texts.push(walker.currentNode as Text);
+  }
+  for (const node of texts) {
+    const value = node.nodeValue ?? '';
+    const parts: Node[] = [];
+    let last = 0;
+    let changed = false;
+    for (const token of value.matchAll(INLINE)) {
+      const made = chip(token as RegExpExecArray);
+      if (made.nodeType === Node.TEXT_NODE) {
+        continue;
+      }
+      parts.push(document.createTextNode(value.slice(last, token.index)), made);
+      last = token.index + token[0].length;
+      changed = true;
+    }
+    if (changed) {
+      parts.push(document.createTextNode(value.slice(last)));
+      swap([node], parts);
+    }
+  }
+
+  return () => {
+    for (const { placed, original } of swaps.reverse()) {
+      const anchor = placed.find(node => node.isConnected);
+      if (!anchor) {
+        continue;
+      }
+      // what the columns held is back among the page's own nodes before they are taken out
+      anchor.before(...original);
+      placed.forEach(node => node.parentNode?.removeChild(node));
+    }
+  };
+}
+
+export type BlockChoice = {
+  id: string;
+  /** what typing / finds it by, besides its label */
+  keyword: string;
+  label: string;
+  /** the paragraphs of a block that stands alone */
+  lines?: () => string[];
+  /** a block that stands among words, which is made, or changed, in a dialog */
+  dialog?: 'date' | 'status';
+};
+
+/** what a writer can add, in the words of their language */
+export function blockChoices(text: TranslationFunctions): BlockChoice[] {
+  return [
+    { id: 'toc', keyword: 'toc', label: text.wikiContents(), lines: () => ['{{toc}}'] },
+    { id: 'children', keyword: 'children', label: text.wikiSubpages(), lines: () => ['{{children}}'] },
+    { id: 'columns-2', keyword: 'columns', label: text.wikiBlockColumnsTwo(), lines: () => columnsBlock(2) },
+    { id: 'columns-3', keyword: 'columns', label: text.wikiBlockColumnsThree(), lines: () => columnsBlock(3) },
+    { id: 'date', keyword: 'date', label: text.wikiBlockDate(), dialog: 'date' },
+    { id: 'status', keyword: 'status', label: text.workItemStatus(), dialog: 'status' },
+  ];
+}
+
+export type InlineBlock = { kind: 'date'; date: string } | { kind: 'status'; color: StatusColor; label: string };
+
+/** what an inline block written as text holds, none for anything that isn't one that shows */
+export function parseInline(token: string): InlineBlock | null {
+  const found = /^\{\{(date|status):([^{}]{1,200})\}\}$/.exec(token.trim());
+  if (!found) {
+    return null;
+  }
+  if (found[1] === 'date') {
+    return formatDate(found[2]) ? { kind: 'date', date: found[2].trim() } : null;
+  }
+  const split = found[2].indexOf(':');
+  const color = found[2].slice(0, split) as StatusColor;
+  const label = found[2].slice(split + 1).trim();
+
+  return split >= 0 && label && STATUS_COLORS.includes(color) ? { kind: 'status', color, label } : null;
+}
+
+/** the inline block in the text that the offset is inside of, with where it is */
+export function inlineAt(text: string, offset: number): { start: number; end: number; token: string } | null {
+  for (const found of text.matchAll(INLINE)) {
+    if (offset > found.index && offset < found.index + found[0].length) {
+      return { start: found.index, end: found.index + found[0].length, token: found[0] };
+    }
+  }
+
+  return null;
+}
