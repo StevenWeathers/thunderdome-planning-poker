@@ -3627,6 +3627,7 @@ const es: Translation = {
   definitionConfirmOverride:
     '{message:string} Como administrador del proyecto puede anularlo. ¿Continuar de todos modos?',
   definitionBlocked: '{message:string} Márquelos primero o pida a un administrador del proyecto que lo anule.',
+  definitionContinue: 'Continuar de todos modos',
   workItemChecklistLimit: 'Una lista de verificación tiene como máximo {max:number} entradas',
   workItemChecklistTooLong: 'Una entrada tiene como máximo {max:number} caracteres',
   workItemChecklistError: 'No se pudo cambiar la lista de verificación',

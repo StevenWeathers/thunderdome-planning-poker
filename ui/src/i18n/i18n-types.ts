@@ -14338,6 +14338,10 @@ type RootTranslation = {
 	 */
 	definitionBlocked: RequiredParams<'message'>
 	/**
+	 * C​o​n​t​i​n​u​e​ ​a​n​y​w​a​y
+	 */
+	definitionContinue: string
+	/**
 	 * A​ ​c​h​e​c​k​l​i​s​t​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​e​n​t​r​i​e​s
 	 * @param {number} max
 	 */
@@ -30529,6 +30533,10 @@ export type TranslationFunctions = {
 	 * {message} Tick them first, or ask a project admin to override.
 	 */
 	definitionBlocked: (arg: { message: string }) => LocalizedString
+	/**
+	 * Continue anyway
+	 */
+	definitionContinue: () => LocalizedString
 	/**
 	 * A checklist has at most {max} entries
 	 */

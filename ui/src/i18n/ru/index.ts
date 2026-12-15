@@ -3612,6 +3612,7 @@ const ru: Translation = {
   definitionConfirmWarn: '{message:string} Всё равно продолжить?',
   definitionConfirmOverride: '{message:string} Как администратор проекта вы можете это отменить. Всё равно продолжить?',
   definitionBlocked: '{message:string} Сначала отметьте их или попросите администратора проекта отменить запрет.',
+  definitionContinue: 'Всё равно продолжить',
   workItemChecklistLimit: 'В чек-листе не больше {max:number} пунктов',
   workItemChecklistTooLong: 'В пункте не больше {max:number} символов',
   workItemChecklistError: 'Не удалось изменить чек-лист',

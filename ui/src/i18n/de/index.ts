@@ -3656,6 +3656,7 @@ const de: Translation = {
   definitionConfirmOverride: '{message:string} Als Projektadmin können Sie dies übergehen. Trotzdem fortfahren?',
   definitionBlocked:
     '{message:string} Haken Sie sie zuerst ab oder bitten Sie einen Projektadmin, die Sperre aufzuheben.',
+  definitionContinue: 'Trotzdem fortfahren',
   workItemChecklistLimit: 'Eine Checkliste hat höchstens {max:number} Einträge',
   workItemChecklistTooLong: 'Ein Eintrag hat höchstens {max:number} Zeichen',
   workItemChecklistError: 'Die Checkliste konnte nicht geändert werden',

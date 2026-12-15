@@ -3655,6 +3655,7 @@ const fr: Translation = {
   definitionConfirmOverride:
     '{message:string} En tant qu’administrateur du projet, vous pouvez passer outre. Continuer quand même ?',
   definitionBlocked: '{message:string} Cochez-les d’abord, ou demandez à un administrateur du projet de passer outre.',
+  definitionContinue: 'Continuer quand même',
   workItemChecklistLimit: 'Une liste de contrôle compte au plus {max:number} éléments',
   workItemChecklistTooLong: 'Un élément compte au plus {max:number} caractères',
   workItemChecklistError: "La liste de contrôle n'a pas pu être modifiée",

@@ -3638,6 +3638,7 @@ const it: Translation = {
   definitionConfirmWarn: '{message:string} Continuare comunque?',
   definitionConfirmOverride: '{message:string} Come amministratore del progetto puoi ignorarlo. Continuare comunque?',
   definitionBlocked: '{message:string} Spuntali prima, oppure chiedi a un amministratore del progetto di ignorarlo.',
+  definitionContinue: 'Continua comunque',
   workItemChecklistLimit: 'Una checklist ha al massimo {max:number} voci',
   workItemChecklistTooLong: 'Una voce ha al massimo {max:number} caratteri',
   workItemChecklistError: 'Non è stato possibile modificare la checklist',

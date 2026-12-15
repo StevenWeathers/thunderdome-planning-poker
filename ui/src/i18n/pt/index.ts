@@ -3624,6 +3624,7 @@ const pt: Translation = {
   definitionConfirmOverride:
     '{message:string} Como administrador do projeto, você pode ignorar isso. Continuar mesmo assim?',
   definitionBlocked: '{message:string} Marque-os primeiro ou peça a um administrador do projeto para ignorar.',
+  definitionContinue: 'Continuar mesmo assim',
   workItemChecklistLimit: 'Uma lista de verificação tem no máximo {max:number} itens',
   workItemChecklistTooLong: 'Um item tem no máximo {max:number} caracteres',
   workItemChecklistError: 'Não foi possível alterar a lista de verificação',

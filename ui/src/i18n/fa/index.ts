@@ -3586,6 +3586,7 @@ const fa: Translation = {
   definitionConfirmWarn: '{message:string} باز هم ادامه می‌دهید؟',
   definitionConfirmOverride: '{message:string} به‌عنوان مدیر پروژه می‌توانید این را نادیده بگیرید. باز هم ادامه می‌دهید؟',
   definitionBlocked: '{message:string} ابتدا آن‌ها را تیک بزنید یا از مدیر پروژه بخواهید آن را نادیده بگیرد.',
+  definitionContinue: 'ادامه به هر حال',
   workItemChecklistLimit: 'یک فهرست بررسی حداکثر {max:number} مورد دارد',
   workItemChecklistTooLong: 'هر مورد حداکثر {max:number} نویسه دارد',
   workItemChecklistError: 'فهرست بررسی تغییر نکرد',

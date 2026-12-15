@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { get } from 'svelte/store';
 import { describe, expect, it, vi } from 'vitest';
 import ItemWorkflowSettings from './ItemWorkflowSettings.svelte';
+import { definitionOverrideRequest } from './definitionOverride';
 import { canMoveStatus, parseDefinitionUnmet, sendWithDefinitionOverride, workflowErrorMessage } from './itemLookups';
 import LL from '../../i18n/i18n-svelte';
 import { rememberCustomFields } from './customFields';
@@ -300,10 +301,24 @@ describe('definition of done rules', () => {
     expect(workflowErrorMessage('ITEM_DEFINITION_UNMET:ready:block:1', text)).toContain('ask a project admin');
   });
 
+  /** answers the question the modal would be asked, counting how often it was */
+  function answerWith(goAhead: boolean) {
+    definitionOverrideRequest.set(null);
+    const asked = vi.fn();
+    const stop = definitionOverrideRequest.subscribe(request => {
+      if (request) {
+        asked();
+        request.resolve(goAhead);
+      }
+    });
+
+    return Object.assign(asked, { stop });
+  }
+
   const refused = (code: string) => [new Error(), { clone: () => ({ json: () => Promise.resolve({ error: code }) }) }];
 
   it('sends again going past a warning once the person confirms', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirm = answerWith(true);
     const send = vi
       .fn()
       .mockRejectedValueOnce(refused('ITEM_DEFINITION_UNMET:done:warn:2'))
@@ -313,22 +328,22 @@ describe('definition of done rules', () => {
 
     expect(send).toHaveBeenLastCalledWith({ 'X-Definition-Override': 'true' });
     expect(confirm).toHaveBeenCalledOnce();
-    confirm.mockRestore();
+    confirm.stop();
   });
 
   it('leaves it be when the person declines', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const confirm = answerWith(false);
     const error = refused('ITEM_DEFINITION_UNMET:done:warn:2');
     const send = vi.fn().mockRejectedValue(error);
 
     await expect(sendWithDefinitionOverride(send, false, text)).rejects.toBe(error);
 
     expect(send).toHaveBeenCalledOnce();
-    confirm.mockRestore();
+    confirm.stop();
   });
 
   it('only lets an admin go past a block', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const confirm = answerWith(true);
     const error = refused('ITEM_DEFINITION_UNMET:done:block:2');
 
     await expect(sendWithDefinitionOverride(vi.fn().mockRejectedValue(error), false, text)).rejects.toBe(error);
@@ -337,6 +352,6 @@ describe('definition of done rules', () => {
     const send = vi.fn().mockRejectedValueOnce(error).mockResolvedValueOnce('moved');
     await expect(sendWithDefinitionOverride(send, true, text)).resolves.toBe('moved');
     expect(confirm).toHaveBeenCalledOnce();
-    confirm.mockRestore();
+    confirm.stop();
   });
 });

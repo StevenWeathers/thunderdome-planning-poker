@@ -3598,6 +3598,7 @@ const en: BaseTranslation = {
   definitionConfirmWarn: '{message:string} Continue anyway?',
   definitionConfirmOverride: '{message:string} As a project admin you can override this. Continue anyway?',
   definitionBlocked: '{message:string} Tick them first, or ask a project admin to override.',
+  definitionContinue: 'Continue anyway',
   workItemChecklistLimit: 'A checklist has at most {max:number} entries',
   workItemChecklistTooLong: 'An entry has at most {max:number} characters',
   workItemChecklistError: 'The checklist could not be changed',
