@@ -8030,6 +8030,14 @@ definitions:
         type: string
       position:
         type: integer
+      readOnly:
+        description: ReadOnly is whether the reader may read the page but not change
+          it, as it is restricted
+        type: boolean
+      restricted:
+        description: Restricted is whether the page limits who can read it or change
+          it, by itself or by a page above it
+        type: boolean
       reviewBy:
         description: ReviewBy is the day the page is to be reviewed by, empty for
           none
@@ -8102,6 +8110,14 @@ definitions:
         type: string
       position:
         type: integer
+      readOnly:
+        description: ReadOnly is whether the reader may read the page but not change
+          it, as it is restricted
+        type: boolean
+      restricted:
+        description: Restricted is whether the page limits who can read it or change
+          it, by itself or by a page above it
+        type: boolean
       reviewOverdue:
         description: ReviewOverdue is whether the date the page is to be reviewed
           by has passed
@@ -8190,6 +8206,58 @@ definitions:
         type: boolean
       title:
         type: string
+    type: object
+  thunderdome.WikiRestriction:
+    properties:
+      editRestricted:
+        description: EditRestricted is whether only the people listed who can edit,
+          the page's owner and admins can change it
+        type: boolean
+      inherited:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WikiPageLink'
+        description: Inherited is the page above this one that restricts it, which
+          this one can only narrow, empty when none does
+      people:
+        items:
+          $ref: '#/definitions/thunderdome.WikiRestrictionPerson'
+        type: array
+      readRestricted:
+        description: ReadRestricted is whether only the people listed, the page's
+          owner and admins can read the page
+        type: boolean
+    type: object
+  thunderdome.WikiRestrictionInput:
+    properties:
+      editRestricted:
+        type: boolean
+      people:
+        description: People are those let in, and who can change the page
+        items:
+          $ref: '#/definitions/thunderdome.WikiRestrictionPersonInput'
+        maxItems: 100
+        type: array
+      readRestricted:
+        type: boolean
+    type: object
+  thunderdome.WikiRestrictionPerson:
+    properties:
+      canEdit:
+        description: CanEdit lets them change the page, not only read it
+        type: boolean
+      name:
+        type: string
+      userId:
+        type: string
+    type: object
+  thunderdome.WikiRestrictionPersonInput:
+    properties:
+      canEdit:
+        type: boolean
+      userId:
+        type: string
+    required:
+    - userId
     type: object
   thunderdome.WikiSearchResult:
     properties:
@@ -21890,6 +21958,116 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/restriction:
+    get:
+      description: |-
+        gets whether only some can read or change a page, and who they are. The page is also held to the
+        restrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of
+        the wiki's owner can always read and change it.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Restriction
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        limits who can read a page, or who can change it, to the people listed along with its owner and the
+        admins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A
+        page that can't be read by someone is not found by them, in the page tree, search, changes, notices or
+        anywhere else. Restricting who can read a page ends its public link and those of the pages below it,
+        and a restricted page can't be given one, or be made a template. Sending a restricted page to another
+        wiki takes its restriction with it, and a page restricted by one above it can't be sent. The people
+        must be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,
+        lifting one doesn't. Admins of the owner and the page's owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: who the page is restricted to
+        in: body
+        name: restriction
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiRestrictionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restrict Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/review:
     put:
       consumes:
@@ -32888,6 +33066,108 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/restriction:
+    get:
+      description: |-
+        gets whether only some can read or change a page, and who they are. The page is also held to the
+        restrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of
+        the wiki's owner can always read and change it.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Restriction
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        limits who can read a page, or who can change it, to the people listed along with its owner and the
+        admins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A
+        page that can't be read by someone is not found by them, in the page tree, search, changes, notices or
+        anywhere else. Restricting who can read a page ends its public link and those of the pages below it,
+        and a restricted page can't be given one, or be made a template. Sending a restricted page to another
+        wiki takes its restriction with it, and a page restricted by one above it can't be sent. The people
+        must be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,
+        lifting one doesn't. Admins of the owner and the page's owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: who the page is restricted to
+        in: body
+        name: restriction
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiRestrictionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restrict Wiki Page
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/review:
@@ -45099,6 +45379,108 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/restriction:
+    get:
+      description: |-
+        gets whether only some can read or change a page, and who they are. The page is also held to the
+        restrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of
+        the wiki's owner can always read and change it.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Restriction
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        limits who can read a page, or who can change it, to the people listed along with its owner and the
+        admins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A
+        page that can't be read by someone is not found by them, in the page tree, search, changes, notices or
+        anywhere else. Restricting who can read a page ends its public link and those of the pages below it,
+        and a restricted page can't be given one, or be made a template. Sending a restricted page to another
+        wiki takes its restriction with it, and a page restricted by one above it can't be sent. The people
+        must be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,
+        lifting one doesn't. Admins of the owner and the page's owner only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: who the page is restricted to
+        in: body
+        name: restriction
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiRestrictionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restrict Wiki Page
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/review:
     put:
       consumes:
@@ -56104,6 +56486,108 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Move Wiki Page
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/restriction:
+    get:
+      description: |-
+        gets whether only some can read or change a page, and who they are. The page is also held to the
+        restrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of
+        the wiki's owner can always read and change it.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Page Restriction
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        limits who can read a page, or who can change it, to the people listed along with its owner and the
+        admins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A
+        page that can't be read by someone is not found by them, in the page tree, search, changes, notices or
+        anywhere else. Restricting who can read a page ends its public link and those of the pages below it,
+        and a restricted page can't be given one, or be made a template. Sending a restricted page to another
+        wiki takes its restriction with it, and a page restricted by one above it can't be sent. The people
+        must be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,
+        lifting one doesn't. Admins of the owner and the page's owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: who the page is restricted to
+        in: body
+        name: restriction
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.WikiRestrictionInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRestriction'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restrict Wiki Page
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/review:

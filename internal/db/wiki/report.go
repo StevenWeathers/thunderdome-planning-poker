@@ -39,6 +39,10 @@ func (s *Service) ReportPages(ctx context.Context, wikiID string, query thunderd
 		conditions = append(conditions, fmt.Sprintf("COALESCE(p.owner_id, p.created_by)::text = $%d", len(args)))
 	}
 
+	visible, visibleArgs := accessOf(ctx).can("p", false, len(args)+1)
+	conditions = append(conditions, visible)
+	args = append(args, visibleArgs...)
+
 	limit := query.Limit
 	if limit <= 0 || limit > thunderdome.WikiMaxReportPages {
 		limit = thunderdome.WikiMaxReportPages

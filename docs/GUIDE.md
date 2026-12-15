@@ -1643,6 +1643,22 @@ organization, department, team and project has one of its own. It is new and sti
   pages** and visitors also get the tree below the page, to move between its pages, and nothing above or outside it:
   pages added under it later are included, pages moved out or deleted stop being served, and links in them to other
   pages of the wiki show as plain text. **Stop sharing** ends all of it, and a new link keeps no earlier choice.
+- Limit who can read or change a page with **Restrictions** in its **More actions** menu, for the page's owner and the
+  admins of the wiki's owner. Choose to let only the people you pick read it, and separately only the people you pick
+  change it (**Edit** beside a name lets that person change the page, not only read it). The pages below it are held to
+  it too, and can narrow it further but not open it up again; the page shows which page above it restricts it. The
+  page's owner and the admins of the wiki's owner, global admins included, can always read and change it. Someone who
+  can't read a page does not find it: it is missing from the page tree, search, recent changes and their authors, the
+  home page and pins, favorites, watches, recent pages, work item links, backlinks, reports, included pages,
+  notifications and emails, exports, MCP, versions, comments and the trash, and asking for it by address says it is not
+  found. Someone who may read but not change a page sees it marked, without **Edit**, and can still comment. Restricting
+  who can read a page ends its public link and those of the pages below it, and such a page can't be given one, saved
+  as a template, or have webhook events sent about it. Copying a restricted page, with **Clone** or **Send to**, keeps
+  its restriction and lets in the person who copied it; a page restricted by one above it can't be sent to another wiki,
+  and a copy of a page leaves out the restricted pages below it that its copier can't read. Deleting a page, or moving it to another wiki,
+  needs the right to change every page below it. Setting a restriction needs a subscription where the instance requires
+  one, lifting one doesn't. Images and files are kept per wiki and are served by their unguessable address to anyone who
+  can open the wiki, whichever page shows them.
 - Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
   delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.

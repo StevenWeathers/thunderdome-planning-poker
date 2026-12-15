@@ -20941,6 +20941,168 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/restriction": {
+            "get": {
+                "description": "gets whether only some can read or change a page, and who they are. The page is also held to the\nrestrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of\nthe wiki's owner can always read and change it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Restriction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "limits who can read a page, or who can change it, to the people listed along with its owner and the\nadmins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A\npage that can't be read by someone is not found by them, in the page tree, search, changes, notices or\nanywhere else. Restricting who can read a page ends its public link and those of the pages below it,\nand a restricted page can't be given one, or be made a template. Sending a restricted page to another\nwiki takes its restriction with it, and a page restricted by one above it can't be sent. The people\nmust be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,\nlifting one doesn't. Admins of the owner and the page's owner only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Restrict Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "who the page is restricted to",
+                        "name": "restriction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.WikiRestrictionInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/review": {
             "put": {
                 "description": "sets the day the page is to be reviewed by, or takes it away when empty. The page shows when it is\noverdue, and its owner is told when the day comes. Viewers can't.",
@@ -38284,6 +38446,156 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/pages/{pageId}/restriction": {
+            "get": {
+                "description": "gets whether only some can read or change a page, and who they are. The page is also held to the\nrestrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of\nthe wiki's owner can always read and change it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Restriction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "limits who can read a page, or who can change it, to the people listed along with its owner and the\nadmins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A\npage that can't be read by someone is not found by them, in the page tree, search, changes, notices or\nanywhere else. Restricting who can read a page ends its public link and those of the pages below it,\nand a restricted page can't be given one, or be made a template. Sending a restricted page to another\nwiki takes its restriction with it, and a page restricted by one above it can't be sent. The people\nmust be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,\nlifting one doesn't. Admins of the owner and the page's owner only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Restrict Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "who the page is restricted to",
+                        "name": "restriction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.WikiRestrictionInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -57301,6 +57613,156 @@
                 ]
             }
         },
+        "/projects/{projectId}/wiki/pages/{pageId}/restriction": {
+            "get": {
+                "description": "gets whether only some can read or change a page, and who they are. The page is also held to the\nrestrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of\nthe wiki's owner can always read and change it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Restriction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "limits who can read a page, or who can change it, to the people listed along with its owner and the\nadmins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A\npage that can't be read by someone is not found by them, in the page tree, search, changes, notices or\nanywhere else. Restricting who can read a page ends its public link and those of the pages below it,\nand a restricted page can't be given one, or be made a template. Sending a restricted page to another\nwiki takes its restriction with it, and a page restricted by one above it can't be sent. The people\nmust be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,\nlifting one doesn't. Admins of the owner and the page's owner only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Restrict Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "who the page is restricted to",
+                        "name": "restriction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.WikiRestrictionInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/pages/{pageId}/review": {
             "put": {
                 "description": "sets the day the page is to be reviewed by, or takes it away when empty. The page shows when it is\noverdue, and its owner is told when the day comes. Viewers can't.",
@@ -74684,6 +75146,156 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/pages/{pageId}/restriction": {
+            "get": {
+                "description": "gets whether only some can read or change a page, and who they are. The page is also held to the\nrestrictions of the pages above it, the nearest of which is given as inherited. Its owner and the admins of\nthe wiki's owner can always read and change it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Restriction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "limits who can read a page, or who can change it, to the people listed along with its owner and the\nadmins of the wiki's owner. The pages below it are held to it too, and can only narrow it further. A\npage that can't be read by someone is not found by them, in the page tree, search, changes, notices or\nanywhere else. Restricting who can read a page ends its public link and those of the pages below it,\nand a restricted page can't be given one, or be made a template. Sending a restricted page to another\nwiki takes its restriction with it, and a page restricted by one above it can't be sent. The people\nmust be able to read the wiki. Setting a restriction needs a subscription when subscriptions are on,\nlifting one doesn't. Admins of the owner and the page's owner only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Restrict Wiki Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "who the page is restricted to",
+                        "name": "restriction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.WikiRestrictionInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiRestriction"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -93023,6 +93635,14 @@
                 "position": {
                     "type": "integer"
                 },
+                "readOnly": {
+                    "description": "ReadOnly is whether the reader may read the page but not change it, as it is restricted",
+                    "type": "boolean"
+                },
+                "restricted": {
+                    "description": "Restricted is whether the page limits who can read it or change it, by itself or by a page above it",
+                    "type": "boolean"
+                },
                 "reviewBy": {
                     "description": "ReviewBy is the day the page is to be reviewed by, empty for none",
                     "type": "string"
@@ -93117,6 +93737,14 @@
                 },
                 "position": {
                     "type": "integer"
+                },
+                "readOnly": {
+                    "description": "ReadOnly is whether the reader may read the page but not change it, as it is restricted",
+                    "type": "boolean"
+                },
+                "restricted": {
+                    "description": "Restricted is whether the page limits who can read it or change it, by itself or by a page above it",
+                    "type": "boolean"
                 },
                 "reviewOverdue": {
                     "description": "ReviewOverdue is whether the date the page is to be reviewed by has passed",
@@ -93244,6 +93872,81 @@
                     "type": "boolean"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiRestriction": {
+            "type": "object",
+            "properties": {
+                "editRestricted": {
+                    "description": "EditRestricted is whether only the people listed who can edit, the page's owner and admins can change it",
+                    "type": "boolean"
+                },
+                "inherited": {
+                    "description": "Inherited is the page above this one that restricts it, which this one can only narrow, empty when none does",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.WikiPageLink"
+                        }
+                    ]
+                },
+                "people": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiRestrictionPerson"
+                    }
+                },
+                "readRestricted": {
+                    "description": "ReadRestricted is whether only the people listed, the page's owner and admins can read the page",
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.WikiRestrictionInput": {
+            "type": "object",
+            "properties": {
+                "editRestricted": {
+                    "type": "boolean"
+                },
+                "people": {
+                    "description": "People are those let in, and who can change the page",
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiRestrictionPersonInput"
+                    }
+                },
+                "readRestricted": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.WikiRestrictionPerson": {
+            "type": "object",
+            "properties": {
+                "canEdit": {
+                    "description": "CanEdit lets them change the page, not only read it",
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiRestrictionPersonInput": {
+            "type": "object",
+            "required": [
+                "userId"
+            ],
+            "properties": {
+                "canEdit": {
+                    "type": "boolean"
+                },
+                "userId": {
                     "type": "string"
                 }
             }

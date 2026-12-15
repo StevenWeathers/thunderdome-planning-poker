@@ -3,6 +3,7 @@
   import { ArrowDown, ArrowUp, ImagePlus,
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
+    Lock,
     Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
@@ -15,6 +16,7 @@
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
+  import WikiRestriction from './WikiRestriction.svelte';
   import WikiPageDetails from './WikiPageDetails.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
   import { neighbour, treeOrder } from './treeOrder';
@@ -137,6 +139,7 @@
   let history = $state(false);
   // whether the public link of the page is being managed
   let sharing = $state(false);
+  let restricting = $state(false);
   // whether a place for the page, or a copy of it, is being chosen
   let choosingPlace = $state(false);
   // the pages being laid out for print, and whether the browser's own print asked for them, which then closes them
@@ -323,7 +326,11 @@
 
   const siblings = $derived(pages?.filter(other => other.parentId === page?.parentId) ?? []);
   const index = $derived(siblings.findIndex(other => other.id === page?.id));
-  const canDelete = $derived(canWrite && (isAdmin || page?.createdById === $user.id));
+  // a page restricted to those who can change it is still read by the rest
+  const writable = $derived(canWrite && !page?.readOnly);
+  // restricting is for the admins and the page's owner
+  const canRestrict = $derived(writable && (isAdmin || page?.ownerId === $user.id));
+  const canDelete = $derived(writable && (isAdmin || page?.createdById === $user.id));
 
   const data = (path: string, options?: Parameters<ApiClient>[1]) =>
     xfetch(path, options).then(res => res.json().then((result: any) => result.data));
@@ -1057,7 +1064,7 @@
 
   const moreActions = $derived([
     ...watchActions,
-    ...(canWrite
+    ...(writable
       ? [{ label: $LL.wikiLook(), icon: ImagePlus, testId: 'wiki-look', onclick: () => (dressing = !dressing) }]
       : []),
     ...(isAdmin
@@ -1068,6 +1075,16 @@
           isHome
             ? { label: $LL.wikiClearHome(), icon: House, testId: 'wiki-clear-home', onclick: () => setHome(false) }
             : { label: $LL.wikiSetHome(), icon: House, testId: 'wiki-set-home', onclick: () => setHome(true) },
+        ]
+      : []),
+    ...(canRestrict
+      ? [
+          {
+            label: $LL.wikiRestrictions(),
+            icon: Lock,
+            testId: 'wiki-restrictions',
+            onclick: () => (restricting = true),
+          },
         ]
       : []),
     ...(isAdmin && AppConfig.FeatureWikiPublicLinks
@@ -1118,7 +1135,7 @@
 
 <WikiShortcuts
   hasPage={!!page && !inTrash && !atChanges}
-  {canWrite}
+  canWrite={writable}
   writing={form !== null}
   canSave={form !== null && !theirs && !saving && !uploading && !!title.trim()}
   watching={page && watches ? page.id in watches : null}
@@ -1429,9 +1446,21 @@
       {#if pages}
         <WikiBreadcrumbs {pages} pageId={page.id} {basePath} />
       {/if}
+      {#if canWrite && page.readOnly}
+        <p class="mb-2 text-sm text-gray-600 dark:text-gray-400" role="status" data-testid="wiki-page-read-only">
+          {$LL.wikiRestrictionReadOnly()}
+        </p>
+      {/if}
       <div class="mb-2 flex flex-wrap items-start justify-between gap-2">
         <h2 class="min-w-0 break-words text-3xl font-semibold dark:text-white" data-testid="wiki-page-title">
           {#if page.icon}<span class="me-2" aria-hidden="true">{page.icon}</span>{/if}{page.title}
+          {#if page.restricted}
+            <Lock
+              class="ms-2 inline h-5 w-5 text-gray-500 dark:text-gray-400"
+              aria-label={$LL.wikiRestricted()}
+              data-testid="wiki-page-restricted"
+            />
+          {/if}
         </h2>
         <div class="flex flex-wrap items-center gap-1">
           {#if favorites}
@@ -1447,7 +1476,7 @@
               <Star class="h-4 w-4" fill={marked ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
           {/if}
-          {#if canWrite}
+          {#if writable}
             <HollowButton onClick={() => addPage(page!.id)} testid="wiki-add-subpage">
               {$LL.wikiAddSubpage()}
             </HollowButton>
@@ -1470,7 +1499,7 @@
             actions={moreActions}
           />
           <HollowButton onClick={() => (history = true)} testid="wiki-history-open">{$LL.wikiHistory()}</HollowButton>
-          {#if canWrite}
+          {#if writable}
             <SolidButton onClick={edit} testid="wiki-edit">{$LL.edit()}</SolidButton>
           {/if}
         </div>
@@ -1502,7 +1531,7 @@
               : $LL.wikiReviewDue({ date: page.reviewBy })}
           </span>
         {/if}
-        {#if canWrite}
+        {#if writable}
           <button
             type="button"
             class="text-blue-600 hover:underline dark:text-sky-400"
@@ -1564,6 +1593,19 @@
             loadPages();
           }}
           onClose={() => (editingDetails = false)}
+        />
+      {/if}
+      {#if restricting}
+        <WikiRestriction
+          path="{pagesPath}/{page.id}/restriction"
+          peoplePath="{apiPrefix}/wiki/mentionable"
+          {xfetch}
+          {notifications}
+          onChange={restricted => {
+            page = page && { ...page, restricted };
+            loadPages();
+          }}
+          toggleClose={() => (restricting = false)}
         />
       {/if}
       {#if sharing}

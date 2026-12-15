@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -70,12 +71,13 @@ func projectAudience(users string, userID string, ref string) string {
 }
 
 // wikiAudience is everyone who can read the page's wiki, and admins, unless the page is in the trash or its project
-// is archived
+// is archived, and who can read the page, which may be restricted
 func wikiAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki r ON r.id = wp.wiki_id
 		WHERE wp.id = ` + ref + ` AND wp.deleted_at IS NULL
 		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
-		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `)
+		AND (` + users + `.type = 'ADMIN' OR ` + access.Can("wp", false, userID, "FALSE") + `))`
 }
 
 // wikiTrashAudience is wikiAudience for a page that was deleted: those who could read it, as it is in the trash
@@ -83,7 +85,8 @@ func wikiTrashAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki r ON r.id = wp.wiki_id
 		WHERE wp.id = ` + ref + `
 		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
-		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `)
+		AND (` + users + `.type = 'ADMIN' OR ` + access.Can("wp", false, userID, "FALSE") + `))`
 }
 
 // wikiNoticeAudience is the audience of a wiki notice whose type is the SQL expression typ: a deleted page's is that

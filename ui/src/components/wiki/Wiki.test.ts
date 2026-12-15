@@ -59,6 +59,12 @@ function setup({
     if (path.endsWith('/wiki/recent')) {
       return ok([]);
     }
+    if (path.endsWith('/mentionable')) {
+      return ok([]);
+    }
+    if (path.endsWith('/restriction')) {
+      return ok({ readRestricted: false, editRestricted: false, people: [], inherited: null });
+    }
     // a page of its own, whichever is asked for; opening one asks to count it as viewed
     const asked = path.match(/\/wiki\/pages\/([^/?]+)(\?.*)?$/)?.[1];
     return ok(asked && asked !== current.id ? { ...current, id: asked, title: asked } : current);
@@ -638,5 +644,56 @@ describe('Wiki home and pinned pages', () => {
     await userEvent.click(page.getByTestId('wiki-more'));
     expect(page.getByTestId('wiki-set-home').query()).toBeNull();
     expect(page.getByTestId('wiki-pin').query()).toBeNull();
+  });
+});
+
+describe('Wiki restricted pages', () => {
+  it('marks a restricted page, and lets those who may only read it do just that', async () => {
+    setup({ pageId: 'a', start: { restricted: true, readOnly: true } });
+
+    await expect.element(page.getByTestId('wiki-page-restricted')).toBeVisible();
+    await expect.element(page.getByTestId('wiki-page-read-only')).toHaveTextContent('only some people can change it');
+    for (const id of ['wiki-edit', 'wiki-add-subpage', 'wiki-delete']) {
+      expect(page.getByTestId(id).query()).toBeNull();
+    }
+  });
+
+  it('does not mark a page that is open to everyone', async () => {
+    setup({ pageId: 'a' });
+
+    await expect.element(page.getByTestId('wiki-edit')).toBeVisible();
+    expect(page.getByTestId('wiki-page-restricted').query()).toBeNull();
+    expect(page.getByTestId('wiki-page-read-only').query()).toBeNull();
+  });
+
+  it('lets only admins and the owner of a page restrict it', async () => {
+    setup({ pageId: 'a', start: { ownerId: 'someone' } });
+    await userEvent.click(page.getByTestId('wiki-more'));
+    expect(page.getByTestId('wiki-restrictions').query()).toBeNull();
+  });
+
+  it('lets the owner restrict a page', async () => {
+    setup({ pageId: 'a', start: { ownerId: 'me' } });
+
+    await choose('wiki-more', 'wiki-restrictions');
+    await expect.element(page.getByTestId('wiki-restriction')).toBeVisible();
+  });
+
+  it('lets an admin restrict a page, and marks it once it is', async () => {
+    const { xfetch } = setup({
+      pageId: 'a',
+      isAdmin: true,
+      start: { ownerId: 'someone' },
+    });
+
+    await choose('wiki-more', 'wiki-restrictions');
+    await page.getByRole('radio', { name: 'Only the people chosen below' }).first().click();
+    await page.getByTestId('wiki-restriction-save').click();
+
+    await expect.element(page.getByTestId('wiki-page-restricted')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/projects/p/wiki/pages/a/restriction',
+      expect.objectContaining({ method: 'PUT', body: expect.objectContaining({ readRestricted: true }) }),
+    );
   });
 });

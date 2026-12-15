@@ -166,6 +166,10 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageForbidden):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiPageForbidden.Error()))
+	case errors.Is(err, thunderdome.ErrWikiPageRestricted):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiPageRestricted.Error()))
+	case errors.Is(err, thunderdome.ErrWikiRestrictionInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiRestrictionInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiTransferInvalid):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiTransferInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiPageInvalid):
@@ -260,6 +264,9 @@ func (s *Service) wikiRequest(w http.ResponseWriter, r *http.Request, pathName s
 	}
 	access.admin = userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
 	access.viewer = !access.admin && role == thunderdome.EntityViewerUserType
+
+	// every page the service gives or changes for this request is held to what the person may open and change
+	*r = *r.WithContext(thunderdome.WithWikiViewer(ctx, thunderdome.WikiViewer{UserID: viewerID(r), Admin: access.admin}))
 
 	// not every owner's middleware holds viewers to reading
 	if access.viewer && !isReadRequest(r) {
@@ -1534,6 +1541,8 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+pages+"/{pageId}/labels", member(s.handleWikiPageLabels(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/owner", member(s.handleWikiPageOwner(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/review", member(s.handleWikiPageReview(pathName)))
+	router.Handle("GET "+pages+"/{pageId}/restriction", member(s.handleGetWikiRestriction(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/restriction", member(s.handleWikiRestrictionSet(pathName)))
 	router.Handle("POST "+comments+"/reactions", member(s.handleWikiCommentReactionAdd(pathName)))
 	router.Handle("DELETE "+comments+"/reactions/{reactionId}", member(s.handleWikiCommentReactionDelete(pathName)))
 	if s.Config.FeatureWikiPublicLinks {

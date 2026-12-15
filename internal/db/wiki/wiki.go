@@ -71,11 +71,15 @@ func (s *Service) EnsureWiki(ctx context.Context, scope thunderdome.WikiScope) (
 
 // ListPages gets the wiki's pages, in order among their siblings
 func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error) {
+	visible, visibleArgs := accessOf(ctx).can("wp", false, 2)
+	// the same placeholders as the condition above, which are the same values
+	editable, _ := accessOf(ctx).can("wp", true, 2)
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, parent_id, title, position, icon, COALESCE(review_by < CURRENT_DATE, false), updated_at,
-			children_sort, show_children
-		FROM thunderdome.wiki_page
-		WHERE wiki_id = $1 AND deleted_at IS NULL ORDER BY position, created_at, id`, wikiID)
+		`SELECT wp.id, wp.parent_id, wp.title, wp.position, wp.icon, COALESCE(wp.review_by < CURRENT_DATE, false),
+			wp.updated_at, wp.children_sort, wp.show_children, `+restrictedPage("wp")+`, NOT `+editable+`
+		FROM thunderdome.wiki_page wp
+		WHERE wp.wiki_id = $1 AND wp.deleted_at IS NULL AND `+visible+`
+		ORDER BY wp.position, wp.created_at, wp.id`, append([]any{wikiID}, visibleArgs...)...)
 	if err != nil {
 		return nil, fmt.Errorf("list wiki pages error: %w", err)
 	}
@@ -85,7 +89,8 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 	for rows.Next() {
 		page := &thunderdome.WikiPageSummary{}
 		if err := rows.Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Icon,
-			&page.ReviewOverdue, &page.UpdatedAt, &page.ChildrenSort, &page.ShowChildren); err != nil {
+			&page.ReviewOverdue, &page.UpdatedAt, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
+			&page.ReadOnly); err != nil {
 			return nil, fmt.Errorf("scan wiki page error: %w", err)
 		}
 		page.LabelIDs = make([]string, 0)
@@ -110,22 +115,27 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 
 // GetPage gets one of the wiki's pages
 func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error) {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return nil, err
+	}
 	page := &thunderdome.WikiPage{}
 	var owner sql.NullString
+	editable, editableArgs := accessOf(ctx).can("p", true, 3)
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT p.id, p.parent_id, p.title, p.position, p.format, p.markdown, p.body_html, p.version, COALESCE(p.created_by::text, ''),
 			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover, p.share_token IS NOT NULL,
 			COALESCE(p.owner_id, p.created_by)::text, COALESCE(ou.name, ''),
 			COALESCE(to_char(p.review_by, 'YYYY-MM-DD'), ''), COALESCE(p.review_by < CURRENT_DATE, false),
-			p.children_sort, p.show_children
+			p.children_sort, p.show_children, `+restrictedPage("p")+`, NOT `+editable+`
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		LEFT JOIN thunderdome.users ou ON ou.id = COALESCE(p.owner_id, p.created_by)
-		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL`, wikiID, pageID,
+		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL`, append([]any{wikiID, pageID}, editableArgs...)...,
 	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Format, &page.Markdown, &page.BodyHTML,
 		&page.Version, &page.CreatedByID,
 		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover, &page.Shared, &owner, &page.OwnerName,
-		&page.ReviewBy, &page.ReviewOverdue, &page.ChildrenSort, &page.ShowChildren)
+		&page.ReviewBy, &page.ReviewOverdue, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
+		&page.ReadOnly)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}
@@ -151,11 +161,12 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 // own wiki is looked in, as whoever reads the page may not be able to read any other.
 func (s *Service) backlinks(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiPageLink, error) {
 	// quotes in what is written are escaped, so only a link's address matches
+	visible, visibleArgs := accessOf(ctx).can("wp", false, 3)
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, title FROM thunderdome.wiki_page
-		WHERE wiki_id = $1 AND id <> $2 AND deleted_at IS NULL
-			AND body_html ~ ('href="[^"]*/wiki/' || $2::uuid::text || '["#?]')
-		ORDER BY title, id`, wikiID, pageID)
+		`SELECT wp.id, wp.title FROM thunderdome.wiki_page wp
+		WHERE wp.wiki_id = $1 AND wp.id <> $2 AND wp.deleted_at IS NULL
+			AND wp.body_html ~ ('href="[^"]*/wiki/' || $2::uuid::text || '["#?]') AND `+visible+`
+		ORDER BY wp.title, wp.id`, append([]any{wikiID, pageID}, visibleArgs...)...)
 	if err != nil {
 		return nil, fmt.Errorf("get wiki backlinks error: %w", err)
 	}
@@ -264,6 +275,11 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 		if err := requireParent(ctx, tx, wikiID, parentID); err != nil {
 			return err
 		}
+		if parentID != nil {
+			if err := requirePageOn(ctx, tx, wikiID, *parentID, true); err != nil {
+				return err
+			}
+		}
 
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.wiki_page
@@ -305,6 +321,9 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int,
 	input thunderdome.WikiPageInput,
 ) error {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
 	body, _, err := s.RenderPage(input)
 	if err != nil {
 		return err
@@ -349,6 +368,14 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, us
 ) error {
 	var moved bool
 	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+		if err := requirePageOn(ctx, tx, wikiID, pageID, true); err != nil {
+			return err
+		}
+		if parentID != nil {
+			if err := requirePageOn(ctx, tx, wikiID, *parentID, true); err != nil {
+				return err
+			}
+		}
 		if err := requireParent(ctx, tx, wikiID, parentID); err != nil {
 			return err
 		}
@@ -456,6 +483,9 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 		if pages == 0 {
 			return thunderdome.ErrWikiPageNotFound
 		}
+		if err := requireSubtreeEdit(ctx, tx, subtree, wikiID, pageID); err != nil {
+			return err
+		}
 		if !admin && others > 0 {
 			return thunderdome.ErrWikiPageForbidden
 		}
@@ -481,6 +511,9 @@ func (s *Service) DeletePage(ctx context.Context, wikiID string, pageID string, 
 func (s *Service) ListVersions(ctx context.Context, wikiID string, pageID string, limit int, offset int) (
 	[]*thunderdome.WikiPageVersionSummary, error,
 ) {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT v.version, v.title, COALESCE(u.name, ''), v.created_at
 		FROM thunderdome.wiki_page_version v
@@ -512,6 +545,9 @@ func (s *Service) ListVersions(ctx context.Context, wikiID string, pageID string
 func (s *Service) GetVersion(ctx context.Context, wikiID string, pageID string, number int) (
 	*thunderdome.WikiPageVersion, error,
 ) {
+	if err := s.requirePage(ctx, wikiID, pageID, false); err != nil {
+		return nil, err
+	}
 	version := &thunderdome.WikiPageVersion{}
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT v.version, v.title, COALESCE(u.name, ''), v.created_at, v.format, v.markdown, v.body_html
@@ -542,11 +578,13 @@ const deleted = `WITH RECURSIVE deleted AS (
 // ListTrash gets the wiki's deleted pages, the last deleted first. Those deleted along with one above them are counted
 // with it rather than listed.
 func (s *Service) ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.WikiTrashedPage, error) {
+	visible, visibleArgs := accessOf(ctx).can("p", false, 2)
 	rows, err := s.DB.QueryContext(ctx,
 		`WITH RECURSIVE deleted AS (
 			SELECT p.id AS root, p.id, p.deleted_at FROM thunderdome.wiki_page p
 			LEFT JOIN thunderdome.wiki_page parent ON parent.id = p.parent_id
 			WHERE p.wiki_id = $1 AND p.deleted_at IS NOT NULL AND parent.deleted_at IS DISTINCT FROM p.deleted_at
+				AND `+visible+`
 			UNION SELECT d.root, c.id, c.deleted_at FROM thunderdome.wiki_page c
 			JOIN deleted d ON c.parent_id = d.id AND c.deleted_at = d.deleted_at
 		)
@@ -555,7 +593,7 @@ func (s *Service) ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.
 		JOIN thunderdome.wiki_page p ON p.id = d.root
 		LEFT JOIN thunderdome.users u ON u.id = p.deleted_by
 		GROUP BY p.id, u.name
-		ORDER BY p.deleted_at DESC, p.title, p.id`, wikiID)
+		ORDER BY p.deleted_at DESC, p.title, p.id`, append([]any{wikiID}, visibleArgs...)...)
 	if err != nil {
 		return nil, fmt.Errorf("list wiki trash error: %w", err)
 	}
@@ -581,6 +619,9 @@ func (s *Service) ListTrash(ctx context.Context, wikiID string) ([]*thunderdome.
 // the page it was under is still deleted. Unless they are an admin, all of them have to be ones the person made.
 func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string, userID string, admin bool) error {
 	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+		if err := requirePageOn(ctx, tx, wikiID, pageID, true); err != nil {
+			return err
+		}
 		var pages, others int
 		if err := tx.QueryRowContext(ctx,
 			deleted+`SELECT COUNT(*), COUNT(*) FILTER (WHERE created_by IS DISTINCT FROM NULLIF($3, '')::uuid)
@@ -630,6 +671,9 @@ func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string,
 // PurgePage removes a page in the trash for good, with its history and the pages deleted with it
 func (s *Service) PurgePage(ctx context.Context, wikiID string, pageID string) error {
 	return s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+		if err := requirePageOn(ctx, tx, wikiID, pageID, true); err != nil {
+			return err
+		}
 		// pages under these that were deleted at another time are in the trash by themselves, and stay there
 		if _, err := tx.ExecContext(ctx,
 			deleted+`UPDATE thunderdome.wiki_page SET parent_id = NULL

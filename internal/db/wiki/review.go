@@ -14,6 +14,9 @@ import (
 
 // SetPageOwner gives a page to someone who can read it. Who it belonged to is told nothing.
 func (s *Service) SetPageOwner(ctx context.Context, wikiID string, pageID string, ownerID string) error {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
 	var readable bool
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 `+readablePages("$1")+` AND wp.wiki_id = $2 AND wp.id = $3)`, ownerID, wikiID, pageID,
@@ -54,6 +57,9 @@ func (s *Service) SetPageOwner(ctx context.Context, wikiID string, pageID string
 // SetPageReviewDate sets the day a page is to be reviewed by, or takes it away when the date is empty. Its owner is
 // told once the day comes, and again for another.
 func (s *Service) SetPageReviewDate(ctx context.Context, wikiID string, pageID string, date string) error {
+	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
 	parsed, err := thunderdome.ParseWikiReviewDate(date)
 	if err != nil {
 		return err

@@ -24,10 +24,14 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 	var copied []string
 
 	err := s.changeTree(ctx, wikiID, func(tx *sql.Tx) error {
+		if err := requirePageOn(ctx, tx, wikiID, pageID, false); err != nil {
+			return err
+		}
 		type source struct {
 			id       string
 			parentID *string
 		}
+		visible, visibleArgs := accessOf(ctx).can("c", false, 4)
 		rows, err := tx.QueryContext(ctx,
 			`WITH RECURSIVE tree AS (
 				SELECT id, parent_id, position, title, 0 AS depth FROM thunderdome.wiki_page
@@ -35,8 +39,10 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 				UNION ALL
 				SELECT c.id, c.parent_id, c.position, c.title, t.depth + 1 FROM thunderdome.wiki_page c
 				JOIN tree t ON c.parent_id = t.id WHERE $3 AND c.wiki_id = $1 AND c.deleted_at IS NULL
+					AND `+visible+`
 			)
-			SELECT id, parent_id, title FROM tree ORDER BY depth, position, id`, wikiID, pageID, withChildren)
+			SELECT id, parent_id, title FROM tree ORDER BY depth, position, id`,
+			append([]any{wikiID, pageID, withChildren}, visibleArgs...)...)
 		if err != nil {
 			return fmt.Errorf("get wiki subtree error: %w", err)
 		}
@@ -61,6 +67,12 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 		rows.Close()
 		if len(sources) == 0 {
 			return thunderdome.ErrWikiPageNotFound
+		}
+		// the copy is a new page under the same parent
+		if sources[0].parentID != nil {
+			if err := requirePageOn(ctx, tx, wikiID, *sources[0].parentID, true); err != nil {
+				return err
+			}
 		}
 
 		var count int
@@ -112,6 +124,9 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 				return fmt.Errorf("clone wiki page version error: %w", err)
 			}
 			if err := s.copyLabels(ctx, tx, wikiID, from.id, wikiID, id); err != nil {
+				return err
+			}
+			if err := copyRestriction(ctx, tx, from.id, id, wikiID, userID); err != nil {
 				return err
 			}
 			copied = append(copied, id)
