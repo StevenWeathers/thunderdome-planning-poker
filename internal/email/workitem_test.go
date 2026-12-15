@@ -156,6 +156,7 @@ func TestWikiWatchEmail(t *testing.T) {
 	for _, kind := range []string{
 		thunderdome.NotificationTypeWikiPageUpdated, thunderdome.NotificationTypeWikiPageCommented,
 		thunderdome.NotificationTypeWikiPageMoved, thunderdome.NotificationTypeWikiPageDeleted,
+		thunderdome.NotificationTypeWikiPageReviewDue,
 	} {
 		t.Run(kind, func(t *testing.T) {
 			// with mail turned off the email is built and nothing is sent

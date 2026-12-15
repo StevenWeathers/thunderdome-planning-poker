@@ -492,10 +492,11 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 		var from thunderdome.WikiPageInput
 		var icon, cover string
 		var position int
+		var reviewBy sql.NullTime
 		if err := tx.QueryRowContext(ctx,
-			`SELECT title, format, body_html, markdown, icon, cover, position FROM thunderdome.wiki_page
+			`SELECT title, format, body_html, markdown, icon, cover, position, review_by FROM thunderdome.wiki_page
 			WHERE wiki_id = $1 AND id = $2`, t.SourceWikiID, page.id,
-		).Scan(&from.Title, &from.Format, &from.BodyHTML, &from.Markdown, &icon, &cover, &position); err != nil {
+		).Scan(&from.Title, &from.Format, &from.BodyHTML, &from.Markdown, &icon, &cover, &position, &reviewBy); err != nil {
 			return "", fmt.Errorf("get wiki page error: %w", err)
 		}
 		// a page that changed since its files were read may show one that wasn't copied
@@ -529,13 +530,13 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.wiki_page
 					(id, wiki_id, parent_id, position, title, body_html, created_by, updated_by, format, markdown, icon,
-						cover)
+						cover, review_by)
 				SELECT $1::uuid, $2, $3::uuid, COALESCE(MAX(position) + 1, 0), $4, $5, NULLIF($6, '')::uuid,
-					NULLIF($6, '')::uuid, $7, $8, $9, $10
+					NULLIF($6, '')::uuid, $7, $8, $9, $10, $11
 				FROM thunderdome.wiki_page
 				WHERE wiki_id = $2 AND parent_id IS NOT DISTINCT FROM $3::uuid AND deleted_at IS NULL`,
 				id, t.DestWikiID, t.ParentID, from.Title, from.BodyHTML, t.UserID, from.Format, from.Markdown, icon,
-				cover,
+				cover, reviewBy,
 			); err != nil {
 				return "", fmt.Errorf("copy wiki page error: %w", err)
 			}
@@ -544,10 +545,10 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.wiki_page
 					(id, wiki_id, parent_id, position, title, body_html, created_by, updated_by, format, markdown, icon,
-						cover)
-				VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, '')::uuid, NULLIF($7, '')::uuid, $8, $9, $10, $11)`,
+						cover, review_by)
+				VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, '')::uuid, NULLIF($7, '')::uuid, $8, $9, $10, $11, $12)`,
 				id, t.DestWikiID, parent, position, from.Title, from.BodyHTML, t.UserID, from.Format, from.Markdown,
-				icon, cover,
+				icon, cover, reviewBy,
 			); err != nil {
 				return "", fmt.Errorf("copy wiki page error: %w", err)
 			}
@@ -558,6 +559,9 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 			id, from.Title, from.BodyHTML, t.UserID, from.Format, from.Markdown,
 		); err != nil {
 			return "", fmt.Errorf("copy wiki page version error: %w", err)
+		}
+		if err := s.copyLabels(ctx, tx, t.SourceWikiID, page.id, t.DestWikiID, id); err != nil {
+			return "", err
 		}
 	}
 

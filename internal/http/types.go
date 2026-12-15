@@ -1369,6 +1369,13 @@ type WikiDataSvc interface {
 	DeleteTemplate(ctx context.Context, wikiID string, templateID string) error
 	// ListWatchedPages and SetPageWatch are the pages a person is told of changes to, with those under them when chosen
 	ListWatchedPages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageWatchEntry, error)
+	ListLabels(ctx context.Context, wikiID string) ([]*thunderdome.WikiLabel, error)
+	CreateLabel(ctx context.Context, wikiID string, name string) (*thunderdome.WikiLabel, error)
+	RenameLabel(ctx context.Context, wikiID string, labelID string, name string) error
+	DeleteLabel(ctx context.Context, wikiID string, labelID string) error
+	SetPageLabels(ctx context.Context, wikiID string, pageID string, labelIDs []string) error
+	SetPageOwner(ctx context.Context, wikiID string, pageID string, ownerID string) error
+	SetPageReviewDate(ctx context.Context, wikiID string, pageID string, date string) error
 	SetPageWatch(ctx context.Context, userID string, viewerID string, pageID string, watch thunderdome.WikiPageWatch) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error

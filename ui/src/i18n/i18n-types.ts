@@ -9011,6 +9011,94 @@ type RootTranslation = {
 	 */
 	wikiSharePublic: string
 	/**
+	 * P​a​g​e​ ​d​e​t​a​i​l​s
+	 */
+	wikiDetails: string
+	/**
+	 * E​d​i​t​ ​l​a​b​e​l​s​,​ ​o​w​n​e​r​ ​a​n​d​ ​r​e​v​i​e​w​ ​d​a​t​e
+	 */
+	wikiEditDetails: string
+	/**
+	 * P​a​g​e​ ​d​e​t​a​i​l​s​ ​s​a​v​e​d
+	 */
+	wikiDetailsSaved: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​d​e​t​a​i​l​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​ ​(​{​c​o​d​e​}​)
+	 * @param {unknown} code
+	 */
+	wikiDetailsError: RequiredParams<'code'>
+	/**
+	 * L​a​b​e​l​s
+	 */
+	wikiLabels: string
+	/**
+	 * T​h​i​s​ ​w​i​k​i​ ​h​a​s​ ​n​o​ ​l​a​b​e​l​s​ ​y​e​t
+	 */
+	wikiLabelsNone: string
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	wikiLabelName: string
+	/**
+	 * N​e​w​ ​l​a​b​e​l
+	 */
+	wikiLabelNew: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l
+	 */
+	wikiLabelAdd: string
+	/**
+	 * R​e​n​a​m​e
+	 */
+	wikiLabelRename: string
+	/**
+	 * D​e​l​e​t​e
+	 */
+	wikiLabelDelete: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​l​a​b​e​l
+	 */
+	wikiLabelFilter: string
+	/**
+	 * A​l​l​ ​p​a​g​e​s
+	 */
+	wikiLabelFilterAll: string
+	/**
+	 * O​w​n​e​r
+	 */
+	wikiOwner: string
+	/**
+	 * O​w​n​e​r​:​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	wikiOwnedBy: RequiredParams<'name'>
+	/**
+	 * R​e​v​i​e​w​ ​b​y
+	 */
+	wikiReviewBy: string
+	/**
+	 * T​h​e​ ​o​w​n​e​r​ ​i​s​ ​n​o​t​i​f​i​e​d​ ​w​h​e​n​ ​t​h​e​ ​d​a​t​e​ ​c​o​m​e​s​.​ ​L​e​a​v​e​ ​i​t​ ​e​m​p​t​y​ ​f​o​r​ ​n​o​ ​r​e​v​i​e​w​.
+	 */
+	wikiReviewHint: string
+	/**
+	 * C​l​e​a​r​ ​d​a​t​e
+	 */
+	wikiReviewClear: string
+	/**
+	 * R​e​v​i​e​w​ ​b​y​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	wikiReviewDue: RequiredParams<'date'>
+	/**
+	 * R​e​v​i​e​w​ ​o​v​e​r​d​u​e​:​ ​w​a​s​ ​d​u​e​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	wikiReviewOverdue: RequiredParams<'date'>
+	/**
+	 * A​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​o​w​n​ ​i​s​ ​d​u​e​ ​f​o​r​ ​r​e​v​i​e​w
+	 */
+	notificationWikiPageReviewDue: string
+	/**
 	 * L​a​s​t​ ​u​p​d​a​t​e​d​ ​{​d​a​t​e​}
 	 * @param {string} date
 	 */
@@ -24779,6 +24867,90 @@ export type TranslationFunctions = {
 	 * Public: anyone with the link can read this page
 	 */
 	wikiSharePublic: () => LocalizedString
+	/**
+	 * Page details
+	 */
+	wikiDetails: () => LocalizedString
+	/**
+	 * Edit labels, owner and review date
+	 */
+	wikiEditDetails: () => LocalizedString
+	/**
+	 * Page details saved
+	 */
+	wikiDetailsSaved: () => LocalizedString
+	/**
+	 * The page details could not be saved ({code})
+	 */
+	wikiDetailsError: (arg: { code: unknown }) => LocalizedString
+	/**
+	 * Labels
+	 */
+	wikiLabels: () => LocalizedString
+	/**
+	 * This wiki has no labels yet
+	 */
+	wikiLabelsNone: () => LocalizedString
+	/**
+	 * Label name
+	 */
+	wikiLabelName: () => LocalizedString
+	/**
+	 * New label
+	 */
+	wikiLabelNew: () => LocalizedString
+	/**
+	 * Add label
+	 */
+	wikiLabelAdd: () => LocalizedString
+	/**
+	 * Rename
+	 */
+	wikiLabelRename: () => LocalizedString
+	/**
+	 * Delete
+	 */
+	wikiLabelDelete: () => LocalizedString
+	/**
+	 * Filter by label
+	 */
+	wikiLabelFilter: () => LocalizedString
+	/**
+	 * All pages
+	 */
+	wikiLabelFilterAll: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	wikiOwner: () => LocalizedString
+	/**
+	 * Owner: {name}
+	 */
+	wikiOwnedBy: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Review by
+	 */
+	wikiReviewBy: () => LocalizedString
+	/**
+	 * The owner is notified when the date comes. Leave it empty for no review.
+	 */
+	wikiReviewHint: () => LocalizedString
+	/**
+	 * Clear date
+	 */
+	wikiReviewClear: () => LocalizedString
+	/**
+	 * Review by {date}
+	 */
+	wikiReviewDue: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Review overdue: was due {date}
+	 */
+	wikiReviewOverdue: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * A wiki page you own is due for review
+	 */
+	notificationWikiPageReviewDue: () => LocalizedString
 	/**
 	 * Last updated {date}
 	 */

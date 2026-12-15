@@ -96,6 +96,10 @@ type WikiPageSummary struct {
 	Position int     `json:"position"`
 	// Icon is an emoji shown with the title, empty for none
 	Icon string `json:"icon"`
+	// LabelIDs are the labels the page has
+	LabelIDs []string `json:"labelIds"`
+	// ReviewOverdue is whether the date the page is to be reviewed by has passed
+	ReviewOverdue bool `json:"reviewOverdue"`
 }
 
 // WikiPage is a page as it was last saved
@@ -121,6 +125,13 @@ type WikiPage struct {
 	Backlinks []*WikiPageLink `json:"backlinks"`
 	// Items are the work items the page names by key, of those the reader can open
 	Items []*WikiLinkedItem `json:"items"`
+	// Labels are the wiki labels the page has
+	Labels []*WikiLabel `json:"labels"`
+	// OwnerID is who the page belongs to, its creator until someone else is chosen, empty when neither has an account
+	OwnerID   string `json:"ownerId"`
+	OwnerName string `json:"ownerName"`
+	// ReviewBy is the day the page is to be reviewed by, empty for none
+	ReviewBy string `json:"reviewBy"`
 }
 
 // WikiPageLink names a page to link to

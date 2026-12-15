@@ -195,6 +195,8 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 		summary = "%s moved the wiki page %s, which you watch."
 	case thunderdome.NotificationTypeWikiPageDeleted:
 		summary = "%s deleted the wiki page %s, which you watch."
+	case thunderdome.NotificationTypeWikiPageReviewDue:
+		summary = "The wiki page %[2]s, which you own, is due for review."
 	}
 	emailBody, err := s.generateBody(
 		hermes.Body{

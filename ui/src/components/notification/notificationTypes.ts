@@ -131,6 +131,8 @@ export const notificationTypes: Record<string, NotificationType> = {
   WIKI_PAGE_COMMENTED: wikiPage((LL, actor) => LL.notificationWikiPageCommented({ actor })),
   WIKI_PAGE_MOVED: wikiPage((LL, actor) => LL.notificationWikiPageMoved({ actor })),
   WIKI_PAGE_DELETED: wikiPage((LL, actor) => LL.notificationWikiPageDeleted({ actor })),
+  // the owner of a page whose review date has come, so there is no one who did it
+  WIKI_PAGE_REVIEW_DUE: wikiPage(LL => LL.notificationWikiPageReviewDue()),
   // the roadmap's name is shown below the message
   ROADMAP_HEALTH: {
     message: (LL, _, data) => {

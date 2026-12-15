@@ -8,6 +8,7 @@
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
+  import WikiPageDetails from './WikiPageDetails.svelte';
   import WikiMoveTo from './WikiMoveTo.svelte';
   import WikiClone from './WikiClone.svelte';
   import WikiTransfer from './WikiTransfer.svelte';
@@ -45,6 +46,7 @@
   import type {
     WikiContent,
     WikiFileSettings,
+    WikiLabel,
     WikiPage,
     WikiPageSummary,
     WikiPageVersion,
@@ -122,6 +124,13 @@
   // the pages this person marked, of every wiki, null until they are known
   let favorites = $state.raw<string[] | null>(null);
   const favoritesPath = $derived(`/api/users/${$user.id}/wiki-favorites`);
+  // the labels of the wiki, and the one the tree is narrowed to
+  let labels = $state.raw<WikiLabel[]>([]);
+  let labelFilter = $state('');
+  let editingDetails = $state(false);
+  const labeled = $derived(
+    labelFilter ? (pages ?? []).filter(other => other.labelIds?.includes(labelFilter)) : [],
+  );
   const starred = $derived((pages ?? []).filter(other => favorites?.includes(other.id)));
   $effect(() => {
     const path = favoritesPath;
@@ -332,6 +341,10 @@
     data(pagesPath)
       .then(result => (pages = result))
       .catch(() => notifications.danger($LL.wikiLoadError()));
+    // without them the pages are still read, only not told apart by them
+    data(`${apiPrefix}/wiki/labels`)
+      .then(result => (labels = result ?? []))
+      .catch(() => {});
   }
 
   function loadPage(id: string | undefined) {
@@ -956,7 +969,37 @@
             </ul>
           </section>
         {/if}
-        <WikiTree {pages} {basePath} selected={pageId} />
+        {#if labels.length}
+          <select
+            class="mb-2 w-full rounded border border-gray-300 bg-white p-1 text-sm dark:border-gray-600 dark:bg-gray-800"
+            aria-label={$LL.wikiLabelFilter()}
+            bind:value={labelFilter}
+            data-testid="wiki-label-filter"
+          >
+            <option value="">{$LL.wikiLabelFilterAll()}</option>
+            {#each labels as label (label.id)}
+              <option value={label.id}>{label.name}</option>
+            {/each}
+          </select>
+        {/if}
+        {#if labelFilter}
+          <ul data-testid="wiki-labeled">
+            {#each labeled as other (other.id)}
+              <li>
+                <a
+                  class="block break-words rounded px-2 py-1 {other.id === pageId
+                    ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+                    : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+                  href="{basePath}/{other.id}"
+                >
+                  {#if other.icon}<span class="me-1" aria-hidden="true">{other.icon}</span>{/if}{other.title}
+                </a>
+              </li>
+            {/each}
+          </ul>
+        {:else}
+          <WikiTree {pages} {basePath} selected={pageId} />
+        {/if}
       {:else}
         <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiNone()}</p>
       {/if}
@@ -1169,6 +1212,38 @@
           {$LL.wikiSharePublic()}
         </p>
       {/if}
+      <div class="mb-2 flex flex-wrap items-center gap-2 text-sm" data-testid="wiki-page-details">
+        {#each page.labels ?? [] as label (label.id)}
+          <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">
+            {label.name}
+          </span>
+        {/each}
+        {#if page.ownerName}
+          <span class="text-gray-600 dark:text-gray-400" data-testid="wiki-page-owner">
+            {$LL.wikiOwnedBy({ name: page.ownerName })}
+          </span>
+        {/if}
+        {#if page.reviewBy}
+          <span
+            class={page.reviewOverdue ? 'font-semibold text-red-700 dark:text-red-400' : 'text-gray-600 dark:text-gray-400'}
+            data-testid="wiki-page-review"
+          >
+            {page.reviewOverdue
+              ? $LL.wikiReviewOverdue({ date: page.reviewBy })
+              : $LL.wikiReviewDue({ date: page.reviewBy })}
+          </span>
+        {/if}
+        {#if canWrite}
+          <button
+            type="button"
+            class="text-blue-600 hover:underline dark:text-sky-400"
+            onclick={() => (editingDetails = true)}
+            data-testid="wiki-details-open"
+          >
+            {$LL.wikiEditDetails()}
+          </button>
+        {/if}
+      </div>
       <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
       </p>
@@ -1200,6 +1275,22 @@
             {/each}
           </ul>
         </section>
+      {/if}
+      {#if editingDetails}
+        <WikiPageDetails
+          {apiPrefix}
+          {page}
+          {labels}
+          {isAdmin}
+          {xfetch}
+          {notifications}
+          onSaved={(saved, all) => {
+            page = saved;
+            labels = all;
+            loadPages();
+          }}
+          onClose={() => (editingDetails = false)}
+        />
       {/if}
       {#if sharing}
         <WikiShare
