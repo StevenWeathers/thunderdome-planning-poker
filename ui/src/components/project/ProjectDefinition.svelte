@@ -4,7 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
-  import { apiErrorCode } from '../workitem/itemLookups';
+  import { apiErrorCode, itemLookupName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -69,7 +69,11 @@
   }
 
   const ofKind = (kind: DefinitionKind) => criteria.filter(criterion => criterion.kind === kind);
-  const typeName = (typeId: string) => types.find(type => type.id === typeId)?.name ?? $LL.definitionAllTypes();
+  const typeName = (typeId: string) => {
+    const type = types.find(entry => entry.id === typeId);
+
+    return type ? itemLookupName(type, 'types', $LL) : $LL.definitionAllTypes();
+  };
 
   function add(event: SubmitEvent, kind: DefinitionKind) {
     event.preventDefault();
@@ -175,7 +179,7 @@
               <SelectInput bind:value={typeIds[kind]} id="definition-{kind}-type">
                 <option value="">{$LL.definitionAllTypes()}</option>
                 {#each types as type (type.id)}
-                  <option value={type.id}>{type.name}</option>
+                  <option value={type.id}>{itemLookupName(type, 'types', $LL)}</option>
                 {/each}
               </SelectInput>
             </div>
@@ -210,7 +214,7 @@
           {#each visibleStatuses as status (status.id)}
             <div class="flex items-center justify-between gap-3">
               <label class={`${labelClass} mb-0`} for="definition-rule-{status.id}">
-                {$LL.definitionDoneTitle()}: {status.name}
+                {$LL.definitionDoneTitle()}: {itemLookupName(status, 'statuses', $LL)}
               </label>
               <SelectInput
                 id="definition-rule-{status.id}"
