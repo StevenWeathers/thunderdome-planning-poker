@@ -6,7 +6,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { apiErrorCode } from './itemLookups';
-  import { itemRelations, itemRelationName } from './itemRelations';
+  import { itemRelations, itemRelationName, offeredRelations } from './itemRelations';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
@@ -22,6 +22,8 @@
     itemId: string;
     /** changes when the item does, which reads the links again */
     version?: string;
+    /** requirements are linked to the work that builds them, which other items are not */
+    isRequirement?: boolean;
     /** an archived item's links stay as they are */
     readOnly?: boolean;
     /** after a link is added or removed */
@@ -35,6 +37,7 @@
     projectId,
     itemId,
     version = '',
+    isRequirement = false,
     readOnly = false,
     onChange = () => {},
   }: Props = $props();
@@ -43,6 +46,7 @@
   let loaded = $state(false);
   let adding = $state(false);
   let relation = $state<ItemRelationType>('relatesTo');
+  const offered = $derived(offeredRelations(isRequirement));
   let saving = false;
   // only the answer to the latest request is used
   let latest = 0;
@@ -93,9 +97,10 @@
       })
       .catch(async error => {
         notifications.danger(
-          (await apiErrorCode(error)) === 'ITEM_RELATION_EXISTS'
-            ? $LL.workItemLinkExists()
-            : $LL.workItemLinkAddError(),
+          {
+            ITEM_RELATION_EXISTS: $LL.workItemLinkExists(),
+            ITEM_RELATION_INVALID: $LL.workItemLinkInvalid(),
+          }[await apiErrorCode(error)] ?? $LL.workItemLinkAddError(),
         );
       })
       .finally(() => (saving = false));
@@ -127,7 +132,7 @@
     {#if adding && !readOnly}
       <div class="mb-3 grid gap-2 sm:grid-cols-[12rem_1fr] sm:items-start">
         <SelectInput bind:value={relation} aria-label={$LL.workItemLinkType()}>
-          {#each itemRelations as type (type)}
+          {#each offered as type (type)}
             <option value={type}>{itemRelationName(type, $LL)}</option>
           {/each}
         </SelectInput>

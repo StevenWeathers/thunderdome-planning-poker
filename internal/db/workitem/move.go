@@ -373,7 +373,10 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 		}
 		newKeys := make(map[string]string, len(items))
 		for index, m := range items {
-			newKeys[m.id] = fmt.Sprintf("%s-%d", targetKey, first+index)
+			if newKeys[m.id], err = itemKey(ctx, tx, becomes[thunderdome.ItemLookupType][m.typeID], targetKey,
+				first+index); err != nil {
+				return err
+			}
 
 			var description string
 			if err := tx.QueryRowContext(ctx,

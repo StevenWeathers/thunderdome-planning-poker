@@ -742,6 +742,7 @@
           {projectId}
           itemId={item.id}
           version={item.updatedAt}
+          isRequirement={!!lookups.types.find(entry => entry.id === item.typeId)?.isRequirement}
           readOnly={locked}
           onChange={changed}
         />

@@ -16,6 +16,8 @@ export type ItemLookup = {
   notDelivered?: boolean;
   /** a type's level: 0 epic, 1 standard, 2 sub-task */
   hierarchyLevel: number;
+  /** the type requirements are made with */
+  isRequirement?: boolean;
   isGlobal: boolean;
   inherited: boolean;
   /** hidden entries are not offered for new use */
@@ -60,7 +62,18 @@ export type ItemComment = {
   replies: ItemComment[];
 };
 
-export type ItemRelationType = 'blocks' | 'blockedBy' | 'duplicates' | 'duplicatedBy' | 'relatesTo';
+export type ItemRelationType =
+  | 'blocks'
+  | 'blockedBy'
+  | 'duplicates'
+  | 'duplicatedBy'
+  | 'relatesTo'
+  | 'satisfies'
+  | 'satisfiedBy'
+  | 'verifies'
+  | 'verifiedBy'
+  | 'derivedFrom'
+  | 'parentOf';
 
 /** the other end of a link, which may be in another project. Restricted ones only give their key */
 export type LinkedItem = {

@@ -65,6 +65,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Attachments](#attachments)
   - [Checklists](#checklists)
   - [Definition of done and ready](#definition-of-done-and-ready)
+  - [Requirements and traceability](#requirements-and-traceability)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -2743,6 +2744,54 @@ items**.
   .../definition/rules` with `rules`, each a `kind`, a `statusId` (empty for ready) and a `mode`. A move held back by
   a rule answers 409 `ITEM_DEFINITION_UNMET:<kind>:<mode>:<count>`. Repeat it with the header `X-Definition-Override:
   true` to go past a warning, or a block as an admin of the project.
+
+### Requirements and traceability
+
+A **Requirement** is a work item type for a need the work is built to satisfy. It is free, and every project has it
+along with the other types. Make one like any work item, choosing the type **Requirement**.
+
+![Creating a requirement, which starts as a draft](img/requirements-create.png)
+
+- A requirement is numbered with its own prefix, `REQ-1`, `REQ-2` and so on, in place of the project's key. The numbers
+  are the project's, so they are never reused. A new requirement starts as a **Draft**.
+- Requirements have their own statuses: **Draft**, **Approved**, **Implemented** and **Verified**. They are offered to
+  every work item like other statuses, so an organization, department or team can hide the ones it doesn't want, or
+  limit where each can lead with a workflow. Comments, history, attachments, custom fields, labels and search work as
+  they do for other items.
+- On a requirement, **Add link** also offers **Satisfied by** and **Verified by** for the work that builds it and the
+  work that proves it is met, and **Derived from** and **Parent of** for other requirements. On other work items it
+  offers **Satisfies** and **Verifies**. Only work is linked to a requirement this way, and only a requirement derives
+  from another requirement. Everything else about [links](#links) applies, including one link between two items.
+
+  ![The links of a requirement](img/requirements-item.png)
+
+- A wiki page is linked to a requirement from the page, as it is to any work item.
+
+**Traceability** is a page of the project, next to **Reports** and shown when reports are on. It finds the gaps:
+
+![The traceability page, with coverage by release](img/requirements-traceability.png)
+
+![Requirements that nothing satisfies](img/requirements-gaps.png)
+
+- **No work**: requirements nothing satisfies.
+- **Work not done**: requirements whose work is not all done. Work that was not delivered, such as **Canceled**, and
+  archived work are left out.
+- **Work without a requirement**: active work of the standard level that neither satisfies nor verifies a requirement. Epics and sub-tasks
+  are left out. The first 500 are listed.
+- A requirement's **progress** is the share of its work that is done. A requirement that others derive from counts the
+  work of those too. It is **verified** when done work verifies it.
+- **Coverage** counts the requirements, those with work, those whose work is all done, and those verified. It is also
+  given for each release, by the release a requirement is in, and **All releases** can be narrowed to one release or
+  to requirements in none.
+- **Export CSV** downloads the report for the release chosen: a row for each requirement, then one for each piece of
+  work without a requirement.
+- Work in a project you can't open counts as work, but only its key is shown, and it is not counted as done.
+- Requirements are in the [project export](#export-a-project) with the other work items and their links, and in the
+  work item export as items of the type **Requirement**.
+- Through the API, `GET /api/projects/{projectId}/traceability` and `GET .../traceability/export`, each with the
+  optional `releaseId` (a release ID, or `none`). Links take the relations `satisfies`, `satisfiedBy`, `verifies`,
+  `verifiedBy`, `derivedFrom` and `parentOf`.
+- Approval sign-off for requirements follows the shared approval mechanism, which is not part of this yet.
 
 ### Web links
 

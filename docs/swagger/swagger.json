@@ -55905,6 +55905,134 @@
                 ]
             }
         },
+        "/projects/{projectId}/traceability": {
+            "get": {
+                "description": "traces the requirements of a project to the work that satisfies and verifies them: the requirements with\nno work, those whose work is not done, and the work that satisfies or verifies no requirement, with the coverage of\neach release. Work in projects the user can't open counts, but shows only its key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Traceability",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit it to the requirements of a release, or none for those in no release",
+                        "name": "releaseId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Traceability"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/traceability/export": {
+            "get": {
+                "description": "downloads the traceability report of a project as CSV, a row for each requirement and for each piece of\nwork that satisfies none",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Export Project Traceability",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit it to the requirements of a release, or none for those in no release",
+                        "name": "releaseId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/updates": {
             "get": {
                 "description": "get the latest 50 status updates of a project, newest first. The first is how the project is going.",
@@ -86409,7 +86537,13 @@
                         "blockedBy",
                         "duplicates",
                         "duplicatedBy",
-                        "relatesTo"
+                        "relatesTo",
+                        "satisfies",
+                        "satisfiedBy",
+                        "verifies",
+                        "verifiedBy",
+                        "derivedFrom",
+                        "parentOf"
                     ]
                 }
             }
@@ -91513,6 +91647,10 @@
                 "isGlobal": {
                     "type": "boolean"
                 },
+                "isRequirement": {
+                    "description": "IsRequirement is set on the type requirements are made with",
+                    "type": "boolean"
+                },
                 "key": {
                     "description": "Key identifies the entry within its owner, global entries are translated by it",
                     "type": "string"
@@ -91610,6 +91748,10 @@
                     "type": "boolean"
                 },
                 "isGlobal": {
+                    "type": "boolean"
+                },
+                "isRequirement": {
+                    "description": "IsRequirement is set on the type requirements are made with",
                     "type": "boolean"
                 },
                 "key": {
@@ -95899,6 +96041,190 @@
                 },
                 "userId": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.TraceCoverage": {
+            "type": "object",
+            "properties": {
+                "percent": {
+                    "description": "Percent is the share of requirements whose work is done, whole numbers",
+                    "type": "integer"
+                },
+                "requirements": {
+                    "type": "integer"
+                },
+                "verified": {
+                    "description": "Verified is the requirements that done work verifies",
+                    "type": "integer"
+                },
+                "withWork": {
+                    "description": "WithWork is the requirements something satisfies",
+                    "type": "integer"
+                },
+                "workDone": {
+                    "description": "WorkDone is the requirements all of whose work is done",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceReleaseCoverage": {
+            "type": "object",
+            "properties": {
+                "percent": {
+                    "description": "Percent is the share of requirements whose work is done, whole numbers",
+                    "type": "integer"
+                },
+                "releaseId": {
+                    "description": "ReleaseID is empty for requirements that are in no release",
+                    "type": "string"
+                },
+                "releaseName": {
+                    "type": "string"
+                },
+                "requirements": {
+                    "type": "integer"
+                },
+                "verified": {
+                    "description": "Verified is the requirements that done work verifies",
+                    "type": "integer"
+                },
+                "withWork": {
+                    "description": "WithWork is the requirements something satisfies",
+                    "type": "integer"
+                },
+                "workDone": {
+                    "description": "WorkDone is the requirements all of whose work is done",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceRequirement": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "children": {
+                    "description": "Children is how many requirements derive from it",
+                    "type": "integer"
+                },
+                "gap": {
+                    "description": "Gap is TraceGapNoWork, TraceGapWorkNotDone or empty",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "progress": {
+                    "description": "Progress is the share of that work done, whole numbers",
+                    "type": "integer"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "releaseId": {
+                    "type": "string"
+                },
+                "releaseName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "verified": {
+                    "description": "Verified is set when done work verifies it",
+                    "type": "boolean"
+                },
+                "work": {
+                    "description": "Work is what satisfies or verifies the requirement, with that of the requirements derived from it",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceWork"
+                    }
+                },
+                "workDone": {
+                    "type": "integer"
+                },
+                "workTotal": {
+                    "description": "WorkTotal and WorkDone count the work that satisfies it, leaving out work that was not delivered",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceWork": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Kind is satisfies or verifies, as the work reads it",
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Traceability": {
+            "type": "object",
+            "properties": {
+                "coverage": {
+                    "$ref": "#/definitions/thunderdome.TraceCoverage"
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceReleaseCoverage"
+                    }
+                },
+                "requirements": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceRequirement"
+                    }
+                },
+                "withoutRequirement": {
+                    "description": "WithoutRequirement is work that satisfies or verifies no requirement",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.LinkedItem"
+                    }
+                },
+                "withoutRequirementTruncated": {
+                    "description": "WithoutRequirementTruncated is set when there is more of it than is listed",
+                    "type": "boolean"
                 }
             }
         },

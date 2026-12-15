@@ -8091,7 +8091,7 @@ type RootTranslation = {
 	 */
 	workItemDatesInvalid: string
 	/**
-	 * T​h​e​ ​l​i​n​k​ ​m​u​s​t​ ​b​e​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​.
+	 * W​o​r​k​ ​s​a​t​i​s​f​i​e​s​ ​o​r​ ​v​e​r​i​f​i​e​s​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​,​ ​a​n​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​ ​d​e​r​i​v​e​s​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​r​e​q​u​i​r​e​m​e​n​t​.​ ​T​h​e​s​e​ ​i​t​e​m​s​ ​c​a​n​'​t​ ​b​e​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​w​a​y​.
 	 */
 	workItemLinkInvalid: string
 	/**
@@ -10597,6 +10597,156 @@ type RootTranslation = {
 	 * R​e​l​a​t​e​s​ ​t​o
 	 */
 	workItemLinkRelatesTo: string
+	/**
+	 * S​a​t​i​s​f​i​e​s
+	 */
+	workItemLinkSatisfies: string
+	/**
+	 * S​a​t​i​s​f​i​e​d​ ​b​y
+	 */
+	workItemLinkSatisfiedBy: string
+	/**
+	 * V​e​r​i​f​i​e​s
+	 */
+	workItemLinkVerifies: string
+	/**
+	 * V​e​r​i​f​i​e​d​ ​b​y
+	 */
+	workItemLinkVerifiedBy: string
+	/**
+	 * D​e​r​i​v​e​d​ ​f​r​o​m
+	 */
+	workItemLinkDerivedFrom: string
+	/**
+	 * P​a​r​e​n​t​ ​o​f
+	 */
+	workItemLinkParentOf: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t
+	 */
+	workItemTypeRequirement: string
+	/**
+	 * D​r​a​f​t
+	 */
+	workItemStatusDraft: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	workItemStatusApproved: string
+	/**
+	 * I​m​p​l​e​m​e​n​t​e​d
+	 */
+	workItemStatusImplemented: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	workItemStatusVerified: string
+	/**
+	 * T​r​a​c​e​a​b​i​l​i​t​y
+	 */
+	traceability: string
+	/**
+	 * T​r​a​c​e​ ​e​v​e​r​y​ ​r​e​q​u​i​r​e​m​e​n​t​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​,​ ​a​n​d​ ​e​v​e​r​y​ ​p​i​e​c​e​ ​o​f​ ​w​o​r​k​ ​b​a​c​k​ ​t​o​ ​a​ ​n​e​e​d​.
+	 */
+	traceabilityDescription: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	traceabilityExport: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​e​x​p​o​r​t​ ​t​h​e​ ​t​r​a​c​e​a​b​i​l​i​t​y​ ​r​e​p​o​r​t​.
+	 */
+	traceabilityExportError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​t​r​a​c​e​a​b​i​l​i​t​y​ ​r​e​p​o​r​t​.
+	 */
+	traceabilityLoadError: string
+	/**
+	 * C​o​v​e​r​a​g​e
+	 */
+	traceabilityCoverage: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​s
+	 */
+	traceabilityRequirements: string
+	/**
+	 * W​i​t​h​ ​w​o​r​k
+	 */
+	traceabilityWithWork: string
+	/**
+	 * W​o​r​k​ ​d​o​n​e
+	 */
+	traceabilityWorkDone: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	traceabilityVerified: string
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	traceabilityRelease: string
+	/**
+	 * A​l​l​ ​r​e​l​e​a​s​e​s
+	 */
+	traceabilityAllReleases: string
+	/**
+	 * N​o​ ​r​e​l​e​a​s​e
+	 */
+	traceabilityNoRelease: string
+	/**
+	 * C​o​v​e​r​a​g​e​ ​b​y​ ​r​e​l​e​a​s​e
+	 */
+	traceabilityByRelease: string
+	/**
+	 * A​l​l​ ​r​e​q​u​i​r​e​m​e​n​t​s
+	 */
+	traceabilityViewAll: string
+	/**
+	 * N​o​ ​w​o​r​k
+	 */
+	traceabilityViewNoWork: string
+	/**
+	 * W​o​r​k​ ​n​o​t​ ​d​o​n​e
+	 */
+	traceabilityViewNotDone: string
+	/**
+	 * W​o​r​k​ ​w​i​t​h​o​u​t​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 */
+	traceabilityViewNoRequirement: string
+	/**
+	 * W​o​r​k
+	 */
+	traceabilityWork: string
+	/**
+	 * P​r​o​g​r​e​s​s
+	 */
+	traceabilityProgress: string
+	/**
+	 * N​o​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​y​e​t​.​ ​C​r​e​a​t​e​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​o​f​ ​t​h​e​ ​R​e​q​u​i​r​e​m​e​n​t​ ​t​y​p​e​ ​t​o​ ​s​t​a​r​t​ ​t​r​a​c​i​n​g​.
+	 */
+	traceabilityEmpty: string
+	/**
+	 * N​o​t​h​i​n​g​ ​t​o​ ​s​h​o​w​ ​h​e​r​e​.
+	 */
+	traceabilityNothingHere: string
+	/**
+	 * S​h​o​w​i​n​g​ ​t​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​i​t​e​m​s​.
+	 * @param {number} count
+	 */
+	traceabilityTruncated: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​y​e​t
+	 */
+	traceabilityNoWorkYet: string
+	/**
+	 * T​r​a​c​e​a​b​i​l​i​t​y​ ​v​i​e​w​s
+	 */
+	traceabilityViews: string
+	/**
+	 * {​c​o​u​n​t​}​ ​d​e​r​i​v​e​d
+	 * @param {number} count
+	 */
+	traceabilityDerived: RequiredParams<'count'>
 	/**
 	 * A​r​c​h​i​v​e​d
 	 */
@@ -24857,7 +25007,7 @@ export type TranslationFunctions = {
 	 */
 	workItemDatesInvalid: () => LocalizedString
 	/**
-	 * The link must be a web address.
+	 * Work satisfies or verifies a requirement, and a requirement derives from another requirement. These items can't be linked that way.
 	 */
 	workItemLinkInvalid: () => LocalizedString
 	/**
@@ -27292,6 +27442,154 @@ export type TranslationFunctions = {
 	 * Relates to
 	 */
 	workItemLinkRelatesTo: () => LocalizedString
+	/**
+	 * Satisfies
+	 */
+	workItemLinkSatisfies: () => LocalizedString
+	/**
+	 * Satisfied by
+	 */
+	workItemLinkSatisfiedBy: () => LocalizedString
+	/**
+	 * Verifies
+	 */
+	workItemLinkVerifies: () => LocalizedString
+	/**
+	 * Verified by
+	 */
+	workItemLinkVerifiedBy: () => LocalizedString
+	/**
+	 * Derived from
+	 */
+	workItemLinkDerivedFrom: () => LocalizedString
+	/**
+	 * Parent of
+	 */
+	workItemLinkParentOf: () => LocalizedString
+	/**
+	 * Requirement
+	 */
+	workItemTypeRequirement: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	workItemStatusDraft: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	workItemStatusApproved: () => LocalizedString
+	/**
+	 * Implemented
+	 */
+	workItemStatusImplemented: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	workItemStatusVerified: () => LocalizedString
+	/**
+	 * Traceability
+	 */
+	traceability: () => LocalizedString
+	/**
+	 * Trace every requirement to the work that builds it, and every piece of work back to a need.
+	 */
+	traceabilityDescription: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	traceabilityExport: () => LocalizedString
+	/**
+	 * Failed to export the traceability report.
+	 */
+	traceabilityExportError: () => LocalizedString
+	/**
+	 * Failed to load the traceability report.
+	 */
+	traceabilityLoadError: () => LocalizedString
+	/**
+	 * Coverage
+	 */
+	traceabilityCoverage: () => LocalizedString
+	/**
+	 * Requirements
+	 */
+	traceabilityRequirements: () => LocalizedString
+	/**
+	 * With work
+	 */
+	traceabilityWithWork: () => LocalizedString
+	/**
+	 * Work done
+	 */
+	traceabilityWorkDone: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	traceabilityVerified: () => LocalizedString
+	/**
+	 * Release
+	 */
+	traceabilityRelease: () => LocalizedString
+	/**
+	 * All releases
+	 */
+	traceabilityAllReleases: () => LocalizedString
+	/**
+	 * No release
+	 */
+	traceabilityNoRelease: () => LocalizedString
+	/**
+	 * Coverage by release
+	 */
+	traceabilityByRelease: () => LocalizedString
+	/**
+	 * All requirements
+	 */
+	traceabilityViewAll: () => LocalizedString
+	/**
+	 * No work
+	 */
+	traceabilityViewNoWork: () => LocalizedString
+	/**
+	 * Work not done
+	 */
+	traceabilityViewNotDone: () => LocalizedString
+	/**
+	 * Work without a requirement
+	 */
+	traceabilityViewNoRequirement: () => LocalizedString
+	/**
+	 * Work
+	 */
+	traceabilityWork: () => LocalizedString
+	/**
+	 * Progress
+	 */
+	traceabilityProgress: () => LocalizedString
+	/**
+	 * No requirements yet. Create a work item of the Requirement type to start tracing.
+	 */
+	traceabilityEmpty: () => LocalizedString
+	/**
+	 * Nothing to show here.
+	 */
+	traceabilityNothingHere: () => LocalizedString
+	/**
+	 * Showing the first {count} items.
+	 */
+	traceabilityTruncated: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work yet
+	 */
+	traceabilityNoWorkYet: () => LocalizedString
+	/**
+	 * Traceability views
+	 */
+	traceabilityViews: () => LocalizedString
+	/**
+	 * {count} derived
+	 */
+	traceabilityDerived: (arg: { count: number }) => LocalizedString
 	/**
 	 * Archived
 	 */

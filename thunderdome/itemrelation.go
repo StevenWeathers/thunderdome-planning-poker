@@ -10,6 +10,15 @@ const (
 	ItemRelationDuplicates   = "duplicates"
 	ItemRelationDuplicatedBy = "duplicatedBy"
 	ItemRelationRelatesTo    = "relatesTo"
+	// ItemRelationSatisfies is work that builds a requirement, read from the work
+	ItemRelationSatisfies   = "satisfies"
+	ItemRelationSatisfiedBy = "satisfiedBy"
+	// ItemRelationVerifies is work that proves a requirement is met, read from the work
+	ItemRelationVerifies   = "verifies"
+	ItemRelationVerifiedBy = "verifiedBy"
+	// ItemRelationDerivedFrom is a requirement that comes from a broader one, its parent
+	ItemRelationDerivedFrom = "derivedFrom"
+	ItemRelationParentOf    = "parentOf"
 )
 
 // ItemRelationSearchLimit is the most items one search for something to link returns

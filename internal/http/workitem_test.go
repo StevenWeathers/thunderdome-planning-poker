@@ -28,6 +28,7 @@ type workItemStub struct {
 	actorID  string
 	viewer   thunderdome.ItemViewer
 	watching bool
+	release  string
 }
 
 func (s *workItemStub) ListItemRelations(_ context.Context, _ string, _ string, viewer thunderdome.ItemViewer,
@@ -65,6 +66,14 @@ func (s *workItemStub) IsItemWatched(_ context.Context, _ string, _ string, user
 func (s *workItemStub) SetItemWatch(_ context.Context, _ string, _ string, userID string, watching bool) error {
 	s.actorID, s.watching = userID, watching
 	return s.err
+}
+
+func (s *workItemStub) GetTraceability(_ context.Context, _ string, releaseID string, viewer thunderdome.ItemViewer,
+) (*thunderdome.Traceability, error) {
+	s.release, s.viewer = releaseID, viewer
+	return &thunderdome.Traceability{
+		Requirements: []*thunderdome.TraceRequirement{{LinkedItem: thunderdome.LinkedItem{ItemKey: "REQ-1", Title: "=Sum"}}},
+	}, s.err
 }
 
 func (s *workItemStub) ListBlockedItems(context.Context, string) ([]string, error) {
@@ -290,6 +299,22 @@ func TestWorkItemHandlers(t *testing.T) {
 			check: func(t *testing.T, s *workItemStub) {
 				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
 			}},
+		{name: "links a requirement to work", handler: (*Service).handleProjectItemLinkCreate,
+			body: `{"relation":"satisfiedBy","itemId":"` + scopeItemID + `"}`, status: http.StatusOK},
+		{name: "a link that doesn't fit the items", handler: (*Service).handleProjectItemLinkCreate,
+			body: `{"relation":"satisfies","itemId":"` + scopeItemID + `"}`, err: thunderdome.ErrItemRelationInvalid,
+			status: http.StatusBadRequest},
+		{name: "downloads the traceability report", handler: (*Service).handleProjectTraceabilityExport, status: http.StatusOK},
+		{name: "traces requirements as the session user", handler: (*Service).handleGetProjectTraceability,
+			query: "releaseId=none", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, thunderdome.TraceabilityNoRelease, s.release)
+				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
+			}},
+		{name: "traceability of an invalid release", handler: (*Service).handleGetProjectTraceability,
+			query: "releaseId=nope", status: http.StatusBadRequest},
+		{name: "traceability of a missing project", handler: (*Service).handleGetProjectTraceability,
+			err: thunderdome.ErrProjectNotFound, status: http.StatusNotFound},
 		{name: "unknown relation", handler: (*Service).handleProjectItemLinkCreate,
 			body: `{"relation":"clones","itemId":"` + scopeItemID + `"}`, status: http.StatusBadRequest},
 		{name: "a link needs an item", handler: (*Service).handleProjectItemLinkCreate, body: `{"relation":"blocks"}`,
@@ -390,6 +415,8 @@ func TestWorkItemRoutes(t *testing.T) {
 		{http.MethodDelete, item + "/links/" + scopeLookupID},
 		{http.MethodGet, item + "/link-candidates"},
 		{http.MethodGet, base + "/blocked-items"},
+		{http.MethodGet, base + "/traceability"},
+		{http.MethodGet, base + "/traceability/export"},
 		{http.MethodGet, item + "/watch"},
 		{http.MethodPut, item + "/watch"},
 		{http.MethodDelete, item + "/watch"},

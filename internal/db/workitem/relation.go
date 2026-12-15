@@ -17,6 +17,9 @@ const (
 	linkBlocks     = "blocks"
 	linkDuplicates = "duplicates"
 	linkRelates    = "relates"
+	linkSatisfies  = "satisfies"
+	linkVerifies   = "verifies"
+	linkDerives    = "derives"
 )
 
 // relationLink is how a relation is stored, inverse when the item it is read from is the target
@@ -32,6 +35,18 @@ func relationLink(relation string) (linkType string, inverse bool, err error) {
 		return linkDuplicates, true, nil
 	case thunderdome.ItemRelationRelatesTo:
 		return linkRelates, false, nil
+	case thunderdome.ItemRelationSatisfies:
+		return linkSatisfies, false, nil
+	case thunderdome.ItemRelationSatisfiedBy:
+		return linkSatisfies, true, nil
+	case thunderdome.ItemRelationVerifies:
+		return linkVerifies, false, nil
+	case thunderdome.ItemRelationVerifiedBy:
+		return linkVerifies, true, nil
+	case thunderdome.ItemRelationDerivedFrom:
+		return linkDerives, false, nil
+	case thunderdome.ItemRelationParentOf:
+		return linkDerives, true, nil
 	}
 
 	return "", false, thunderdome.ErrItemRelationInvalid
@@ -48,6 +63,18 @@ func linkRelation(linkType string, inverse bool) string {
 		return thunderdome.ItemRelationDuplicatedBy
 	case linkType == linkDuplicates:
 		return thunderdome.ItemRelationDuplicates
+	case linkType == linkSatisfies && inverse:
+		return thunderdome.ItemRelationSatisfiedBy
+	case linkType == linkSatisfies:
+		return thunderdome.ItemRelationSatisfies
+	case linkType == linkVerifies && inverse:
+		return thunderdome.ItemRelationVerifiedBy
+	case linkType == linkVerifies:
+		return thunderdome.ItemRelationVerifies
+	case linkType == linkDerives && inverse:
+		return thunderdome.ItemRelationParentOf
+	case linkType == linkDerives:
+		return thunderdome.ItemRelationDerivedFrom
 	}
 
 	return thunderdome.ItemRelationRelatesTo
@@ -263,6 +290,9 @@ func (s *Service) AddItemRelation(ctx context.Context, projectID string, itemID 
 		source, target := item, other
 		if inverse {
 			source, target = other, item
+		}
+		if err := checkRequirementLink(ctx, tx, linkType, source.id, target.id); err != nil {
+			return err
 		}
 
 		_, err = tx.ExecContext(ctx,

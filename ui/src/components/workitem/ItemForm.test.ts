@@ -180,3 +180,51 @@ describe('ItemForm templates', () => {
     expect(body).not.toHaveProperty('customFields');
   });
 });
+
+describe('ItemForm requirements', () => {
+  function setupRequirements() {
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+    const xfetch = vi.fn((url: string) => {
+      const data =
+        url.endsWith('/item-templates') || url.endsWith('/custom-fields') || url.endsWith('/item-labels')
+          ? []
+          : { id: 'new' };
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    render(ItemForm, {
+      lookups: {
+        types: [
+          entry({ id: 'story', name: 'Feature' }),
+          entry({ id: 'req', name: 'Requirement', key: 'requirement', isGlobal: true, isRequirement: true }),
+        ],
+        statuses: [
+          entry({ id: 'new', name: 'Not started', key: 'not-started', isGlobal: true }),
+          entry({ id: 'draft', name: 'Draft', key: 'draft', isGlobal: true }),
+        ],
+        priorities: [],
+      },
+      users: [],
+      projectPrefix: '/api/projects/p1',
+      toggleClose: vi.fn(),
+      handleSaved: vi.fn(),
+      xfetch,
+      notifications: { success: vi.fn(), danger: vi.fn() } as any,
+    });
+  }
+
+  it('starts a requirement as a draft, until a status is chosen', async () => {
+    setupRequirements();
+    const status = page.getByLabelText('Status', { exact: true });
+    await expect.element(status).toHaveValue('new');
+
+    await userEvent.selectOptions(page.getByLabelText('Type', { exact: true }), 'req');
+    await expect.element(status).toHaveValue('draft');
+
+    await userEvent.selectOptions(page.getByLabelText('Type', { exact: true }), 'story');
+    await expect.element(status).toHaveValue('new');
+
+    await userEvent.selectOptions(status, 'draft');
+    await userEvent.selectOptions(page.getByLabelText('Type', { exact: true }), 'story');
+    await expect.element(status).toHaveValue('draft');
+  });
+});

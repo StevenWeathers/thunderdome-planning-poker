@@ -914,6 +914,12 @@ definitions:
         - duplicates
         - duplicatedBy
         - relatesTo
+        - satisfies
+        - satisfiedBy
+        - verifies
+        - verifiedBy
+        - derivedFrom
+        - parentOf
         type: string
     required:
     - itemId
@@ -4547,6 +4553,9 @@ definitions:
         type: boolean
       isGlobal:
         type: boolean
+      isRequirement:
+        description: IsRequirement is set on the type requirements are made with
+        type: boolean
       key:
         description: Key identifies the entry within its owner, global entries are
           translated by it
@@ -4624,6 +4633,9 @@ definitions:
           are global
         type: boolean
       isGlobal:
+        type: boolean
+      isRequirement:
+        description: IsRequirement is set on the type requirements are made with
         type: boolean
       key:
         description: Key identifies the entry within its owner, global entries are
@@ -7615,6 +7627,138 @@ definitions:
         type: integer
       userId:
         type: string
+    type: object
+  thunderdome.TraceCoverage:
+    properties:
+      percent:
+        description: Percent is the share of requirements whose work is done, whole
+          numbers
+        type: integer
+      requirements:
+        type: integer
+      verified:
+        description: Verified is the requirements that done work verifies
+        type: integer
+      withWork:
+        description: WithWork is the requirements something satisfies
+        type: integer
+      workDone:
+        description: WorkDone is the requirements all of whose work is done
+        type: integer
+    type: object
+  thunderdome.TraceReleaseCoverage:
+    properties:
+      percent:
+        description: Percent is the share of requirements whose work is done, whole
+          numbers
+        type: integer
+      releaseId:
+        description: ReleaseID is empty for requirements that are in no release
+        type: string
+      releaseName:
+        type: string
+      requirements:
+        type: integer
+      verified:
+        description: Verified is the requirements that done work verifies
+        type: integer
+      withWork:
+        description: WithWork is the requirements something satisfies
+        type: integer
+      workDone:
+        description: WorkDone is the requirements all of whose work is done
+        type: integer
+    type: object
+  thunderdome.TraceRequirement:
+    properties:
+      archived:
+        type: boolean
+      children:
+        description: Children is how many requirements derive from it
+        type: integer
+      gap:
+        description: Gap is TraceGapNoWork, TraceGapWorkNotDone or empty
+        type: string
+      id:
+        type: string
+      itemKey:
+        type: string
+      progress:
+        description: Progress is the share of that work done, whole numbers
+        type: integer
+      projectId:
+        type: string
+      projectName:
+        type: string
+      releaseId:
+        type: string
+      releaseName:
+        type: string
+      restricted:
+        type: boolean
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      title:
+        type: string
+      verified:
+        description: Verified is set when done work verifies it
+        type: boolean
+      work:
+        description: Work is what satisfies or verifies the requirement, with that
+          of the requirements derived from it
+        items:
+          $ref: '#/definitions/thunderdome.TraceWork'
+        type: array
+      workDone:
+        type: integer
+      workTotal:
+        description: WorkTotal and WorkDone count the work that satisfies it, leaving
+          out work that was not delivered
+        type: integer
+    type: object
+  thunderdome.TraceWork:
+    properties:
+      archived:
+        type: boolean
+      id:
+        type: string
+      itemKey:
+        type: string
+      kind:
+        description: Kind is satisfies or verifies, as the work reads it
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      restricted:
+        type: boolean
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      title:
+        type: string
+    type: object
+  thunderdome.Traceability:
+    properties:
+      coverage:
+        $ref: '#/definitions/thunderdome.TraceCoverage'
+      releases:
+        items:
+          $ref: '#/definitions/thunderdome.TraceReleaseCoverage'
+        type: array
+      requirements:
+        items:
+          $ref: '#/definitions/thunderdome.TraceRequirement'
+        type: array
+      withoutRequirement:
+        description: WithoutRequirement is work that satisfies or verifies no requirement
+        items:
+          $ref: '#/definitions/thunderdome.LinkedItem'
+        type: array
+      withoutRequirementTruncated:
+        description: WithoutRequirementTruncated is set when there is more of it than
+          is listed
+        type: boolean
     type: object
   thunderdome.User:
     properties:
@@ -44568,6 +44712,92 @@ paths:
       summary: Get Project Timesheet
       tags:
       - report
+  /projects/{projectId}/traceability:
+    get:
+      description: |-
+        traces the requirements of a project to the work that satisfies and verifies them: the requirements with
+        no work, those whose work is not done, and the work that satisfies or verifies no requirement, with the coverage of
+        each release. Work in projects the user can't open counts, but shows only its key.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: limit it to the requirements of a release, or none for those
+          in no release
+        in: query
+        name: releaseId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Traceability'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Traceability
+      tags:
+      - workItem
+  /projects/{projectId}/traceability/export:
+    get:
+      description: |-
+        downloads the traceability report of a project as CSV, a row for each requirement and for each piece of
+        work that satisfies none
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: limit it to the requirements of a release, or none for those
+          in no release
+        in: query
+        name: releaseId
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Project Traceability
+      tags:
+      - workItem
   /projects/{projectId}/updates:
     get:
       description: get the latest 50 status updates of a project, newest first. The

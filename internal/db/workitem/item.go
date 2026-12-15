@@ -631,7 +631,17 @@ func (s *Service) checkLookups(ctx context.Context, tx *sql.Tx, projectID string
 		result.statusID = stored.statusID
 	}
 	if result.statusID == "" {
-		index := slices.IndexFunc(lookups.Statuses, func(e *thunderdome.ItemLookup) bool { return !e.Hidden })
+		// a requirement starts as a draft
+		first := func(e *thunderdome.ItemLookup) bool { return !e.Hidden }
+		if itemType.IsRequirement {
+			first = func(e *thunderdome.ItemLookup) bool {
+				return !e.Hidden && e.IsGlobal && e.Key == requirementDraftStatus
+			}
+		}
+		index := slices.IndexFunc(lookups.Statuses, first)
+		if index < 0 {
+			index = slices.IndexFunc(lookups.Statuses, func(e *thunderdome.ItemLookup) bool { return !e.Hidden })
+		}
 		if index < 0 {
 			return result, thunderdome.ErrItemStatusUnavailable
 		}
@@ -873,6 +883,11 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		return "", fmt.Errorf("number item error: %w", err)
 	}
 
+	newKey, err := itemKey(ctx, tx, input.TypeID, key, number)
+	if err != nil {
+		return "", err
+	}
+
 	var last string
 	if err := tx.QueryRowContext(ctx,
 		`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item WHERE project_id = $1`, projectID,
@@ -891,7 +906,7 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
 			NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid, $20)
 		RETURNING id`,
-		projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
+		projectID, input.ParentID, newKey, input.Title, s.sanitize(input.Description),
 		input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
 		userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
 		sprintID, input.OriginalEstimateHours,

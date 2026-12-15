@@ -145,8 +145,10 @@ type ItemLookup struct {
 	// progress leave such work out.
 	NotDelivered bool `json:"notDelivered"`
 	// HierarchyLevel is a type's level: 0 epic, 1 standard, 2 sub-task
-	HierarchyLevel int  `json:"hierarchyLevel"`
-	IsGlobal       bool `json:"isGlobal"`
+	HierarchyLevel int `json:"hierarchyLevel"`
+	// IsRequirement is set on the type requirements are made with
+	IsRequirement bool `json:"isRequirement"`
+	IsGlobal      bool `json:"isGlobal"`
 	// Inherited entries belong to a parent of the scope listed, or are global
 	Inherited bool `json:"inherited"`
 	// Hidden entries are not offered for new use
