@@ -9095,6 +9095,30 @@ type RootTranslation = {
 	 */
 	wikiReviewOverdue: RequiredParams<'date'>
 	/**
+	 * N​e​x​t​ ​p​a​g​e​ ​i​n​ ​t​h​e​ ​t​r​e​e
+	 */
+	wikiShortcutNext: string
+	/**
+	 * P​r​e​v​i​o​u​s​ ​p​a​g​e​ ​i​n​ ​t​h​e​ ​t​r​e​e
+	 */
+	wikiShortcutPrevious: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​p​a​g​e
+	 */
+	wikiShortcutEdit: string
+	/**
+	 * N​e​w​ ​p​a​g​e​ ​u​n​d​e​r​ ​t​h​i​s​ ​o​n​e
+	 */
+	wikiShortcutAddSubpage: string
+	/**
+	 * W​r​i​t​e​ ​a​ ​c​o​m​m​e​n​t
+	 */
+	wikiShortcutComment: string
+	/**
+	 * S​a​v​e​ ​t​h​e​ ​p​a​g​e​ ​(​C​t​r​l​ ​o​r​ ​C​o​m​m​a​n​d​)
+	 */
+	wikiShortcutSave: string
+	/**
 	 * A​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​o​w​n​ ​i​s​ ​d​u​e​ ​f​o​r​ ​r​e​v​i​e​w
 	 */
 	notificationWikiPageReviewDue: string
@@ -24947,6 +24971,30 @@ export type TranslationFunctions = {
 	 * Review overdue: was due {date}
 	 */
 	wikiReviewOverdue: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Next page in the tree
+	 */
+	wikiShortcutNext: () => LocalizedString
+	/**
+	 * Previous page in the tree
+	 */
+	wikiShortcutPrevious: () => LocalizedString
+	/**
+	 * Edit the page
+	 */
+	wikiShortcutEdit: () => LocalizedString
+	/**
+	 * New page under this one
+	 */
+	wikiShortcutAddSubpage: () => LocalizedString
+	/**
+	 * Write a comment
+	 */
+	wikiShortcutComment: () => LocalizedString
+	/**
+	 * Save the page (Ctrl or Command)
+	 */
+	wikiShortcutSave: () => LocalizedString
 	/**
 	 * A wiki page you own is due for review
 	 */

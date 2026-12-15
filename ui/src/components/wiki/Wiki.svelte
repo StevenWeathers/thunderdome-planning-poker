@@ -9,6 +9,8 @@
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
   import WikiPageDetails from './WikiPageDetails.svelte';
+  import WikiShortcuts from './WikiShortcuts.svelte';
+  import { neighbour, treeOrder } from './treeOrder';
   import WikiMoveTo from './WikiMoveTo.svelte';
   import WikiClone from './WikiClone.svelte';
   import WikiTransfer from './WikiTransfer.svelte';
@@ -704,6 +706,29 @@
       .catch(() => notifications.danger($LL.wikiFavoriteError()));
   }
 
+  // the pages in the order they are listed, which J and K go through
+  const listedOrder = $derived(labelFilter ? labeled.map(other => other.id) : treeOrder(pages ?? []));
+
+  function step(by: 1 | -1) {
+    const next = neighbour(listedOrder, pageId, by);
+    if (next) {
+      router.route(`${basePath}/${next}`);
+    }
+  }
+
+  // to the box for a comment, which is below the page
+  function comment() {
+    const box = document.querySelector<HTMLElement>('[data-testid="wiki-comments"] [data-testid="comment-editor"] [contenteditable="true"]');
+    box?.scrollIntoView({ block: 'center' });
+    box?.focus();
+  }
+
+  function toggleWatch() {
+    if (page && watches) {
+      setWatch(page.id, !(page.id in watches));
+    }
+  }
+
   function setWatch(id: string, watching: boolean, includeChildren = false) {
     xfetch(`${watchesPath}/${id}`, watching ? { method: 'PUT', body: { includeChildren } } : { method: 'DELETE' })
       .then(() => {
@@ -900,7 +925,22 @@
   ]);
 </script>
 
-<div class="flex flex-col gap-6 md:flex-row">
+<WikiShortcuts
+  hasPage={!!page && !inTrash && !atChanges}
+  {canWrite}
+  writing={form !== null}
+  canSave={form !== null && !theirs && !saving && !uploading && !!title.trim()}
+  watching={page && watches ? page.id in watches : null}
+  onEdit={edit}
+  onAddSubpage={() => page && addPage(page.id)}
+  onSave={() => save()}
+  onNext={() => step(1)}
+  onPrevious={() => step(-1)}
+  onComment={comment}
+  onWatch={toggleWatch}
+/>
+
+<div class="flex flex-col gap-6 md:flex-row" data-wiki>
   <nav class="shrink-0 md:w-64" aria-label={$LL.wikiPages()}>
     {#if canWrite}
       <div class="mb-2 flex items-center justify-between gap-1">
