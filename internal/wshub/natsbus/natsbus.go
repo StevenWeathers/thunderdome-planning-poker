@@ -40,6 +40,8 @@ const flushTimeout = 2 * time.Second
 
 // Config is how the bus connects. Only URLs is required.
 type Config struct {
+	// OnReconnect is called each time the connection to the server is lost and made again
+	OnReconnect func()
 	// URLs are the servers to connect to, separated by commas
 	URLs string
 	// Prefix is what every subject starts with, DefaultPrefix when empty. It lets deployments share a server.
@@ -115,9 +117,10 @@ type subscription struct {
 
 // Bus implements wshub.Bus
 type Bus struct {
-	nc     *nats.Conn
-	logger *otelzap.Logger
-	prefix string
+	nc          *nats.Conn
+	onReconnect func()
+	logger      *otelzap.Logger
+	prefix      string
 	// local holds the subscribers on this node and delivers to them
 	local *wshub.MemoryBus
 
@@ -143,7 +146,7 @@ func New(config Config, logger *otelzap.Logger) (*Bus, error) {
 		config.Name = "thunderdome"
 	}
 	b := &Bus{
-		logger: logger, prefix: strings.Trim(config.Prefix, "."), local: wshub.NewMemoryBus(),
+		logger: logger, onReconnect: config.OnReconnect, prefix: strings.Trim(config.Prefix, "."), local: wshub.NewMemoryBus(),
 		rooms: make(map[[2]string]*subscription),
 	}
 	if b.prefix == "" {
@@ -156,7 +159,9 @@ func New(config Config, logger *otelzap.Logger) (*Bus, error) {
 		}),
 		nats.ReconnectHandler(func(c *nats.Conn) {
 			logger.Info("websocket bus reconnected to NATS", zap.String("server", redact(c.ConnectedUrl())))
-			wshub.RecordReconnect()
+			if b.onReconnect != nil {
+				b.onReconnect()
+			}
 			b.resync()
 		}),
 	)
