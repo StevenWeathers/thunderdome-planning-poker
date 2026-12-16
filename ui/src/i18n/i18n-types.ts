@@ -20185,6 +20185,254 @@ type RootTranslation = {
 	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​m​e​m​b​e​r​s​ ​o​f​ ​t​h​e​ ​t​e​a​m​.
 	 */
 	onboardingMembersError: string
+	/**
+	 * R​u​n​b​o​o​k​s
+	 */
+	wikiRunbooks: string
+	/**
+	 * R​u​n​b​o​o​k
+	 */
+	wikiRunbookTemplate: string
+	/**
+	 * T​h​e​ ​s​t​e​p​s​ ​t​o​ ​f​o​l​l​o​w​ ​f​o​r​ ​k​n​o​w​n​ ​p​r​o​b​l​e​m​s​,​ ​w​i​t​h​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​t​h​e​y​ ​a​r​e​ ​f​o​r​.​ ​C​h​e​c​k​ ​t​h​a​t​ ​t​h​e​y​ ​a​r​e​ ​c​u​r​r​e​n​t​ ​a​n​d​ ​h​a​v​e​ ​b​e​e​n​ ​t​e​s​t​e​d​.
+	 */
+	wikiRunbookListHint: string
+	/**
+	 * N​e​w​ ​r​u​n​b​o​o​k
+	 */
+	wikiRunbookNew: string
+	/**
+	 * N​o​ ​r​u​n​b​o​o​k​s​ ​y​e​t​.
+	 */
+	wikiRunbookNone: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​u​n​b​o​o​k​s​.
+	 */
+	wikiRunbookLoadError: string
+	/**
+	 * S​e​r​v​i​c​e​s
+	 */
+	wikiRunbookServices: string
+	/**
+	 * A​n​y​ ​s​e​r​v​i​c​e
+	 */
+	wikiRunbookAnyService: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e
+	 */
+	wikiRunbookNoService: string
+	/**
+	 * L​a​b​e​l
+	 */
+	wikiRunbookFilterLabel: string
+	/**
+	 * A​n​y​ ​l​a​b​e​l
+	 */
+	wikiRunbookAnyLabel: string
+	/**
+	 * S​e​v​e​r​i​t​y
+	 */
+	wikiRunbookSeverity: string
+	/**
+	 * A​n​y​ ​s​e​v​e​r​i​t​y
+	 */
+	wikiRunbookAnySeverity: string
+	/**
+	 * N​o​t​ ​t​e​s​t​e​d​ ​i​n​ ​{​d​a​y​s​}​ ​d​a​y​s
+	 * @param {unknown} days
+	 */
+	wikiRunbookUntestedOnly: RequiredParams<'days'>
+	/**
+	 * R​u​n​b​o​o​k
+	 */
+	wikiRunbookColTitle: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	wikiRunbookColVerified: string
+	/**
+	 * O​w​n​e​r
+	 */
+	wikiRunbookColOwner: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	wikiRunbookColLabels: string
+	/**
+	 * L​a​s​t​ ​t​e​s​t​e​d
+	 */
+	wikiRunbookLastTested: string
+	/**
+	 * N​e​v​e​r​ ​t​e​s​t​e​d
+	 */
+	wikiRunbookNeverTested: string
+	/**
+	 * T​e​s​t​e​d​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	wikiRunbookTestedOn: RequiredParams<'date'>
+	/**
+	 * R​u​n​b​o​o​k
+	 */
+	wikiRunbookBadge: string
+	/**
+	 * E​d​i​t​ ​r​u​n​b​o​o​k
+	 */
+	wikiRunbookPanel: string
+	/**
+	 * M​a​k​e​ ​t​h​i​s​ ​a​ ​r​u​n​b​o​o​k
+	 */
+	wikiRunbookMake: string
+	/**
+	 * T​e​s​t​e​d​ ​t​o​d​a​y
+	 */
+	wikiRunbookTestedToday: string
+	/**
+	 * M​a​r​k​e​d​ ​a​s​ ​t​e​s​t​e​d​ ​t​o​d​a​y​.
+	 */
+	wikiRunbookTestedSaved: string
+	/**
+	 * R​u​n​b​o​o​k​ ​s​a​v​e​d​.
+	 */
+	wikiRunbookSaved: string
+	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​a​ ​r​u​n​b​o​o​k​.
+	 */
+	wikiRunbookRemoved: string
+	/**
+	 * S​t​o​p​ ​b​e​i​n​g​ ​a​ ​r​u​n​b​o​o​k
+	 */
+	wikiRunbookRemove: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​r​u​n​b​o​o​k​.
+	 */
+	wikiRunbookError: string
+	/**
+	 * A​ ​s​e​r​v​i​c​e​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​p​a​g​e​s​ ​l​i​n​k​e​d​ ​t​o​ ​i​t​ ​a​s​ ​i​t​ ​m​a​y​.
+	 */
+	wikiRunbookTooMany: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​s​e​r​v​i​c​e​s​ ​t​o​ ​c​h​o​o​s​e​ ​f​r​o​m​.​ ​A​d​d​ ​t​h​e​m​ ​i​n​ ​t​h​e​ ​s​e​r​v​i​c​e​ ​c​a​t​a​l​o​g​.
+	 */
+	wikiRunbookNoServiceChoices: string
+	/**
+	 * U​s​e​d​ ​i​n​ ​i​n​c​i​d​e​n​t​s
+	 */
+	wikiRunbookUsedIn: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​s​t​e​p​s​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	wikiRunbookProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * T​i​c​k​s​ ​s​t​a​y​ ​i​n​ ​t​h​i​s​ ​b​r​o​w​s​e​r​ ​a​n​d​ ​d​o​ ​n​o​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​a​g​e​.
+	 */
+	wikiRunbookProgressHint: string
+	/**
+	 * S​t​a​r​t​ ​o​v​e​r
+	 */
+	wikiRunbookReset: string
+	/**
+	 * W​h​e​n​ ​t​o​ ​u​s​e
+	 */
+	wikiRunbookWhen: string
+	/**
+	 * T​h​e​ ​a​l​e​r​t​ ​o​r​ ​s​y​m​p​t​o​m​ ​t​h​a​t​ ​m​e​a​n​s​ ​t​h​i​s​ ​r​u​n​b​o​o​k​ ​a​p​p​l​i​e​s​.
+	 */
+	wikiRunbookWhenHint: string
+	/**
+	 * I​m​p​a​c​t
+	 */
+	wikiRunbookImpact: string
+	/**
+	 * W​h​o​ ​o​r​ ​w​h​a​t​ ​i​s​ ​a​f​f​e​c​t​e​d​,​ ​a​n​d​ ​h​o​w​ ​b​a​d​l​y​.
+	 */
+	wikiRunbookImpactHint: string
+	/**
+	 * C​h​e​c​k​s
+	 */
+	wikiRunbookChecks: string
+	/**
+	 * W​h​a​t​ ​t​o​ ​l​o​o​k​ ​a​t​ ​t​o​ ​c​o​n​f​i​r​m​ ​t​h​e​ ​p​r​o​b​l​e​m​ ​b​e​f​o​r​e​ ​a​c​t​i​n​g​.
+	 */
+	wikiRunbookChecksHint: string
+	/**
+	 * S​t​e​p​s
+	 */
+	wikiRunbookSteps: string
+	/**
+	 * W​h​a​t​ ​t​o​ ​d​o​,​ ​o​n​e​ ​a​c​t​i​o​n​ ​a​t​ ​a​ ​t​i​m​e​.​ ​S​t​e​p​s​ ​c​a​n​ ​b​e​ ​t​i​c​k​e​d​ ​o​f​f​ ​w​h​i​l​e​ ​f​o​l​l​o​w​i​n​g​ ​t​h​e​ ​r​u​n​b​o​o​k​.
+	 */
+	wikiRunbookStepsHint: string
+	/**
+	 * D​e​s​c​r​i​b​e​ ​t​h​e​ ​f​i​r​s​t​ ​s​t​e​p
+	 */
+	wikiRunbookStepFirst: string
+	/**
+	 * R​o​l​l​b​a​c​k
+	 */
+	wikiRunbookRollback: string
+	/**
+	 * H​o​w​ ​t​o​ ​u​n​d​o​ ​t​h​e​ ​s​t​e​p​s​ ​i​f​ ​t​h​e​y​ ​m​a​k​e​ ​t​h​i​n​g​s​ ​w​o​r​s​e​.
+	 */
+	wikiRunbookRollbackHint: string
+	/**
+	 * E​s​c​a​l​a​t​i​o​n
+	 */
+	wikiRunbookEscalation: string
+	/**
+	 * W​h​e​n​ ​t​o​ ​a​s​k​ ​f​o​r​ ​h​e​l​p​,​ ​a​n​d​ ​w​h​o​ ​t​o​ ​a​s​k​.
+	 */
+	wikiRunbookEscalationHint: string
+	/**
+	 * C​o​n​t​a​c​t​s
+	 */
+	wikiRunbookContacts: string
+	/**
+	 * T​h​e​ ​p​e​o​p​l​e​ ​a​n​d​ ​t​e​a​m​s​ ​w​h​o​ ​k​n​o​w​ ​t​h​i​s​ ​s​y​s​t​e​m​.
+	 */
+	wikiRunbookContactsHint: string
+	/**
+	 * R​u​n​b​o​o​k​s​ ​u​s​e​d
+	 */
+	incidentRunbooks: string
+	/**
+	 * T​h​e​ ​r​u​n​b​o​o​k​s​ ​t​h​a​t​ ​w​e​r​e​ ​f​o​l​l​o​w​e​d​ ​t​o​ ​r​e​s​p​o​n​d​ ​t​o​ ​t​h​i​s​ ​i​n​c​i​d​e​n​t​.
+	 */
+	incidentRunbooksDescription: string
+	/**
+	 * N​o​ ​r​u​n​b​o​o​k​s​ ​w​e​r​e​ ​u​s​e​d​.
+	 */
+	incidentRunbooksNone: string
+	/**
+	 * A​d​d​ ​a​ ​r​u​n​b​o​o​k
+	 */
+	incidentRunbooksAdd: string
+	/**
+	 * F​o​r​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​i​t​ ​a​f​f​e​c​t​s
+	 */
+	incidentRunbooksSuggested: string
+	/**
+	 * O​t​h​e​r​ ​r​u​n​b​o​o​k​s
+	 */
+	incidentRunbooksOthers: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​r​u​n​b​o​o​k​s​ ​t​o​ ​c​h​o​o​s​e​ ​f​r​o​m​.​ ​M​a​k​e​ ​o​n​e​ ​i​n​ ​t​h​e​ ​w​i​k​i​.
+	 */
+	incidentRunbooksNoChoices: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​u​n​b​o​o​k​s​.
+	 */
+	incidentRunbooksLoadError: string
+	/**
+	 * R​e​m​o​v​e​ ​r​u​n​b​o​o​k
+	 */
+	incidentRunbookRemove: string
+	/**
+	 * C​h​o​o​s​e​ ​r​u​n​b​o​o​k​s​ ​o​f​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​w​i​k​i​ ​o​r​ ​f​o​r​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​w​o​r​k​s​ ​o​n​.
+	 */
+	incidentRunbookInvalid: string
 }
 
 export type TranslationFunctions = {
@@ -39662,6 +39910,250 @@ export type TranslationFunctions = {
 	 * Could not get the members of the team.
 	 */
 	onboardingMembersError: () => LocalizedString
+	/**
+	 * Runbooks
+	 */
+	wikiRunbooks: () => LocalizedString
+	/**
+	 * Runbook
+	 */
+	wikiRunbookTemplate: () => LocalizedString
+	/**
+	 * The steps to follow for known problems, with the services they are for. Check that they are current and have been tested.
+	 */
+	wikiRunbookListHint: () => LocalizedString
+	/**
+	 * New runbook
+	 */
+	wikiRunbookNew: () => LocalizedString
+	/**
+	 * No runbooks yet.
+	 */
+	wikiRunbookNone: () => LocalizedString
+	/**
+	 * Could not load the runbooks.
+	 */
+	wikiRunbookLoadError: () => LocalizedString
+	/**
+	 * Services
+	 */
+	wikiRunbookServices: () => LocalizedString
+	/**
+	 * Any service
+	 */
+	wikiRunbookAnyService: () => LocalizedString
+	/**
+	 * No service
+	 */
+	wikiRunbookNoService: () => LocalizedString
+	/**
+	 * Label
+	 */
+	wikiRunbookFilterLabel: () => LocalizedString
+	/**
+	 * Any label
+	 */
+	wikiRunbookAnyLabel: () => LocalizedString
+	/**
+	 * Severity
+	 */
+	wikiRunbookSeverity: () => LocalizedString
+	/**
+	 * Any severity
+	 */
+	wikiRunbookAnySeverity: () => LocalizedString
+	/**
+	 * Not tested in {days} days
+	 */
+	wikiRunbookUntestedOnly: (arg: { days: unknown }) => LocalizedString
+	/**
+	 * Runbook
+	 */
+	wikiRunbookColTitle: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	wikiRunbookColVerified: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	wikiRunbookColOwner: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	wikiRunbookColLabels: () => LocalizedString
+	/**
+	 * Last tested
+	 */
+	wikiRunbookLastTested: () => LocalizedString
+	/**
+	 * Never tested
+	 */
+	wikiRunbookNeverTested: () => LocalizedString
+	/**
+	 * Tested {date}
+	 */
+	wikiRunbookTestedOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Runbook
+	 */
+	wikiRunbookBadge: () => LocalizedString
+	/**
+	 * Edit runbook
+	 */
+	wikiRunbookPanel: () => LocalizedString
+	/**
+	 * Make this a runbook
+	 */
+	wikiRunbookMake: () => LocalizedString
+	/**
+	 * Tested today
+	 */
+	wikiRunbookTestedToday: () => LocalizedString
+	/**
+	 * Marked as tested today.
+	 */
+	wikiRunbookTestedSaved: () => LocalizedString
+	/**
+	 * Runbook saved.
+	 */
+	wikiRunbookSaved: () => LocalizedString
+	/**
+	 * This page is no longer a runbook.
+	 */
+	wikiRunbookRemoved: () => LocalizedString
+	/**
+	 * Stop being a runbook
+	 */
+	wikiRunbookRemove: () => LocalizedString
+	/**
+	 * Could not save the runbook.
+	 */
+	wikiRunbookError: () => LocalizedString
+	/**
+	 * A service has as many pages linked to it as it may.
+	 */
+	wikiRunbookTooMany: () => LocalizedString
+	/**
+	 * There are no services to choose from. Add them in the service catalog.
+	 */
+	wikiRunbookNoServiceChoices: () => LocalizedString
+	/**
+	 * Used in incidents
+	 */
+	wikiRunbookUsedIn: () => LocalizedString
+	/**
+	 * {done} of {total} steps done
+	 */
+	wikiRunbookProgress: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * Ticks stay in this browser and do not change the page.
+	 */
+	wikiRunbookProgressHint: () => LocalizedString
+	/**
+	 * Start over
+	 */
+	wikiRunbookReset: () => LocalizedString
+	/**
+	 * When to use
+	 */
+	wikiRunbookWhen: () => LocalizedString
+	/**
+	 * The alert or symptom that means this runbook applies.
+	 */
+	wikiRunbookWhenHint: () => LocalizedString
+	/**
+	 * Impact
+	 */
+	wikiRunbookImpact: () => LocalizedString
+	/**
+	 * Who or what is affected, and how badly.
+	 */
+	wikiRunbookImpactHint: () => LocalizedString
+	/**
+	 * Checks
+	 */
+	wikiRunbookChecks: () => LocalizedString
+	/**
+	 * What to look at to confirm the problem before acting.
+	 */
+	wikiRunbookChecksHint: () => LocalizedString
+	/**
+	 * Steps
+	 */
+	wikiRunbookSteps: () => LocalizedString
+	/**
+	 * What to do, one action at a time. Steps can be ticked off while following the runbook.
+	 */
+	wikiRunbookStepsHint: () => LocalizedString
+	/**
+	 * Describe the first step
+	 */
+	wikiRunbookStepFirst: () => LocalizedString
+	/**
+	 * Rollback
+	 */
+	wikiRunbookRollback: () => LocalizedString
+	/**
+	 * How to undo the steps if they make things worse.
+	 */
+	wikiRunbookRollbackHint: () => LocalizedString
+	/**
+	 * Escalation
+	 */
+	wikiRunbookEscalation: () => LocalizedString
+	/**
+	 * When to ask for help, and who to ask.
+	 */
+	wikiRunbookEscalationHint: () => LocalizedString
+	/**
+	 * Contacts
+	 */
+	wikiRunbookContacts: () => LocalizedString
+	/**
+	 * The people and teams who know this system.
+	 */
+	wikiRunbookContactsHint: () => LocalizedString
+	/**
+	 * Runbooks used
+	 */
+	incidentRunbooks: () => LocalizedString
+	/**
+	 * The runbooks that were followed to respond to this incident.
+	 */
+	incidentRunbooksDescription: () => LocalizedString
+	/**
+	 * No runbooks were used.
+	 */
+	incidentRunbooksNone: () => LocalizedString
+	/**
+	 * Add a runbook
+	 */
+	incidentRunbooksAdd: () => LocalizedString
+	/**
+	 * For the services it affects
+	 */
+	incidentRunbooksSuggested: () => LocalizedString
+	/**
+	 * Other runbooks
+	 */
+	incidentRunbooksOthers: () => LocalizedString
+	/**
+	 * There are no runbooks to choose from. Make one in the wiki.
+	 */
+	incidentRunbooksNoChoices: () => LocalizedString
+	/**
+	 * Could not load the runbooks.
+	 */
+	incidentRunbooksLoadError: () => LocalizedString
+	/**
+	 * Remove runbook
+	 */
+	incidentRunbookRemove: () => LocalizedString
+	/**
+	 * Choose runbooks of the project's wiki or for the services the project works on.
+	 */
+	incidentRunbookInvalid: () => LocalizedString
 }
 
 export type Formatters = {}

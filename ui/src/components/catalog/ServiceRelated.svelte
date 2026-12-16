@@ -3,10 +3,12 @@
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import { catalogRelatedHref } from './catalogScope';
+  import WikiVerifyBadge from '../wiki/WikiVerifyBadge.svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { CatalogRelated, CatalogRelatedKind } from '../../types/catalog';
+  import type { CatalogRelated, CatalogRelatedKind, CatalogRunbook } from '../../types/catalog';
+  import type { WikiVerificationStatus } from '../../types/wiki';
 
   interface Props {
     xfetch: ApiClient;
@@ -16,13 +18,18 @@
     kind: CatalogRelatedKind;
     heading: string;
     related: CatalogRelated[];
+    /** which of the related wiki pages are runbooks, with what is known of them */
+    runbooks?: CatalogRunbook[];
     /** may link and unlink, which the admins of the owner can */
     canManage: boolean;
     /** reloads the service once something is linked or unlinked */
     changed: () => void;
   }
 
-  let { xfetch, notifications, servicePrefix, kind, heading, related, canManage, changed }: Props = $props();
+  let { xfetch, notifications, servicePrefix, kind, heading, related, runbooks = [], canManage, changed }: Props =
+    $props();
+
+  const day = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString();
 
   let adding = $state(false);
   let search = $state('');
@@ -97,6 +104,7 @@
     <ul class="space-y-1">
       {#each related as target (target.id)}
         {@const href = catalogRelatedHref(kind, target)}
+        {@const runbook = runbooks.find(entry => entry.id === target.id)}
         <li class="flex items-center justify-between gap-2" data-testid="service-related-row">
           <span class="min-w-0 break-words">
             {#if target.key}<span class="me-1 text-gray-500 dark:text-gray-400">{target.key}</span>{/if}
@@ -106,6 +114,14 @@
               {target.title}
             {/if}
             {#if target.detail}<span class="ms-1 text-sm text-gray-500 dark:text-gray-400">{target.detail}</span>{/if}
+            {#if runbook}
+              <span class="ms-1 text-sm text-gray-500 dark:text-gray-400" data-testid="service-runbook-detail">
+                {#if runbook.severity}{runbook.severity.toUpperCase()} · {/if}{runbook.lastTestedOn
+                  ? $LL.wikiRunbookTestedOn({ date: day(runbook.lastTestedOn) })
+                  : $LL.wikiRunbookNeverTested()}
+              </span>
+              <WikiVerifyBadge status={runbook.verification as WikiVerificationStatus} />
+            {/if}
           </span>
           {#if canManage}
             <button
