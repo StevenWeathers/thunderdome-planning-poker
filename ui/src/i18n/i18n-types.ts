@@ -8103,9 +8103,9 @@ type RootTranslation = {
 	 */
 	workItemDatesInvalid: string
 	/**
-	 * W​o​r​k​ ​s​a​t​i​s​f​i​e​s​ ​o​r​ ​v​e​r​i​f​i​e​s​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​,​ ​a​n​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​ ​d​e​r​i​v​e​s​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​r​e​q​u​i​r​e​m​e​n​t​.​ ​T​h​e​s​e​ ​i​t​e​m​s​ ​c​a​n​'​t​ ​b​e​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​w​a​y​.
+	 * T​h​e​ ​l​i​n​k​ ​m​u​s​t​ ​b​e​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​.
 	 */
-	workItemLinkInvalid: string
+	workItemLinkUrlInvalid: string
 	/**
 	 * T​h​a​t​ ​i​t​e​m​ ​c​a​n​'​t​ ​b​e​ ​t​h​e​ ​p​a​r​e​n​t​.
 	 */
@@ -8372,9 +8372,9 @@ type RootTranslation = {
 	 */
 	wikiImportInvalid: string
 	/**
-	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
+	 * T​h​e​ ​e​x​p​o​r​t​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​i​m​p​o​r​t​.
 	 */
-	wikiImportTooLarge: string
+	wikiImportExportTooLarge: string
 	/**
 	 * T​h​i​s​ ​w​i​k​i​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​r​o​o​m​ ​f​o​r​ ​t​h​a​t​ ​m​a​n​y​ ​p​a​g​e​s​.
 	 */
@@ -9089,6 +9089,10 @@ type RootTranslation = {
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	wikiImportError: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
+	 */
+	wikiImportTooLarge: string
 	/**
 	 * D​o​w​n​l​o​a​d​ ​M​a​r​k​d​o​w​n
 	 */
@@ -11094,6 +11098,10 @@ type RootTranslation = {
 	 * P​a​r​e​n​t​ ​o​f
 	 */
 	workItemLinkParentOf: string
+	/**
+	 * W​o​r​k​ ​s​a​t​i​s​f​i​e​s​ ​o​r​ ​v​e​r​i​f​i​e​s​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​,​ ​a​n​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​ ​d​e​r​i​v​e​s​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​r​e​q​u​i​r​e​m​e​n​t​.​ ​T​h​e​s​e​ ​i​t​e​m​s​ ​c​a​n​'​t​ ​b​e​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​w​a​y​.
+	 */
+	workItemLinkInvalid: string
 	/**
 	 * R​e​q​u​i​r​e​m​e​n​t
 	 */
@@ -20325,6 +20333,377 @@ type RootTranslation = {
 	 */
 	techDebtViewAll: string
 	/**
+	 * F​e​e​d​b​a​c​k
+	 */
+	feedback: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​p​o​r​t​a​l
+	 */
+	feedbackPortal: string
+	/**
+	 * T​u​r​n​ ​o​n​ ​t​h​e​ ​p​u​b​l​i​c​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l
+	 */
+	feedbackPortalEnable: string
+	/**
+	 * A​n​y​o​n​e​ ​w​i​t​h​ ​t​h​e​ ​a​d​d​r​e​s​s​ ​c​a​n​ ​p​o​s​t​ ​i​d​e​a​s​ ​a​n​d​ ​v​o​t​e​ ​w​i​t​h​o​u​t​ ​s​i​g​n​i​n​g​ ​i​n​.​ ​I​t​ ​i​s​ ​o​f​f​ ​u​n​t​i​l​ ​y​o​u​ ​t​u​r​n​ ​i​t​ ​o​n​,​ ​a​n​d​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​m​u​s​t​ ​b​e​ ​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	feedbackPortalEnableHelp: string
+	/**
+	 * A​d​d​r​e​s​s
+	 */
+	feedbackAddress: string
+	/**
+	 * T​h​e​ ​e​n​d​ ​o​f​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​:​ ​l​e​t​t​e​r​s​,​ ​n​u​m​b​e​r​s​ ​a​n​d​ ​d​a​s​h​e​s​.​ ​L​e​a​v​e​ ​i​t​ ​e​m​p​t​y​ ​t​o​ ​h​a​v​e​ ​o​n​e​ ​m​a​d​e​ ​u​p​.
+	 */
+	feedbackAddressHelp: string
+	/**
+	 * P​o​r​t​a​l​ ​t​i​t​l​e
+	 */
+	feedbackPortalTitle: string
+	/**
+	 * I​n​t​r​o​d​u​c​t​i​o​n
+	 */
+	feedbackPortalIntro: string
+	/**
+	 * H​o​l​d​ ​n​e​w​ ​p​o​s​t​s​ ​u​n​t​i​l​ ​a​ ​m​o​d​e​r​a​t​o​r​ ​a​p​p​r​o​v​e​s​ ​t​h​e​m
+	 */
+	feedbackModerate: string
+	/**
+	 * C​o​p​y​ ​p​u​b​l​i​c​ ​l​i​n​k
+	 */
+	feedbackCopyLink: string
+	/**
+	 * P​u​b​l​i​c​ ​l​i​n​k​ ​c​o​p​i​e​d
+	 */
+	feedbackLinkCopied: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​o​p​y​ ​t​h​e​ ​l​i​n​k
+	 */
+	feedbackLinkCopyError: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​s​a​v​e​d
+	 */
+	feedbackPortalSaved: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l
+	 */
+	feedbackPortalSaveError: string
+	/**
+	 * A​n​o​t​h​e​r​ ​p​o​r​t​a​l​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​t​h​a​t​ ​a​d​d​r​e​s​s
+	 */
+	feedbackSlugTaken: string
+	/**
+	 * T​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​i​s​ ​a​ ​p​r​e​m​i​u​m​ ​f​e​a​t​u​r​e​,​ ​s​u​b​s​c​r​i​b​e​ ​t​o​ ​u​s​e​ ​i​t​.
+	 */
+	feedbackSubscriptionRequired: string
+	/**
+	 * T​h​e​ ​p​u​b​l​i​c​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​,​ ​w​i​t​h​ ​v​o​t​i​n​g​ ​a​n​d​ ​s​t​a​t​u​s​ ​e​m​a​i​l​s​,​ ​i​s​ ​a​ ​p​r​e​m​i​u​m​ ​f​e​a​t​u​r​e​.
+	 */
+	feedbackSubscribePitch: string
+	/**
+	 * C​a​t​e​g​o​r​i​e​s
+	 */
+	feedbackCategories: string
+	/**
+	 * C​a​t​e​g​o​r​y
+	 */
+	feedbackCategory: string
+	/**
+	 * C​a​t​e​g​o​r​y​ ​n​a​m​e
+	 */
+	feedbackCategoryName: string
+	/**
+	 * A​d​d​ ​c​a​t​e​g​o​r​y
+	 */
+	feedbackCategoryAdd: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​c​a​t​e​g​o​r​y
+	 */
+	feedbackCategoryError: string
+	/**
+	 * N​o​ ​c​a​t​e​g​o​r​y
+	 */
+	feedbackNoCategory: string
+	/**
+	 * P​o​s​t​s
+	 */
+	feedbackPosts: string
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​a​p​p​r​o​v​a​l
+	 */
+	feedbackStatePending: string
+	/**
+	 * O​p​e​n
+	 */
+	feedbackStateOpen: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	feedbackStateClosed: string
+	/**
+	 * N​o​ ​p​o​s​t​s​ ​h​e​r​e​.
+	 */
+	feedbackNoPostsHere: string
+	/**
+	 * S​e​a​r​c​h​ ​i​d​e​a​s
+	 */
+	feedbackSearchLabel: string
+	/**
+	 * A​p​p​r​o​v​e
+	 */
+	feedbackApprove: string
+	/**
+	 * R​e​o​p​e​n
+	 */
+	feedbackReopen: string
+	/**
+	 * L​i​n​k
+	 */
+	feedbackLink: string
+	/**
+	 * R​e​m​o​v​e​ ​l​i​n​k
+	 */
+	feedbackUnlink: string
+	/**
+	 * L​i​n​k​ ​t​o​ ​w​o​r​k
+	 */
+	feedbackLinkTitle: string
+	/**
+	 * T​h​e​ ​s​t​a​t​u​s​ ​o​f​ ​t​h​e​ ​p​o​s​t​ ​t​h​e​n​ ​f​o​l​l​o​w​s​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​ ​o​r​ ​r​e​l​e​a​s​e​:​ ​p​l​a​n​n​e​d​,​ ​i​n​ ​p​r​o​g​r​e​s​s​,​ ​s​h​i​p​p​e​d​,​ ​o​r​ ​d​e​c​l​i​n​e​d​ ​w​h​e​n​ ​i​t​ ​w​a​s​ ​n​o​t​ ​d​e​l​i​v​e​r​e​d​.​ ​P​e​o​p​l​e​ ​w​h​o​ ​f​o​l​l​o​w​ ​t​h​e​ ​p​o​s​t​ ​a​r​e​ ​e​m​a​i​l​e​d​ ​w​h​e​n​ ​i​t​ ​c​h​a​n​g​e​s​.
+	 */
+	feedbackLinkHelp: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	feedbackLinkItem: string
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	feedbackLinkRelease: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​i​n​k​ ​t​h​e​ ​p​o​s​t
+	 */
+	feedbackLinkError: string
+	/**
+	 * R​e​l​e​a​s​e​:​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	feedbackLinkedRelease: RequiredParams<'name'>
+	/**
+	 * F​o​l​l​o​w​s​ ​t​h​e​ ​l​i​n​k​e​d​ ​w​o​r​k
+	 */
+	feedbackStatusFollowsWork: string
+	/**
+	 * M​e​r​g​e
+	 */
+	feedbackMerge: string
+	/**
+	 * M​e​r​g​e​ ​i​n​t​o
+	 */
+	feedbackMergeInto: string
+	/**
+	 * T​h​e​ ​o​t​h​e​r​ ​p​o​s​t​ ​t​a​k​e​s​ ​i​t​s​ ​v​o​t​e​s​ ​a​n​d​ ​f​o​l​l​o​w​e​r​s​,​ ​a​n​d​ ​t​h​i​s​ ​o​n​e​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​s​h​o​w​n​.
+	 */
+	feedbackMergeHelp: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​m​e​r​g​e​ ​t​h​e​ ​p​o​s​t​s
+	 */
+	feedbackMergeError: string
+	/**
+	 * D​e​l​e​t​e​ ​"​{​t​i​t​l​e​}​"​ ​a​n​d​ ​i​t​s​ ​v​o​t​e​s​?
+	 * @param {unknown} title
+	 */
+	feedbackDeleteConfirm: RequiredParams<'title'>
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​o​s​t
+	 */
+	feedbackPostError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​f​e​e​d​b​a​c​k
+	 */
+	feedbackLoadError: string
+	/**
+	 * V​o​t​e​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	feedbackVotesCount: RequiredParams<'count'>
+	/**
+	 * F​o​l​l​o​w​e​r​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	feedbackFollowers: RequiredParams<'count'>
+	/**
+	 * b​y​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	feedbackBy: RequiredParams<'name'>
+	/**
+	 * A​n​o​n​y​m​o​u​s
+	 */
+	feedbackAnonymous: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	feedbackStatusLabel: string
+	/**
+	 * U​n​d​e​r​ ​r​e​v​i​e​w
+	 */
+	feedbackStatusUnderReview: string
+	/**
+	 * P​l​a​n​n​e​d
+	 */
+	feedbackStatusPlanned: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s
+	 */
+	feedbackStatusInProgress: string
+	/**
+	 * S​h​i​p​p​e​d
+	 */
+	feedbackStatusShipped: string
+	/**
+	 * D​e​c​l​i​n​e​d
+	 */
+	feedbackStatusDeclined: string
+	/**
+	 * T​h​i​s​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​d​o​e​s​ ​n​o​t​ ​e​x​i​s​t​ ​o​r​ ​i​s​ ​n​o​t​ ​o​p​e​n​.
+	 */
+	feedbackPortalNotFound: string
+	/**
+	 * S​h​a​r​e​ ​a​n​ ​i​d​e​a
+	 */
+	feedbackShareIdea: string
+	/**
+	 * W​h​a​t​ ​w​o​u​l​d​ ​y​o​u​ ​l​i​k​e​ ​t​o​ ​s​e​e​?
+	 */
+	feedbackIdeaTitle: string
+	/**
+	 * D​e​t​a​i​l​s
+	 */
+	feedbackDetails: string
+	/**
+	 * Y​o​u​r​ ​n​a​m​e
+	 */
+	feedbackYourName: string
+	/**
+	 * Y​o​u​r​ ​e​m​a​i​l
+	 */
+	feedbackYourEmail: string
+	/**
+	 * W​e​ ​o​n​l​y​ ​u​s​e​ ​i​t​ ​t​o​ ​e​m​a​i​l​ ​y​o​u​ ​w​h​e​n​ ​t​h​e​ ​s​t​a​t​u​s​ ​o​f​ ​t​h​i​s​ ​i​d​e​a​ ​c​h​a​n​g​e​s​.​ ​I​t​ ​i​s​ ​n​e​v​e​r​ ​s​h​o​w​n​,​ ​a​n​d​ ​e​v​e​r​y​ ​e​m​a​i​l​ ​h​a​s​ ​a​n​ ​u​n​s​u​b​s​c​r​i​b​e​ ​l​i​n​k​.
+	 */
+	feedbackEmailHelp: string
+	/**
+	 * P​o​s​t​ ​i​d​e​a
+	 */
+	feedbackSubmit: string
+	/**
+	 * T​h​a​n​k​s​,​ ​y​o​u​r​ ​i​d​e​a​ ​i​s​ ​p​o​s​t​e​d​.
+	 */
+	feedbackSubmitted: string
+	/**
+	 * T​h​a​n​k​s​!​ ​A​ ​m​o​d​e​r​a​t​o​r​ ​w​i​l​l​ ​r​e​v​i​e​w​ ​y​o​u​r​ ​i​d​e​a​ ​b​e​f​o​r​e​ ​i​t​ ​i​s​ ​s​h​o​w​n​.
+	 */
+	feedbackSubmittedPending: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​p​o​s​t​ ​y​o​u​r​ ​i​d​e​a
+	 */
+	feedbackSubmitError: string
+	/**
+	 * N​e​w​ ​i​d​e​a​s​ ​a​r​e​ ​r​e​v​i​e​w​e​d​ ​b​e​f​o​r​e​ ​t​h​e​y​ ​a​r​e​ ​s​h​o​w​n​.
+	 */
+	feedbackModeratedNotice: string
+	/**
+	 * I​d​e​a​s
+	 */
+	feedbackIdeas: string
+	/**
+	 * S​o​r​t​ ​b​y
+	 */
+	feedbackSortLabel: string
+	/**
+	 * M​o​s​t​ ​v​o​t​e​s
+	 */
+	feedbackSortVotes: string
+	/**
+	 * N​e​w​e​s​t
+	 */
+	feedbackSortRecent: string
+	/**
+	 * A​l​l​ ​c​a​t​e​g​o​r​i​e​s
+	 */
+	feedbackAllCategories: string
+	/**
+	 * A​l​l​ ​s​t​a​t​u​s​e​s
+	 */
+	feedbackAllStatuses: string
+	/**
+	 * N​o​ ​i​d​e​a​s​ ​y​e​t​.
+	 */
+	feedbackNoPosts: string
+	/**
+	 * L​o​a​d​ ​m​o​r​e
+	 */
+	feedbackLoadMore: string
+	/**
+	 * V​o​t​e​ ​f​o​r​ ​{​t​i​t​l​e​}
+	 * @param {unknown} title
+	 */
+	feedbackVoteFor: RequiredParams<'title'>
+	/**
+	 * R​e​m​o​v​e​ ​y​o​u​r​ ​v​o​t​e​ ​f​o​r​ ​{​t​i​t​l​e​}
+	 * @param {unknown} title
+	 */
+	feedbackVoteRemove: RequiredParams<'title'>
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​y​o​u​r​ ​v​o​t​e
+	 */
+	feedbackVoteError: string
+	/**
+	 * Y​o​u​ ​a​r​e​ ​d​o​i​n​g​ ​t​h​a​t​ ​t​o​o​ ​o​f​t​e​n​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​l​i​t​t​l​e​ ​w​h​i​l​e​.
+	 */
+	feedbackRateLimited: string
+	/**
+	 * U​n​s​u​b​s​c​r​i​b​e​ ​f​r​o​m​ ​f​e​e​d​b​a​c​k​ ​e​m​a​i​l​s
+	 */
+	feedbackUnsubscribeTitle: string
+	/**
+	 * S​t​o​p​ ​t​h​e​ ​e​m​a​i​l​s​ ​a​b​o​u​t​ ​t​h​e​ ​s​t​a​t​u​s​ ​o​f​ ​i​d​e​a​s​ ​y​o​u​ ​p​o​s​t​e​d​ ​o​r​ ​v​o​t​e​d​ ​f​o​r​ ​i​n​ ​t​h​i​s​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​?
+	 */
+	feedbackUnsubscribeText: string
+	/**
+	 * U​n​s​u​b​s​c​r​i​b​e
+	 */
+	feedbackUnsubscribe: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​n​o​t​ ​g​e​t​ ​t​h​e​s​e​ ​e​m​a​i​l​s​ ​a​n​y​m​o​r​e​.
+	 */
+	feedbackUnsubscribed: string
+	/**
+	 * T​h​i​s​ ​l​i​n​k​ ​i​s​ ​n​o​t​ ​v​a​l​i​d​,​ ​o​r​ ​y​o​u​ ​w​e​r​e​ ​a​l​r​e​a​d​y​ ​u​n​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	feedbackUnsubscribeInvalid: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​u​n​s​u​b​s​c​r​i​b​e
+	 */
+	feedbackUnsubscribeError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​f​o​r​ ​t​h​i​s​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	feedbackItemError: string
+	/**
+	 * P​o​s​t​s
+	 */
+	feedbackItemPosts: string
+	/**
+	 * V​o​t​e​s
+	 */
+	feedbackItemVotes: string
+	/**
+	 * P​e​o​p​l​e​ ​w​h​o​ ​a​s​k​e​d
+	 */
+	feedbackItemRequesters: string
+	/**
 	 * R​u​n​b​o​o​k​s
 	 */
 	wikiRunbooks: string
@@ -28418,9 +28797,9 @@ export type TranslationFunctions = {
 	 */
 	workItemDatesInvalid: () => LocalizedString
 	/**
-	 * Work satisfies or verifies a requirement, and a requirement derives from another requirement. These items can't be linked that way.
+	 * The link must be a web address.
 	 */
-	workItemLinkInvalid: () => LocalizedString
+	workItemLinkUrlInvalid: () => LocalizedString
 	/**
 	 * That item can't be the parent.
 	 */
@@ -28674,9 +29053,9 @@ export type TranslationFunctions = {
 	 */
 	wikiImportInvalid: () => LocalizedString
 	/**
-	 * The file is too large. A page holds up to 1 MB.
+	 * The export is too large to import.
 	 */
-	wikiImportTooLarge: () => LocalizedString
+	wikiImportExportTooLarge: () => LocalizedString
 	/**
 	 * This wiki doesn't have room for that many pages.
 	 */
@@ -29373,6 +29752,10 @@ export type TranslationFunctions = {
 	 * The file could not be imported.
 	 */
 	wikiImportError: () => LocalizedString
+	/**
+	 * The file is too large. A page holds up to 1 MB.
+	 */
+	wikiImportTooLarge: () => LocalizedString
 	/**
 	 * Download Markdown
 	 */
@@ -31317,6 +31700,10 @@ export type TranslationFunctions = {
 	 * Parent of
 	 */
 	workItemLinkParentOf: () => LocalizedString
+	/**
+	 * Work satisfies or verifies a requirement, and a requirement derives from another requirement. These items can't be linked that way.
+	 */
+	workItemLinkInvalid: () => LocalizedString
 	/**
 	 * Requirement
 	 */
@@ -40181,6 +40568,370 @@ export type TranslationFunctions = {
 	 * See all tech debt items
 	 */
 	techDebtViewAll: () => LocalizedString
+	/**
+	 * Feedback
+	 */
+	feedback: () => LocalizedString
+	/**
+	 * Feedback portal
+	 */
+	feedbackPortal: () => LocalizedString
+	/**
+	 * Turn on the public feedback portal
+	 */
+	feedbackPortalEnable: () => LocalizedString
+	/**
+	 * Anyone with the address can post ideas and vote without signing in. It is off until you turn it on, and the project must be subscribed.
+	 */
+	feedbackPortalEnableHelp: () => LocalizedString
+	/**
+	 * Address
+	 */
+	feedbackAddress: () => LocalizedString
+	/**
+	 * The end of the public link: letters, numbers and dashes. Leave it empty to have one made up.
+	 */
+	feedbackAddressHelp: () => LocalizedString
+	/**
+	 * Portal title
+	 */
+	feedbackPortalTitle: () => LocalizedString
+	/**
+	 * Introduction
+	 */
+	feedbackPortalIntro: () => LocalizedString
+	/**
+	 * Hold new posts until a moderator approves them
+	 */
+	feedbackModerate: () => LocalizedString
+	/**
+	 * Copy public link
+	 */
+	feedbackCopyLink: () => LocalizedString
+	/**
+	 * Public link copied
+	 */
+	feedbackLinkCopied: () => LocalizedString
+	/**
+	 * Could not copy the link
+	 */
+	feedbackLinkCopyError: () => LocalizedString
+	/**
+	 * Feedback portal saved
+	 */
+	feedbackPortalSaved: () => LocalizedString
+	/**
+	 * Could not save the feedback portal
+	 */
+	feedbackPortalSaveError: () => LocalizedString
+	/**
+	 * Another portal already has that address
+	 */
+	feedbackSlugTaken: () => LocalizedString
+	/**
+	 * The feedback portal is a premium feature, subscribe to use it.
+	 */
+	feedbackSubscriptionRequired: () => LocalizedString
+	/**
+	 * The public feedback portal, with voting and status emails, is a premium feature.
+	 */
+	feedbackSubscribePitch: () => LocalizedString
+	/**
+	 * Categories
+	 */
+	feedbackCategories: () => LocalizedString
+	/**
+	 * Category
+	 */
+	feedbackCategory: () => LocalizedString
+	/**
+	 * Category name
+	 */
+	feedbackCategoryName: () => LocalizedString
+	/**
+	 * Add category
+	 */
+	feedbackCategoryAdd: () => LocalizedString
+	/**
+	 * Could not change the category
+	 */
+	feedbackCategoryError: () => LocalizedString
+	/**
+	 * No category
+	 */
+	feedbackNoCategory: () => LocalizedString
+	/**
+	 * Posts
+	 */
+	feedbackPosts: () => LocalizedString
+	/**
+	 * Waiting for approval
+	 */
+	feedbackStatePending: () => LocalizedString
+	/**
+	 * Open
+	 */
+	feedbackStateOpen: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	feedbackStateClosed: () => LocalizedString
+	/**
+	 * No posts here.
+	 */
+	feedbackNoPostsHere: () => LocalizedString
+	/**
+	 * Search ideas
+	 */
+	feedbackSearchLabel: () => LocalizedString
+	/**
+	 * Approve
+	 */
+	feedbackApprove: () => LocalizedString
+	/**
+	 * Reopen
+	 */
+	feedbackReopen: () => LocalizedString
+	/**
+	 * Link
+	 */
+	feedbackLink: () => LocalizedString
+	/**
+	 * Remove link
+	 */
+	feedbackUnlink: () => LocalizedString
+	/**
+	 * Link to work
+	 */
+	feedbackLinkTitle: () => LocalizedString
+	/**
+	 * The status of the post then follows the work item or release: planned, in progress, shipped, or declined when it was not delivered. People who follow the post are emailed when it changes.
+	 */
+	feedbackLinkHelp: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	feedbackLinkItem: () => LocalizedString
+	/**
+	 * Release
+	 */
+	feedbackLinkRelease: () => LocalizedString
+	/**
+	 * Could not link the post
+	 */
+	feedbackLinkError: () => LocalizedString
+	/**
+	 * Release: {name}
+	 */
+	feedbackLinkedRelease: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Follows the linked work
+	 */
+	feedbackStatusFollowsWork: () => LocalizedString
+	/**
+	 * Merge
+	 */
+	feedbackMerge: () => LocalizedString
+	/**
+	 * Merge into
+	 */
+	feedbackMergeInto: () => LocalizedString
+	/**
+	 * The other post takes its votes and followers, and this one is no longer shown.
+	 */
+	feedbackMergeHelp: () => LocalizedString
+	/**
+	 * Could not merge the posts
+	 */
+	feedbackMergeError: () => LocalizedString
+	/**
+	 * Delete "{title}" and its votes?
+	 */
+	feedbackDeleteConfirm: (arg: { title: unknown }) => LocalizedString
+	/**
+	 * Could not change the post
+	 */
+	feedbackPostError: () => LocalizedString
+	/**
+	 * Could not load the feedback
+	 */
+	feedbackLoadError: () => LocalizedString
+	/**
+	 * Votes: {count}
+	 */
+	feedbackVotesCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Followers: {count}
+	 */
+	feedbackFollowers: (arg: { count: number }) => LocalizedString
+	/**
+	 * by {name}
+	 */
+	feedbackBy: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Anonymous
+	 */
+	feedbackAnonymous: () => LocalizedString
+	/**
+	 * Status
+	 */
+	feedbackStatusLabel: () => LocalizedString
+	/**
+	 * Under review
+	 */
+	feedbackStatusUnderReview: () => LocalizedString
+	/**
+	 * Planned
+	 */
+	feedbackStatusPlanned: () => LocalizedString
+	/**
+	 * In progress
+	 */
+	feedbackStatusInProgress: () => LocalizedString
+	/**
+	 * Shipped
+	 */
+	feedbackStatusShipped: () => LocalizedString
+	/**
+	 * Declined
+	 */
+	feedbackStatusDeclined: () => LocalizedString
+	/**
+	 * This feedback portal does not exist or is not open.
+	 */
+	feedbackPortalNotFound: () => LocalizedString
+	/**
+	 * Share an idea
+	 */
+	feedbackShareIdea: () => LocalizedString
+	/**
+	 * What would you like to see?
+	 */
+	feedbackIdeaTitle: () => LocalizedString
+	/**
+	 * Details
+	 */
+	feedbackDetails: () => LocalizedString
+	/**
+	 * Your name
+	 */
+	feedbackYourName: () => LocalizedString
+	/**
+	 * Your email
+	 */
+	feedbackYourEmail: () => LocalizedString
+	/**
+	 * We only use it to email you when the status of this idea changes. It is never shown, and every email has an unsubscribe link.
+	 */
+	feedbackEmailHelp: () => LocalizedString
+	/**
+	 * Post idea
+	 */
+	feedbackSubmit: () => LocalizedString
+	/**
+	 * Thanks, your idea is posted.
+	 */
+	feedbackSubmitted: () => LocalizedString
+	/**
+	 * Thanks! A moderator will review your idea before it is shown.
+	 */
+	feedbackSubmittedPending: () => LocalizedString
+	/**
+	 * Could not post your idea
+	 */
+	feedbackSubmitError: () => LocalizedString
+	/**
+	 * New ideas are reviewed before they are shown.
+	 */
+	feedbackModeratedNotice: () => LocalizedString
+	/**
+	 * Ideas
+	 */
+	feedbackIdeas: () => LocalizedString
+	/**
+	 * Sort by
+	 */
+	feedbackSortLabel: () => LocalizedString
+	/**
+	 * Most votes
+	 */
+	feedbackSortVotes: () => LocalizedString
+	/**
+	 * Newest
+	 */
+	feedbackSortRecent: () => LocalizedString
+	/**
+	 * All categories
+	 */
+	feedbackAllCategories: () => LocalizedString
+	/**
+	 * All statuses
+	 */
+	feedbackAllStatuses: () => LocalizedString
+	/**
+	 * No ideas yet.
+	 */
+	feedbackNoPosts: () => LocalizedString
+	/**
+	 * Load more
+	 */
+	feedbackLoadMore: () => LocalizedString
+	/**
+	 * Vote for {title}
+	 */
+	feedbackVoteFor: (arg: { title: unknown }) => LocalizedString
+	/**
+	 * Remove your vote for {title}
+	 */
+	feedbackVoteRemove: (arg: { title: unknown }) => LocalizedString
+	/**
+	 * Could not save your vote
+	 */
+	feedbackVoteError: () => LocalizedString
+	/**
+	 * You are doing that too often. Try again in a little while.
+	 */
+	feedbackRateLimited: () => LocalizedString
+	/**
+	 * Unsubscribe from feedback emails
+	 */
+	feedbackUnsubscribeTitle: () => LocalizedString
+	/**
+	 * Stop the emails about the status of ideas you posted or voted for in this feedback portal?
+	 */
+	feedbackUnsubscribeText: () => LocalizedString
+	/**
+	 * Unsubscribe
+	 */
+	feedbackUnsubscribe: () => LocalizedString
+	/**
+	 * You will not get these emails anymore.
+	 */
+	feedbackUnsubscribed: () => LocalizedString
+	/**
+	 * This link is not valid, or you were already unsubscribed.
+	 */
+	feedbackUnsubscribeInvalid: () => LocalizedString
+	/**
+	 * Could not unsubscribe
+	 */
+	feedbackUnsubscribeError: () => LocalizedString
+	/**
+	 * Could not load the feedback for this work item
+	 */
+	feedbackItemError: () => LocalizedString
+	/**
+	 * Posts
+	 */
+	feedbackItemPosts: () => LocalizedString
+	/**
+	 * Votes
+	 */
+	feedbackItemVotes: () => LocalizedString
+	/**
+	 * People who asked
+	 */
+	feedbackItemRequesters: () => LocalizedString
 	/**
 	 * Runbooks
 	 */

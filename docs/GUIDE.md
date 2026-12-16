@@ -71,6 +71,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Definition of done and ready](#definition-of-done-and-ready)
   - [Requirements and traceability](#requirements-and-traceability)
   - [Incidents and postmortems](#incidents-and-postmortems)
+  - [Feedback portal](#feedback-portal)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -2049,6 +2050,58 @@ Choose **Rich text** or **Markdown** above the body while writing a page.
 - The download button on a page gives you it as a `.md` file, converted first if it is rich text. Anyone who can read the
   page can download it. Images stay addresses in your Thunderdome, which only those with access can open.
 - History keeps each save as it was written, so restoring a Markdown version brings its source back.
+
+### Feedback portal
+
+A project can have a public page where anyone, signed in or not, suggests ideas and votes for the ones they want most.
+It is off until the project's admins turn it on. When subscriptions are enabled the project needs a subscription, and
+without one its portal is not found. The instance needs `feature.project_feedback_portal`, which is on to begin with, see
+[Configuration](CONFIGURATION.md).
+
+![The public feedback portal](img/feedback-portal.png)
+
+Admins set it up under **Feedback** in the project's sidebar:
+
+- **Address** is the end of the public link, `/feedback/<address>`. Leave it empty to have one made up. Two portals
+  can't share an address.
+- **Portal title** and **Introduction** are shown at the top of the page.
+- **Hold new posts until a moderator approves them** keeps new ideas out of the list until an admin approves them. It
+  is on to begin with. Turn it off to show ideas as they come.
+- **Categories** group the ideas, up to 20. Posters choose one, and visitors can filter by them.
+
+![Setting up the portal and moderating its posts](img/feedback-settings.png)
+
+What visitors can do:
+
+- Post an idea with a title, details, a category and an optional name. Posts are plain text, so markup is removed, and
+  they are limited in size.
+- Vote for an idea once. The browser remembers the vote, and a signed in person's vote follows their account. A vote can
+  be taken back.
+- Give an email address to be told when an idea changes status. The address is never shown to other visitors. Every
+  email has an unsubscribe link, which asks for a click before it removes the address from every idea of the project.
+- Search, filter by category or status, and sort by votes or by newest.
+
+What admins can do with a post, under **Waiting for approval**, **Open** and **Closed**:
+
+- **Approve** a post, or **Delete** it.
+- **Close** a post so it takes no more votes, or open it again.
+- Edit its title, details and category, and set its status: under review, planned, in progress, shipped or declined.
+- **Merge** a duplicate into another post. Its votes and the people who asked to be told move to that post, and nobody is
+  counted twice.
+- **Link** a post to a work item or a release. A linked post takes its status from the work and its status can't be set
+  by hand: a work item in progress makes it in progress, a work item that is done makes it shipped and one that was not
+  delivered makes it declined. Any other work item makes it planned. A release is planned until it is released, then
+  shipped.
+
+Everyone who voted or asked to be told is emailed when the status of a post changes, including when it follows its
+work. Emails need `smtp.enabled`. Without it nothing is queued.
+
+A work item that posts are linked to shows how many posts, votes and people asked for it, under **Feedback** on the
+item. Only what is public is shown on the portal: nothing else of the project, such as work items, comments or people, is
+visible to visitors.
+
+To keep bots out, posting and voting are limited for each address, a hidden field turns away simple scripts, and no more
+than 200 posts wait for approval at a time. The limits can be changed, see [Configuration](CONFIGURATION.md).
 
 ### Turn off features a Project doesn't use
 

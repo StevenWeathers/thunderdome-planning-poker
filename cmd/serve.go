@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/gorilla/securecookie"
+	"github.com/microcosm-cc/bluemonday"
 
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
@@ -37,6 +38,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/catalog"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/entitylogo"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/feedback"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
@@ -77,6 +79,7 @@ import (
 	"google.golang.org/grpc/credentials"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/email"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/feedbacksender"
 	"go.uber.org/zap"
 
 	"github.com/spf13/cobra"
@@ -310,6 +313,9 @@ func serve(embedUseOS bool) {
 	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
 	catalogDataSvc := &catalog.Service{DB: d.DB, Logger: logger}
 	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger}
+	feedbackDataSvc := &feedback.Service{
+		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: bluemonday.StrictPolicy(), NotifyByEmail: c.Smtp.Enabled,
+	}
 	storyboardService.ProjectLookups = workItemDataSvc
 	integrationSvc.ImportProjects = workItemDataSvc
 	integrationSvc.Writer = workItemDataSvc
@@ -408,6 +414,9 @@ func serve(embedUseOS bool) {
 			FeatureProjectWebhooks:       c.Feature.ProjectOutboundWebhooks,
 			FeatureWiki:                  c.Feature.Wiki,
 			FeatureWikiPublicLinks:       c.Feature.Wiki && c.Feature.WikiPublicLinks,
+			FeatureProjectFeedbackPortal: c.Feature.Project && c.Feature.ProjectFeedbackPortal,
+			FeedbackPostLimit:            c.Config.FeedbackPostLimit,
+			FeedbackVoteLimit:            c.Config.FeedbackVoteLimit,
 			AllowCsvImport:               c.Config.AllowCsvImport,
 			AllowJiraImport:              c.Config.AllowJiraImport,
 			AttachmentMaxBytes:           attachmentMaxBytes,
@@ -505,6 +514,7 @@ func serve(embedUseOS bool) {
 		RoadmapDataSvc:             roadmapDataSvc,
 		CatalogDataSvc:             catalogDataSvc,
 		ObjectiveDataSvc:           objectiveDataSvc,
+		FeedbackDataSvc:            feedbackDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
 				AllowedPointValues:           c.Config.AllowedPointValues,
@@ -553,6 +563,7 @@ func serve(embedUseOS bool) {
 				FeatureProjectWebhooks:       c.Feature.ProjectOutboundWebhooks,
 				FeatureWiki:                  c.Feature.Wiki,
 				FeatureWikiPublicLinks:       c.Feature.Wiki && c.Feature.WikiPublicLinks,
+				FeatureFeedbackPortal:        c.Feature.Project && c.Feature.ProjectFeedbackPortal,
 				AttachmentMaxBytes:           attachmentMaxBytes,
 				RequireTeams:                 c.Config.RequireTeams,
 				SubscriptionsEnabled:         c.Config.SubscriptionsEnabled,
@@ -591,6 +602,18 @@ func serve(embedUseOS bool) {
 			MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
 		}
 		go itemEmailSender.Run(context.Background())
+	}
+
+	// keeps the posts of feedback portals in step with the work they are tied to, and emails those who follow a post
+	// when its status changes
+	if c.Feature.Project && c.Feature.ProjectFeedbackPortal {
+		feedbackSender := &feedbacksender.Sender{
+			Queue: feedbackDataSvc, Logger: logger, MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
+		}
+		if c.Smtp.Enabled {
+			feedbackSender.Email = emailSvc
+		}
+		go feedbackSender.Run(context.Background())
 	}
 
 	// emails the members of teams that turned on digests a summary of what happened, on the team's schedule

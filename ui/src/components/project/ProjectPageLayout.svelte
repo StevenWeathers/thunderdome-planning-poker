@@ -34,6 +34,7 @@
     RefreshCcw,
     LayoutDashboard,
     BookOpen,
+    MessageSquareText,
   } from '@lucide/svelte';
 
   interface Props {
@@ -219,6 +220,13 @@
             path: `${appRoutes.projects}/${projectId}/users`,
             icon: User,
             enabled: true,
+          },
+          {
+            name: 'feedback',
+            label: $LL.feedback(),
+            path: `${appRoutes.projects}/${projectId}/feedback`,
+            icon: MessageSquareText,
+            enabled: canManage && AppConfig.FeatureFeedbackPortal,
           },
           {
             name: 'Settings',

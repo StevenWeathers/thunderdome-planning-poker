@@ -1,0 +1,175 @@
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import FeedbackPortal from './FeedbackPortal.svelte';
+
+const ok = (data: any) => Promise.resolve({ json: () => Promise.resolve({ data }) });
+
+const portal = (extra: Record<string, any> = {}) => ({
+  slug: 'acme',
+  projectName: 'Acme',
+  title: 'Acme ideas',
+  description: 'Tell us what you need',
+  moderated: false,
+  categories: [{ id: 'c1', name: 'Reports', position: 0 }],
+  ...extra,
+});
+
+const post = (id: string, extra: Record<string, any> = {}) => ({
+  id,
+  title: `Idea ${id}`,
+  body: 'Because it helps',
+  status: 'under_review',
+  closed: false,
+  categoryId: '',
+  categoryName: '',
+  authorName: 'Ana',
+  voteCount: 3,
+  voted: false,
+  createdAt: '2027-01-02T10:00:00Z',
+  ...extra,
+});
+
+function fetcher(posts: any[], options: { portal?: any; onPost?: (body: any) => any } = {}) {
+  return vi.fn((url: string, init?: any) => {
+    if (url === '/api/shared/feedback/acme') {
+      return ok(options.portal ?? portal());
+    }
+    if (url.includes('/posts') && init?.method === 'POST') {
+      return ok(options.onPost?.(init.body) ?? { pending: false, post: post('new') });
+    }
+    if (url.includes('/vote')) {
+      const voted = init.method === 'PUT';
+      return ok(post('a', { voted, voteCount: voted ? 4 : 3 }));
+    }
+    return ok({ posts, total: posts.length });
+  });
+}
+
+const notifications = () => ({ success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() });
+
+describe('FeedbackPortal', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('shows the portal, its ideas with votes and status, and nothing internal', async () => {
+    const xfetch = fetcher([post('a', { status: 'planned' }), post('b', { closed: true })]);
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    await expect.element(page.getByRole('heading', { name: 'Acme ideas', level: 1 })).toBeVisible();
+    await expect.element(page.getByText('Tell us what you need')).toBeVisible();
+    await expect.element(page.getByTestId('feedback-post')).toHaveLength(2);
+    await expect.element(page.getByTestId('feedback-status').first()).toHaveTextContent('Planned');
+    expect(String(xfetch.mock.calls[1][0])).toContain('/posts?sort=votes');
+    expect(String(xfetch.mock.calls[1][0])).toContain('voterId=');
+  });
+
+  it('says so when the portal does not exist', async () => {
+    const xfetch = vi.fn(() => Promise.reject([new Error('nope'), { status: 404 }]));
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    await expect.element(page.getByTestId('feedback-missing')).toBeVisible();
+  });
+
+  it('votes, and takes the vote back', async () => {
+    const xfetch = fetcher([post('a')]);
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    const vote = page.getByTestId('feedback-vote');
+    await expect.element(vote).toHaveAttribute('aria-pressed', 'false');
+    await vote.click();
+    await expect.element(page.getByTestId('feedback-vote-count')).toHaveTextContent('4');
+    await expect.element(vote).toHaveAttribute('aria-pressed', 'true');
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts/a/vote',
+      expect.objectContaining({ method: 'PUT', body: expect.objectContaining({ voterId: expect.any(String) }) }),
+    );
+
+    await vote.click();
+    await expect.element(page.getByTestId('feedback-vote-count')).toHaveTextContent('3');
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts/a/vote',
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  });
+
+  it('keeps the same ID for the browser, so a vote counts once', async () => {
+    const xfetch = fetcher([post('a')]);
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+    await expect.element(page.getByTestId('feedback-vote')).toBeVisible();
+    await page.getByTestId('feedback-vote').click();
+
+    const first = (xfetch.mock.calls.at(-1) as any)[1].body.voterId;
+    expect(localStorage.getItem('thunderdome-feedback-voter')).toBe(first);
+  });
+
+  it('does not let a closed idea be voted on', async () => {
+    render(FeedbackPortal, {
+      xfetch: fetcher([post('a', { closed: true })]) as any,
+      notifications: notifications() as any,
+      slug: 'acme',
+    });
+
+    await expect.element(page.getByTestId('feedback-vote')).toBeDisabled();
+  });
+
+  it('posts an idea with the address to be told, and says when it waits for a moderator', async () => {
+    const xfetch = fetcher([], {
+      portal: portal({ moderated: true }),
+      onPost: () => ({ pending: true, post: null }),
+    });
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    await expect.element(page.getByText('New ideas are reviewed before they are shown.')).toBeVisible();
+    await page.getByTestId('feedback-title').fill('Dark mode');
+    await page.getByTestId('feedback-email').fill('ana@example.com');
+    await page.getByTestId('feedback-submit').click();
+
+    await expect.element(page.getByTestId('feedback-submitted')).toHaveTextContent('A moderator will review');
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.objectContaining({ title: 'Dark mode', authorEmail: 'ana@example.com', website: '' }),
+      }),
+    );
+    expect(localStorage.getItem('thunderdome-feedback-email')).toBe('ana@example.com');
+  });
+
+  it('keeps the field that only programs fill in out of sight', async () => {
+    render(FeedbackPortal, {
+      xfetch: fetcher([]) as any,
+      notifications: notifications() as any,
+      slug: 'acme',
+    });
+
+    await expect.element(page.getByTestId('feedback-form')).toBeVisible();
+    const field = document.getElementById('feedback-website')!;
+    expect(field.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(field.tabIndex).toBe(-1);
+  });
+
+  it('searches and sorts on the server', async () => {
+    const xfetch = fetcher([post('a')]);
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+    await expect.element(page.getByTestId('feedback-post')).toBeVisible();
+
+    await userEvent.selectOptions(page.getByTestId('feedback-sort'), 'recent');
+    await expect.poll(() => String(xfetch.mock.calls.at(-1)![0])).toContain('sort=recent');
+
+    await page.getByTestId('feedback-search').fill('dark');
+    await expect.poll(() => String(xfetch.mock.calls.at(-1)![0])).toContain('search=dark');
+  });
+
+  it('tells the visitor when they are asked to slow down', async () => {
+    const toasts = notifications();
+    const xfetch = vi.fn((url: string, init?: any) =>
+      init?.method === 'POST' ? Promise.reject([new Error('slow down'), { status: 429 }]) : fetcher([])(url, init),
+    );
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: toasts as any, slug: 'acme' });
+
+    await page.getByTestId('feedback-title').fill('Dark mode');
+    await page.getByTestId('feedback-submit').click();
+
+    await expect.poll(() => toasts.danger).toHaveBeenCalledWith(expect.stringContaining('too often'));
+  });
+});
