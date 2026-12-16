@@ -651,3 +651,57 @@ describe('Poker game summary and export', () => {
     expect(find(facilitator, 'battle-copy-markdown')).not.toBeNull();
   });
 });
+
+describe('Completing a game once every story is estimated', () => {
+  const estimated = [story('a', {}, { points: '2' }), story('b', {}, { points: '3' })];
+  const prompt = 'complete-game-prompt';
+
+  beforeEach(() => {
+    socket.send.mockClear();
+  });
+
+  it('prompts the facilitator, and no one else', () => {
+    const facilitator = setup('facilitator', { votingMode: 'sync', plans: estimated });
+    expect(find(facilitator, prompt)?.textContent).toContain('Ready to complete the game?');
+
+    expect(find(setup('voter', { votingMode: 'sync', plans: estimated }), prompt)).toBeNull();
+  });
+
+  it('waits while a story is left, skipped or not', () => {
+    expect(find(setup('facilitator', { votingMode: 'sync', plans: [estimated[0], story('b')] }), prompt)).toBeNull();
+    expect(
+      find(
+        setup('facilitator', { votingMode: 'sync', plans: [estimated[0], story('b', {}, { skipped: true })] }),
+        prompt,
+      ),
+    ).toBeNull();
+    expect(find(setup('facilitator', { votingMode: 'sync', plans: [] }), prompt)).toBeNull();
+  });
+
+  it('waits for the review of an async game', () => {
+    expect(find(setup('facilitator', { asyncPhase: 'voting', plans: estimated }), prompt)).toBeNull();
+    expect(find(setup('facilitator', { asyncPhase: 'review', plans: estimated }), prompt)).not.toBeNull();
+  });
+
+  it('ends the game as completed through the end game dialog', () => {
+    const container = setup('facilitator', { votingMode: 'sync', plans: estimated });
+
+    click(container, '[data-testid="complete-game-action"]');
+    expect((container.querySelector('select[name="endGameReason"]') as HTMLSelectElement).value).toBe('Completed');
+    click(container, 'button[type="submit"]');
+
+    expect(sent()).toEqual([{ type: 'end_game', value: JSON.stringify({ endReason: 'Completed' }) }]);
+  });
+
+  it('can be dismissed, and stays away when stories change', () => {
+    const container = setup('facilitator', { votingMode: 'sync', plans: estimated });
+
+    click(container, '[data-testid="complete-game-dismiss"]');
+    expect(find(container, prompt)).toBeNull();
+
+    receive('plan_added', [...estimated, story('c')]);
+    receive('plan_revised', estimated);
+    expect(find(container, prompt)).toBeNull();
+    expect(sent()).toEqual([]);
+  });
+});

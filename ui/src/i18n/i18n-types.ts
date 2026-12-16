@@ -3006,6 +3006,18 @@ type RootTranslation = {
 	 */
 	allStoriesEstimated: string
 	/**
+	 * A​l​l​ ​s​t​o​r​i​e​s​ ​a​r​e​ ​e​s​t​i​m​a​t​e​d​.​ ​R​e​a​d​y​ ​t​o​ ​c​o​m​p​l​e​t​e​ ​t​h​e​ ​g​a​m​e​?
+	 */
+	completeGamePrompt: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​g​a​m​e
+	 */
+	completeGame: string
+	/**
+	 * D​i​s​m​i​s​s
+	 */
+	dismiss: string
+	/**
 	 * S​k​i​p​p​e​d​ ​s​t​o​r​i​e​s​ ​l​e​f​t​ ​t​o​ ​e​s​t​i​m​a​t​e​:​ ​{​c​o​u​n​t​}
 	 * @param {number} count
 	 */
@@ -20985,6 +20997,18 @@ export type TranslationFunctions = {
 	 * All stories estimated
 	 */
 	allStoriesEstimated: () => LocalizedString
+	/**
+	 * All stories are estimated. Ready to complete the game?
+	 */
+	completeGamePrompt: () => LocalizedString
+	/**
+	 * Complete game
+	 */
+	completeGame: () => LocalizedString
+	/**
+	 * Dismiss
+	 */
+	dismiss: () => LocalizedString
 	/**
 	 * Skipped stories left to estimate: {count}
 	 */

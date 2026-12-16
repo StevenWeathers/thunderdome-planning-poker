@@ -13,7 +13,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import UserCard from '../../components/poker/UserCard.svelte';
   import VotingControls from '../../components/poker/VotingControls.svelte';
-  import { getNextStory, getStoryProgress } from '../../components/poker/storyProgress';
+  import { getNextStory, getStoryProgress, isReadyToComplete } from '../../components/poker/storyProgress';
   import EstimateSync from '../../components/poker/EstimateSync.svelte';
   import InviteUser from '../../components/poker/InviteUser.svelte';
   import VoteTimer from '../../components/poker/VoteTimer.svelte';
@@ -33,6 +33,7 @@
   import Badge from '../../components/global/Badge.svelte';
   import EndStatusBadge from '../../components/global/EndStatusBadge.svelte';
   import EndGameModal from '../../components/poker/EndGameModal.svelte';
+  import CompleteGamePrompt from '../../components/poker/CompleteGamePrompt.svelte';
   import CopyGameModal from '../../components/poker/CopyGameModal.svelte';
   import AsyncControls from '../../components/poker/AsyncControls.svelte';
   import AsyncStories from '../../components/poker/AsyncStories.svelte';
@@ -117,6 +118,9 @@
   let watchers: Watcher[] = $state([]);
   let voteStartTime: Date = $state(new Date());
   let showEndGameModal: boolean = $state(false);
+  let endGameInitialReason = $state('');
+  // dismissed for the rest of the visit, stories can be added or re-voted and the facilitator carry on
+  let completePromptDismissed = $state(false);
   let showCopyGame: boolean = $state(false);
   let pointCards: PointCardGroup | undefined = $state();
   let showCurrentStory = $state(false);
@@ -756,8 +760,18 @@
     sendSocketEvent('auth_game', joinPasscode);
   }
 
+  let showCompletePrompt = $derived(
+    isFacilitator && !gameOver && !completePromptDismissed && isReadyToComplete(storyProgress, collectingVotes),
+  );
+
   function toggleEndGame() {
+    endGameInitialReason = '';
     showEndGameModal = !showEndGameModal;
+  }
+
+  function openCompleteGame() {
+    endGameInitialReason = 'Completed';
+    showEndGameModal = true;
   }
 
   function handleEndGame({ endGameReason }: any) {
@@ -900,6 +914,10 @@
       {/if}
     </div>
   </div>
+
+  {#if showCompletePrompt}
+    <CompleteGamePrompt onComplete={openCompleteGame} onDismiss={() => (completePromptDismissed = true)} />
+  {/if}
 
   <div class="flex flex-wrap mb-4 -mx-4">
     <div class="w-full lg:w-3/4 px-4">
@@ -1206,6 +1224,7 @@
       toggleModal={toggleEndGame}
       handleSubmit={handleEndGame}
       votesHidden={collectingVotes}
+      initialReason={endGameInitialReason}
       {notifications}
       {xfetch}
     />
