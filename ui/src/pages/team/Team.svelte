@@ -3,7 +3,7 @@
 
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
-  import { ChevronRight, CircleParking, MessageSquareMore, UsersRound } from '@lucide/svelte';
+  import { ChevronRight, CircleCheck, CircleParking, Pencil, UsersRound } from '@lucide/svelte';
   import CreateBattle from '../../components/poker/CreatePokerGame.svelte';
   import CreateRetro from '../../components/retro/CreateRetro.svelte';
   import CreateStoryboard from '../../components/storyboard/CreateStoryboard.svelte';
@@ -18,21 +18,13 @@
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { AppConfig, appRoutes } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import Table from '../../components/table/Table.svelte';
-  import HeadCol from '../../components/table/HeadCol.svelte';
-  import TableRow from '../../components/table/TableRow.svelte';
-  import RowCol from '../../components/table/RowCol.svelte';
   import Modal from '../../components/global/Modal.svelte';
   import ActionItemEdit from '../../components/retro/ActionItemEdit.svelte';
   import ActionItemMeta from '../../components/retro/ActionItemMeta.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import BoxList from '../../components/BoxList.svelte';
-  import TableContainer from '../../components/table/TableContainer.svelte';
-  import TableNav from '../../components/table/TableNav.svelte';
   import TableFooter from '../../components/table/TableFooter.svelte';
-  import CrudActions from '../../components/table/CrudActions.svelte';
   import Toggle from '../../components/forms/Toggle.svelte';
-  import BooleanDisplay from '../../components/global/BooleanDisplay.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -504,6 +496,88 @@
     <ViewOnlyNotice />
   {/if}
 
+  {#if FeatureRetro && retros.length}
+    <div class="w-full mb-6 lg:mb-8" data-testid="team-action-items">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+          {$LL.retroActionItems()}
+        </h2>
+        <Toggle
+          name="completedActionItems"
+          id="completedActionItems"
+          bind:checked={completedActionItems}
+          changeHandler={changeRetroActionCompletedToggle}
+          label={$LL.showCompletedActionItems()}
+        />
+      </div>
+      {#each retroActions as item (item.id)}
+        <div
+          class="mb-2 p-2 bg-white dark:bg-gray-800 shadow border-s-4 {item.completed
+            ? 'border-green-500 dark:border-green-400'
+            : 'border-indigo-500 dark:border-violet-400'}"
+          data-testid="team-action-item"
+        >
+          <div class="flex items-start">
+            {#if !viewOnly}
+              <div class="flex-shrink flex flex-col gap-1 pe-2">
+                <button
+                  type="button"
+                  class="rounded-md p-1.5 text-gray-600 hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-violet-400 transition-colors"
+                  title={$LL.edit()}
+                  aria-label={$LL.edit()}
+                  onclick={toggleRetroActionEdit(item.retroId, item.id)}
+                  data-testid="action-edit"
+                >
+                  <Pencil class="w-5 h-5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="rounded-md p-1.5 text-gray-600 hover:bg-gray-200 hover:text-indigo-600 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-violet-400 transition-colors"
+                  title={$LL.assignees()}
+                  aria-label={$LL.assignees()}
+                  onclick={toggleRetroActionAssignees(item.retroId, item.id)}
+                  data-testid="action-assignees"
+                >
+                  <UsersRound class="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
+            {/if}
+            <div class="flex-grow dark:text-white">
+              <div class="pe-2">
+                {#each item.assignees as assignee}
+                  <UserAvatar
+                    warriorId={assignee.id}
+                    gravatarHash={assignee.gravatarHash}
+                    avatar={assignee.avatar}
+                    userName={assignee.name}
+                    width={24}
+                    class="inline-block me-2"
+                  />
+                {/each}
+                <span class="whitespace-pre-wrap break-words {item.completed ? 'line-through opacity-70' : ''}"
+                  >{item.content}</span
+                >
+                <ActionItemMeta action={item} onComments={toggleRetroActionComments(item.id)} />
+              </div>
+            </div>
+            {#if item.completed}
+              <div class="flex-shrink pt-1 text-green-600 dark:text-green-400" data-testid="action-completed">
+                <CircleCheck class="w-6 h-6 me-2" aria-hidden="true" />
+                <span class="sr-only">{$LL.completed()}</span>
+              </div>
+            {/if}
+          </div>
+        </div>
+      {/each}
+      <TableFooter
+        bind:current={retroActionsPage}
+        num_items={totalRetroActions}
+        per_page={retroActionsPageLimit}
+        on:navigate={changeRetroActionPage}
+      />
+    </div>
+  {/if}
+
   {#if FeaturePoker}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
@@ -569,89 +643,6 @@
         <div class="w-full pt-4 px-4">
           <h3 class="text-xl font-semibold font-rajdhani uppercase mb-4 dark:text-white">{$LL.retroTrends()}</h3>
           <RetroTrendsView trends={retroTrends} />
-        </div>
-      {/if}
-
-      {#if retros.length}
-        <div class="w-full pt-4 px-4">
-          <TableContainer>
-            <TableNav title={$LL.retroActionItems()} createBtnEnabled={false}>
-              <Toggle
-                name="completedActionItems"
-                id="completedActionItems"
-                bind:checked={completedActionItems}
-                changeHandler={changeRetroActionCompletedToggle}
-                label={$LL.showCompletedActionItems()}
-              />
-            </TableNav>
-            <Table>
-              {#snippet header()}
-                <tr>
-                  <HeadCol>{$LL.actionItem()}</HeadCol>
-                  <HeadCol>{$LL.completed()}</HeadCol>
-                  <HeadCol>{$LL.comments()}</HeadCol>
-                  <HeadCol />
-                </tr>
-              {/snippet}
-              {#snippet body()}
-                <tbody>
-                  {#each retroActions as item, i}
-                    <TableRow itemIndex={i}>
-                      <RowCol>
-                        <div class="whitespace-pre-wrap">
-                          {#each item.assignees as assignee}
-                            <UserAvatar
-                              warriorId={assignee.id}
-                              gravatarHash={assignee.gravatarHash}
-                              avatar={assignee.avatar}
-                              userName={assignee.name}
-                              width={24}
-                              class="inline-block me-2"
-                            />
-                          {/each}{item.content}
-                          <ActionItemMeta action={item} />
-                        </div>
-                      </RowCol>
-                      <RowCol>
-                        <BooleanDisplay boolValue={item.completed} />
-                      </RowCol>
-                      <RowCol>
-                        <MessageSquareMore width="22" height="22" class="inline-block" />
-                        <button
-                          class="text-lg text-blue-400 dark:text-sky-400"
-                          onclick={toggleRetroActionComments(item.id)}
-                        >
-                          &nbsp;{item.comments.length}
-                        </button>
-                      </RowCol>
-                      <RowCol type="action">
-                        {#if !viewOnly}
-                        <CrudActions
-                          editBtnClickHandler={toggleRetroActionEdit(item.retroId, item.id)}
-                          deleteBtnEnabled={false}
-                        >
-                          <button
-                            onclick={toggleRetroActionAssignees(item.retroId, item.id)}
-                            class="hover:text-blue-500"
-                          >
-                            <span class="sr-only">{$LL.assignees()}</span>
-                            <UsersRound />
-                          </button>
-                        </CrudActions>
-                        {/if}
-                      </RowCol>
-                    </TableRow>
-                  {/each}
-                </tbody>
-              {/snippet}
-            </Table>
-            <TableFooter
-              bind:current={retroActionsPage}
-              num_items={totalRetroActions}
-              per_page={retroActionsPageLimit}
-              on:navigate={changeRetroActionPage}
-            />
-          </TableContainer>
         </div>
       {/if}
     </div>
