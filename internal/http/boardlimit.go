@@ -11,7 +11,7 @@ import (
 //	@Summary		Get Board Limits
 //	@Description	get the most cards each column of the project's board should hold, by column: todo, in_progress and
 //	@Description	done, or the ID of a status when the board has a column for each. A column without a limit is left out.
-//	@Description	Limits warn on the board and never stop a card moving.
+//	@Description	Limits warn on the board, and stop cards moving into a full column only when the board's settings say so.
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -80,7 +80,8 @@ func (s *Service) handleSetBoardLimits() http.HandlerFunc {
 //
 //	@Summary		Get Board Settings
 //	@Description	get how the project's board is laid out: with a column for each category of status or for each status,
-//	@Description	how many days done cards stay on it, and the backlog statuses it leaves out
+//	@Description	how many days done cards stay on it, the backlog statuses it leaves out, and whether cards can't be
+//	@Description	moved into a column that is at its limit
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -112,8 +113,9 @@ func (s *Service) handleGetBoardSettings() http.HandlerFunc {
 //	@Description	sets how the project's board is laid out, with the columnMode category or status. Limits of the
 //	@Description	columns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done
 //	@Description	cards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which
-//	@Description	the board leaves out; at least one To do status must not be among them. Either is left as it is when
-//	@Description	not given. Project admins only.
+//	@Description	the board leaves out; at least one To do status must not be among them. blockFullColumns refuses a
+//	@Description	change of status that puts a card in a column at its limit, with BOARD_COLUMN_FULL:limit:board. Each is
+//	@Description	left as it is when not given. Project admins only.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json

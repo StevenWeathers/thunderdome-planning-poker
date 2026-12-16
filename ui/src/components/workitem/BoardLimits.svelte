@@ -12,11 +12,15 @@
     limits: BoardLimits;
     /** the columns the board shows, by category or by status */
     columns: { key: string; name: string }[];
+    /** whether cards can't be moved into a full column */
+    block?: boolean;
     toggleClose: () => void;
-    onSave: (limits: BoardLimits) => void;
+    onSave: (limits: BoardLimits, block: boolean) => void;
   }
 
-  let { limits, columns, toggleClose, onSave }: Props = $props();
+  let { limits, columns, block = false, toggleClose, onSave }: Props = $props();
+
+  let blocks = $state(untrack(() => block));
 
   const maxLimit = 999;
 
@@ -41,7 +45,7 @@
         result[column.key] = +values[column.key];
       }
     }
-    onSave(result);
+    onSave(result, blocks);
   }
 </script>
 
@@ -68,6 +72,13 @@
         {/if}
       </div>
     {/each}
+    <div>
+      <label class="flex items-center gap-2 font-semibold">
+        <input type="checkbox" bind:checked={blocks} data-testid="board-limits-block" />
+        {$LL.workItemBoardLimitsBlock()}
+      </label>
+      <p class="ms-6 text-sm text-gray-600 dark:text-gray-300">{$LL.workItemBoardLimitsBlockHint()}</p>
+    </div>
     <div class="flex justify-end gap-2">
       <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>
       <SolidButton type="submit" disabled={!allValid} testid="board-limits-save">{$LL.save()}</SolidButton>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -19,8 +20,8 @@ type reportStub struct {
 	WorkItemDataSvc
 	err    error
 	offset int
-	days   int
-	typeID string
+	filter thunderdome.ReportFilter
+	input  thunderdome.ForecastInput
 }
 
 func (s *reportStub) GetSprintBurndown(_ context.Context, _ string, _ string, offset int,
@@ -33,22 +34,28 @@ func (s *reportStub) ListVelocity(context.Context, string, string) ([]*thunderdo
 	return []*thunderdome.SprintVelocity{}, s.err
 }
 
-func (s *reportStub) ListCycleTimes(_ context.Context, _ string, days int, typeID string,
+func (s *reportStub) ListCycleTimes(_ context.Context, _ string, filter thunderdome.ReportFilter,
 ) ([]*thunderdome.CycleTimeItem, error) {
-	s.days, s.typeID = days, typeID
+	s.filter = filter
 	return []*thunderdome.CycleTimeItem{}, s.err
 }
 
-func (s *reportStub) GetCumulativeFlow(_ context.Context, _ string, days int, typeID string, offset int,
+func (s *reportStub) GetCumulativeFlow(_ context.Context, _ string, filter thunderdome.ReportFilter, offset int,
 ) (*thunderdome.CumulativeFlow, error) {
-	s.days, s.typeID, s.offset = days, typeID, offset
+	s.filter, s.offset = filter, offset
 	return &thunderdome.CumulativeFlow{}, s.err
 }
 
-func (s *reportStub) GetCreatedResolved(_ context.Context, _ string, days int, typeID string, offset int,
+func (s *reportStub) GetCreatedResolved(_ context.Context, _ string, filter thunderdome.ReportFilter, offset int,
 ) (*thunderdome.CreatedResolved, error) {
-	s.days, s.typeID, s.offset = days, typeID, offset
+	s.filter, s.offset = filter, offset
 	return &thunderdome.CreatedResolved{}, s.err
+}
+
+func (s *reportStub) GetForecast(_ context.Context, _ string, input thunderdome.ForecastInput,
+) (*thunderdome.Forecast, error) {
+	s.input = input
+	return &thunderdome.Forecast{}, s.err
 }
 
 func (s *reportStub) GetReleaseBurnup(_ context.Context, _ string, _ string, offset int,
@@ -82,34 +89,62 @@ func TestReportHandlers(t *testing.T) {
 		{name: "velocity", handler: (*Service).handleGetProjectVelocity, status: http.StatusOK},
 		{name: "card ages", handler: (*Service).handleGetProjectCardAges, status: http.StatusOK},
 		{name: "looks back 90 days", handler: (*Service).handleGetProjectCycleTime, status: http.StatusOK,
-			check: func(t *testing.T, s *reportStub) { assert.Equal(t, 90, s.days) }},
+			check: func(t *testing.T, s *reportStub) { assert.Equal(t, 90, s.filter.Days) }},
 		{name: "filters by type", handler: (*Service).handleGetProjectCycleTime,
 			query: "days=30&typeId=" + scopeLookupID, status: http.StatusOK,
 			check: func(t *testing.T, s *reportStub) {
-				assert.Equal(t, 30, s.days)
-				assert.Equal(t, scopeLookupID, s.typeID)
+				assert.Equal(t, 30, s.filter.Days)
+				assert.Equal(t, scopeLookupID, s.filter.TypeID)
 			}},
 		{name: "flow looks back 90 days", handler: (*Service).handleGetProjectCumulativeFlow, status: http.StatusOK,
-			check: func(t *testing.T, s *reportStub) { assert.Equal(t, 90, s.days) }},
+			check: func(t *testing.T, s *reportStub) { assert.Equal(t, 90, s.filter.Days) }},
 		{name: "flow takes the type and offset", handler: (*Service).handleGetProjectCumulativeFlow,
 			query: "days=180&offset=60&typeId=" + scopeLookupID, status: http.StatusOK,
 			check: func(t *testing.T, s *reportStub) {
-				assert.Equal(t, 180, s.days)
+				assert.Equal(t, 180, s.filter.Days)
 				assert.Equal(t, 60, s.offset)
-				assert.Equal(t, scopeLookupID, s.typeID)
+				assert.Equal(t, scopeLookupID, s.filter.TypeID)
 			}},
 		{name: "flow only the periods offered", handler: (*Service).handleGetProjectCumulativeFlow, query: "days=7",
 			status: http.StatusBadRequest},
 		{name: "flow no such time zone", handler: (*Service).handleGetProjectCumulativeFlow, query: "offset=900",
 			status: http.StatusBadRequest},
 		{name: "created and resolved", handler: (*Service).handleGetProjectCreatedResolved, query: "days=30",
-			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, 30, s.days) }},
+			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, 30, s.filter.Days) }},
 		{name: "created and resolved type must be an id", handler: (*Service).handleGetProjectCreatedResolved,
 			query: "typeId=bug", status: http.StatusBadRequest},
 		{name: "release burnup", handler: (*Service).handleGetProjectReleaseBurnup, query: "offset=-300",
 			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, -300, s.offset) }},
 		{name: "release burnup no such release", handler: (*Service).handleGetProjectReleaseBurnup,
 			err: thunderdome.ErrReleaseNotFound, status: http.StatusNotFound},
+		{name: "filters by label", handler: (*Service).handleGetProjectCycleTime, query: "label=+API+",
+			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, "API", s.filter.Label) }},
+		{name: "a type is checked whatever the label", handler: (*Service).handleGetProjectCycleTime,
+			query: "typeId=bug&label=bug", status: http.StatusBadRequest},
+		{name: "label too long", handler: (*Service).handleGetProjectCycleTime,
+			query: "label=" + strings.Repeat("a", 256), status: http.StatusBadRequest},
+		{name: "forecast of the open items", handler: (*Service).handleGetProjectForecast,
+			query: "days=30&label=API&offset=60&releaseId=" + scopeLookupID, status: http.StatusOK,
+			check: func(t *testing.T, s *reportStub) {
+				assert.Equal(t, thunderdome.ForecastInput{
+					ReportFilter: thunderdome.ReportFilter{Days: 30, Label: "API"}, ReleaseID: scopeLookupID, OffsetMinutes: 60,
+				}, s.input)
+			}},
+		{name: "forecast by a date", handler: (*Service).handleGetProjectForecast, query: "date=2027-03-01",
+			status: http.StatusOK,
+			check:  func(t *testing.T, s *reportStub) { assert.Equal(t, "2027-03-01", s.input.Date) }},
+		{name: "forecast of a number of items", handler: (*Service).handleGetProjectForecast, query: "items=12",
+			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, 12, s.input.Items) }},
+		{name: "forecast no such day", handler: (*Service).handleGetProjectForecast, query: "date=2027-02-30",
+			status: http.StatusBadRequest},
+		{name: "forecast of nothing", handler: (*Service).handleGetProjectForecast, query: "items=0",
+			status: http.StatusBadRequest},
+		{name: "forecast of too much", handler: (*Service).handleGetProjectForecast, query: "items=10001",
+			status: http.StatusBadRequest},
+		{name: "forecast release must be an id", handler: (*Service).handleGetProjectForecast, query: "releaseId=1.0",
+			status: http.StatusBadRequest},
+		{name: "forecast of a day gone by", handler: (*Service).handleGetProjectForecast, query: "date=2020-01-01",
+			err: thunderdome.ErrForecastInvalid, status: http.StatusBadRequest},
 		{name: "only the periods offered", handler: (*Service).handleGetProjectCycleTime, query: "days=7",
 			status: http.StatusBadRequest},
 		{name: "type must be an id", handler: (*Service).handleGetProjectCycleTime, query: "typeId=bug",
@@ -159,7 +194,7 @@ func TestReportRoutes(t *testing.T) {
 			want = http.StatusForbidden
 		}
 		for _, path := range []string{"/sprints/" + scopeLookupID + "/burndown", "/velocity", "/cycle-time", "/card-ages",
-			"/cumulative-flow", "/created-resolved", "/releases/" + scopeLookupID + "/burnup"} {
+			"/cumulative-flow", "/created-resolved", "/forecast", "/releases/" + scopeLookupID + "/burnup"} {
 			t.Run(name+" "+path, func(t *testing.T) {
 				rec := httptest.NewRecorder()
 				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base+path, nil))

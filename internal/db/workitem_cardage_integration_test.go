@@ -116,7 +116,7 @@ func TestWorkItemCardAges(t *testing.T) {
 			move(item, done)
 		}
 
-		finished, err := items.ListCycleTimes(ctx, f.teamProject, 30, "")
+		finished, err := items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30})
 		require.NoError(t, err)
 		points := make(map[string]float64, len(finished))
 		for _, item := range finished {

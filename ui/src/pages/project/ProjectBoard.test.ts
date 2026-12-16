@@ -246,6 +246,34 @@ describe('ProjectBoard', () => {
     await expect.element(page.getByTestId('board-count-in_progress')).toHaveTextContent('1/2');
   });
 
+  it('saves whether full columns are blocked as a setting of the board', async () => {
+    const { xfetch, notifications } = setup({ canManage: true, limits: { todo: 3 } });
+
+    await userEvent.click(page.getByTestId('board-limits-edit'));
+    const block = page.getByRole('checkbox', { name: 'Block moving cards into a full column' });
+    await expect.element(block).not.toBeChecked();
+    await userEvent.click(block);
+    await userEvent.click(page.getByTestId('board-limits-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('The limits were saved.'));
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/board-settings', {
+      method: 'PUT',
+      body: { columnMode: 'category', blockFullColumns: true },
+    });
+  });
+
+  it('names the board and the limit when a full column refuses a card', async () => {
+    const { notifications } = setup({ failMove: true, failure: 'BOARD_COLUMN_FULL:3:Red: ours' });
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Status of APP-1' }), 'dropped');
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(
+        'A column of the board “Red: ours” is full, at its limit of 3 cards.',
+      ),
+    );
+  });
+
   it('refuses a limit that is not a whole number from 1 to 999', async () => {
     const { xfetch } = setup({ canManage: true });
 

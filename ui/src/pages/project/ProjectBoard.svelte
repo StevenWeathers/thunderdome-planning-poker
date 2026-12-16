@@ -319,11 +319,29 @@
       });
   }
 
-  function saveLimits(values: BoardLimits) {
+  // the limits are of the board and blocking is one of its settings, which are kept apart
+  function saveBlock(block: boolean) {
+    if (block === (settings.blockFullColumns ?? false)) {
+      return Promise.resolve();
+    }
+
+    return xfetch(boardApi ? `${boardApi}/settings` : `${projectPrefix}/board-settings`, {
+      method: 'PUT',
+      body: { columnMode: settings.columnMode, blockFullColumns: block },
+    }).then(() => {
+      settings = { ...settings, blockFullColumns: block };
+    });
+  }
+
+  function saveLimits(values: BoardLimits, block: boolean) {
     xfetch(boardApi ? `${boardApi}/limits` : `${projectPrefix}/board-limits`, { method: 'PUT', body: values })
       .then(res => res.json())
       .then(result => {
         limits = result.data ?? {};
+
+        return saveBlock(block);
+      })
+      .then(() => {
         editingLimits = false;
         notifications.success($LL.workItemBoardLimitsSaved());
       })
@@ -721,6 +739,7 @@
     {#if editingLimits}
       <BoardLimitsForm
         {limits}
+        block={settings.blockFullColumns}
         columns={boardColumns(columnMode, lookups, items, $LL, settings.backlogStatusIds)}
         toggleClose={() => (editingLimits = false)}
         onSave={saveLimits}

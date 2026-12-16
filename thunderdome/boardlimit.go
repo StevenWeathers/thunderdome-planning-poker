@@ -3,6 +3,7 @@ package thunderdome
 import (
 	"errors"
 	"slices"
+	"strconv"
 
 	"github.com/google/uuid"
 )
@@ -12,6 +13,25 @@ const BoardLimitMax = 999
 
 // ErrBoardLimitInvalid is returned when a limit is for an unknown column or is not between 1 and BoardLimitMax
 var ErrBoardLimitInvalid = errors.New("BOARD_LIMIT_INVALID")
+
+// ErrBoardColumnFull is returned when a card would go over the limit of a column whose board doesn't let it
+var ErrBoardColumnFull = errors.New("BOARD_COLUMN_FULL")
+
+// BoardColumnFullError is ErrBoardColumnFull with the board that refuses the card and the limit of the column
+type BoardColumnFullError struct {
+	Board string
+	Limit int
+}
+
+// Error is BOARD_COLUMN_FULL:limit:board, for the person to be told which board it is
+func (e *BoardColumnFullError) Error() string {
+	return ErrBoardColumnFull.Error() + ":" + strconv.Itoa(e.Limit) + ":" + e.Board
+}
+
+// Is makes the error match ErrBoardColumnFull
+func (e *BoardColumnFullError) Is(target error) bool {
+	return target == ErrBoardColumnFull
+}
 
 // ErrBoardColumnModeInvalid is returned when a board's columns are to be by something other than category or status
 var ErrBoardColumnModeInvalid = errors.New("BOARD_COLUMN_MODE_INVALID")
@@ -55,6 +75,9 @@ type BoardSettings struct {
 	// BacklogStatusIDs are the To do statuses of work not yet committed to, which the board leaves out unless it is in
 	// the sprint shown. Nil leaves them as they are when saving, empty has none.
 	BacklogStatusIDs []string `json:"backlogStatusIds,omitzero"`
+	// BlockFullColumns is whether a card can't be moved into a column that is at its limit. The limits are those of
+	// the columns of ColumnMode. Nil leaves it as it is when saving.
+	BlockFullColumns *bool `json:"blockFullColumns,omitempty"`
 }
 
 // Normalize checks the settings, the column mode being by category when not given
@@ -84,7 +107,7 @@ func (b *BoardSettings) Normalize() error {
 
 // BoardLimits are a project's work in progress limits by board column. A column is named by its category (todo,
 // in_progress or done) or, on a board with a column for each status, by the status's ID. A column without a limit has
-// none. A limit is a warning on the board, it never stops a card from being moved.
+// none. A limit is a warning on the board, and stops cards from being moved only with BoardSettings.BlockFullColumns.
 type BoardLimits map[string]int
 
 // IsStatusColumn tells whether a limit's column is a status, rather than a category

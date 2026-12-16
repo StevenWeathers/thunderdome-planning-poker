@@ -19,7 +19,7 @@ type execer interface {
 
 // boardQuery selects boards of a project, the default one first
 const boardQuery = `SELECT b.id, b.project_id, b.name, b.is_default, b.team_id, COALESCE(team.name, ''), b.filters,
-		b.column_mode, b.hide_done_after_days, b.created_at, b.updated_at
+		b.column_mode, b.hide_done_after_days, b.block_full_columns, b.created_at, b.updated_at
 	FROM thunderdome.project_board b
 	LEFT JOIN thunderdome.team ON team.id = b.team_id
 	WHERE b.project_id = $1`
@@ -28,7 +28,7 @@ func scanBoard(row interface{ Scan(dest ...any) error }) (*thunderdome.Board, er
 	b := &thunderdome.Board{}
 	var filters []byte
 	if err := row.Scan(&b.ID, &b.ProjectID, &b.Name, &b.IsDefault, &b.TeamID, &b.TeamName, &filters, &b.ColumnMode,
-		&b.HideDoneAfterDays, &b.CreatedAt, &b.UpdatedAt); err != nil {
+		&b.HideDoneAfterDays, &b.BlockFullColumns, &b.CreatedAt, &b.UpdatedAt); err != nil {
 		return nil, err
 	}
 	if len(filters) > 0 {

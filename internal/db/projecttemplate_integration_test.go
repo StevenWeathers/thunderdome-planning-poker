@@ -89,6 +89,10 @@ func TestProjectTemplates(t *testing.T) {
 	archived := newItem(source, "Old", story, "", "")
 	_, err = d.DB.Exec(`UPDATE thunderdome.project_item SET archived_at = NOW() WHERE id = $1`, archived.ID)
 	require.NoError(t, err)
+	block := true
+	require.NoError(t, items.SetBoardSettings(ctx, source, "", thunderdome.BoardSettings{
+		ColumnMode: thunderdome.BoardColumnModeStatus, BlockFullColumns: &block,
+	}))
 
 	var template *thunderdome.ProjectTemplate
 	t.Run("saves the setup as a template of the project's owner", func(t *testing.T) {
@@ -147,6 +151,7 @@ func TestProjectTemplates(t *testing.T) {
 		board, err := items.GetBoardSettings(ctx, id, "")
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.BoardColumnModeStatus, board.ColumnMode)
+		assert.True(t, *board.BlockFullColumns)
 		limits, err := items.GetBoardLimits(ctx, id, "")
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.BoardLimits{"in_progress": 3, copied.ID: 2}, limits)

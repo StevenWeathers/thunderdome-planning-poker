@@ -10599,9 +10599,23 @@ type RootTranslation = {
 	 */
 	workItemBoardLimitsTitle: string
 	/**
-	 * A​ ​c​o​l​u​m​n​ ​o​v​e​r​ ​i​t​s​ ​l​i​m​i​t​ ​i​s​ ​m​a​r​k​e​d​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​.​ ​C​a​r​d​s​ ​c​a​n​ ​s​t​i​l​l​ ​b​e​ ​m​o​v​e​d​ ​t​h​e​r​e​.​ ​L​e​a​v​e​ ​a​ ​c​o​l​u​m​n​ ​e​m​p​t​y​ ​f​o​r​ ​n​o​ ​l​i​m​i​t​.
+	 * A​ ​c​o​l​u​m​n​ ​o​v​e​r​ ​i​t​s​ ​l​i​m​i​t​ ​i​s​ ​m​a​r​k​e​d​ ​o​n​ ​t​h​e​ ​b​o​a​r​d​.​ ​L​e​a​v​e​ ​a​ ​c​o​l​u​m​n​ ​e​m​p​t​y​ ​f​o​r​ ​n​o​ ​l​i​m​i​t​.
 	 */
 	workItemBoardLimitsHelp: string
+	/**
+	 * B​l​o​c​k​ ​m​o​v​i​n​g​ ​c​a​r​d​s​ ​i​n​t​o​ ​a​ ​f​u​l​l​ ​c​o​l​u​m​n
+	 */
+	workItemBoardLimitsBlock: string
+	/**
+	 * A​ ​c​h​a​n​g​e​ ​o​f​ ​s​t​a​t​u​s​ ​t​h​a​t​ ​w​o​u​l​d​ ​p​u​t​ ​a​ ​c​a​r​d​ ​o​v​e​r​ ​t​h​e​ ​l​i​m​i​t​ ​i​s​ ​r​e​f​u​s​e​d​,​ ​w​h​e​r​e​v​e​r​ ​i​t​ ​i​s​ ​m​a​d​e​.​ ​A​u​t​o​m​a​t​i​o​n​ ​a​n​d​ ​p​u​l​l​ ​r​e​q​u​e​s​t​s​ ​a​r​e​ ​n​o​t​ ​h​e​l​d​ ​b​a​c​k​.
+	 */
+	workItemBoardLimitsBlockHint: string
+	/**
+	 * A​ ​c​o​l​u​m​n​ ​o​f​ ​t​h​e​ ​b​o​a​r​d​ ​“​{​b​o​a​r​d​}​”​ ​i​s​ ​f​u​l​l​,​ ​a​t​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​{​l​i​m​i​t​}​ ​{​{​c​a​r​d​|​c​a​r​d​s​}​}​.
+	 * @param {string} board
+	 * @param {number} limit
+	 */
+	workItemBoardColumnFull: RequiredParams<'board' | 'limit'>
 	/**
 	 * W​I​P​ ​l​i​m​i​t​s
 	 */
@@ -13507,6 +13521,132 @@ type RootTranslation = {
 	 * A​d​d​ ​a​ ​r​e​l​e​a​s​e​ ​t​o​ ​s​e​e​ ​i​t​s​ ​b​u​r​n​u​p​.
 	 */
 	reportNoReleases: string
+	/**
+	 * A​v​e​r​a​g​e
+	 */
+	reportMean: string
+	/**
+	 * C​o​n​t​r​o​l​ ​c​h​a​r​t
+	 */
+	reportControlChart: string
+	/**
+	 * T​h​e​ ​c​y​c​l​e​ ​t​i​m​e​ ​o​f​ ​e​a​c​h​ ​i​t​e​m​,​ ​b​y​ ​w​h​e​n​ ​i​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​.​ ​A​ ​s​t​a​b​l​e​ ​p​r​o​c​e​s​s​ ​s​t​a​y​s​ ​w​i​t​h​i​n​ ​t​h​e​ ​l​i​m​i​t​s​,​ ​s​o​ ​a​n​ ​i​t​e​m​ ​o​u​t​s​i​d​e​ ​t​h​e​m​ ​i​s​ ​w​o​r​t​h​ ​a​ ​l​o​o​k​.
+	 */
+	reportControlHelp: string
+	/**
+	 * A​t​ ​l​e​a​s​t​ ​{​c​o​u​n​t​}​ ​i​t​e​m​s​ ​n​e​e​d​ ​a​ ​c​y​c​l​e​ ​t​i​m​e​ ​t​o​ ​s​h​o​w​ ​t​h​e​ ​l​i​m​i​t​s​ ​a​n​d​ ​o​u​t​l​i​e​r​s​.
+	 * @param {number} count
+	 */
+	reportControlFew: RequiredParams<'count'>
+	/**
+	 * U​p​p​e​r​ ​l​i​m​i​t
+	 */
+	reportUpperLimit: string
+	/**
+	 * L​o​w​e​r​ ​l​i​m​i​t
+	 */
+	reportLowerLimit: string
+	/**
+	 * O​u​t​l​i​e​r​s
+	 */
+	reportOutliers: string
+	/**
+	 * O​u​t​l​i​e​r
+	 */
+	reportOutlier: string
+	/**
+	 * F​o​r​e​c​a​s​t
+	 */
+	reportForecast: string
+	/**
+	 * P​l​a​y​s​ ​o​u​t​ ​1​0​,​0​0​0​ ​p​o​s​s​i​b​l​e​ ​f​u​t​u​r​e​s​ ​f​r​o​m​ ​h​o​w​ ​m​a​n​y​ ​i​t​e​m​s​ ​w​e​r​e​ ​f​i​n​i​s​h​e​d​ ​o​n​ ​e​a​c​h​ ​p​a​s​t​ ​d​a​y​ ​o​f​ ​t​h​e​ ​p​e​r​i​o​d​.
+	 */
+	reportForecastHelp: string
+	/**
+	 * W​h​a​t​ ​t​o​ ​f​o​r​e​c​a​s​t
+	 */
+	reportForecastQuestion: string
+	/**
+	 * W​h​e​n​ ​w​i​l​l​ ​i​t​ ​b​e​ ​d​o​n​e​?
+	 */
+	reportForecastWhen: string
+	/**
+	 * H​o​w​ ​m​a​n​y​ ​b​y​ ​a​ ​d​a​t​e​?
+	 */
+	reportForecastHowMany: string
+	/**
+	 * I​t​e​m​s​ ​t​o​ ​f​i​n​i​s​h
+	 */
+	reportForecastItems: string
+	/**
+	 * A​l​l​ ​o​p​e​n​ ​i​t​e​m​s
+	 */
+	reportForecastAllOpen: string
+	/**
+	 * A​ ​n​u​m​b​e​r​ ​o​f​ ​i​t​e​m​s
+	 */
+	reportForecastNumber: string
+	/**
+	 * N​u​m​b​e​r​ ​o​f​ ​i​t​e​m​s
+	 */
+	reportForecastCount: string
+	/**
+	 * E​n​t​e​r​ ​a​ ​w​h​o​l​e​ ​n​u​m​b​e​r​ ​f​r​o​m​ ​1​ ​t​o​ ​{​m​a​x​}​.
+	 * @param {number} max
+	 */
+	reportForecastCountInvalid: RequiredParams<'max'>
+	/**
+	 * F​i​n​i​s​h​ ​b​y
+	 */
+	reportForecastDate: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​d​a​y​ ​a​f​t​e​r​ ​t​o​d​a​y​,​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​d​a​y​s​ ​a​h​e​a​d​.
+	 * @param {number} max
+	 */
+	reportForecastDateInvalid: RequiredParams<'max'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}​ ​t​o​ ​f​i​n​i​s​h
+	 * @param {number} count
+	 */
+	reportForecastToFinish: RequiredParams<'count'>
+	/**
+	 * F​i​n​i​s​h​e​d​ ​b​y​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	reportForecastBy: RequiredParams<'date'>
+	/**
+	 * C​o​n​f​i​d​e​n​c​e​ ​(​%​)
+	 */
+	reportForecastPercent: string
+	/**
+	 * {​p​e​r​c​e​n​t​}​%​ ​c​o​n​f​i​d​e​n​c​e
+	 * @param {number} percent
+	 */
+	reportForecastConfidence: RequiredParams<'percent'>
+	/**
+	 * A​t​ ​l​e​a​s​t​ ​{​c​o​u​n​t​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
+	 * @param {number} count
+	 */
+	reportForecastAtLeast: RequiredParams<'count'>
+	/**
+	 * M​o​r​e​ ​t​h​a​n​ ​2​ ​y​e​a​r​s​ ​a​w​a​y
+	 */
+	reportForecastFar: string
+	/**
+	 * B​a​s​e​d​ ​o​n​ ​{​f​i​n​i​s​h​e​d​}​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}​ ​f​i​n​i​s​h​e​d​ ​i​n​ ​t​h​e​ ​{​d​a​y​s​}​ ​{​{​d​a​y​|​d​a​y​s​}​}​ ​b​e​f​o​r​e​ ​t​o​d​a​y​.
+	 * @param {number} days
+	 * @param {number} finished
+	 */
+	reportForecastBasis: RequiredParams<'days' | 'finished'>
+	/**
+	 * A​t​ ​l​e​a​s​t​ ​{​c​o​u​n​t​}​ ​i​t​e​m​s​ ​h​a​v​e​ ​t​o​ ​b​e​ ​f​i​n​i​s​h​e​d​ ​i​n​ ​t​h​e​ ​p​e​r​i​o​d​,​ ​b​e​f​o​r​e​ ​t​o​d​a​y​,​ ​t​o​ ​f​o​r​e​c​a​s​t​.
+	 * @param {number} count
+	 */
+	reportForecastFew: RequiredParams<'count'>
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​o​p​e​n​ ​i​t​e​m​s​ ​t​o​ ​f​i​n​i​s​h​.
+	 */
+	reportForecastNone: string
 	/**
 	 * T​i​m​e​s​h​e​e​t
 	 */
@@ -28891,9 +29031,21 @@ export type TranslationFunctions = {
 	 */
 	workItemBoardLimitsTitle: () => LocalizedString
 	/**
-	 * A column over its limit is marked on the board. Cards can still be moved there. Leave a column empty for no limit.
+	 * A column over its limit is marked on the board. Leave a column empty for no limit.
 	 */
 	workItemBoardLimitsHelp: () => LocalizedString
+	/**
+	 * Block moving cards into a full column
+	 */
+	workItemBoardLimitsBlock: () => LocalizedString
+	/**
+	 * A change of status that would put a card over the limit is refused, wherever it is made. Automation and pull requests are not held back.
+	 */
+	workItemBoardLimitsBlockHint: () => LocalizedString
+	/**
+	 * A column of the board “{board}” is full, at its limit of {limit} {{card|cards}}.
+	 */
+	workItemBoardColumnFull: (arg: { board: string, limit: number }) => LocalizedString
 	/**
 	 * WIP limits
 	 */
@@ -31686,6 +31838,122 @@ export type TranslationFunctions = {
 	 * Add a release to see its burnup.
 	 */
 	reportNoReleases: () => LocalizedString
+	/**
+	 * Average
+	 */
+	reportMean: () => LocalizedString
+	/**
+	 * Control chart
+	 */
+	reportControlChart: () => LocalizedString
+	/**
+	 * The cycle time of each item, by when it was finished. A stable process stays within the limits, so an item outside them is worth a look.
+	 */
+	reportControlHelp: () => LocalizedString
+	/**
+	 * At least {count} items need a cycle time to show the limits and outliers.
+	 */
+	reportControlFew: (arg: { count: number }) => LocalizedString
+	/**
+	 * Upper limit
+	 */
+	reportUpperLimit: () => LocalizedString
+	/**
+	 * Lower limit
+	 */
+	reportLowerLimit: () => LocalizedString
+	/**
+	 * Outliers
+	 */
+	reportOutliers: () => LocalizedString
+	/**
+	 * Outlier
+	 */
+	reportOutlier: () => LocalizedString
+	/**
+	 * Forecast
+	 */
+	reportForecast: () => LocalizedString
+	/**
+	 * Plays out 10,000 possible futures from how many items were finished on each past day of the period.
+	 */
+	reportForecastHelp: () => LocalizedString
+	/**
+	 * What to forecast
+	 */
+	reportForecastQuestion: () => LocalizedString
+	/**
+	 * When will it be done?
+	 */
+	reportForecastWhen: () => LocalizedString
+	/**
+	 * How many by a date?
+	 */
+	reportForecastHowMany: () => LocalizedString
+	/**
+	 * Items to finish
+	 */
+	reportForecastItems: () => LocalizedString
+	/**
+	 * All open items
+	 */
+	reportForecastAllOpen: () => LocalizedString
+	/**
+	 * A number of items
+	 */
+	reportForecastNumber: () => LocalizedString
+	/**
+	 * Number of items
+	 */
+	reportForecastCount: () => LocalizedString
+	/**
+	 * Enter a whole number from 1 to {max}.
+	 */
+	reportForecastCountInvalid: (arg: { max: number }) => LocalizedString
+	/**
+	 * Finish by
+	 */
+	reportForecastDate: () => LocalizedString
+	/**
+	 * Choose a day after today, up to {max} days ahead.
+	 */
+	reportForecastDateInvalid: (arg: { max: number }) => LocalizedString
+	/**
+	 * {count} {{item|items}} to finish
+	 */
+	reportForecastToFinish: (arg: { count: number }) => LocalizedString
+	/**
+	 * Finished by {date}
+	 */
+	reportForecastBy: (arg: { date: string }) => LocalizedString
+	/**
+	 * Confidence (%)
+	 */
+	reportForecastPercent: () => LocalizedString
+	/**
+	 * {percent}% confidence
+	 */
+	reportForecastConfidence: (arg: { percent: number }) => LocalizedString
+	/**
+	 * At least {count} {{item|items}}
+	 */
+	reportForecastAtLeast: (arg: { count: number }) => LocalizedString
+	/**
+	 * More than 2 years away
+	 */
+	reportForecastFar: () => LocalizedString
+	/**
+	 * Based on {finished} {{item|items}} finished in the {days} {{day|days}} before today.
+	 */
+	reportForecastBasis: (arg: { days: number, finished: number }) => LocalizedString
+	/**
+	 * At least {count} items have to be finished in the period, before today, to forecast.
+	 */
+	reportForecastFew: (arg: { count: number }) => LocalizedString
+	/**
+	 * There are no open items to finish.
+	 */
+	reportForecastNone: () => LocalizedString
 	/**
 	 * Timesheet
 	 */

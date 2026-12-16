@@ -52203,7 +52203,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/board-limits": {
             "get": {
-                "description": "get the most cards each column of the project's board should hold, by column: todo, in_progress and\ndone, or the ID of a status when the board has a column for each. A column without a limit is left out.\nLimits warn on the board and never stop a card moving.",
+                "description": "get the most cards each column of the project's board should hold, by column: todo, in_progress and\ndone, or the ID of a status when the board has a column for each. A column without a limit is left out.\nLimits warn on the board, and stop cards moving into a full column only when the board's settings say so.",
                 "produces": [
                     "application/json"
                 ],
@@ -52323,7 +52323,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/board-settings": {
             "get": {
-                "description": "get how the project's board is laid out: with a column for each category of status or for each status,\nhow many days done cards stay on it, and the backlog statuses it leaves out",
+                "description": "get how the project's board is laid out: with a column for each category of status or for each status,\nhow many days done cards stay on it, the backlog statuses it leaves out, and whether cards can't be\nmoved into a column that is at its limit",
                 "produces": [
                     "application/json"
                 ],
@@ -52379,7 +52379,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done\ncards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which\nthe board leaves out; at least one To do status must not be among them. Either is left as it is when\nnot given. Project admins only.",
+                "description": "sets how the project's board is laid out, with the columnMode category or status. Limits of the\ncolumns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done\ncards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which\nthe board leaves out; at least one To do status must not be among them. blockFullColumns refuses a\nchange of status that puts a card in a column at its limit, with BOARD_COLUMN_FULL:limit:board. Each is\nleft as it is when not given. Project admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -53223,6 +53223,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "only items with this label, ignoring case",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "minutes the viewer's days are ahead of UTC",
                         "name": "offset",
@@ -53296,6 +53302,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only items of this type",
                         "name": "typeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items with this label, ignoring case",
+                        "name": "label",
                         "in": "query"
                     },
                     {
@@ -53671,6 +53683,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only items of this type",
                         "name": "typeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items with this label, ignoring case",
+                        "name": "label",
                         "in": "query"
                     }
                 ],
@@ -54514,6 +54532,112 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/forecast": {
+            "get": {
+                "description": "get how many work items are likely to be finished by a date, or when a number of items are, at 50, 70,\n85 and 95% confidence. 10,000 futures are played out by drawing days at random from the last 30, 90 or\n180, each with the items that were delivered on it, starting tomorrow. Without a date or items it is\nfor the open items. There are no levels when fewer than 5 items were delivered.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Forecast",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how far back to look, 30, 90 (default) or 180",
+                        "name": "days",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items of this type",
+                        "name": "typeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items with this label, ignoring case",
+                        "name": "label",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "how many are finished by this day, YYYY-MM-DD, after today and up to 730 days ahead",
+                        "name": "date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "when this many are finished, 1 to 10000",
+                        "name": "items",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "when the open items of this release are finished",
+                        "name": "releaseId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's days are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Forecast"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -105416,6 +105540,9 @@ const docTemplate = `{
         "thunderdome.Board": {
             "type": "object",
             "properties": {
+                "blockFullColumns": {
+                    "type": "boolean"
+                },
                 "columnMode": {
                     "type": "string"
                 },
@@ -105469,6 +105596,10 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                },
+                "blockFullColumns": {
+                    "description": "BlockFullColumns is whether a card can't be moved into a column that is at its limit. The limits are those of\nthe columns of ColumnMode. Nil leaves it as it is when saving.",
+                    "type": "boolean"
                 },
                 "columnMode": {
                     "description": "ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus",
@@ -106733,6 +106864,50 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "todo": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.Forecast": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "description": "Date is the day asked about, empty when asking when",
+                    "type": "string"
+                },
+                "finished": {
+                    "description": "Finished is how many items were finished in the SampleDays it goes by",
+                    "type": "integer"
+                },
+                "items": {
+                    "description": "Items is how many items are to be finished, 0 when asking about a date",
+                    "type": "integer"
+                },
+                "levels": {
+                    "description": "Levels has one of each of ForecastConfidences, empty when fewer than ForecastMinFinished items were finished or\nthere are none to finish",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ForecastLevel"
+                    }
+                },
+                "sampleDays": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ForecastLevel": {
+            "type": "object",
+            "properties": {
+                "confidence": {
+                    "description": "Confidence is that share, a percentage",
+                    "type": "integer"
+                },
+                "date": {
+                    "description": "Date is the day the items are finished by, YYYY-MM-DD, empty when it is more than ForecastMaxDays ahead",
+                    "type": "string"
+                },
+                "items": {
+                    "description": "Items is at least how many are finished",
                     "type": "integer"
                 }
             }

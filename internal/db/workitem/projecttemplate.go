@@ -324,7 +324,8 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 	}
 	content.Board = thunderdome.TemplateBoard{
 		ColumnMode: board.ColumnMode, HideDoneAfterDays: board.HideDoneAfterDays,
-		BacklogStatuses: make([]string, 0), Limits: make(map[string]int),
+		BlockFullColumns: board.BlockFullColumns != nil && *board.BlockFullColumns,
+		BacklogStatuses:  make([]string, 0), Limits: make(map[string]int),
 	}
 	for _, id := range board.BacklogStatusIDs {
 		if key := keys[id]; key != "" {
@@ -901,9 +902,10 @@ func (s *Service) applyTemplateSettings(ctx context.Context, tx *sql.Tx, project
 	}
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.project_board SET column_mode = $2, hide_done_after_days = COALESCE($3::int, $4),
-			updated_at = NOW()
+			block_full_columns = $5, updated_at = NOW()
 		WHERE id = $1`,
 		boardID, mode, content.Board.HideDoneAfterDays, thunderdome.BoardHideDoneDefaultDays,
+		content.Board.BlockFullColumns,
 	); err != nil {
 		return fmt.Errorf("set template board settings error: %w", err)
 	}

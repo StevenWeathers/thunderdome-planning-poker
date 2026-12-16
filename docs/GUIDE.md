@@ -2628,7 +2628,15 @@ the top. Each chart's figures are also listed under **Show figures**.
   with.
 - **Cycle and lead time** cover the items that were delivered and finished in the last 30, 90 or 180 days. Cycle time
   runs from the first move into **In progress** to **Done**, lead time from creation. Items never in progress only
-  have a lead time. An item reopened and finished again counts from its last finish. Times are in calendar days.
+  have a lead time. An item reopened and finished again counts from its last finish. Times are in calendar days. The
+  average, median and 85th percentile are shown.
+- **Control chart** shows whether the process is stable: the cycle time of each item by when it finished, the average,
+  and the limits a stable process stays within, which are 2.66 times the average change from one item to the next either
+  side of the average. Items outside them are marked as outliers. The limits need at least 5 items.
+- **Forecast** says when items will be done, or how many will be by a date, at 50, 70, 85 and 95% confidence. See
+  [Forecasting](#forecasting).
+- Below burndown and velocity, choose a period, a type and a label. They apply to every report after them except release
+  burnup. **Export CSV** on cycle and lead time, the control chart and the forecast downloads their figures.
 - **Cumulative flow** stacks how many items were to do, in progress and done at the end of each day of the last 30, 90
   or 180 days, from their history. A band that widens over time is work piling up in that status. Archived work and
   work closed without being delivered is not counted. It counts items, whatever the switch says.
@@ -2639,6 +2647,23 @@ the top. Each chart's figures are also listed under **Show figures**.
   or is due, up to 366 days: the work in the release, so that added work shows, and how much of it is done, with the
   target date marked. Work closed without being delivered leaves the scope. It follows the points or items switch.
 - Items deleted since drop out of the reports, and items finished before history was kept are left out.
+
+#### Forecasting
+
+A forecast plays out 10,000 possible futures. Each day ahead, starting tomorrow, is a past day drawn at random, with as
+many items finished as were on that day, so quiet days and weekends are part of it. 85% confidence means that 85% of the
+futures did as well or better.
+
+- **When will it be done?** is for all open items, the open items of an upcoming release, or a number of items. A date
+  more than 730 days ahead isn't given.
+- **How many by a date?** is for a day up to 730 days ahead.
+- It goes by the days of the period chosen before today, those since the project's first item, and needs at least 5
+  items finished on them. The type and label chosen narrow both the items finished and the open ones.
+- It counts items, not points, and expects the team to go on as it did. The same history gives the same forecast.
+
+Through the API it is `GET /api/projects/{projectId}/forecast`, with `days`, `typeId` and `label`, and `date`, `items`
+or `releaseId`; with none of those it is for all open items. `cycle-time`, `cumulative-flow` and `created-resolved` take
+`label` too.
 
 ### Releases
 
@@ -3345,11 +3370,24 @@ Change the assignee or parent on the card's page.
 
 **WIP limits** are the most cards a column should hold. Project admins set them with **WIP limits**, for one or more
 of the columns the board shows, from 1 to 999. A column shows its cards against its limit, such as `3/5`, in amber at the
-limit and in red over it. Limits are a warning only: cards can still be moved into a full column. The limit counts the
+limit and in red over it. Limits are a warning only unless full columns are blocked. The limit counts the
 cards the board shows, so a filter that hides cards also changes the count. A board by category and a board by status
 each have their own limits, and changing the columns keeps the other's. The limit of a status goes when the status is
 deleted. The limits are of a board, and are available through `GET` and `PUT /api/projects/{projectId}/boards/{boardId}/limits`,
 by `todo`, `in_progress` or `done`, or by a status's ID.
+
+**Block moving cards into a full column**, in the same form and off to begin with, refuses a change of status that would
+put a card over the limit of its new column, on the board, the item's page, in bulk or through the API.
+
+- The limits held to are those of the columns the project admins set for the board, by category or by status.
+- A column counts the cards the board opens with: those its own filters and running sprint show, whatever the viewer
+  filters by. Items that aren't on the board are not held back.
+- Cards can always leave a column or move within it, also when it is over its limit. New work can always be added to
+  **To do**, or without choosing a status.
+- [Automation](#automation), pull request rules and dropping work from a sprint are not held back.
+
+Through the API it is `blockFullColumns` of the board settings, and a refused change answers `409` with
+`BOARD_COLUMN_FULL:<limit>:<board>`.
 
 **Boards.** A project has one or more named boards, and the first is the one it had before. Each has its own columns,
 WIP limits, backlog statuses and how long done cards show, set in the project's **Settings** under **Boards**, where

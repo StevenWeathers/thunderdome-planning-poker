@@ -5,6 +5,8 @@
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import VelocityChart from '../../components/report/VelocityChart.svelte';
   import CycleTime from '../../components/report/CycleTime.svelte';
+  import ControlChart from '../../components/report/ControlChart.svelte';
+  import Forecast from '../../components/report/Forecast.svelte';
   import CumulativeFlow from '../../components/report/CumulativeFlow.svelte';
   import CreatedResolved from '../../components/report/CreatedResolved.svelte';
   import ReleaseBurnup from '../../components/report/ReleaseBurnup.svelte';
@@ -61,12 +63,28 @@
   let unit = $state<ReportUnit>('points');
   let days = $state(90);
   let typeId = $state('');
+  let labels = $state<string[]>([]);
+  let label = $state('');
   let ready = $state(false);
 
   // only a started sprint has anything to follow, the running one first
   const started = $derived(sprints.filter(sprint => sprint.state !== 'planned'));
   const sprint = $derived(started.find(entry => entry.id === sprintId));
+  // a forecast is for what is still to come out
+  const upcoming = $derived(releases.filter(entry => !entry.releasedAt));
   const release = $derived(releases.find(entry => entry.id === releaseId));
+
+  const filter = $derived.by(() => {
+    const query = new URLSearchParams({ days: String(days) });
+    if (typeId) {
+      query.set('typeId', typeId);
+    }
+    if (label) {
+      query.set('label', label);
+    }
+
+    return query.toString();
+  });
 
   // a slower, older response must not replace a newer one
   let request = 0;
@@ -74,10 +92,7 @@
   function getCycleTime() {
     const current = ++request;
     const period = days;
-    const query = new URLSearchParams({ days: String(period) });
-    if (typeId) {
-      query.set('typeId', typeId);
-    }
+    const query = filter;
     // these count days, which are the viewer's own
     const dayQuery = new URLSearchParams(query);
     dayQuery.set('offset', String(-new Date().getTimezoneOffset()));
@@ -121,6 +136,11 @@
     getCycleTime();
   }
 
+  function handleLabel(event: Event) {
+    label = (event.target as HTMLSelectElement).value;
+    getCycleTime();
+  }
+
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
       router.route(appRoutes.login);
@@ -129,7 +149,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(async context => {
-        ({ projectName, meta, lookups, sprints } = context);
+        ({ projectName, meta, lookups, labels, sprints } = context);
         // the list has the running sprint first, then the planned, then the completed newest first
         sprintId = sprints.find(entry => entry.state !== 'planned')?.id ?? '';
         if (sprintId) {
@@ -217,6 +237,16 @@
             {/each}
           </SelectInput>
         </div>
+        {#if labels.length}
+          <div>
+            <SelectInput value={label} aria-label={$LL.workItemFilterLabel()} onchange={handleLabel}>
+              <option value="">{$LL.workItemFilterLabel()}</option>
+              {#each labels as name (name)}
+                <option value={name}>{name}</option>
+              {/each}
+            </SelectInput>
+          </div>
+        {/if}
       </div>
 
       <section class={sectionClass} aria-labelledby="report-throughput" data-testid="report-throughput">
@@ -227,6 +257,16 @@
       <section class={sectionClass} aria-labelledby="report-cycle" data-testid="report-cycle">
         <h2 id="report-cycle" class="mb-3 {headingClass}">{$LL.reportCycleTime()}</h2>
         <CycleTime items={finished} days={shownDays} {projectId} />
+      </section>
+
+      <section class={sectionClass} aria-labelledby="report-control" data-testid="report-control">
+        <h2 id="report-control" class="mb-3 {headingClass}">{$LL.reportControlChart()}</h2>
+        <ControlChart items={finished} days={shownDays} {projectId} />
+      </section>
+
+      <section class={sectionClass} aria-labelledby="report-forecast" data-testid="report-forecast">
+        <h2 id="report-forecast" class="mb-3 {headingClass}">{$LL.reportForecast()}</h2>
+        <Forecast {xfetch} {notifications} {projectPrefix} {filter} releases={upcoming} />
       </section>
 
       <section class={sectionClass} aria-labelledby="report-flow" data-testid="report-flow">

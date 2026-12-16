@@ -77,7 +77,7 @@ func TestWorkItemFlowReports(t *testing.T) {
 	}
 
 	t.Run("cumulative flow replays the statuses", func(t *testing.T) {
-		flow, err := items.GetCumulativeFlow(ctx, f.teamProject, 30, "", 0)
+		flow, err := items.GetCumulativeFlow(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30}, 0)
 		require.NoError(t, err)
 		require.Len(t, flow.Days, 30)
 		days := byDate(flow.Days)
@@ -87,17 +87,17 @@ func TestWorkItemFlowReports(t *testing.T) {
 		assert.Equal(t, thunderdome.FlowDay{Date: date(0), ToDo: 2, Done: 1}, *days[date(0)])
 		assert.Equal(t, 0, days[date(10)].ToDo+days[date(10)].InProgress+days[date(10)].Done)
 
-		bugs, err := items.GetCumulativeFlow(ctx, f.teamProject, 30, findLookup(lookups.Types, "bug").ID, 0)
+		bugs, err := items.GetCumulativeFlow(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30, TypeID: findLookup(lookups.Types, "bug").ID}, 0)
 		require.NoError(t, err)
 		assert.Equal(t, 1, byDate(bugs.Days)[date(0)].ToDo)
 
-		other, err := items.GetCumulativeFlow(ctx, f.soloProject, 30, "", 0)
+		other, err := items.GetCumulativeFlow(ctx, f.soloProject, thunderdome.ReportFilter{Days: 30}, 0)
 		require.NoError(t, err)
 		assert.Equal(t, 0, byDate(other.Days)[date(0)].ToDo)
 	})
 
 	t.Run("created and resolved count by day", func(t *testing.T) {
-		report, err := items.GetCreatedResolved(ctx, f.teamProject, 30, "", 0)
+		report, err := items.GetCreatedResolved(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30}, 0)
 		require.NoError(t, err)
 		require.Len(t, report.Days, 30)
 		days := make(map[string]*thunderdome.CreatedResolvedDay)
@@ -110,7 +110,7 @@ func TestWorkItemFlowReports(t *testing.T) {
 		assert.Equal(t, 1, days[date(1)].Resolved)
 		assert.Equal(t, 0, days[date(2)].Resolved, "starting work isn't resolving it")
 
-		stories, err := items.GetCreatedResolved(ctx, f.teamProject, 30, findLookup(lookups.Types, "bug").ID, 0)
+		stories, err := items.GetCreatedResolved(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30, TypeID: findLookup(lookups.Types, "bug").ID}, 0)
 		require.NoError(t, err)
 		created := 0
 		for _, day := range stories.Days {

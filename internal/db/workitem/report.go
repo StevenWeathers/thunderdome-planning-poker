@@ -230,10 +230,16 @@ func (s *Service) ListVelocity(ctx context.Context, projectID string, teamID str
 	return sprints, nil
 }
 
+// labeled is the condition for an item, as `i`, having the label a parameter names, any item when it is empty
+func labeled(param string) string {
+	return `(` + param + `::text = '' OR EXISTS (
+		SELECT 1 FROM unnest(i.labels) AS label WHERE lower(label) = lower(` + param + `::text)))`
+}
+
 // ListCycleTimes gets how long the items that were delivered, and finished in the last days, took. Finishing is the
 // last move into a done status, starting the first into one in progress. Points count as they do in a sprint: an item's
 // own are skipped when delivered work under it has some, so that adding them up counts nothing twice.
-func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int, typeID string,
+func (s *Service) ListCycleTimes(ctx context.Context, projectID string, filter thunderdome.ReportFilter,
 ) ([]*thunderdome.CycleTimeItem, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`WITH RECURSIVE covered AS (
@@ -260,10 +266,11 @@ func (s *Service) ListCycleTimes(ctx context.Context, projectID string, days int
 			WHERE h.item_id = i.id AND h.field = ANY($4::text[])
 		) times
 		WHERE i.project_id = $1 AND times.finished_at >= NOW() - make_interval(days => $5)
-			AND ($6 = '' OR i.type_id::text = $6)
+			AND ($6 = '' OR i.type_id::text = $6) AND `+labeled("$8")+`
 		ORDER BY times.finished_at, i.id`,
 		projectID, thunderdome.ItemCategoryDone, thunderdome.ItemCategoryInProgress,
-		[]string{thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus}, days, typeID, pointsText,
+		[]string{thunderdome.ItemHistoryCreated, thunderdome.ItemHistoryStatus}, filter.Days, filter.TypeID, pointsText,
+		filter.Label,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list cycle times error: %w", err)

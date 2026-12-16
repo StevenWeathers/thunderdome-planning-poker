@@ -57,7 +57,7 @@
     onMove: (itemId: string, move: ItemMove) => void;
     /** asks for a new item with the status a column gives */
     onCreate: (statusId: string) => void;
-    /** the most cards each column should hold, a warning only */
+    /** the most cards each column should hold, the server refuses more when the board blocks that */
     limits?: BoardLimits;
     /** what the rows are, none for a single set of columns */
     swimlane?: BoardSwimlane;

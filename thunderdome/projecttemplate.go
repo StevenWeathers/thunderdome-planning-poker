@@ -97,6 +97,7 @@ type ProjectTemplateContent struct {
 type TemplateBoard struct {
 	ColumnMode        string         `json:"columnMode"`
 	HideDoneAfterDays *int           `json:"hideDoneAfterDays"`
+	BlockFullColumns  bool           `json:"blockFullColumns"`
 	BacklogStatuses   []string       `json:"backlogStatuses"`
 	Limits            map[string]int `json:"limits"`
 }

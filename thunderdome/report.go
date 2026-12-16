@@ -1,6 +1,9 @@
 package thunderdome
 
-import "time"
+import (
+	"errors"
+	"time"
+)
 
 const (
 	// VelocitySprints is how many completed sprints velocity looks back over
@@ -15,10 +18,33 @@ const (
 	CardAgeMinFinished = 10
 	// ReleaseBurnupMaxDays is the most days a release burnup shows
 	ReleaseBurnupMaxDays = 366
+	// ForecastMinFinished is the fewest finished items a forecast can be made from
+	ForecastMinFinished = 5
+	// ForecastMaxItems is the most items a forecast can be asked for
+	ForecastMaxItems = 10000
+	// ForecastMaxDays is how far ahead a forecast looks
+	ForecastMaxDays = 730
+	// ForecastTrials is how many futures a forecast plays out
+	ForecastTrials = 10000
 )
+
+// ForecastConfidences are the percentages of the futures played out that a forecast is given for
+var ForecastConfidences = []int{50, 70, 85, 95}
+
+// ErrForecastInvalid is returned when a forecast is for a day that isn't after today or is too far ahead
+var ErrForecastInvalid = errors.New("FORECAST_INVALID")
 
 // CycleTimePeriods are the numbers of days cycle time can look back over
 var CycleTimePeriods = []int{30, 90, 180}
+
+// ReportFilter is the work a report covers
+type ReportFilter struct {
+	// Days is how many days back the report goes, one of CycleTimePeriods
+	Days int
+	// TypeID limits it to items of one type, and Label to those with a label, ignoring case. Empty for all.
+	TypeID string
+	Label  string
+}
 
 // Amount is a quantity of work, counted both as items and as the story points that are numbers
 type Amount struct {
@@ -73,6 +99,44 @@ type CardAges struct {
 	AgeDays map[string]float64 `json:"ageDays"`
 	// SlowAfterDays is the age past which an item is slow, nil until enough items have finished to say
 	SlowAfterDays *float64 `json:"slowAfterDays"`
+}
+
+// ForecastInput is what to forecast: how many items finish by Date, or else when a number of items are finished
+type ForecastInput struct {
+	// ReportFilter is the finished work to go by, its type and label also narrow the open items
+	ReportFilter
+	// Date is the day to finish by, YYYY-MM-DD, empty to ask when
+	Date string
+	// Items is how many items to finish, 0 for those that are open
+	Items int
+	// ReleaseID limits the open items to those of a release, empty for all
+	ReleaseID string
+	// OffsetMinutes is how far the viewer's days are ahead of UTC
+	OffsetMinutes int
+}
+
+// ForecastLevel is what a share of the futures played out reached
+type ForecastLevel struct {
+	// Confidence is that share, a percentage
+	Confidence int `json:"confidence"`
+	// Date is the day the items are finished by, YYYY-MM-DD, empty when it is more than ForecastMaxDays ahead
+	Date string `json:"date"`
+	// Items is at least how many are finished
+	Items int `json:"items"`
+}
+
+// Forecast says how likely work is to be finished, from how many items were finished on each past day
+type Forecast struct {
+	// Finished is how many items were finished in the SampleDays it goes by
+	Finished   int `json:"finished"`
+	SampleDays int `json:"sampleDays"`
+	// Date is the day asked about, empty when asking when
+	Date string `json:"date"`
+	// Items is how many items are to be finished, 0 when asking about a date
+	Items int `json:"items"`
+	// Levels has one of each of ForecastConfidences, empty when fewer than ForecastMinFinished items were finished or
+	// there are none to finish
+	Levels []*ForecastLevel `json:"levels"`
 }
 
 // FlowDay is how many work items were in each status category at the end of a day

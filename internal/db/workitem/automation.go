@@ -178,7 +178,7 @@ func (s *Service) closeParentIfDone(ctx context.Context, tx *sql.Tx, projectID s
 	).Scan(&lastHistory); err != nil {
 		return fmt.Errorf("get item history mark error: %w", err)
 	}
-	if err := s.setStatus(ctx, tx, projectID, parentID, "", chosen.ID); err != nil {
+	if err := s.setStatus(ctx, tx, projectID, parentID, "", chosen.ID, false); err != nil {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx,

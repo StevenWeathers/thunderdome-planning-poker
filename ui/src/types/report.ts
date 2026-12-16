@@ -111,3 +111,25 @@ export type ReleaseBurnup = {
   targetDate: string;
   days: ReleaseBurnupDay[];
 };
+
+/** what a share of the futures a forecast played out reached */
+export type ForecastLevel = {
+  /** that share, a percentage */
+  confidence: number;
+  /** YYYY-MM-DD, empty when it is too far ahead to say */
+  date: string;
+  /** at least how many items are finished */
+  items: number;
+};
+
+export type Forecast = {
+  /** how many items were finished in the days it goes by */
+  finished: number;
+  sampleDays: number;
+  /** the day asked about, empty when asking when */
+  date: string;
+  /** how many items are to be finished, 0 when asking about a date */
+  items: number;
+  /** empty when too few items were finished to say, or there are none to finish */
+  levels: ForecastLevel[];
+};

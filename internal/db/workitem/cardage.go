@@ -41,7 +41,7 @@ func (s *Service) GetCardAges(ctx context.Context, projectID string) (*thunderdo
 		return nil, fmt.Errorf("list card ages error: %w", err)
 	}
 
-	finished, err := s.ListCycleTimes(ctx, projectID, thunderdome.CardAgeHistoryDays, "")
+	finished, err := s.ListCycleTimes(ctx, projectID, thunderdome.ReportFilter{Days: thunderdome.CardAgeHistoryDays})
 	if err != nil {
 		return nil, err
 	}

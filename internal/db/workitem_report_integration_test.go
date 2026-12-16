@@ -143,7 +143,7 @@ func TestWorkItemReports(t *testing.T) {
 	})
 
 	t.Run("cycle and lead time of what is done", func(t *testing.T) {
-		list, err := items.ListCycleTimes(ctx, f.teamProject, 30, "")
+		list, err := items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30})
 		require.NoError(t, err)
 		require.Len(t, list, 2)
 		byTitle := map[string]*thunderdome.CycleTimeItem{list[0].Title: list[0], list[1].Title: list[1]}
@@ -154,23 +154,27 @@ func TestWorkItemReports(t *testing.T) {
 		assert.InDelta(t, 3, byTitle["sub"].LeadDays, 0.01)
 		assert.Nil(t, byTitle["skips"].CycleDays, "never in progress")
 
-		typed, err := items.ListCycleTimes(ctx, f.teamProject, 30, findLookup(lookups.Types, "sub-task").ID)
+		typed, err := items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{
+			Days: 30, TypeID: findLookup(lookups.Types, "sub-task").ID,
+		})
 		require.NoError(t, err)
 		assert.Len(t, typed, 1)
 
 		// finished again later, the last finish counts
 		move(sub, "in-progress")
-		listed, err := items.ListCycleTimes(ctx, f.teamProject, 30, "")
+		listed, err := items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30})
 		require.NoError(t, err)
 		assert.Len(t, listed, 1, "not done any more")
 		move(sub, "done")
-		listed, err = items.ListCycleTimes(ctx, f.teamProject, 30, findLookup(lookups.Types, "sub-task").ID)
+		listed, err = items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{
+			Days: 30, TypeID: findLookup(lookups.Types, "sub-task").ID,
+		})
 		require.NoError(t, err)
 		require.Len(t, listed, 1)
 		assert.InDelta(t, 2, *listed[0].CycleDays, 0.01)
 
 		age(40)
-		old, err := items.ListCycleTimes(ctx, f.teamProject, 30, "")
+		old, err := items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30})
 		require.NoError(t, err)
 		assert.Empty(t, old)
 	})
