@@ -181,13 +181,10 @@ func (s *Service) VerifyReport(ctx context.Context, wikiID string, status string
 	visible, visibleArgs := accessOf(ctx).can("p", false, len(args)+1)
 	conditions = append(conditions, visible)
 	args = append(args, visibleArgs...)
-	args = append(args, thunderdome.WikiMaxVerifyReportPages)
+	args = append(args, status, thunderdome.WikiMaxVerifyReportPages)
 
-	// status is one of the constants above, so it is safe to write into the query
-	statusCondition := "status <> 'verified'"
-	if status != "" {
-		statusCondition = "status = '" + status + "'"
-	}
+	// no status is any that is not verified
+	statusCondition := fmt.Sprintf("(($%[1]d::text = '' AND status <> 'verified') OR status = $%[1]d::text)", len(args)-1)
 	found, err := s.DB.QueryContext(ctx,
 		`SELECT id, title, icon, owner_name, status, valid_until, verified_by_name, age, labels FROM (
 			SELECT p.id, p.title, p.icon, COALESCE(ou.name, '') AS owner_name, `+verificationStatus("p")+` AS status,
