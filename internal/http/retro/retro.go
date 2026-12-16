@@ -148,6 +148,7 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		Namespace:          "retro",
 		ReportEventErrors:  true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"create_item":                  s.CreateItem,

@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"github.com/gorilla/websocket"
-	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -32,22 +31,47 @@ func (h *Hub) NewWatcher(ws *websocket.Conn, user *thunderdome.User, roomID stri
 	return sub
 }
 
-// watchersEvent lists who is watching the room, once each however many tabs they have open. Only Run may call it.
-func (h *Hub) watchersEvent(roomID string) []byte {
-	watchers := make([]thunderdome.Watcher, 0)
-	for conn := range h.rooms[roomID] {
-		if watcher, ok := h.watchers[conn]; ok {
-			watchers = append(watchers, watcher)
-		}
-	}
+// uniqueWatchers lists each viewer once however many tabs they have open, by name
+func uniqueWatchers(watchers []thunderdome.Watcher) []thunderdome.Watcher {
 	slices.SortFunc(watchers, func(a, b thunderdome.Watcher) int {
 		return cmp.Or(cmp.Compare(a.Name, b.Name), cmp.Compare(a.ID, b.ID))
 	})
-	watchers = slices.CompactFunc(watchers, func(a, b thunderdome.Watcher) bool { return a.ID == b.ID })
 
-	list, err := json.Marshal(watchers)
+	return slices.CompactFunc(watchers, func(a, b thunderdome.Watcher) bool { return a.ID == b.ID })
+}
+
+// allWatchers lists who is watching the room on every node. Only Run may call it.
+func (h *Hub) allWatchers(roomID string) []thunderdome.Watcher {
+	watchers := h.localPresence(roomID).Watchers
+	for _, p := range h.remote[roomID] {
+		watchers = append(watchers, p.Watchers...)
+	}
+
+	return uniqueWatchers(watchers)
+}
+
+// hasWatchers reports whether anyone is watching the room. Only Run may call it.
+func (h *Hub) hasWatchers(roomID string) bool {
+	for conn := range h.rooms[roomID] {
+		if _, ok := h.watchers[conn]; ok {
+			return true
+		}
+	}
+	for _, p := range h.remote[roomID] {
+		if len(p.Watchers) > 0 {
+			return true
+		}
+	}
+
+	return false
+}
+
+// watchersEvent lists who is watching the room, once each however many tabs they have open or nodes they are on. Only
+// Run may call it.
+func (h *Hub) watchersEvent(roomID string) []byte {
+	list, err := json.Marshal(h.allWatchers(roomID))
 	if err != nil {
-		h.logger.Error("marshal watchers error", zap.Error(err), zap.String("room_id", roomID))
+		h.logError("marshal watchers error", err, roomID)
 		return nil
 	}
 

@@ -7,8 +7,21 @@ import (
 	"sync"
 )
 
-// KindBroadcast is an event for everyone in a room.
-const KindBroadcast = "broadcast"
+// The kinds of envelope hubs send each other.
+const (
+	// KindBroadcast is an event for everyone in a room.
+	KindBroadcast = "broadcast"
+	// KindPresence says who a node has connected to a room, all of it each time.
+	KindPresence = "presence"
+	// KindPresenceSync asks the nodes with connections to a room to say who they have, sent when a node joins it.
+	KindPresenceSync = "presence_sync"
+	// KindRevoke closes connections on every node, sent to the ControlRoom.
+	KindRevoke = "revoke"
+)
+
+// ControlRoom is the room of a namespace for what concerns no room in particular. Room IDs are UUIDs, so it can't
+// clash with one.
+const ControlRoom = "_control"
 
 // Envelope is what travels over a Bus between hubs.
 type Envelope struct {

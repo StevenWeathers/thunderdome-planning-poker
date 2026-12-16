@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/google/uuid"
@@ -68,8 +69,28 @@ type Hub struct {
 	claims                    *Claims
 	bus                       Bus
 	nodeID                    string
-	// unsubscribe by room, for the rooms with connections here. Only Run may use it.
+	// membershipCheck tells whether a user may still be connected to a room, for RevokeNonMembers
+	membershipCheck func(ctx context.Context, roomID string, userID string) bool
+
+	// the rest is only for Run to use
+
+	// unsubscribe by room, for the rooms with connections here or a retreat waiting on another node
 	unsubscribe map[string]func()
+	// remote is who other nodes have connected to a room, by room and node
+	remote map[string]map[string]remotePresence
+	// pending are the users whose last connection here closed while another node still had them, by room. Whoever
+	// they were left to is told when it's gone.
+	pending map[string]map[string]struct{}
+	// dirty are the rooms whose connections here changed since it was last announced
+	dirty map[string]struct{}
+	// inbox runs what the bus delivers that has to happen in Run
+	inbox chan func()
+	// outbox holds what Run publishes, so it never waits on the bus
+	outbox chan Envelope
+	// leave asks whether a user who has just gone should be retreated from the room
+	leave           chan leaveRequest
+	presenceRefresh time.Duration
+	now             func() time.Time
 }
 
 // SetBus makes the hub share its rooms with other nodes through the bus, in place of the in-process one it starts with.
@@ -84,16 +105,34 @@ func (h *Hub) subscribeRoom(roomID string) {
 		return
 	}
 	unsubscribe, err := h.bus.Subscribe(h.config.Namespace, roomID, func(e Envelope) {
-		if e.Origin == h.nodeID || e.Kind != KindBroadcast {
+		if e.Origin == h.nodeID {
 			return
 		}
-		h.broadcast <- Message{Data: e.Data, Room: roomID}
+		switch e.Kind {
+		case KindBroadcast:
+			h.broadcast <- Message{Data: e.Data, Room: roomID}
+		case KindPresence:
+			var p presence
+			if err := json.Unmarshal(e.Data, &p); err != nil {
+				h.logError("presence error", err, roomID)
+				return
+			}
+			h.inbox <- func() { h.applyRemote(roomID, e.Origin, p) }
+		case KindPresenceSync:
+			h.inbox <- func() {
+				if len(h.rooms[roomID]) > 0 {
+					h.announce(roomID)
+				}
+			}
+		}
 	})
 	if err != nil {
-		h.logger.Error("subscribe room error", zap.Error(err), zap.String("room_id", roomID))
+		h.logError("subscribe room error", err, roomID)
 		return
 	}
 	h.unsubscribe[roomID] = unsubscribe
+	// the others only say who they have when it changes, so ask
+	h.enqueue(Envelope{Kind: KindPresenceSync, Namespace: h.config.Namespace, Room: roomID, Origin: h.nodeID})
 }
 
 // dropRoom removes the room once nobody is connected to it. Only Run may call it.
@@ -102,9 +141,27 @@ func (h *Hub) dropRoom(roomID string) {
 		return
 	}
 	delete(h.rooms, roomID)
+	h.releaseRoom(roomID)
+}
+
+// releaseRoom stops following a room that has no connections here, once no retreat is waiting on another node. Only
+// Run may call it.
+func (h *Hub) releaseRoom(roomID string) {
+	if len(h.rooms[roomID]) > 0 || len(h.pending[roomID]) > 0 {
+		return
+	}
 	if unsubscribe, ok := h.unsubscribe[roomID]; ok {
 		unsubscribe()
 		delete(h.unsubscribe, roomID)
+	}
+	delete(h.remote, roomID)
+	delete(h.pending, roomID)
+}
+
+// logError logs without a request, and is safe for a hub made without a logger
+func (h *Hub) logError(msg string, err error, roomID string) {
+	if h.logger != nil {
+		h.logger.Error(msg, zap.Error(err), zap.String("room_id", roomID))
 	}
 }
 
@@ -164,6 +221,14 @@ func NewHub(
 		bus:                       NewMemoryBus(),
 		nodeID:                    uuid.NewString(),
 		unsubscribe:               make(map[string]func()),
+		remote:                    make(map[string]map[string]remotePresence),
+		pending:                   make(map[string]map[string]struct{}),
+		dirty:                     make(map[string]struct{}),
+		inbox:                     make(chan func(), inboxSize),
+		outbox:                    make(chan Envelope, outboxSize),
+		leave:                     make(chan leaveRequest),
+		presenceRefresh:           presenceRefresh,
+		now:                       time.Now,
 	}
 }
 
@@ -175,6 +240,11 @@ func (h *Hub) Claims() *Claims {
 
 // Run starts the hub.
 func (h *Hub) Run() {
+	h.subscribeControl()
+	go h.publishLoop()
+	refresh := time.NewTicker(h.presenceRefresh)
+	defer refresh.Stop()
+
 	for {
 		select {
 		case sub := <-h.register:
@@ -182,7 +252,9 @@ func (h *Hub) Run() {
 				h.rooms[sub.RoomID] = make(map[Connection]string)
 			}
 			h.rooms[sub.RoomID][sub.Conn] = sub.UserID
+			delete(h.pending[sub.RoomID], sub.UserID)
 			h.subscribeRoom(sub.RoomID)
+			h.dirty[sub.RoomID] = struct{}{}
 
 			// queued here, so these follow what the connection is sent before its write pump starts
 			if sub.Watcher != nil {
@@ -193,6 +265,7 @@ func (h *Hub) Run() {
 			}
 
 		case sub := <-h.unregister:
+			h.dirty[sub.RoomID] = struct{}{}
 			_, wasWatching := h.watchers[sub.Conn]
 			delete(h.watchers, sub.Conn)
 			if _, ok := h.rooms[sub.RoomID]; ok {
@@ -202,6 +275,8 @@ func (h *Hub) Run() {
 					h.dropRoom(sub.RoomID)
 				}
 			}
+			// a user left to other nodes may have only been waiting on this connection to close
+			h.resolvePending(sub.RoomID)
 			// the connection may already be gone when it was disconnected or couldn't keep up
 			if !h.isConnected(sub.RoomID, sub.UserID) {
 				h.claims.ReleaseUser(sub.RoomID, sub.UserID)
@@ -240,13 +315,26 @@ func (h *Hub) Run() {
 						delete(h.rooms[m.roomID], conn)
 					}
 				}
+				h.dirty[m.roomID] = struct{}{}
 				h.dropRoom(m.roomID)
+				h.resolvePending(m.roomID)
 			}
 
 		case req := <-h.roomExists:
 			_, exists := h.rooms[req.room]
 			req.response <- exists
+
+		case req := <-h.leave:
+			req.response <- h.leaving(req.roomID, req.userID, req.conn)
+
+		case f := <-h.inbox:
+			f()
+
+		case <-refresh.C:
+			h.refreshPresence()
 		}
+
+		h.flushPresence()
 	}
 }
 
@@ -269,20 +357,10 @@ func (h *Hub) send(roomID string, data []byte) {
 		default:
 			close(conn.Send())
 			delete(connections, conn)
+			h.dirty[roomID] = struct{}{}
 			h.dropRoom(roomID)
 		}
 	}
-}
-
-// hasWatchers reports whether anyone is watching the room. Only Run may call it.
-func (h *Hub) hasWatchers(roomID string) bool {
-	for conn := range h.rooms[roomID] {
-		if _, ok := h.watchers[conn]; ok {
-			return true
-		}
-	}
-
-	return false
 }
 
 // isConnected reports whether the user has any connection left in the room. Only Run may call it.

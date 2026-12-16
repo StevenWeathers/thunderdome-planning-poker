@@ -101,6 +101,7 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		Namespace:          "checkin",
 		// check-ins and kudos are written through the REST API, which holds the subscription and date checks
 		IgnoreClientEvents: true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
@@ -124,6 +125,11 @@ func New(
 		nil,
 		nil,
 	)
+
+	s.hub.SetMembershipCheck(func(ctx context.Context, teamID string, userID string) bool {
+		_, err := s.TeamService.TeamUserRoleByUserID(ctx, userID, teamID)
+		return err == nil
+	})
 
 	go s.hub.Run()
 

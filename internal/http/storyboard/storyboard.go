@@ -263,6 +263,7 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		Namespace:          "storyboard",
 		ReportEventErrors:  true,
 	}, handlers,
 		map[string]struct{}{

@@ -57,15 +57,10 @@ func (s *Service) ServeWs() http.HandlerFunc {
 
 // DisconnectUser closes the user's open connections, used once the user may no longer sign in
 func (s *Service) DisconnectUser(userID string) {
-	s.hub.DisconnectWhere(func(_ string, connectedUserID string) bool {
-		return connectedUserID == userID
-	})
+	s.hub.RevokeUser(userID)
 }
 
 // DisconnectNonMembers closes connections of users who can no longer open the project they are connected to
 func (s *Service) DisconnectNonMembers(ctx context.Context) {
-	s.hub.DisconnectWhere(func(projectID string, userID string) bool {
-		member, _, err := s.projectService.IsUserProjectMember(ctx, userID, projectID)
-		return err != nil || !member
-	})
+	s.hub.RevokeNonMembers(ctx)
 }

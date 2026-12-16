@@ -54,7 +54,9 @@ func (s *Subscription) ReadPump(
 	forceClosed := false
 	defer func() {
 		var UpdatedUsers string
-		retreat := hub.retreatUser != nil && s.Watcher == nil
+		// a user with another tab open, here or on another node, hasn't left. Checked while this connection is still
+		// registered, so the room is still followed on the bus.
+		retreat := hub.retreatUser != nil && s.Watcher == nil && hub.HasLeft(*s)
 		if retreat {
 			UpdatedUsers = hub.retreatUser(s.RoomID, s.UserID)
 		}
@@ -72,9 +74,8 @@ func (s *Subscription) ReadPump(
 
 		if retreat {
 			userLeaveEvent := CreateSocketEvent("user_left", UpdatedUsers, s.UserID)
-			if hub.RoomExists(s.RoomID) {
-				hub.Broadcast(Message{Data: userLeaveEvent, Room: s.RoomID})
-			}
+			// other nodes may still have the room when this one no longer does
+			hub.Broadcast(Message{Data: userLeaveEvent, Room: s.RoomID})
 		}
 	}()
 
@@ -157,7 +158,7 @@ func (s *Subscription) ReadPump(
 		}
 
 		// a handler with nothing to tell anyone returns no message
-		if !badEvent && len(msg) > 0 && hub.RoomExists(s.RoomID) {
+		if !badEvent && len(msg) > 0 {
 			hub.Broadcast(Message{Data: msg, Room: s.RoomID})
 		}
 
