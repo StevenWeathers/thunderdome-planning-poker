@@ -116,3 +116,12 @@ func (b *MemoryBus) Close() error {
 
 	return nil
 }
+
+// Has reports whether anything is subscribed to the room, for a bus that carries envelopes in to it and can skip
+// the work of those nobody here wants.
+func (b *MemoryBus) Has(namespace string, room string) bool {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+
+	return len(b.rooms[[2]string{namespace, room}]) > 0
+}
