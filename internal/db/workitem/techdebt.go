@@ -19,9 +19,11 @@ func monthStart(moment time.Time, zone *time.Location) time.Time {
 // techDebtMonths gets the months the report covers, oldest first, ending with the one now is in
 func techDebtMonths(months int, now time.Time, zone *time.Location) []time.Time {
 	// the handler only allows the periods offered, this keeps the allocation bounded whatever calls it
-	months = min(max(months, 1), thunderdome.TechDebtMaxMonths)
+	if months < 1 || months > thunderdome.TechDebtMaxMonths {
+		months = thunderdome.TechDebtMaxMonths
+	}
 	current := monthStart(now, zone)
-	result := make([]time.Time, 0, months)
+	result := make([]time.Time, 0, thunderdome.TechDebtMaxMonths)
 	for back := months - 1; back >= 0; back-- {
 		result = append(result, current.AddDate(0, -back, 0))
 	}
@@ -48,9 +50,9 @@ func (s *Service) GetTechDebtReport(ctx context.Context, projectID string, filte
 	}
 	zone := time.FixedZone("viewer", filter.OffsetMinutes*60)
 	starts := techDebtMonths(filter.Months, now, zone)
-	report := &thunderdome.TechDebtReport{Months: make([]*thunderdome.TechDebtMonth, 0, len(starts))}
-	index := make(map[string]*thunderdome.TechDebtMonth, len(starts))
-	ends := make([]time.Time, 0, len(starts))
+	report := &thunderdome.TechDebtReport{Months: make([]*thunderdome.TechDebtMonth, 0, thunderdome.TechDebtMaxMonths)}
+	index := make(map[string]*thunderdome.TechDebtMonth, thunderdome.TechDebtMaxMonths)
+	ends := make([]time.Time, 0, thunderdome.TechDebtMaxMonths)
 	for position, start := range starts {
 		month := &thunderdome.TechDebtMonth{Month: start.Format("2006-01")}
 		report.Months = append(report.Months, month)
