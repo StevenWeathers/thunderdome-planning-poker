@@ -33,8 +33,15 @@ func newNode(t *testing.T, bus Bus, handlers map[string]func(context.Context, st
 func newNodeIn(t *testing.T, bus Bus, namespace string, handlers map[string]func(context.Context, string, string, string) (any, []byte, error, bool)) *node {
 	t.Helper()
 
+	return newNodeWith(t, bus, Config{Namespace: namespace}, handlers)
+}
+
+// newNodeWith is a node with the configuration
+func newNodeWith(t *testing.T, bus Bus, config Config, handlers map[string]func(context.Context, string, string, string) (any, []byte, error, bool)) *node {
+	t.Helper()
+
 	n := &node{}
-	n.hub = NewHub(otelzap.New(zap.NewNop()), Config{Namespace: namespace}, handlers, nil, nil, func(_ string, userID string) string {
+	n.hub = NewHub(otelzap.New(zap.NewNop()), config, handlers, nil, nil, func(_ string, userID string) string {
 		n.mu.Lock()
 		defer n.mu.Unlock()
 		n.retreated = append(n.retreated, userID)
@@ -312,4 +319,68 @@ func (n *node) knows(roomID string, userID string) bool {
 	n.hub.inbox <- func() { response <- n.hub.remoteHas(roomID, userID) }
 
 	return <-response
+}
+
+// recordedClaims is a claim store that only notes who was released, standing in for one every node shares
+type recordedClaims struct {
+	Claims
+	mu       sync.Mutex
+	released []string
+}
+
+func (r *recordedClaims) ReleaseUser(roomID string, userID string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.released = append(r.released, roomID+"/"+userID)
+}
+
+func (r *recordedClaims) releasedUsers() []string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	return append([]string(nil), r.released...)
+}
+
+func TestClaimsAreReleasedWhenTheLastConnectionAnywhereCloses(t *testing.T) {
+	bus := NewMemoryBus()
+	store := &recordedClaims{}
+	a := newNodeWith(t, bus, Config{Namespace: "poker", Claims: store}, nil)
+	b := newNodeWith(t, bus, Config{Namespace: "poker", Claims: store}, nil)
+	onA := a.join("room1", "user")
+	onB := b.join("room1", "user")
+	require.Eventually(t, func() bool { return a.knows("room1", "user") && b.knows("room1", "user") }, 2*time.Second, 5*time.Millisecond)
+
+	a.hub.Unregister(onA)
+	time.Sleep(100 * time.Millisecond)
+	assert.Empty(t, store.releasedUsers(), "still connected to the other node")
+
+	b.hub.Unregister(onB)
+	require.Eventually(t, func() bool { return len(store.releasedUsers()) == 1 }, 2*time.Second, 5*time.Millisecond)
+	assert.Equal(t, []string{"room1/user"}, store.releasedUsers())
+}
+
+func TestInvalidationReachesOtherNodesInOrder(t *testing.T) {
+	bus := NewMemoryBus()
+	a, b := newNode(t, bus, nil), newNode(t, bus, nil)
+	var mu sync.Mutex
+	var got []string
+	b.hub.OnInvalidate(func(roomID string, key string) {
+		mu.Lock()
+		defer mu.Unlock()
+		got = append(got, roomID+"/"+key)
+	})
+	var own []string
+	a.hub.OnInvalidate(func(roomID string, key string) { own = append(own, roomID+"/"+key) })
+	a.join("room1", "ann")
+	sub := b.join("room1", "bob")
+	require.Eventually(t, func() bool { return subscribed(bus, "poker", "room1") }, 2*time.Second, 5*time.Millisecond)
+	require.Eventually(t, func() bool { return a.knows("room1", "bob") }, 2*time.Second, 5*time.Millisecond)
+
+	a.hub.Invalidate("room1", "view")
+	a.hub.Broadcast(Message{Room: "room1", Data: CreateSocketEvent("phase_updated", "", "")})
+
+	require.Eventually(t, func() bool { mu.Lock(); defer mu.Unlock(); return len(got) == 1 }, 2*time.Second, 5*time.Millisecond)
+	assert.Equal(t, []string{"room1/view"}, got)
+	assert.Equal(t, "phase_updated", next(t, sub).Type)
+	assert.Empty(t, own, "the node that changed it already knows")
 }

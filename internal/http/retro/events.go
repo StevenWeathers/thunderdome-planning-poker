@@ -683,6 +683,7 @@ func (s *Service) advancePhase(
 
 	// the redactor reads the phase this event is about
 	s.views.set(RetroID, retro.View())
+	s.viewChanged(RetroID)
 
 	updatedItems, _ := json.Marshal(retro)
 	msg := wshub.CreateSocketEvent("phase_updated", string(updatedItems), "")
@@ -862,9 +863,11 @@ func (s *Service) EditRetro(ctx context.Context, RetroID string, UserID string, 
 	rb.Items = nil
 	if edited, getErr := s.RetroService.RetroGetByID(RetroID, UserID); getErr != nil {
 		s.views.forget(RetroID)
+		s.viewChanged(RetroID)
 		s.logger.Ctx(ctx).Error("error reading retro after edit", zap.Error(getErr), zap.String("retro_id", RetroID))
 	} else {
 		s.views.set(RetroID, edited.View())
+		s.viewChanged(RetroID)
 		rb.AnonymousItems = &edited.AnonymousItems
 		rb.DiscussionPhase = &edited.DiscussionPhase
 		rb.Items = edited.Items

@@ -186,6 +186,7 @@ func (s *Service) publicWorkshop(ctx context.Context, storyboardID string) (*thu
 		return nil, err
 	}
 	s.remember(storyboardID, w)
+	s.workshopChanged(storyboardID)
 
 	return w, nil
 }
@@ -405,4 +406,18 @@ func (s *Service) DraggingStory(ctx context.Context, storyboardID string, userID
 	dragging, _ := json.Marshal(input)
 
 	return nil, wshub.CreateSocketEvent("story_dragging", string(dragging), userID), nil, false
+}
+
+// forget drops what is remembered of the room's workshop, to be read again when next needed
+func (s *Service) forget(roomID string) {
+	s.states.mu.Lock()
+	defer s.states.mu.Unlock()
+	delete(s.states.rooms, roomID)
+}
+
+// workshopChanged tells the other nodes that the state of the room's workshop has changed
+func (s *Service) workshopChanged(roomID string) {
+	if s.hub != nil {
+		s.hub.Invalidate(roomID, "workshop")
+	}
 }

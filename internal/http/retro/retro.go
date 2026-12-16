@@ -116,7 +116,7 @@ type Service struct {
 	TemplateService       RetroTemplateDataSvc
 	EmailService          EmailService
 	hub                   *wshub.Hub
-	claims                *wshub.Claims
+	claims                wshub.ClaimStore
 	views                 views
 }
 
@@ -203,6 +203,8 @@ func New(
 
 	s.claims = s.hub.Claims()
 	s.hub.SetRedactor(s.redact)
+	// another node changed what the retro is shown as, so what is remembered of it is read again when next needed
+	s.hub.OnInvalidate(func(roomID string, _ string) { s.views.forget(roomID) })
 
 	go s.hub.Run()
 
