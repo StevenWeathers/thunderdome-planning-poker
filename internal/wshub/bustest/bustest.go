@@ -26,6 +26,9 @@ type Harness struct {
 	// MaxPayload is the largest envelope the backend takes, 0 when it takes the sizes tested. A larger one has to fail
 	// to publish, not to arrive damaged.
 	MaxPayload int
+	// Pings says the driver reports whether its backend can be reached, for readiness checks, as every driver with a
+	// backend does. A bus in the process has nothing to reach.
+	Pings bool
 }
 
 // inbox collects what a subscription is sent
@@ -252,6 +255,15 @@ func Run(t *testing.T, h Harness) {
 			reaches(t, a, "poker", "room-11", in)
 			require.NoError(t, a.Publish(ctx, wshub.Envelope{Kind: "x", Namespace: "poker", Room: "room-11", Data: []byte("later")}))
 			require.Eventually(t, func() bool { return len(in.ofKind("x")) == 1 }, 5*time.Second, 10*time.Millisecond)
+		})
+	}
+
+	if h.Pings {
+		t.Run("it says it can be reached while it can", func(t *testing.T) {
+			pinger, ok := newBus(t, h).(wshub.Pinger)
+
+			require.True(t, ok, "the driver must implement wshub.Pinger")
+			assert.NoError(t, pinger.Ping(ctx))
 		})
 	}
 

@@ -135,7 +135,7 @@ func TestItemsAreOnlyCreatedInBrainstorm(t *testing.T) {
 func TestGroupItemOnlyInGroupPhase(t *testing.T) {
 	s := &Service{
 		RetroService: &flowStub{guard: thunderdome.RetroPhaseGuard{Phase: "brainstorm"}},
-		claims:       wshub.NewClaims(),
+		claims:       wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds),
 	}
 
 	_, _, err, _ := s.GroupItem(context.Background(), "retro", "user", `{"itemId":"i","groupId":"g"}`)

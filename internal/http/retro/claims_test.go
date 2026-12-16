@@ -39,7 +39,7 @@ func TestClaimEvents(t *testing.T) {
 	groupValue := `{"groupId":"` + groupA + `"}`
 
 	t.Run("starting a drag tells everyone who is dragging", func(t *testing.T) {
-		s := &Service{claims: wshub.NewClaims()}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds)}
 
 		_, msg, err, _ := s.ItemDragStart(ctx, retroA, "alice", itemValue)
 
@@ -48,7 +48,7 @@ func TestClaimEvents(t *testing.T) {
 	})
 
 	t.Run("a second user can't start dragging the same card", func(t *testing.T) {
-		s := &Service{claims: wshub.NewClaims()}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds)}
 		_, _, err, _ := s.ItemDragStart(ctx, retroA, "alice", itemValue)
 		require.NoError(t, err)
 
@@ -59,7 +59,7 @@ func TestClaimEvents(t *testing.T) {
 	})
 
 	t.Run("ending a drag tells everyone only when the user held it", func(t *testing.T) {
-		s := &Service{claims: wshub.NewClaims()}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds)}
 		_, _, _, _ = s.ItemDragStart(ctx, retroA, "alice", itemValue)
 
 		_, msg, err, _ := s.ItemDragEnd(ctx, retroA, "bob", itemValue)
@@ -77,7 +77,7 @@ func TestClaimEvents(t *testing.T) {
 
 	t.Run("moving a card someone else is dragging is refused", func(t *testing.T) {
 		stub := &moveStub{}
-		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds), RetroService: stub}
 		_, _, _, _ = s.ItemDragStart(ctx, retroA, "alice", itemValue)
 
 		_, msg, err, _ := s.GroupItem(ctx, retroA, "bob", `{"itemId":"`+itemA+`","groupId":"`+groupA+`"}`)
@@ -89,7 +89,7 @@ func TestClaimEvents(t *testing.T) {
 
 	t.Run("dropping a card releases the claim", func(t *testing.T) {
 		stub := &moveStub{}
-		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds), RetroService: stub}
 		_, _, _, _ = s.ItemDragStart(ctx, retroA, "alice", itemValue)
 
 		_, _, err, _ := s.GroupItem(ctx, retroA, "alice", `{"itemId":"`+itemA+`","groupId":"`+groupA+`"}`)
@@ -101,7 +101,7 @@ func TestClaimEvents(t *testing.T) {
 
 	t.Run("a card nobody is dragging moves as before", func(t *testing.T) {
 		stub := &moveStub{}
-		s := &Service{claims: wshub.NewClaims(), RetroService: stub}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds), RetroService: stub}
 
 		_, msg, err, _ := s.GroupItem(ctx, retroA, "bob", `{"itemId":"`+itemA+`","groupId":"`+groupA+`"}`)
 
@@ -110,7 +110,7 @@ func TestClaimEvents(t *testing.T) {
 	})
 
 	t.Run("renaming a group someone else is renaming is refused", func(t *testing.T) {
-		s := &Service{claims: wshub.NewClaims(), RetroService: &moveStub{}}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds), RetroService: &moveStub{}}
 		_, msg, err, _ := s.GroupEditStart(ctx, retroA, "alice", groupValue)
 		require.NoError(t, err)
 		assert.Contains(t, string(msg), "group_edit_started")
@@ -126,7 +126,7 @@ func TestClaimEvents(t *testing.T) {
 	})
 
 	t.Run("ids must be ids", func(t *testing.T) {
-		s := &Service{claims: wshub.NewClaims()}
+		s := &Service{claims: wshub.NewClaimer(wshub.NewClaims(), retroLocked, retroLockedKinds)}
 
 		for _, value := range []string{`{}`, `{"itemId":"not-a-uuid"}`, `{"itemId":""}`, `nope`} {
 			_, msg, err, _ := s.ItemDragStart(ctx, retroA, "alice", value)

@@ -139,7 +139,7 @@ type Service struct {
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
 	states                *roomStates
-	claims                wshub.ClaimStore
+	claims                *wshub.Claimer
 	pruning               pruned
 }
 
@@ -277,7 +277,7 @@ func New(
 		Invalidated: func(roomID string, _ string) { sb.forget(roomID) },
 	})
 
-	sb.claims = sb.hub.Claims()
+	sb.claims = sb.hub.Claimer(thunderdome.ErrStoryboardStoryLocked, nil)
 
 	go sb.hub.Run()
 

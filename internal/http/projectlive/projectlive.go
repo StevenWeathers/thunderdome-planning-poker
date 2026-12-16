@@ -60,7 +60,7 @@ type Service struct {
 	authService           AuthDataSvc
 	projectService        ProjectDataSvc
 	hub                   *wshub.Hub
-	claims                wshub.ClaimStore
+	claims                *wshub.Claimer
 	// people is who connected, by user ID, so that whoever drags an item can be named and viewers can't hold one
 	people sync.Map
 }
@@ -98,7 +98,7 @@ func New(
 		},
 	})
 
-	s.claims = s.hub.Claims()
+	s.claims = s.hub.Claimer(thunderdome.ErrItemLocked, nil)
 
 	go s.hub.Run()
 
@@ -157,10 +157,10 @@ func (s *Service) DraggingItem(_ context.Context, projectID string, userID strin
 
 	if input.Dragging {
 		// clients send it again every few seconds while they hold the item, which keeps the claim alive
-		if err := itemClaimError(s.claims.Claim(projectID, input.ItemID, userID)); err != nil {
+		if err := s.claims.Claim(projectID, "", input.ItemID, userID); err != nil {
 			return nil, nil, err, false
 		}
-	} else if !s.claims.Release(projectID, input.ItemID, userID) {
+	} else if !s.claims.Release(projectID, "", input.ItemID, userID) {
 		// nothing was held, there is nothing to tell
 		return nil, nil, nil, false
 	}
@@ -183,7 +183,7 @@ func (s *Service) RetreatUser(_ string, _ string) string {
 // CheckItems returns thunderdome.ErrItemLocked when someone other than the user is dragging any of the items
 func (s *Service) CheckItems(projectID string, userID string, itemIDs ...string) error {
 	for _, id := range itemIDs {
-		if err := itemClaimError(s.claims.Check(projectID, id, userID)); err != nil {
+		if err := s.claims.Check(projectID, "", id, userID); err != nil {
 			return err
 		}
 	}
@@ -194,7 +194,7 @@ func (s *Service) CheckItems(projectID string, userID string, itemIDs ...string)
 // ReleaseItems lets go of the items the user held, as they were just dropped, and tells those looking
 func (s *Service) ReleaseItems(projectID string, userID string, itemIDs ...string) {
 	for _, id := range itemIDs {
-		if s.claims.Release(projectID, id, userID) {
+		if s.claims.Release(projectID, "", id, userID) {
 			s.hub.Broadcast(wshub.Message{Room: projectID, Data: dragEvent(userID, "", id, false)})
 		}
 	}

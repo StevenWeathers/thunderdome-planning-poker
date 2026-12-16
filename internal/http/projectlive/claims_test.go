@@ -97,7 +97,7 @@ func TestDraggingItem(t *testing.T) {
 
 func TestReleaseItems(t *testing.T) {
 	s := newService(map[string]bool{"member": true})
-	require.NoError(t, s.claims.Claim(projectID, itemA, "member"))
+	require.NoError(t, s.claims.Claim(projectID, "", itemA, "member"))
 	s.ReleaseItems(projectID, "other", itemA)
 	assert.ErrorIs(t, s.CheckItems(projectID, "other", itemA), thunderdome.ErrItemLocked, "only the holder lets go")
 
