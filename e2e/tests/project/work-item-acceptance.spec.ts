@@ -113,7 +113,7 @@ test.describe("Project work item acceptance criteria", { tag: ["@project"] }, ()
 
     const status = page.getByTestId("item-status");
     await status.selectOption({ label: "Done" });
-    await expect(page.getByText(/All acceptance criteria met/).first()).toBeVisible();
+    await expect(page.getByText(/Meet all acceptance criteria/).first()).toBeVisible();
     await expect(status.locator("option:checked")).toHaveText("In progress");
 
     await page.getByRole("checkbox", { name: "Mark Works as met" }).check();
