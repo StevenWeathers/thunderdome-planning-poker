@@ -13,7 +13,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// weightField is the one place an estimate goes in GitLab, which is the weight of an issue
+// weightField is the one place an estimate goes in GitLab, which is the weight of an issue. It is a Premium and Ultimate
+// feature, so a Free plan leaves it out of its issues.
 const weightField = "weight"
 
 // maxWeight is the most GitLab keeps as a weight, which is a 32 bit integer
@@ -113,5 +114,5 @@ func writeError(err error) error {
 }
 
 func noWeightError() error {
-	return &thunderdome.WriteRefusedError{Message: "GitLab doesn't give this issue a weight, which the plan or the type of issue may not have"}
+	return &thunderdome.WriteRefusedError{Message: "GitLab doesn't give this issue a weight. Weights need a GitLab Premium or Ultimate plan, and some types of issue have none"}
 }

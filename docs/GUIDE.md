@@ -576,8 +576,9 @@ points and fractions aren't sent either.
 
 For **GitLab** the points go to the issue's Weight, with the token of the connection's owner. The token needs the `api`
 scope, and its user the Developer role or higher in the project. Weights are whole numbers, so only whole points are
-sent: half points, fractions and sizes such as XL aren't, and the story says so. Nothing is rounded. An issue GitLab
-gives no weight, because of its plan or its type, isn't sent to, and the story says why.
+sent: half points, fractions and sizes such as XL aren't, and the story says so. Nothing is rounded. Weight is a GitLab
+Premium and Ultimate feature, so an issue on a Free plan, or of a type GitLab gives no weight, isn't sent to, and the
+story says why.
 
 #### Import stories from Jira XML
 
