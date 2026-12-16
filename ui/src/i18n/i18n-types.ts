@@ -19115,6 +19115,267 @@ type RootTranslation = {
 	 * E​v​e​r​y​o​n​e​ ​i​s​ ​h​e​a​r​d​ ​b​e​f​o​r​e​ ​w​e​ ​d​e​c​i​d​e​.​ ​O​n​c​e​ ​d​e​c​i​d​e​d​,​ ​w​e​ ​a​l​l​ ​s​u​p​p​o​r​t​ ​i​t​ ​a​n​d​ ​w​r​i​t​e​ ​d​o​w​n​ ​w​h​y​.​ ​N​e​w​ ​f​a​c​t​s​ ​c​a​n​ ​r​e​o​p​e​n​ ​i​t​.
 	 */
 	agreementStarterDisagreeText: string
+	/**
+	 * O​n​b​o​a​r​d​i​n​g
+	 */
+	onboarding: string
+	/**
+	 * C​h​e​c​k​l​i​s​t​s​ ​t​h​a​t​ ​t​a​k​e​ ​a​ ​n​e​w​ ​t​e​a​m​ ​m​e​m​b​e​r​ ​t​h​r​o​u​g​h​ ​t​h​e​ ​s​a​m​e​ ​r​e​a​d​i​n​g​ ​a​n​d​ ​s​e​t​u​p​ ​e​v​e​r​y​ ​t​i​m​e​.​ ​M​a​k​e​ ​a​ ​t​e​m​p​l​a​t​e​,​ ​t​h​e​n​ ​s​t​a​r​t​ ​i​t​ ​f​o​r​ ​a​ ​m​e​m​b​e​r​,​ ​w​i​t​h​ ​a​ ​b​u​d​d​y​ ​t​o​ ​f​o​l​l​o​w​ ​a​l​o​n​g​.
+	 */
+	onboardingIntro: string
+	/**
+	 * T​e​m​p​l​a​t​e​s
+	 */
+	onboardingTemplates: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​t​e​m​p​l​a​t​e​s​ ​y​e​t​.
+	 */
+	onboardingTemplatesEmpty: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​o​n​b​o​a​r​d​i​n​g​ ​t​e​m​p​l​a​t​e​s​.
+	 */
+	onboardingTemplatesError: string
+	/**
+	 * A​d​d​ ​t​e​m​p​l​a​t​e
+	 */
+	onboardingTemplateAdd: string
+	/**
+	 * E​d​i​t​ ​t​e​m​p​l​a​t​e
+	 */
+	onboardingTemplateEdit: string
+	/**
+	 * S​t​a​r​t​ ​a​u​t​o​m​a​t​i​c​a​l​l​y​ ​w​h​e​n​ ​s​o​m​e​o​n​e​ ​j​o​i​n​s​ ​a​ ​t​e​a​m
+	 */
+	onboardingTemplateAutoStart: string
+	/**
+	 * S​t​a​r​t​s​ ​a​ ​c​h​e​c​k​l​i​s​t​,​ ​w​i​t​h​o​u​t​ ​a​ ​b​u​d​d​y​,​ ​f​o​r​ ​e​a​c​h​ ​m​e​m​b​e​r​ ​w​h​o​ ​j​o​i​n​s​ ​a​ ​t​e​a​m​ ​t​h​i​s​ ​t​e​m​p​l​a​t​e​ ​a​p​p​l​i​e​s​ ​t​o​.
+	 */
+	onboardingTemplateAutoStartHelp: string
+	/**
+	 * S​t​a​r​t​s​ ​a​u​t​o​m​a​t​i​c​a​l​l​y
+	 */
+	onboardingTemplateStartsItself: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d​.
+	 */
+	onboardingTemplateSaveSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​.
+	 */
+	onboardingTemplateSaveError: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​a​s​ ​m​a​n​y​ ​t​e​m​p​l​a​t​e​s​ ​a​s​ ​t​h​e​r​e​ ​c​a​n​ ​b​e​.
+	 */
+	onboardingTemplateLimitError: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​d​e​l​e​t​e​d​.
+	 */
+	onboardingTemplateDeleteSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​d​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​.
+	 */
+	onboardingTemplateDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​"​{​n​a​m​e​}​"​?​ ​C​h​e​c​k​l​i​s​t​s​ ​a​l​r​e​a​d​y​ ​s​t​a​r​t​e​d​ ​a​r​e​ ​k​e​p​t​.
+	 * @param {string} name
+	 */
+	onboardingTemplateDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * S​t​e​p​s
+	 */
+	onboardingSteps: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​s​t​e​p​|​s​t​e​p​s​}​}
+	 * @param {number} count
+	 */
+	onboardingStepsCount: RequiredParams<'count'>
+	/**
+	 * S​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	onboardingStepText: RequiredParams<'number'>
+	/**
+	 * W​h​a​t​ ​t​h​e​ ​n​e​w​ ​m​e​m​b​e​r​ ​d​o​e​s
+	 */
+	onboardingStepTextPlaceholder: string
+	/**
+	 * L​i​n​k​ ​o​f​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	onboardingStepLink: RequiredParams<'number'>
+	/**
+	 * L​i​n​k​ ​(​o​p​t​i​o​n​a​l​)​,​ ​s​u​c​h​ ​a​s​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 */
+	onboardingStepLinkPlaceholder: string
+	/**
+	 * A​ ​l​i​n​k​ ​i​s​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​,​ ​o​r​ ​a​ ​p​a​g​e​ ​o​f​ ​t​h​i​s​ ​a​p​p​ ​t​h​a​t​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​/​,​ ​s​u​c​h​ ​a​s​ ​a​ ​w​i​k​i​ ​p​a​g​e​.​ ​A​ ​s​t​e​p​ ​w​i​t​h​ ​d​a​y​s​ ​i​s​ ​d​u​e​ ​t​h​a​t​ ​m​a​n​y​ ​d​a​y​s​ ​a​f​t​e​r​ ​t​h​e​ ​c​h​e​c​k​l​i​s​t​ ​s​t​a​r​t​s​.
+	 */
+	onboardingStepHelp: string
+	/**
+	 * D​u​e​ ​a​f​t​e​r​ ​(​d​a​y​s​)
+	 */
+	onboardingStepDueAfter: string
+	/**
+	 * D​a​y​s​ ​u​n​t​i​l​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}​ ​i​s​ ​d​u​e
+	 * @param {number} number
+	 */
+	onboardingStepDueDays: RequiredParams<'number'>
+	/**
+	 * d​a​y​ ​{​d​a​y​s​}
+	 * @param {number} days
+	 */
+	onboardingStepDueOffset: RequiredParams<'days'>
+	/**
+	 * M​o​v​e​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}​ ​u​p
+	 * @param {number} number
+	 */
+	onboardingStepMoveUp: RequiredParams<'number'>
+	/**
+	 * M​o​v​e​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}​ ​d​o​w​n
+	 * @param {number} number
+	 */
+	onboardingStepMoveDown: RequiredParams<'number'>
+	/**
+	 * R​e​m​o​v​e​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	onboardingStepRemove: RequiredParams<'number'>
+	/**
+	 * A​d​d​ ​s​t​e​p
+	 */
+	onboardingStepAdd: string
+	/**
+	 * D​u​e
+	 */
+	onboardingStepDue: string
+	/**
+	 * O​v​e​r​d​u​e​ ​s​i​n​c​e
+	 */
+	onboardingStepOverdue: string
+	/**
+	 * O​p​e​n
+	 */
+	onboardingOpenLink: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s
+	 */
+	onboardingInProgress: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s​:​ ​{​c​o​u​n​t​}​.​ ​O​v​e​r​d​u​e​ ​s​t​e​p​s​:​ ​{​o​v​e​r​d​u​e​}​.
+	 * @param {number} count
+	 * @param {number} overdue
+	 */
+	onboardingSummary: RequiredParams<'count' | 'overdue'>
+	/**
+	 * N​o​ ​o​n​e​ ​i​s​ ​b​e​i​n​g​ ​o​n​b​o​a​r​d​e​d​.
+	 */
+	onboardingNoneInProgress: string
+	/**
+	 * A​d​d​ ​a​ ​t​e​m​p​l​a​t​e​ ​b​e​l​o​w​ ​t​o​ ​s​t​a​r​t​ ​a​ ​c​h​e​c​k​l​i​s​t​ ​f​o​r​ ​a​ ​n​e​w​ ​m​e​m​b​e​r​.
+	 */
+	onboardingNeedsTemplate: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​o​n​b​o​a​r​d​i​n​g​ ​c​h​e​c​k​l​i​s​t​s​.
+	 */
+	onboardingError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​s​t​e​p​.
+	 */
+	onboardingStepError: string
+	/**
+	 * {​n​a​m​e​}​ ​f​i​n​i​s​h​e​d​ ​o​n​b​o​a​r​d​i​n​g​.
+	 * @param {string} name
+	 */
+	onboardingComplete: RequiredParams<'name'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​s​t​e​p​s​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	onboardingProgress: RequiredParams<'done' | 'total'>
+	/**
+	 * {​c​o​u​n​t​}​ ​o​v​e​r​d​u​e
+	 * @param {number} count
+	 */
+	onboardingOverdueCount: RequiredParams<'count'>
+	/**
+	 * B​u​d​d​y​:​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	onboardingBuddyName: RequiredParams<'name'>
+	/**
+	 * Y​o​u​ ​a​r​e​ ​t​h​e​i​r​ ​b​u​d​d​y
+	 */
+	onboardingYouAreBuddy: string
+	/**
+	 * R​e​m​o​v​e​ ​c​h​e​c​k​l​i​s​t
+	 */
+	onboardingRemove: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​e​ ​o​n​b​o​a​r​d​i​n​g​ ​c​h​e​c​k​l​i​s​t​ ​o​f​ ​{​n​a​m​e​}​?
+	 * @param {string} name
+	 */
+	onboardingRemoveConfirm: RequiredParams<'name'>
+	/**
+	 * C​h​e​c​k​l​i​s​t​ ​r​e​m​o​v​e​d​.
+	 */
+	onboardingRemoveSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​c​h​e​c​k​l​i​s​t​.
+	 */
+	onboardingRemoveError: string
+	/**
+	 * S​t​a​r​t​ ​c​h​e​c​k​l​i​s​t
+	 */
+	onboardingStart: string
+	/**
+	 * C​h​e​c​k​l​i​s​t
+	 */
+	onboardingStartTemplate: string
+	/**
+	 * N​e​w​ ​m​e​m​b​e​r
+	 */
+	onboardingStartMember: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​m​e​m​b​e​r
+	 */
+	onboardingStartChoose: string
+	/**
+	 * B​u​d​d​y
+	 */
+	onboardingStartBuddy: string
+	/**
+	 * N​o​ ​b​u​d​d​y
+	 */
+	onboardingStartNoBuddy: string
+	/**
+	 * M​a​k​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​a​ ​p​r​o​j​e​c​t
+	 */
+	onboardingStartProject: string
+	/**
+	 * M​a​k​e​ ​n​o​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	onboardingStartNoProject: string
+	/**
+	 * M​a​k​e​s​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​f​o​r​ ​e​a​c​h​ ​s​t​e​p​,​ ​a​s​s​i​g​n​e​d​ ​t​o​ ​t​h​e​ ​m​e​m​b​e​r​,​ ​w​h​o​ ​m​u​s​t​ ​b​e​ ​a​ ​m​e​m​b​e​r​ ​o​f​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	onboardingStartProjectHelp: string
+	/**
+	 * C​h​e​c​k​l​i​s​t​ ​s​t​a​r​t​e​d​.
+	 */
+	onboardingStartSuccess: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​t​a​r​t​ ​t​h​e​ ​c​h​e​c​k​l​i​s​t​.
+	 */
+	onboardingStartError: string
+	/**
+	 * T​h​a​t​ ​c​h​e​c​k​l​i​s​t​ ​i​s​ ​a​l​r​e​a​d​y​ ​i​n​ ​p​r​o​g​r​e​s​s​ ​f​o​r​ ​t​h​e​ ​m​e​m​b​e​r​.
+	 */
+	onboardingStartAlreadyError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​g​e​t​ ​t​h​e​ ​m​e​m​b​e​r​s​ ​o​f​ ​t​h​e​ ​t​e​a​m​.
+	 */
+	onboardingMembersError: string
 }
 
 export type TranslationFunctions = {
@@ -37556,6 +37817,250 @@ export type TranslationFunctions = {
 	 * Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.
 	 */
 	agreementStarterDisagreeText: () => LocalizedString
+	/**
+	 * Onboarding
+	 */
+	onboarding: () => LocalizedString
+	/**
+	 * Checklists that take a new team member through the same reading and setup every time. Make a template, then start it for a member, with a buddy to follow along.
+	 */
+	onboardingIntro: () => LocalizedString
+	/**
+	 * Templates
+	 */
+	onboardingTemplates: () => LocalizedString
+	/**
+	 * There are no templates yet.
+	 */
+	onboardingTemplatesEmpty: () => LocalizedString
+	/**
+	 * Could not get the onboarding templates.
+	 */
+	onboardingTemplatesError: () => LocalizedString
+	/**
+	 * Add template
+	 */
+	onboardingTemplateAdd: () => LocalizedString
+	/**
+	 * Edit template
+	 */
+	onboardingTemplateEdit: () => LocalizedString
+	/**
+	 * Start automatically when someone joins a team
+	 */
+	onboardingTemplateAutoStart: () => LocalizedString
+	/**
+	 * Starts a checklist, without a buddy, for each member who joins a team this template applies to.
+	 */
+	onboardingTemplateAutoStartHelp: () => LocalizedString
+	/**
+	 * Starts automatically
+	 */
+	onboardingTemplateStartsItself: () => LocalizedString
+	/**
+	 * Template saved.
+	 */
+	onboardingTemplateSaveSuccess: () => LocalizedString
+	/**
+	 * Could not save the template.
+	 */
+	onboardingTemplateSaveError: () => LocalizedString
+	/**
+	 * There are as many templates as there can be.
+	 */
+	onboardingTemplateLimitError: () => LocalizedString
+	/**
+	 * Template deleted.
+	 */
+	onboardingTemplateDeleteSuccess: () => LocalizedString
+	/**
+	 * Could not delete the template.
+	 */
+	onboardingTemplateDeleteError: () => LocalizedString
+	/**
+	 * Delete the template "{name}"? Checklists already started are kept.
+	 */
+	onboardingTemplateDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Steps
+	 */
+	onboardingSteps: () => LocalizedString
+	/**
+	 * {count} {{step|steps}}
+	 */
+	onboardingStepsCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Step {number}
+	 */
+	onboardingStepText: (arg: { number: number }) => LocalizedString
+	/**
+	 * What the new member does
+	 */
+	onboardingStepTextPlaceholder: () => LocalizedString
+	/**
+	 * Link of step {number}
+	 */
+	onboardingStepLink: (arg: { number: number }) => LocalizedString
+	/**
+	 * Link (optional), such as a wiki page
+	 */
+	onboardingStepLinkPlaceholder: () => LocalizedString
+	/**
+	 * A link is a web address, or a page of this app that starts with /, such as a wiki page. A step with days is due that many days after the checklist starts.
+	 */
+	onboardingStepHelp: () => LocalizedString
+	/**
+	 * Due after (days)
+	 */
+	onboardingStepDueAfter: () => LocalizedString
+	/**
+	 * Days until step {number} is due
+	 */
+	onboardingStepDueDays: (arg: { number: number }) => LocalizedString
+	/**
+	 * day {days}
+	 */
+	onboardingStepDueOffset: (arg: { days: number }) => LocalizedString
+	/**
+	 * Move step {number} up
+	 */
+	onboardingStepMoveUp: (arg: { number: number }) => LocalizedString
+	/**
+	 * Move step {number} down
+	 */
+	onboardingStepMoveDown: (arg: { number: number }) => LocalizedString
+	/**
+	 * Remove step {number}
+	 */
+	onboardingStepRemove: (arg: { number: number }) => LocalizedString
+	/**
+	 * Add step
+	 */
+	onboardingStepAdd: () => LocalizedString
+	/**
+	 * Due
+	 */
+	onboardingStepDue: () => LocalizedString
+	/**
+	 * Overdue since
+	 */
+	onboardingStepOverdue: () => LocalizedString
+	/**
+	 * Open
+	 */
+	onboardingOpenLink: () => LocalizedString
+	/**
+	 * In progress
+	 */
+	onboardingInProgress: () => LocalizedString
+	/**
+	 * In progress: {count}. Overdue steps: {overdue}.
+	 */
+	onboardingSummary: (arg: { count: number, overdue: number }) => LocalizedString
+	/**
+	 * No one is being onboarded.
+	 */
+	onboardingNoneInProgress: () => LocalizedString
+	/**
+	 * Add a template below to start a checklist for a new member.
+	 */
+	onboardingNeedsTemplate: () => LocalizedString
+	/**
+	 * Could not get the onboarding checklists.
+	 */
+	onboardingError: () => LocalizedString
+	/**
+	 * Could not update the step.
+	 */
+	onboardingStepError: () => LocalizedString
+	/**
+	 * {name} finished onboarding.
+	 */
+	onboardingComplete: (arg: { name: string }) => LocalizedString
+	/**
+	 * {done} of {total} steps done
+	 */
+	onboardingProgress: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * {count} overdue
+	 */
+	onboardingOverdueCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Buddy: {name}
+	 */
+	onboardingBuddyName: (arg: { name: string }) => LocalizedString
+	/**
+	 * You are their buddy
+	 */
+	onboardingYouAreBuddy: () => LocalizedString
+	/**
+	 * Remove checklist
+	 */
+	onboardingRemove: () => LocalizedString
+	/**
+	 * Remove the onboarding checklist of {name}?
+	 */
+	onboardingRemoveConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Checklist removed.
+	 */
+	onboardingRemoveSuccess: () => LocalizedString
+	/**
+	 * Could not remove the checklist.
+	 */
+	onboardingRemoveError: () => LocalizedString
+	/**
+	 * Start checklist
+	 */
+	onboardingStart: () => LocalizedString
+	/**
+	 * Checklist
+	 */
+	onboardingStartTemplate: () => LocalizedString
+	/**
+	 * New member
+	 */
+	onboardingStartMember: () => LocalizedString
+	/**
+	 * Choose a member
+	 */
+	onboardingStartChoose: () => LocalizedString
+	/**
+	 * Buddy
+	 */
+	onboardingStartBuddy: () => LocalizedString
+	/**
+	 * No buddy
+	 */
+	onboardingStartNoBuddy: () => LocalizedString
+	/**
+	 * Make work items in a project
+	 */
+	onboardingStartProject: () => LocalizedString
+	/**
+	 * Make no work items
+	 */
+	onboardingStartNoProject: () => LocalizedString
+	/**
+	 * Makes a work item for each step, assigned to the member, who must be a member of the project.
+	 */
+	onboardingStartProjectHelp: () => LocalizedString
+	/**
+	 * Checklist started.
+	 */
+	onboardingStartSuccess: () => LocalizedString
+	/**
+	 * Could not start the checklist.
+	 */
+	onboardingStartError: () => LocalizedString
+	/**
+	 * That checklist is already in progress for the member.
+	 */
+	onboardingStartAlreadyError: () => LocalizedString
+	/**
+	 * Could not get the members of the team.
+	 */
+	onboardingMembersError: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -237,6 +237,13 @@
         {$LL.wiki()}
       </a>
     {/if}
+    <a
+      class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+      href="{appRoutes.organization}/{organizationId}/department/{departmentId}/onboarding"
+      data-testid="department-onboarding-link"
+    >
+      {$LL.onboarding()}
+    </a>
     {#if AppConfig.FeatureProject}
       <a
         class="text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
