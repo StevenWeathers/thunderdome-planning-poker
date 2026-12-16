@@ -127,6 +127,8 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemViewInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrItemViewLimitReached, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemViewSharedLimitReached, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemViewForbidden, http.StatusForbidden, EUNAUTHORIZED},
 	{thunderdome.ErrItemMoveInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemMoveMappingRequired, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemInvalid, http.StatusBadRequest, EINVALID},

@@ -9,8 +9,8 @@ import (
 // handleGetItemViews gets the person's saved views of a project's work items
 //
 //	@Summary		Get Item Views
-//	@Description	get the filters the user saved under a name for the project's work items, by name. Views are private to
-//	@Description	the person who saved them, and viewers of the project can save their own.
+//	@Description	get the views of the project's work items the user saved, and those the project shares, which are first. Viewers of the
+//	@Description	project can save views of their own.
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -42,7 +42,8 @@ func (s *Service) handleGetItemViews() http.HandlerFunc {
 //	@Description	saves the filters of the work item list under a name. The filters are search, typeId, statusId,
 //	@Description	priorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at
 //	@Description	least one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,
-//	@Description	never the same twice.
+//	@Description	never the same twice. Set shared to share the view with everyone who can
+//	@Description	open the project, which only project admins do, up to 50 of them.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -70,7 +71,7 @@ func (s *Service) handleItemViewCreate() http.HandlerFunc {
 		}
 
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
-		view, err := s.WorkItemDataSvc.CreateItemView(r.Context(), ids[0], userID, input)
+		view, err := s.WorkItemDataSvc.CreateItemView(r.Context(), ids[0], userID, s.isProjectAdmin(r), input)
 		if err != nil {
 			s.workItemFailure(w, r, "create item view", err)
 			return
@@ -83,7 +84,8 @@ func (s *Service) handleItemViewCreate() http.HandlerFunc {
 // handleItemViewUpdate replaces a saved view
 //
 //	@Summary		Update Item View
-//	@Description	replaces the name and filters of a view the user saved
+//	@Description	replaces the name, sharing and filters of a view the user saved, or of a shared view when the user is a project
+//	@Description	admin. A shared view that stops being shared becomes the admin's own.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -113,7 +115,7 @@ func (s *Service) handleItemViewUpdate() http.HandlerFunc {
 		}
 
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
-		view, err := s.WorkItemDataSvc.UpdateItemView(r.Context(), ids[0], userID, ids[1], input)
+		view, err := s.WorkItemDataSvc.UpdateItemView(r.Context(), ids[0], userID, s.isProjectAdmin(r), ids[1], input)
 		if err != nil {
 			s.workItemFailure(w, r, "update item view", err)
 			return
@@ -126,7 +128,7 @@ func (s *Service) handleItemViewUpdate() http.HandlerFunc {
 // handleItemViewDelete removes a saved view
 //
 //	@Summary		Delete Item View
-//	@Description	removes a view the user saved
+//	@Description	removes a view the user saved, or a shared one when the user is a project admin
 //	@Tags			workItem
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -144,11 +146,20 @@ func (s *Service) handleItemViewDelete() http.HandlerFunc {
 		}
 
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
-		if err := s.WorkItemDataSvc.DeleteItemView(r.Context(), ids[0], userID, ids[1]); err != nil {
+		if err := s.WorkItemDataSvc.DeleteItemView(r.Context(), ids[0], userID, s.isProjectAdmin(r), ids[1]); err != nil {
 			s.workItemFailure(w, r, "delete item view", err)
 			return
 		}
 
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
+}
+
+// isProjectAdmin says whether the request was made by an admin of the project or of the app
+func (s *Service) isProjectAdmin(r *http.Request) bool {
+	ctx := r.Context()
+	userType, _ := ctx.Value(contextKeyUserType).(string)
+	role, _ := ctx.Value(contextKeyUserProjectRole).(string)
+
+	return userType == thunderdome.AdminUserType || role == thunderdome.AdminUserType
 }

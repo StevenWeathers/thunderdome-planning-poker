@@ -68255,7 +68255,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/item-views": {
             "get": {
-                "description": "get the filters the user saved under a name for the project's work items, by name. Views are private to\nthe person who saved them, and viewers of the project can save their own.",
+                "description": "get the views of the project's work items the user saved, and those the project shares, which are first. Viewers of the\nproject can save views of their own.",
                 "produces": [
                     "application/json"
                 ],
@@ -68308,7 +68308,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "saves the filters of the work item list under a name. The filters are search, typeId, statusId,\npriorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at\nleast one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,\nnever the same twice.",
+                "description": "saves the filters of the work item list under a name. The filters are search, typeId, statusId,\npriorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at\nleast one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,\nnever the same twice. Set shared to share the view with everyone who can\nopen the project, which only project admins do, up to 50 of them.",
                 "consumes": [
                     "application/json"
                 ],
@@ -68384,7 +68384,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/item-views/{viewId}": {
             "put": {
-                "description": "replaces the name and filters of a view the user saved",
+                "description": "replaces the name, sharing and filters of a view the user saved, or of a shared view when the user is a project\nadmin. A shared view that stops being shared becomes the admin's own.",
                 "consumes": [
                     "application/json"
                 ],
@@ -68471,7 +68471,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a view the user saved",
+                "description": "removes a view the user saved, or a shared one when the user is a project admin",
                 "produces": [
                     "application/json"
                 ],
@@ -127473,6 +127473,10 @@ const docTemplate = `{
                 "projectId": {
                     "type": "string"
                 },
+                "shared": {
+                    "description": "Shared says the project's members see the view, and not only the person who saved it",
+                    "type": "boolean"
+                },
                 "updatedAt": {
                     "type": "string"
                 }
@@ -127489,6 +127493,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "shared": {
+                    "type": "boolean"
                 }
             }
         },

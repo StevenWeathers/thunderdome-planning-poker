@@ -13,6 +13,8 @@ const (
 	ItemViewNameMaxLength = 60
 	// ItemViewMaxPerUser is the most views a person saves in a project
 	ItemViewMaxPerUser = 50
+	// ItemViewMaxShared is the most views a project shares, apart from each person's own
+	ItemViewMaxShared = 50
 	// ItemViewValueMaxLength is the longest a filter's value is, in characters
 	ItemViewValueMaxLength = 255
 )
@@ -26,6 +28,10 @@ var (
 	ErrItemViewExists = errors.New("ITEM_VIEW_EXISTS")
 	// ErrItemViewLimitReached is returned when the person saved as many views in the project as they may
 	ErrItemViewLimitReached = errors.New("ITEM_VIEW_LIMIT_REACHED")
+	// ErrItemViewSharedLimitReached is returned when the project shares as many views as it may
+	ErrItemViewSharedLimitReached = errors.New("ITEM_VIEW_SHARED_LIMIT_REACHED")
+	// ErrItemViewForbidden is returned when someone who isn't a project admin shares a view or changes a shared one
+	ErrItemViewForbidden = errors.New("ITEM_VIEW_FORBIDDEN")
 )
 
 // ItemViewFilters are the filters of a work item list by the names the list's address gives them
@@ -77,11 +83,14 @@ func validItemViewLayout(name string, value string) bool {
 	return false
 }
 
-// ItemView is a person's named set of filters for a project's work items. Only they see it.
+// ItemView is a named set of filters for a project's work items. It is the person's own, or shared with the project,
+// where everyone who can open the project sees it and its admins change it.
 type ItemView struct {
 	ID        string `json:"id"`
 	ProjectID string `json:"projectId"`
 	Name      string `json:"name"`
+	// Shared says the project's members see the view, and not only the person who saved it
+	Shared bool `json:"shared"`
 	// Filters hold the values of the filters that are set
 	Filters   map[string]string `json:"filters"`
 	CreatedAt time.Time         `json:"createdAt"`
@@ -91,6 +100,7 @@ type ItemView struct {
 // ItemViewInput is what a saved view is made of
 type ItemViewInput struct {
 	Name    string            `json:"name"`
+	Shared  bool              `json:"shared"`
 	Filters map[string]string `json:"filters"`
 }
 
