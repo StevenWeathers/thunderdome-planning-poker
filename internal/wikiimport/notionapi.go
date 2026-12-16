@@ -54,8 +54,7 @@ type NotionPage struct {
 	ParentID string `json:"parentId"`
 }
 
-// NotionAPI reads pages from Notion with the token of an integration, which is used for these requests and kept
-// nowhere. It is a Source for the pages chosen.
+// NotionAPI reads pages from Notion with the token of an integration. It is a Source for the pages chosen.
 type NotionAPI struct {
 	ctx      context.Context
 	token    string
@@ -73,16 +72,17 @@ type NotionAPI struct {
 	err       error
 }
 
-// NewNotionAPI makes a reader of Notion's API at base, waiting interval between requests, which Notion limits to an
-// average of three a second
-func NewNotionAPI(ctx context.Context, token string, base string, interval time.Duration) *NotionAPI {
+// NewNotionAPI makes a reader of Notion's API at base, which sends its requests with httpClient and waits interval
+// between them, as Notion limits them to an average of three a second
+func NewNotionAPI(ctx context.Context, token string, base string, httpClient *http.Client, interval time.Duration,
+) *NotionAPI {
+	client := *httpClient
+	client.Timeout = 30 * time.Second
+	// the token is never sent anywhere else
+	client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
 	return &NotionAPI{
-		ctx: ctx, token: token, base: strings.TrimRight(base, "/"), interval: interval,
-		client: &http.Client{
-			Timeout: 30 * time.Second,
-			// the token is never sent anywhere else
-			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-		},
+		ctx: ctx, token: token, base: strings.TrimRight(base, "/"), interval: interval, client: &client,
 		seen: make(map[string]bool), files: make(map[string]string),
 	}
 }
@@ -854,4 +854,17 @@ func safeLink(address string) string {
 	}
 
 	return ""
+}
+
+// Me says whose the token is, which Notion refuses with ErrNotionToken when it isn't one of an integration
+func (n *NotionAPI) Me() (name string, id string, err error) {
+	var me struct {
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}
+	if err := n.request(http.MethodGet, "/v1/users/me", nil, &me); err != nil {
+		return "", "", err
+	}
+
+	return me.Name, me.ID, nil
 }

@@ -2,7 +2,6 @@ package http
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"time"
 
@@ -10,13 +9,6 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
-)
-
-const (
-	// wikiNotionBodyMax is the largest request that names pages to import, which holds a token and their IDs
-	wikiNotionBodyMax = 64 << 10
-	// notionInterval is how long to wait between requests to Notion, which limits them to an average of three a second
-	notionInterval = 350 * time.Millisecond
 )
 
 // wikiParent reads the page that an import goes under, nil for the top of the wiki
@@ -86,17 +78,17 @@ func (s *Service) handleWikiNotionImport(pathName string) http.HandlerFunc {
 }
 
 type wikiNotionPagesBody struct {
-	Token string `json:"token" validate:"required,min=10,max=500"`
+	ConnectionID string `json:"connectionId" validate:"required,uuid"`
 }
 
 type wikiNotionImportBody struct {
-	Token    string   `json:"token" validate:"required,min=10,max=500"`
-	PageIDs  []string `json:"pageIds" validate:"required,min=1,max=100,dive,uuid"`
-	ParentID string   `json:"parentId" validate:"omitempty,uuid"`
+	ConnectionID string   `json:"connectionId" validate:"required,uuid"`
+	PageIDs      []string `json:"pageIds" validate:"required,min=1,max=100,dive,uuid"`
+	ParentID     string   `json:"parentId" validate:"omitempty,uuid"`
 }
 
-// wikiNotionRequest confirms that a wiki may be imported into from Notion's API, which needs a subscription where the
-// instance requires one, answering for itself when it may not
+// wikiNotionRequest confirms that a wiki may be imported into from a Notion connection, which needs a subscription where
+// the instance requires one, answering for itself when it may not
 func (s *Service) wikiNotionRequest(w http.ResponseWriter, r *http.Request, pathName string, body any) (wikiAccess, bool) {
 	access, ok := s.wikiRequest(w, r, pathName)
 	if !ok {
@@ -112,35 +104,15 @@ func (s *Service) wikiNotionRequest(w http.ResponseWriter, r *http.Request, path
 		return access, false
 	}
 
-	// the token is in the body, which is kept out of every log
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, wikiNotionBodyMax))
-	if err := decoder.Decode(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotionToken.Error()))
-		return access, false
-	}
-	if err := validate.Struct(body); err != nil {
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-		return access, false
-	}
-
-	return access, true
+	return access, s.readConnectionBody(w, r, body)
 }
 
-func (s *Service) notionAPI(ctx context.Context, token string) *wikiimport.NotionAPI {
-	base, interval := wikiimport.NotionAPIURL, notionInterval
-	if s.notionAPIURL != "" {
-		base, interval = s.notionAPIURL, 0
-	}
-
-	return wikiimport.NewNotionAPI(ctx, token, base, interval)
-}
-
-// handleWikiNotionPages lists the pages that a Notion integration can read, to be chosen to import
+// handleWikiNotionPages lists the pages that a Notion connection can read, to be chosen to import
 //
 //	@Summary		List Notion Pages
-//	@Description	lists the pages that the Notion integration whose token is sent can read. The token is used for this
-//	@Description	request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-//	@Description	are on, only for subscribed owners.
+//	@Description	lists the pages that the user's own Notion connection can read, which are those shared with its
+//	@Description	integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+//	@Description	owners. API keys can't be used.
 //	@Tags			wiki
 //	@Accept			json
 //	@Produce		json
@@ -148,7 +120,7 @@ func (s *Service) notionAPI(ctx context.Context, token string) *wikiimport.Notio
 //	@Param			teamId			path		string				false	"the team ID, for a team's wiki"
 //	@Param			departmentId	path		string				false	"the department ID, for a department's wiki"
 //	@Param			orgId			path		string				false	"the organization ID, for an organization's wiki"
-//	@Param			notion			body		wikiNotionPagesBody	true	"the integration's token"
+//	@Param			notion			body		wikiNotionPagesBody	true	"the connection"
 //	@Success		200				{object}	standardJsonResponse{data=[]wikiimport.NotionPage}
 //	@Failure		400				{object}	standardJsonResponse{}
 //	@Failure		403				{object}	standardJsonResponse{}
@@ -169,7 +141,7 @@ func (s *Service) handleWikiNotionPages(pathName string) http.HandlerFunc {
 		ctx, cancel := context.WithTimeout(r.Context(), wikiImportTimeout)
 		defer cancel()
 
-		pages, err := s.notionAPI(ctx, body.Token).Search()
+		pages, err := s.IntegrationSvc.WikiPages(ctx, integrationActor(ctx), body.ConnectionID)
 		if err != nil {
 			s.wikiImportFailure(w, r, err)
 			return
@@ -182,12 +154,11 @@ func (s *Service) handleWikiNotionPages(pathName string) http.HandlerFunc {
 // handleWikiNotionAPIImport adds pages read from Notion to a wiki
 //
 //	@Summary		Import Notion Pages
-//	@Description	adds the pages chosen, and those under them, read from Notion with the token of the user's own
-//	@Description	integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-//	@Description	and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-//	@Description	kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-//	@Description	and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-//	@Description	subscriptions are on, only for subscribed owners.
+//	@Description	adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+//	@Description	under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+//	@Description	are kept, and databases and what can't be brought across are left out and counted. Pages are only
+//	@Description	added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+//	@Description	subscriptions are on, only for subscribed owners. API keys can't be used.
 //	@Tags			wiki
 //	@Accept			json
 //	@Produce		json
@@ -195,7 +166,7 @@ func (s *Service) handleWikiNotionPages(pathName string) http.HandlerFunc {
 //	@Param			teamId			path		string					false	"the team ID, for a team's wiki"
 //	@Param			departmentId	path		string					false	"the department ID, for a department's wiki"
 //	@Param			orgId			path		string					false	"the organization ID, for an organization's wiki"
-//	@Param			notion			body		wikiNotionImportBody	true	"the token, the pages and where they go"
+//	@Param			notion			body		wikiNotionImportBody	true	"the connection, the pages and where they go"
 //	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiImportResult}
 //	@Failure		400				{object}	standardJsonResponse{}
 //	@Failure		403				{object}	standardJsonResponse{}
@@ -227,8 +198,12 @@ func (s *Service) handleWikiNotionAPIImport(pathName string) http.HandlerFunc {
 		defer cancel()
 		r = r.WithContext(ctx)
 
-		source := s.notionAPI(ctx, body.Token)
-		source.Choose(body.PageIDs)
+		source, err := s.IntegrationSvc.ReadWikiPages(ctx, integrationActor(ctx), body.ConnectionID, body.PageIDs)
+		if err != nil {
+			s.wikiImportFailure(w, r, err)
+			return
+		}
+
 		s.importWikiPages(w, r, access, under, source)
 	}
 }

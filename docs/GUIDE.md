@@ -253,7 +253,7 @@ what to keep in mind before connecting an agent.
 ### Connections (premium only)
 
 Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
-GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Confluence Cloud and Confluence Data Center are supported.
+GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Notion, Confluence Cloud and Confluence Data Center are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -284,6 +284,10 @@ still delete your connections after a subscription ends.
 - **Asana:** a personal access token, which you make in Asana under **My apps**, **Developer console**, **Create new
   token**. There is no address to give, as Asana is only served from `app.asana.com`, and the token is never sent
   anywhere else. Asana connections only read, and can read what you can see in Asana.
+- **Notion:** the token of an internal integration, which you make in Notion under **Settings**, **Connections**, **Develop
+  or manage integrations**. Share the pages to import with the integration there. There is no address to give, as Notion
+  is only served from `api.notion.com`, and the token is never sent anywhere else. Notion connections only read, and are
+  used to import pages into a [wiki](#wiki).
 - **Confluence Cloud:** the address of your site, such as `https://yourteam.atlassian.net`, your account email and an API
   token. Confluence is used to publish retros, which needs **Allow Thunderdome to create or update pages** ticked so that pages
   can be made.
@@ -2010,11 +2014,12 @@ organization, department, team and project has one of its own. It is new and sti
   images and files of a type or size the wiki does not take. Pages are only added, and nothing in the wiki is changed or
   overwritten; text goes through the same cleaning as any page. The zip is read by this server, so it works without
   outbound access.
-- **Import from Notion** also reads from Notion directly, which needs a subscription where the instance requires one,
-  and this server being able to reach `api.notion.com`. Make an internal integration in Notion, share the pages with
-  it, paste its token, **Find pages**, and tick the pages to import (their subpages come with them). The token is
-  sent with the request, used for it, and never stored or logged. Notion allows about three requests a second, so a
-  large import takes a while. Files Notion hosts are copied into the wiki, and links between the pages are kept.
+- **Import from Notion** also reads from Notion directly, through a [Notion connection](#connections-premium-only), which
+  needs a subscription where the instance requires one, and this server being able to reach `api.notion.com`. Choose
+  **Notion integration**, then the connection, **Find pages**, and tick the pages to import (their subpages come with
+  them). Only the pages shared with the connection's integration are listed. The connection's token is stored
+  encrypted, is only sent to Notion, and is never logged. Notion allows about three requests a second, so a large
+  import takes a while. Files Notion hosts are copied into the wiki, and links between the pages are kept.
 - Saving a page that shows an image from elsewhere in Thunderdome warns you, as some of its readers may not be able to see it.
 - A toggle is a section that folds away under its title. Add one with its button or by typing `/toggle`. It is open while being written, and closed to readers. In Markdown it is written as HTML, `<details>` with a `<summary>`.
 - A callout points something out as a note, tip, important, warning or caution. Choose one from the style list, or type `/` and its name. In Markdown it is written as GitHub writes it, a quote that opens with `> [!NOTE]`.

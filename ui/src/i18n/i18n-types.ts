@@ -8404,9 +8404,13 @@ type RootTranslation = {
 	 */
 	wikiNotionFileHint: string
 	/**
-	 * P​a​s​t​e​ ​t​h​e​ ​t​o​k​e​n​ ​o​f​ ​a​ ​N​o​t​i​o​n​ ​i​n​t​e​g​r​a​t​i​o​n​ ​t​h​a​t​ ​h​a​s​ ​b​e​e​n​ ​g​i​v​e​n​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​p​a​g​e​s​.​ ​I​t​ ​i​s​ ​u​s​e​d​ ​f​o​r​ ​t​h​i​s​ ​i​m​p​o​r​t​ ​o​n​l​y​ ​a​n​d​ ​i​s​n​'​t​ ​s​t​o​r​e​d​.​ ​N​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 * N​e​e​d​s​ ​a​ ​N​o​t​i​o​n​ ​c​o​n​n​e​c​t​i​o​n​.​ ​I​n​ ​N​o​t​i​o​n​,​ ​m​a​k​e​ ​a​n​ ​i​n​t​e​r​n​a​l​ ​i​n​t​e​g​r​a​t​i​o​n​,​ ​s​h​a​r​e​ ​t​h​e​ ​p​a​g​e​s​ ​w​i​t​h​ ​i​t​,​ ​a​n​d​ ​c​o​n​n​e​c​t​ ​i​t​ ​u​n​d​e​r​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.​ ​T​h​e​ ​p​a​g​e​s​ ​i​t​ ​c​a​n​ ​r​e​a​d​ ​a​r​e​ ​l​i​s​t​e​d​ ​h​e​r​e​.​ ​N​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
 	 */
 	wikiNotionApiHint: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​w​o​r​k​i​n​g​ ​N​o​t​i​o​n​ ​c​o​n​n​e​c​t​i​o​n​.
+	 */
+	wikiNotionNoConnection: string
 	/**
 	 * I​m​p​o​r​t​ ​u​n​d​e​r
 	 */
@@ -8415,10 +8419,6 @@ type RootTranslation = {
 	 * T​o​p​ ​o​f​ ​t​h​e​ ​w​i​k​i
 	 */
 	wikiNotionParentTop: string
-	/**
-	 * I​n​t​e​g​r​a​t​i​o​n​ ​t​o​k​e​n
-	 */
-	wikiNotionToken: string
 	/**
 	 * F​i​n​d​ ​p​a​g​e​s
 	 */
@@ -8449,10 +8449,6 @@ type RootTranslation = {
 	 * T​h​a​t​ ​i​s​n​'​t​ ​a​ ​N​o​t​i​o​n​ ​e​x​p​o​r​t​ ​o​f​ ​M​a​r​k​d​o​w​n​ ​&​ ​C​S​V​ ​o​r​ ​o​f​ ​H​T​M​L​.
 	 */
 	wikiNotionInvalid: string
-	/**
-	 * N​o​t​i​o​n​ ​d​i​d​ ​n​o​t​ ​a​c​c​e​p​t​ ​t​h​a​t​ ​t​o​k​e​n​.
-	 */
-	wikiNotionTokenInvalid: string
 	/**
 	 * A​ ​c​h​o​s​e​n​ ​p​a​g​e​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​t​h​e​ ​i​n​t​e​g​r​a​t​i​o​n​.
 	 */
@@ -14665,6 +14661,10 @@ type RootTranslation = {
 	 * A​ ​p​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​,​ ​m​a​d​e​ ​i​n​ ​A​s​a​n​a​ ​u​n​d​e​r​ ​M​y​ ​a​p​p​s​,​ ​D​e​v​e​l​o​p​e​r​ ​c​o​n​s​o​l​e​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
 	 */
 	connectionTokenHintAsana: string
+	/**
+	 * A​ ​t​o​k​e​n​ ​m​a​d​e​ ​f​o​r​ ​a​n​ ​i​n​t​e​r​n​a​l​ ​i​n​t​e​g​r​a​t​i​o​n​ ​i​n​ ​N​o​t​i​o​n​,​ ​u​n​d​e​r​ ​S​e​t​t​i​n​g​s​,​ ​C​o​n​n​e​c​t​i​o​n​s​,​ ​D​e​v​e​l​o​p​ ​o​r​ ​m​a​n​a​g​e​ ​i​n​t​e​g​r​a​t​i​o​n​s​.​ ​S​h​a​r​e​ ​p​a​g​e​s​ ​w​i​t​h​ ​i​t​ ​t​h​e​r​e​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintNotion: string
 	/**
 	 * C​o​p​y​ ​t​h​e​ ​t​a​s​k​s​ ​o​f​ ​a​n​ ​A​s​a​n​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​s​u​b​t​a​s​k​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​f​i​l​e​s​.​ ​T​h​i​s​ ​i​s​ ​a​ ​o​n​e​ ​t​i​m​e​ ​c​o​p​y​,​ ​n​o​t​ ​a​ ​s​y​n​c​.​ ​T​a​s​k​s​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​ ​a​r​e​ ​l​e​f​t​ ​a​l​o​n​e​ ​a​n​d​ ​o​n​l​y​ ​n​e​w​ ​o​n​e​s​ ​a​r​e​ ​a​d​d​e​d​.​ ​N​o​b​o​d​y​ ​i​s​ ​n​o​t​i​f​i​e​d​.
 	 */
@@ -29583,9 +29583,13 @@ export type TranslationFunctions = {
 	 */
 	wikiNotionFileHint: () => LocalizedString
 	/**
-	 * Paste the token of a Notion integration that has been given access to the pages. It is used for this import only and isn't stored. Needs a subscription.
+	 * Needs a Notion connection. In Notion, make an internal integration, share the pages with it, and connect it under your profile. The pages it can read are listed here. Needs a subscription.
 	 */
 	wikiNotionApiHint: () => LocalizedString
+	/**
+	 * You have no working Notion connection.
+	 */
+	wikiNotionNoConnection: () => LocalizedString
 	/**
 	 * Import under
 	 */
@@ -29594,10 +29598,6 @@ export type TranslationFunctions = {
 	 * Top of the wiki
 	 */
 	wikiNotionParentTop: () => LocalizedString
-	/**
-	 * Integration token
-	 */
-	wikiNotionToken: () => LocalizedString
 	/**
 	 * Find pages
 	 */
@@ -29626,10 +29626,6 @@ export type TranslationFunctions = {
 	 * That isn't a Notion export of Markdown & CSV or of HTML.
 	 */
 	wikiNotionInvalid: () => LocalizedString
-	/**
-	 * Notion did not accept that token.
-	 */
-	wikiNotionTokenInvalid: () => LocalizedString
 	/**
 	 * A chosen page hasn't been shared with the integration.
 	 */
@@ -35634,6 +35630,10 @@ export type TranslationFunctions = {
 	 * A personal access token, made in Asana under My apps, Developer console. Stored encrypted and never shown again
 	 */
 	connectionTokenHintAsana: () => LocalizedString
+	/**
+	 * A token made for an internal integration in Notion, under Settings, Connections, Develop or manage integrations. Share pages with it there. Stored encrypted and never shown again
+	 */
+	connectionTokenHintNotion: () => LocalizedString
 	/**
 	 * Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.
 	 */

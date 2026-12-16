@@ -18,6 +18,7 @@ const providers = [
   { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
   { id: 'trello', name: 'Trello', requiresHttps: true, accountRequired: true, readOnly: true },
   { id: 'asana', name: 'Asana', requiresHttps: true, accountRequired: false, readOnly: true },
+  { id: 'notion', name: 'Notion', requiresHttps: true, accountRequired: false, readOnly: true },
   { id: 'confluence_data_center', name: 'Confluence Data Center', requiresHttps: false, accountRequired: false },
 ];
 
@@ -226,6 +227,26 @@ describe('Connections component', () => {
       provider: 'asana',
       address: 'https://app.asana.com',
       token: 'asanatoken',
+    });
+  });
+
+  it('connects Notion with only the token of an integration', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'notion');
+
+    expect(page.getByLabelText('Address').query()).toBeNull();
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    await expect.element(page.getByText('internal integration', { exact: false })).toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText('Access token'), 'ntn_token');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'notion',
+      address: 'https://api.notion.com',
+      token: 'ntn_token',
     });
   });
 

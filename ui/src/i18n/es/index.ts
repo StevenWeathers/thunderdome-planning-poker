@@ -2117,10 +2117,10 @@ const es: Translation = {
   wikiNotionFileHint:
     'En Notion, exporta las páginas como Markdown y CSV o como HTML, con las subpáginas incluidas, y sube el zip. Este servidor lee el archivo y no se envía nada a Notion.',
   wikiNotionApiHint:
-    'Pega el token de una integración de Notion con acceso a las páginas. Solo se usa para esta importación y no se guarda. Requiere una suscripción.',
+    'Requiere una conexión de Notion. En Notion, crea una integración interna, comparte las páginas con ella y conéctala en tu perfil. Aquí se listan las páginas que puede leer. Requiere una suscripción.',
+  wikiNotionNoConnection: 'No tienes ninguna conexión de Notion que funcione.',
   wikiNotionParent: 'Importar bajo',
   wikiNotionParentTop: 'Raíz de la wiki',
-  wikiNotionToken: 'Token de la integración',
   wikiNotionFind: 'Buscar páginas',
   wikiNotionFinding: 'Buscando…',
   wikiNotionChoose: 'Páginas que importar, con las páginas que cuelgan de ellas',
@@ -2128,7 +2128,6 @@ const es: Translation = {
   wikiNotionDatabases: 'Bases de datos omitidas: {names}.',
   wikiNotionBlocks: 'Partes de páginas que no se pudieron traer: {count:number}.',
   wikiNotionInvalid: 'Eso no es una exportación de Notion en Markdown y CSV ni en HTML.',
-  wikiNotionTokenInvalid: 'Notion no aceptó ese token.',
   wikiNotionPageMissing: 'Una página elegida no se ha compartido con la integración.',
   wikiNotionUnavailable:
     'No se pudo conectar con Notion en este momento, así que no se importó nada. Inténtalo más tarde.',
@@ -3702,6 +3701,8 @@ const es: Translation = {
   asanaSearchProjectSearch: 'Buscar proyectos',
   connectionTokenHintAsana:
     'Un token de acceso personal, creado en Asana en Mis aplicaciones, Consola de desarrollador. Se guarda cifrado y no se vuelve a mostrar',
+  connectionTokenHintNotion:
+    'Un token de una integración interna de Notion, en Ajustes, Conexiones, Desarrollar o gestionar integraciones. Comparte allí las páginas con ella. Se guarda cifrado y no se vuelve a mostrar',
   projectImportAsanaConnectionIntro:
     'Copia las tareas de un proyecto de Asana, con sus subtareas, comentarios y archivos, en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las tareas importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
   connectionsLoginRequired: 'Inicia sesión para conectar otras herramientas',

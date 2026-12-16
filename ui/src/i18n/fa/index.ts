@@ -2094,10 +2094,10 @@ const fa: Translation = {
   wikiNotionFileHint:
     'در Notion صفحه‌ها را با زیرصفحه‌ها به‌صورت Markdown و CSV یا HTML برون‌بری کنید و فایل zip را بارگذاری کنید. فایل را همین سرور می‌خواند و چیزی به Notion فرستاده نمی‌شود.',
   wikiNotionApiHint:
-    'توکن یکپارچه‌سازی Notion را که به صفحه‌ها دسترسی دارد جای‌گذاری کنید. فقط برای همین درون‌ریزی استفاده می‌شود و ذخیره نمی‌شود. به اشتراک نیاز دارد.',
+    'به اتصال Notion نیاز دارد. در Notion یک یکپارچه‌سازی داخلی بسازید، صفحه‌ها را با آن به اشتراک بگذارید و آن را در نمایه‌ی خود متصل کنید. صفحه‌هایی که می‌تواند بخواند اینجا فهرست می‌شوند. به اشتراک نیاز دارد.',
+  wikiNotionNoConnection: 'هیچ اتصال کارآمد Notion ندارید.',
   wikiNotionParent: 'درون‌ریزی زیر',
   wikiNotionParentTop: 'بالای ویکی',
-  wikiNotionToken: 'توکن یکپارچه‌سازی',
   wikiNotionFind: 'یافتن صفحه‌ها',
   wikiNotionFinding: 'در حال یافتن…',
   wikiNotionChoose: 'صفحه‌های درون‌ریزی، همراه با صفحه‌های زیر آن‌ها',
@@ -2105,7 +2105,6 @@ const fa: Translation = {
   wikiNotionDatabases: 'پایگاه‌های داده‌ی کنارگذاشته‌شده: {names}.',
   wikiNotionBlocks: 'بخش‌هایی از صفحه‌ها که منتقل نشدند: {count:number}.',
   wikiNotionInvalid: 'این یک برون‌بری Notion به‌صورت Markdown و CSV یا HTML نیست.',
-  wikiNotionTokenInvalid: 'Notion این توکن را نپذیرفت.',
   wikiNotionPageMissing: 'یکی از صفحه‌های انتخاب‌شده با یکپارچه‌سازی به اشتراک گذاشته نشده است.',
   wikiNotionUnavailable: 'اکنون به Notion دسترسی ممکن نبود و چیزی درون‌ریزی نشد. بعداً دوباره تلاش کنید.',
   wikiNotionParentInvalid: 'صفحه‌ای که قرار است زیر آن درون‌ریزی شود در این ویکی نیست.',
@@ -3653,6 +3652,8 @@ const fa: Translation = {
   asanaSearchProjectSearch: 'جستجوی پروژه‌ها',
   connectionTokenHintAsana:
     'یک توکن دسترسی شخصی که در Asana از بخش My apps و Developer console ساخته می‌شود. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  connectionTokenHintNotion:
+    'توکن یک یکپارچه‌سازی داخلی Notion، در تنظیمات، اتصال‌ها، توسعه یا مدیریت یکپارچه‌سازی‌ها. صفحه‌ها را همان‌جا با آن به اشتراک بگذارید. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
   projectImportAsanaConnectionIntro:
     'وظایف یک پروژه Asana را همراه با زیروظیفه‌ها، نظرها و فایل‌هایشان به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. وظایفی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط وظایف جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',

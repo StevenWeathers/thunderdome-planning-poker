@@ -90,12 +90,20 @@ describe('importing from the Notion API', () => {
     { id: 'n2', title: 'Q1', parentId: 'n1' },
     { id: 'n3', title: 'Notes', parentId: '' },
   ];
+  const connection = { id: 'c1', name: 'Our Notion', provider: 'notion', status: 'ok' };
 
-  it('lists the pages the token can read, and imports those chosen once', async () => {
-    const { xfetch } = setup(path => (path.endsWith('/pages') ? answer(found) : answer(done)));
+  // the connections are asked for first, then the pages, then the import
+  const respond = (path: string) =>
+    path.endsWith('/connections')
+      ? answer([connection, { id: 'c2', name: 'Our Jira', provider: 'jira_cloud', status: 'ok' }])
+      : path.endsWith('/pages')
+        ? answer(found)
+        : answer(done);
+
+  it('lists the pages the connection can read, and imports those chosen', async () => {
+    const { xfetch } = setup(respond);
 
     await page.getByRole('radio', { name: 'Notion integration' }).click();
-    await page.getByLabelText('Integration token').fill('secret-token-value');
     await page.getByRole('button', { name: 'Find pages' }).click();
     await expect.element(page.getByRole('checkbox', { name: 'Roadmap' })).toBeVisible();
 
@@ -107,37 +115,53 @@ describe('importing from the Notion API', () => {
     await page.getByRole('button', { name: 'Import', exact: true }).click();
 
     await expect.element(page.getByRole('status')).toHaveTextContent('Imported pages: 3');
-    expect(xfetch).toHaveBeenCalledWith('/api/teams/1/wiki/import/notion/pages', {
-      body: { token: 'secret-token-value' },
-    });
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/1/wiki/import/notion/pages', { body: { connectionId: 'c1' } });
     expect(xfetch).toHaveBeenLastCalledWith('/api/teams/1/wiki/import/notion/api', {
-      body: { token: 'secret-token-value', pageIds: ['n1', 'n3'], parentId: '' },
+      body: { connectionId: 'c1', pageIds: ['n1', 'n3'], parentId: '' },
     });
   });
 
-  it('needs pages chosen before it imports', async () => {
-    setup(() => answer(found));
+  it('only offers Notion connections that work', async () => {
+    setup(respond);
 
     await page.getByRole('radio', { name: 'Notion integration' }).click();
-    await page.getByLabelText('Integration token').fill('secret-token-value');
+
+    await expect.element(page.getByRole('option', { name: 'Our Notion' })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Our Jira' }).query()).toBeNull();
+  });
+
+  it('says when there is no connection', async () => {
+    setup(path => (path.endsWith('/connections') ? answer([]) : answer(found)));
+
+    await page.getByRole('radio', { name: 'Notion integration' }).click();
+
+    await expect.element(page.getByText('You have no working Notion connection.', { exact: false })).toBeVisible();
+    expect(page.getByRole('button', { name: 'Find pages' }).query()).toBeNull();
+  });
+
+  it('needs pages chosen before it imports', async () => {
+    setup(respond);
+
+    await page.getByRole('radio', { name: 'Notion integration' }).click();
     await page.getByRole('button', { name: 'Find pages' }).click();
 
     await expect.element(page.getByRole('button', { name: 'Import', exact: true })).toBeDisabled();
   });
 
   it.each([
-    ['NOTION_TOKEN_INVALID', 'Notion did not accept that token.'],
+    ['CONNECTION_UNAUTHORIZED', 'The tool rejected the access token'],
     [
       'ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED',
       'Importing from Notion with an integration needs a subscription. Importing an export is free.',
     ],
   ])('says why the pages could not be listed: %s', async (code, message) => {
-    const { danger } = setup(() =>
-      Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: code }) }]),
+    const { danger } = setup(path =>
+      path.endsWith('/connections')
+        ? answer([connection])
+        : Promise.reject([new Error(), { status: 400, json: () => Promise.resolve({ error: code }) }]),
     );
 
     await page.getByRole('radio', { name: 'Notion integration' }).click();
-    await page.getByLabelText('Integration token').fill('secret-token-value');
     await page.getByRole('button', { name: 'Find pages' }).click();
 
     await vi.waitFor(() => expect(danger).toHaveBeenCalledWith(message));

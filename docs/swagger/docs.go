@@ -19785,7 +19785,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/notion/api": {
             "post": {
-                "description": "adds the pages chosen, and those under them, read from Notion with the token of the user's own\nintegration, to the wiki under the page chosen or at its top. The token is used for this request only,\nand isn't stored or logged. Images and files Notion keeps are copied, links between the pages are\nkept, and databases and what can't be brought across are left out and counted. Pages are only added,\nand nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners.",
+                "description": "adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki\nunder the page chosen or at its top. Images and files Notion keeps are copied, links between the pages\nare kept, and databases and what can't be brought across are left out and counted. Pages are only\nadded, and nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -19816,7 +19816,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the token, the pages and where they go",
+                        "description": "the connection, the pages and where they go",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -19890,7 +19890,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/notion/pages": {
             "post": {
-                "description": "lists the pages that the Notion integration whose token is sent can read. The token is used for this\nrequest only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions\nare on, only for subscribed owners.",
+                "description": "lists the pages that the user's own Notion connection can read, which are those shared with its\nintegration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed\nowners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -19921,7 +19921,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the integration's token",
+                        "description": "the connection",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -26604,7 +26604,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/wiki/import/notion/api": {
             "post": {
-                "description": "adds the pages chosen, and those under them, read from Notion with the token of the user's own\nintegration, to the wiki under the page chosen or at its top. The token is used for this request only,\nand isn't stored or logged. Images and files Notion keeps are copied, links between the pages are\nkept, and databases and what can't be brought across are left out and counted. Pages are only added,\nand nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners.",
+                "description": "adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki\nunder the page chosen or at its top. Images and files Notion keeps are copied, links between the pages\nare kept, and databases and what can't be brought across are left out and counted. Pages are only\nadded, and nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -26629,7 +26629,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the token, the pages and where they go",
+                        "description": "the connection, the pages and where they go",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -26703,7 +26703,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/wiki/import/notion/pages": {
             "post": {
-                "description": "lists the pages that the Notion integration whose token is sent can read. The token is used for this\nrequest only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions\nare on, only for subscribed owners.",
+                "description": "lists the pages that the user's own Notion connection can read, which are those shared with its\nintegration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed\nowners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -26728,7 +26728,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the integration's token",
+                        "description": "the connection",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -47412,7 +47412,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/wiki/import/notion/api": {
             "post": {
-                "description": "adds the pages chosen, and those under them, read from Notion with the token of the user's own\nintegration, to the wiki under the page chosen or at its top. The token is used for this request only,\nand isn't stored or logged. Images and files Notion keeps are copied, links between the pages are\nkept, and databases and what can't be brought across are left out and counted. Pages are only added,\nand nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners.",
+                "description": "adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki\nunder the page chosen or at its top. Images and files Notion keeps are copied, links between the pages\nare kept, and databases and what can't be brought across are left out and counted. Pages are only\nadded, and nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -47437,7 +47437,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the token, the pages and where they go",
+                        "description": "the connection, the pages and where they go",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -47511,7 +47511,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/wiki/import/notion/pages": {
             "post": {
-                "description": "lists the pages that the Notion integration whose token is sent can read. The token is used for this\nrequest only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions\nare on, only for subscribed owners.",
+                "description": "lists the pages that the user's own Notion connection can read, which are those shared with its\nintegration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed\nowners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -47536,7 +47536,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the integration's token",
+                        "description": "the connection",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -54005,7 +54005,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/wiki/import/notion/api": {
             "post": {
-                "description": "adds the pages chosen, and those under them, read from Notion with the token of the user's own\nintegration, to the wiki under the page chosen or at its top. The token is used for this request only,\nand isn't stored or logged. Images and files Notion keeps are copied, links between the pages are\nkept, and databases and what can't be brought across are left out and counted. Pages are only added,\nand nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners.",
+                "description": "adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki\nunder the page chosen or at its top. Images and files Notion keeps are copied, links between the pages\nare kept, and databases and what can't be brought across are left out and counted. Pages are only\nadded, and nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -54024,7 +54024,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the token, the pages and where they go",
+                        "description": "the connection, the pages and where they go",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -54098,7 +54098,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/wiki/import/notion/pages": {
             "post": {
-                "description": "lists the pages that the Notion integration whose token is sent can read. The token is used for this\nrequest only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions\nare on, only for subscribed owners.",
+                "description": "lists the pages that the user's own Notion connection can read, which are those shared with its\nintegration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed\nowners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -54117,7 +54117,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the integration's token",
+                        "description": "the connection",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -79522,7 +79522,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/wiki/import/notion/api": {
             "post": {
-                "description": "adds the pages chosen, and those under them, read from Notion with the token of the user's own\nintegration, to the wiki under the page chosen or at its top. The token is used for this request only,\nand isn't stored or logged. Images and files Notion keeps are copied, links between the pages are\nkept, and databases and what can't be brought across are left out and counted. Pages are only added,\nand nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners.",
+                "description": "adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki\nunder the page chosen or at its top. Images and files Notion keeps are copied, links between the pages\nare kept, and databases and what can't be brought across are left out and counted. Pages are only\nadded, and nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -79541,7 +79541,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the token, the pages and where they go",
+                        "description": "the connection, the pages and where they go",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -79615,7 +79615,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/wiki/import/notion/pages": {
             "post": {
-                "description": "lists the pages that the Notion integration whose token is sent can read. The token is used for this\nrequest only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions\nare on, only for subscribed owners.",
+                "description": "lists the pages that the user's own Notion connection can read, which are those shared with its\nintegration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed\nowners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -79634,7 +79634,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the integration's token",
+                        "description": "the connection",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -103710,7 +103710,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/wiki/import/notion/api": {
             "post": {
-                "description": "adds the pages chosen, and those under them, read from Notion with the token of the user's own\nintegration, to the wiki under the page chosen or at its top. The token is used for this request only,\nand isn't stored or logged. Images and files Notion keeps are copied, links between the pages are\nkept, and databases and what can't be brought across are left out and counted. Pages are only added,\nand nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners.",
+                "description": "adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki\nunder the page chosen or at its top. Images and files Notion keeps are copied, links between the pages\nare kept, and databases and what can't be brought across are left out and counted. Pages are only\nadded, and nothing already in the wiki is changed. Only for those who can change the wiki, and when\nsubscriptions are on, only for subscribed owners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -103729,7 +103729,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the token, the pages and where they go",
+                        "description": "the connection, the pages and where they go",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -103803,7 +103803,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/wiki/import/notion/pages": {
             "post": {
-                "description": "lists the pages that the Notion integration whose token is sent can read. The token is used for this\nrequest only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions\nare on, only for subscribed owners.",
+                "description": "lists the pages that the user's own Notion connection can read, which are those shared with its\nintegration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed\nowners. API keys can't be used.",
                 "consumes": [
                     "application/json"
                 ],
@@ -103822,7 +103822,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "the integration's token",
+                        "description": "the connection",
                         "name": "notion",
                         "in": "body",
                         "required": true,
@@ -119810,10 +119810,13 @@ const docTemplate = `{
         "http.wikiNotionImportBody": {
             "type": "object",
             "required": [
-                "pageIds",
-                "token"
+                "connectionId",
+                "pageIds"
             ],
             "properties": {
+                "connectionId": {
+                    "type": "string"
+                },
                 "pageIds": {
                     "type": "array",
                     "maxItems": 100,
@@ -119824,24 +119827,17 @@ const docTemplate = `{
                 },
                 "parentId": {
                     "type": "string"
-                },
-                "token": {
-                    "type": "string",
-                    "maxLength": 500,
-                    "minLength": 10
                 }
             }
         },
         "http.wikiNotionPagesBody": {
             "type": "object",
             "required": [
-                "token"
+                "connectionId"
             ],
             "properties": {
-                "token": {
-                    "type": "string",
-                    "maxLength": 500,
-                    "minLength": 10
+                "connectionId": {
+                    "type": "string"
                 }
             }
         },

@@ -2106,10 +2106,10 @@ const en: BaseTranslation = {
   wikiNotionFileHint:
     'In Notion, export the pages as Markdown & CSV or HTML, with subpages included, and upload the zip. The file is read by this server, and nothing is sent to Notion.',
   wikiNotionApiHint:
-    "Paste the token of a Notion integration that has been given access to the pages. It is used for this import only and isn't stored. Needs a subscription.",
+    'Needs a Notion connection. In Notion, make an internal integration, share the pages with it, and connect it under your profile. The pages it can read are listed here. Needs a subscription.',
+  wikiNotionNoConnection: 'You have no working Notion connection.',
   wikiNotionParent: 'Import under',
   wikiNotionParentTop: 'Top of the wiki',
-  wikiNotionToken: 'Integration token',
   wikiNotionFind: 'Find pages',
   wikiNotionFinding: 'Finding…',
   wikiNotionChoose: 'Pages to import, with the pages under them',
@@ -2117,7 +2117,6 @@ const en: BaseTranslation = {
   wikiNotionDatabases: 'Databases left out: {names}.',
   wikiNotionBlocks: 'Parts of pages that could not be brought across: {count:number}.',
   wikiNotionInvalid: "That isn't a Notion export of Markdown & CSV or of HTML.",
-  wikiNotionTokenInvalid: 'Notion did not accept that token.',
   wikiNotionPageMissing: "A chosen page hasn't been shared with the integration.",
   wikiNotionUnavailable: 'Notion could not be reached just now, so nothing was imported. Try again later.',
   wikiNotionParentInvalid: "The page to import under isn't in this wiki.",
@@ -3675,6 +3674,8 @@ const en: BaseTranslation = {
   asanaSearchProjectSearch: 'Search projects',
   connectionTokenHintAsana:
     'A personal access token, made in Asana under My apps, Developer console. Stored encrypted and never shown again',
+  connectionTokenHintNotion:
+    'A token made for an internal integration in Notion, under Settings, Connections, Develop or manage integrations. Share pages with it there. Stored encrypted and never shown again',
   projectImportAsanaConnectionIntro:
     'Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.',
   connectionsLoginRequired: 'Log in to connect other tools',

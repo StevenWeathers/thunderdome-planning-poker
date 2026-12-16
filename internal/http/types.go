@@ -196,8 +196,6 @@ type Service struct {
 	projectDrags projectDragLocks
 	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis
 	wikiLive wikiLiveSvc
-	// notionAPIURL is where Notion's API is read from, which is only changed by tests
-	notionAPIURL string
 	// outbound calls other tools, set by New
 	outbound *http.Client
 	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New

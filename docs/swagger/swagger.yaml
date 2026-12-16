@@ -3316,6 +3316,8 @@ definitions:
     type: object
   http.wikiNotionImportBody:
     properties:
+      connectionId:
+        type: string
       pageIds:
         items:
           type: string
@@ -3324,22 +3326,16 @@ definitions:
         type: array
       parentId:
         type: string
-      token:
-        maxLength: 500
-        minLength: 10
-        type: string
     required:
+    - connectionId
     - pageIds
-    - token
     type: object
   http.wikiNotionPagesBody:
     properties:
-      token:
-        maxLength: 500
-        minLength: 10
+      connectionId:
         type: string
     required:
-    - token
+    - connectionId
     type: object
   http.wikiPageCloneRequestBody:
     properties:
@@ -24689,12 +24685,11 @@ paths:
       consumes:
       - application/json
       description: |-
-        adds the pages chosen, and those under them, read from Notion with the token of the user's own
-        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-        subscriptions are on, only for subscribed owners.
+        adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+        under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+        are kept, and databases and what can't be brought across are left out and counted. Pages are only
+        added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners. API keys can't be used.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -24708,7 +24703,7 @@ paths:
         in: path
         name: orgId
         type: string
-      - description: the token, the pages and where they go
+      - description: the connection, the pages and where they go
         in: body
         name: notion
         required: true
@@ -24760,9 +24755,9 @@ paths:
       consumes:
       - application/json
       description: |-
-        lists the pages that the Notion integration whose token is sent can read. The token is used for this
-        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-        are on, only for subscribed owners.
+        lists the pages that the user's own Notion connection can read, which are those shared with its
+        integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+        owners. API keys can't be used.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -24776,7 +24771,7 @@ paths:
         in: path
         name: orgId
         type: string
-      - description: the integration's token
+      - description: the connection
         in: body
         name: notion
         required: true
@@ -29142,12 +29137,11 @@ paths:
       consumes:
       - application/json
       description: |-
-        adds the pages chosen, and those under them, read from Notion with the token of the user's own
-        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-        subscriptions are on, only for subscribed owners.
+        adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+        under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+        are kept, and databases and what can't be brought across are left out and counted. Pages are only
+        added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners. API keys can't be used.
       parameters:
       - description: the department ID, for a department's wiki
         in: path
@@ -29157,7 +29151,7 @@ paths:
         in: path
         name: orgId
         type: string
-      - description: the token, the pages and where they go
+      - description: the connection, the pages and where they go
         in: body
         name: notion
         required: true
@@ -29209,9 +29203,9 @@ paths:
       consumes:
       - application/json
       description: |-
-        lists the pages that the Notion integration whose token is sent can read. The token is used for this
-        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-        are on, only for subscribed owners.
+        lists the pages that the user's own Notion connection can read, which are those shared with its
+        integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+        owners. API keys can't be used.
       parameters:
       - description: the department ID, for a department's wiki
         in: path
@@ -29221,7 +29215,7 @@ paths:
         in: path
         name: orgId
         type: string
-      - description: the integration's token
+      - description: the connection
         in: body
         name: notion
         required: true
@@ -42392,12 +42386,11 @@ paths:
       consumes:
       - application/json
       description: |-
-        adds the pages chosen, and those under them, read from Notion with the token of the user's own
-        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-        subscriptions are on, only for subscribed owners.
+        adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+        under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+        are kept, and databases and what can't be brought across are left out and counted. Pages are only
+        added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners. API keys can't be used.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -42407,7 +42400,7 @@ paths:
         in: path
         name: orgId
         type: string
-      - description: the token, the pages and where they go
+      - description: the connection, the pages and where they go
         in: body
         name: notion
         required: true
@@ -42459,9 +42452,9 @@ paths:
       consumes:
       - application/json
       description: |-
-        lists the pages that the Notion integration whose token is sent can read. The token is used for this
-        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-        are on, only for subscribed owners.
+        lists the pages that the user's own Notion connection can read, which are those shared with its
+        integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+        owners. API keys can't be used.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -42471,7 +42464,7 @@ paths:
         in: path
         name: orgId
         type: string
-      - description: the integration's token
+      - description: the connection
         in: body
         name: notion
         required: true
@@ -46681,18 +46674,17 @@ paths:
       consumes:
       - application/json
       description: |-
-        adds the pages chosen, and those under them, read from Notion with the token of the user's own
-        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-        subscriptions are on, only for subscribed owners.
+        adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+        under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+        are kept, and databases and what can't be brought across are left out and counted. Pages are only
+        added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners. API keys can't be used.
       parameters:
       - description: the organization ID, for an organization's wiki
         in: path
         name: orgId
         type: string
-      - description: the token, the pages and where they go
+      - description: the connection, the pages and where they go
         in: body
         name: notion
         required: true
@@ -46744,15 +46736,15 @@ paths:
       consumes:
       - application/json
       description: |-
-        lists the pages that the Notion integration whose token is sent can read. The token is used for this
-        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-        are on, only for subscribed owners.
+        lists the pages that the user's own Notion connection can read, which are those shared with its
+        integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+        owners. API keys can't be used.
       parameters:
       - description: the organization ID, for an organization's wiki
         in: path
         name: orgId
         type: string
-      - description: the integration's token
+      - description: the connection
         in: body
         name: notion
         required: true
@@ -63148,18 +63140,17 @@ paths:
       consumes:
       - application/json
       description: |-
-        adds the pages chosen, and those under them, read from Notion with the token of the user's own
-        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-        subscriptions are on, only for subscribed owners.
+        adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+        under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+        are kept, and databases and what can't be brought across are left out and counted. Pages are only
+        added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners. API keys can't be used.
       parameters:
       - description: the project ID, for a project's wiki
         in: path
         name: projectId
         type: string
-      - description: the token, the pages and where they go
+      - description: the connection, the pages and where they go
         in: body
         name: notion
         required: true
@@ -63211,15 +63202,15 @@ paths:
       consumes:
       - application/json
       description: |-
-        lists the pages that the Notion integration whose token is sent can read. The token is used for this
-        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-        are on, only for subscribed owners.
+        lists the pages that the user's own Notion connection can read, which are those shared with its
+        integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+        owners. API keys can't be used.
       parameters:
       - description: the project ID, for a project's wiki
         in: path
         name: projectId
         type: string
-      - description: the integration's token
+      - description: the connection
         in: body
         name: notion
         required: true
@@ -78557,18 +78548,17 @@ paths:
       consumes:
       - application/json
       description: |-
-        adds the pages chosen, and those under them, read from Notion with the token of the user's own
-        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
-        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
-        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
-        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
-        subscriptions are on, only for subscribed owners.
+        adds the pages chosen, and those under them, read with the user's own Notion connection, to the wiki
+        under the page chosen or at its top. Images and files Notion keeps are copied, links between the pages
+        are kept, and databases and what can't be brought across are left out and counted. Pages are only
+        added, and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners. API keys can't be used.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
         name: teamId
         type: string
-      - description: the token, the pages and where they go
+      - description: the connection, the pages and where they go
         in: body
         name: notion
         required: true
@@ -78620,15 +78610,15 @@ paths:
       consumes:
       - application/json
       description: |-
-        lists the pages that the Notion integration whose token is sent can read. The token is used for this
-        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
-        are on, only for subscribed owners.
+        lists the pages that the user's own Notion connection can read, which are those shared with its
+        integration. Only for those who can change the wiki, and when subscriptions are on, only for subscribed
+        owners. API keys can't be used.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
         name: teamId
         type: string
-      - description: the integration's token
+      - description: the connection
         in: body
         name: notion
         required: true

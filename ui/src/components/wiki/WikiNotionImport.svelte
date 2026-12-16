@@ -4,11 +4,14 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
-  import TextInput from '../forms/TextInput.svelte';
+  import { connectionErrorMessage } from '../integration/connectionErrors';
+  import { appRoutes } from '../../config';
+  import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
+  import type { Connection } from '../../types/integration';
   import type { WikiPageSummary } from '../../types/wiki';
 
   interface Props {
@@ -43,7 +46,8 @@
   // starts under the page being read, which the person may then change
   let parentId = $state(untrack(() => (pages.some(other => other.id === pageId) ? pageId : '')));
   let file = $state.raw<File | null>(null);
-  let token = $state('');
+  let connections = $state.raw<Connection[] | null>(null);
+  let connectionId = $state('');
   let found = $state.raw<NotionPage[] | null>(null);
   let chosen = $state.raw<Set<string>>(new Set());
   let working = $state(false);
@@ -105,13 +109,34 @@
     chosen = next;
   }
 
+  // a change of connection is a change of what can be read
+  function chooseConnection() {
+    found = null;
+    chosen = new Set();
+  }
+
   const roots = $derived(tree.filter(({ page }) => chosen.has(page.id) && !covered(page.id)).map(({ page }) => page.id));
+  // the connections are only asked for once they are wanted
+  $effect(() => {
+    if (from !== 'api' || untrack(() => connections) !== null) {
+      return;
+    }
+    xfetch(`/api/users/${$user.id}/connections`)
+      .then(res => res.json())
+      .then(answer => {
+        connections = (answer.data as Connection[]).filter(c => c.provider === 'notion' && c.status === 'ok');
+        if (connections.length === 1) {
+          connectionId = connections[0].id;
+        }
+      })
+      .catch(() => (connections = []));
+  });
+
   const ready = $derived(from === 'file' ? file !== null : roots.length > 0);
 
   async function fail(error: any) {
     const messages: Record<string, () => string> = {
       NOTION_EXPORT_INVALID: $LL.wikiNotionInvalid,
-      NOTION_TOKEN_INVALID: $LL.wikiNotionTokenInvalid,
       NOTION_PAGE_NOT_FOUND: $LL.wikiNotionPageMissing,
       CONFLUENCE_EXPORT_TOO_LARGE: $LL.wikiImportExportTooLarge,
       WIKI_FULL: $LL.wikiImportFull,
@@ -121,16 +146,24 @@
       ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED: $LL.wikiNotionSubscription,
     };
     const body = await error?.[1]?.json?.().catch(() => null);
-    const message = messages[body?.error ?? ''];
-    notifications.danger(message ? message() : $LL.wikiImportFailed());
+    const code: string = body?.error ?? '';
+    const message = messages[code];
+    if (message) {
+      notifications.danger(message());
+    } else if (code.startsWith('CONNECTION_')) {
+      // the answer can be read only once
+      notifications.danger(await connectionErrorMessage([error[0], { json: async () => body }], $LL));
+    } else {
+      notifications.danger($LL.wikiImportFailed());
+    }
   }
 
   function find() {
-    if (token.trim() === '' || working) {
+    if (connectionId === '' || working) {
       return;
     }
     working = true;
-    xfetch(`${path}/notion/pages`, { body: { token: token.trim() } })
+    xfetch(`${path}/notion/pages`, { body: { connectionId } })
       .then(res => res.json())
       .then(answer => {
         found = answer.data;
@@ -153,13 +186,11 @@
             body: file!,
             headers: { 'content-type': 'application/zip' },
           })
-        : xfetch(`${path}/notion/api`, { body: { token: token.trim(), pageIds: roots, parentId } });
+        : xfetch(`${path}/notion/api`, { body: { connectionId, pageIds: roots, parentId } });
     request
       .then(res => res.json())
       .then(answer => {
         result = answer.data;
-        // the token is not kept once it has been used
-        token = '';
         onImported();
       })
       .catch(fail)
@@ -235,24 +266,35 @@
           </label>
         {:else}
           <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiNotionApiHint()}</p>
-          <div>
-            <label class="mb-2 block font-bold text-gray-700 dark:text-gray-400" for="wikiNotionToken">
-              {$LL.wikiNotionToken()}
-            </label>
+          {#if connections && connections.length === 0}
+            <p class="text-sm">
+              {$LL.wikiNotionNoConnection()}
+              <a
+                href="{appRoutes.profile}?tab=connections"
+                target="_blank"
+                class="text-blue-700 underline dark:text-sky-400"
+              >
+                {$LL.jiraImportProfileLink()}
+              </a>
+            </p>
+          {:else if connections}
             <div class="flex gap-2">
-              <TextInput
-                id="wikiNotionToken"
-                type="password"
-                autocomplete="off"
-                spellcheck="false"
-                bind:value={token}
+              <SelectInput
+                aria-label={$LL.retroPublishConnection()}
+                bind:value={connectionId}
+                onchange={chooseConnection}
                 disabled={working}
-              />
-              <HollowButton type="button" onClick={find} disabled={working || token.trim() === ''}>
+              >
+                <option value="" disabled>{$LL.retroPublishConnection()}</option>
+                {#each connections as connection (connection.id)}
+                  <option value={connection.id}>{connection.name}</option>
+                {/each}
+              </SelectInput>
+              <HollowButton type="button" onClick={find} disabled={working || connectionId === ''}>
                 {working && !found ? $LL.wikiNotionFinding() : $LL.wikiNotionFind()}
               </HollowButton>
             </div>
-          </div>
+          {/if}
           {#if found}
             {#if tree.length === 0}
               <p class="text-sm">{$LL.wikiNotionNoPages()}</p>

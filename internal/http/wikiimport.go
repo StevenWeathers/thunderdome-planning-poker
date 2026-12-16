@@ -281,7 +281,7 @@ func (s *Service) wikiImportFailure(w http.ResponseWriter, r *http.Request, err 
 	case errors.Is(err, wikiimport.ErrNotNotionExport):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotNotionExport.Error()))
 	case errors.Is(err, wikiimport.ErrNotionToken):
-		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotionToken.Error()))
+		s.connectionFailure(w, r, "import wiki pages", thunderdome.ErrConnectionUnauthorized)
 	case errors.Is(err, wikiimport.ErrNotionPage):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotionPage.Error()))
 	case errors.Is(err, wikiimport.ErrUnavailable):

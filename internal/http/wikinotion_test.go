@@ -12,6 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiimport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -110,39 +112,42 @@ func TestWikiNotionImport(t *testing.T) {
 	}
 }
 
-// notionAnswers is Notion's API as far as an import needs it
-func notionAnswers(t *testing.T) *httptest.Server {
-	t.Helper()
-	const title = `"properties":{"Name":{"type":"title","title":[{"type":"text","plain_text":"Roadmap","annotations":{}}]}}`
-	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer secret-token-value" {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-		switch r.URL.Path {
-		case "/v1/search":
-			_, _ = w.Write([]byte(`{"results":[{"id":"` + testPageID + `","archived":false,"parent":{"type":"workspace"},` +
-				title + `}],"has_more":false}`))
-		case "/v1/pages/" + testPageID:
-			_, _ = w.Write([]byte(`{"id":"` + testPageID + `","archived":false,"parent":{"type":"workspace"},` + title + `}`))
-		case "/v1/blocks/" + testPageID + "/children":
-			_, _ = w.Write([]byte(`{"results":[{"id":"x","type":"paragraph","has_children":false,"paragraph":` +
-				`{"rich_text":[{"type":"text","plain_text":"Ship it","annotations":{}}]}}],"has_more":false}`))
-		default:
-			w.WriteHeader(http.StatusNotFound)
-		}
-	}))
+type notionStub struct {
+	IntegrationSvc
+	pages  []wikiimport.NotionPage
+	source wikiimport.Source
+	err    error
+	asked  []string
 }
 
+func (s *notionStub) WikiPages(_ context.Context, _ integration.Actor, connectionID string) ([]wikiimport.NotionPage, error) {
+	s.asked = []string{connectionID}
+	return s.pages, s.err
+}
+
+func (s *notionStub) ReadWikiPages(_ context.Context, _ integration.Actor, connectionID string, pageIDs []string,
+) (wikiimport.Source, error) {
+	s.asked = append([]string{connectionID}, pageIDs...)
+	return s.source, s.err
+}
+
+// notionSource is one page, as read from Notion
+type notionSource struct{}
+
+func (notionSource) Pages(int) ([]wikiimport.Page, error) {
+	return []wikiimport.Page{{Ref: "n1", Title: "Roadmap", Body: "<p>Ship it</p>", Editor: true}}, nil
+}
+func (notionSource) Read(string, int64) ([]byte, bool) { return nil, false }
+func (notionSource) Err() error                        { return nil }
+
 func TestWikiNotionAPI(t *testing.T) {
-	notion := notionAnswers(t)
-	defer notion.Close()
-	good := `"token":"secret-token-value"`
+	good := `"connectionId":"` + testPageID + `"`
 
 	tests := []struct {
 		name          string
 		pages         bool
 		body          string
+		err           error
 		subscriptions bool
 		wantStatus    int
 		wantBody      string
@@ -151,24 +156,31 @@ func TestWikiNotionAPI(t *testing.T) {
 			wantBody: `"title":"Roadmap"`},
 		{name: "lists for subscribers only", pages: true, body: `{` + good + `}`, subscriptions: true,
 			wantStatus: http.StatusForbidden, wantBody: "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"},
-		{name: "says the token was refused", pages: true, body: `{"token":"not the right token"}`,
-			wantStatus: http.StatusBadRequest, wantBody: "NOTION_TOKEN_INVALID"},
-		{name: "needs a token", pages: true, body: `{}`, wantStatus: http.StatusBadRequest},
-		{name: "imports the pages chosen", body: `{` + good + `,"pageIds":["` + testPageID + `"],"parentId":"` + testPageID +
-			`"}`, wantStatus: http.StatusOK, wantBody: `"pages":1`},
+		{name: "says the token was refused", pages: true, body: `{` + good + `}`,
+			err: thunderdome.ErrConnectionUnauthorized, wantStatus: http.StatusBadRequest,
+			wantBody: "CONNECTION_UNAUTHORIZED"},
+		{name: "says Notion is down", pages: true, body: `{` + good + `}`, err: wikiimport.ErrUnavailable,
+			wantStatus: http.StatusServiceUnavailable, wantBody: "IMPORT_SOURCE_UNAVAILABLE"},
+		{name: "needs a connection", pages: true, body: `{}`, wantStatus: http.StatusBadRequest},
+		{name: "imports the pages chosen", body: `{` + good + `,"pageIds":["` + testPageID + `"],"parentId":"` +
+			testPageID + `"}`, wantStatus: http.StatusOK, wantBody: `"pages":1`},
 		{name: "imports for subscribers only", body: `{` + good + `,"pageIds":["` + testPageID + `"]}`,
 			subscriptions: true, wantStatus: http.StatusForbidden, wantBody: "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"},
 		{name: "needs pages", body: `{` + good + `}`, wantStatus: http.StatusBadRequest},
 		{name: "pages are IDs", body: `{` + good + `,"pageIds":["home"]}`, wantStatus: http.StatusBadRequest},
-		{name: "a page that wasn't shared", body: `{` + good + `,"pageIds":["0b0a1d8e-4a57-4f4e-9f43-2d4f9b0f3a99"]}`,
-			wantStatus: http.StatusBadRequest, wantBody: "NOTION_PAGE_NOT_FOUND"},
+		{name: "a page that wasn't shared", body: `{` + good + `,"pageIds":["` + testPageID + `"]}`,
+			err: wikiimport.ErrNotionPage, wantStatus: http.StatusBadRequest, wantBody: "NOTION_PAGE_NOT_FOUND"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &wikiNotionStub{}
+			notion := &notionStub{
+				pages:  []wikiimport.NotionPage{{ID: testPageID, Title: "Roadmap"}},
+				source: notionSource{}, err: tt.err,
+			}
 			s := wikiService(&wikiStub{})
 			s.WikiDataSvc = stub
-			s.notionAPIURL = notion.URL
+			s.IntegrationSvc = notion
 			s.Config.SubscriptionsEnabled = tt.subscriptions
 			s.TeamDataSvc = &unsubscribedTeam{}
 			handler := s.handleWikiNotionAPIImport("teamId")
@@ -186,11 +198,11 @@ func TestWikiNotionAPI(t *testing.T) {
 
 			assert.Equal(t, tt.wantStatus, rec.Code, rec.Body.String())
 			assert.Contains(t, rec.Body.String(), tt.wantBody)
-			assert.NotContains(t, rec.Body.String(), "secret-token-value", "the token isn't answered with")
 			if tt.wantStatus == http.StatusOK && !tt.pages {
 				require.Len(t, stub.imported, 1)
 				assert.Contains(t, stub.imported[0].BodyHTML, "Ship it")
 				require.NotNil(t, stub.under)
+				assert.Equal(t, []string{testPageID, testPageID}, notion.asked)
 			}
 		})
 	}

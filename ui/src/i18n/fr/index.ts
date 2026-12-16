@@ -2134,10 +2134,10 @@ const fr: Translation = {
   wikiNotionFileHint:
     "Dans Notion, exportez les pages en Markdown et CSV ou en HTML, sous-pages incluses, puis envoyez le zip. Ce serveur lit le fichier et rien n'est envoyé à Notion.",
   wikiNotionApiHint:
-    "Collez le jeton d'une intégration Notion qui a accès aux pages. Il sert uniquement à cet import et n'est pas conservé. Nécessite un abonnement.",
+    "Nécessite une connexion Notion. Dans Notion, créez une intégration interne, partagez-lui les pages et connectez-la dans votre profil. Les pages qu'elle peut lire sont listées ici. Nécessite un abonnement.",
+  wikiNotionNoConnection: "Vous n'avez aucune connexion Notion qui fonctionne.",
   wikiNotionParent: 'Importer sous',
   wikiNotionParentTop: 'Racine du wiki',
-  wikiNotionToken: "Jeton de l'intégration",
   wikiNotionFind: 'Trouver les pages',
   wikiNotionFinding: 'Recherche…',
   wikiNotionChoose: 'Pages à importer, avec les pages qui en dépendent',
@@ -2145,7 +2145,6 @@ const fr: Translation = {
   wikiNotionDatabases: 'Bases de données laissées de côté : {names}.',
   wikiNotionBlocks: "Éléments de pages qui n'ont pas pu être repris : {count:number}.",
   wikiNotionInvalid: "Ce n'est pas un export Notion en Markdown et CSV ni en HTML.",
-  wikiNotionTokenInvalid: "Notion n'a pas accepté ce jeton.",
   wikiNotionPageMissing: "Une page choisie n'a pas été partagée avec l'intégration.",
   wikiNotionUnavailable: "Notion est inaccessible pour le moment, rien n'a donc été importé. Réessayez plus tard.",
   wikiNotionParentInvalid: "La page sous laquelle importer n'est pas dans ce wiki.",
@@ -3727,6 +3726,8 @@ const fr: Translation = {
   asanaSearchProjectSearch: 'Rechercher des projets',
   connectionTokenHintAsana:
     'Un jeton d’accès personnel, créé dans Asana sous Mes applications, Console développeur. Stocké chiffré et jamais réaffiché',
+  connectionTokenHintNotion:
+    "Un jeton d'une intégration interne de Notion, dans Paramètres, Connexions, Développer ou gérer les intégrations. Partagez-y les pages avec elle. Stocké chiffré et jamais réaffiché",
   projectImportAsanaConnectionIntro:
     'Copiez les tâches d’un projet Asana, avec leurs sous-tâches, commentaires et fichiers, dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les tâches déjà importées ne sont pas touchées et seules les nouvelles sont ajoutées. Personne n’est notifié.',
   connectionsLoginRequired: 'Connectez-vous à Thunderdome pour relier d’autres outils',

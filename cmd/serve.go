@@ -22,6 +22,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/httpx"
 	jiraProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/jira"
 	linearProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/linear"
+	notionProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/notion"
 	trelloProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/trello"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
@@ -291,7 +292,7 @@ func serve(embedUseOS bool) {
 	connectionDataSvc := &integrationData.Service{DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey}
 	warnIfConnectionsUseDefaultKey(c, connectionDataSvc, logger)
 	integrationSvc := &integration.Service{
-		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}, gitlabProvider.Provider{}, forgejoProvider.Provider{}, linearProvider.Provider{}, trelloProvider.Provider{}, asanaProvider.Provider{}, confluenceProvider.Cloud{}, confluenceProvider.DataCenter{}),
+		Registry:                   integration.NewRegistry(jiraProvider.Cloud{}, jiraProvider.DataCenter{}, githubProvider.Provider{}, gitlabProvider.Provider{}, forgejoProvider.Provider{}, linearProvider.Provider{}, trelloProvider.Provider{}, asanaProvider.Provider{}, notionProvider.Provider{}, confluenceProvider.Cloud{}, confluenceProvider.DataCenter{}),
 		Store:                      connectionDataSvc,
 		Subscriptions:              subscriptionDataSvc,
 		SubscriptionsEnabled:       c.Config.SubscriptionsEnabled,

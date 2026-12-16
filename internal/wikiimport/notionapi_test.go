@@ -90,7 +90,7 @@ func TestNotionAPIImport(t *testing.T) {
 	server := notionServer(t, &tokens)
 	defer server.Close()
 
-	api := NewNotionAPI(context.Background(), "secret-token", server.URL, 0)
+	api := NewNotionAPI(context.Background(), "secret-token", server.URL, server.Client(), 0)
 	// the files Notion keeps are on another host
 	api.client.Transport = hostRewriter{to: server.URL}
 	api.Choose([]string{apiHome})
@@ -125,16 +125,16 @@ func TestNotionAPISearch(t *testing.T) {
 	server := notionServer(t, &tokens)
 	defer server.Close()
 
-	found, err := NewNotionAPI(context.Background(), "secret-token", server.URL, 0).Search()
+	found, err := NewNotionAPI(context.Background(), "secret-token", server.URL, server.Client(), 0).Search()
 	require.NoError(t, err)
 	assert.Equal(t, []NotionPage{
 		{ID: apiHome, Title: "Home"}, {ID: apiChild, Title: "Child", ParentID: apiHome},
 	}, found)
 
-	_, err = NewNotionAPI(context.Background(), "wrong", server.URL, 0).Search()
+	_, err = NewNotionAPI(context.Background(), "wrong", server.URL, server.Client(), 0).Search()
 	assert.ErrorIs(t, err, ErrNotionToken)
 
-	api := NewNotionAPI(context.Background(), "secret-token", server.URL, 0)
+	api := NewNotionAPI(context.Background(), "secret-token", server.URL, server.Client(), 0)
 	api.Choose([]string{"dddddddd-dddd-dddd-dddd-dddddddddddd"})
 	_, err = api.Pages(10)
 	assert.ErrorIs(t, err, ErrNotionPage, "a page the integration wasn't given")
@@ -146,7 +146,7 @@ func TestNotionAPIUnavailable(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := NewNotionAPI(context.Background(), "secret-token", server.URL, 0).Search()
+	_, err := NewNotionAPI(context.Background(), "secret-token", server.URL, server.Client(), 0).Search()
 	assert.ErrorIs(t, err, ErrUnavailable)
 	assert.NotContains(t, err.Error(), "secret-token")
 
@@ -160,7 +160,7 @@ func TestNotionAPIUnavailable(t *testing.T) {
 		http.Redirect(w, r, elsewhere.URL, http.StatusFound)
 	}))
 	defer redirect.Close()
-	_, err = NewNotionAPI(context.Background(), "secret-token", redirect.URL, 0).Search()
+	_, err = NewNotionAPI(context.Background(), "secret-token", redirect.URL, redirect.Client(), 0).Search()
 	assert.Error(t, err)
 	assert.Empty(t, leaked)
 }
