@@ -94,12 +94,14 @@ func createdResolved(days []time.Time, created []time.Time, resolved []time.Time
 }
 
 // GetCumulativeFlow counts a project's work by status category at the end of each of the last days, in days
-// offsetMinutes ahead of UTC. Only items of one type when given.
-func (s *Service) GetCumulativeFlow(ctx context.Context, projectID string, days int, typeID string, offsetMinutes int,
+// offsetMinutes ahead of UTC
+func (s *Service) GetCumulativeFlow(ctx context.Context, projectID string, filter thunderdome.ReportFilter,
+	offsetMinutes int,
 ) (*thunderdome.CumulativeFlow, error) {
 	ids, err := queryIDs(ctx, s.DB,
-		`SELECT id FROM thunderdome.project_item WHERE project_id = $1 AND ($2 = '' OR type_id::text = $2)`,
-		projectID, typeID,
+		`SELECT i.id FROM thunderdome.project_item i
+		WHERE i.project_id = $1 AND ($2 = '' OR i.type_id::text = $2) AND `+labeled("$3"),
+		projectID, filter.TypeID, filter.Label,
 	)
 	if err != nil {
 		return nil, err
@@ -116,7 +118,7 @@ func (s *Service) GetCumulativeFlow(ctx context.Context, projectID string, days 
 	}
 	zone := time.FixedZone("viewer", offsetMinutes*60)
 
-	return &thunderdome.CumulativeFlow{Days: cumulativeFlow(items, flowDays(days, now, zone), now)}, nil
+	return &thunderdome.CumulativeFlow{Days: cumulativeFlow(items, flowDays(filter.Days, now, zone), now)}, nil
 }
 
 // queryTimes reads the moments a query selects
@@ -144,8 +146,8 @@ func (s *Service) queryTimes(ctx context.Context, query string, args ...any) ([]
 
 // GetCreatedResolved counts the work items created and resolved on each of the last days, in days offsetMinutes ahead
 // of UTC. Resolving is a move into a done status that delivers the work, so an item reopened and finished again counts
-// again. Only items of one type when given.
-func (s *Service) GetCreatedResolved(ctx context.Context, projectID string, days int, typeID string,
+// again.
+func (s *Service) GetCreatedResolved(ctx context.Context, projectID string, filter thunderdome.ReportFilter,
 	offsetMinutes int,
 ) (*thunderdome.CreatedResolved, error) {
 	var now time.Time
@@ -153,13 +155,13 @@ func (s *Service) GetCreatedResolved(ctx context.Context, projectID string, days
 		return nil, fmt.Errorf("get report time error: %w", err)
 	}
 	zone := time.FixedZone("viewer", offsetMinutes*60)
-	period := flowDays(days, now, zone)
+	period := flowDays(filter.Days, now, zone)
 	since := period[0]
 
 	created, err := s.queryTimes(ctx,
-		`SELECT created_at FROM thunderdome.project_item
-		WHERE project_id = $1 AND created_at >= $2 AND ($3 = '' OR type_id::text = $3)`,
-		projectID, since, typeID,
+		`SELECT i.created_at FROM thunderdome.project_item i
+		WHERE i.project_id = $1 AND i.created_at >= $2 AND ($3 = '' OR i.type_id::text = $3) AND `+labeled("$4"),
+		projectID, since, filter.TypeID, filter.Label,
 	)
 	if err != nil {
 		return nil, err
@@ -170,8 +172,9 @@ func (s *Service) GetCreatedResolved(ctx context.Context, projectID string, days
 		LEFT JOIN thunderdome.item_status st ON st.id = (h.new_value->0->>'id')::uuid
 		WHERE i.project_id = $1 AND h.field = $2 AND h.created_at >= $3
 			AND h.new_value->0->>'category' = $4 AND COALESCE(h.old_value->0->>'category', '') <> $4
-			AND NOT COALESCE(st.not_delivered, false) AND ($5 = '' OR i.type_id::text = $5)`,
-		projectID, thunderdome.ItemHistoryStatus, since, thunderdome.ItemCategoryDone, typeID,
+			AND NOT COALESCE(st.not_delivered, false) AND ($5 = '' OR i.type_id::text = $5)
+			AND `+labeled("$6"),
+		projectID, thunderdome.ItemHistoryStatus, since, thunderdome.ItemCategoryDone, filter.TypeID, filter.Label,
 	)
 	if err != nil {
 		return nil, err

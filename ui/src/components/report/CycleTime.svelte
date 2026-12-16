@@ -1,8 +1,10 @@
 <script lang="ts">
   import { scaleLinear } from 'd3-scale';
+  import HollowButton from '../global/HollowButton.svelte';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { median, percentile, round, shortDate } from './figures';
+  import { average, median, percentile, round, shortDate } from './figures';
+  import { downloadReport, localDay } from './reportCsv';
   import type { CycleTimeItem } from '../../types/report';
 
   interface Props {
@@ -40,6 +42,27 @@
       .nice()
       .range([height - margin.bottom, margin.top]),
   );
+
+  function exportCsv() {
+    downloadReport('cycle-time', [
+      [
+        $LL.timesheetTicket(),
+        $LL.workItemTitle(),
+        $LL.reportFinished(),
+        $LL.reportCycle(),
+        $LL.reportLead(),
+        $LL.reportPoints(),
+      ],
+      ...items.map(item => [
+        item.itemKey,
+        item.title,
+        localDay(item.finishedAt),
+        item.cycleDays,
+        item.leadDays,
+        item.points,
+      ]),
+    ]);
+  }
 </script>
 
 <fieldset class="mb-3 flex flex-wrap items-center gap-3 text-sm">
@@ -57,7 +80,12 @@
 {#if measured.length === 0}
   <p class="py-4 text-gray-600 dark:text-gray-400">{$LL.reportNoCycle()}</p>
 {:else}
-  <dl class="mb-3 flex flex-wrap gap-6">
+  <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
+  <dl class="flex flex-wrap gap-6">
+    <div data-testid="cycle-average">
+      <dt class="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">{$LL.reportMean()}</dt>
+      <dd class="font-rajdhani text-2xl font-semibold">{$LL.reportDays({ value: round(average(taken)) })}</dd>
+    </div>
     <div data-testid="cycle-median">
       <dt class="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">{$LL.reportMedian()}</dt>
       <dd class="font-rajdhani text-2xl font-semibold">{$LL.reportDays({ value: round(middle) })}</dd>
@@ -71,6 +99,8 @@
       <dd class="font-rajdhani text-2xl font-semibold">{measured.length}</dd>
     </div>
   </dl>
+  <HollowButton onClick={exportCsv} testid="cycle-export">{$LL.timesheetExport()}</HollowButton>
+  </div>
 
   <!-- time runs left to right in either reading direction -->
   <svg viewBox="0 0 {width} {height}" class="w-full" role="img" aria-label={$LL.reportCycleTime()} dir="ltr">

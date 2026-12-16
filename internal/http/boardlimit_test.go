@@ -125,3 +125,14 @@ func TestBoardSettingsNormalize(t *testing.T) {
 	days++
 	assert.ErrorIs(t, settings.Normalize(), thunderdome.ErrBoardHideDoneInvalid)
 }
+
+func TestMoveToFullColumn(t *testing.T) {
+	s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop())}
+	rec := httptest.NewRecorder()
+
+	s.workItemFailure(rec, httptest.NewRequest(http.MethodPut, "/", nil), "move item",
+		&thunderdome.BoardColumnFullError{Board: "Red: ours", Limit: 3})
+
+	assert.Equal(t, http.StatusConflict, rec.Code)
+	assert.Contains(t, rec.Body.String(), "BOARD_COLUMN_FULL:3:Red: ours")
+}

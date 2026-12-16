@@ -320,11 +320,9 @@ func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.Cus
 	return strings.Join(append(terms, "i.rank", "i.id"), ", "), args, nil
 }
 
-// ListItems gets a page of a project's items in rank order unless the filter asks otherwise, without their
-// descriptions, along with the total count
-func (s *Service) ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int,
-	offset int,
-) ([]*thunderdome.Item, int, error) {
+// itemConditions is what the items of a project, as `i`, have to meet for a filter, and the arguments of that, the
+// project first. Custom fields are left to the caller, as they depend on those the project has.
+func itemConditions(projectID string, filter thunderdome.ItemFilter) ([]string, []any) {
 	archived := "i.archived_at IS NULL"
 	if filter.Archived {
 		archived = "i.archived_at IS NOT NULL"
@@ -409,6 +407,16 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		args = append(args, terms)
 		conditions = append(conditions, searchCondition(len(args)))
 	}
+
+	return conditions, args
+}
+
+// ListItems gets a page of a project's items in rank order unless the filter asks otherwise, without their
+// descriptions, along with the total count
+func (s *Service) ListItems(ctx context.Context, projectID string, filter thunderdome.ItemFilter, limit int,
+	offset int,
+) ([]*thunderdome.Item, int, error) {
+	conditions, args := itemConditions(projectID, filter)
 	var fields map[string]*thunderdome.CustomField
 	if needsCustomFields(filter) {
 		// only the fields a project has, which is none once its subscription has ended
@@ -815,6 +823,12 @@ func (s *Service) CreateItem(ctx context.Context, projectID string, userID strin
 		if err != nil {
 			return err
 		}
+		// work that just comes in takes the first status, and is not turned away for that being full
+		if input.StatusID != "" {
+			if err := s.checkBoardLimits(ctx, tx, projectID, itemID, ""); err != nil {
+				return err
+			}
+		}
 
 		if err := createTemplateChecklist(ctx, tx, projectID, itemID, input.TemplateID); err != nil {
 			return err
@@ -1172,6 +1186,9 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if values.statusID == stored.statusID {
 		return nil
 	}
+	if err := s.checkBoardLimits(ctx, tx, projectID, itemID, stored.statusID); err != nil {
+		return err
+	}
 
 	return s.closeParentIfDone(ctx, tx, projectID, itemID)
 }
@@ -1328,7 +1345,7 @@ func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string,
 			return err
 		}
 		if statusID != "" {
-			if err := s.setStatus(ctx, tx, projectID, itemID, userID, statusID); err != nil {
+			if err := s.setStatus(ctx, tx, projectID, itemID, userID, statusID, true); err != nil {
 				return err
 			}
 		}
@@ -1340,9 +1357,10 @@ func (s *Service) MoveItem(ctx context.Context, projectID string, itemID string,
 	})
 }
 
-// setStatus gives the item a status the project offers, or the one it already has
+// setStatus gives the item a status the project offers, or the one it already has. Only someone moving it is held to
+// the limits of the boards, what the project does on its own isn't stopped by a full column.
 func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
-	statusID string,
+	statusID string, keepLimits bool,
 ) error {
 	var current string
 	err := tx.QueryRowContext(ctx,
@@ -1382,6 +1400,11 @@ func (s *Service) setStatus(ctx context.Context, tx *sql.Tx, projectID string, i
 
 	if err := writeStatus(ctx, tx, projectID, itemID, userID, statusID); err != nil {
 		return err
+	}
+	if keepLimits {
+		if err := s.checkBoardLimits(ctx, tx, projectID, itemID, current); err != nil {
+			return err
+		}
 	}
 
 	return s.closeParentIfDone(ctx, tx, projectID, itemID)

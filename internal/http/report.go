@@ -1,9 +1,12 @@
 package http
 
 import (
+	"errors"
 	"net/http"
 	"slices"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -109,6 +112,7 @@ func (s *Service) handleGetProjectVelocity() http.HandlerFunc {
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
 //	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			label		query		string	false	"only items with this label, ignoring case"
 //	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.CycleTimeItem}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
@@ -120,19 +124,12 @@ func (s *Service) handleGetProjectCycleTime() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		days, ok := s.queryNumber(w, r, "days", 90, func(value int) bool {
-			return slices.Contains(thunderdome.CycleTimePeriods, value)
-		})
+		filter, ok := s.reportFilter(w, r)
 		if !ok {
 			return
 		}
-		typeID := r.URL.Query().Get("typeId")
-		if err := validate.Var(typeID, "omitempty,uuid"); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-			return
-		}
 
-		items, err := s.WorkItemDataSvc.ListCycleTimes(r.Context(), ids[0], days, typeID)
+		items, err := s.WorkItemDataSvc.ListCycleTimes(r.Context(), ids[0], filter)
 		if err != nil {
 			s.workItemFailure(w, r, "get cycle time", err)
 			return
@@ -222,21 +219,25 @@ func (s *Service) handleGetProjectTimesheet() http.HandlerFunc {
 	}
 }
 
-// reportPeriodAndType reads the days to look back over and the type to limit to, for the reports that follow the work
-func (s *Service) reportPeriodAndType(w http.ResponseWriter, r *http.Request) (days int, typeID string, ok bool) {
-	days, ok = s.queryNumber(w, r, "days", 90, func(value int) bool {
+// reportFilter reads the days to look back over, and the type and label to limit to, for the reports on the work
+func (s *Service) reportFilter(w http.ResponseWriter, r *http.Request) (thunderdome.ReportFilter, bool) {
+	days, ok := s.queryNumber(w, r, "days", 90, func(value int) bool {
 		return slices.Contains(thunderdome.CycleTimePeriods, value)
 	})
 	if !ok {
-		return 0, "", false
+		return thunderdome.ReportFilter{}, false
 	}
-	typeID = r.URL.Query().Get("typeId")
-	if err := validate.Var(typeID, "omitempty,uuid"); err != nil {
+	filter := thunderdome.ReportFilter{
+		Days: days, TypeID: r.URL.Query().Get("typeId"), Label: strings.TrimSpace(r.URL.Query().Get("label")),
+	}
+	if err := errors.Join(
+		validate.Var(filter.TypeID, "omitempty,uuid"), validate.Var(filter.Label, "max=255"),
+	); err != nil {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-		return 0, "", false
+		return thunderdome.ReportFilter{}, false
 	}
 
-	return days, typeID, true
+	return filter, true
 }
 
 // queryOffset reads the minutes the viewer's days are ahead of UTC
@@ -256,6 +257,7 @@ func (s *Service) queryOffset(w http.ResponseWriter, r *http.Request) (int, bool
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
 //	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			label		query		string	false	"only items with this label, ignoring case"
 //	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.CumulativeFlow}
 //	@Failure		400			{object}	standardJsonResponse{}
@@ -268,7 +270,7 @@ func (s *Service) handleGetProjectCumulativeFlow() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		days, typeID, ok := s.reportPeriodAndType(w, r)
+		filter, ok := s.reportFilter(w, r)
 		if !ok {
 			return
 		}
@@ -277,7 +279,7 @@ func (s *Service) handleGetProjectCumulativeFlow() http.HandlerFunc {
 			return
 		}
 
-		flow, err := s.WorkItemDataSvc.GetCumulativeFlow(r.Context(), ids[0], days, typeID, offset)
+		flow, err := s.WorkItemDataSvc.GetCumulativeFlow(r.Context(), ids[0], filter, offset)
 		if err != nil {
 			s.workItemFailure(w, r, "get cumulative flow", err)
 			return
@@ -297,6 +299,7 @@ func (s *Service) handleGetProjectCumulativeFlow() http.HandlerFunc {
 //	@Param			projectId	path		string	true	"the project ID"
 //	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
 //	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			label		query		string	false	"only items with this label, ignoring case"
 //	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
 //	@Success		200			{object}	standardJsonResponse{data=thunderdome.CreatedResolved}
 //	@Failure		400			{object}	standardJsonResponse{}
@@ -309,7 +312,7 @@ func (s *Service) handleGetProjectCreatedResolved() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		days, typeID, ok := s.reportPeriodAndType(w, r)
+		filter, ok := s.reportFilter(w, r)
 		if !ok {
 			return
 		}
@@ -318,7 +321,7 @@ func (s *Service) handleGetProjectCreatedResolved() http.HandlerFunc {
 			return
 		}
 
-		report, err := s.WorkItemDataSvc.GetCreatedResolved(r.Context(), ids[0], days, typeID, offset)
+		report, err := s.WorkItemDataSvc.GetCreatedResolved(r.Context(), ids[0], filter, offset)
 		if err != nil {
 			s.workItemFailure(w, r, "get created resolved", err)
 			return
@@ -362,5 +365,71 @@ func (s *Service) handleGetProjectReleaseBurnup() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, report, nil)
+	}
+}
+
+// handleGetProjectForecast says how likely work is to be finished
+//
+//	@Summary		Get Project Forecast
+//	@Description	get how many work items are likely to be finished by a date, or when a number of items are, at 50, 70,
+//	@Description	85 and 95% confidence. 10,000 futures are played out by drawing days at random from the last 30, 90 or
+//	@Description	180, each with the items that were delivered on it, starting tomorrow. Without a date or items it is
+//	@Description	for the open items. There are no levels when fewer than 5 items were delivered.
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
+//	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			label		query		string	false	"only items with this label, ignoring case"
+//	@Param			date		query		string	false	"how many are finished by this day, YYYY-MM-DD, after today and up to 730 days ahead"
+//	@Param			items		query		int		false	"when this many are finished, 1 to 10000"
+//	@Param			releaseId	query		string	false	"when the open items of this release are finished"
+//	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.Forecast}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/forecast [get]
+func (s *Service) handleGetProjectForecast() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		filter, ok := s.reportFilter(w, r)
+		if !ok {
+			return
+		}
+		offset, ok := s.queryOffset(w, r)
+		if !ok {
+			return
+		}
+		items, ok := s.queryNumber(w, r, "items", 0, func(value int) bool {
+			return value >= 1 && value <= thunderdome.ForecastMaxItems
+		})
+		if !ok {
+			return
+		}
+		input := thunderdome.ForecastInput{
+			ReportFilter: filter, Items: items, OffsetMinutes: offset,
+			Date: r.URL.Query().Get("date"), ReleaseID: r.URL.Query().Get("releaseId"),
+		}
+		if err := validate.Var(input.ReleaseID, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if _, err := time.Parse(time.DateOnly, input.Date); input.Date != "" && err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid date"))
+			return
+		}
+
+		forecast, err := s.WorkItemDataSvc.GetForecast(r.Context(), ids[0], input)
+		if err != nil {
+			s.workItemFailure(w, r, "get forecast", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, forecast, nil)
 	}
 }

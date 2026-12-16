@@ -54,6 +54,7 @@ type Board struct {
 	Filters           json.RawMessage `json:"filters" swaggertype:"object"`
 	ColumnMode        string          `json:"columnMode"`
 	HideDoneAfterDays int             `json:"hideDoneAfterDays"`
+	BlockFullColumns  bool            `json:"blockFullColumns"`
 	CreatedAt         time.Time       `json:"createdAt"`
 	UpdatedAt         time.Time       `json:"updatedAt"`
 }

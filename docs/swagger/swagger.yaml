@@ -3539,6 +3539,8 @@ definitions:
     type: object
   thunderdome.Board:
     properties:
+      blockFullColumns:
+        type: boolean
       columnMode:
         type: string
       createdAt:
@@ -3583,6 +3585,11 @@ definitions:
         items:
           type: string
         type: array
+      blockFullColumns:
+        description: |-
+          BlockFullColumns is whether a card can't be moved into a column that is at its limit. The limits are those of
+          the columns of ColumnMode. Nil leaves it as it is when saving.
+        type: boolean
       columnMode:
         description: ColumnMode is BoardColumnModeCategory or BoardColumnModeStatus
         type: string
@@ -4469,6 +4476,42 @@ definitions:
       inProgress:
         type: integer
       todo:
+        type: integer
+    type: object
+  thunderdome.Forecast:
+    properties:
+      date:
+        description: Date is the day asked about, empty when asking when
+        type: string
+      finished:
+        description: Finished is how many items were finished in the SampleDays it
+          goes by
+        type: integer
+      items:
+        description: Items is how many items are to be finished, 0 when asking about
+          a date
+        type: integer
+      levels:
+        description: |-
+          Levels has one of each of ForecastConfidences, empty when fewer than ForecastMinFinished items were finished or
+          there are none to finish
+        items:
+          $ref: '#/definitions/thunderdome.ForecastLevel'
+        type: array
+      sampleDays:
+        type: integer
+    type: object
+  thunderdome.ForecastLevel:
+    properties:
+      confidence:
+        description: Confidence is that share, a percentage
+        type: integer
+      date:
+        description: Date is the day the items are finished by, YYYY-MM-DD, empty
+          when it is more than ForecastMaxDays ahead
+        type: string
+      items:
+        description: Items is at least how many are finished
         type: integer
     type: object
   thunderdome.FoundItem:
@@ -43818,7 +43861,7 @@ paths:
       description: |-
         get the most cards each column of the project's board should hold, by column: todo, in_progress and
         done, or the ID of a status when the board has a column for each. A column without a limit is left out.
-        Limits warn on the board and never stop a card moving.
+        Limits warn on the board, and stop cards moving into a full column only when the board's settings say so.
       parameters:
       - description: the project ID
         in: path
@@ -43894,7 +43937,8 @@ paths:
     get:
       description: |-
         get how the project's board is laid out: with a column for each category of status or for each status,
-        how many days done cards stay on it, and the backlog statuses it leaves out
+        how many days done cards stay on it, the backlog statuses it leaves out, and whether cards can't be
+        moved into a column that is at its limit
       parameters:
       - description: the project ID
         in: path
@@ -43933,8 +43977,9 @@ paths:
         sets how the project's board is laid out, with the columnMode category or status. Limits of the
         columns of the other mode are kept. hideDoneAfterDays, 0 to 365 with 0 for never, is how long done
         cards stay on the board. backlogStatusIds are the To do statuses of work not yet committed to, which
-        the board leaves out; at least one To do status must not be among them. Either is left as it is when
-        not given. Project admins only.
+        the board leaves out; at least one To do status must not be among them. blockFullColumns refuses a
+        change of status that puts a card in a column at its limit, with BOARD_COLUMN_FULL:limit:board. Each is
+        left as it is when not given. Project admins only.
       parameters:
       - description: the project ID
         in: path
@@ -44467,6 +44512,10 @@ paths:
         in: query
         name: typeId
         type: string
+      - description: only items with this label, ignoring case
+        in: query
+        name: label
+        type: string
       - description: minutes the viewer's days are ahead of UTC
         in: query
         name: offset
@@ -44514,6 +44563,10 @@ paths:
       - description: only items of this type
         in: query
         name: typeId
+        type: string
+      - description: only items with this label, ignoring case
+        in: query
+        name: label
         type: string
       - description: minutes the viewer's days are ahead of UTC
         in: query
@@ -44755,6 +44808,10 @@ paths:
       - description: only items of this type
         in: query
         name: typeId
+        type: string
+      - description: only items with this label, ignoring case
+        in: query
+        name: label
         type: string
       produces:
       - application/json
@@ -45306,6 +45363,77 @@ paths:
       summary: Set Project Features
       tags:
       - project
+  /projects/{projectId}/forecast:
+    get:
+      description: |-
+        get how many work items are likely to be finished by a date, or when a number of items are, at 50, 70,
+        85 and 95% confidence. 10,000 futures are played out by drawing days at random from the last 30, 90 or
+        180, each with the items that were delivered on it, starting tomorrow. Without a date or items it is
+        for the open items. There are no levels when fewer than 5 items were delivered.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: how far back to look, 30, 90 (default) or 180
+        in: query
+        name: days
+        type: integer
+      - description: only items of this type
+        in: query
+        name: typeId
+        type: string
+      - description: only items with this label, ignoring case
+        in: query
+        name: label
+        type: string
+      - description: how many are finished by this day, YYYY-MM-DD, after today and
+          up to 730 days ahead
+        in: query
+        name: date
+        type: string
+      - description: when this many are finished, 1 to 10000
+        in: query
+        name: items
+        type: integer
+      - description: when the open items of this release are finished
+        in: query
+        name: releaseId
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Forecast'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Forecast
+      tags:
+      - report
   /projects/{projectId}/images:
     post:
       consumes:

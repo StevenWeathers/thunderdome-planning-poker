@@ -244,7 +244,7 @@ func (s *Service) moveByCodeRule(ctx context.Context, tx *sql.Tx, projectID stri
 	if _, err := tx.ExecContext(ctx, `SAVEPOINT code_status_rule`); err != nil {
 		return codeRuleUnchanged, fmt.Errorf("save code status rule point error: %w", err)
 	}
-	err := s.setStatus(ctx, tx, projectID, itemID, "", statusID)
+	err := s.setStatus(ctx, tx, projectID, itemID, "", statusID, false)
 	if err == nil {
 		if _, err := tx.ExecContext(ctx, `RELEASE SAVEPOINT code_status_rule`); err != nil {
 			return codeRuleUnchanged, fmt.Errorf("release code status rule point error: %w", err)

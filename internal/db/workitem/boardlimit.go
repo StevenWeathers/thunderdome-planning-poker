@@ -97,12 +97,13 @@ func (s *Service) GetBoardSettings(ctx context.Context, projectID string, boardI
 	}
 
 	var days int
+	var block bool
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT column_mode, hide_done_after_days FROM thunderdome.project_board WHERE id = $1`, id,
-	).Scan(&settings.ColumnMode, &days); err != nil {
+		`SELECT column_mode, hide_done_after_days, block_full_columns FROM thunderdome.project_board WHERE id = $1`, id,
+	).Scan(&settings.ColumnMode, &days, &block); err != nil {
 		return settings, fmt.Errorf("get board settings error: %w", err)
 	}
-	settings.HideDoneAfterDays = &days
+	settings.HideDoneAfterDays, settings.BlockFullColumns = &days, &block
 
 	settings.BacklogStatusIDs = make([]string, 0)
 	rows, err := s.DB.QueryContext(ctx,
@@ -143,9 +144,10 @@ func (s *Service) SetBoardSettings(ctx context.Context, projectID string, boardI
 
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.project_board SET column_mode = $2,
-				hide_done_after_days = COALESCE($3::int, hide_done_after_days), updated_at = NOW()
+				hide_done_after_days = COALESCE($3::int, hide_done_after_days),
+				block_full_columns = COALESCE($4::boolean, block_full_columns), updated_at = NOW()
 			WHERE id = $1`,
-			id, settings.ColumnMode, settings.HideDoneAfterDays); err != nil {
+			id, settings.ColumnMode, settings.HideDoneAfterDays, settings.BlockFullColumns); err != nil {
 			return fmt.Errorf("set board settings error: %w", err)
 		}
 

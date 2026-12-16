@@ -456,6 +456,8 @@ export type BoardSettings = {
   hideDoneAfterDays?: number;
   /** the To do statuses of work not yet committed to, which the board leaves out; left as they are when not sent */
   backlogStatusIds?: string[];
+  /** whether a card can't be moved into a column at its limit; left as it is when not sent */
+  blockFullColumns?: boolean;
 };
 
 /** how the board's cards are grouped into rows, empty for none */

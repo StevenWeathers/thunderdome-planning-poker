@@ -171,7 +171,7 @@
       notifications.danger($LL.sprintOtherActive());
     } else if (code === 'ITEM_LOCKED') {
       notifications.warning($LL.workItemInUse());
-    } else if (parseDefinitionUnmet(code)) {
+    } else if (parseDefinitionUnmet(code) || code.startsWith('BOARD_COLUMN_FULL:')) {
       notifications.danger(workflowErrorMessage(code, $LL));
     } else {
       notifications.danger(fallback);

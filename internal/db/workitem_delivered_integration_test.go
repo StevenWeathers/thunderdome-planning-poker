@@ -113,7 +113,7 @@ func TestWorkItemNotDelivered(t *testing.T) {
 	})
 
 	t.Run("cycle time leaves it out", func(t *testing.T) {
-		times, err := items.ListCycleTimes(ctx, f.teamProject, 30, "")
+		times, err := items.ListCycleTimes(ctx, f.teamProject, thunderdome.ReportFilter{Days: 30})
 		require.NoError(t, err)
 		require.Len(t, times, 1)
 		assert.Equal(t, delivered.ID, times[0].ID)

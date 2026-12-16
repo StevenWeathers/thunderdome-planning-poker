@@ -14,6 +14,8 @@ export type Board = {
   filters: Record<string, string> | null;
   columnMode: BoardColumnMode;
   hideDoneAfterDays: number;
+  /** whether a card can't be moved into a column at its limit */
+  blockFullColumns: boolean;
   createdAt: string;
   updatedAt: string;
 };

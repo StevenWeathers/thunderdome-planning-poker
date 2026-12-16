@@ -158,6 +158,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrRoadmapViewExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrRoadmapViewLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrRoadmapUpdateInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrForecastInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrReleaseNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrReleaseExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrReleaseInvalid, http.StatusBadRequest, EINVALID},
@@ -206,6 +207,11 @@ func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action
 	var unmet *thunderdome.DefinitionUnmetError
 	if errors.As(err, &unmet) {
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, unmet.Error()))
+		return
+	}
+	var full *thunderdome.BoardColumnFullError
+	if errors.As(err, &full) {
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, full.Error()))
 		return
 	}
 	for _, known := range workItemErrors {

@@ -155,7 +155,7 @@ func (s *Service) dropUnfinished(ctx context.Context, tx *sql.Tx, projectID stri
 		}
 
 		// refused before anything is written when the workflow doesn't allow it
-		err := s.setStatus(ctx, tx, projectID, c.ID, userID, statusID)
+		err := s.setStatus(ctx, tx, projectID, c.ID, userID, statusID, false)
 		var missing *thunderdome.ItemFieldsRequiredError
 		if errors.Is(err, thunderdome.ErrItemTransitionNotAllowed) || errors.Is(err, thunderdome.ErrDefinitionUnmet) ||
 			errors.As(err, &missing) {

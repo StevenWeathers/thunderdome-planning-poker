@@ -45,7 +45,18 @@ const createdResolved = {
     { date: '2027-03-02', created: 1, resolved: 2 },
   ],
 };
-const release = (id: string, name: string) => ({ id, name });
+const release = (id: string, name: string, releasedAt: string | null = null) => ({ id, name, releasedAt });
+const forecast = {
+  finished: 42,
+  sampleDays: 90,
+  date: '',
+  items: 12,
+  levels: [
+    { confidence: 50, date: '2027-03-20', items: 12 },
+    { confidence: 85, date: '2027-04-02', items: 12 },
+    { confidence: 95, date: '', items: 12 },
+  ],
+};
 const burnup = {
   targetDate: '2027-03-02',
   days: [
@@ -57,6 +68,8 @@ const burnup = {
 function setup({
   sprints = [sprint('s2', 'Sprint 2', 'active'), sprint('s1', 'Sprint 1', 'completed')] as any[],
   releases = [] as any[],
+  cycleItems = [finished('1', 4, 2), finished('2', 6, null), finished('3', 10, 8)] as any[],
+  forecasted = forecast as any,
 } = {}) {
   const xfetch = vi.fn((url: string) => {
     const responses: Record<string, any> = {
@@ -65,7 +78,7 @@ function setup({
         data: { types: [{ id: 't1', name: 'Feature', key: 'feature' }], statuses: [], priorities: [] },
       },
       '/api/projects/p1/assignable-users': { data: [] },
-      '/api/projects/p1/item-labels': { data: [] },
+      '/api/projects/p1/item-labels': { data: ['api'] },
       '/api/projects/p1/releases': { data: releases },
       '/api/projects/p1/sprints': { data: sprints },
       '/api/projects/p1/velocity': { data: sprints.length ? velocity : [] },
@@ -80,7 +93,9 @@ function setup({
     } else if (url.includes('/burnup?')) {
       body = { data: burnup };
     } else if (url.includes('/cycle-time?')) {
-      body = { data: sprints.length ? [finished('1', 4, 2), finished('2', 6, null), finished('3', 10, 8)] : [] };
+      body = { data: sprints.length ? cycleItems : [] };
+    } else if (url.includes('/forecast?')) {
+      body = { data: forecasted };
     }
 
     return Promise.resolve({ json: () => Promise.resolve(body) } as Response);
@@ -186,6 +201,84 @@ describe('ProjectReports', () => {
     await userEvent.selectOptions(page.getByRole('combobox', { name: 'Release' }), 'r2');
     await expect.element(page.getByRole('img', { name: 'Burnup of 2.0' })).toBeVisible();
     expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/releases/r2/burnup?offset=${offset}`);
+  });
+
+  it('averages the cycle time, and narrows the reports to a label', async () => {
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('cycle-average')).toHaveTextContent('5 days');
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'All labels' }), 'api');
+    expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/cycle-time?days=90&label=api');
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(expect.stringMatching(/\/forecast\?days=90&label=api&offset=/)),
+    );
+  });
+
+  it('marks the items outside the limits on the control chart', async () => {
+    const taken = [2, 3, 2, 3, 2, 3, 2, 30, 2, 3, 2, 3];
+    setup({ cycleItems: taken.map((days, index) => finished(String(index), days, days)) });
+
+    const section = page.getByTestId('report-control');
+    await expect.element(section.getByRole('img', { name: 'Control chart' })).toBeVisible();
+    await expect.element(page.getByTestId('control-outliers')).toHaveTextContent('1');
+    await expect.element(page.getByTestId('control-average')).toHaveTextContent('4.8 days');
+    expect(section.getByTestId('outlier').all()).toHaveLength(1);
+    await expect.element(section.getByTestId('outlier')).toHaveTextContent('APP-7: 30 (Outlier)');
+  });
+
+  it('shows no limits for too few items', async () => {
+    setup();
+
+    await expect.element(page.getByText('At least 5 items need a cycle time')).toBeVisible();
+    expect(page.getByTestId('control-upper').query()).toBeNull();
+  });
+
+  it('forecasts when the open items, a release or a number of items will be done', async () => {
+    const { xfetch } = setup({ releases: [release('r1', '1.0'), release('r0', '0.9', '2027-01-01T00:00:00Z')] });
+    const asked = (query: string) =>
+      vi.waitFor(() =>
+        expect(xfetch).toHaveBeenCalledWith(
+          `/api/projects/p1/forecast?days=90&${query}offset=${-new Date().getTimezoneOffset()}`,
+        ),
+      );
+
+    await expect.element(page.getByTestId('forecast-50')).toHaveTextContent('Mar 20, 2027');
+    await expect.element(page.getByTestId('forecast-95')).toHaveTextContent('More than 2 years away');
+    await expect.element(page.getByTestId('forecast-items')).toHaveTextContent('12 items to finish');
+    await expect.element(page.getByTestId('forecast-basis')).toHaveTextContent('42 items finished in the 90 days');
+    await asked('');
+
+    const items = page.getByRole('combobox', { name: 'Items to finish' });
+    expect(items.getByRole('option', { name: 'Release: 0.9' }).query()).toBeNull();
+    await userEvent.selectOptions(items, 'r1');
+    await asked('releaseId=r1&');
+
+    await userEvent.selectOptions(items, 'number');
+    await userEvent.fill(page.getByLabelText('Number of items'), '25');
+    await asked('items=25&');
+    await userEvent.fill(page.getByLabelText('Number of items'), '0');
+    await expect.element(page.getByText('Enter a whole number from 1 to 10000.')).toBeVisible();
+  });
+
+  it('forecasts how many items are done by a date', async () => {
+    const levels = [{ confidence: 85, date: '2027-03-20', items: 14 }];
+    const { xfetch } = setup({ forecasted: { ...forecast, items: 0, date: '2027-03-20', levels } });
+
+    await expect.element(page.getByTestId('report-forecast').getByText('There are no open items')).toBeVisible();
+    await userEvent.click(page.getByRole('radio', { name: 'How many by a date?' }));
+    // the answer to the other question is gone at once
+    expect(page.getByTestId('forecast-85').query()).toBeNull();
+    await expect.element(page.getByTestId('forecast-85')).toHaveTextContent('At least 14 items');
+    expect(xfetch).toHaveBeenLastCalledWith(expect.stringMatching(/\/forecast\?days=90&date=\d{4}-\d\d-\d\d&offset=/));
+
+    await userEvent.fill(page.getByLabelText('Finish by'), '2020-01-01');
+    await expect.element(page.getByText('Choose a day after today')).toBeVisible();
+    expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('2020-01-01'));
+  });
+
+  it('says when there is too little to forecast from, or nothing to finish', async () => {
+    setup({ forecasted: { ...forecast, finished: 2, levels: [] } });
+    await expect.element(page.getByText('At least 5 items have to be finished')).toBeVisible();
   });
 
   it('says when there is no release to follow', async () => {

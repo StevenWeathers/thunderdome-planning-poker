@@ -196,6 +196,10 @@ export function workflowErrorMessage(code: string, LL: TranslationFunctions): st
   if (code === 'ITEM_LOCKED') {
     return LL.workItemInUse();
   }
+  const full = /^BOARD_COLUMN_FULL:(\d+):(.*)$/s.exec(code);
+  if (full) {
+    return LL.workItemBoardColumnFull({ limit: Number(full[1]), board: full[2] });
+  }
   if (code.startsWith('ITEM_FIELDS_REQUIRED:')) {
     const required = code.slice('ITEM_FIELDS_REQUIRED:'.length).split(',');
     const fields = required
