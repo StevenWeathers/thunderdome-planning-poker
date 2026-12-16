@@ -3,6 +3,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { filtersOfView, sameFilters, setFilters, type ItemFilterName, type ItemFilterValues } from './itemFilters';
@@ -26,9 +27,11 @@
     layout?: ItemLayout;
     /** a chosen view brings its layout, before the filters are applied */
     onApplyLayout?: (layout: ItemLayout) => void;
+    /** project admins share views with the project, and change the shared ones */
+    canShare?: boolean;
   }
 
-  let { filters, projectPrefix, xfetch, notifications, onApply, fields, layout, onApplyLayout }: Props = $props();
+  let { filters, projectPrefix, xfetch, notifications, onApply, fields, layout, onApplyLayout, canShare = false }: Props = $props();
 
   const maxName = 60;
 
@@ -38,6 +41,7 @@
   let naming = $state(false);
   let name = $state('');
   let saving = $state(false);
+  let shareNew = $state(false);
   let removing = $state(false);
 
   const url = $derived(`${projectPrefix}/item-views`);
@@ -50,6 +54,10 @@
   // the select shows the view whose filters are set, whichever way they got set
   const shown = $derived(views.find(matches));
   const changed = $derived(current !== undefined && !matches(current));
+  // a shared view is changed by the project's admins, a personal one by the person who saved it
+  const editable = $derived(current !== undefined && (!current.shared || canShare));
+  const personalViews = $derived(views.filter(view => !view.shared));
+  const sharedViews = $derived(views.filter(view => view.shared));
 
   function getViews() {
     xfetch(url)
@@ -74,17 +82,22 @@
 
   function startNaming() {
     name = '';
+    shareNew = false;
     naming = true;
   }
 
-  async function failed(error: unknown, fallback: string) {
+  async function failed(error: unknown, fallback: string, shared = false) {
     const code = await apiErrorCode(error);
     notifications.danger(
       code === 'ITEM_VIEW_EXISTS'
-        ? $LL.workItemViewExists()
+        ? shared
+          ? $LL.workItemViewSharedExists()
+          : $LL.workItemViewExists()
         : code === 'ITEM_VIEW_LIMIT_REACHED'
           ? $LL.workItemViewLimit()
-          : fallback,
+          : code === 'ITEM_VIEW_SHARED_LIMIT_REACHED'
+            ? $LL.workItemViewSharedLimit()
+            : fallback,
     );
   }
 
@@ -96,7 +109,7 @@
     }
     saving = true;
 
-    xfetch(url, { method: 'POST', body: { name: trimmed, filters: saveable } })
+    xfetch(url, { method: 'POST', body: { name: trimmed, shared: canShare && shareNew, filters: saveable } })
       .then(res => res.json())
       .then(result => {
         naming = false;
@@ -104,29 +117,46 @@
         notifications.success($LL.workItemViewSaved());
         getViews();
       })
-      .catch(error => failed(error, $LL.workItemViewSaveError()))
+      .catch(error => failed(error, $LL.workItemViewSaveError(), canShare && shareNew))
       .finally(() => (saving = false));
   }
 
   function update() {
-    if (saving || !current) {
+    if (saving || !current || !editable) {
       return;
     }
     saving = true;
 
-    xfetch(`${url}/${current.id}`, { method: 'PUT', body: { name: current.name, filters: saveable } })
+    xfetch(`${url}/${current.id}`, { method: 'PUT', body: { name: current.name, shared: current.shared, filters: saveable } })
       .then(() => {
         notifications.success($LL.workItemViewUpdated());
         getViews();
       })
-      .catch(error => failed(error, $LL.workItemViewSaveError()))
+      .catch(error => failed(error, $LL.workItemViewSaveError(), current?.shared))
+      .finally(() => (saving = false));
+  }
+
+  // sharing keeps the view as it was saved, whatever the page shows now
+  function toggleShared() {
+    const view = current;
+    if (saving || !view || !canShare) {
+      return;
+    }
+    saving = true;
+
+    xfetch(`${url}/${view.id}`, { method: 'PUT', body: { name: view.name, shared: !view.shared, filters: view.filters } })
+      .then(() => {
+        notifications.success(view.shared ? $LL.workItemViewUnshareDone() : $LL.workItemViewShareDone());
+        getViews();
+      })
+      .catch(error => failed(error, $LL.workItemViewSaveError(), !view.shared))
       .finally(() => (saving = false));
   }
 
   function remove() {
     const view = current;
     removing = false;
-    if (!view) {
+    if (!view || !editable) {
       return;
     }
 
@@ -150,9 +180,22 @@
         data-testid="item-views-select"
       >
         <option value="">{$LL.workItemViews()}</option>
-        {#each views as view (view.id)}
-          <option value={view.id}>{view.name}</option>
-        {/each}
+        {#if sharedViews.length}
+          <optgroup label={$LL.workItemViewsShared()}>
+            {#each sharedViews as view (view.id)}
+              <option value={view.id}>{view.name}</option>
+            {/each}
+          </optgroup>
+          <optgroup label={$LL.workItemViewsPersonal()}>
+            {#each personalViews as view (view.id)}
+              <option value={view.id}>{view.name}</option>
+            {/each}
+          </optgroup>
+        {:else}
+          {#each views as view (view.id)}
+            <option value={view.id}>{view.name}</option>
+          {/each}
+        {/if}
       </SelectInput>
     </div>
   {/if}
@@ -167,6 +210,11 @@
         required
         data-testid="item-view-name"
       />
+      {#if canShare}
+        <span title={$LL.workItemViewShareHint()}>
+          <Checkbox bind:checked={shareNew} label={$LL.workItemViewShare()} id="item-view-share" />
+        </span>
+      {/if}
       <SolidButton type="submit" disabled={saving || name.trim() === ''} testid="item-view-save">
         {$LL.save()}
       </SolidButton>
@@ -176,12 +224,17 @@
     {#if filtered && !shown}
       <HollowButton color="blue" onClick={startNaming} testid="item-view-new">{$LL.workItemViewSave()}</HollowButton>
     {/if}
-    {#if changed}
+    {#if changed && editable}
       <HollowButton color="blue" onClick={update} disabled={saving} testid="item-view-update">
         {$LL.workItemViewUpdate()}
       </HollowButton>
     {/if}
-    {#if current}
+    {#if current && canShare}
+      <HollowButton color="blue" onClick={toggleShared} disabled={saving} testid="item-view-share-toggle">
+        {current.shared ? $LL.workItemViewUnshare() : $LL.workItemViewShare()}
+      </HollowButton>
+    {/if}
+    {#if current && editable}
       <HollowButton color="red" onClick={() => (removing = true)} testid="item-view-delete">
         {$LL.workItemViewDelete()}
       </HollowButton>
@@ -189,7 +242,7 @@
   {/if}
 </div>
 
-{#if removing && current}
+{#if removing && current && editable}
   <DeleteConfirmation
     toggleDelete={() => (removing = false)}
     handleDelete={remove}

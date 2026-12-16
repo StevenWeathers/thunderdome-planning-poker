@@ -253,7 +253,7 @@ what to keep in mind before connecting an agent.
 ### Connections (premium only)
 
 Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
-GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Notion, Confluence Cloud and Confluence Data Center are supported.
+GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Azure DevOps, Notion, Confluence Cloud and Confluence Data Center are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -284,6 +284,9 @@ still delete your connections after a subscription ends.
 - **Asana:** a personal access token, which you make in Asana under **My apps**, **Developer console**, **Create new
   token**. There is no address to give, as Asana is only served from `app.asana.com`, and the token is never sent
   anywhere else. Asana connections only read, and can read what you can see in Asana.
+- **Azure DevOps:** the address of your organization, such as `https://dev.azure.com/yourorganization`, or of an Azure
+  DevOps Server collection, and a personal access token that you make in Azure DevOps under **User settings**,
+  **Personal access tokens**, with **Work Items (Read)**. Azure DevOps connections only read.
 - **Notion:** the token of an internal integration, which you make in Notion under **Settings**, **Connections**, **Develop
   or manage integrations**. Share the pages to import with the integration there. There is no address to give, as Notion
   is only served from `api.notion.com`, and the token is never sent anywhere else. Notion connections only read, and are
@@ -296,7 +299,7 @@ still delete your connections after a subscription ends.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
 a Jira, Linear, GitHub or GitLab connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
-to Jira, Linear, GitHub and GitLab, and not to Forgejo, Trello or Asana.
+to Jira, Linear, GitHub and GitLab, and not to Forgejo, Trello, Asana or Azure DevOps.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -2363,7 +2366,12 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   shares the view and reloading keeps it. **Save view** names the filters that are set, and the **Saved views** box
   applies one again, in any project page that has the filters. **Update view** replaces a saved view with the filters
   set now, and **Delete view** removes it. Saved views are your own, up to 50 in each project, and viewers of a
-  project have theirs too.
+  project have theirs too. A project admin ticks **Share with the project** when saving a view, or uses **Share with
+  the project** on a saved one, and everyone who can open the project then sees it under **Shared with the project** in
+  **Saved views**. Anyone can open a shared view and change the filters for themselves, and only project admins update,
+  stop sharing or delete it. A project shares up to 50 views, apart from each person's own. Shared views go into
+  project templates and the project export, with the filters that fit another project: those that name people,
+  sprints, releases, parent items or custom fields are left out. The API takes `shared` on the item view endpoints.
 - The work item list has a **Query** box for what the filters can't say, written like
   `type in (Bug, Story) AND priority = High AND (assignee = me() OR reporter = me()) AND updated >= -7d ORDER BY
   priority DESC, updated DESC`. It narrows the list beside the filters, which keep working, and **Save view** keeps it
@@ -2755,7 +2763,7 @@ What the import makes:
   50, or when what arrived isn't what its name says. A file Jira won't give is counted as failed. If your connection stops
   working meanwhile, the work items stay and the rest of the files are counted as failed. Files that were copied are
   not copied again when the project is imported again.
-- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards and Asana tasks, and any column of a CSV file
+- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards, Asana tasks and Azure DevOps work items, and any column of a CSV file
   that isn't one of an issue's own, are listed in the match step. Each can go to a custom field of the project, or be
   left out. Those who can make entries can choose **Make a text field named ...**, which makes a field of the project.
   Values are read as the field holds them: numbers may have thousands commas, dates are taken from the day, a choice is
@@ -2879,6 +2887,49 @@ A task is imported into the project chosen, and its other Asana projects aren't 
 followers aren't imported. Milestones are work items, not releases. Asana limits how many requests are made in a minute,
 so a large project is read slowly, waiting and carrying on when Asana asks for it. Asana's pictures stop working after a
 while, so they aren't copied. Importing the same project again adds only the tasks that are new.
+
+#### Import an Azure DevOps project
+
+Copy the work items of an Azure DevOps Boards project with an [Azure DevOps connection](#connections-premium-only). It
+goes on from step 2 above, needs the project's owner to be subscribed, and notifies nobody. Choose **Azure DevOps
+connection** as the source, then the connection and a project, or one area of a project, such as a team's. Up to 10,000
+work items are imported.
+
+| Azure DevOps                                               | Becomes                                                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Work item                                                  | a work item, with its ID as its key and its link as the external reference                                                      |
+| Work item type                                             | a type, which you match in step 2. **Task** is taken for the lowest level, and **Epic** for the highest.                         |
+| State                                                      | a status, which you match in step 2. The state's category, and not its name, says if it is to do, in progress or done.           |
+| Removed state                                              | a done status, which isn't counted as delivered                                                                                 |
+| Priority (1 to 4)                                          | a priority named **Priority 1** to **Priority 4**, which you match in step 2                                                      |
+| Story Points, Effort or Size                               | story points                                                                                                                    |
+| Description, Acceptance Criteria, Repro Steps              | the description, sanitized, each under a heading when there is more than one                                                     |
+| Assigned To, Created By                                    | the assignee and reporter, matched by email in step 3                                                                            |
+| Tags                                                       | labels                                                                                                                          |
+| Area path                                                  | a label of the path under the project, as there are no components                                                                |
+| Iteration path                                             | a sprint, with the iteration's dates. Iterations that have ended are completed.                                                  |
+| Parent                                                     | the parent, where the levels of the types allow it, otherwise a related link                                                      |
+| Related, predecessor and successor, duplicate links        | relates to, blocks and duplicates links                                                                                          |
+| Hyperlinks                                                 | web links                                                                                                                       |
+| Comments                                                   | comments with their authors and times                                                                                           |
+| Attachments, and pictures in descriptions and comments     | copied where the server keeps files, with the same limits as from Jira. Pictures held elsewhere become links.                    |
+| Custom fields, severity, risk, business value, Original Estimate, Completed Work and Remaining Work | matched by name in step 2 to the project's [custom fields](#custom-fields), as for Trello |
+
+Azure DevOps commonly has four levels (Epic, Feature, User Story or Product Backlog Item, Task) and a project has three
+(epic, item, sub-item). Match the types to the levels you want. A work item whose parent is not one level above it keeps
+the parent as a related link, and the preview says how many. Work items are only
+linked to a parent that is in the import.
+
+Teams have their own iterations in Azure DevOps, but iterations are read from the project, whichever team uses them. Where
+iterations that are running overlap, the one that started last stays running. A release field such as Target Version isn't
+imported as a release. Test cases, test plans, pull requests, builds and commits aren't imported.
+
+The address of a connection is the one of your organization, such as `https://dev.azure.com/yourorganization`, or of the
+collection of an Azure DevOps Server, such as `https://tfs.example.com/tfs/DefaultCollection`, which needs version 2022
+or later. The personal access token only needs **Work Items (Read)**. The original estimate and completed work are given
+as values for custom fields, as work items don't track time yet. Azure DevOps limits how many requests a person makes, so a
+large project is read slowly, waiting and carrying on when it asks for it. If Azure DevOps refuses to list a very large project, it can be
+imported one area at a time. Importing the same project again adds only the work items that are new.
 
 ### My Work and Search
 
@@ -3210,6 +3261,49 @@ organization's other premium features. Deleting and unlinking are always allowed
 ![Objectives as a tree with progress](img/objectives-list.png)
 
 ![An objective with its key results, linked work and check-ins](img/objectives-detail.png)
+
+### Initiatives and quarterly planning
+
+An **initiative** groups epics and work items from several projects into one effort of an organization, department or
+team, with an owner, dates and a status. It is under **Initiatives** in the navigation of an organization or team (for a
+department, on its page). Reading is free. Creating and changing initiatives, the work they group and where it is
+placed needs a subscription, where subscriptions are turned on, as for a team's or organization's other premium
+features. Deleting and removing work are always allowed.
+
+- An initiative belongs to one organization, department or team. Its admins create, change and delete initiatives, add
+  the work and place it on the planning board. Members read. The **owner**, who has to be a member of the scope, is the
+  person accountable.
+- An initiative has a title, description, owner, **Start date** and **End date**, and a **Status** of **Planned**,
+  **On track**, **At risk**, **Off track** or **Done**. You set the status yourself.
+- **Add work** finds epics and work items by their title or key in the projects of the scope, so an organization's
+  initiative can group work from its projects and its teams' projects, whatever project they are in. An initiative groups
+  up to 200 epics and work items, and you only find what you can open yourself.
+- **Progress** is the share of the grouped work that is done: an epic stands for the work under it, or for itself when it
+  has none. Archived items and those marked not delivered aren't counted.
+- Work in projects you can't open isn't listed. It is shown as a count, such as "Items in projects you can't open,
+  counted in the progress only: 2", but still counts in the progress, so that everyone sees the same number.
+- The page has three views: the **List**, which can be filtered by quarter, owner and status, the **Planning board**,
+  and the **Roadmap**.
+
+**Planning board.** Choose a quarter to see a column for each team of the scope that you can open. An initiative is in a
+team's column when you **Place in a team's column**, from the list of those **Not placed yet**, or when work of the
+initiative is placed in that column from the initiative's page, with the **Column** next to the work. Each column shows
+how many points are planned in it, which are the story points of the work placed there, against the team's **capacity**,
+which is the points entered for the sprints of that team that overlap the quarter (see
+[Sprint capacity](#sprint-capacity)), after each person's allocation. A column with more planned than its capacity says
+so. Teams without capacity entered show only what is planned. Taking an initiative out of a column also takes its work
+out of it.
+
+**Roadmap.** The initiatives of the list, with the filters set there, are drawn as bars by their dates on one timeline,
+shaded by progress and colored by status. A bar opens the initiative.
+
+![Initiatives with progress and status](img/initiatives-list.png)
+
+![Planning board with a column and capacity per team](img/initiatives-plan.png)
+
+![Roadmap by initiative](img/initiatives-roadmap.png)
+
+![An initiative with work from several projects, placed in team columns](img/initiatives-detail.png)
 
 ### Watching and Notifications
 

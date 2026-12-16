@@ -59,11 +59,20 @@ type notification struct {
 }
 
 // Bus implements wshub.Bus
+// Option changes how the bus is made
+type Option func(*Bus)
+
+// WithOnReconnect calls f each time the listening connection is lost and made again
+func WithOnReconnect(f func()) Option {
+	return func(b *Bus) { b.onReconnect = f }
+}
+
 type Bus struct {
-	db     *sql.DB
-	config *pgx.ConnConfig
-	logger *otelzap.Logger
-	id     string
+	db          *sql.DB
+	onReconnect func()
+	config      *pgx.ConnConfig
+	logger      *otelzap.Logger
+	id          string
 	// local holds the subscribers on this node and delivers to them
 	local *wshub.MemoryBus
 
@@ -77,7 +86,7 @@ var _ wshub.Bus = (*Bus)(nil)
 
 // New starts a bus that listens through a connection of its own made from dsn, and publishes through db. It returns
 // once it listens, and fails if it can't within a few seconds.
-func New(ctx context.Context, dsn string, db *sql.DB, logger *otelzap.Logger) (*Bus, error) {
+func New(ctx context.Context, dsn string, db *sql.DB, logger *otelzap.Logger, options ...Option) (*Bus, error) {
 	config, err := pgx.ParseConfig(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("parse websocket bus dsn: %w", err)
@@ -92,6 +101,9 @@ func New(ctx context.Context, dsn string, db *sql.DB, logger *otelzap.Logger) (*
 	ctx, cancel := context.WithCancel(ctx)
 	b := &Bus{
 		db: db, config: config, logger: logger, id: uuid.NewString(), local: wshub.NewMemoryBus(), cancel: cancel,
+	}
+	for _, option := range options {
+		option(b)
 	}
 	b.wg.Add(2)
 	go b.listen(ctx)
@@ -199,7 +211,9 @@ func (b *Bus) listenOnce(ctx context.Context, lost *bool) (connected bool, err e
 		return false, err
 	}
 	if *lost {
-		wshub.RecordReconnect()
+		if b.onReconnect != nil {
+			b.onReconnect()
+		}
 		*lost = false
 	}
 	b.listening.Store(true)

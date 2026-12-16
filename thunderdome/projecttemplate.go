@@ -82,6 +82,8 @@ type ProjectTemplateContent struct {
 	Automation       TemplateAutomation     `json:"automation"`
 	Labels           []ProjectLabelInput    `json:"labels"`
 	ItemTemplates    []TemplateItemTemplate `json:"itemTemplates"`
+	// SharedViews are the project's shared saved views, with the filters that fit another project
+	SharedViews []TemplateView `json:"sharedViews"`
 	// The entries the project made for itself
 	Types      []TemplateLookup `json:"types"`
 	Statuses   []TemplateLookup `json:"statuses"`
@@ -144,6 +146,12 @@ type TemplateTransition struct {
 type TemplateRequirement struct {
 	Status string   `json:"status"`
 	Fields []string `json:"fields"`
+}
+
+// TemplateView is a shared saved view. Its type, status and priority filters hold the keys of the entries.
+type TemplateView struct {
+	Name    string            `json:"name"`
+	Filters map[string]string `json:"filters"`
 }
 
 // TemplateItemTemplate is an item template of the project, which refers to its type and priority by key

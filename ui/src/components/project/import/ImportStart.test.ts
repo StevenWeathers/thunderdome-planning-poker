@@ -269,3 +269,38 @@ describe('ImportStart from Asana', () => {
     });
   });
 });
+
+describe('ImportStart from Azure DevOps', () => {
+  it('offers Azure DevOps connections, with the areas of a project, and starts reading the one chosen', async () => {
+    const list = [...connections, { id: 'd1', provider: 'azure_devops', name: 'Boards', status: 'ok' }];
+    const { xfetch, onstarted } = setup(
+      {
+        [`GET ${base}/d1/projects?query=`]: () =>
+          json([
+            { key: 'Web', name: 'Web' },
+            { key: 'Web\\Checkout', name: 'Web / Checkout' },
+          ]),
+      },
+      list,
+    );
+
+    await userEvent.click(page.getByRole('radio', { name: 'Azure DevOps connection' }));
+
+    await expect
+      .element(page.getByText('Copy the work items of an Azure DevOps project', { exact: false }))
+      .toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Work' }).query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText('Connection', { exact: true }), 'd1');
+    await expect.element(page.getByRole('option', { name: 'Web / Checkout', exact: true })).toBeInTheDocument();
+    await userEvent.selectOptions(
+      page.getByLabelText('Azure DevOps project or area', { exact: true }),
+      'Web\\Checkout',
+    );
+    await userEvent.click(page.getByTestId('import-read'));
+
+    await vi.waitFor(() => expect(onstarted).toHaveBeenCalled());
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/imports', {
+      body: { connectionId: 'd1', containerKey: 'Web\\Checkout' },
+    });
+  });
+});

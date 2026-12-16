@@ -1264,6 +1264,52 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/objectives",
 			a.userOnly(a.projectReaderOnly(a.handleGetProjectItemObjectives())))
 
+		// The initiatives and planning board of an organization, department and team (on each of its paths). Everyone who
+		// can see the owner reads them and its admins change them, which needs a subscription where the instance asks for
+		// one, as reading what a subscription made does not.
+		initiativeRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
+			admin func(http.HandlerFunc) http.HandlerFunc, paid func(http.HandlerFunc) http.HandlerFunc,
+		) {
+			router.Handle("GET "+path, read(a.handleGetInitiatives(pathName)))
+			router.Handle("POST "+path, paid(a.handleInitiativeCreate(pathName)))
+			router.Handle("GET "+path+"/{initiativeId}", read(a.handleGetInitiative(pathName)))
+			router.Handle("PUT "+path+"/{initiativeId}", paid(a.handleInitiativeUpdate(pathName)))
+			router.Handle("DELETE "+path+"/{initiativeId}", admin(a.handleInitiativeDelete(pathName)))
+			router.Handle("GET "+path+"/{initiativeId}/candidates", admin(a.handleGetInitiativeCandidates(pathName)))
+			router.Handle("POST "+path+"/{initiativeId}/items", paid(a.handleInitiativeItemAdd(pathName)))
+			router.Handle("PUT "+path+"/{initiativeId}/items/{itemId}", paid(a.handleInitiativeItemPlace(pathName)))
+			router.Handle("DELETE "+path+"/{initiativeId}/items/{itemId}", admin(a.handleInitiativeItemRemove(pathName)))
+			router.Handle("PUT "+path+"/{initiativeId}/teams/{planTeamId}", paid(a.handleInitiativeTeamPlace(pathName)))
+			router.Handle("DELETE "+path+"/{initiativeId}/teams/{planTeamId}", admin(a.handleInitiativeTeamRemove(pathName)))
+		}
+		initiativePlanRoute := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc) {
+			router.Handle("GET "+path, read(a.handleGetInitiativePlan(pathName)))
+		}
+		initiativeRoutes(prefix+"/api/organizations/{orgId}/initiatives", "orgId", orgObjectiveRead,
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(h))) })
+		initiativePlanRoute(prefix+"/api/organizations/{orgId}/initiative-plan", "orgId", orgObjectiveRead)
+		initiativeRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/initiatives", "departmentId",
+			departmentObjectiveRead,
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc {
+				return a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(h)))
+			})
+		initiativePlanRoute(prefix+"/api/organizations/{orgId}/departments/{departmentId}/initiative-plan",
+			"departmentId", departmentObjectiveRead)
+		for _, teamPath := range []string{
+			"/api/teams/{teamId}",
+			"/api/organizations/{orgId}/teams/{teamId}",
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+		} {
+			initiativeRoutes(prefix+teamPath+"/initiatives", "teamId", teamObjectiveRead,
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) },
+				func(h http.HandlerFunc) http.HandlerFunc {
+					return a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(h))))
+				})
+			initiativePlanRoute(prefix+teamPath+"/initiative-plan", "teamId", teamObjectiveRead)
+		}
+
 		// Work item types, statuses and priorities
 		orgPath := prefix + "/api/organizations/{orgId}"
 		deptPath := orgPath + "/departments/{departmentId}"
@@ -1914,7 +1960,7 @@ func (s *Service) handleReadyCheck() http.HandlerFunc {
 
 		ctx, cancel := context.WithTimeout(r.Context(), readyTimeout)
 		defer cancel()
-		stats := wshub.ReadStats()
+		stats := s.WsCluster.Stats()
 		out := response{Status: "ok", Bus: "ok", Stats: &stats}
 		code := http.StatusOK
 		if err := s.WsCluster.Ping(ctx); err != nil {

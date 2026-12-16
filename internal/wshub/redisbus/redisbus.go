@@ -43,6 +43,8 @@ const (
 
 // Config is how the bus connects. Give a URL for a single server, Sentinel for one it manages, or Cluster.
 type Config struct {
+	// OnReconnect is called each time the connection to the server is lost and made again
+	OnReconnect func()
 	// URL is a single server, redis://[user:password@]host:port/db, or rediss:// for TLS. Valkey uses the same.
 	URL string
 	// Sentinel finds the master through Sentinel
@@ -169,11 +171,12 @@ type followed struct {
 
 // Bus implements wshub.Bus
 type Bus struct {
-	client  redis.UniversalClient
-	cluster bool
-	logger  *otelzap.Logger
-	prefix  string
-	id      string
+	client      redis.UniversalClient
+	onReconnect func()
+	cluster     bool
+	logger      *otelzap.Logger
+	prefix      string
+	id          string
 	// local holds the subscribers on this node and delivers to them
 	local *wshub.MemoryBus
 	ctx   context.Context
@@ -211,7 +214,7 @@ func New(ctx context.Context, config Config, logger *otelzap.Logger) (*Bus, erro
 	}
 
 	b := &Bus{
-		client: client, cluster: cluster, logger: logger, prefix: strings.Trim(config.Prefix, ":"), id: uuid.NewString(),
+		client: client, cluster: cluster, logger: logger, onReconnect: config.OnReconnect, prefix: strings.Trim(config.Prefix, ":"), id: uuid.NewString(),
 		local: wshub.NewMemoryBus(), rooms: make(map[[2]string]*followed), byChannel: make(map[string]*followed),
 	}
 	if b.prefix == "" {
@@ -257,7 +260,9 @@ func (b *Bus) receive(ctx context.Context, s *stream) {
 			if ctx.Err() != nil {
 				return
 			}
-			wshub.RecordReconnect()
+			if b.onReconnect != nil {
+				b.onReconnect()
+			}
 			b.logger.Warn("websocket bus connection to Redis lost, trying again", zap.Error(err), zap.Duration("in", backoff))
 			select {
 			case <-ctx.Done():

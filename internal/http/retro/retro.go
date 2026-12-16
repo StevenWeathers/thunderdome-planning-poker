@@ -2,6 +2,7 @@ package retro
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -131,6 +132,13 @@ func New(
 		EmailService:          emailService,
 	}
 
+	facilitators := wshub.Facilitation{
+		Event: "facilitators_updated", WrongCode: errors.New("INCORRECT_FACILITATOR_CODE"),
+		Add:    func(id string, userID string) (any, error) { return s.RetroService.RetroFacilitatorAdd(id, userID) },
+		Remove: func(id string, userID string) (any, error) { return s.RetroService.RetroFacilitatorRemove(id, userID) },
+		Code:   s.RetroService.GetRetroFacilitatorCode,
+	}
+
 	s.hub = wshub.NewHub(logger, wshub.RoomType{
 		Config: config.Room("retro").ReportingEventErrors(),
 		Events: map[string]wshub.Handler{
@@ -172,9 +180,9 @@ func New(
 			"icebreaker_show":              s.ShowIcebreaker,
 			"group_discussed":              s.GroupDiscussed,
 			"phase_all_ready":              s.PhaseAllReady,
-			"add_facilitator":              s.FacilitatorAdd,
-			"remove_facilitator":           s.FacilitatorRemove,
-			"self_facilitator":             s.FacilitatorSelf,
+			"add_facilitator":              facilitators.Promote,
+			"remove_facilitator":           facilitators.Demote,
+			"self_facilitator":             facilitators.PromoteSelf,
 			"edit_retro":                   s.EditRetro,
 			"concede_retro":                s.Delete,
 			"abandon_retro":                s.Abandon,

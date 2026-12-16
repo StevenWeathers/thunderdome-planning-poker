@@ -73,54 +73,6 @@ func (s *Service) UserVoteRetract(ctx context.Context, pokerID string, userID st
 	return nil, msg, nil, false
 }
 
-// UserPromote handles promoting a user to a facilitator
-func (s *Service) UserPromote(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
-	leaders, err := s.PokerService.AddFacilitator(pokerID, eventValue)
-	if err != nil {
-		return nil, nil, err, false
-	}
-	leadersJson, _ := json.Marshal(leaders)
-
-	msg := wshub.CreateSocketEvent("leaders_updated", string(leadersJson), "")
-
-	return nil, msg, nil, false
-}
-
-// UserDemote handles demoting a user from a facilitator
-func (s *Service) UserDemote(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
-	leaders, err := s.PokerService.RemoveFacilitator(pokerID, eventValue)
-	if err != nil {
-		return nil, nil, err, false
-	}
-	leadersJson, _ := json.Marshal(leaders)
-
-	msg := wshub.CreateSocketEvent("leaders_updated", string(leadersJson), "")
-
-	return nil, msg, nil, false
-}
-
-// UserPromoteSelf handles self-promoting a user to a facilitator
-func (s *Service) UserPromoteSelf(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
-	leaderCode, err := s.PokerService.GetFacilitatorCode(pokerID)
-	if err != nil {
-		return nil, nil, err, false
-	}
-
-	if eventValue == leaderCode {
-		leaders, err := s.PokerService.AddFacilitator(pokerID, userID)
-		if err != nil {
-			return nil, nil, err, false
-		}
-		leadersJson, _ := json.Marshal(leaders)
-
-		msg := wshub.CreateSocketEvent("leaders_updated", string(leadersJson), "")
-
-		return nil, msg, nil, false
-	} else {
-		return nil, nil, errors.New("INCORRECT_LEADER_CODE"), false
-	}
-}
-
 // UserSpectatorToggle handles toggling user spectator status
 func (s *Service) UserSpectatorToggle(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var st struct {

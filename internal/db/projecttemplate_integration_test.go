@@ -70,6 +70,21 @@ func TestProjectTemplates(t *testing.T) {
 	})
 	require.NoError(t, err)
 
+	// a personal view stays out of the template, and a shared one keeps what fits another project
+	_, err = items.CreateItemView(ctx, source, user, true, thunderdome.ItemViewInput{
+		Name: "In review", Shared: true,
+		Filters: map[string]string{"statusId": review.ID, "assigneeId": user, "label": "backend", "layout": "table"},
+	})
+	require.NoError(t, err)
+	_, err = items.CreateItemView(ctx, source, user, true, thunderdome.ItemViewInput{
+		Name: "Mine", Shared: true, Filters: map[string]string{"assigneeId": user},
+	})
+	require.NoError(t, err)
+	_, err = items.CreateItemView(ctx, source, user, true, thunderdome.ItemViewInput{
+		Name: "Private", Filters: map[string]string{"label": "backend"},
+	})
+	require.NoError(t, err)
+
 	newItem := func(projectID string, title string, typeID string, statusID string, parent string) *thunderdome.Item {
 		in := thunderdome.ItemInput{
 			Title: title, TypeID: typeID, StatusID: statusID, ParentID: parent, PriorityID: high, StoryPoints: "5",
@@ -165,6 +180,12 @@ func TestProjectTemplates(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, itemTemplates, 1)
 		assert.Equal(t, "Bug: ", itemTemplates[0].TitlePrefix)
+
+		views, err := items.ListItemViews(ctx, id, user)
+		require.NoError(t, err)
+		require.Len(t, views, 1, "personal views and those of people are left out")
+		assert.True(t, views[0].Shared)
+		assert.Equal(t, map[string]string{"statusId": copied.ID, "label": "backend", "layout": "table"}, views[0].Filters)
 	})
 
 	t.Run("copies the sample work items with their hierarchy and none of the people", func(t *testing.T) {

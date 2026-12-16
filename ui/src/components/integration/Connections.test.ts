@@ -18,6 +18,7 @@ const providers = [
   { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
   { id: 'trello', name: 'Trello', requiresHttps: true, accountRequired: true, readOnly: true },
   { id: 'asana', name: 'Asana', requiresHttps: true, accountRequired: false, readOnly: true },
+  { id: 'azure_devops', name: 'Azure DevOps', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'notion', name: 'Notion', requiresHttps: true, accountRequired: false, readOnly: true },
   { id: 'confluence_data_center', name: 'Confluence Data Center', requiresHttps: false, accountRequired: false },
 ];
@@ -247,6 +248,29 @@ describe('Connections component', () => {
       provider: 'notion',
       address: 'https://api.notion.com',
       token: 'ntn_token',
+    });
+  });
+
+  it('connects Azure DevOps with the address of an organization and a personal access token', async () => {
+    const { xfetch, notifications } = show([]);
+
+    await userEvent.click(page.getByTestId('connection-add'));
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'azure_devops');
+
+    expect(page.getByLabelText('Account email').query()).toBeNull();
+    expect(page.getByLabelText('Allow Thunderdome to update issues').query()).toBeNull();
+    await expect
+      .element(page.getByText('https://dev.azure.com/yourorganization', { exact: false }))
+      .toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText('Address'), 'https://dev.azure.com/acme');
+    await userEvent.fill(page.getByLabelText('Access token'), 'adotoken');
+    await userEvent.click(page.getByTestId('connection-save'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({
+      provider: 'azure_devops',
+      address: 'https://dev.azure.com/acme',
+      token: 'adotoken',
     });
   });
 

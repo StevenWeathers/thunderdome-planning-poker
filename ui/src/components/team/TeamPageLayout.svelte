@@ -11,6 +11,7 @@
     Route,
     Boxes,
     Target,
+    Layers,
     HeartPulse,
     BookOpen,
     CalendarDays,
@@ -106,6 +107,13 @@
             label: $LL.services(),
             path: `${routePrefix}/services`,
             icon: Boxes,
+            enabled: FeatureProject,
+          },
+          {
+            name: 'Initiatives',
+            label: $LL.initiatives(),
+            path: `${routePrefix}/initiatives`,
+            icon: Layers,
             enabled: FeatureProject,
           },
           {

@@ -40,6 +40,8 @@
     /** how the items are shown, saved and chosen along with the views */
     layout?: ItemLayout;
     onApplyLayout?: (layout: ItemLayout) => void;
+    /** project admins share views with the project */
+    canShare?: boolean;
     xfetch?: ApiClient;
     notifications?: NotificationService;
   }
@@ -58,6 +60,7 @@
     projectPrefix,
     xfetch,
     notifications,
+    canShare = false,
     layout,
     onApplyLayout,
   }: Props = $props();
@@ -537,6 +540,7 @@
     {xfetch}
     {notifications}
     {fields}
+    {canShare}
     {layout}
     {onApplyLayout}
     onApply={values => {

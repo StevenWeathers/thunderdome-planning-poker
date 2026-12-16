@@ -49,6 +49,7 @@ func New(ctx context.Context, config Config, db *sql.DB, dsn string, logger *ote
 		return nil, errors.New("websocket bus needs a claim store, which every node must share")
 	}
 
+	counters := &wshub.Counters{}
 	var bus wshub.Bus
 	var err error
 	switch driver {
@@ -58,11 +59,11 @@ func New(ctx context.Context, config Config, db *sql.DB, dsn string, logger *ote
 		if config.PostgresDSN != "" {
 			dsn = config.PostgresDSN
 		}
-		bus, err = pgbus.New(ctx, dsn, db, logger)
+		bus, err = pgbus.New(ctx, dsn, db, logger, pgbus.WithOnReconnect(counters.Reconnected))
 	case DriverNATS:
-		bus, err = natsbus.New(config.NATS, logger)
+		bus, err = natsbus.New(withReconnect(config.NATS, counters), logger)
 	case DriverRedis:
-		bus, err = redisbus.New(ctx, config.Redis, logger)
+		bus, err = redisbus.New(ctx, withReconnectRedis(config.Redis, counters), logger)
 	default:
 		return nil, fmt.Errorf("ws.bus.driver %q is not one of memory, postgres, nats and redis", config.Driver)
 	}
@@ -70,5 +71,17 @@ func New(ctx context.Context, config Config, db *sql.DB, dsn string, logger *ote
 		return nil, fmt.Errorf("websocket bus %s: %w", driver, err)
 	}
 
-	return &wshub.Cluster{Bus: bus, Claims: config.Claims}, nil
+	return &wshub.Cluster{Bus: bus, Claims: config.Claims, Counters: counters}, nil
+}
+
+func withReconnect(config natsbus.Config, counters *wshub.Counters) natsbus.Config {
+	config.OnReconnect = counters.Reconnected
+
+	return config
+}
+
+func withReconnectRedis(config redisbus.Config, counters *wshub.Counters) redisbus.Config {
+	config.OnReconnect = counters.Reconnected
+
+	return config
 }

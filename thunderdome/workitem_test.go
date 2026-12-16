@@ -150,6 +150,7 @@ func TestStatusNameNotDelivered(t *testing.T) {
 		{"Closed (not planned)", true},
 		{"Closed (duplicate)", true},
 		{"Rejected", true},
+		{"Removed", true},
 		{"Done", false},
 		{"Closed", false},
 		{"Released", false},

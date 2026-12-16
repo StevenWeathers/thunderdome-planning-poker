@@ -800,6 +800,52 @@ definitions:
       startedAt:
         type: string
     type: object
+  http.initiativeItemRequestBody:
+    properties:
+      id:
+        description: ID is the epic or work item to group
+        type: string
+      teamId:
+        description: TeamID is the team whose column of the planning board it is placed
+          in, empty for none
+        type: string
+    required:
+    - id
+    type: object
+  http.initiativePlacementRequestBody:
+    properties:
+      teamId:
+        description: TeamID is the team whose column of the planning board to place
+          in, empty to take out of the columns
+        type: string
+    type: object
+  http.initiativeRequestBody:
+    properties:
+      description:
+        type: string
+      endDate:
+        type: string
+      ownerId:
+        description: OwnerID is the person accountable, empty for nobody
+        type: string
+      startDate:
+        type: string
+      status:
+        description: Status is planned when empty
+        enum:
+        - planned
+        - on_track
+        - at_risk
+        - off_track
+        - done
+        type: string
+      title:
+        type: string
+    required:
+    - endDate
+    - startDate
+    - title
+    type: object
   http.issueSearchRequestBody:
     properties:
       cursor:
@@ -5771,6 +5817,212 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.Initiative:
+    properties:
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      endDate:
+        type: string
+      id:
+        type: string
+      itemCount:
+        description: ItemCount counts the epics and work items grouped, whether or
+          not the viewer can open them
+        type: integer
+      organizationId:
+        type: string
+      ownerId:
+        description: OwnerID and OwnerName are the person accountable for it, empty
+          when nobody is
+        type: string
+      ownerName:
+        type: string
+      progress:
+        description: Progress is the share of that work that is done, 0 to 1
+        type: number
+      scopeName:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD
+        type: string
+      status:
+        type: string
+      teamId:
+        description: the scope that owns it, only the one it has is set. A department's
+          organization is given too, for its page.
+        type: string
+      teamIds:
+        description: TeamIDs are the teams it is placed in on the planning board
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      updatedAt:
+        type: string
+      workDone:
+        type: integer
+      workTotal:
+        description: |-
+          WorkTotal and WorkDone count the work it groups, all of it whether or not the viewer can open it, an epic
+          standing for the work under it
+        type: integer
+    type: object
+  thunderdome.InitiativeDetail:
+    properties:
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      endDate:
+        type: string
+      hiddenCount:
+        description: HiddenCount is how many items grouped the viewer can't open,
+          which is given as a count only
+        type: integer
+      id:
+        type: string
+      itemCount:
+        description: ItemCount counts the epics and work items grouped, whether or
+          not the viewer can open them
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.InitiativeItem'
+        type: array
+      organizationId:
+        type: string
+      ownerId:
+        description: OwnerID and OwnerName are the person accountable for it, empty
+          when nobody is
+        type: string
+      ownerName:
+        type: string
+      progress:
+        description: Progress is the share of that work that is done, 0 to 1
+        type: number
+      scopeName:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD
+        type: string
+      status:
+        type: string
+      teamId:
+        description: the scope that owns it, only the one it has is set. A department's
+          organization is given too, for its page.
+        type: string
+      teamIds:
+        description: TeamIDs are the teams it is placed in on the planning board
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      updatedAt:
+        type: string
+      workDone:
+        type: integer
+      workTotal:
+        description: |-
+          WorkTotal and WorkDone count the work it groups, all of it whether or not the viewer can open it, an epic
+          standing for the work under it
+        type: integer
+    type: object
+  thunderdome.InitiativeItem:
+    properties:
+      done:
+        description: 'Done and Total count the work behind it: the item itself, or
+          the items under an epic'
+        type: integer
+      id:
+        type: string
+      key:
+        type: string
+      points:
+        description: Points is its story points when a number, 0 otherwise
+        type: number
+      project:
+        description: Project is the name of the project it belongs to
+        type: string
+      projectId:
+        type: string
+      teamId:
+        description: TeamID is the team whose column of the planning board it is placed
+          in, empty when in none
+        type: string
+      title:
+        type: string
+      total:
+        type: integer
+    type: object
+  thunderdome.InitiativePlan:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/thunderdome.InitiativePlanColumn'
+        type: array
+      periodFrom:
+        type: string
+      periodTo:
+        type: string
+      unplaced:
+        items:
+          $ref: '#/definitions/thunderdome.Initiative'
+        type: array
+    type: object
+  thunderdome.InitiativePlanCard:
+    properties:
+      departmentId:
+        type: string
+      id:
+        type: string
+      itemCount:
+        type: integer
+      organizationId:
+        type: string
+      points:
+        description: Points are the story points of the work placed in this column,
+          and ItemCount how many items that is
+        type: number
+      progress:
+        type: number
+      status:
+        type: string
+      teamId:
+        description: the scope that owns it, to link to it
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.InitiativePlanColumn:
+    properties:
+      capacity:
+        description: Capacity is the points its sprints of the period give, once each
+          person's allocation is taken from it
+        type: number
+      initiatives:
+        items:
+          $ref: '#/definitions/thunderdome.InitiativePlanCard'
+        type: array
+      over:
+        description: Over says more is planned than the team can give, where it has
+          capacity entered
+        type: boolean
+      planned:
+        description: Planned is the points of the work placed in the column
+        type: number
+      team:
+        type: string
+      teamId:
+        type: string
+    type: object
   thunderdome.IssueLink:
     properties:
       id:
@@ -6702,6 +6954,10 @@ definitions:
         type: string
       projectId:
         type: string
+      shared:
+        description: Shared says the project's members see the view, and not only
+          the person who saved it
+        type: boolean
       updatedAt:
         type: string
     type: object
@@ -6713,6 +6969,8 @@ definitions:
         type: object
       name:
         type: string
+      shared:
+        type: boolean
     type: object
   thunderdome.ItemWebLink:
     properties:
@@ -17066,6 +17324,528 @@ paths:
       summary: Delete Department Holiday
       tags:
       - department
+  /organizations/{orgId}/departments/{departmentId}/initiative-plan:
+    get:
+      description: |-
+        get the planning board of a quarter or custom period: a column for each team of the owner that the
+        person can open, with the initiatives and points placed in it and the capacity its sprints of the
+        period give, and the initiatives placed in no column. The current quarter when no period is given.
+      parameters:
+      - description: the first day of the period, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: the last day of the period, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativePlan'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Plan
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/initiatives:
+    get:
+      description: |-
+        get the initiatives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the teams it is placed in on the planning board.
+        Ordered by start date, which is what the cross project roadmap by initiative is drawn from.
+      parameters:
+      - description: the department ID, for a department's initiatives
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's initiatives
+        in: path
+        name: orgId
+        type: string
+      - description: only initiatives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only initiatives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the initiatives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: 'only the initiatives with the status: planned, on_track, at_risk,
+          off_track or done'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Initiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiatives
+      tags:
+      - initiative
+    post:
+      description: adds an initiative to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}:
+    delete:
+      description: removes an initiative, and not the work it grouped, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Initiative
+      tags:
+      - initiative
+    get:
+      description: get an initiative with the work it groups that the person can open,
+        and the number they can't
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativeDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative
+      tags:
+      - initiative
+    put:
+      description: |-
+        replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed
+        owner. The work it groups and where it is placed stay.
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/candidates:
+    get:
+      description: |-
+        find the epics and work items an initiative can group: those of the projects the owner has that the
+        person can open and it doesn't group yet
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.InitiativeItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Candidates
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/items:
+    post:
+      description: |-
+        makes an initiative group an epic or work item of the owner that the person can open, placing it in a
+        team's column of the planning board when a team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the work to group
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/items/{itemId}:
+    delete:
+      description: stops an initiative grouping an epic or work item, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Initiative Item
+      tags:
+      - initiative
+    put:
+      description: |-
+        moves a work item of an initiative to a team's column of the planning board, or out of the columns
+        when no team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the team
+        in: body
+        name: placement
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativePlacementRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/teams/{planTeamId}:
+    delete:
+      description: |-
+        takes an initiative, and its work placed there, out of a team's column of the planning board, for
+        admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unplace Initiative
+      tags:
+      - initiative
+    put:
+      description: places an initiative in a team's column of the planning board,
+        for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative
+      tags:
+      - initiative
   /organizations/{orgId}/departments/{departmentId}/invites:
     get:
       description: Get a list of user invites associated to the department
@@ -20735,6 +21515,532 @@ paths:
       summary: Delete Team Holiday
       tags:
       - team
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiative-plan:
+    get:
+      description: |-
+        get the planning board of a quarter or custom period: a column for each team of the owner that the
+        person can open, with the initiatives and points placed in it and the capacity its sprints of the
+        period give, and the initiatives placed in no column. The current quarter when no period is given.
+      parameters:
+      - description: the first day of the period, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: the last day of the period, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativePlan'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Plan
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives:
+    get:
+      description: |-
+        get the initiatives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the teams it is placed in on the planning board.
+        Ordered by start date, which is what the cross project roadmap by initiative is drawn from.
+      parameters:
+      - description: the team ID, for a team's initiatives
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's initiatives
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's initiatives
+        in: path
+        name: orgId
+        type: string
+      - description: only initiatives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only initiatives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the initiatives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: 'only the initiatives with the status: planned, on_track, at_risk,
+          off_track or done'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Initiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiatives
+      tags:
+      - initiative
+    post:
+      description: adds an initiative to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}:
+    delete:
+      description: removes an initiative, and not the work it grouped, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Initiative
+      tags:
+      - initiative
+    get:
+      description: get an initiative with the work it groups that the person can open,
+        and the number they can't
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativeDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative
+      tags:
+      - initiative
+    put:
+      description: |-
+        replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed
+        owner. The work it groups and where it is placed stay.
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/candidates:
+    get:
+      description: |-
+        find the epics and work items an initiative can group: those of the projects the owner has that the
+        person can open and it doesn't group yet
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.InitiativeItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Candidates
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/items:
+    post:
+      description: |-
+        makes an initiative group an epic or work item of the owner that the person can open, placing it in a
+        team's column of the planning board when a team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the work to group
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/items/{itemId}:
+    delete:
+      description: stops an initiative grouping an epic or work item, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Initiative Item
+      tags:
+      - initiative
+    put:
+      description: |-
+        moves a work item of an initiative to a team's column of the planning board, or out of the columns
+        when no team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the team
+        in: body
+        name: placement
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativePlacementRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}:
+    delete:
+      description: |-
+        takes an initiative, and its work placed there, out of a team's column of the planning board, for
+        admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unplace Initiative
+      tags:
+      - initiative
+    put:
+      description: places an initiative in a team's column of the planning board,
+        for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative
+      tags:
+      - initiative
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/item-lookups:
     get:
       description: get the item types, statuses and priorities available to a team,
@@ -34520,6 +35826,524 @@ paths:
       summary: Delete Organization Holiday
       tags:
       - organization
+  /organizations/{orgId}/initiative-plan:
+    get:
+      description: |-
+        get the planning board of a quarter or custom period: a column for each team of the owner that the
+        person can open, with the initiatives and points placed in it and the capacity its sprints of the
+        period give, and the initiatives placed in no column. The current quarter when no period is given.
+      parameters:
+      - description: the first day of the period, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: the last day of the period, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativePlan'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Plan
+      tags:
+      - initiative
+  /organizations/{orgId}/initiatives:
+    get:
+      description: |-
+        get the initiatives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the teams it is placed in on the planning board.
+        Ordered by start date, which is what the cross project roadmap by initiative is drawn from.
+      parameters:
+      - description: the organization ID, for an organization's initiatives
+        in: path
+        name: orgId
+        type: string
+      - description: only initiatives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only initiatives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the initiatives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: 'only the initiatives with the status: planned, on_track, at_risk,
+          off_track or done'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Initiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiatives
+      tags:
+      - initiative
+    post:
+      description: adds an initiative to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/initiatives/{initiativeId}:
+    delete:
+      description: removes an initiative, and not the work it grouped, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Initiative
+      tags:
+      - initiative
+    get:
+      description: get an initiative with the work it groups that the person can open,
+        and the number they can't
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativeDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative
+      tags:
+      - initiative
+    put:
+      description: |-
+        replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed
+        owner. The work it groups and where it is placed stay.
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/initiatives/{initiativeId}/candidates:
+    get:
+      description: |-
+        find the epics and work items an initiative can group: those of the projects the owner has that the
+        person can open and it doesn't group yet
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.InitiativeItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Candidates
+      tags:
+      - initiative
+  /organizations/{orgId}/initiatives/{initiativeId}/items:
+    post:
+      description: |-
+        makes an initiative group an epic or work item of the owner that the person can open, placing it in a
+        team's column of the planning board when a team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the work to group
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/initiatives/{initiativeId}/items/{itemId}:
+    delete:
+      description: stops an initiative grouping an epic or work item, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Initiative Item
+      tags:
+      - initiative
+    put:
+      description: |-
+        moves a work item of an initiative to a team's column of the planning board, or out of the columns
+        when no team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the team
+        in: body
+        name: placement
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativePlacementRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/initiatives/{initiativeId}/teams/{planTeamId}:
+    delete:
+      description: |-
+        takes an initiative, and its work placed there, out of a team's column of the planning board, for
+        admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unplace Initiative
+      tags:
+      - initiative
+    put:
+      description: places an initiative in a team's column of the planning board,
+        for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative
+      tags:
+      - initiative
   /organizations/{orgId}/invites:
     get:
       description: Get a list of user invites associated to the organization
@@ -39318,6 +41142,528 @@ paths:
       summary: Delete Team Holiday
       tags:
       - team
+  /organizations/{orgId}/teams/{teamId}/initiative-plan:
+    get:
+      description: |-
+        get the planning board of a quarter or custom period: a column for each team of the owner that the
+        person can open, with the initiatives and points placed in it and the capacity its sprints of the
+        period give, and the initiatives placed in no column. The current quarter when no period is given.
+      parameters:
+      - description: the first day of the period, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: the last day of the period, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativePlan'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Plan
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives:
+    get:
+      description: |-
+        get the initiatives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the teams it is placed in on the planning board.
+        Ordered by start date, which is what the cross project roadmap by initiative is drawn from.
+      parameters:
+      - description: the team ID, for a team's initiatives
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's initiatives
+        in: path
+        name: orgId
+        type: string
+      - description: only initiatives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only initiatives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the initiatives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: 'only the initiatives with the status: planned, on_track, at_risk,
+          off_track or done'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Initiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiatives
+      tags:
+      - initiative
+    post:
+      description: adds an initiative to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}:
+    delete:
+      description: removes an initiative, and not the work it grouped, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Initiative
+      tags:
+      - initiative
+    get:
+      description: get an initiative with the work it groups that the person can open,
+        and the number they can't
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativeDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative
+      tags:
+      - initiative
+    put:
+      description: |-
+        replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed
+        owner. The work it groups and where it is placed stay.
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Initiative
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/candidates:
+    get:
+      description: |-
+        find the epics and work items an initiative can group: those of the projects the owner has that the
+        person can open and it doesn't group yet
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.InitiativeItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Candidates
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items:
+    post:
+      description: |-
+        makes an initiative group an epic or work item of the owner that the person can open, placing it in a
+        team's column of the planning board when a team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the work to group
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items/{itemId}:
+    delete:
+      description: stops an initiative grouping an epic or work item, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Initiative Item
+      tags:
+      - initiative
+    put:
+      description: |-
+        moves a work item of an initiative to a team's column of the planning board, or out of the columns
+        when no team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the team
+        in: body
+        name: placement
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativePlacementRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative Item
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}:
+    delete:
+      description: |-
+        takes an initiative, and its work placed there, out of a team's column of the planning board, for
+        admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unplace Initiative
+      tags:
+      - initiative
+    put:
+      description: places an initiative in a team's column of the planning board,
+        for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative
+      tags:
+      - initiative
   /organizations/{orgId}/teams/{teamId}/item-lookups:
     get:
       description: get the item types, statuses and priorities available to a team,
@@ -54512,7 +56858,7 @@ paths:
   /projects/{projectId}/imports:
     post:
       description: |-
-        starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project, a Forgejo repository, a Linear team, a Trello board or an Asana project, into a project, with the
+        starts importing the issues of a project of another tool, such as Jira, a GitHub repository, a GitLab project, a Forgejo repository, a Linear team, a Trello board, an Asana project or an Azure DevOps project, into a project, with the
         person's own connection. The issues are read first, so that they can be looked at before anything is
         written. A project has one import at a time. Needs the project's owner to be subscribed. API keys
         can't be used.
@@ -55917,8 +58263,8 @@ paths:
   /projects/{projectId}/item-views:
     get:
       description: |-
-        get the filters the user saved under a name for the project's work items, by name. Views are private to
-        the person who saved them, and viewers of the project can save their own.
+        get the views of the project's work items the user saved, and those the project shares, which are first. Viewers of the
+        project can save views of their own.
       parameters:
       - description: the project ID
         in: path
@@ -55955,7 +58301,8 @@ paths:
         saves the filters of the work item list under a name. The filters are search, typeId, statusId,
         priorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at
         least one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,
-        never the same twice.
+        never the same twice. Set shared to share the view with everyone who can
+        open the project, which only project admins do, up to 50 of them.
       parameters:
       - description: the project ID
         in: path
@@ -55999,7 +58346,8 @@ paths:
       - workItem
   /projects/{projectId}/item-views/{viewId}:
     delete:
-      description: removes a view the user saved
+      description: removes a view the user saved, or a shared one when the user is
+        a project admin
       parameters:
       - description: the project ID
         in: path
@@ -56034,7 +58382,9 @@ paths:
     put:
       consumes:
       - application/json
-      description: replaces the name and filters of a view the user saved
+      description: |-
+        replaces the name, sharing and filters of a view the user saved, or of a shared view when the user is a project
+        admin. A shared view that stops being shared becomes the admin's own.
       parameters:
       - description: the project ID
         in: path
@@ -74213,6 +76563,524 @@ paths:
       summary: Delete Team Holiday
       tags:
       - team
+  /teams/{teamId}/initiative-plan:
+    get:
+      description: |-
+        get the planning board of a quarter or custom period: a column for each team of the owner that the
+        person can open, with the initiatives and points placed in it and the capacity its sprints of the
+        period give, and the initiatives placed in no column. The current quarter when no period is given.
+      parameters:
+      - description: the first day of the period, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: the last day of the period, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativePlan'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Plan
+      tags:
+      - initiative
+  /teams/{teamId}/initiatives:
+    get:
+      description: |-
+        get the initiatives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the teams it is placed in on the planning board.
+        Ordered by start date, which is what the cross project roadmap by initiative is drawn from.
+      parameters:
+      - description: the team ID, for a team's initiatives
+        in: path
+        name: teamId
+        type: string
+      - description: only initiatives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only initiatives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the initiatives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: 'only the initiatives with the status: planned, on_track, at_risk,
+          off_track or done'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Initiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiatives
+      tags:
+      - initiative
+    post:
+      description: adds an initiative to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Initiative
+      tags:
+      - initiative
+  /teams/{teamId}/initiatives/{initiativeId}:
+    delete:
+      description: removes an initiative, and not the work it grouped, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Initiative
+      tags:
+      - initiative
+    get:
+      description: get an initiative with the work it groups that the person can open,
+        and the number they can't
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.InitiativeDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative
+      tags:
+      - initiative
+    put:
+      description: |-
+        replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed
+        owner. The work it groups and where it is placed stay.
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: initiative
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Initiative'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Initiative
+      tags:
+      - initiative
+  /teams/{teamId}/initiatives/{initiativeId}/candidates:
+    get:
+      description: |-
+        find the epics and work items an initiative can group: those of the projects the owner has that the
+        person can open and it doesn't group yet
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.InitiativeItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Candidates
+      tags:
+      - initiative
+  /teams/{teamId}/initiatives/{initiativeId}/items:
+    post:
+      description: |-
+        makes an initiative group an epic or work item of the owner that the person can open, placing it in a
+        team's column of the planning board when a team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the work to group
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativeItemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Initiative Item
+      tags:
+      - initiative
+  /teams/{teamId}/initiatives/{initiativeId}/items/{itemId}:
+    delete:
+      description: stops an initiative grouping an epic or work item, for admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Initiative Item
+      tags:
+      - initiative
+    put:
+      description: |-
+        moves a work item of an initiative to a team's column of the planning board, or out of the columns
+        when no team is given, for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the team
+        in: body
+        name: placement
+        required: true
+        schema:
+          $ref: '#/definitions/http.initiativePlacementRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative Item
+      tags:
+      - initiative
+  /teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}:
+    delete:
+      description: |-
+        takes an initiative, and its work placed there, out of a team's column of the planning board, for
+        admins
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unplace Initiative
+      tags:
+      - initiative
+    put:
+      description: places an initiative in a team's column of the planning board,
+        for admins of a subscribed owner
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the team ID of the column
+        in: path
+        name: planTeamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Place Initiative
+      tags:
+      - initiative
   /teams/{teamId}/invites:
     get:
       description: Get a list of user invites associated to the team

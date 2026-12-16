@@ -71,6 +71,8 @@ var exportQueries = []exportQuery{
 	{"webhooks", `SELECT to_jsonb(t) - 'secret' - 'secret_version' FROM thunderdome.project_webhook t
 		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"item_templates", `SELECT to_jsonb(t) FROM thunderdome.project_item_template t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	// the views people keep to themselves are theirs
+	{"item_views", `SELECT to_jsonb(t) FROM thunderdome.project_item_view t WHERE t.project_id = $1 AND t.shared ORDER BY t.created_at, t.id`},
 	{"status_updates", `SELECT to_jsonb(t) FROM thunderdome.project_update t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"poker_games", `SELECT to_jsonb(t) FROM thunderdome.project_poker t WHERE t.project_id = $1 ORDER BY t.created_at`},
 	{"retros", `SELECT to_jsonb(t) FROM thunderdome.project_retro t WHERE t.project_id = $1 ORDER BY t.created_at`},

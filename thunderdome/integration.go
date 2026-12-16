@@ -15,6 +15,7 @@ const (
 	ProviderLinear               = "linear"
 	ProviderTrello               = "trello"
 	ProviderAsana                = "asana"
+	ProviderAzureDevOps          = "azure_devops"
 	ProviderNotion               = "notion"
 	ProviderConfluenceCloud      = "confluence_cloud"
 	ProviderConfluenceDataCenter = "confluence_data_center"

@@ -372,7 +372,7 @@ func (h *Hub) send(roomID string, data []byte) {
 		select {
 		case conn.Send() <- out:
 		default:
-			droppedConnections.Add(1)
+			h.counters().connectionDropped()
 			close(conn.Send())
 			delete(connections, conn)
 			h.dirty[roomID] = struct{}{}
@@ -414,7 +414,7 @@ func (h *Hub) Broadcast(msg Message) {
 		Data:      msg.Data,
 	})
 	if err != nil {
-		publishErrors.Add(1)
+		h.counters().publishFailed()
 		h.logger.Error("publish room event error", zap.Error(err), zap.String("room_id", msg.Room))
 	}
 }

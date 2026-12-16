@@ -12,6 +12,8 @@ type Cluster struct {
 	Bus Bus
 	// Claims makes the claim store of the game with the namespace, in process when nil
 	Claims func(namespace string) ClaimStore
+	// Counters count what goes wrong with the bus and the connections, for the cluster's readiness report
+	Counters *Counters
 }
 
 // Pinger is a Bus that can say whether it can be reached, for readiness checks
@@ -41,17 +43,40 @@ type Stats struct {
 	DroppedConnections uint64 `json:"droppedConnections"`
 }
 
-var publishErrors, reconnects, droppedConnections atomic.Uint64
+// Counters counts what goes wrong, for one cluster. Its methods are safe on none, which counts nothing.
+type Counters struct {
+	publishErrors, reconnects, droppedConnections atomic.Uint64
+}
 
-// RecordReconnect counts a bus connection that was lost and made again, called by the bus drivers
-func RecordReconnect() { reconnects.Add(1) }
+// Reconnected counts a bus connection that was lost and made again, called by the bus drivers
+func (c *Counters) Reconnected() {
+	if c != nil {
+		c.reconnects.Add(1)
+	}
+}
 
-// ReadStats returns the counts so far
-func ReadStats() Stats {
+func (c *Counters) publishFailed() {
+	if c != nil {
+		c.publishErrors.Add(1)
+	}
+}
+
+func (c *Counters) connectionDropped() {
+	if c != nil {
+		c.droppedConnections.Add(1)
+	}
+}
+
+// Stats returns the counts so far, none for a cluster without counters
+func (c *Cluster) Stats() Stats {
+	if c == nil || c.Counters == nil {
+		return Stats{}
+	}
+
 	return Stats{
-		PublishErrors:      publishErrors.Load(),
-		Reconnects:         reconnects.Load(),
-		DroppedConnections: droppedConnections.Load(),
+		PublishErrors:      c.Counters.publishErrors.Load(),
+		Reconnects:         c.Counters.reconnects.Load(),
+		DroppedConnections: c.Counters.droppedConnections.Load(),
 	}
 }
 
@@ -62,4 +87,13 @@ func (c *Cluster) Close() error {
 	}
 
 	return c.Bus.Close()
+}
+
+// counters are the cluster's, none for a hub that has no cluster
+func (h *Hub) counters() *Counters {
+	if h.config.Cluster == nil {
+		return nil
+	}
+
+	return h.config.Cluster.Counters
 }
