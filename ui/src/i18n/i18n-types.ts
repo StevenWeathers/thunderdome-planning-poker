@@ -17032,6 +17032,99 @@ type RootTranslation = {
 	 */
 	retroTrendsTagRetros: RequiredParams<'count'>
 	/**
+	 * A​c​t​i​o​n​ ​F​o​l​l​o​w​ ​T​h​r​o​u​g​h
+	 */
+	retroFollowThrough: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​f​o​l​l​o​w​ ​t​h​r​o​u​g​h​ ​r​e​p​o​r​t​.
+	 */
+	retroFollowThroughError: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	retroFollowThroughCreated: string
+	/**
+	 * C​o​m​p​l​e​t​e​d
+	 */
+	retroFollowThroughCompleted: string
+	/**
+	 * C​o​m​p​l​e​t​i​o​n​ ​r​a​t​e
+	 */
+	retroFollowThroughRate: string
+	/**
+	 * O​p​e​n
+	 */
+	retroFollowThroughOpen: string
+	/**
+	 * C​a​r​r​i​e​d​ ​o​v​e​r
+	 */
+	retroFollowThroughCarriedOver: string
+	/**
+	 * O​v​e​r​d​u​e
+	 */
+	retroFollowThroughOverdue: string
+	/**
+	 * B​y​ ​r​e​t​r​o
+	 */
+	retroFollowThroughByRetro: string
+	/**
+	 * O​p​e​n​ ​a​c​t​i​o​n​s
+	 */
+	retroFollowThroughOpenActions: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​a​c​t​i​o​n​s​ ​m​a​t​c​h​.
+	 */
+	retroFollowThroughNoOpen: string
+	/**
+	 * A​l​l​ ​a​s​s​i​g​n​e​e​s
+	 */
+	retroFollowThroughAllAssignees: string
+	/**
+	 * A​l​l​ ​r​e​t​r​o​s
+	 */
+	retroFollowThroughAllRetros: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​a​s​s​i​g​n​e​e
+	 */
+	retroFollowThroughFilterAssignee: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​r​e​t​r​o
+	 */
+	retroFollowThroughFilterRetro: string
+	/**
+	 * O​p​e​n​ ​f​o​r​ ​{​d​a​y​s​}​ ​d​a​y​s
+	 * @param {number} days
+	 */
+	retroFollowThroughAge: RequiredParams<'days'>
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	retroFollowThroughUnassigned: string
+	/**
+	 * C​o​u​n​t​ ​a​c​t​i​o​n​s​ ​a​s​ ​d​o​n​e​ ​w​h​e​n​ ​t​h​e​i​r​ ​w​o​r​k​ ​i​t​e​m​ ​i​s​ ​d​o​n​e
+	 */
+	retroFollowThroughWorkItems: string
+	/**
+	 * S​h​o​w​i​n​g​ ​{​s​h​o​w​n​}​ ​o​f​ ​{​t​o​t​a​l​}
+	 * @param {number} shown
+	 * @param {number} total
+	 */
+	retroFollowThroughShowing: RequiredParams<'shown' | 'total'>
+	/**
+	 * F​o​l​l​o​w​ ​t​h​r​o​u​g​h
+	 */
+	retroFollowThroughStartTitle: string
+	/**
+	 * {​c​o​u​n​t​}​ ​o​p​e​n​ ​f​r​o​m​ ​e​a​r​l​i​e​r​ ​r​e​t​r​o​s
+	 * @param {number} count
+	 */
+	retroFollowThroughStartOpen: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​o​v​e​r​d​u​e
+	 * @param {number} count
+	 */
+	retroFollowThroughStartOverdue: RequiredParams<'count'>
+	/**
 	 * C​u​s​t​o​m
 	 */
 	custom: string
@@ -34531,6 +34624,94 @@ export type TranslationFunctions = {
 	 * {count} retros
 	 */
 	retroTrendsTagRetros: (arg: { count: number }) => LocalizedString
+	/**
+	 * Action Follow Through
+	 */
+	retroFollowThrough: () => LocalizedString
+	/**
+	 * Failed to load the follow through report.
+	 */
+	retroFollowThroughError: () => LocalizedString
+	/**
+	 * Created
+	 */
+	retroFollowThroughCreated: () => LocalizedString
+	/**
+	 * Completed
+	 */
+	retroFollowThroughCompleted: () => LocalizedString
+	/**
+	 * Completion rate
+	 */
+	retroFollowThroughRate: () => LocalizedString
+	/**
+	 * Open
+	 */
+	retroFollowThroughOpen: () => LocalizedString
+	/**
+	 * Carried over
+	 */
+	retroFollowThroughCarriedOver: () => LocalizedString
+	/**
+	 * Overdue
+	 */
+	retroFollowThroughOverdue: () => LocalizedString
+	/**
+	 * By retro
+	 */
+	retroFollowThroughByRetro: () => LocalizedString
+	/**
+	 * Open actions
+	 */
+	retroFollowThroughOpenActions: () => LocalizedString
+	/**
+	 * No open actions match.
+	 */
+	retroFollowThroughNoOpen: () => LocalizedString
+	/**
+	 * All assignees
+	 */
+	retroFollowThroughAllAssignees: () => LocalizedString
+	/**
+	 * All retros
+	 */
+	retroFollowThroughAllRetros: () => LocalizedString
+	/**
+	 * Filter by assignee
+	 */
+	retroFollowThroughFilterAssignee: () => LocalizedString
+	/**
+	 * Filter by retro
+	 */
+	retroFollowThroughFilterRetro: () => LocalizedString
+	/**
+	 * Open for {days} days
+	 */
+	retroFollowThroughAge: (arg: { days: number }) => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	retroFollowThroughUnassigned: () => LocalizedString
+	/**
+	 * Count actions as done when their work item is done
+	 */
+	retroFollowThroughWorkItems: () => LocalizedString
+	/**
+	 * Showing {shown} of {total}
+	 */
+	retroFollowThroughShowing: (arg: { shown: number, total: number }) => LocalizedString
+	/**
+	 * Follow through
+	 */
+	retroFollowThroughStartTitle: () => LocalizedString
+	/**
+	 * {count} open from earlier retros
+	 */
+	retroFollowThroughStartOpen: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} overdue
+	 */
+	retroFollowThroughStartOverdue: (arg: { count: number }) => LocalizedString
 	/**
 	 * Custom
 	 */
