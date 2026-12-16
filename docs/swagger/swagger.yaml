@@ -1264,6 +1264,30 @@ definitions:
     required:
     - jql
     type: object
+  http.keyResultRequestBody:
+    properties:
+      currentValue:
+        type: number
+      source:
+        description: Source is manual, items, epics or releases, manual when empty.
+          The others are the share of work done.
+        enum:
+        - manual
+        - items
+        - epics
+        - releases
+        type: string
+      startValue:
+        type: number
+      targetValue:
+        type: number
+      title:
+        type: string
+      unit:
+        type: string
+    required:
+    - title
+    type: object
   http.loginResponse:
     properties:
       mfaRequired:
@@ -1333,6 +1357,70 @@ definitions:
         type: array
     required:
     - ids
+    type: object
+  http.objectiveCheckInRequestBody:
+    properties:
+      keyResults:
+        description: KeyResults are the new values of manual key results
+        items:
+          $ref: '#/definitions/http.objectiveCheckInValueRequestBody'
+        type: array
+      note:
+        type: string
+      status:
+        enum:
+        - on_track
+        - at_risk
+        - off_track
+        type: string
+    required:
+    - status
+    type: object
+  http.objectiveCheckInValueRequestBody:
+    properties:
+      keyResultId:
+        type: string
+      value:
+        type: number
+    required:
+    - keyResultId
+    type: object
+  http.objectiveRelatedRequestBody:
+    properties:
+      id:
+        description: ID is the work item, epic or release the key result counts
+        type: string
+    required:
+    - id
+    type: object
+  http.objectiveRequestBody:
+    properties:
+      description:
+        type: string
+      ownerId:
+        description: OwnerID is the person accountable, empty for nobody
+        type: string
+      parentId:
+        description: ParentID is the objective this one rolls up to, of the same owner
+          or above it
+        type: string
+      periodEnd:
+        type: string
+      periodKind:
+        description: PeriodKind is quarter, whose dates are those of a calendar quarter,
+          or custom
+        enum:
+        - quarter
+        - custom
+        type: string
+      periodStart:
+        type: string
+      title:
+        type: string
+    required:
+    - periodEnd
+    - periodStart
+    - title
     type: object
   http.orgSSOAdminResponse:
     properties:
@@ -6038,6 +6126,271 @@ definitions:
         type: string
       type:
         type: string
+    type: object
+  thunderdome.Objective:
+    properties:
+      childCount:
+        type: integer
+      context:
+        description: Context is set on an objective above the ones asked for, that
+          is given to show what they roll up to
+        type: boolean
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      keyResultCount:
+        description: |-
+          KeyResultCount counts its key results, and ChildCount the objectives that roll up to it whether or not the
+          viewer can open them
+        type: integer
+      organizationId:
+        type: string
+      ownerId:
+        description: OwnerID and OwnerName are the person accountable for it, empty
+          when nobody is
+        type: string
+      ownerName:
+        type: string
+      parentId:
+        type: string
+      parentTitle:
+        type: string
+      periodEnd:
+        type: string
+      periodKind:
+        description: PeriodStart and PeriodEnd are YYYY-MM-DD
+        type: string
+      periodStart:
+        type: string
+      progress:
+        description: Progress is the average of the progress of its key results and
+          of the objectives that roll up to it, 0 to 1
+        type: number
+      scopeName:
+        description: ScopeName is the name of the team, department or organization
+          that owns it
+        type: string
+      status:
+        type: string
+      statusNote:
+        type: string
+      teamId:
+        description: the scope that owns it, only the one it has is set. A department's
+          organization is given too, for its page.
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.ObjectiveDetail:
+    properties:
+      canCheckIn:
+        description: CanCheckIn says the viewer is the owner, or an admin, who may
+          check in
+        type: boolean
+      childCount:
+        type: integer
+      children:
+        items:
+          $ref: '#/definitions/thunderdome.Objective'
+        type: array
+      context:
+        description: Context is set on an objective above the ones asked for, that
+          is given to show what they roll up to
+        type: boolean
+      createdAt:
+        type: string
+      departmentId:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      keyResultCount:
+        description: |-
+          KeyResultCount counts its key results, and ChildCount the objectives that roll up to it whether or not the
+          viewer can open them
+        type: integer
+      keyResults:
+        items:
+          $ref: '#/definitions/thunderdome.ObjectiveKeyResultDetail'
+        type: array
+      organizationId:
+        type: string
+      ownerId:
+        description: OwnerID and OwnerName are the person accountable for it, empty
+          when nobody is
+        type: string
+      ownerName:
+        type: string
+      parentId:
+        type: string
+      parentTitle:
+        type: string
+      periodEnd:
+        type: string
+      periodKind:
+        description: PeriodStart and PeriodEnd are YYYY-MM-DD
+        type: string
+      periodStart:
+        type: string
+      progress:
+        description: Progress is the average of the progress of its key results and
+          of the objectives that roll up to it, 0 to 1
+        type: number
+      scopeName:
+        description: ScopeName is the name of the team, department or organization
+          that owns it
+        type: string
+      status:
+        type: string
+      statusNote:
+        type: string
+      teamId:
+        description: the scope that owns it, only the one it has is set. A department's
+          organization is given too, for its page.
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+      updates:
+        items:
+          $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+        type: array
+    type: object
+  thunderdome.ObjectiveKeyResult:
+    properties:
+      currentValue:
+        description: CurrentValue is set by hand for a manual key result, and is the
+          share of work done, in percent, otherwise
+        type: number
+      id:
+        type: string
+      objectiveId:
+        type: string
+      position:
+        type: integer
+      progress:
+        description: Progress is how far from the start to the target the value is,
+          0 to 1
+        type: number
+      source:
+        type: string
+      startValue:
+        type: number
+      targetValue:
+        type: number
+      title:
+        type: string
+      unit:
+        type: string
+      workDone:
+        type: integer
+      workTotal:
+        description: |-
+          WorkTotal and WorkDone count the work a computed key result is made of, all of it whether or not the viewer can
+          open it
+        type: integer
+    type: object
+  thunderdome.ObjectiveKeyResultDetail:
+    properties:
+      currentValue:
+        description: CurrentValue is set by hand for a manual key result, and is the
+          share of work done, in percent, otherwise
+        type: number
+      hiddenCount:
+        description: HiddenCount is how many linked things the viewer can't open,
+          which is given as a count only
+        type: integer
+      id:
+        type: string
+      linked:
+        items:
+          $ref: '#/definitions/thunderdome.ObjectiveRelated'
+        type: array
+      objectiveId:
+        type: string
+      position:
+        type: integer
+      progress:
+        description: Progress is how far from the start to the target the value is,
+          0 to 1
+        type: number
+      source:
+        type: string
+      startValue:
+        type: number
+      targetValue:
+        type: number
+      title:
+        type: string
+      unit:
+        type: string
+      workDone:
+        type: integer
+      workTotal:
+        description: |-
+          WorkTotal and WorkDone count the work a computed key result is made of, all of it whether or not the viewer can
+          open it
+        type: integer
+    type: object
+  thunderdome.ObjectiveRelated:
+    properties:
+      detail:
+        type: string
+      done:
+        description: 'Done and Total count the work behind it: the item itself, the
+          items under an epic, or the items in a release'
+        type: integer
+      id:
+        type: string
+      key:
+        description: Key is the work item's key, and Detail what else is worth saying
+          of the thing, such as its project
+        type: string
+      projectId:
+        type: string
+      title:
+        type: string
+      total:
+        type: integer
+    type: object
+  thunderdome.ObjectiveUpdate:
+    properties:
+      createdAt:
+        type: string
+      id:
+        type: string
+      keyResults:
+        items:
+          $ref: '#/definitions/thunderdome.ObjectiveUpdateValue'
+        type: array
+      note:
+        type: string
+      progress:
+        type: number
+      status:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
+  thunderdome.ObjectiveUpdateValue:
+    properties:
+      keyResultId:
+        type: string
+      title:
+        type: string
+      value:
+        type: number
     type: object
   thunderdome.OrgSSOAuditEvent:
     properties:
@@ -15883,6 +16236,605 @@ paths:
       summary: Save Department Item Workflow
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/objective-parents:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the ones above it that the person can
+        open, which an objective of it may roll up to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective Parents
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the objectives above them that they roll up to
+      parameters:
+      - description: the department ID, for a department's objectives
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's objectives
+        in: path
+        name: orgId
+        type: string
+      - description: only objectives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only objectives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the objectives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: only the objectives of the team
+        in: query
+        name: teamIdFilter
+        type: string
+      - description: 'only the objectives with the status: on_track, at_risk or off_track'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objectives
+      tags:
+      - objective
+    post:
+      description: adds an objective to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Objective
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}:
+    delete:
+      description: |-
+        removes an objective with its key results and check-ins, not the work they counted, for admins. The
+        objectives that rolled up to it are left without a parent.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Objective
+      tags:
+      - objective
+    get:
+      description: |-
+        get an objective with its key results and the work they count that the person can open, with the
+        number they can't, the objectives that roll up to it and its check-ins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces what an objective says of itself, its owner, parent and period, for admins of a subscribed
+        owner. Its key results and check-ins stay.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Objective
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}/key-results:
+    post:
+      description: adds a key result to an objective, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}/key-results/{keyResultId}:
+    delete:
+      description: removes a key result from an objective, not the work it counted,
+        for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Key Result
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces a key result's title, unit, how it is measured and its values, for admins of a subscribed
+        owner. The work it counts is dropped when it is measured another way.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates:
+    get:
+      description: |-
+        find the work items, epics or releases, as its source needs, that a key result can count: those of the
+        owner that the person can open and it doesn't count yet
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ObjectiveRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Key Result Candidates
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}/key-results/{keyResultId}/related:
+    post:
+      description: |-
+        makes a key result count a work item, epic or release, as its source needs, of the owner that the
+        person can open, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: what to count
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId}:
+    delete:
+      description: stops a key result counting a work item, epic or release, for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the ID of what it counts
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/objectives/{objectiveId}/updates:
+    post:
+      description: |-
+        records how sure the owner is that the objective will be met, a note, and new values of its manual key
+        results. Only the objective's owner and the admins of its owner may check in, and the owner must be
+        subscribed.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the check-in
+        in: body
+        name: checkIn
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveCheckInRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Check In To Objective
+      tags:
+      - objective
   /organizations/{orgId}/departments/{departmentId}/project-templates:
     get:
       description: gets the project templates available to a new project of the department,
@@ -18507,6 +19459,609 @@ paths:
       summary: Hide Team Item Lookup
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objective-parents:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the ones above it that the person can
+        open, which an objective of it may roll up to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective Parents
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the objectives above them that they roll up to
+      parameters:
+      - description: the team ID, for a team's objectives
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's objectives
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's objectives
+        in: path
+        name: orgId
+        type: string
+      - description: only objectives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only objectives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the objectives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: only the objectives of the team
+        in: query
+        name: teamIdFilter
+        type: string
+      - description: 'only the objectives with the status: on_track, at_risk or off_track'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objectives
+      tags:
+      - objective
+    post:
+      description: adds an objective to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Objective
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}:
+    delete:
+      description: |-
+        removes an objective with its key results and check-ins, not the work they counted, for admins. The
+        objectives that rolled up to it are left without a parent.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Objective
+      tags:
+      - objective
+    get:
+      description: |-
+        get an objective with its key results and the work they count that the person can open, with the
+        number they can't, the objectives that roll up to it and its check-ins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces what an objective says of itself, its owner, parent and period, for admins of a subscribed
+        owner. Its key results and check-ins stay.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Objective
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}/key-results:
+    post:
+      description: adds a key result to an objective, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}:
+    delete:
+      description: removes a key result from an objective, not the work it counted,
+        for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Key Result
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces a key result's title, unit, how it is measured and its values, for admins of a subscribed
+        owner. The work it counts is dropped when it is measured another way.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates:
+    get:
+      description: |-
+        find the work items, epics or releases, as its source needs, that a key result can count: those of the
+        owner that the person can open and it doesn't count yet
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ObjectiveRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Key Result Candidates
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related:
+    post:
+      description: |-
+        makes a key result count a work item, epic or release, as its source needs, of the owner that the
+        person can open, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: what to count
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Key Result
+      tags:
+      - objective
+  ? /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId}
+  : delete:
+      description: stops a key result counting a work item, epic or release, for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the ID of what it counts
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/objectives/{objectiveId}/updates:
+    post:
+      description: |-
+        records how sure the owner is that the objective will be met, a note, and new values of its manual key
+        results. Only the objective's owner and the admins of its owner may check in, and the owner must be
+        subscribed.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the check-in
+        in: body
+        name: checkIn
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveCheckInRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Check In To Objective
+      tags:
+      - objective
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/persona-templates:
     get:
       description: get list of persona templates for a team
@@ -29876,6 +31431,601 @@ paths:
       summary: Get Organization Metrics
       tags:
       - admin
+  /organizations/{orgId}/objective-parents:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the ones above it that the person can
+        open, which an objective of it may roll up to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective Parents
+      tags:
+      - objective
+  /organizations/{orgId}/objectives:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the objectives above them that they roll up to
+      parameters:
+      - description: the organization ID, for an organization's objectives
+        in: path
+        name: orgId
+        type: string
+      - description: only objectives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only objectives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the objectives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: only the objectives of the team
+        in: query
+        name: teamIdFilter
+        type: string
+      - description: 'only the objectives with the status: on_track, at_risk or off_track'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objectives
+      tags:
+      - objective
+    post:
+      description: adds an objective to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Objective
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}:
+    delete:
+      description: |-
+        removes an objective with its key results and check-ins, not the work they counted, for admins. The
+        objectives that rolled up to it are left without a parent.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Objective
+      tags:
+      - objective
+    get:
+      description: |-
+        get an objective with its key results and the work they count that the person can open, with the
+        number they can't, the objectives that roll up to it and its check-ins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces what an objective says of itself, its owner, parent and period, for admins of a subscribed
+        owner. Its key results and check-ins stay.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Objective
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}/key-results:
+    post:
+      description: adds a key result to an objective, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}/key-results/{keyResultId}:
+    delete:
+      description: removes a key result from an objective, not the work it counted,
+        for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Key Result
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces a key result's title, unit, how it is measured and its values, for admins of a subscribed
+        owner. The work it counts is dropped when it is measured another way.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates:
+    get:
+      description: |-
+        find the work items, epics or releases, as its source needs, that a key result can count: those of the
+        owner that the person can open and it doesn't count yet
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ObjectiveRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Key Result Candidates
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}/key-results/{keyResultId}/related:
+    post:
+      description: |-
+        makes a key result count a work item, epic or release, as its source needs, of the owner that the
+        person can open, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: what to count
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId}:
+    delete:
+      description: stops a key result counting a work item, epic or release, for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the ID of what it counts
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/objectives/{objectiveId}/updates:
+    post:
+      description: |-
+        records how sure the owner is that the objective will be met, a note, and new values of its manual key
+        results. Only the objective's owner and the admins of its owner may check in, and the owner must be
+        subscribed.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the check-in
+        in: body
+        name: checkIn
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveCheckInRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Check In To Objective
+      tags:
+      - objective
   /organizations/{orgId}/persona-templates:
     get:
       description: get list of persona templates for an organization
@@ -33660,6 +35810,605 @@ paths:
       summary: Hide Team Item Lookup
       tags:
       - workItem
+  /organizations/{orgId}/teams/{teamId}/objective-parents:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the ones above it that the person can
+        open, which an objective of it may roll up to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective Parents
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the objectives above them that they roll up to
+      parameters:
+      - description: the team ID, for a team's objectives
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's objectives
+        in: path
+        name: orgId
+        type: string
+      - description: only objectives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only objectives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the objectives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: only the objectives of the team
+        in: query
+        name: teamIdFilter
+        type: string
+      - description: 'only the objectives with the status: on_track, at_risk or off_track'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objectives
+      tags:
+      - objective
+    post:
+      description: adds an objective to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Objective
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}:
+    delete:
+      description: |-
+        removes an objective with its key results and check-ins, not the work they counted, for admins. The
+        objectives that rolled up to it are left without a parent.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Objective
+      tags:
+      - objective
+    get:
+      description: |-
+        get an objective with its key results and the work they count that the person can open, with the
+        number they can't, the objectives that roll up to it and its check-ins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces what an objective says of itself, its owner, parent and period, for admins of a subscribed
+        owner. Its key results and check-ins stay.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Objective
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results:
+    post:
+      description: adds a key result to an objective, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}:
+    delete:
+      description: removes a key result from an objective, not the work it counted,
+        for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Key Result
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces a key result's title, unit, how it is measured and its values, for admins of a subscribed
+        owner. The work it counts is dropped when it is measured another way.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates:
+    get:
+      description: |-
+        find the work items, epics or releases, as its source needs, that a key result can count: those of the
+        owner that the person can open and it doesn't count yet
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ObjectiveRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Key Result Candidates
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related:
+    post:
+      description: |-
+        makes a key result count a work item, epic or release, as its source needs, of the owner that the
+        person can open, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: what to count
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId}:
+    delete:
+      description: stops a key result counting a work item, epic or release, for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the ID of what it counts
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Key Result
+      tags:
+      - objective
+  /organizations/{orgId}/teams/{teamId}/objectives/{objectiveId}/updates:
+    post:
+      description: |-
+        records how sure the owner is that the objective will be met, a note, and new values of its manual key
+        results. Only the objective's owner and the admins of its owner may check in, and the owner must be
+        subscribed.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the check-in
+        in: body
+        name: checkIn
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveCheckInRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Check In To Objective
+      tags:
+      - objective
   /organizations/{orgId}/teams/{teamId}/persona-templates:
     get:
       description: get list of persona templates for a team
@@ -49289,6 +52038,49 @@ paths:
       summary: Preview Project Item Move
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/objectives:
+    get:
+      description: |-
+        get the objectives whose key results count a work item, its epic or its release, those the person can
+        open
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Objectives
+      tags:
+      - objective
   /projects/{projectId}/items/{itemId}/project:
     put:
       consumes:
@@ -64088,6 +66880,601 @@ paths:
       summary: Upload Logo
       tags:
       - team
+  /teams/{teamId}/objective-parents:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the ones above it that the person can
+        open, which an objective of it may roll up to
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective Parents
+      tags:
+      - objective
+  /teams/{teamId}/objectives:
+    get:
+      description: |-
+        get the objectives of a team, department or organization and of the teams and departments in it that
+        the person can open, with how far along each is and the objectives above them that they roll up to
+      parameters:
+      - description: the team ID, for a team's objectives
+        in: path
+        name: teamId
+        type: string
+      - description: only objectives that end on or after the day, YYYY-MM-DD
+        in: query
+        name: periodFrom
+        type: string
+      - description: only objectives that start on or before the day, YYYY-MM-DD
+        in: query
+        name: periodTo
+        type: string
+      - description: only the objectives of the person
+        in: query
+        name: ownerId
+        type: string
+      - description: only the objectives of the team
+        in: query
+        name: teamIdFilter
+        type: string
+      - description: 'only the objectives with the status: on_track, at_risk or off_track'
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Objective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objectives
+      tags:
+      - objective
+    post:
+      description: adds an objective to a team, department or organization, for admins
+        of a subscribed owner
+      parameters:
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Objective
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}:
+    delete:
+      description: |-
+        removes an objective with its key results and check-ins, not the work they counted, for admins. The
+        objectives that rolled up to it are left without a parent.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Objective
+      tags:
+      - objective
+    get:
+      description: |-
+        get an objective with its key results and the work they count that the person can open, with the
+        number they can't, the objectives that roll up to it and its check-ins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Objective
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces what an objective says of itself, its owner, parent and period, for admins of a subscribed
+        owner. Its key results and check-ins stay.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the objective
+        in: body
+        name: objective
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Objective'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Objective
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}/key-results:
+    post:
+      description: adds a key result to an objective, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Key Result
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}:
+    delete:
+      description: removes a key result from an objective, not the work it counted,
+        for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Key Result
+      tags:
+      - objective
+    put:
+      description: |-
+        replaces a key result's title, unit, how it is measured and its values, for admins of a subscribed
+        owner. The work it counts is dropped when it is measured another way.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the key result
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Key Result
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/candidates:
+    get:
+      description: |-
+        find the work items, epics or releases, as its source needs, that a key result can count: those of the
+        owner that the person can open and it doesn't count yet
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: text found in its title or key
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ObjectiveRelated'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Key Result Candidates
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related:
+    post:
+      description: |-
+        makes a key result count a work item, epic or release, as its source needs, of the owner that the
+        person can open, for admins of a subscribed owner
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: what to count
+        in: body
+        name: related
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveRelatedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Key Result
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}/key-results/{keyResultId}/related/{targetId}:
+    delete:
+      description: stops a key result counting a work item, epic or release, for admins
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      - description: the ID of what it counts
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Key Result
+      tags:
+      - objective
+  /teams/{teamId}/objectives/{objectiveId}/updates:
+    post:
+      description: |-
+        records how sure the owner is that the objective will be met, a note, and new values of its manual key
+        results. Only the objective's owner and the admins of its owner may check in, and the owner must be
+        subscribed.
+      parameters:
+      - description: the objective ID
+        in: path
+        name: objectiveId
+        required: true
+        type: string
+      - description: the check-in
+        in: body
+        name: checkIn
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveCheckInRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Check In To Objective
+      tags:
+      - objective
   /teams/{teamId}/parking-lot:
     get:
       description: Gets the open items of a team's parking lot, most severe then oldest

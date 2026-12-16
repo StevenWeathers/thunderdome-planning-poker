@@ -19115,6 +19115,314 @@ type RootTranslation = {
 	 * E​v​e​r​y​o​n​e​ ​i​s​ ​h​e​a​r​d​ ​b​e​f​o​r​e​ ​w​e​ ​d​e​c​i​d​e​.​ ​O​n​c​e​ ​d​e​c​i​d​e​d​,​ ​w​e​ ​a​l​l​ ​s​u​p​p​o​r​t​ ​i​t​ ​a​n​d​ ​w​r​i​t​e​ ​d​o​w​n​ ​w​h​y​.​ ​N​e​w​ ​f​a​c​t​s​ ​c​a​n​ ​r​e​o​p​e​n​ ​i​t​.
 	 */
 	agreementStarterDisagreeText: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​s
+	 */
+	objectives: string
+	/**
+	 * O​b​j​e​c​t​i​v​e
+	 */
+	objective: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​b​j​e​c​t​i​v​e​s​.
+	 */
+	objectivesError: string
+	/**
+	 * N​o​ ​o​b​j​e​c​t​i​v​e​s​ ​y​e​t​.​ ​A​d​d​ ​o​n​e​ ​t​o​ ​s​a​y​ ​w​h​a​t​ ​y​o​u​ ​a​r​e​ ​t​r​y​i​n​g​ ​t​o​ ​a​c​h​i​e​v​e​.
+	 */
+	objectivesNone: string
+	/**
+	 * N​o​ ​o​b​j​e​c​t​i​v​e​s​ ​m​a​t​c​h​ ​t​h​e​s​e​ ​f​i​l​t​e​r​s​.
+	 */
+	objectivesNoMatch: string
+	/**
+	 * C​r​e​a​t​e​ ​o​b​j​e​c​t​i​v​e
+	 */
+	objectiveCreate: string
+	/**
+	 * E​d​i​t​ ​o​b​j​e​c​t​i​v​e
+	 */
+	objectiveEdit: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​ ​s​a​v​e​d​.
+	 */
+	objectiveSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​o​b​j​e​c​t​i​v​e​.
+	 */
+	objectiveSaveError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​o​b​j​e​c​t​i​v​e​.
+	 */
+	objectiveError: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​ ​d​e​l​e​t​e​d​.
+	 */
+	objectiveDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​o​b​j​e​c​t​i​v​e​.
+	 */
+	objectiveDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​o​b​j​e​c​t​i​v​e​ ​w​i​t​h​ ​i​t​s​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​a​n​d​ ​c​h​e​c​k​-​i​n​s​?​ ​T​h​e​ ​w​o​r​k​ ​t​h​e​y​ ​c​o​u​n​t​e​d​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​,​ ​a​n​d​ ​o​b​j​e​c​t​i​v​e​s​ ​t​h​a​t​ ​r​o​l​l​ ​u​p​ ​t​o​ ​i​t​ ​b​e​c​o​m​e​ ​t​o​p​ ​l​e​v​e​l​.
+	 */
+	objectiveDeleteConfirm: string
+	/**
+	 * O​w​n​e​r
+	 */
+	objectiveOwner: string
+	/**
+	 * N​o​ ​o​w​n​e​r
+	 */
+	objectiveNoOwner: string
+	/**
+	 * A​n​y​ ​o​w​n​e​r
+	 */
+	objectiveAnyOwner: string
+	/**
+	 * R​o​l​l​s​ ​u​p​ ​t​o
+	 */
+	objectiveParent: string
+	/**
+	 * N​o​t​h​i​n​g​,​ ​a​ ​t​o​p​ ​l​e​v​e​l​ ​o​b​j​e​c​t​i​v​e
+	 */
+	objectiveNoParent: string
+	/**
+	 * P​e​r​i​o​d
+	 */
+	objectivePeriod: string
+	/**
+	 * Q​u​a​r​t​e​r
+	 */
+	objectivePeriodQuarter: string
+	/**
+	 * C​u​s​t​o​m​ ​d​a​t​e​s
+	 */
+	objectivePeriodCustom: string
+	/**
+	 * S​t​a​r​t​ ​d​a​t​e
+	 */
+	objectivePeriodStart: string
+	/**
+	 * E​n​d​ ​d​a​t​e
+	 */
+	objectivePeriodEnd: string
+	/**
+	 * A​l​l​ ​p​e​r​i​o​d​s
+	 */
+	objectiveAnyPeriod: string
+	/**
+	 * T​e​a​m
+	 */
+	objectiveTeam: string
+	/**
+	 * A​n​y​ ​t​e​a​m
+	 */
+	objectiveAnyTeam: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	objectiveStatus: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	objectiveAnyStatus: string
+	/**
+	 * O​n​ ​t​r​a​c​k
+	 */
+	objectiveStatusOnTrack: string
+	/**
+	 * A​t​ ​r​i​s​k
+	 */
+	objectiveStatusAtRisk: string
+	/**
+	 * O​f​f​ ​t​r​a​c​k
+	 */
+	objectiveStatusOffTrack: string
+	/**
+	 * S​h​o​w​n​ ​f​o​r​ ​c​o​n​t​e​x​t
+	 */
+	objectiveContext: string
+	/**
+	 * C​h​e​c​k​ ​t​h​e​ ​t​i​t​l​e​,​ ​d​a​t​e​s​,​ ​o​w​n​e​r​ ​a​n​d​ ​w​h​a​t​ ​i​t​ ​r​o​l​l​s​ ​u​p​ ​t​o​,​ ​a​n​d​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	objectiveInvalid: string
+	/**
+	 * A​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​n​e​e​d​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​o​b​j​e​c​t​i​v​e​s​.
+	 */
+	objectiveSubscription: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​o​w​n​e​r​ ​o​f​ ​t​h​e​ ​o​b​j​e​c​t​i​v​e​ ​a​n​d​ ​a​d​m​i​n​s​ ​c​a​n​ ​c​h​e​c​k​ ​i​n​.
+	 */
+	objectiveForbidden: string
+	/**
+	 * T​h​e​ ​o​b​j​e​c​t​i​v​e​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​a​s​ ​i​t​ ​c​a​n​ ​h​a​v​e​.
+	 */
+	objectiveKeyResultsFull: string
+	/**
+	 * C​h​e​c​k​ ​i​n
+	 */
+	objectiveCheckIn: string
+	/**
+	 * W​h​a​t​ ​c​h​a​n​g​e​d​ ​s​i​n​c​e​ ​t​h​e​ ​l​a​s​t​ ​c​h​e​c​k​-​i​n​?
+	 */
+	objectiveCheckInNote: string
+	/**
+	 * C​h​e​c​k​-​i​n​ ​s​a​v​e​d​.
+	 */
+	objectiveCheckInSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​c​h​e​c​k​-​i​n​.
+	 */
+	objectiveCheckInError: string
+	/**
+	 * R​o​l​l​i​n​g​ ​u​p​ ​t​o​ ​t​h​i​s​ ​o​b​j​e​c​t​i​v​e
+	 */
+	objectiveChildren: string
+	/**
+	 * {​c​o​u​n​t​}​ ​m​o​r​e​ ​t​h​a​t​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n​.
+	 * @param {unknown} count
+	 */
+	objectiveChildrenHidden: RequiredParams<'count'>
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	objectiveHistory: string
+	/**
+	 * N​o​ ​c​h​e​c​k​-​i​n​s​ ​y​e​t​.
+	 */
+	objectiveHistoryNone: string
+	/**
+	 * S​o​m​e​o​n​e​ ​w​h​o​ ​h​a​s​ ​l​e​f​t
+	 */
+	objectiveUnknownUser: string
+	/**
+	 * K​e​y​ ​r​e​s​u​l​t​s
+	 */
+	keyResults: string
+	/**
+	 * N​o​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​y​e​t​.
+	 */
+	keyResultsNone: string
+	/**
+	 * A​d​d​ ​k​e​y​ ​r​e​s​u​l​t
+	 */
+	keyResultAdd: string
+	/**
+	 * E​d​i​t​ ​k​e​y​ ​r​e​s​u​l​t
+	 */
+	keyResultEdit: string
+	/**
+	 * K​e​y​ ​r​e​s​u​l​t
+	 */
+	keyResultTitle: string
+	/**
+	 * M​e​a​s​u​r​e​d​ ​b​y
+	 */
+	keyResultSource: string
+	/**
+	 * U​p​d​a​t​e​d​ ​b​y​ ​h​a​n​d
+	 */
+	keyResultSourceManual: string
+	/**
+	 * W​o​r​k​ ​i​t​e​m​s​ ​d​o​n​e
+	 */
+	keyResultSourceItems: string
+	/**
+	 * E​p​i​c​s​ ​d​o​n​e
+	 */
+	keyResultSourceEpics: string
+	/**
+	 * R​e​l​e​a​s​e​s​ ​d​o​n​e
+	 */
+	keyResultSourceReleases: string
+	/**
+	 * P​r​o​g​r​e​s​s​ ​i​s​ ​t​h​e​ ​s​h​a​r​e​ ​o​f​ ​t​h​e​ ​l​i​n​k​e​d​ ​w​o​r​k​ ​t​h​a​t​ ​i​s​ ​d​o​n​e​,​ ​a​n​d​ ​i​s​ ​w​o​r​k​e​d​ ​o​u​t​ ​a​s​ ​t​h​e​ ​w​o​r​k​ ​m​o​v​e​s​.
+	 */
+	keyResultComputedHint: string
+	/**
+	 * S​t​a​r​t
+	 */
+	keyResultStart: string
+	/**
+	 * C​u​r​r​e​n​t
+	 */
+	keyResultCurrent: string
+	/**
+	 * T​a​r​g​e​t
+	 */
+	keyResultTarget: string
+	/**
+	 * U​n​i​t
+	 */
+	keyResultUnit: string
+	/**
+	 * K​e​y​ ​r​e​s​u​l​t​ ​s​a​v​e​d​.
+	 */
+	keyResultSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​k​e​y​ ​r​e​s​u​l​t​.
+	 */
+	keyResultSaveError: string
+	/**
+	 * K​e​y​ ​r​e​s​u​l​t​ ​d​e​l​e​t​e​d​.
+	 */
+	keyResultDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​k​e​y​ ​r​e​s​u​l​t​.
+	 */
+	keyResultDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​k​e​y​ ​r​e​s​u​l​t​?​ ​T​h​e​ ​w​o​r​k​ ​i​t​ ​c​o​u​n​t​e​d​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​.
+	 */
+	keyResultDeleteConfirm: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {unknown} done
+	 * @param {unknown} total
+	 */
+	keyResultWorkDone: RequiredParams<'done' | 'total'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​l​i​n​k​e​d​ ​y​e​t​.
+	 */
+	keyResultWorkNone: string
+	/**
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n​,​ ​c​o​u​n​t​e​d​ ​i​n​ ​t​h​e​ ​p​r​o​g​r​e​s​s​.
+	 * @param {unknown} count
+	 */
+	keyResultHidden: RequiredParams<'count'>
+	/**
+	 * L​i​n​k​ ​w​o​r​k
+	 */
+	keyResultLink: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e​ ​o​r​ ​k​e​y
+	 */
+	keyResultLinkSearch: string
+	/**
+	 * L​i​n​k​e​d​.
+	 */
+	keyResultLinked: string
+	/**
+	 * U​n​l​i​n​k
+	 */
+	keyResultUnlink: string
+	/**
+	 * U​n​l​i​n​k​e​d​.
+	 */
+	keyResultUnlinked: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​t​h​e​ ​k​e​y​ ​r​e​s​u​l​t​ ​c​o​u​n​t​s​.
+	 */
+	keyResultLinkError: string
+	/**
+	 * T​h​e​ ​k​e​y​ ​r​e​s​u​l​t​ ​c​o​u​n​t​s​ ​a​s​ ​m​u​c​h​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	keyResultLinkFull: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​h​a​t​ ​y​o​u​ ​c​a​n​ ​l​i​n​k​.
+	 */
+	keyResultCandidatesNone: string
 }
 
 export type TranslationFunctions = {
@@ -37556,6 +37864,310 @@ export type TranslationFunctions = {
 	 * Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.
 	 */
 	agreementStarterDisagreeText: () => LocalizedString
+	/**
+	 * Objectives
+	 */
+	objectives: () => LocalizedString
+	/**
+	 * Objective
+	 */
+	objective: () => LocalizedString
+	/**
+	 * Failed to load objectives.
+	 */
+	objectivesError: () => LocalizedString
+	/**
+	 * No objectives yet. Add one to say what you are trying to achieve.
+	 */
+	objectivesNone: () => LocalizedString
+	/**
+	 * No objectives match these filters.
+	 */
+	objectivesNoMatch: () => LocalizedString
+	/**
+	 * Create objective
+	 */
+	objectiveCreate: () => LocalizedString
+	/**
+	 * Edit objective
+	 */
+	objectiveEdit: () => LocalizedString
+	/**
+	 * Objective saved.
+	 */
+	objectiveSaved: () => LocalizedString
+	/**
+	 * Failed to save the objective.
+	 */
+	objectiveSaveError: () => LocalizedString
+	/**
+	 * Failed to load the objective.
+	 */
+	objectiveError: () => LocalizedString
+	/**
+	 * Objective deleted.
+	 */
+	objectiveDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the objective.
+	 */
+	objectiveDeleteError: () => LocalizedString
+	/**
+	 * Delete this objective with its key results and check-ins? The work they counted stays where it is, and objectives that roll up to it become top level.
+	 */
+	objectiveDeleteConfirm: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	objectiveOwner: () => LocalizedString
+	/**
+	 * No owner
+	 */
+	objectiveNoOwner: () => LocalizedString
+	/**
+	 * Any owner
+	 */
+	objectiveAnyOwner: () => LocalizedString
+	/**
+	 * Rolls up to
+	 */
+	objectiveParent: () => LocalizedString
+	/**
+	 * Nothing, a top level objective
+	 */
+	objectiveNoParent: () => LocalizedString
+	/**
+	 * Period
+	 */
+	objectivePeriod: () => LocalizedString
+	/**
+	 * Quarter
+	 */
+	objectivePeriodQuarter: () => LocalizedString
+	/**
+	 * Custom dates
+	 */
+	objectivePeriodCustom: () => LocalizedString
+	/**
+	 * Start date
+	 */
+	objectivePeriodStart: () => LocalizedString
+	/**
+	 * End date
+	 */
+	objectivePeriodEnd: () => LocalizedString
+	/**
+	 * All periods
+	 */
+	objectiveAnyPeriod: () => LocalizedString
+	/**
+	 * Team
+	 */
+	objectiveTeam: () => LocalizedString
+	/**
+	 * Any team
+	 */
+	objectiveAnyTeam: () => LocalizedString
+	/**
+	 * Status
+	 */
+	objectiveStatus: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	objectiveAnyStatus: () => LocalizedString
+	/**
+	 * On track
+	 */
+	objectiveStatusOnTrack: () => LocalizedString
+	/**
+	 * At risk
+	 */
+	objectiveStatusAtRisk: () => LocalizedString
+	/**
+	 * Off track
+	 */
+	objectiveStatusOffTrack: () => LocalizedString
+	/**
+	 * Shown for context
+	 */
+	objectiveContext: () => LocalizedString
+	/**
+	 * Check the title, dates, owner and what it rolls up to, and try again.
+	 */
+	objectiveInvalid: () => LocalizedString
+	/**
+	 * A subscription is needed to change objectives.
+	 */
+	objectiveSubscription: () => LocalizedString
+	/**
+	 * Only the owner of the objective and admins can check in.
+	 */
+	objectiveForbidden: () => LocalizedString
+	/**
+	 * The objective has as many key results as it can have.
+	 */
+	objectiveKeyResultsFull: () => LocalizedString
+	/**
+	 * Check in
+	 */
+	objectiveCheckIn: () => LocalizedString
+	/**
+	 * What changed since the last check-in?
+	 */
+	objectiveCheckInNote: () => LocalizedString
+	/**
+	 * Check-in saved.
+	 */
+	objectiveCheckInSaved: () => LocalizedString
+	/**
+	 * Failed to save the check-in.
+	 */
+	objectiveCheckInError: () => LocalizedString
+	/**
+	 * Rolling up to this objective
+	 */
+	objectiveChildren: () => LocalizedString
+	/**
+	 * {count} more that you can't open.
+	 */
+	objectiveChildrenHidden: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * History
+	 */
+	objectiveHistory: () => LocalizedString
+	/**
+	 * No check-ins yet.
+	 */
+	objectiveHistoryNone: () => LocalizedString
+	/**
+	 * Someone who has left
+	 */
+	objectiveUnknownUser: () => LocalizedString
+	/**
+	 * Key results
+	 */
+	keyResults: () => LocalizedString
+	/**
+	 * No key results yet.
+	 */
+	keyResultsNone: () => LocalizedString
+	/**
+	 * Add key result
+	 */
+	keyResultAdd: () => LocalizedString
+	/**
+	 * Edit key result
+	 */
+	keyResultEdit: () => LocalizedString
+	/**
+	 * Key result
+	 */
+	keyResultTitle: () => LocalizedString
+	/**
+	 * Measured by
+	 */
+	keyResultSource: () => LocalizedString
+	/**
+	 * Updated by hand
+	 */
+	keyResultSourceManual: () => LocalizedString
+	/**
+	 * Work items done
+	 */
+	keyResultSourceItems: () => LocalizedString
+	/**
+	 * Epics done
+	 */
+	keyResultSourceEpics: () => LocalizedString
+	/**
+	 * Releases done
+	 */
+	keyResultSourceReleases: () => LocalizedString
+	/**
+	 * Progress is the share of the linked work that is done, and is worked out as the work moves.
+	 */
+	keyResultComputedHint: () => LocalizedString
+	/**
+	 * Start
+	 */
+	keyResultStart: () => LocalizedString
+	/**
+	 * Current
+	 */
+	keyResultCurrent: () => LocalizedString
+	/**
+	 * Target
+	 */
+	keyResultTarget: () => LocalizedString
+	/**
+	 * Unit
+	 */
+	keyResultUnit: () => LocalizedString
+	/**
+	 * Key result saved.
+	 */
+	keyResultSaved: () => LocalizedString
+	/**
+	 * Failed to save the key result.
+	 */
+	keyResultSaveError: () => LocalizedString
+	/**
+	 * Key result deleted.
+	 */
+	keyResultDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the key result.
+	 */
+	keyResultDeleteError: () => LocalizedString
+	/**
+	 * Delete this key result? The work it counted stays where it is.
+	 */
+	keyResultDeleteConfirm: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	keyResultWorkDone: (arg: { done: unknown, total: unknown }) => LocalizedString
+	/**
+	 * No work linked yet.
+	 */
+	keyResultWorkNone: () => LocalizedString
+	/**
+	 * {count} linked that you can't open, counted in the progress.
+	 */
+	keyResultHidden: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Link work
+	 */
+	keyResultLink: () => LocalizedString
+	/**
+	 * Search by title or key
+	 */
+	keyResultLinkSearch: () => LocalizedString
+	/**
+	 * Linked.
+	 */
+	keyResultLinked: () => LocalizedString
+	/**
+	 * Unlink
+	 */
+	keyResultUnlink: () => LocalizedString
+	/**
+	 * Unlinked.
+	 */
+	keyResultUnlinked: () => LocalizedString
+	/**
+	 * Failed to change what the key result counts.
+	 */
+	keyResultLinkError: () => LocalizedString
+	/**
+	 * The key result counts as much as it can.
+	 */
+	keyResultLinkFull: () => LocalizedString
+	/**
+	 * Nothing found that you can link.
+	 */
+	keyResultCandidatesNone: () => LocalizedString
 }
 
 export type Formatters = {}

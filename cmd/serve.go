@@ -40,6 +40,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/objective"
 	orgSSOData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
@@ -308,6 +309,7 @@ func serve(embedUseOS bool) {
 	}
 	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
 	catalogDataSvc := &catalog.Service{DB: d.DB, Logger: logger}
+	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger}
 	storyboardService.ProjectLookups = workItemDataSvc
 	integrationSvc.ImportProjects = workItemDataSvc
 	integrationSvc.Writer = workItemDataSvc
@@ -501,6 +503,7 @@ func serve(embedUseOS bool) {
 		AvailabilityDataSvc:        &availability.Service{DB: d.DB},
 		RoadmapDataSvc:             roadmapDataSvc,
 		CatalogDataSvc:             catalogDataSvc,
+		ObjectiveDataSvc:           objectiveDataSvc,
 		UIConfig: thunderdome.UIConfig{
 			AppConfig: thunderdome.AppConfig{
 				AllowedPointValues:           c.Config.AllowedPointValues,
