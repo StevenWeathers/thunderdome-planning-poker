@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import { Check, Lock, Search } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -49,7 +49,7 @@
   };
   const first = fromAddress();
   let openId = $state(first.open);
-  let asking = $state(first.asking && canWrite);
+  let asking = $state(untrack(() => first.asking && canWrite));
   let askPage = $state(first.page);
 
   let filter = $state<WikiQuestionFilter>('all');

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Modal from '../global/Modal.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -30,7 +30,7 @@
   // null until the template has arrived, as the editor starts from what it is given
   let start = $state.raw<WikiContent | null>(null);
   let content = $state.raw<WikiContent | null>(null);
-  let name = $state(template.name);
+  let name = $state(untrack(() => template.name));
   let uploading = $state(false);
   let saving = $state(false);
 
