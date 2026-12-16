@@ -372,26 +372,34 @@ func (s *Service) RemoveRelated(ctx context.Context, scope thunderdome.CatalogSc
 	return nil
 }
 
+// ServiceVisibleTo is the condition that the viewer, an SQL expression giving their ID or an empty text for a global
+// admin, is in the owner of the service queried as the alias
+func ServiceVisibleTo(alias string, viewer string) string {
+	s := alias
+	member := `NULLIF(` + viewer + `::text, '')::uuid`
+
+	return `(` + viewer + `::text = '' OR EXISTS (
+			SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = ` + s + `.team_id AND tu.user_id = ` + member + `)
+		OR EXISTS (SELECT 1 FROM thunderdome.department_user du WHERE du.user_id = ` + member + `
+			AND (du.department_id = ` + s + `.department_id
+				OR (du.role = 'ADMIN' AND du.department_id = (SELECT department_id FROM thunderdome.team WHERE id = ` + s + `.team_id))))
+		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou WHERE ou.user_id = ` + member + `
+			AND (ou.organization_id = ` + s + `.organization_id
+				OR (ou.role = 'ADMIN' AND ou.organization_id = COALESCE(
+					(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t
+						LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id WHERE t.id = ` + s + `.team_id),
+					(SELECT organization_id FROM thunderdome.organization_department WHERE id = ` + s + `.department_id))))))`
+}
+
 // ListProjectServices gets the services that a project is linked to, those whose owner the viewer is in, which is all
 // of them for a global admin
 func (s *Service) ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer,
 ) ([]*thunderdome.CatalogService, error) {
-	member := `NULLIF($2::text, '')::uuid`
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT `+serviceColumns+` FROM `+serviceFrom+`
 		JOIN thunderdome.catalog_service_project sp ON sp.service_id = s.id
-		WHERE sp.project_id = $1 AND ($2::text = '' OR EXISTS (
-			SELECT 1 FROM thunderdome.team_user tu WHERE tu.team_id = s.team_id AND tu.user_id = `+member+`)
-		OR EXISTS (SELECT 1 FROM thunderdome.department_user du WHERE du.user_id = `+member+`
-			AND (du.department_id = s.department_id
-				OR (du.role = 'ADMIN' AND du.department_id = (SELECT department_id FROM thunderdome.team WHERE id = s.team_id))))
-		OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou WHERE ou.user_id = `+member+`
-			AND (ou.organization_id = s.organization_id
-				OR (ou.role = 'ADMIN' AND ou.organization_id = COALESCE(
-					(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t
-						LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id WHERE t.id = s.team_id),
-					(SELECT organization_id FROM thunderdome.organization_department WHERE id = s.department_id)))))
-		) ORDER BY LOWER(s.name), s.id`, projectID, viewerParam(viewer))
+		WHERE sp.project_id = $1 AND `+ServiceVisibleTo("s", "$2")+`
+		ORDER BY LOWER(s.name), s.id`, projectID, viewerParam(viewer))
 	if err != nil {
 		return nil, fmt.Errorf("list project catalog services error: %w", err)
 	}

@@ -39,7 +39,7 @@ func TestMakingTheEntriesAnImportAsksForInTheProjectsOwner(t *testing.T) {
 
 		return entry, items.CreateImportLookup(ctx, projectID, kind, entry)
 	}
-	spike, err := makeEntry(thunderdome.ItemLookupType, "Incident", "", 0)
+	spike, err := makeEntry(thunderdome.ItemLookupType, "Outage Jira", "", 0)
 	require.NoError(t, err)
 	review, err := makeEntry(thunderdome.ItemLookupStatus, "In Review Jira", thunderdome.ItemCategoryInProgress, highestStatus+10)
 	require.NoError(t, err)

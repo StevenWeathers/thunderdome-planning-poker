@@ -19115,6 +19115,331 @@ type RootTranslation = {
 	 * E​v​e​r​y​o​n​e​ ​i​s​ ​h​e​a​r​d​ ​b​e​f​o​r​e​ ​w​e​ ​d​e​c​i​d​e​.​ ​O​n​c​e​ ​d​e​c​i​d​e​d​,​ ​w​e​ ​a​l​l​ ​s​u​p​p​o​r​t​ ​i​t​ ​a​n​d​ ​w​r​i​t​e​ ​d​o​w​n​ ​w​h​y​.​ ​N​e​w​ ​f​a​c​t​s​ ​c​a​n​ ​r​e​o​p​e​n​ ​i​t​.
 	 */
 	agreementStarterDisagreeText: string
+	/**
+	 * I​n​c​i​d​e​n​t
+	 */
+	workItemTypeIncident: string
+	/**
+	 * I​n​v​e​s​t​i​g​a​t​i​n​g
+	 */
+	workItemStatusInvestigating: string
+	/**
+	 * M​i​t​i​g​a​t​e​d
+	 */
+	workItemStatusMitigated: string
+	/**
+	 * R​e​s​o​l​v​e​d
+	 */
+	workItemStatusResolved: string
+	/**
+	 * I​n​c​i​d​e​n​t
+	 */
+	incident: string
+	/**
+	 * I​n​c​i​d​e​n​t​s
+	 */
+	incidents: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​i​n​c​i​d​e​n​t​.
+	 */
+	incidentLoadError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​i​n​c​i​d​e​n​t​.
+	 */
+	incidentSaveError: string
+	/**
+	 * T​h​e​ ​i​n​c​i​d​e​n​t​ ​w​a​s​ ​n​o​t​ ​s​a​v​e​d​.​ ​I​t​ ​m​u​s​t​ ​s​t​a​r​t​ ​b​e​f​o​r​e​ ​i​t​ ​i​s​ ​d​e​t​e​c​t​e​d​ ​a​n​d​ ​b​e​ ​r​e​s​o​l​v​e​d​ ​a​f​t​e​r​ ​i​t​ ​i​s​ ​d​e​t​e​c​t​e​d​,​ ​a​n​d​ ​i​t​s​ ​l​e​a​d​ ​a​n​d​ ​s​e​r​v​i​c​e​s​ ​m​u​s​t​ ​b​e​l​o​n​g​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	incidentInvalid: string
+	/**
+	 * T​h​e​ ​i​n​c​i​d​e​n​t​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​n​o​t​e​s​,​ ​s​e​r​v​i​c​e​s​ ​o​r​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​s​ ​i​t​ ​c​a​n​ ​h​a​v​e​.
+	 */
+	incidentLimit: string
+	/**
+	 * S​e​v​e​r​i​t​y
+	 */
+	incidentSeverity: string
+	/**
+	 * S​E​V​1​ ​·​ ​C​r​i​t​i​c​a​l
+	 */
+	incidentSeverity1: string
+	/**
+	 * S​E​V​2​ ​·​ ​M​a​j​o​r
+	 */
+	incidentSeverity2: string
+	/**
+	 * S​E​V​3​ ​·​ ​M​i​n​o​r
+	 */
+	incidentSeverity3: string
+	/**
+	 * S​E​V​4​ ​·​ ​L​o​w
+	 */
+	incidentSeverity4: string
+	/**
+	 * S​t​a​r​t​e​d
+	 */
+	incidentStartedAt: string
+	/**
+	 * D​e​t​e​c​t​e​d
+	 */
+	incidentDetectedAt: string
+	/**
+	 * R​e​s​o​l​v​e​d
+	 */
+	incidentResolvedAt: string
+	/**
+	 * L​e​a​d
+	 */
+	incidentLead: string
+	/**
+	 * N​o​ ​l​e​a​d
+	 */
+	incidentNoLead: string
+	/**
+	 * A​f​f​e​c​t​e​d​ ​s​e​r​v​i​c​e​s
+	 */
+	incidentServices: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​t​o​ ​c​h​o​o​s​e​ ​f​r​o​m​.​ ​L​i​n​k​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​o​ ​s​e​r​v​i​c​e​s​ ​i​n​ ​t​h​e​ ​s​e​r​v​i​c​e​ ​c​a​t​a​l​o​g​.
+	 */
+	incidentNoServices: string
+	/**
+	 * T​i​m​e​ ​t​o​ ​d​e​t​e​c​t
+	 */
+	incidentTimeToDetect: string
+	/**
+	 * T​i​m​e​ ​t​o​ ​r​e​s​o​l​v​e
+	 */
+	incidentTimeToResolve: string
+	/**
+	 * O​p​e​n
+	 */
+	incidentOpen: string
+	/**
+	 * {​c​o​u​n​t​}​d
+	 * @param {unknown} count
+	 */
+	incidentDurationDays: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​h
+	 * @param {unknown} count
+	 */
+	incidentDurationHours: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​m
+	 * @param {unknown} count
+	 */
+	incidentDurationMinutes: RequiredParams<'count'>
+	/**
+	 * T​i​m​e​l​i​n​e
+	 */
+	incidentTimeline: string
+	/**
+	 * N​o​ ​n​o​t​e​s​ ​y​e​t​.​ ​A​d​d​ ​w​h​a​t​ ​h​a​p​p​e​n​e​d​ ​a​n​d​ ​w​h​e​n​.
+	 */
+	incidentTimelineEmpty: string
+	/**
+	 * W​h​a​t​ ​h​a​p​p​e​n​e​d
+	 */
+	incidentTimelineNote: string
+	/**
+	 * W​h​e​n​ ​i​t​ ​h​a​p​p​e​n​e​d
+	 */
+	incidentTimelineTime: string
+	/**
+	 * R​o​l​l​e​d​ ​b​a​c​k​ ​t​h​e​ ​r​e​l​e​a​s​e
+	 */
+	incidentTimelinePlaceholder: string
+	/**
+	 * A​d​d​ ​n​o​t​e
+	 */
+	incidentTimelineAdd: string
+	/**
+	 * E​d​i​t​ ​t​h​e​ ​n​o​t​e​ ​a​t​ ​{​t​i​m​e​}
+	 * @param {unknown} time
+	 */
+	incidentTimelineEdit: RequiredParams<'time'>
+	/**
+	 * R​e​m​o​v​e​ ​t​h​e​ ​n​o​t​e​ ​a​t​ ​{​t​i​m​e​}
+	 * @param {unknown} time
+	 */
+	incidentTimelineRemove: RequiredParams<'time'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​t​i​m​e​l​i​n​e​.
+	 */
+	incidentTimelineLoadError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​n​o​t​e​.
+	 */
+	incidentTimelineError: string
+	/**
+	 * A​ ​n​o​t​e​ ​n​e​e​d​s​ ​a​ ​t​i​m​e​ ​a​n​d​ ​t​e​x​t​ ​o​f​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s​.
+	 * @param {unknown} max
+	 */
+	incidentTimelineInvalid: RequiredParams<'max'>
+	/**
+	 * P​o​s​t​m​o​r​t​e​m
+	 */
+	incidentPostmortem: string
+	/**
+	 * W​r​i​t​e​ ​a​ ​b​l​a​m​e​l​e​s​s​ ​p​o​s​t​m​o​r​t​e​m​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​w​i​k​i​,​ ​s​t​a​r​t​e​d​ ​w​i​t​h​ ​t​h​i​s​ ​i​n​c​i​d​e​n​t​ ​a​n​d​ ​i​t​s​ ​t​i​m​e​l​i​n​e​.
+	 */
+	incidentPostmortemDescription: string
+	/**
+	 * C​r​e​a​t​e​ ​p​o​s​t​m​o​r​t​e​m
+	 */
+	incidentPostmortemCreate: string
+	/**
+	 * N​o​ ​p​o​s​t​m​o​r​t​e​m​ ​w​a​s​ ​w​r​i​t​t​e​n​.
+	 */
+	incidentPostmortemNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​r​e​a​t​e​ ​t​h​e​ ​p​o​s​t​m​o​r​t​e​m​.
+	 */
+	incidentPostmortemError: string
+	/**
+	 * T​h​e​ ​p​o​s​t​m​o​r​t​e​m​ ​m​u​s​t​ ​b​e​ ​a​ ​p​a​g​e​ ​o​f​ ​t​h​i​s​ ​p​r​o​j​e​c​t​’​s​ ​w​i​k​i​ ​t​h​a​t​ ​y​o​u​ ​c​a​n​ ​r​e​a​d​.
+	 */
+	incidentPostmortemInvalid: string
+	/**
+	 * P​o​s​t​m​o​r​t​e​m​:​ ​{​t​i​t​l​e​}
+	 * @param {unknown} title
+	 */
+	incidentPostmortemTitle: RequiredParams<'title'>
+	/**
+	 * T​h​i​s​ ​p​o​s​t​m​o​r​t​e​m​ ​i​s​ ​b​l​a​m​e​l​e​s​s​.​ ​I​t​ ​l​o​o​k​s​ ​a​t​ ​h​o​w​ ​t​h​e​ ​s​y​s​t​e​m​ ​a​n​d​ ​o​u​r​ ​p​r​o​c​e​s​s​ ​a​l​l​o​w​e​d​ ​t​h​e​ ​i​n​c​i​d​e​n​t​,​ ​n​o​t​ ​a​t​ ​w​h​o​ ​m​a​d​e​ ​a​ ​m​i​s​t​a​k​e​.
+	 */
+	incidentPostmortemBlameless: string
+	/**
+	 * S​u​m​m​a​r​y
+	 */
+	incidentPostmortemSummary: string
+	/**
+	 * D​e​t​a​i​l​s
+	 */
+	incidentPostmortemDetails: string
+	/**
+	 * I​m​p​a​c​t
+	 */
+	incidentPostmortemImpact: string
+	/**
+	 * R​o​o​t​ ​c​a​u​s​e
+	 */
+	incidentPostmortemRootCause: string
+	/**
+	 * W​h​a​t​ ​w​e​n​t​ ​w​e​l​l
+	 */
+	incidentPostmortemWentWell: string
+	/**
+	 * W​h​a​t​ ​w​e​n​t​ ​w​r​o​n​g
+	 */
+	incidentPostmortemWentWrong: string
+	/**
+	 * W​h​e​r​e​ ​w​e​ ​g​o​t​ ​l​u​c​k​y
+	 */
+	incidentPostmortemLucky: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​s
+	 */
+	incidentActions: string
+	/**
+	 * W​o​r​k​ ​t​h​a​t​ ​k​e​e​p​s​ ​t​h​e​ ​i​n​c​i​d​e​n​t​ ​f​r​o​m​ ​h​a​p​p​e​n​i​n​g​ ​a​g​a​i​n​,​ ​m​a​d​e​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	incidentActionsDescription: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​a​c​t​i​o​n​ ​i​t​e​m​s​.
+	 */
+	incidentActionsLoadError: string
+	/**
+	 * A​d​d​ ​a​c​t​i​o​n​ ​i​t​e​m
+	 */
+	incidentActionAdd: string
+	/**
+	 * A​d​d​ ​a​ ​c​a​n​a​r​y​ ​t​o​ ​c​h​e​c​k​o​u​t​ ​d​e​p​l​o​y​s
+	 */
+	incidentActionPlaceholder: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​m​a​k​e​ ​t​h​e​ ​a​c​t​i​o​n​ ​i​t​e​m​.
+	 */
+	incidentActionError: string
+	/**
+	 * A​n​ ​a​c​t​i​o​n​ ​i​t​e​m​ ​n​e​e​d​s​ ​a​ ​t​i​t​l​e​ ​o​f​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s​.
+	 * @param {unknown} max
+	 */
+	incidentActionInvalid: RequiredParams<'max'>
+	/**
+	 * A​n​ ​i​n​c​i​d​e​n​t​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​a​c​t​i​o​n​ ​i​t​e​m​s​.
+	 * @param {unknown} max
+	 */
+	incidentActionLimit: RequiredParams<'max'>
+	/**
+	 * H​o​w​ ​m​a​n​y​ ​i​n​c​i​d​e​n​t​s​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​h​a​d​,​ ​h​o​w​ ​b​a​d​ ​t​h​e​y​ ​w​e​r​e​,​ ​h​o​w​ ​l​o​n​g​ ​t​h​e​y​ ​t​o​o​k​ ​t​o​ ​d​e​t​e​c​t​ ​a​n​d​ ​r​e​s​o​l​v​e​,​ ​a​n​d​ ​w​h​i​c​h​ ​s​e​r​v​i​c​e​s​ ​k​e​e​p​ ​h​a​v​i​n​g​ ​t​h​e​m​.
+	 */
+	incidentsDescription: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​i​n​c​i​d​e​n​t​ ​r​e​p​o​r​t​.
+	 */
+	incidentsLoadError: string
+	/**
+	 * P​e​r​i​o​d
+	 */
+	incidentsPeriod: string
+	/**
+	 * L​a​s​t​ ​{​d​a​y​s​}​ ​d​a​y​s
+	 * @param {unknown} days
+	 */
+	incidentsLastDays: RequiredParams<'days'>
+	/**
+	 * N​o​ ​i​n​c​i​d​e​n​t​s​ ​w​e​r​e​ ​d​e​t​e​c​t​e​d​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d​.
+	 */
+	incidentsEmpty: string
+	/**
+	 * S​u​m​m​a​r​y
+	 */
+	incidentsSummary: string
+	/**
+	 * M​e​a​n​ ​t​i​m​e​ ​t​o​ ​d​e​t​e​c​t
+	 */
+	incidentsMeanTimeToDetect: string
+	/**
+	 * M​e​a​n​ ​t​i​m​e​ ​t​o​ ​r​e​s​o​l​v​e
+	 */
+	incidentsMeanTimeToResolve: string
+	/**
+	 * m​e​a​n​ ​{​t​i​m​e​}
+	 * @param {unknown} time
+	 */
+	incidentsMeanShort: RequiredParams<'time'>
+	/**
+	 * B​y​ ​s​e​v​e​r​i​t​y
+	 */
+	incidentsBySeverity: string
+	/**
+	 * B​y​ ​m​o​n​t​h
+	 */
+	incidentsByMonth: string
+	/**
+	 * R​e​p​e​a​t​ ​i​n​c​i​d​e​n​t​s​ ​p​e​r​ ​s​e​r​v​i​c​e
+	 */
+	incidentsRepeat: string
+	/**
+	 * S​e​r​v​i​c​e​s​ ​t​h​a​t​ ​h​a​d​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​i​n​c​i​d​e​n​t​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d​.
+	 */
+	incidentsRepeatDescription: string
+	/**
+	 * {​c​o​u​n​t​}​ ​i​n​c​i​d​e​n​t​s
+	 * @param {unknown} count
+	 */
+	incidentsRepeatCount: RequiredParams<'count'>
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​ ​h​a​d​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​i​n​c​i​d​e​n​t​.
+	 */
+	incidentsRepeatNone: string
+	/**
+	 * S​h​o​w​i​n​g​ ​t​h​e​ ​l​a​t​e​s​t​ ​{​c​o​u​n​t​}​ ​i​n​c​i​d​e​n​t​s​.
+	 * @param {unknown} count
+	 */
+	incidentsTruncated: RequiredParams<'count'>
 }
 
 export type TranslationFunctions = {
@@ -37556,6 +37881,318 @@ export type TranslationFunctions = {
 	 * Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.
 	 */
 	agreementStarterDisagreeText: () => LocalizedString
+	/**
+	 * Incident
+	 */
+	workItemTypeIncident: () => LocalizedString
+	/**
+	 * Investigating
+	 */
+	workItemStatusInvestigating: () => LocalizedString
+	/**
+	 * Mitigated
+	 */
+	workItemStatusMitigated: () => LocalizedString
+	/**
+	 * Resolved
+	 */
+	workItemStatusResolved: () => LocalizedString
+	/**
+	 * Incident
+	 */
+	incident: () => LocalizedString
+	/**
+	 * Incidents
+	 */
+	incidents: () => LocalizedString
+	/**
+	 * Failed to load the incident.
+	 */
+	incidentLoadError: () => LocalizedString
+	/**
+	 * Failed to save the incident.
+	 */
+	incidentSaveError: () => LocalizedString
+	/**
+	 * The incident was not saved. It must start before it is detected and be resolved after it is detected, and its lead and services must belong to the project.
+	 */
+	incidentInvalid: () => LocalizedString
+	/**
+	 * The incident has as many notes, services or action items as it can have.
+	 */
+	incidentLimit: () => LocalizedString
+	/**
+	 * Severity
+	 */
+	incidentSeverity: () => LocalizedString
+	/**
+	 * SEV1 · Critical
+	 */
+	incidentSeverity1: () => LocalizedString
+	/**
+	 * SEV2 · Major
+	 */
+	incidentSeverity2: () => LocalizedString
+	/**
+	 * SEV3 · Minor
+	 */
+	incidentSeverity3: () => LocalizedString
+	/**
+	 * SEV4 · Low
+	 */
+	incidentSeverity4: () => LocalizedString
+	/**
+	 * Started
+	 */
+	incidentStartedAt: () => LocalizedString
+	/**
+	 * Detected
+	 */
+	incidentDetectedAt: () => LocalizedString
+	/**
+	 * Resolved
+	 */
+	incidentResolvedAt: () => LocalizedString
+	/**
+	 * Lead
+	 */
+	incidentLead: () => LocalizedString
+	/**
+	 * No lead
+	 */
+	incidentNoLead: () => LocalizedString
+	/**
+	 * Affected services
+	 */
+	incidentServices: () => LocalizedString
+	/**
+	 * No services to choose from. Link the project to services in the service catalog.
+	 */
+	incidentNoServices: () => LocalizedString
+	/**
+	 * Time to detect
+	 */
+	incidentTimeToDetect: () => LocalizedString
+	/**
+	 * Time to resolve
+	 */
+	incidentTimeToResolve: () => LocalizedString
+	/**
+	 * Open
+	 */
+	incidentOpen: () => LocalizedString
+	/**
+	 * {count}d
+	 */
+	incidentDurationDays: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count}h
+	 */
+	incidentDurationHours: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * {count}m
+	 */
+	incidentDurationMinutes: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Timeline
+	 */
+	incidentTimeline: () => LocalizedString
+	/**
+	 * No notes yet. Add what happened and when.
+	 */
+	incidentTimelineEmpty: () => LocalizedString
+	/**
+	 * What happened
+	 */
+	incidentTimelineNote: () => LocalizedString
+	/**
+	 * When it happened
+	 */
+	incidentTimelineTime: () => LocalizedString
+	/**
+	 * Rolled back the release
+	 */
+	incidentTimelinePlaceholder: () => LocalizedString
+	/**
+	 * Add note
+	 */
+	incidentTimelineAdd: () => LocalizedString
+	/**
+	 * Edit the note at {time}
+	 */
+	incidentTimelineEdit: (arg: { time: unknown }) => LocalizedString
+	/**
+	 * Remove the note at {time}
+	 */
+	incidentTimelineRemove: (arg: { time: unknown }) => LocalizedString
+	/**
+	 * Failed to load the timeline.
+	 */
+	incidentTimelineLoadError: () => LocalizedString
+	/**
+	 * Failed to save the note.
+	 */
+	incidentTimelineError: () => LocalizedString
+	/**
+	 * A note needs a time and text of up to {max} characters.
+	 */
+	incidentTimelineInvalid: (arg: { max: unknown }) => LocalizedString
+	/**
+	 * Postmortem
+	 */
+	incidentPostmortem: () => LocalizedString
+	/**
+	 * Write a blameless postmortem in the project wiki, started with this incident and its timeline.
+	 */
+	incidentPostmortemDescription: () => LocalizedString
+	/**
+	 * Create postmortem
+	 */
+	incidentPostmortemCreate: () => LocalizedString
+	/**
+	 * No postmortem was written.
+	 */
+	incidentPostmortemNone: () => LocalizedString
+	/**
+	 * Failed to create the postmortem.
+	 */
+	incidentPostmortemError: () => LocalizedString
+	/**
+	 * The postmortem must be a page of this project’s wiki that you can read.
+	 */
+	incidentPostmortemInvalid: () => LocalizedString
+	/**
+	 * Postmortem: {title}
+	 */
+	incidentPostmortemTitle: (arg: { title: unknown }) => LocalizedString
+	/**
+	 * This postmortem is blameless. It looks at how the system and our process allowed the incident, not at who made a mistake.
+	 */
+	incidentPostmortemBlameless: () => LocalizedString
+	/**
+	 * Summary
+	 */
+	incidentPostmortemSummary: () => LocalizedString
+	/**
+	 * Details
+	 */
+	incidentPostmortemDetails: () => LocalizedString
+	/**
+	 * Impact
+	 */
+	incidentPostmortemImpact: () => LocalizedString
+	/**
+	 * Root cause
+	 */
+	incidentPostmortemRootCause: () => LocalizedString
+	/**
+	 * What went well
+	 */
+	incidentPostmortemWentWell: () => LocalizedString
+	/**
+	 * What went wrong
+	 */
+	incidentPostmortemWentWrong: () => LocalizedString
+	/**
+	 * Where we got lucky
+	 */
+	incidentPostmortemLucky: () => LocalizedString
+	/**
+	 * Action items
+	 */
+	incidentActions: () => LocalizedString
+	/**
+	 * Work that keeps the incident from happening again, made as work items in this project.
+	 */
+	incidentActionsDescription: () => LocalizedString
+	/**
+	 * Failed to load the action items.
+	 */
+	incidentActionsLoadError: () => LocalizedString
+	/**
+	 * Add action item
+	 */
+	incidentActionAdd: () => LocalizedString
+	/**
+	 * Add a canary to checkout deploys
+	 */
+	incidentActionPlaceholder: () => LocalizedString
+	/**
+	 * Failed to make the action item.
+	 */
+	incidentActionError: () => LocalizedString
+	/**
+	 * An action item needs a title of up to {max} characters.
+	 */
+	incidentActionInvalid: (arg: { max: unknown }) => LocalizedString
+	/**
+	 * An incident can have up to {max} action items.
+	 */
+	incidentActionLimit: (arg: { max: unknown }) => LocalizedString
+	/**
+	 * How many incidents the project had, how bad they were, how long they took to detect and resolve, and which services keep having them.
+	 */
+	incidentsDescription: () => LocalizedString
+	/**
+	 * Failed to load the incident report.
+	 */
+	incidentsLoadError: () => LocalizedString
+	/**
+	 * Period
+	 */
+	incidentsPeriod: () => LocalizedString
+	/**
+	 * Last {days} days
+	 */
+	incidentsLastDays: (arg: { days: unknown }) => LocalizedString
+	/**
+	 * No incidents were detected in this period.
+	 */
+	incidentsEmpty: () => LocalizedString
+	/**
+	 * Summary
+	 */
+	incidentsSummary: () => LocalizedString
+	/**
+	 * Mean time to detect
+	 */
+	incidentsMeanTimeToDetect: () => LocalizedString
+	/**
+	 * Mean time to resolve
+	 */
+	incidentsMeanTimeToResolve: () => LocalizedString
+	/**
+	 * mean {time}
+	 */
+	incidentsMeanShort: (arg: { time: unknown }) => LocalizedString
+	/**
+	 * By severity
+	 */
+	incidentsBySeverity: () => LocalizedString
+	/**
+	 * By month
+	 */
+	incidentsByMonth: () => LocalizedString
+	/**
+	 * Repeat incidents per service
+	 */
+	incidentsRepeat: () => LocalizedString
+	/**
+	 * Services that had more than one incident in this period.
+	 */
+	incidentsRepeatDescription: () => LocalizedString
+	/**
+	 * {count} incidents
+	 */
+	incidentsRepeatCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * No service had more than one incident.
+	 */
+	incidentsRepeatNone: () => LocalizedString
+	/**
+	 * Showing the latest {count} incidents.
+	 */
+	incidentsTruncated: (arg: { count: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

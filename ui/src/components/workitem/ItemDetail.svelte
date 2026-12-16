@@ -28,6 +28,7 @@
   import ItemFlagForm from './ItemFlagForm.svelte';
   import ItemAcceptance from './ItemAcceptance.svelte';
   import ItemChecklist from './ItemChecklist.svelte';
+  import ItemIncident from './ItemIncident.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
@@ -713,6 +714,22 @@
           {xfetch}
           {notifications}
         />
+
+        {#if lookups.types.find(entry => entry.id === item.typeId)?.isIncident}
+          <ItemIncident
+            {xfetch}
+            {notifications}
+            {projectPrefix}
+            {projectId}
+            itemId={item.id}
+            itemKey={item.itemKey}
+            itemTitle={item.title}
+            version={item.updatedAt}
+            readOnly={locked}
+            wikiEnabled={AppConfig.FeatureWiki && featureOn('wiki')}
+            onChange={changed}
+          />
+        {/if}
 
         <ItemAcceptance
           {xfetch}
