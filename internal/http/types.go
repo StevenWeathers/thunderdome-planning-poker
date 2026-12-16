@@ -1382,6 +1382,10 @@ type WikiDataSvc interface {
 	GetPageShare(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiShare, error)
 	CreatePageShare(ctx context.Context, wikiID string, pageID string, subpages bool) (string, error)
 	DeletePageShare(ctx context.Context, wikiID string, pageID string) error
+	// GetShareSettings and SetShareSettings are whether only admins may add pages under one whose public link covers its
+	// sub pages
+	GetShareSettings(ctx context.Context, wikiID string) (*thunderdome.WikiShareSettings, error)
+	SetShareSettings(ctx context.Context, wikiID string, settings thunderdome.WikiShareSettings) error
 	GetSharedPage(ctx context.Context, token string, pageID string) (*thunderdome.SharedWikiPage, error)
 	ListComments(ctx context.Context, wikiID string, pageID string) ([]*thunderdome.WikiComment, error)
 	AddComment(ctx context.Context, wikiID string, pageID string, userID string, html string, parentID string) error

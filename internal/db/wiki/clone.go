@@ -74,6 +74,9 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 				return err
 			}
 		}
+		if err := requireShareWritable(ctx, tx, wikiID, sources[0].parentID, nil); err != nil {
+			return err
+		}
 
 		var count int
 		if err := tx.QueryRowContext(ctx,

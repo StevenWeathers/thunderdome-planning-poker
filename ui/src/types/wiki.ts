@@ -97,6 +97,8 @@ export type WikiPageSummary = {
   showChildren?: boolean;
   /** whether the page limits who can read or change it, by itself or by a page above it */
   restricted?: boolean;
+  /** whether the page has a restriction of its own, which the pages under it are held to while they are under it */
+  restrictedHere?: boolean;
   /** whether the person can read the page but not change it, because of a restriction */
   readOnly?: boolean;
   /** where the page is in being signed off, empty when it has no reviewers */

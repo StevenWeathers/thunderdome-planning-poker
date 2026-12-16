@@ -12,9 +12,13 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// SetPageOwner gives a page to someone who can read it. Who it belonged to is told nothing.
+// SetPageOwner gives a page to someone who can read it, for its owner or an admin, as the owner of a page is let in
+// to it whatever restricts it and decides who else is. Who it belonged to is told nothing.
 func (s *Service) SetPageOwner(ctx context.Context, wikiID string, pageID string, ownerID string) error {
 	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
+	if err := requireOwnerOrAdmin(ctx, s.DB, wikiID, pageID); err != nil {
 		return err
 	}
 	var readable bool

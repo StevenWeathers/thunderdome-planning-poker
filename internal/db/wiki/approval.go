@@ -28,15 +28,18 @@ type queryer interface {
 }
 
 // loadApprovalState reads the settings and reviewers of a page, and for each whether what they last decided still
-// stands: the page is the version they decided on, or is changed by no more than the tolerance from it.
+// stands: the page is the version they decided on, or what it says is changed by no more than the tolerance from it.
+// It is the text that is compared and not its length, so that other words of the same length are a change.
 func loadApprovalState(ctx context.Context, db queryer, pageID string) (*approvalState, error) {
 	state := &approvalState{reviewers: make([]*thunderdome.WikiApprovalReviewer, 0)}
-	var length int
+	// the text is only read when it is compared
+	var html, markdown string
 	if err := db.QueryRowContext(ctx,
 		`SELECT approval_rule, approval_min, approval_tolerance, approval_requested, approval_status, version,
-			length(body_html) + length(markdown)
+			CASE WHEN approval_tolerance > 0 THEN body_html ELSE '' END,
+			CASE WHEN approval_tolerance > 0 THEN markdown ELSE '' END
 		FROM thunderdome.wiki_page WHERE id = $1`, pageID,
-	).Scan(&state.rule, &state.min, &state.tolerance, &state.requested, &state.status, &state.version, &length); err != nil {
+	).Scan(&state.rule, &state.min, &state.tolerance, &state.requested, &state.status, &state.version, &html, &markdown); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, thunderdome.ErrWikiPageNotFound
 		}
@@ -45,8 +48,10 @@ func loadApprovalState(ctx context.Context, db queryer, pageID string) (*approva
 	}
 
 	rows, err := db.QueryContext(ctx,
-		`SELECT r.user_id, COALESCE(u.name, ''), COALESCE(d.decision, ''),
-			COALESCE(d.version = $2 OR ($3 > 0 AND v.version IS NOT NULL AND abs($4 - (length(v.body_html) + length(v.markdown))) <= $3), false)
+		`SELECT r.user_id, COALESCE(u.name, ''), COALESCE(d.decision, ''), COALESCE(d.version = $2, false),
+			COALESCE($3 > 0 AND d.version <> $2 AND v.version IS NOT NULL, false),
+			CASE WHEN $3 > 0 AND d.version <> $2 THEN COALESCE(v.body_html, '') ELSE '' END,
+			CASE WHEN $3 > 0 AND d.version <> $2 THEN COALESCE(v.markdown, '') ELSE '' END
 		FROM thunderdome.wiki_page_approval_reviewer r
 		JOIN thunderdome.users u ON u.id = r.user_id
 		LEFT JOIN LATERAL (
@@ -54,16 +59,21 @@ func loadApprovalState(ctx context.Context, db queryer, pageID string) (*approva
 			WHERE d.page_id = r.page_id AND d.user_id = r.user_id ORDER BY d.created_at DESC, d.id DESC LIMIT 1
 		) d ON true
 		LEFT JOIN thunderdome.wiki_page_version v ON v.page_id = r.page_id AND v.version = d.version
-		WHERE r.page_id = $1 ORDER BY lower(u.name), r.user_id`, pageID, state.version, state.tolerance, length)
+		WHERE r.page_id = $1 ORDER BY lower(u.name), r.user_id`, pageID, state.version, state.tolerance)
 	if err != nil {
 		return nil, fmt.Errorf("list wiki page reviewers error: %w", err)
 	}
 	defer rows.Close()
 	for rows.Next() {
 		reviewer := &thunderdome.WikiApprovalReviewer{}
-		var current bool
-		if err := rows.Scan(&reviewer.UserID, &reviewer.Name, &reviewer.Decision, &current); err != nil {
+		var current, compare bool
+		var decidedHTML, decidedMarkdown string
+		if err := rows.Scan(&reviewer.UserID, &reviewer.Name, &reviewer.Decision, &current, &compare, &decidedHTML,
+			&decidedMarkdown); err != nil {
 			return nil, fmt.Errorf("scan wiki page reviewer error: %w", err)
+		}
+		if compare {
+			current = thunderdome.WikiPageTextChange(decidedHTML, decidedMarkdown, html, markdown) <= state.tolerance
 		}
 		// a decision that no longer stands is shown as one that was made, which the reviewer needs to make again
 		reviewer.Stale = reviewer.Decision != "" && !current
@@ -199,8 +209,8 @@ func (s *Service) GetApproval(ctx context.Context, wikiID string, pageID string)
 	return approval, nil
 }
 
-// SetApproval chooses who signs a page off and how many of them must, for someone who can change the page. Taking
-// every reviewer away ends the sign off. Reviewers must be able to read the page, and not be guests or disabled.
+// SetApproval chooses who signs a page off and how many of them must, for the page's owner or an admin, so that who
+// wrote something isn't the one to say who signs it off. Taking every reviewer away ends the sign off. Reviewers must be able to read the page, and not be guests or disabled.
 func (s *Service) SetApproval(ctx context.Context, wikiID string, pageID string, userID string,
 	settings thunderdome.WikiApprovalSettings,
 ) error {
@@ -208,6 +218,9 @@ func (s *Service) SetApproval(ctx context.Context, wikiID string, pageID string,
 		return err
 	}
 	if err := s.requirePage(ctx, wikiID, pageID, true); err != nil {
+		return err
+	}
+	if err := requireOwnerOrAdmin(ctx, s.DB, wikiID, pageID); err != nil {
 		return err
 	}
 	for _, reviewerID := range settings.ReviewerIDs {
@@ -297,7 +310,8 @@ func (s *Service) RequestApproval(ctx context.Context, wikiID string, pageID str
 }
 
 // DecideApproval records what a reviewer decided on the version of the page they read, which must still be the
-// page's. The page's owner and watchers are told.
+// page's. The page's owner can't approve it themselves unless they are an admin, though they can ask for changes.
+// The page's owner and watchers are told.
 func (s *Service) DecideApproval(ctx context.Context, wikiID string, pageID string, userID string,
 	input thunderdome.WikiApprovalDecisionInput,
 ) error {
@@ -314,13 +328,14 @@ func (s *Service) DecideApproval(ctx context.Context, wikiID string, pageID stri
 	}
 	defer func() { _ = tx.Rollback() }()
 	var version int
-	var requested, reviewer bool
+	var requested, reviewer, own bool
 	if err := tx.QueryRowContext(ctx,
 		`SELECT p.version, p.approval_requested,
-			EXISTS (SELECT 1 FROM thunderdome.wiki_page_approval_reviewer r WHERE r.page_id = p.id AND r.user_id = $3)
+			EXISTS (SELECT 1 FROM thunderdome.wiki_page_approval_reviewer r WHERE r.page_id = p.id AND r.user_id = $3),
+			COALESCE(COALESCE(p.owner_id, p.created_by) = $3, false)
 		FROM thunderdome.wiki_page p WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL FOR UPDATE`,
 		wikiID, pageID, userID,
-	).Scan(&version, &requested, &reviewer); err != nil {
+	).Scan(&version, &requested, &reviewer, &own); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrWikiPageNotFound
 		}
@@ -330,6 +345,8 @@ func (s *Service) DecideApproval(ctx context.Context, wikiID string, pageID stri
 	switch {
 	case !reviewer:
 		return thunderdome.ErrWikiApprovalNotReviewer
+	case own && input.Decision == thunderdome.WikiApprovalApprove && accessOf(ctx).on && !accessOf(ctx).viewer.Admin:
+		return thunderdome.ErrWikiApprovalOwnPage
 	case !requested:
 		return thunderdome.ErrWikiApprovalNotRequested
 	case version != input.Version:

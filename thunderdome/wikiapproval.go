@@ -26,6 +26,8 @@ var (
 	ErrWikiApprovalNotRequested = errors.New("WIKI_APPROVAL_NOT_REQUESTED")
 	// ErrWikiApprovalVersionChanged is returned when a decision is on a version that is no longer the page's
 	ErrWikiApprovalVersionChanged = errors.New("WIKI_APPROVAL_VERSION_CHANGED")
+	// ErrWikiApprovalOwnPage is returned when the owner of a page, who isn't an admin, approves it themselves
+	ErrWikiApprovalOwnPage = errors.New("WIKI_APPROVAL_OWN_PAGE")
 )
 
 // The states of a page's sign off. A page with no reviewers has none.
@@ -85,7 +87,8 @@ type WikiApproval struct {
 	// Rule is all, or min for at least Min of the reviewers
 	Rule string `json:"rule"`
 	Min  int    `json:"min"`
-	// Tolerance is how many characters a save may change the text by without taking decisions back, 0 for any
+	// Tolerance is how many characters of the text a save may change, since the version decided on, without taking
+	// decisions back, 0 for any
 	Tolerance int `json:"tolerance"`
 	// Requested is whether the reviewers were asked
 	Requested bool `json:"requested"`

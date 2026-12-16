@@ -17,7 +17,7 @@ const wikiPage: any = {
   reviewBy: '',
 };
 
-function setup(isAdmin = false) {
+function setup(isAdmin = false, canSetOwner = true) {
   const xfetch = vi.fn((path: string, options?: any) => {
     if (path.endsWith('/mentionable')) {
       return ok([
@@ -39,6 +39,7 @@ function setup(isAdmin = false) {
       { id: 'l2', name: 'howto' },
     ],
     isAdmin,
+    canSetOwner,
     xfetch: xfetch as any,
     notifications: { danger: vi.fn(), success: vi.fn() } as any,
     onSaved,
@@ -48,6 +49,15 @@ function setup(isAdmin = false) {
 }
 
 describe('the details of a wiki page', () => {
+  it('leaves the owner to the owner and admins', async () => {
+    const { xfetch } = setup(false, false);
+
+    await expect.element(page.getByLabelText('Owner')).toBeDisabled();
+    await expect.element(page.getByText('Only the owner or an admin can change the owner.')).toBeVisible();
+    await page.getByRole('button', { name: 'Save' }).click();
+    expect(xfetch).not.toHaveBeenCalledWith(expect.stringContaining('/owner'), expect.anything());
+  });
+
   it('saves the labels, owner and review date that changed', async () => {
     const { xfetch, onSaved } = setup();
 

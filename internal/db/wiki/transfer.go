@@ -572,7 +572,7 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 			// a moved page is the same page, so it stays as verified as it was. A copy is not, and starts unverified.
 			if _, err := tx.ExecContext(ctx,
 				`UPDATE thunderdome.wiki_page n SET verified_by = o.verified_by, verified_at = o.verified_at,
-					verified_until = o.verified_until, verified_length = length(n.body_html) + length(n.markdown)
+					verified_until = o.verified_until, verified_version = n.version
 				FROM thunderdome.wiki_page o WHERE n.id = $1 AND o.id = $2 AND o.verified_at IS NOT NULL`, id, page.id,
 			); err != nil {
 				return "", fmt.Errorf("move wiki page verification error: %w", err)
@@ -623,7 +623,11 @@ func (s *Service) requireTransferable(ctx context.Context, t thunderdome.WikiTra
 		// who the destination's admins are is not told by the source wiki's request
 		viewer, _ := thunderdome.WikiViewerFrom(ctx)
 		viewer.Admin = false
-		if err := s.requirePage(thunderdome.WithWikiViewer(ctx, viewer), t.DestWikiID, *t.ParentID, true); err != nil {
+		dest := thunderdome.WithWikiViewer(ctx, viewer)
+		if err := s.requirePage(dest, t.DestWikiID, *t.ParentID, true); err != nil {
+			return err
+		}
+		if err := requireShareWritable(dest, s.DB, t.DestWikiID, t.ParentID, nil); err != nil {
 			return err
 		}
 	}

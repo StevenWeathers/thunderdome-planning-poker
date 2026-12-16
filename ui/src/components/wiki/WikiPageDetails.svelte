@@ -18,6 +18,8 @@
     labels: WikiLabel[];
     /** admins may rename and remove the labels of the wiki */
     isAdmin: boolean;
+    /** the page's owner and admins may give it to someone else */
+    canSetOwner: boolean;
     xfetch: ApiClient;
     notifications: NotificationService;
     /** the page as saved, and the labels the wiki has now */
@@ -25,7 +27,7 @@
     onClose: () => void;
   }
 
-  let { apiPrefix, page, labels, isAdmin, xfetch, notifications, onSaved, onClose }: Props = $props();
+  let { apiPrefix, page, labels, isAdmin, canSetOwner, xfetch, notifications, onSaved, onClose }: Props = $props();
 
   const MAX_PAGE_LABELS = 10;
   const MAX_NAME = 30;
@@ -114,7 +116,7 @@
       if (before !== [...chosen].sort().join()) {
         await xfetch(`${base}/labels`, { method: 'PUT', body: { labelIds: chosen } });
       }
-      if (ownerId && ownerId !== (page.ownerId ?? '')) {
+      if (canSetOwner && ownerId && ownerId !== (page.ownerId ?? '')) {
         await xfetch(`${base}/owner`, { method: 'PUT', body: { ownerId } });
       }
       if (reviewBy !== (page.reviewBy ?? '')) {
@@ -216,7 +218,9 @@
         <select
           id="wikiOwner"
           bind:value={ownerId}
-          class="w-full rounded border-2 border-gray-300 bg-white p-2 dark:border-gray-600 dark:bg-gray-800"
+          disabled={!canSetOwner}
+          aria-describedby={canSetOwner ? undefined : 'wikiOwnerLocked'}
+          class="w-full rounded border-2 border-gray-300 bg-white p-2 disabled:opacity-60 dark:border-gray-600 dark:bg-gray-800"
           data-testid="wiki-owner"
         >
           {#if page.ownerId && !people.some(person => person.id === page.ownerId)}
@@ -226,6 +230,11 @@
             <option value={person.id}>{person.name}</option>
           {/each}
         </select>
+        {#if !canSetOwner}
+          <p id="wikiOwnerLocked" class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="wiki-owner-locked">
+            {$LL.wikiOwnerLocked()}
+          </p>
+        {/if}
       </div>
       <div>
         <label class="mb-2 block font-bold text-gray-700 dark:text-gray-400" for="wikiReviewBy">

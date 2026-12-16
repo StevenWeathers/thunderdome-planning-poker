@@ -24,7 +24,7 @@ func verificationStatus(alias string) string {
 }
 
 // clearVerificationColumns takes a page's verification away, and what the owner was told about it
-const clearVerificationColumns = `verified_by = NULL, verified_at = NULL, verified_until = NULL, verified_length = 0,
+const clearVerificationColumns = `verified_by = NULL, verified_at = NULL, verified_until = NULL, verified_version = NULL,
 	verify_soon_notified_for = NULL, verify_expired_notified_for = NULL`
 
 // SetPageVerification marks a page as checked by someone and found right, for the number of days given and for as long
@@ -40,7 +40,7 @@ func (s *Service) SetPageVerification(ctx context.Context, wikiID string, pageID
 	result, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.wiki_page p SET verified_by = NULLIF($3, '')::uuid, verified_at = CURRENT_TIMESTAMP,
 			verified_until = CASE WHEN $4 > 0 THEN CURRENT_DATE + $4 END,
-			verified_length = length(p.body_html) + length(p.markdown),
+			verified_version = p.version,
 			verify_soon_notified_for = NULL, verify_expired_notified_for = NULL
 		FROM thunderdome.wiki w
 		WHERE w.id = p.wiki_id AND p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL
@@ -80,16 +80,39 @@ func (s *Service) ClearPageVerification(ctx context.Context, wikiID string, page
 	return nil
 }
 
-// clearVerificationAfterSave takes the verification away from a page that a save has changed by more than its wiki
-// allows. The save is done by then, so a failure is logged rather than returned.
+// clearVerificationAfterSave takes the verification away from a page whose text a save has changed by more than its
+// wiki allows, from the version that was verified. It is the text that is compared and not its length, so that other
+// words of the same length are a change. The save is done by then, so a failure is logged rather than returned.
 func (s *Service) clearVerificationAfterSave(ctx context.Context, pageID string) {
-	if _, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.wiki_page p SET `+clearVerificationColumns+`
-		FROM thunderdome.wiki w
-		WHERE w.id = p.wiki_id AND p.id = $1 AND p.verified_at IS NOT NULL AND w.verify_clear_chars IS NOT NULL
-			AND (w.verify_clear_chars = 0
-				OR abs(length(p.body_html) + length(p.markdown) - p.verified_length) > w.verify_clear_chars)`, pageID,
-	); err != nil {
+	err := func() error {
+		var allowed int
+		var known bool
+		var html, markdown, verifiedHTML, verifiedMarkdown string
+		err := s.DB.QueryRowContext(ctx,
+			`SELECT w.verify_clear_chars, v.version IS NOT NULL, p.body_html, p.markdown,
+				COALESCE(v.body_html, ''), COALESCE(v.markdown, '')
+			FROM thunderdome.wiki_page p
+			JOIN thunderdome.wiki w ON w.id = p.wiki_id
+			LEFT JOIN thunderdome.wiki_page_version v ON v.page_id = p.id AND v.version = p.verified_version
+			WHERE p.id = $1 AND p.verified_at IS NOT NULL AND w.verify_clear_chars IS NOT NULL
+				AND p.version IS DISTINCT FROM p.verified_version`, pageID,
+		).Scan(&allowed, &known, &html, &markdown, &verifiedHTML, &verifiedMarkdown)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		// 0 is any save, and a version that can't be compared with is taken as changed
+		if allowed > 0 && known && thunderdome.WikiPageTextChange(verifiedHTML, verifiedMarkdown, html, markdown) <= allowed {
+			return nil
+		}
+		_, err = s.DB.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page SET `+clearVerificationColumns+` WHERE id = $1`, pageID)
+
+		return err
+	}()
+	if err != nil {
 		s.Logger.Ctx(ctx).Error("clear wiki page verification error", zap.Error(err),
 			zap.String("wiki_page_id", pageID))
 	}

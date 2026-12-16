@@ -13,19 +13,23 @@
   interface Props {
     // the page's share API
     path: string;
+    // the API of the wiki's public link settings
+    settingsPath: string;
     xfetch: ApiClient;
     notifications: NotificationService;
     onChange: (shared: boolean) => void;
     toggleClose: () => void;
   }
 
-  let { path, xfetch, notifications, onChange, toggleClose }: Props = $props();
+  let { path, settingsPath, xfetch, notifications, onChange, toggleClose }: Props = $props();
 
   let token = $state('');
   let loaded = $state(false);
   let saving = $state(false);
   // whether the link covers the pages below the page too
   let subpages = $state(false);
+  // whether only admins may add pages under those shared with their sub pages, anywhere in the wiki
+  let adminOnly = $state(false);
 
   const link = $derived(token ? `${window.location.origin}${appRoutes.sharedWikiPage}/${token}` : '');
 
@@ -47,6 +51,15 @@
         notifications.danger(shareError(error?.[1]?.status)),
       )
       .finally(() => (saving = false));
+  }
+
+  function setAdminOnly(value: boolean) {
+    const before = adminOnly;
+    adminOnly = value;
+    xfetch(settingsPath, { method: 'PUT', body: { adminOnly: value } }).catch(() => {
+      adminOnly = before;
+      notifications.danger($LL.wikiShareAdminOnlyError());
+    });
   }
 
   function shareError(status?: number) {
@@ -73,6 +86,10 @@
         loaded = true;
       })
       .catch(() => notifications.danger($LL.wikiShareError()));
+    xfetch(settingsPath)
+      .then(res => res.json())
+      .then(result => (adminOnly = !!result.data.adminOnly))
+      .catch(() => notifications.danger($LL.wikiShareError()));
   });
 </script>
 
@@ -94,8 +111,29 @@
         </label>
         {#if subpages}
           <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.wikiShareSubpagesHint()}</p>
+          {#if !adminOnly}
+            <p
+              class="rounded border border-amber-400 bg-amber-50 p-2 text-sm text-amber-900 dark:border-amber-500 dark:bg-amber-950 dark:text-amber-100"
+              role="note"
+              data-testid="wiki-share-subpages-warning"
+            >
+              {$LL.wikiShareSubpagesWarning()}
+            </p>
+          {/if}
         {/if}
       </fieldset>
+      <div>
+        <label class="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={adminOnly}
+            onchange={e => setAdminOnly(e.currentTarget.checked)}
+            data-testid="wiki-share-admin-only"
+          />
+          {$LL.wikiShareAdminOnly()}
+        </label>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.wikiShareAdminOnlyHint()}</p>
+      </div>
       {#if link}
         <div>
           <label class="mb-2 block font-bold text-gray-700 dark:text-gray-400" for="wikiShareLink">

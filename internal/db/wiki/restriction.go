@@ -335,3 +335,168 @@ func (s *Service) SetPageRestriction(ctx context.Context, wikiID string, pageID 
 		return nil
 	})
 }
+
+// requireOwnerOrAdmin is the check that the context's viewer owns the page or administers the wiki's owner, for what
+// decides who answers for a page: its owner and who signs it off. Being able to change the page isn't enough, as its
+// owner is let in to it whatever restricts it. It does nothing when the context has no viewer.
+func requireOwnerOrAdmin(ctx context.Context, db queryRower, wikiID string, pageID string) error {
+	access := accessOf(ctx)
+	if !access.on || access.viewer.Admin {
+		return nil
+	}
+	var owner sql.NullString
+	if err := db.QueryRowContext(ctx,
+		`SELECT COALESCE(owner_id, created_by)::text FROM thunderdome.wiki_page
+		WHERE wiki_id = $1 AND id = $2 AND deleted_at IS NULL`, wikiID, pageID,
+	).Scan(&owner); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrWikiPageNotFound
+		}
+
+		return fmt.Errorf("get wiki page owner error: %w", err)
+	}
+	if owner.String != access.viewer.UserID {
+		return thunderdome.ErrWikiPageForbidden
+	}
+
+	return nil
+}
+
+// keepInheritedRestriction gives a page that is about to be taken from under the pages above it, as its own, what they
+// restrict it to: it is restricted as any of them is, to those who are let in at every one of them and at the page.
+// Without it a page restored from the trash to the top of the wiki, as the page it was under is gone, would be open to
+// everyone the wiki is. An owner of the page who wasn't let in to it stops being its owner, who would be let in from
+// then on, in favor of whoever is doing this. A page that nothing above it restricts is left as it is.
+func keepInheritedRestriction(ctx context.Context, tx *sql.Tx, wikiID string, pageID string) error {
+	const above = `WITH RECURSIVE up(id, parent_id) AS (
+			SELECT p.id, p.parent_id FROM thunderdome.wiki_page p WHERE p.wiki_id = $1 AND p.id = $2
+			UNION ALL SELECT p.id, p.parent_id FROM thunderdome.wiki_page p JOIN up ON p.id = up.parent_id) `
+
+	var inherited, read, edit sql.NullBool
+	if err := tx.QueryRowContext(ctx,
+		above+`SELECT bool_or(up.id <> $2), bool_or(rs.read_restricted), bool_or(rs.edit_restricted)
+		FROM up JOIN thunderdome.wiki_page_restriction rs ON rs.page_id = up.id`, wikiID, pageID,
+	).Scan(&inherited, &read, &edit); err != nil {
+		return fmt.Errorf("get inherited wiki page restriction error: %w", err)
+	}
+	if !inherited.Bool {
+		return nil
+	}
+
+	// those any of the restrictions names, and the owners of the pages that have them, of whom the ones let in at
+	// every one are kept
+	rows, err := tx.QueryContext(ctx,
+		above+`, named AS (
+			SELECT ru.user_id FROM up JOIN thunderdome.wiki_page_restriction_user ru ON ru.page_id = up.id
+			UNION SELECT COALESCE(p.owner_id, p.created_by) FROM up
+				JOIN thunderdome.wiki_page_restriction rs ON rs.page_id = up.id
+				JOIN thunderdome.wiki_page p ON p.id = up.id
+		)
+		SELECT named.user_id, `+access.Can("wp", true, "named.user_id", "FALSE")+`
+		FROM named JOIN thunderdome.wiki_page wp ON wp.id = $2
+		WHERE named.user_id IS NOT NULL AND `+access.Can("wp", false, "named.user_id", "FALSE")+`
+		ORDER BY named.user_id`, wikiID, pageID)
+	if err != nil {
+		return fmt.Errorf("list inherited wiki page restriction people error: %w", err)
+	}
+	type person struct {
+		id      string
+		canEdit bool
+	}
+	var people []person
+	for rows.Next() {
+		var found person
+		if err := rows.Scan(&found.id, &found.canEdit); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("scan inherited wiki page restriction person error: %w", err)
+		}
+		people = append(people, found)
+	}
+	err = rows.Err()
+	_ = rows.Close()
+	if err != nil {
+		return fmt.Errorf("list inherited wiki page restriction people error: %w", err)
+	}
+
+	// who the page goes to when its owner wasn't let in to it: whoever is doing this, or else one who can change it
+	heir := accessOf(ctx).viewer.UserID
+	for _, found := range people {
+		if heir == "" && found.canEdit {
+			heir = found.id
+		}
+	}
+	if heir != "" {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.wiki_page wp SET owner_id = $3
+			WHERE wp.wiki_id = $1 AND wp.id = $2
+				AND NOT `+access.Can("wp", false, "COALESCE(wp.owner_id, wp.created_by)", "FALSE"), wikiID, pageID, heir,
+		); err != nil {
+			return fmt.Errorf("pass on restricted wiki page error: %w", err)
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.wiki_page_restriction (page_id, wiki_id, read_restricted, edit_restricted)
+		VALUES ($2, $1, $3, $4)
+		ON CONFLICT (page_id) DO UPDATE SET read_restricted = EXCLUDED.read_restricted,
+			edit_restricted = EXCLUDED.edit_restricted, updated_at = CURRENT_TIMESTAMP`,
+		wikiID, pageID, read.Bool, edit.Bool,
+	); err != nil {
+		return fmt.Errorf("keep inherited wiki page restriction error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.wiki_page_restriction_user WHERE page_id = $1`, pageID,
+	); err != nil {
+		return fmt.Errorf("clear wiki page restriction people error: %w", err)
+	}
+	for _, found := range people {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.wiki_page_restriction_user (page_id, user_id, can_edit) VALUES ($1, $2, $3)`,
+			pageID, found.id, found.canEdit,
+		); err != nil {
+			return fmt.Errorf("keep inherited wiki page restriction person error: %w", err)
+		}
+	}
+
+	return nil
+}
+
+// requireShareWritable is the check that the context's viewer may put a page under the parent, in a wiki that leaves
+// adding to what its public links show to the admins of its owner: a page under one whose link covers its sub pages
+// is public at once. A page that is under such a page already, as from says, is no more public for being moved within
+// it. It does nothing when the context has no viewer.
+func requireShareWritable(ctx context.Context, db queryRower, wikiID string, parentID *string, from *string) error {
+	access := accessOf(ctx)
+	if parentID == nil || !access.on || access.viewer.Admin {
+		return nil
+	}
+	covered := func(pageID string) (bool, error) {
+		var found bool
+		err := db.QueryRowContext(ctx,
+			`WITH RECURSIVE up(id, parent_id, shared) AS (
+				SELECT p.id, p.parent_id, p.share_token IS NOT NULL AND p.share_subpages FROM thunderdome.wiki_page p
+				WHERE p.wiki_id = $1 AND p.id = $2
+				UNION ALL SELECT p.id, p.parent_id, p.share_token IS NOT NULL AND p.share_subpages
+				FROM thunderdome.wiki_page p JOIN up ON p.id = up.parent_id)
+			SELECT EXISTS (SELECT 1 FROM up WHERE shared)
+				AND EXISTS (SELECT 1 FROM thunderdome.wiki w WHERE w.id = $1 AND w.share_admin_only)`, wikiID, pageID,
+		).Scan(&found)
+		if err != nil {
+			return false, fmt.Errorf("check wiki page public link error: %w", err)
+		}
+
+		return found, nil
+	}
+
+	public, err := covered(*parentID)
+	if err != nil || !public {
+		return err
+	}
+	if from != nil {
+		if already, err := covered(*from); err != nil || already {
+			return err
+		}
+	}
+
+	return thunderdome.ErrWikiSharedAdminOnly
+}
