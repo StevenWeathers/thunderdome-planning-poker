@@ -50,6 +50,8 @@ func linkedTable(source string) (string, string, string, error) {
 		return thunderdome.ObjectiveRelatedItems, "objective_key_result_item", "item_id", nil
 	case thunderdome.KeyResultSourceReleases:
 		return thunderdome.ObjectiveRelatedReleases, "objective_key_result_release", "release_id", nil
+	case thunderdome.KeyResultSourceInitiatives:
+		return thunderdome.ObjectiveRelatedInitiatives, "objective_key_result_initiative", "initiative_id", nil
 	}
 
 	return "", "", "", thunderdome.ErrObjectiveRelatedInvalid
@@ -65,19 +67,32 @@ func (s *Service) listLinked(ctx context.Context, k *thunderdome.ObjectiveKeyRes
 	}
 
 	var query string
-	if kind == thunderdome.ObjectiveRelatedItems {
+	switch kind {
+	case thunderdome.ObjectiveRelatedInitiatives:
+		query = `SELECT o.id, o.title, '', COALESCE(t.name, d.name, org.name, ''), '', work.done, work.total,
+				COALESCE(o.team_id::text, ''), COALESCE(o.department_id::text, ''),
+				COALESCE(o.organization_id::text, (SELECT od.organization_id::text
+					FROM thunderdome.organization_department od WHERE od.id = o.department_id), '')
+			FROM thunderdome.objective_key_result_initiative l JOIN thunderdome.initiative o ON o.id = l.initiative_id
+			LEFT JOIN thunderdome.team t ON t.id = o.team_id
+			LEFT JOIN thunderdome.organization_department d ON d.id = o.department_id
+			LEFT JOIN thunderdome.organization org ON org.id = o.organization_id
+			` + initiativeWork + `
+			WHERE l.key_result_id = $2 AND ` + readable("o", "$1") + `
+			ORDER BY LOWER(o.title), o.id`
+	case thunderdome.ObjectiveRelatedItems:
 		query = `SELECT i.id, i.title, COALESCE(i.item_key, ''), project.name, project.id::text,
-				` + itemWork(k.Source, true) + `, ` + itemWork(k.Source, false) + `
+				` + itemWork(k.Source, true) + `, ` + itemWork(k.Source, false) + `, '', '', ''
 			FROM thunderdome.objective_key_result_item l JOIN thunderdome.project_item i ON i.id = l.item_id
 			JOIN thunderdome.project ON project.id = i.project_id
 			WHERE l.key_result_id = $2 AND ` + project.VisibleTo("$1") + ` AND ` + project.Active + `
 			ORDER BY i.item_key, i.id`
-	} else {
+	default:
 		query = `SELECT rel.id, rel.name, '', project.name, project.id::text,
 				(SELECT COUNT(*) FROM thunderdome.project_item i JOIN thunderdome.item_status s ON s.id = i.status_id
 					WHERE i.release_id = rel.id AND i.archived_at IS NULL AND NOT s.not_delivered AND s.category = 'done'),
 				(SELECT COUNT(*) FROM thunderdome.project_item i JOIN thunderdome.item_status s ON s.id = i.status_id
-					WHERE i.release_id = rel.id AND i.archived_at IS NULL AND NOT s.not_delivered)
+					WHERE i.release_id = rel.id AND i.archived_at IS NULL AND NOT s.not_delivered), '', '', ''
 			FROM thunderdome.objective_key_result_release l JOIN thunderdome.project_release rel ON rel.id = l.release_id
 			JOIN thunderdome.project ON project.id = rel.project_id
 			WHERE l.key_result_id = $2 AND ` + project.VisibleTo("$1") + ` AND ` + project.Active + `
@@ -91,7 +106,7 @@ func (s *Service) listLinked(ctx context.Context, k *thunderdome.ObjectiveKeyRes
 	for rows.Next() {
 		var related thunderdome.ObjectiveRelated
 		if err := rows.Scan(&related.ID, &related.Title, &related.Key, &related.Detail, &related.ProjectID,
-			&related.Done, &related.Total); err != nil {
+			&related.Done, &related.Total, &related.TeamID, &related.DepartmentID, &related.OrganizationID); err != nil {
 			return nil, 0, fmt.Errorf("scan key result work error: %w", err)
 		}
 		linked = append(linked, related)
@@ -358,7 +373,8 @@ func (s *Service) UpdateKeyResult(ctx context.Context, scope thunderdome.Objecti
 	}
 
 	if source != input.Source {
-		for _, table := range []string{"objective_key_result_item", "objective_key_result_release"} {
+		for _, table := range []string{"objective_key_result_item", "objective_key_result_release",
+			"objective_key_result_initiative"} {
 			if _, err := tx.ExecContext(ctx,
 				`DELETE FROM thunderdome.`+table+` WHERE key_result_id = $1`, keyResultID); err != nil {
 				return nil, fmt.Errorf("update key result error: %w", err)
@@ -434,6 +450,15 @@ func candidates(source string, column string) (string, error) {
 		return `SELECT rel.id, rel.name, '', project.name, project.id::text
 			FROM thunderdome.project_release rel JOIN thunderdome.project ON project.id = rel.project_id
 			WHERE ` + owner + ` AND ` + open + ` AND ($3::text = '' OR strpos(lower(rel.name), $3::text) > 0)`, nil
+	case thunderdome.KeyResultSourceInitiatives:
+		// the initiatives of the owner and below it that the viewer can open
+		return `SELECT o.id, o.title, '', COALESCE(t.name, d.name, org.name, ''), ''
+			FROM thunderdome.initiative o
+			LEFT JOIN thunderdome.team t ON t.id = o.team_id
+			LEFT JOIN thunderdome.organization_department d ON d.id = o.department_id
+			LEFT JOIN thunderdome.organization org ON org.id = o.organization_id
+			WHERE ` + inScope(column, "$1::uuid") + ` AND ` + readable("o", "$2") + `
+				AND ($3::text = '' OR strpos(lower(o.title), $3::text) > 0)`, nil
 	}
 
 	return "", thunderdome.ErrObjectiveRelatedInvalid

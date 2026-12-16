@@ -5506,6 +5506,8 @@ const en: BaseTranslation = {
   initiativePlanAllPlaced: 'Every initiative of the period is placed.',
   initiativePlanPlace: 'Place in a team’s column',
   initiativeRoadmapEmpty: 'No initiatives to show on the roadmap.',
+  keyResultSourceInitiatives: 'Initiatives done',
+  initiativeObjectives: 'Objectives',
 };
 
 export default en;

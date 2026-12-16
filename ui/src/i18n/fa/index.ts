@@ -5481,6 +5481,8 @@ const fa: Translation = {
   initiativePlanAllPlaced: 'همه ابتکارات این دوره قرار داده شده‌اند.',
   initiativePlanPlace: 'قرار دادن در ستون یک تیم',
   initiativeRoadmapEmpty: 'ابتکاری برای نمایش در نقشه راه نیست.',
+  keyResultSourceInitiatives: 'ابتکارات انجام‌شده',
+  initiativeObjectives: 'اهداف',
 };
 
 export default fa;

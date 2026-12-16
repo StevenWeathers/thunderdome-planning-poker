@@ -109,6 +109,8 @@ type InitiativeDetail struct {
 	Items []InitiativeItem `json:"items"`
 	// HiddenCount is how many items grouped the viewer can't open, which is given as a count only
 	HiddenCount int `json:"hiddenCount"`
+	// Objectives are those the viewer can open whose key results count the initiative
+	Objectives []*Objective `json:"objectives"`
 }
 
 // InitiativeInput holds the values an initiative is created or replaced with

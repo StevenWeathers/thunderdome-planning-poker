@@ -1,3 +1,5 @@
+import type { Objective } from './objective';
+
 export type InitiativeStatus = 'planned' | 'on_track' | 'at_risk' | 'off_track' | 'done';
 export type InitiativeView = 'list' | 'plan' | 'roadmap';
 
@@ -45,6 +47,8 @@ export type InitiativeDetail = Initiative & {
   items: InitiativeItem[];
   /** how many items grouped the viewer can't open, given as a count only */
   hiddenCount: number;
+  /** the objectives the viewer can open whose key results count the initiative */
+  objectives: Objective[];
 };
 
 export type InitiativeFilter = {

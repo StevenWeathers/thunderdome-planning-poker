@@ -211,6 +211,19 @@ func (s *Service) GetInitiative(ctx context.Context, scope thunderdome.Initiativ
 	}
 	detail := &thunderdome.InitiativeDetail{Initiative: *i, Items: make([]thunderdome.InitiativeItem, 0)}
 
+	objectives, err := queryObjectives(ctx, s.DB, "list initiative objectives", selectObjectives(
+		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.objective_key_result k
+			JOIN thunderdome.objective_key_result_initiative l ON l.key_result_id = k.id
+			WHERE k.objective_id = o.id AND l.initiative_id = $2)`,
+		`ORDER BY o.period_start DESC, LOWER(o.title), o.id`), viewerParam(viewer), initiativeID)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.fillProgress(ctx, s.DB, objectives); err != nil {
+		return nil, err
+	}
+	detail.Objectives = objectives
+
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT i.id, i.title, COALESCE(i.item_key, ''), project.id::text, project.name,
 			(SELECT COUNT(*) FROM thunderdome.project_item c JOIN thunderdome.item_status cs ON cs.id = c.status_id

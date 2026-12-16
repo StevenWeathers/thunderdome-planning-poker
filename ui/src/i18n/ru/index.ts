@@ -5533,6 +5533,8 @@ const ru: Translation = {
   initiativePlanAllPlaced: 'Все инициативы периода размещены.',
   initiativePlanPlace: 'Разместить в колонке команды',
   initiativeRoadmapEmpty: 'Нет инициатив для дорожной карты.',
+  keyResultSourceInitiatives: 'Инициативы выполнены',
+  initiativeObjectives: 'Цели',
 };
 
 export default ru;

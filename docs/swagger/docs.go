@@ -124148,13 +124148,14 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "source": {
-                    "description": "Source is manual, items, epics or releases, manual when empty. The others are the share of work done.",
+                    "description": "Source is manual, items, epics, releases or initiatives, manual when empty. The others are the share of work done.",
                     "type": "string",
                     "enum": [
                         "manual",
                         "items",
                         "epics",
-                        "releases"
+                        "releases",
+                        "initiatives"
                     ]
                 },
                 "startValue": {
@@ -130421,6 +130422,13 @@ const docTemplate = `{
                         "$ref": "#/definitions/thunderdome.InitiativeItem"
                     }
                 },
+                "objectives": {
+                    "description": "Objectives are those the viewer can open whose key results count the initiative",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.Objective"
+                    }
+                },
                 "organizationId": {
                     "type": "string"
                 },
@@ -132422,6 +132430,9 @@ const docTemplate = `{
         "thunderdome.ObjectiveRelated": {
             "type": "object",
             "properties": {
+                "departmentId": {
+                    "type": "string"
+                },
                 "detail": {
                     "type": "string"
                 },
@@ -132436,7 +132447,14 @@ const docTemplate = `{
                     "description": "Key is the work item's key, and Detail what else is worth saying of the thing, such as its project",
                     "type": "string"
                 },
+                "organizationId": {
+                    "type": "string"
+                },
                 "projectId": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "the scope that owns an initiative, to link to it",
                     "type": "string"
                 },
                 "title": {

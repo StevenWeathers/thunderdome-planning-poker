@@ -1417,13 +1417,14 @@ definitions:
       currentValue:
         type: number
       source:
-        description: Source is manual, items, epics or releases, manual when empty.
-          The others are the share of work done.
+        description: Source is manual, items, epics, releases or initiatives, manual
+          when empty. The others are the share of work done.
         enum:
         - manual
         - items
         - epics
         - releases
+        - initiatives
         type: string
       startValue:
         type: number
@@ -5896,6 +5897,12 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.InitiativeItem'
         type: array
+      objectives:
+        description: Objectives are those the viewer can open whose key results count
+          the initiative
+        items:
+          $ref: '#/definitions/thunderdome.Objective'
+        type: array
       organizationId:
         type: string
       ownerId:
@@ -7368,6 +7375,8 @@ definitions:
     type: object
   thunderdome.ObjectiveRelated:
     properties:
+      departmentId:
+        type: string
       detail:
         type: string
       done:
@@ -7380,7 +7389,12 @@ definitions:
         description: Key is the work item's key, and Detail what else is worth saying
           of the thing, such as its project
         type: string
+      organizationId:
+        type: string
       projectId:
+        type: string
+      teamId:
+        description: the scope that owns an initiative, to link to it
         type: string
       title:
         type: string

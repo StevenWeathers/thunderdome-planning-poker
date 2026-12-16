@@ -5612,6 +5612,8 @@ const de: Translation = {
   initiativePlanAllPlaced: 'Jede Initiative des Zeitraums ist platziert.',
   initiativePlanPlace: 'In einer Teamspalte platzieren',
   initiativeRoadmapEmpty: 'Keine Initiativen für die Roadmap.',
+  keyResultSourceInitiatives: 'Initiativen erledigt',
+  initiativeObjectives: 'Ziele',
 };
 
 export default de;

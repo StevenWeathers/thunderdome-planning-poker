@@ -319,6 +319,15 @@ const keyResultSelect = `SELECT k.id, k.objective_id, k.title, k.unit, k.source,
 					OR (i.id = e.id AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item c WHERE c.parent_id = e.id))
 				WHERE k.source = 'epics' AND l.key_result_id = k.id AND i.archived_at IS NULL
 			UNION ALL
+			SELECT x.status_id FROM (
+				SELECT DISTINCT i.id, i.status_id FROM thunderdome.objective_key_result_initiative l
+				JOIN thunderdome.initiative_item ii ON ii.initiative_id = l.initiative_id
+				JOIN thunderdome.project_item e ON e.id = ii.item_id
+				JOIN thunderdome.project_item i ON i.parent_id = e.id
+					OR (i.id = e.id AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item c WHERE c.parent_id = e.id))
+				WHERE k.source = 'initiatives' AND l.key_result_id = k.id AND i.archived_at IS NULL
+			) x
+			UNION ALL
 			SELECT i.status_id FROM thunderdome.objective_key_result_release l
 				JOIN thunderdome.project_item i ON i.release_id = l.release_id
 				WHERE k.source = 'releases' AND l.key_result_id = k.id AND i.archived_at IS NULL

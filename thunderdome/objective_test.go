@@ -75,7 +75,7 @@ func TestKeyResultInputNormalize(t *testing.T) {
 	})
 
 	t.Run("a computed key result is a percentage", func(t *testing.T) {
-		for _, source := range []string{KeyResultSourceItems, KeyResultSourceEpics, KeyResultSourceReleases} {
+		for _, source := range []string{KeyResultSourceItems, KeyResultSourceEpics, KeyResultSourceReleases, KeyResultSourceInitiatives} {
 			input := KeyResultInput{Title: "Ship", Unit: "tickets", Source: source, StartValue: 5, TargetValue: 7, CurrentValue: 6}
 			require.NoError(t, input.Normalize())
 			assert.Equal(t, "%", input.Unit)

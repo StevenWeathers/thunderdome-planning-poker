@@ -76,6 +76,14 @@ describe('where an objective is', () => {
     expect(objectiveRelatedHref('epics', { id: 'i1', projectId: 'p1' })).toBe('/projects/p1/items/i1');
     expect(objectiveRelatedHref('releases', { id: 'r1', projectId: 'p1' })).toBe('/projects/p1/releases/r1');
     expect(objectiveRelatedHref('items', { id: 'i1' })).toBe('');
+    expect(objectiveRelatedHref('initiatives', { id: 'n1', teamId: 't1' })).toBe('/team/t1/initiatives/n1');
+    expect(objectiveRelatedHref('initiatives', { id: 'n1', departmentId: 'd1', organizationId: 'o1' })).toBe(
+      '/organization/o1/department/d1/initiatives/n1',
+    );
+    expect(objectiveRelatedHref('initiatives', { id: 'n1', organizationId: 'o1' })).toBe(
+      '/organization/o1/initiatives/n1',
+    );
+    expect(objectiveRelatedHref('initiatives', { id: 'n1' })).toBe('');
   });
 });
 
@@ -167,6 +175,7 @@ describe('labels', () => {
   it('name the statuses and sources', () => {
     expect(statusKey('at_risk')).toBe('objectiveStatusAtRisk');
     expect(sourceKey('epics')).toBe('keyResultSourceEpics');
+    expect(sourceKey('initiatives')).toBe('keyResultSourceInitiatives');
     expect(statusColor('on_track')).toBe('green');
     expect(statusColor('at_risk')).toBe('yellow');
     expect(statusColor('off_track')).toBe('red');

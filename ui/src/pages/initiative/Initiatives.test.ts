@@ -225,6 +225,7 @@ describe('Initiatives', () => {
             ...initiative('i1', 'Move to the new platform', { description: 'Everything moves' }),
             items: [item('a', 'Login page')],
             hiddenCount: 3,
+            objectives: [],
           },
         },
       },
@@ -239,13 +240,43 @@ describe('Initiatives', () => {
     expect(page.getByTestId('initiative-item-remove').query()).toBeNull();
   });
 
+  it('lists the objectives that count the initiative', async () => {
+    setup(
+      'MEMBER',
+      { initiativeId: 'i1' },
+      {
+        '/api/teams/t1/initiatives/i1': {
+          data: {
+            ...initiative('i1', 'Move'),
+            items: [],
+            hiddenCount: 0,
+            objectives: [
+              {
+                id: 'o1',
+                title: 'Grow the squad',
+                teamId: 't1',
+                scopeName: 'Core',
+                periodStart: '2027-01-01',
+                periodEnd: '2027-03-31',
+              },
+            ],
+          },
+        },
+      },
+    );
+
+    await expect
+      .element(page.getByTestId('initiative-objectives').getByRole('link', { name: 'Grow the squad' }))
+      .toHaveAttribute('href', '/team/t1/objectives/o1');
+  });
+
   it('lets admins add work found by text, and place it in a team column', async () => {
     const { xfetch } = setup(
       'ADMIN',
       { initiativeId: 'i1' },
       {
         '/api/teams/t1/initiatives/i1': {
-          data: { ...initiative('i1', 'Move'), items: [item('a', 'Login page')], hiddenCount: 0 },
+          data: { ...initiative('i1', 'Move'), items: [item('a', 'Login page')], hiddenCount: 0, objectives: [] },
         },
         '/api/teams/t1/initiatives/i1/candidates': { data: [item('b', 'Signup page', { key: 'WEB-2' })] },
         'POST /api/teams/t1/initiatives/i1/items': { data: null },

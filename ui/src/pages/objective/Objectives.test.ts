@@ -302,6 +302,44 @@ describe('Objectives', () => {
     expect(page.getByTestId('key-result-link').query()).toBeNull();
   });
 
+  it('shows the initiatives a key result counts, linking to each one', async () => {
+    setup(
+      'MEMBER',
+      { objectiveId: 'o1' },
+      {
+        '/api/teams/t1/objectives/o1': {
+          data: detail({
+            keyResults: [
+              keyResult('k3', {
+                title: 'Land the initiatives',
+                source: 'initiatives',
+                unit: '%',
+                targetValue: 100,
+                currentValue: 25,
+                progress: 0.25,
+                workTotal: 4,
+                workDone: 1,
+                hiddenCount: 1,
+                linked: [
+                  { id: 'n1', title: 'Launch payments', detail: 'Core', teamId: 't1', done: 1, total: 3 },
+                  { id: 'n2', title: 'Move platform', detail: 'Acme', organizationId: 'org1', done: 0, total: 1 },
+                ],
+              }),
+            ],
+          }),
+        },
+      },
+    );
+
+    await expect
+      .element(page.getByRole('link', { name: 'Launch payments' }))
+      .toHaveAttribute('href', '/team/t1/initiatives/n1');
+    await expect
+      .element(page.getByRole('link', { name: 'Move platform' }))
+      .toHaveAttribute('href', '/organization/org1/initiatives/n2');
+    await expect.element(page.getByTestId('key-result-hidden')).toBeVisible();
+  });
+
   it('lets an admin add a key result, link work and unlink it', async () => {
     const { xfetch } = setup(
       'ADMIN',

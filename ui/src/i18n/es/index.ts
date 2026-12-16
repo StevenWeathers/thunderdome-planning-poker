@@ -5573,6 +5573,8 @@ const es: Translation = {
   initiativePlanAllPlaced: 'Todas las iniciativas del período están colocadas.',
   initiativePlanPlace: 'Colocar en la columna de un equipo',
   initiativeRoadmapEmpty: 'No hay iniciativas que mostrar en la hoja de ruta.',
+  keyResultSourceInitiatives: 'Iniciativas hechas',
+  initiativeObjectives: 'Objetivos',
 };
 
 export default es;
