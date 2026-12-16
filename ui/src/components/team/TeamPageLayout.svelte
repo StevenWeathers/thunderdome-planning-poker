@@ -10,6 +10,7 @@
     Package,
     Route,
     Boxes,
+    Target,
     HeartPulse,
     BookOpen,
     CalendarDays,
@@ -105,6 +106,13 @@
             label: $LL.services(),
             path: `${routePrefix}/services`,
             icon: Boxes,
+            enabled: FeatureProject,
+          },
+          {
+            name: 'Objectives',
+            label: $LL.objectives(),
+            path: `${routePrefix}/objectives`,
+            icon: Target,
             enabled: FeatureProject,
           },
           {

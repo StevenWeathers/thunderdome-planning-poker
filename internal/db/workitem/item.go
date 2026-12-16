@@ -647,11 +647,11 @@ func (s *Service) checkLookups(ctx context.Context, tx *sql.Tx, projectID string
 		result.statusID = stored.statusID
 	}
 	if result.statusID == "" {
-		// a requirement starts as a draft
+		// a requirement starts as a draft, and an incident as being investigated
 		first := func(e *thunderdome.ItemLookup) bool { return !e.Hidden }
-		if itemType.IsRequirement {
+		if start := startStatus(itemType); start != "" {
 			first = func(e *thunderdome.ItemLookup) bool {
-				return !e.Hidden && e.IsGlobal && e.Key == requirementDraftStatus
+				return !e.Hidden && e.IsGlobal && e.Key == start
 			}
 		}
 		index := slices.IndexFunc(lookups.Statuses, first)
@@ -1183,6 +1183,11 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err := recordChanges(ctx, tx, itemID, input.ActorID, before); err != nil {
 		return err
 	}
+	if values.statusID != stored.statusID || input.TypeID != stored.typeID {
+		if err := syncIncidentResolution(ctx, tx, itemID); err != nil {
+			return err
+		}
+	}
 	if values.statusID == stored.statusID {
 		return nil
 	}
@@ -1431,7 +1436,11 @@ func writeStatus(ctx context.Context, tx *sql.Tx, projectID string, itemID strin
 		return err
 	}
 
-	return recordChanges(ctx, tx, itemID, userID, before)
+	if err := recordChanges(ctx, tx, itemID, userID, before); err != nil {
+		return err
+	}
+
+	return syncIncidentResolution(ctx, tx, itemID)
 }
 
 // assignableFrom is what the people who can be assigned to a project are selected from, as `u`. The project is $1.

@@ -70,6 +70,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Acceptance criteria](#acceptance-criteria)
   - [Definition of done and ready](#definition-of-done-and-ready)
   - [Requirements and traceability](#requirements-and-traceability)
+  - [Incidents and postmortems](#incidents-and-postmortems)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -2943,6 +2944,46 @@ organization's other premium features. Deleting and unlinking are always allowed
 
 ![A service with its links, dependency graph and linked work](img/service-catalog-detail.png)
 
+### Objectives and key results
+
+**Objectives** say what an organization, department or team is trying to achieve in a period, and **key results** say
+how you will know. They are under **Objectives** in the navigation of an organization or team (for a department, on its
+page), and a work item lists the objectives that count it under **Objectives**. Reading is free. Creating and changing
+objectives, key results and check-ins needs a subscription, where subscriptions are turned on, as for a team's or
+organization's other premium features. Deleting and unlinking are always allowed.
+
+- An objective belongs to one organization, department or team. Its admins create, change and delete objectives and
+  key results and link the work they count. Members read. The **owner** of an objective, who has to be a member of the
+  scope, can also **Check in** on it.
+- An objective has a title, description, owner and a period, either a **Quarter** or **Custom dates**. It can **roll up
+  to** a parent objective in the same scope or one above it, so a team's objective can feed a department's, and a
+  department's an organization's. An objective can't roll up to itself or to one of its own descendants, and the chain
+  is at most 6 levels deep.
+- An objective has up to 10 key results. A key result is **Updated by hand**, with a start, current and target value and
+  a unit, or it is measured by work, as a percentage of what is done:
+  - **Work items done** counts the work items you link.
+  - **Epics done** counts the child items of the epics you link, or the epic itself when it has none.
+  - **Releases done** counts the items in the releases you link.
+
+  Archived items and those marked not delivered aren't counted. A key result counts up to 200 links, and changing how it
+  is measured removes the links.
+- **Progress** of a key result is how far its current value is from the start to the target. The progress of an
+  objective is the average of its key results and of the objectives that roll up to it, each counting equally.
+- A **Check-in** records the status (**On track**, **At risk** or **Off track**), a note, and new values for the key
+  results updated by hand. The objective shows the latest status and note, and the **History** of check-ins.
+- The list is a tree, with each objective under the one it rolls up to, and its progress. Filter it by period, owner,
+  status, and on an organization or department by team. An objective that you can read and that those listed roll up to
+  is shown for context.
+- You can read the objectives of your own scope and of those above it, so a team sees the department's and
+  organization's objectives it contributes to. A member of an organization reads only the organization's own objectives,
+  not those of its departments and teams, unless they are an admin.
+- Work you can't open is shown only as a count, such as "2 linked that you can't open", but still counts in the
+  progress, so that everyone sees the same number.
+
+![Objectives as a tree with progress](img/objectives-list.png)
+
+![An objective with its key results, linked work and check-ins](img/objectives-detail.png)
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see
@@ -3183,6 +3224,51 @@ along with the other types. Make one like any work item, choosing the type **Req
   ![A requirement changed since it was approved](img/requirement-approval-changed.png)
 
   ![The work items narrowed to requirements in review](img/requirement-approval-filter.png)
+
+### Incidents and postmortems
+
+An **Incident** is a work item type for an outage or a degradation of service, tracked from detection to a blameless
+postmortem. Incidents are free. Make one like any work item, choosing the type **Incident**.
+
+![Creating an incident, which starts as Investigating](img/incidents-create.png)
+
+- An incident is numbered with its own prefix, `INC-1`, `INC-2` and so on, in place of the project's key. It has its
+  own statuses: **Investigating**, **Mitigated** and **Resolved**, offered like other statuses, so they can be hidden
+  or limited with a workflow. A new incident starts as **Investigating**.
+- Under its description an incident shows its **severity** (SEV1 Critical to SEV4 Low), when it **started**, was
+  **detected** and was **resolved**, its **lead** and the **affected services**. Services are the
+  [service catalog](#service-catalog) entries linked to the project that you can see. **Time to detect** is from
+  start to detection, and **time to resolve** is from detection to resolution.
+- Moving the item to a done status such as **Resolved** sets the resolved time to now, and moving it back clears it.
+  The resolved time can also be set by hand.
+- The **timeline** is a list of notes with the time each happened, added as the incident unfolds and edited or removed
+  by anyone who can change the item. An incident keeps up to 200 notes.
+- **Create postmortem** makes a wiki page in the project's wiki from a blameless template, with the incident's
+  details and timeline filled in, in your language, and links it to the incident. The page names the incident, so the
+  incident also lists it under its wiki pages. Wiki must be on for the project.
+- **Action items** are work items made from the incident, in the same project, for the follow-up the postmortem
+  agrees on. They are ordinary work items, so they are planned, assigned and done like any other.
+
+  ![An incident with its timeline, postmortem and action items](img/incidents-item.png)
+
+  ![The postmortem made from the incident](img/incidents-postmortem.png)
+
+**Incidents** is a page of the project, shown when reports are on. Choose the period, 90 days by default, up to two
+years:
+
+![The incident report](img/incidents-report.png)
+
+- The number of incidents, how many are still open, and the mean time to detect and to resolve.
+- Incidents by severity and by month, each with its mean time to resolve.
+- **Repeat incidents per service**: services with more than one incident in the period.
+- The incidents themselves, up to 500, with severity, status, when detected, time to resolve and whether a postmortem
+  exists.
+- Through the API, `GET` and `PUT /api/projects/{projectId}/items/{itemId}/incident`, `GET` and `POST .../incident/events`,
+  `PUT` and `DELETE .../incident/events/{eventId}`, `GET` and `POST .../incident/actions`,
+  `GET /api/projects/{projectId}/incident-services` and `GET /api/projects/{projectId}/incidents/report` with the
+  optional `days`.
+- Runbooks used during an incident are not linked yet, as runbooks themselves are still to come. On-call schedules,
+  paging and a public status page are not part of this.
 
 ### Web links
 

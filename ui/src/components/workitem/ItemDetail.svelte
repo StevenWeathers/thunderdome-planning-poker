@@ -28,8 +28,10 @@
   import ItemFlagForm from './ItemFlagForm.svelte';
   import ItemAcceptance from './ItemAcceptance.svelte';
   import ItemChecklist from './ItemChecklist.svelte';
+  import ItemIncident from './ItemIncident.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
+  import ItemObjectives from '../objective/ItemObjectives.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
   import ItemWorklogActivity from './ItemWorklogActivity.svelte';
@@ -714,6 +716,22 @@
           {notifications}
         />
 
+        {#if lookups.types.find(entry => entry.id === item.typeId)?.isIncident}
+          <ItemIncident
+            {xfetch}
+            {notifications}
+            {projectPrefix}
+            {projectId}
+            itemId={item.id}
+            itemKey={item.itemKey}
+            itemTitle={item.title}
+            version={item.updatedAt}
+            readOnly={locked}
+            wikiEnabled={AppConfig.FeatureWiki && featureOn('wiki')}
+            onChange={changed}
+          />
+        {/if}
+
         <ItemAcceptance
           {xfetch}
           {notifications}
@@ -785,6 +803,8 @@
         />
 
         <ItemCodeLinks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+
+        <ItemObjectives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         {#if AppConfig.FeatureWiki && featureOn('wiki')}
           <ItemWikiPages {xfetch} {notifications} {projectPrefix} itemId={item.id} />

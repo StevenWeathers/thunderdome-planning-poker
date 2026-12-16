@@ -137,7 +137,7 @@ test.describe(
       const projectId = created.rows[0].id;
 
       // a type, a status and a priority that Jira has and the project doesn't
-      fakeJira.issues[2].type = "Incident";
+      fakeJira.issues[2].type = "Outage";
       fakeJira.issues[2].status = "Peer Check";
       fakeJira.issues[2].statusCategory = "indeterminate";
       fakeJira.issues[2].priority = "Showstopper";
@@ -147,7 +147,7 @@ test.describe(
       await importing.read(connection.id);
 
       // whoever administers the owner may have them made
-      await importing.typeSelect("Incident").selectOption("create");
+      await importing.typeSelect("Outage").selectOption("create");
       await importing.statusSelect("Peer Check").selectOption("create");
       await importing.prioritySelect("Showstopper").selectOption("create");
       // an epic or sub-task is never offered, and what exists has nothing to make
@@ -171,7 +171,7 @@ test.describe(
       const types = await pool.query("SELECT name FROM thunderdome.item_type WHERE team_id = $1", [
         team.id,
       ]);
-      expect(types.rows).toEqual([{ name: "Incident" }]);
+      expect(types.rows).toEqual([{ name: "Outage" }]);
       const statuses = await pool.query(
         "SELECT name, category FROM thunderdome.item_status WHERE team_id = $1",
         [team.id],
@@ -191,7 +191,7 @@ test.describe(
         [projectId],
       );
       expect(used.rows).toEqual([
-        { type: "Incident", status: "Peer Check", priority: "Showstopper" },
+        { type: "Outage", status: "Peer Check", priority: "Showstopper" },
       ]);
     });
 

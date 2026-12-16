@@ -53,11 +53,11 @@ func TestItemLookups(t *testing.T) {
 
 	t.Run("global defaults", func(t *testing.T) {
 		got := lookups(solo)
-		assert.Len(t, got.Types, 7)
-		assert.Len(t, got.Statuses, 15)
+		assert.Len(t, got.Types, 8)
+		assert.Len(t, got.Statuses, 18)
 		assert.Len(t, got.Priorities, 7)
 		assert.Equal(t, "epic", got.Types[0].Key)
-		assert.Equal(t, thunderdome.ItemLevelSubTask, got.Types[6].HierarchyLevel)
+		assert.Equal(t, thunderdome.ItemLevelSubTask, got.Types[7].HierarchyLevel)
 		assert.Equal(t, "not-started", got.Statuses[0].Key)
 		assert.Equal(t, "blocker", got.Priorities[0].Key)
 		assert.True(t, got.Statuses[0].IsGlobal)
@@ -69,8 +69,8 @@ func TestItemLookups(t *testing.T) {
 		}
 		assert.Equal(t, map[string][]string{
 			thunderdome.ItemCategoryToDo:       {"not-started", "draft", "backlog", "to-do", "approved"},
-			thunderdome.ItemCategoryInProgress: {"in-progress", "implemented", "in-review", "blocked"},
-			thunderdome.ItemCategoryDone:       {"done", "completed", "verified", "canceled", "wont-do", "duplicate"},
+			thunderdome.ItemCategoryInProgress: {"in-progress", "investigating", "implemented", "mitigated", "in-review", "blocked"},
+			thunderdome.ItemCategoryDone:       {"done", "completed", "verified", "resolved", "canceled", "wont-do", "duplicate"},
 		}, categories)
 		assert.Empty(t, got.Types[0].Category)
 	})

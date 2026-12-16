@@ -86,7 +86,7 @@
   const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
   let typeId = $state(defaultType?.id ?? '');
   let statusId = $state(untrack(() => initialStatusId) || (statuses[0]?.id ?? ''));
-  // until chosen, a requirement starts as a draft and other items in the first status
+  // until chosen, a requirement starts as a draft, an incident as investigating and other items in the first status
   let statusChosen = $state(!!untrack(() => initialStatusId));
   let priorityId = $state('');
   let parent = $state.raw<WorkItem | null>(startParent);
@@ -186,10 +186,10 @@
   function handleTypeChange() {
     parent = null;
     if (!statusChosen) {
-      const draft = types.find(entry => entry.id === typeId)?.isRequirement
-        ? statuses.find(entry => entry.isGlobal && entry.key === 'draft')
-        : undefined;
-      statusId = (draft ?? statuses[0])?.id ?? '';
+      const chosen = types.find(entry => entry.id === typeId);
+      const start = chosen?.isRequirement ? 'draft' : chosen?.isIncident ? 'investigating' : '';
+      const first = start ? statuses.find(entry => entry.isGlobal && entry.key === start) : undefined;
+      statusId = (first ?? statuses[0])?.id ?? '';
     }
   }
 

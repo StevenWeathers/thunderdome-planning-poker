@@ -196,10 +196,12 @@ describe('ItemForm requirements', () => {
         types: [
           entry({ id: 'story', name: 'Feature' }),
           entry({ id: 'req', name: 'Requirement', key: 'requirement', isGlobal: true, isRequirement: true }),
+          entry({ id: 'inc', name: 'Incident', key: 'incident', isGlobal: true, isIncident: true }),
         ],
         statuses: [
           entry({ id: 'new', name: 'Not started', key: 'not-started', isGlobal: true }),
           entry({ id: 'draft', name: 'Draft', key: 'draft', isGlobal: true }),
+          entry({ id: 'investigating', name: 'Investigating', key: 'investigating', isGlobal: true }),
         ],
         priorities: [],
       },
@@ -226,5 +228,16 @@ describe('ItemForm requirements', () => {
     await userEvent.selectOptions(status, 'draft');
     await userEvent.selectOptions(page.getByLabelText('Type', { exact: true }), 'story');
     await expect.element(status).toHaveValue('draft');
+  });
+
+  it('starts an incident as being investigated, until a status is chosen', async () => {
+    setupRequirements();
+    const status = page.getByLabelText('Status', { exact: true });
+
+    await userEvent.selectOptions(page.getByLabelText('Type', { exact: true }), 'inc');
+    await expect.element(status).toHaveValue('investigating');
+
+    await userEvent.selectOptions(page.getByLabelText('Type', { exact: true }), 'story');
+    await expect.element(status).toHaveValue('new');
   });
 });

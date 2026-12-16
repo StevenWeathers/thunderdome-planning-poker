@@ -251,6 +251,7 @@ type Service struct {
 	AvailabilityDataSvc        AvailabilityDataSvc
 	RoadmapDataSvc             RoadmapDataSvc
 	CatalogDataSvc             CatalogDataSvc
+	ObjectiveDataSvc           ObjectiveDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
 	EntityLogoDataSvc EntityLogoDataSvc
 }
@@ -1055,6 +1056,16 @@ type WorkItemDataSvc interface {
 	RemoveItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relationID string) error
 	ListBlockedItems(ctx context.Context, projectID string) ([]string, error)
 	GetTraceability(ctx context.Context, projectID string, releaseID string, viewer thunderdome.ItemViewer) (*thunderdome.Traceability, error)
+	GetItemIncident(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) (*thunderdome.Incident, error)
+	UpdateItemIncident(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentInput) (*thunderdome.Incident, error)
+	ListIncidentServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentService, error)
+	ListIncidentEvents(ctx context.Context, projectID string, itemID string) ([]*thunderdome.IncidentEvent, error)
+	AddIncidentEvent(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.IncidentEventInput) (*thunderdome.IncidentEvent, error)
+	UpdateIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string, patch thunderdome.IncidentEventPatch) (*thunderdome.IncidentEvent, error)
+	DeleteIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string) error
+	ListIncidentActions(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]*thunderdome.IncidentAction, error)
+	CreateIncidentAction(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentActionInput) (*thunderdome.IncidentAction, error)
+	GetIncidentReport(ctx context.Context, projectID string, days int, viewer thunderdome.ItemViewer) (*thunderdome.IncidentReport, error)
 	ListItemBlockers(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) (map[string][]*thunderdome.LinkedItem, error)
 	GetDependencyGraph(ctx context.Context, projectID string, scope thunderdome.DependencyScope, viewer thunderdome.ItemViewer) (*thunderdome.DependencyGraph, error)
 
@@ -1572,6 +1583,24 @@ type AvailabilityDataSvc interface {
 	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
 	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
+}
+
+// ObjectiveDataSvc represents the interface for the objectives and key results of teams, departments and organizations
+type ObjectiveDataSvc interface {
+	ListObjectives(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, filter thunderdome.ObjectiveFilter) ([]*thunderdome.Objective, error)
+	ListParentOptions(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer) ([]*thunderdome.Objective, error)
+	GetObjective(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, objectiveID string) (*thunderdome.ObjectiveDetail, error)
+	CreateObjective(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, input thunderdome.ObjectiveInput) (*thunderdome.Objective, error)
+	UpdateObjective(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, objectiveID string, input thunderdome.ObjectiveInput) (*thunderdome.Objective, error)
+	DeleteObjective(ctx context.Context, scope thunderdome.ObjectiveScope, objectiveID string) error
+	CheckIn(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, objectiveID string, checkIn thunderdome.ObjectiveCheckIn) (*thunderdome.ObjectiveUpdate, error)
+	AddKeyResult(ctx context.Context, scope thunderdome.ObjectiveScope, objectiveID string, input thunderdome.KeyResultInput) (*thunderdome.ObjectiveKeyResult, error)
+	UpdateKeyResult(ctx context.Context, scope thunderdome.ObjectiveScope, objectiveID string, keyResultID string, input thunderdome.KeyResultInput) (*thunderdome.ObjectiveKeyResult, error)
+	DeleteKeyResult(ctx context.Context, scope thunderdome.ObjectiveScope, objectiveID string, keyResultID string) error
+	ListCandidates(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, objectiveID string, keyResultID string, text string) ([]thunderdome.ObjectiveRelated, error)
+	AddRelated(ctx context.Context, scope thunderdome.ObjectiveScope, viewer thunderdome.ItemViewer, objectiveID string, keyResultID string, targetID string) error
+	RemoveRelated(ctx context.Context, scope thunderdome.ObjectiveScope, objectiveID string, keyResultID string, targetID string) error
+	ListItemObjectives(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]*thunderdome.Objective, error)
 }
 
 // OnboardingDataSvc represents the interface for the onboarding checklists of teams

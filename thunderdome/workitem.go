@@ -146,6 +146,8 @@ type ItemLookup struct {
 	NotDelivered bool `json:"notDelivered"`
 	// HierarchyLevel is a type's level: 0 epic, 1 standard, 2 sub-task
 	HierarchyLevel int `json:"hierarchyLevel"`
+	// IsIncident is set on the type incidents are made with
+	IsIncident bool `json:"isIncident"`
 	// IsRequirement is set on the type requirements are made with
 	IsRequirement bool `json:"isRequirement"`
 	IsGlobal      bool `json:"isGlobal"`
