@@ -27,6 +27,8 @@
     onUse: (template: any) => void;
     /** starts a decision record, which every wiki offers as a template */
     onDecision?: () => void;
+    /** starts a runbook, which every wiki offers as a template */
+    onRunbook?: () => void;
     /** what editing a template needs, which is what writing a page does */
     apiPrefix?: string;
     uploadImage?: (file: File) => Promise<string>;
@@ -42,6 +44,7 @@
     notifications,
     onUse,
     onDecision,
+    onRunbook,
     apiPrefix = '',
     uploadImage,
     uploadFile,
@@ -49,6 +52,7 @@
 
   // the template every wiki has, which isn't one of its own
   const DECISION = 'decision-record';
+  const RUNBOOK = 'runbook';
 
   let templates = $state.raw<Template[]>([]);
   let name = $state('');
@@ -94,6 +98,10 @@
       onDecision?.();
       return;
     }
+    if (id === RUNBOOK) {
+      onRunbook?.();
+      return;
+    }
     data(`${path}/${id}`)
       .then(onUse)
       .catch(() => notifications.danger($LL.wikiTemplateLoadError()));
@@ -133,7 +141,7 @@
   const fieldClass = 'w-full rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-800';
 </script>
 
-{#if templates.length || onDecision}
+{#if templates.length || onDecision || onRunbook}
   <select
     class="{fieldClass} mb-2"
     aria-label={$LL.wikiTemplateNewPage()}
@@ -144,6 +152,9 @@
     <option value="">{$LL.wikiTemplateNewPage()}</option>
     {#if onDecision}
       <option value={DECISION}>{$LL.wikiDecisionTemplate()}</option>
+    {/if}
+    {#if onRunbook}
+      <option value={RUNBOOK}>{$LL.wikiRunbookTemplate()}</option>
     {/if}
     {#each templates as template (template.id)}
       <option value={template.id}>{template.name}</option>

@@ -144,6 +144,20 @@ type CatalogService struct {
 	UpdatedAt      time.Time `json:"updatedAt"`
 }
 
+// CatalogRunbook is a runbook, a wiki page, that a service is linked to
+type CatalogRunbook struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Severity is the worst incident it is for, empty for any
+	Severity string `json:"severity"`
+	// LastTestedOn is the day it was last followed through, as YYYY-MM-DD, empty for never
+	LastTestedOn string `json:"lastTestedOn"`
+	// Verification is unverified, verified, expiring or expired, as the page's is
+	Verification string `json:"verification"`
+	// WikiOwner is the path the page's wiki is at, such as /team/{id} or /projects/{id}
+	WikiOwner string `json:"wikiOwner"`
+}
+
 // CatalogServiceDetail is a service with everything it is tied to
 type CatalogServiceDetail struct {
 	CatalogService
@@ -152,8 +166,10 @@ type CatalogServiceDetail struct {
 	UsedBy    []CatalogServiceRef `json:"usedBy"`
 	Projects  []CatalogRelated    `json:"projects"`
 	WikiPages []CatalogRelated    `json:"wikiPages"`
-	Items     []CatalogRelated    `json:"items"`
-	Releases  []CatalogRelated    `json:"releases"`
+	// Runbooks are the linked wiki pages that are runbooks, which WikiPages lists too
+	Runbooks []CatalogRunbook `json:"runbooks"`
+	Items    []CatalogRelated `json:"items"`
+	Releases []CatalogRelated `json:"releases"`
 }
 
 // CatalogServiceInput holds the values a service is created or replaced with

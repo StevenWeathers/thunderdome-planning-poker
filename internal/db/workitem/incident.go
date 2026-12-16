@@ -113,7 +113,8 @@ func (s *Service) GetItemIncident(ctx context.Context, projectID string, itemID 
 
 func readIncident(ctx context.Context, q querier, projectID string, itemID string, viewer thunderdome.ItemViewer,
 ) (*thunderdome.Incident, error) {
-	incident := &thunderdome.Incident{ItemID: itemID, Services: make([]thunderdome.IncidentService, 0)}
+	incident := &thunderdome.Incident{ItemID: itemID, Services: make([]thunderdome.IncidentService, 0),
+		Runbooks: make([]thunderdome.IncidentRunbook, 0)}
 	var isIncident bool
 	var leadID, pageID, pageTitle sql.NullString
 	err := q.QueryRowContext(ctx,
@@ -163,6 +164,12 @@ func readIncident(ctx context.Context, q querier, projectID string, itemID strin
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list incident services error: %w", err)
 	}
+
+	runbooks, err := listUsedRunbooks(ctx, q, itemID, viewer)
+	if err != nil {
+		return nil, err
+	}
+	incident.Runbooks = runbooks
 
 	return incident, nil
 }
@@ -252,6 +259,11 @@ func (s *Service) UpdateItemIncident(ctx context.Context, projectID string, item
 
 		if input.ServiceIDs != nil {
 			if err := setIncidentServices(ctx, tx, projectID, itemID, userID, viewer, *input.ServiceIDs); err != nil {
+				return err
+			}
+		}
+		if input.RunbookIDs != nil {
+			if err := setIncidentRunbooks(ctx, tx, projectID, itemID, userID, viewer, *input.RunbookIDs); err != nil {
 				return err
 			}
 		}
@@ -843,6 +855,136 @@ func (s *Service) reportList(ctx context.Context, report *thunderdome.IncidentRe
 	if len(report.Incidents) > thunderdome.IncidentReportListLimit {
 		report.Incidents = report.Incidents[:thunderdome.IncidentReportListLimit]
 		report.IncidentsTruncated = true
+	}
+
+	return nil
+}
+
+// incidentRunbookColumns are what an incident lists of a runbook, which is page wp of wiki w with its runbook r, and
+// whether it is for a service that the incident affects, whose parameter is the second format argument
+const incidentRunbookColumns = `wp.id, wp.title, r.severity, COALESCE(to_char(r.last_tested_on, 'YYYY-MM-DD'), ''),
+	%[1]s, ` + catalog.WikiOwnerPath + `,
+	EXISTS (SELECT 1 FROM thunderdome.catalog_service_wiki_page sl
+		JOIN thunderdome.catalog_service_item si ON si.service_id = sl.service_id
+		WHERE sl.page_id = wp.id AND si.item_id = %[2]s)`
+
+const incidentRunbookTables = `FROM thunderdome.wiki_runbook r
+	JOIN thunderdome.wiki_page wp ON wp.id = r.page_id AND wp.deleted_at IS NULL
+	JOIN thunderdome.wiki w ON w.id = wp.wiki_id`
+
+func scanIncidentRunbook(row interface{ Scan(dest ...any) error }) (thunderdome.IncidentRunbook, error) {
+	var runbook thunderdome.IncidentRunbook
+	err := row.Scan(&runbook.ID, &runbook.Title, &runbook.Severity, &runbook.LastTestedOn, &runbook.Verification,
+		&runbook.WikiOwner, &runbook.ForServices)
+
+	return runbook, err
+}
+
+func incidentRunbooks(ctx context.Context, q querier, query string, args ...any) ([]thunderdome.IncidentRunbook, error) {
+	rows, err := q.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("list incident runbooks error: %w", err)
+	}
+	defer rows.Close()
+
+	runbooks := make([]thunderdome.IncidentRunbook, 0)
+	for rows.Next() {
+		runbook, err := scanIncidentRunbook(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan incident runbook error: %w", err)
+		}
+		runbooks = append(runbooks, runbook)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list incident runbooks error: %w", err)
+	}
+
+	return runbooks, nil
+}
+
+// listUsedRunbooks gets the runbooks used in an incident that the viewer can read
+func listUsedRunbooks(ctx context.Context, q querier, itemID string, viewer thunderdome.ItemViewer,
+) ([]thunderdome.IncidentRunbook, error) {
+	return incidentRunbooks(ctx, q,
+		`SELECT `+fmt.Sprintf(incidentRunbookColumns, access.VerificationStatus("wp"), "$1")+`
+		`+incidentRunbookTables+`
+		JOIN thunderdome.project_item_incident_runbook u ON u.page_id = wp.id
+		WHERE u.incident_id = $1 AND `+access.Can("wp", false, "NULLIF($2::text, '')::uuid", "FALSE")+`
+		ORDER BY LOWER(wp.title), wp.id`, itemID, viewerParam(viewer))
+}
+
+// ListIncidentRunbooks gets the runbooks an incident may be said to have used, which the viewer can read: those of the
+// project's wiki and those for a service the project is linked to or the incident affects, the ones for the services
+// the incident affects first
+func (s *Service) ListIncidentRunbooks(ctx context.Context, projectID string, itemID string,
+	viewer thunderdome.ItemViewer,
+) ([]thunderdome.IncidentRunbook, error) {
+	var isIncident bool
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT t.is_incident FROM thunderdome.project_item i JOIN thunderdome.item_type t ON t.id = i.type_id
+		WHERE i.project_id = $1 AND i.id = $2`, projectID, itemID,
+	).Scan(&isIncident)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrItemNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("check incident error: %w", err)
+	}
+	if !isIncident {
+		return nil, thunderdome.ErrIncidentNotFound
+	}
+
+	return incidentRunbooks(ctx, s.DB,
+		`SELECT `+fmt.Sprintf(incidentRunbookColumns, access.VerificationStatus("wp"), "$2")+`
+		`+incidentRunbookTables+`
+		WHERE `+access.Can("wp", false, "NULLIF($3::text, '')::uuid", "FALSE")+`
+			AND (w.project_id = $1 OR EXISTS (SELECT 1 FROM thunderdome.catalog_service_wiki_page l
+				WHERE l.page_id = wp.id AND (l.service_id IN (
+						SELECT service_id FROM thunderdome.catalog_service_project WHERE project_id = $1)
+					OR l.service_id IN (SELECT service_id FROM thunderdome.catalog_service_item WHERE item_id = $2))))
+		ORDER BY 7 DESC, LOWER(wp.title), wp.id LIMIT $4`,
+		projectID, itemID, viewerParam(viewer), thunderdome.WikiRunbookMaxRows)
+}
+
+// setIncidentRunbooks makes the runbooks the viewer can read that an incident used those named. Those the viewer can't
+// read are left as they are. A runbook must be one that is offered for the incident, or already used by it.
+func setIncidentRunbooks(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
+	viewer thunderdome.ItemViewer, pageIDs []string,
+) error {
+	for _, id := range pageIDs {
+		var found bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 `+incidentRunbookTables+`
+				WHERE wp.id::text = $1 AND `+access.Can("wp", false, "NULLIF($4::text, '')::uuid", "FALSE")+`
+					AND (w.project_id = $2 OR EXISTS (SELECT 1 FROM thunderdome.catalog_service_wiki_page l
+						WHERE l.page_id = wp.id AND (l.service_id IN (
+								SELECT service_id FROM thunderdome.catalog_service_project WHERE project_id = $2)
+							OR l.service_id IN (SELECT service_id FROM thunderdome.catalog_service_item WHERE item_id = $3)))
+						OR EXISTS (SELECT 1 FROM thunderdome.project_item_incident_runbook u
+							WHERE u.page_id = wp.id AND u.incident_id = $3)))`,
+			id, projectID, itemID, viewerParam(viewer),
+		).Scan(&found); err != nil {
+			return fmt.Errorf("check incident runbook error: %w", err)
+		}
+		if !found {
+			return thunderdome.ErrIncidentRunbookInvalid
+		}
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`DELETE FROM thunderdome.project_item_incident_runbook u USING thunderdome.wiki_page wp
+		WHERE wp.id = u.page_id AND u.incident_id = $1 AND NOT (u.page_id::text = ANY($2::text[]))
+			AND `+access.Can("wp", false, "NULLIF($3::text, '')::uuid", "FALSE"), itemID, pageIDs, viewerParam(viewer),
+	); err != nil {
+		return fmt.Errorf("remove incident runbooks error: %w", err)
+	}
+	for _, id := range pageIDs {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_incident_runbook (incident_id, page_id, created_by)
+			VALUES ($1, $2, NULLIF($3, '')::uuid) ON CONFLICT DO NOTHING`, itemID, id, userID,
+		); err != nil {
+			return fmt.Errorf("add incident runbook error: %w", err)
+		}
 	}
 
 	return nil

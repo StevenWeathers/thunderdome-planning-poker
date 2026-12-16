@@ -198,6 +198,8 @@ export type WikiPage = Omit<WikiPageSummary, 'verification'> & {
   items?: WikiLinkedItem[] | null;
   /** set when the page is a decision record */
   decision?: WikiDecision | null;
+  /** set when the page is a runbook */
+  runbook?: WikiRunbook | null;
 };
 
 export type WikiLinkedItem = {
@@ -406,4 +408,52 @@ export type WikiDecisionRow = {
   labels: string[];
   /** the number of the latest record that replaces it, 0 for none */
   supersededByNumber: number;
+};
+
+export type WikiRunbookSeverity = 'sev1' | 'sev2' | 'sev3' | 'sev4';
+
+export const WIKI_RUNBOOK_SEVERITIES: WikiRunbookSeverity[] = ['sev1', 'sev2', 'sev3', 'sev4'];
+
+/** a service of the catalog that a runbook is for */
+export type WikiRunbookService = {
+  id: string;
+  name: string;
+  lifecycle: string;
+  /** where the service is in the app */
+  path: string;
+};
+
+/** an incident a runbook was used in */
+export type WikiRunbookIncident = {
+  itemId: string;
+  projectId: string;
+  key: string;
+  title: string;
+  severity: WikiRunbookSeverity;
+};
+
+/** what makes a page a runbook */
+export type WikiRunbook = {
+  /** the worst incident it is for, empty for any */
+  severity: WikiRunbookSeverity | '';
+  /** the day it was last followed through, as YYYY-MM-DD, empty for never */
+  lastTestedOn: string;
+  services: WikiRunbookService[];
+  incidents: WikiRunbookIncident[];
+};
+
+/** a runbook as the list shows it */
+export type WikiRunbookRow = {
+  pageId: string;
+  title: string;
+  icon: string;
+  severity: WikiRunbookSeverity | '';
+  lastTestedOn: string;
+  /** how many days ago it was tested, -1 for never */
+  testedDays: number;
+  verification: WikiVerificationStatus;
+  verifiedUntil: string;
+  ownerName: string;
+  labels: string[];
+  services: WikiRunbookService[];
 };
