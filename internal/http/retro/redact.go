@@ -158,3 +158,10 @@ func redactEventValue(view thunderdome.RetroView, eventType string, value string
 		return string(out), err
 	}
 }
+
+// viewChanged tells the other nodes that what the retro is shown as has changed
+func (s *Service) viewChanged(retroID string) {
+	if s.hub != nil {
+		s.hub.Invalidate(retroID, "view")
+	}
+}

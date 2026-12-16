@@ -23,6 +23,9 @@ type Config struct {
 	MaxMessageBytes int64
 	// Namespace names the hub's game on a shared bus, so rooms of different games never meet. Set it when hubs share a bus.
 	Namespace string
+	// Claims keeps the claims of the hub's rooms. Nodes sharing a bus need a store they share, as in-process claims let
+	// two people change one thing; it is in process when nil.
+	Claims ClaimStore
 }
 
 // WriteWait returns the write wait duration.

@@ -73,7 +73,7 @@ type Service struct {
 	authService           AuthDataSvc
 	projectService        ProjectDataSvc
 	hub                   *wshub.Hub
-	claims                *wshub.Claims
+	claims                wshub.ClaimStore
 	// people is who connected, by user ID, so that whoever drags an item can be named and viewers can't hold one
 	people sync.Map
 }
