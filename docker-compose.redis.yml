@@ -1,0 +1,21 @@
+# Adds a Redis server for the websocket message bus, so several instances can share rooms. Valkey works the same,
+# replace the image with valkey/valkey:8.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.redis.yml up --build
+#
+# The server has no password, for local development only.
+services:
+  thunderdome:
+    depends_on:
+      - db
+      - redis
+    environment:
+      WS_BUS_DRIVER: redis
+      WS_BUS_REDIS_URL: redis://redis:6379/0
+  redis:
+    image: redis:7
+    restart: always
+    ports:
+      - 6379:6379
+    networks:
+      - asgard
