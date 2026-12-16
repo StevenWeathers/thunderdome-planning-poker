@@ -12,6 +12,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -191,6 +192,8 @@ type Config struct {
 type Service struct {
 	// WsCluster shares websocket rooms and claims with the other nodes, none when this is the only one
 	WsCluster *wshub.Cluster
+	// WikiLiveStore keeps the changes of the wiki pages being written for every node, none when this is the only one
+	WikiLiveStore wikilive.Store
 	// userSockets and teamSockets revoke websocket access, set by New
 	userSockets []socketRevoker
 	teamSockets []membershipRevoker

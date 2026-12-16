@@ -169,7 +169,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			AppDomain:          a.Config.AppDomain,
 			WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
 			ReportEventErrors:  true,
-		}, a.Logger)
+		}, a.Logger, a.WikiLiveStore)
 		a.userSockets = append(a.userSockets, wikiLive)
 		a.teamSockets = append(a.teamSockets, wikiLive)
 		a.wikiLive = wikiLive
