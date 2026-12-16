@@ -469,6 +469,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			archived		query		bool	false	"the archived items instead of the active ones"
 //	@Param			open			query		bool	false	"only unfinished items"
 //	@Param			flagged			query		bool	false	"only flagged items"
+//	@Param			unmetAcceptance	query		bool	false	"only items with acceptance criteria that are not met"
 //	@Param			approval		query		string	false	"only requirements in this state of sign off: draft, in_review, approved or changes_requested"
 //	@Param			scheduledFrom	query		string	false	"only items planned on or after this day, YYYY-MM-DD, by their start and end dates"
 //	@Param			scheduledTo		query		string	false	"only items planned on or before this day, YYYY-MM-DD"
@@ -521,7 +522,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
 			Level: query.Get("level"), Open: query.Get("open") == "true",
-			Flagged: query.Get("flagged") == "true", Approval: query.Get("approval"), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
+			Flagged: query.Get("flagged") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
 			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),

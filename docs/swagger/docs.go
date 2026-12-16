@@ -52636,6 +52636,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "boolean",
+                        "description": "only items with acceptance criteria that are not met",
+                        "name": "unmetAcceptance",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "only requirements in this state of sign off: draft, in_review, approved or changes_requested",
                         "name": "approval",
@@ -53084,6 +53090,321 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/acceptance-criteria": {
+            "get": {
+                "description": "get the acceptance criteria of a work item in order, each with whether it is met, and who met it and when",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Item Acceptance Criteria",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ItemAcceptanceCriterion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an acceptance criterion to the end of a work item's, with text of up to 255 characters and an\noptional Given, When and Then of up to 500 each. An item has at most 50. A project can require every\ncriterion to be met before an item enters a status, through its workflow.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Add Item Acceptance Criterion",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the criterion",
+                        "name": "criterion",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemAcceptanceAddRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemAcceptanceCriterion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/acceptance-criteria/{criterionId}": {
+            "put": {
+                "description": "changes the text or the Given, When and Then of an acceptance criterion, marks it met or not met, or\nmoves it to a position, counting from 0. Marking it met records who did and when. What isn't sent stays\nas it is.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Update Item Acceptance Criterion",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the acceptance criterion ID",
+                        "name": "criterionId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to change",
+                        "name": "criterion",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemAcceptanceUpdateRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemAcceptanceCriterion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an acceptance criterion from a work item",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Delete Item Acceptance Criterion",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the acceptance criterion ID",
+                        "name": "criterionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -94601,6 +94922,46 @@ const docTemplate = `{
                 }
             }
         },
+        "http.itemAcceptanceAddRequestBody": {
+            "type": "object",
+            "properties": {
+                "given": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "then": {
+                    "type": "string"
+                },
+                "when": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.itemAcceptanceUpdateRequestBody": {
+            "type": "object",
+            "properties": {
+                "given": {
+                    "type": "string"
+                },
+                "met": {
+                    "type": "boolean"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "then": {
+                    "type": "string"
+                },
+                "when": {
+                    "type": "string"
+                }
+            }
+        },
         "http.itemApprovalDecisionRequestBody": {
             "type": "object",
             "required": [
@@ -100119,6 +100480,13 @@ const docTemplate = `{
         "thunderdome.Item": {
             "type": "object",
             "properties": {
+                "acceptanceMet": {
+                    "type": "integer"
+                },
+                "acceptanceTotal": {
+                    "description": "AcceptanceTotal and AcceptanceMet count the item's acceptance criteria, and those that are met",
+                    "type": "integer"
+                },
                 "approvalChanged": {
                     "type": "boolean"
                 },
@@ -100255,6 +100623,67 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemAcceptanceCriterion": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "given": {
+                    "description": "Given, When and Then are the optional steps of the criterion, empty when it has none",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemId": {
+                    "type": "string"
+                },
+                "met": {
+                    "type": "boolean"
+                },
+                "metAt": {
+                    "type": "string"
+                },
+                "metBy": {
+                    "description": "MetBy is the ID of who met it, nil when it isn't met or their account is gone, and MetByName their name",
+                    "type": "string"
+                },
+                "metByName": {
+                    "type": "string"
+                },
+                "position": {
+                    "description": "Position orders the criteria of an item from 0",
+                    "type": "integer"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "then": {
+                    "type": "string"
+                },
+                "when": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemAcceptanceCriterionInput": {
+            "type": "object",
+            "properties": {
+                "given": {
+                    "type": "string"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "then": {
+                    "type": "string"
+                },
+                "when": {
                     "type": "string"
                 }
             }
@@ -101052,6 +101481,13 @@ const docTemplate = `{
         "thunderdome.ItemTemplate": {
             "type": "object",
             "properties": {
+                "acceptanceCriteria": {
+                    "description": "AcceptanceCriteria are the acceptance criteria that are added, none of them met",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemAcceptanceCriterionInput"
+                    }
+                },
                 "checklist": {
                     "description": "Checklist is the text of the checklist entries that are added, none of them checked",
                     "type": "array",
@@ -101129,6 +101565,13 @@ const docTemplate = `{
         "thunderdome.ItemTemplateInput": {
             "type": "object",
             "properties": {
+                "acceptanceCriteria": {
+                    "description": "AcceptanceCriteria are the acceptance criteria that are added, none of them met",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemAcceptanceCriterionInput"
+                    }
+                },
                 "checklist": {
                     "description": "Checklist is the text of the checklist entries that are added, none of them checked",
                     "type": "array",

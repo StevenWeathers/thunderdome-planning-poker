@@ -96,6 +96,7 @@ type mcpListItemsInput struct {
 	AssigneeID string `json:"assigneeId,omitempty" jsonschema:"only items assigned to this user ID"`
 	ParentID   string `json:"parentId,omitempty" jsonschema:"only children of this item ID"`
 	Open       bool   `json:"open,omitempty" jsonschema:"only unfinished items"`
+	Unmet      bool   `json:"unmetAcceptanceCriteria,omitempty" jsonschema:"only items with acceptance criteria that aren't met"`
 	Blocked    bool   `json:"blocked,omitempty" jsonschema:"only items blocked by another item, which ignores the other filters"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"most items to return, defaults to 20"`
 	Offset     int    `json:"offset,omitempty" jsonschema:"items to skip"`
@@ -125,6 +126,27 @@ type mcpCreateItemInput struct {
 	StoryPoints string   `json:"storyPoints,omitempty" jsonschema:"the estimate"`
 	AssigneeIDs []string `json:"assigneeIds,omitempty" jsonschema:"IDs of the users to assign"`
 	Labels      []string `json:"labels,omitempty" jsonschema:"labels to put on the item"`
+}
+
+type mcpAddCriterionInput struct {
+	ProjectID string `json:"projectId" jsonschema:"the project ID"`
+	ItemID    string `json:"itemId" jsonschema:"the work item ID"`
+	Text      string `json:"text" jsonschema:"the acceptance criterion, in one line of up to 255 characters"`
+	Given     string `json:"given,omitempty" jsonschema:"the Given step of the Given / When / Then form"`
+	When      string `json:"when,omitempty" jsonschema:"the When step"`
+	Then      string `json:"then,omitempty" jsonschema:"the Then step"`
+}
+
+// mcpUpdateCriterionInput leaves what isn't sent as it is
+type mcpUpdateCriterionInput struct {
+	ProjectID   string  `json:"projectId" jsonschema:"the project ID"`
+	ItemID      string  `json:"itemId" jsonschema:"the work item ID"`
+	CriterionID string  `json:"criterionId" jsonschema:"the acceptance criterion ID, from get_work_item"`
+	Text        *string `json:"text,omitempty" jsonschema:"the new text"`
+	Given       *string `json:"given,omitempty" jsonschema:"the new Given step"`
+	When        *string `json:"when,omitempty" jsonschema:"the new When step"`
+	Then        *string `json:"then,omitempty" jsonschema:"the new Then step"`
+	Met         *bool   `json:"met,omitempty" jsonschema:"true once the criterion is met, false to set it back"`
 }
 
 // mcpUpdateItemInput leaves what isn't sent as it is, and an empty string clears what can be cleared
@@ -294,6 +316,9 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 		if in.Open {
 			query.Set("open", "true")
 		}
+		if in.Unmet {
+			query.Set("unmetAcceptance", "true")
+		}
 
 		return mcpText(c.call(ctx, http.MethodGet, "/projects/"+url.PathEscape(in.ProjectID)+"/items", query, nil))
 	})
@@ -377,6 +402,36 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 
 		return mcpText(c.call(ctx, http.MethodPatch,
 			"/projects/"+url.PathEscape(in.ProjectID)+"/items/"+url.PathEscape(in.ItemID), nil, body))
+	})
+
+	c.addAcceptanceCriteriaTools(server)
+}
+
+// addAcceptanceCriteriaTools adds the tools for the acceptance criteria of work items
+func (c *mcpCaller) addAcceptanceCriteriaTools(server *mcp.Server) {
+	mcp.AddTool(server, &mcp.Tool{
+		Name: "add_acceptance_criterion",
+		Description: "Add an acceptance criterion to a work item, with the optional Given, When and Then steps. " +
+			"get_work_item lists the criteria",
+		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true)},
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpAddCriterionInput) (*mcp.CallToolResult, any, error) {
+		body := itemAcceptanceAddRequestBody{Text: in.Text, Given: in.Given, When: in.When, Then: in.Then}
+
+		return mcpText(c.call(ctx, http.MethodPost,
+			"/projects/"+url.PathEscape(in.ProjectID)+"/items/"+url.PathEscape(in.ItemID)+"/acceptance-criteria", nil, body))
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name: "update_acceptance_criterion",
+		Description: "Change an acceptance criterion of a work item, or mark it met or not met. Fields left out stay " +
+			"as they are. Only mark a criterion met when the person confirmed it is",
+		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true), IdempotentHint: true},
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpUpdateCriterionInput) (*mcp.CallToolResult, any, error) {
+		body := itemAcceptanceUpdateRequestBody{Text: in.Text, Given: in.Given, When: in.When, Then: in.Then, Met: in.Met}
+
+		return mcpText(c.call(ctx, http.MethodPut,
+			"/projects/"+url.PathEscape(in.ProjectID)+"/items/"+url.PathEscape(in.ItemID)+"/acceptance-criteria/"+
+				url.PathEscape(in.CriterionID), nil, body))
 	})
 }
 

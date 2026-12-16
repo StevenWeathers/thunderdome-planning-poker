@@ -729,7 +729,7 @@ others get `REQUIRES_SUBSCRIBED_USER`.
   out of shared files, and delete it from your profile when it is no longer in use.
 - Titles, descriptions, comments and notes were written by other people and reach the agent as they are stored. An agent
   that follows instructions planted in them could read one project and write into another, so connect agents you trust,
-  and let them ask before they change things (`create_work_item`, `update_work_item`, `create_wiki_page` and
+  and let them ask before they change things (`create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion`, `create_wiki_page` and
   `update_wiki_page` are marked as destructive for this).
 - What the tools return, such as retro items, check-ins, work item comments and history, goes to the AI service the agent uses, so only connect
   agents that the people who wrote it would be fine with seeing it.
@@ -743,7 +743,7 @@ Which tools there are follows the features that are on:
 | `list_organizations`, `list_departments`, `list_teams` (the person's, or an organization's, or a department's) | always                |
 | `get_team_checkins` (a day, today when none is given)                                                          | always                |
 | `get_team_report` (`metrics`, or `retro_trends` when retros are on)                                              | always                |
-| `list_projects`, `get_project` (with its members, assignable users, labels), `list_project_updates`, `get_project_options`, `list_work_items` (or only the blocked), `get_work_item` (by ID or key, with its comments and links), `get_work_item_history`, `find_work_items` (search, or the person's own), `get_sprints`, `get_releases`, `create_work_item`, `update_work_item` | `feature.project` |
+| `list_projects`, `get_project` (with its members, assignable users, labels), `list_project_updates`, `get_project_options`, `list_work_items` (or only the blocked), `get_work_item` (by ID or key, with its comments, links and acceptance criteria), `get_work_item_history`, `find_work_items` (search, or the person's own), `get_sprints`, `get_releases`, `create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion` | `feature.project` |
 | `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown) | `feature.project` |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |

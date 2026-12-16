@@ -74,6 +74,9 @@ func (s *Service) SubmitItemForm(ctx context.Context, projectID string, template
 		if err := createTemplateChecklist(ctx, tx, projectID, itemID, templateID); err != nil {
 			return err
 		}
+		if err := createTemplateAcceptance(ctx, tx, projectID, itemID, templateID); err != nil {
+			return err
+		}
 
 		return s.createTemplateSubItems(ctx, tx, projectID, userID, itemID, templateID)
 	})

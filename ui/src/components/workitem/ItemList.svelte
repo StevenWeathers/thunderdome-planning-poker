@@ -8,6 +8,7 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
+  import AcceptanceBadge from './AcceptanceBadge.svelte';
   import ChecklistBadge from './ChecklistBadge.svelte';
   import ItemDragBadge from './ItemDragBadge.svelte';
   import { endItemDrag, itemDrags, startItemDrag } from './itemDrags';
@@ -140,6 +141,7 @@
             <WikiApprovalBadge status={item.approvalStatus} compact />
           {/if}
           <ChecklistBadge done={item.checklistDone} total={item.checklistTotal} />
+          <AcceptanceBadge met={item.acceptanceMet} total={item.acceptanceTotal} />
           <ItemBadge entry={find('types', item.typeId)} kind="types" />
           <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
           <ItemBadge entry={find('priorities', item.priorityId)} kind="priorities" />

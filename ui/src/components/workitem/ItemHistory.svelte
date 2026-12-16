@@ -99,6 +99,8 @@
     webLinks: '',
     checklist: '',
     checklistChecked: '',
+    acceptance: '',
+    acceptanceMet: '',
     codeLinks: '',
     statusSkipped: '',
     flag: '',
@@ -250,6 +252,12 @@
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'checklistChecked'}
                   {entry.to.length ? $LL.workItemHistoryChecklistChecked() : $LL.workItemHistoryChecklistUnchecked()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'acceptance'}
+                  {entry.to.length ? $LL.workItemHistoryAcceptanceAdded() : $LL.workItemHistoryAcceptanceRemoved()}:
+                  <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
+                {:else if entry.field === 'acceptanceMet'}
+                  {entry.to.length ? $LL.workItemHistoryAcceptanceMet() : $LL.workItemHistoryAcceptanceNotMet()}:
                   <bdi dir="auto">{(entry.to[0] ?? entry.from[0])?.name ?? ''}</bdi>
                 {:else if entry.field === 'codeLinks'}
                   {$LL.workItemHistoryCodeLinked()}:

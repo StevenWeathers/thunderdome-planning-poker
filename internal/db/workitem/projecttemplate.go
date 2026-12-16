@@ -367,7 +367,7 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 		content.ItemTemplates = append(content.ItemTemplates, thunderdome.TemplateItemTemplate{
 			Name: t.Name, Type: keys[t.TypeID], Priority: keys[t.PriorityID], TitlePrefix: t.TitlePrefix,
 			Description: projectImages.ReplaceAllString(t.Description, ""), Labels: t.Labels,
-			StoryPoints: t.StoryPoints, SubItems: t.SubItems, Checklist: t.Checklist, IsForm: t.IsForm, FormIntro: t.FormIntro,
+			StoryPoints: t.StoryPoints, SubItems: t.SubItems, Checklist: t.Checklist, AcceptanceCriteria: t.AcceptanceCriteria, IsForm: t.IsForm, FormIntro: t.FormIntro,
 			FormFields: t.FormFields,
 		})
 	}
@@ -720,16 +720,26 @@ func applyTemplateItemTemplates(ctx context.Context, tx *sql.Tx, projectID strin
 			_, custom := thunderdome.ParseCustomFieldRef(field)
 			return custom
 		})
+		// criteria that don't fit the limits are left out, as the rest of a template is
+		criteria, err := thunderdome.NormalizeItemAcceptanceCriteria(t.AcceptanceCriteria)
+		if err != nil {
+			criteria = []thunderdome.ItemAcceptanceCriterionInput{}
+		}
+		acceptance, err := encodeAcceptanceCriteria(criteria)
+		if err != nil {
+			return err
+		}
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.project_item_template (project_id, name, type_id, priority_id, title_prefix,
 				description, labels, story_points, sub_items, is_form, form_intro, form_fields,
-				checklist)
+				checklist, acceptance_criteria)
 			VALUES ($1, $2, NULLIF($3, '')::uuid, NULLIF($4, '')::uuid, $5, $6, COALESCE($7::text[], '{}'), $8,
 				COALESCE($9::text[], '{}'), $10, $11,
-				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'))
+				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'), $14::jsonb)
 			ON CONFLICT DO NOTHING`,
 			projectID, t.Name, typeID, ids.priorities[t.Priority], t.TitlePrefix,
 			t.Description, t.Labels, t.StoryPoints, t.SubItems, isForm, t.FormIntro, formFields, t.Checklist,
+			acceptance,
 		); err != nil {
 			return fmt.Errorf("create template item template error: %w", err)
 		}

@@ -7,6 +7,7 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
+  import AcceptanceBadge from './AcceptanceBadge.svelte';
   import ChecklistBadge from './ChecklistBadge.svelte';
   import { columnSorts, groupOf, type BuiltInColumn, type ItemLayout, type ItemTableColumn } from './itemTable';
   import { isFieldRef } from './itemFilters';
@@ -211,6 +212,7 @@
                   <WikiApprovalBadge status={item.approvalStatus} compact />
                 {/if}
                 <ChecklistBadge done={item.checklistDone} total={item.checklistTotal} />
+                <AcceptanceBadge met={item.acceptanceMet} total={item.acceptanceTotal} />
               {:else if column === 'type'}
                 <ItemBadge entry={find('types', item.typeId)} kind="types" />
               {:else if column === 'status'}

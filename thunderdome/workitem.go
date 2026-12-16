@@ -245,6 +245,9 @@ type Item struct {
 	// ChecklistTotal and ChecklistDone count the entries of the item's checklist, and those that are checked
 	ChecklistTotal int `json:"checklistTotal"`
 	ChecklistDone  int `json:"checklistDone"`
+	// AcceptanceTotal and AcceptanceMet count the item's acceptance criteria, and those that are met
+	AcceptanceTotal int `json:"acceptanceTotal"`
+	AcceptanceMet   int `json:"acceptanceMet"`
 	// ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only
 	ArchivedAt *time.Time `json:"archivedAt"`
 	CreatedAt  time.Time  `json:"createdAt"`
@@ -424,6 +427,8 @@ type ItemFilter struct {
 	Stage string
 	// Flagged lists the items that are flagged
 	Flagged bool
+	// UnmetAcceptance lists the items with acceptance criteria that aren't met
+	UnmetAcceptance bool
 	// Approval lists the requirements in this state of sign off, one of ItemApprovalStatuses
 	Approval string
 	// ScheduledFrom and ScheduledTo, YYYY-MM-DD, list the items whose start to end dates meet those days. An item with

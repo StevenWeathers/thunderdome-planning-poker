@@ -154,9 +154,11 @@ type TemplateItemTemplate struct {
 	StoryPoints string   `json:"storyPoints"`
 	SubItems    []string `json:"subItems"`
 	Checklist   []string `json:"checklist"`
-	IsForm      bool     `json:"isForm"`
-	FormIntro   string   `json:"formIntro"`
-	FormFields  []string `json:"formFields"`
+	// AcceptanceCriteria are the acceptance criteria a new item starts with
+	AcceptanceCriteria []ItemAcceptanceCriterionInput `json:"acceptanceCriteria,omitempty"`
+	IsForm             bool                           `json:"isForm"`
+	FormIntro          string                         `json:"formIntro"`
+	FormFields         []string                       `json:"formFields"`
 }
 
 // TemplateItem is a sample work item. Parent is the Ref of the item above it, 0 for none, and parents come first.

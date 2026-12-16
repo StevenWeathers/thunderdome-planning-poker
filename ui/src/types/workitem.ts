@@ -108,6 +108,8 @@ export type ItemHistoryBuiltInField =
   | 'webLinks'
   | 'checklist'
   | 'checklistChecked'
+  | 'acceptance'
+  | 'acceptanceMet'
   | 'codeLinks'
   | 'statusSkipped'
   | 'flag'
@@ -241,6 +243,9 @@ export type WorkItem = {
   /** how many entries the item's checklist has, and how many are checked */
   checklistTotal?: number;
   checklistDone?: number;
+  /** how many acceptance criteria the item has, and how many are met */
+  acceptanceTotal?: number;
+  acceptanceMet?: number;
   /** the values of the organization's custom fields that are set, by field ID */
   customFields?: Record<string, string | number | boolean>;
   /** set while archived: kept with its history, left out of listings and read only */
@@ -282,6 +287,27 @@ export type ItemChecklistEntry = {
   position: number;
   createdAt: string;
 };
+
+/** an acceptance criterion of a work item: a test of what done means */
+export type ItemAcceptanceCriterion = {
+  id: string;
+  itemId: string;
+  text: string;
+  /** the optional Given / When / Then form, empty for none */
+  given: string;
+  when: string;
+  then: string;
+  met: boolean;
+  /** who met it, null when it isn't met or their account is gone */
+  metBy: string | null;
+  metByName: string;
+  metAt: string | null;
+  /** from 0 */
+  position: number;
+  createdAt: string;
+};
+
+export type ItemAcceptanceInput = { text: string; given: string; when: string; then: string };
 
 export type ItemWebLink = {
   id: string;
@@ -400,6 +426,8 @@ export type ItemWorkflowField =
   | 'labels'
   | 'startDate'
   | 'endDate'
+  /** every acceptance criterion of the item is met */
+  | 'acceptanceCriteria'
   /** a custom field, by its reference */
   | `cf.${string}`;
 
@@ -474,6 +502,8 @@ export interface ItemTemplate {
   subItems: string[];
   /** the text of the checklist entries added with the item */
   checklist: string[];
+  /** the acceptance criteria added with the item, none of them met */
+  acceptanceCriteria?: ItemAcceptanceInput[];
   /** offered as an intake form, which any member of the project can fill in */
   isForm: boolean;
   formIntro: string;

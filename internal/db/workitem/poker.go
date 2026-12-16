@@ -151,16 +151,22 @@ func (s *Service) AddItemsToGame(ctx context.Context, pokerID string, userID str
 
 		// images stay, and are served only to those who can open the project
 		description := mentionAttributes.ReplaceAllString(s.sanitize(item.description), "")
+		// the acceptance criteria are shown to the players with their state as of now
+		criteria, err := listAcceptance(ctx, tx, item.id)
+		if err != nil {
+			return err
+		}
+		acceptance := s.sanitize(thunderdome.AcceptanceCriteriaHTML(criteria))
 		var storyID string
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.poker_story (poker_id, name, type, reference_id, link, description,
 				acceptance_criteria, priority, position)
-			VALUES ($1, $2, $3, $4, $5, $6, '', $7, (
+			VALUES ($1, $2, $3, $4, $5, $6, $8, $7, (
 				COALESCE((SELECT MAX(position) FROM thunderdome.poker_story WHERE poker_id = $1), -1) + 1
 			))
 			RETURNING id`,
 			pokerID, item.title, storyType(item), item.key, itemLink(item.projectID, item.id), description,
-			storyPriority(item.priorityKey),
+			storyPriority(item.priorityKey), acceptance,
 		).Scan(&storyID); err != nil {
 			return fmt.Errorf("add game item story error: %w", err)
 		}
