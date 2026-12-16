@@ -145,8 +145,10 @@ type ItemLookup struct {
 	// progress leave such work out.
 	NotDelivered bool `json:"notDelivered"`
 	// HierarchyLevel is a type's level: 0 epic, 1 standard, 2 sub-task
-	HierarchyLevel int  `json:"hierarchyLevel"`
-	IsGlobal       bool `json:"isGlobal"`
+	HierarchyLevel int `json:"hierarchyLevel"`
+	// IsRequirement is set on the type requirements are made with
+	IsRequirement bool `json:"isRequirement"`
+	IsGlobal      bool `json:"isGlobal"`
 	// Inherited entries belong to a parent of the scope listed, or are global
 	Inherited bool `json:"inherited"`
 	// Hidden entries are not offered for new use
@@ -232,6 +234,10 @@ type Item struct {
 	// SprintID is the sprint the item is in, nil when in none
 	SprintID   *string `json:"sprintId"`
 	SprintName string  `json:"sprintName"`
+	// ApprovalStatus is where a requirement is in its sign off, empty when it has no reviewers, and ApprovalChanged
+	// whether it was changed since it was approved
+	ApprovalStatus  string `json:"approvalStatus"`
+	ApprovalChanged bool   `json:"approvalChanged"`
 	// Flag says the item needs attention and why, nil when it isn't flagged
 	Flag *ItemFlag `json:"flag"`
 	// CustomFields holds the values of the organization's custom fields that are set, by field ID
@@ -418,6 +424,8 @@ type ItemFilter struct {
 	Stage string
 	// Flagged lists the items that are flagged
 	Flagged bool
+	// Approval lists the requirements in this state of sign off, one of ItemApprovalStatuses
+	Approval string
 	// ScheduledFrom and ScheduledTo, YYYY-MM-DD, list the items whose start to end dates meet those days. An item with
 	// one date counts on that day.
 	ScheduledFrom string

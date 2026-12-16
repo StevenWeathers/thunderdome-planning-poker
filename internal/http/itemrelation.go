@@ -9,7 +9,7 @@ import (
 
 type itemRelationRequestBody struct {
 	// Relation is how this item relates to the other
-	Relation string `json:"relation" validate:"required,oneof=blocks blockedBy duplicates duplicatedBy relatesTo"`
+	Relation string `json:"relation" validate:"required,oneof=blocks blockedBy duplicates duplicatedBy relatesTo satisfies satisfiedBy verifies verifiedBy derivedFrom parentOf"`
 	// ItemID is the other item, which may be in another project the user can open
 	ItemID string `json:"itemId" validate:"required,uuid"`
 }

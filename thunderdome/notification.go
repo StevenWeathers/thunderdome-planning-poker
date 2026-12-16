@@ -21,6 +21,10 @@ const (
 	NotificationTypeItemStatus            = "ITEM_STATUS"
 	NotificationTypeItemArchived          = "ITEM_ARCHIVED"
 	NotificationTypeItemRestored          = "ITEM_RESTORED"
+	// NotificationTypeItemApprovalRequested asks a reviewer to sign off a requirement, and
+	// NotificationTypeItemApprovalDecided tells those who asked of a decision, which its data says
+	NotificationTypeItemApprovalRequested = "ITEM_APPROVAL_REQUESTED"
+	NotificationTypeItemApprovalDecided   = "ITEM_APPROVAL_DECIDED"
 	NotificationTypeStoryboardMentioned   = "STORYBOARD_MENTIONED"
 	NotificationTypeStoryboardReply       = "STORYBOARD_REPLY"
 	NotificationTypeCheckinMentioned      = "CHECKIN_MENTIONED"
@@ -71,7 +75,7 @@ var CheckinNotificationTypes = []string{
 var ItemNotificationTypes = []string{
 	NotificationTypeItemAssigned, NotificationTypeItemMentioned, NotificationTypeItemReply,
 	NotificationTypeItemComment, NotificationTypeItemStatus, NotificationTypeItemArchived,
-	NotificationTypeItemRestored,
+	NotificationTypeItemRestored, NotificationTypeItemApprovalRequested, NotificationTypeItemApprovalDecided,
 }
 
 // StoryboardNotificationTypes are the notifications about a storyboard story comment, which their reference ID
@@ -92,7 +96,7 @@ const (
 // Changes to watched items (status, comments, archiving and restoring) share one.
 func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
-	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned:
+	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned:

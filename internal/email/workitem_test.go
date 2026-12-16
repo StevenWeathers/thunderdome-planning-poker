@@ -18,6 +18,10 @@ func TestItemEmailSummary(t *testing.T) {
 			"Thor assigned you to a work item."},
 		{"status", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeItemStatus, Actor: "Thor", Status: "Done"},
 			"Thor changed the status of a work item you watch to Done."},
+		{"sign-off asked", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeItemApprovalRequested, Actor: "Thor"},
+			"Thor asked you to sign off a requirement."},
+		{"sign-off decided", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeItemApprovalDecided, Actor: "Thor"},
+			"Thor made a decision on the sign off of a requirement."},
 		{"no actor", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeItemMentioned},
 			"Someone mentioned you in a work item."},
 	}

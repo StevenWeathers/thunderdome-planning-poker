@@ -86,6 +86,8 @@
   const defaultType = standard.find(entry => entry.isGlobal && entry.key === 'story') ?? standard[0] ?? types[0];
   let typeId = $state(defaultType?.id ?? '');
   let statusId = $state(untrack(() => initialStatusId) || (statuses[0]?.id ?? ''));
+  // until chosen, a requirement starts as a draft and other items in the first status
+  let statusChosen = $state(!!untrack(() => initialStatusId));
   let priorityId = $state('');
   let parent = $state.raw<WorkItem | null>(startParent);
   let storyPoints = $state('');
@@ -183,6 +185,12 @@
   // a parent only fits the level it was chosen for
   function handleTypeChange() {
     parent = null;
+    if (!statusChosen) {
+      const draft = types.find(entry => entry.id === typeId)?.isRequirement
+        ? statuses.find(entry => entry.isGlobal && entry.key === 'draft')
+        : undefined;
+      statusId = (draft ?? statuses[0])?.id ?? '';
+    }
   }
 
   // fills in what the template holds, leaving the fields it says nothing of as they are
@@ -380,7 +388,7 @@
       </div>
       <div>
         <label class={labelClass} for="itemStatus">{$LL.workItemStatus()}</label>
-        <SelectInput bind:value={statusId} id="itemStatus">
+        <SelectInput bind:value={statusId} id="itemStatus" onchange={() => (statusChosen = true)}>
           {#each statuses as entry (entry.id)}
             <option value={entry.id}>{itemLookupName(entry, 'statuses', $LL)}</option>
           {/each}

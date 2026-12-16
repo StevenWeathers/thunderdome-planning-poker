@@ -1253,6 +1253,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/requirement-approval", projectAdmin(a.handleSetRequirementApproval()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/approval", projectUser(a.handleGetItemApproval()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/approval", projectUser(a.handleItemApprovalSet()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/approval/request", projectUser(a.handleItemApprovalRequest()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/approval/decision", projectUser(a.handleItemApprovalDecide()))
 		// saved views are the person's own, so viewers keep theirs as they follow items
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleGetItemViews())))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleItemViewCreate())))
@@ -1324,6 +1329,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.guardDrag(a.handleProjectItemSprint())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability", projectUser(a.handleGetProjectTraceability()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability/export", projectUser(a.handleProjectTraceabilityExport()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(true))))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(false))))

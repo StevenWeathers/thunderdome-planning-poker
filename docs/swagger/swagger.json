@@ -49426,6 +49426,12 @@
                     },
                     {
                         "type": "string",
+                        "description": "only requirements in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "only items planned on or after this day, YYYY-MM-DD, by their start and end dates",
                         "name": "scheduledFrom",
                         "in": "query"
@@ -49857,6 +49863,306 @@
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/approval": {
+            "get": {
+                "description": "gets who signs a requirement off, the rule, where it is in the sign off (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the requirement was changed since\nby more than the tolerance, and the requirement shows as changed since it was approved. enabled is false\nfor an item that isn't a requirement, or in a project that doesn't ask for sign off.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a requirement off, and the rule: every reviewer, or at least min of them. Reviewers must\nbe able to open the project. The tolerance is how many characters a save may change the title and\ndescription by without taking decisions back, where 0 is any save. Without reviewers the sign off ends.\nOnly for requirements of a project that asks for sign off. Needs a subscription where the instance\nrequires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the requirement or asks for changes, with a comment which asking for changes needs,\non the version they read. A requirement changed since answers with a conflict. The requirement's reporter\nand creator, and those watching it, are notified, and project webhooks that chose item.approval_decided\nare told. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Decide Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the requirement off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose item.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Request Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "400": {
@@ -55107,6 +55413,76 @@
                 ]
             }
         },
+        "/projects/{projectId}/requirement-approval": {
+            "put": {
+                "description": "turns on or off that the project asks for sign off of its requirements. It is off for a new project.\nTurning it off keeps what was decided. Turning it on needs a subscription where the instance requires one.\nProject admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Requirement Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether it is on",
+                        "name": "setting",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.requirementApprovalRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/retro-templates": {
             "get": {
                 "description": "get the retro templates of the project's team and organization",
@@ -58328,6 +58704,134 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/traceability": {
+            "get": {
+                "description": "traces the requirements of a project to the work that satisfies and verifies them: the requirements with\nno work, those whose work is not done, and the work that satisfies or verifies no requirement, with the coverage of\neach release. Work in projects the user can't open counts, but shows only its key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Traceability",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit it to the requirements of a release, or none for those in no release",
+                        "name": "releaseId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Traceability"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/traceability/export": {
+            "get": {
+                "description": "downloads the traceability report of a project as CSV, a row for each requirement and for each piece of\nwork that satisfies none",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Export Project Traceability",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit it to the requirements of a release, or none for those in no release",
+                        "name": "releaseId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -89170,6 +89674,64 @@
                 }
             }
         },
+        "http.itemApprovalDecisionRequestBody": {
+            "type": "object",
+            "required": [
+                "decision",
+                "version"
+            ],
+            "properties": {
+                "comment": {
+                    "description": "Comment is needed to ask for changes",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "decision": {
+                    "type": "string",
+                    "enum": [
+                        "approved",
+                        "changes_requested"
+                    ]
+                },
+                "version": {
+                    "description": "Version is the one of the requirement the reviewer read, which must still be its",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "http.itemApprovalSettingsRequestBody": {
+            "type": "object",
+            "properties": {
+                "min": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 0
+                },
+                "reviewerIds": {
+                    "description": "ReviewerIDs are all who sign the requirement off, which replace those it has. None ends the sign off.",
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "rule": {
+                    "description": "Rule is all, for every reviewer, or min, for at least Min of them",
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "min"
+                    ]
+                },
+                "tolerance": {
+                    "description": "Tolerance is how many characters a save may change the text by and leave decisions as they are, 0 for any",
+                    "type": "integer",
+                    "maximum": 10000,
+                    "minimum": 0
+                }
+            }
+        },
         "http.itemBulkRequestBody": {
             "type": "object",
             "required": [
@@ -89524,7 +90086,13 @@
                         "blockedBy",
                         "duplicates",
                         "duplicatedBy",
-                        "relatesTo"
+                        "relatesTo",
+                        "satisfies",
+                        "satisfiedBy",
+                        "verifies",
+                        "verifiedBy",
+                        "derivedFrom",
+                        "parentOf"
                     ]
                 }
             }
@@ -90667,6 +91235,14 @@
                         "remove",
                         "keep"
                     ]
+                }
+            }
+        },
+        "http.requirementApprovalRequestBody": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
                 }
             }
         },
@@ -94271,6 +94847,13 @@
         "thunderdome.Item": {
             "type": "object",
             "properties": {
+                "approvalChanged": {
+                    "type": "boolean"
+                },
+                "approvalStatus": {
+                    "description": "ApprovalStatus is where a requirement is in its sign off, empty when it has no reviewers, and ApprovalChanged\nwhether it was changed since it was approved",
+                    "type": "string"
+                },
                 "archivedAt": {
                     "description": "ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only",
                     "type": "string"
@@ -94400,6 +94983,104 @@
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemApproval": {
+            "type": "object",
+            "properties": {
+                "changed": {
+                    "description": "Changed is whether the requirement shows as changed since it was approved",
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "description": "Enabled is whether the project asks for sign off of its requirements",
+                    "type": "boolean"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemApprovalDecision"
+                    }
+                },
+                "min": {
+                    "type": "integer"
+                },
+                "requested": {
+                    "description": "Requested is whether the reviewers were asked",
+                    "type": "boolean"
+                },
+                "reviewers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemApprovalReviewer"
+                    }
+                },
+                "rule": {
+                    "description": "Rule is all, or min for at least Min of the reviewers",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is empty for a requirement with no reviewers",
+                    "type": "string"
+                },
+                "tolerance": {
+                    "description": "Tolerance is how many characters a save may change the title and description by without taking decisions back,\n0 for any",
+                    "type": "integer"
+                },
+                "version": {
+                    "description": "Version is the requirement's, which decisions are made on",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ItemApprovalDecision": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "current": {
+                    "description": "Current is whether it still counts, as the requirement hasn't changed by enough since",
+                    "type": "boolean"
+                },
+                "decision": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "userId": {
+                    "description": "UserID is empty when their account is gone",
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ItemApprovalReviewer": {
+            "type": "object",
+            "properties": {
+                "decision": {
+                    "description": "Decision is what they last decided, empty when they haven't",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stale": {
+                    "description": "Stale is whether the requirement was changed since, by enough to need the decision again",
+                    "type": "boolean"
+                },
+                "userId": {
                     "type": "string"
                 }
             }
@@ -94836,6 +95517,10 @@
                 "isGlobal": {
                     "type": "boolean"
                 },
+                "isRequirement": {
+                    "description": "IsRequirement is set on the type requirements are made with",
+                    "type": "boolean"
+                },
                 "key": {
                     "description": "Key identifies the entry within its owner, global entries are translated by it",
                     "type": "string"
@@ -94933,6 +95618,10 @@
                     "type": "boolean"
                 },
                 "isGlobal": {
+                    "type": "boolean"
+                },
+                "isRequirement": {
+                    "description": "IsRequirement is set on the type requirements are made with",
                     "type": "boolean"
                 },
                 "key": {
@@ -99222,6 +99911,194 @@
                 },
                 "userId": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.TraceCoverage": {
+            "type": "object",
+            "properties": {
+                "percent": {
+                    "description": "Percent is the share of requirements whose work is done, whole numbers",
+                    "type": "integer"
+                },
+                "requirements": {
+                    "type": "integer"
+                },
+                "verified": {
+                    "description": "Verified is the requirements that done work verifies",
+                    "type": "integer"
+                },
+                "withWork": {
+                    "description": "WithWork is the requirements something satisfies",
+                    "type": "integer"
+                },
+                "workDone": {
+                    "description": "WorkDone is the requirements all of whose work is done",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceReleaseCoverage": {
+            "type": "object",
+            "properties": {
+                "percent": {
+                    "description": "Percent is the share of requirements whose work is done, whole numbers",
+                    "type": "integer"
+                },
+                "releaseId": {
+                    "description": "ReleaseID is empty for requirements that are in no release",
+                    "type": "string"
+                },
+                "releaseName": {
+                    "type": "string"
+                },
+                "requirements": {
+                    "type": "integer"
+                },
+                "verified": {
+                    "description": "Verified is the requirements that done work verifies",
+                    "type": "integer"
+                },
+                "withWork": {
+                    "description": "WithWork is the requirements something satisfies",
+                    "type": "integer"
+                },
+                "workDone": {
+                    "description": "WorkDone is the requirements all of whose work is done",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceRequirement": {
+            "type": "object",
+            "properties": {
+                "approvalStatus": {
+                    "description": "ApprovalStatus is where its sign off is, empty without reviewers",
+                    "type": "string"
+                },
+                "archived": {
+                    "type": "boolean"
+                },
+                "children": {
+                    "description": "Children is how many requirements derive from it",
+                    "type": "integer"
+                },
+                "gap": {
+                    "description": "Gap is TraceGapNoWork, TraceGapWorkNotDone or empty",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "progress": {
+                    "description": "Progress is the share of that work done, whole numbers",
+                    "type": "integer"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "releaseId": {
+                    "type": "string"
+                },
+                "releaseName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "verified": {
+                    "description": "Verified is set when done work verifies it",
+                    "type": "boolean"
+                },
+                "work": {
+                    "description": "Work is what satisfies or verifies the requirement, with that of the requirements derived from it",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceWork"
+                    }
+                },
+                "workDone": {
+                    "type": "integer"
+                },
+                "workTotal": {
+                    "description": "WorkTotal and WorkDone count the work that satisfies it, leaving out work that was not delivered",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceWork": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Kind is satisfies or verifies, as the work reads it",
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Traceability": {
+            "type": "object",
+            "properties": {
+                "coverage": {
+                    "$ref": "#/definitions/thunderdome.TraceCoverage"
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceReleaseCoverage"
+                    }
+                },
+                "requirements": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceRequirement"
+                    }
+                },
+                "withoutRequirement": {
+                    "description": "WithoutRequirement is work that satisfies or verifies no requirement",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.LinkedItem"
+                    }
+                },
+                "withoutRequirementTruncated": {
+                    "description": "WithoutRequirementTruncated is set when there is more of it than is listed",
+                    "type": "boolean"
                 }
             }
         },

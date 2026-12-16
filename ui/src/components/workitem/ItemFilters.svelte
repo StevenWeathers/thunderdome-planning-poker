@@ -240,6 +240,21 @@
     </SelectInput>
   {/if}
 
+  {#if offers('approval')}
+    <SelectInput
+      value={filters.approval}
+      aria-label={$LL.wikiApprovalFilter()}
+      onchange={(event: Event) => set('approval', (event.target as HTMLSelectElement).value)}
+      data-testid="item-filter-approval"
+    >
+      <option value="">{$LL.wikiApprovalFilter()}: {$LL.wikiApprovalAny()}</option>
+      <option value="draft">{$LL.wikiApprovalStatusDraft()}</option>
+      <option value="in_review">{$LL.wikiApprovalStatusInReview()}</option>
+      <option value="approved">{$LL.wikiApprovalStatusApproved()}</option>
+      <option value="changes_requested">{$LL.wikiApprovalStatusChangesRequested()}</option>
+    </SelectInput>
+  {/if}
+
   {#if offers('archived')}
     <div class="lg:col-span-2">
     <SelectInput

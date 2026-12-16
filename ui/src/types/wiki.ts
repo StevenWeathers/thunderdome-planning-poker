@@ -25,6 +25,8 @@ export type WikiApprovalDecision = {
 };
 
 export type WikiApproval = {
+  /** false for a requirement of a project that does not ask for sign-off, left out for a page */
+  enabled?: boolean;
   status: WikiApprovalStatus;
   rule: 'all' | 'min';
   min: number;

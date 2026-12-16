@@ -185,6 +185,8 @@ type ProjectContext struct {
 	Team           *ProjectOwner `json:"team"`
 	// DisabledFeatures are those the project's admins have turned off
 	DisabledFeatures []string `json:"disabledFeatures"`
+	// RequirementApproval is whether the project asks for sign off of its requirements
+	RequirementApproval bool `json:"requirementApproval"`
 	// ArchivedAt and ArchivedByName say when and by whom the project was archived, which pages show beside its work
 	ArchivedAt     *time.Time `json:"archivedAt"`
 	ArchivedByName string     `json:"archivedByName,omitempty"`
