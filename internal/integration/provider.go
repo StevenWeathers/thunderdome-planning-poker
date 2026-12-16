@@ -68,12 +68,13 @@ type Exporter interface {
 
 // EstimateWriter is a Client that can send an estimate to an issue
 type EstimateWriter interface {
-	// EstimateFields lists where the person could write an issue's estimate
-	EstimateFields(ctx context.Context, issueID string) ([]thunderdome.EstimateField, error)
+	// EstimateFields lists where the person could write an issue's estimate. The reference is all that is known of the
+	// issue, as some tools can't find one by its ID alone.
+	EstimateFields(ctx context.Context, issue thunderdome.ExternalRef) ([]thunderdome.EstimateField, error)
 	// SetEstimate returns thunderdome.ErrEstimateValueUnsupported for a value the tool can't hold, a
 	// *thunderdome.WriteRefusedError when it turns the change down and a *thunderdome.RateLimitedError to be called
 	// later
-	SetEstimate(ctx context.Context, issueID string, fieldID string, value string) error
+	SetEstimate(ctx context.Context, issue thunderdome.ExternalRef, fieldID string, value string) error
 }
 
 // Fetcher is a Client that can fetch a file from the tool's own site with the person's credentials, such as an image

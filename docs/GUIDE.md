@@ -282,8 +282,8 @@ still delete your connections after a subscription ends.
   access token that can create pages in the spaces you publish to. It also needs updates allowed.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-a Jira or Linear connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
-to Jira and Linear, and not to GitHub, GitLab, Forgejo or Trello.
+a Jira, Linear or GitLab connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
+to Jira, Linear and GitLab, and not to GitHub, Forgejo or Trello.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -551,7 +551,7 @@ and images become links to GitHub.
 **Include images** works as it does for Jira, for the images GitHub holds itself, those uploaded to the issue. An image
 of another site, or one GitHub won't give to your token, such as in some private repositories, stays a link.
 
-#### Send estimates back to Jira and Linear
+#### Send estimates back to Jira, Linear and GitLab
 
 A facilitator of a game with imported stories can turn on **Send estimates back when a story is pointed**. It is off
 for every new game.
@@ -573,6 +573,11 @@ estimates (they are turned on in the team's settings), and the points have to be
 it doesn't have, such as 4 on a Fibonacci scale, and the story says why. Sizes such as XL are sent as the numbers Linear
 keeps them as (XS 1, S 2, M 3, L 5, XL 8) where the team estimates in sizes, and are not sent where it doesn't. Half
 points and fractions aren't sent either.
+
+For **GitLab** the points go to the issue's Weight, with the token of the connection's owner. The token needs the `api`
+scope, and its user the Developer role or higher in the project. Weights are whole numbers, so only whole points are
+sent: half points, fractions and sizes such as XL aren't, and the story says so. Nothing is rounded. An issue GitLab
+gives no weight, because of its plan or its type, isn't sent to, and the story says why.
 
 #### Import stories from Jira XML
 

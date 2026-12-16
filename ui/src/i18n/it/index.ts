@@ -3397,7 +3397,7 @@ const it: Translation = {
   connectionTokenHintGitLab:
     'Un token di accesso personale, di progetto o di gruppo con ambito read_api. Archiviato cifrato e mai più mostrato',
   connectionTokenHintGitLabWiki:
-    'Per pubblicare le retro nel wiki di un progetto, il token richiede lo scope api invece di read_api e il suo utente deve avere almeno il ruolo Developer nel progetto.',
+    'Per pubblicare le retro nel wiki di un progetto o inviare le stime alle issue, il token richiede lo scope api invece di read_api e il suo utente deve avere almeno il ruolo Developer nel progetto.',
   gitlabImportTitle: 'Importa da GitLab',
   gitlabImportSelect: 'Seleziona una connessione GitLab',
   gitlabImportNoConnection: 'Aggiungi una connessione GitLab per importare le storie.',

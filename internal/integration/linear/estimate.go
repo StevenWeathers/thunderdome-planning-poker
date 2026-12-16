@@ -41,11 +41,11 @@ func (c *client) estimationType(ctx context.Context, id string) (string, error) 
 // EstimateFields lists where an estimate could be written, which is the estimate of the issue. A team that doesn't use
 // estimates is refused with the reason, rather than shown as having no field, as that is worded for tools that have
 // fields to choose from.
-func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.EstimateField, error) {
-	if !uuid.MatchString(id) {
+func (c *client) EstimateFields(ctx context.Context, issue thunderdome.ExternalRef) ([]thunderdome.EstimateField, error) {
+	if !uuid.MatchString(issue.ExternalID) {
 		return nil, &thunderdome.WriteRefusedError{}
 	}
-	kind, err := c.estimationType(ctx, id)
+	kind, err := c.estimationType(ctx, issue.ExternalID)
 	if err != nil {
 		return nil, err
 	}
@@ -58,11 +58,11 @@ func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.E
 
 // SetEstimate writes an estimate to an issue. A value is a number of points, or a size where the team estimates in
 // them. Whether the team's scale takes the value is for Linear to say, which it does as a refusal.
-func (c *client) SetEstimate(ctx context.Context, id string, fieldID string, value string) error {
-	if !uuid.MatchString(id) || fieldID != estimateField {
+func (c *client) SetEstimate(ctx context.Context, issue thunderdome.ExternalRef, fieldID string, value string) error {
+	if !uuid.MatchString(issue.ExternalID) || fieldID != estimateField {
 		return &thunderdome.WriteRefusedError{}
 	}
-	kind, err := c.estimationType(ctx, id)
+	kind, err := c.estimationType(ctx, issue.ExternalID)
 	if err != nil {
 		return err
 	}
@@ -81,7 +81,7 @@ func (c *client) SetEstimate(ctx context.Context, id string, fieldID string, val
 	}
 	err = c.query(ctx, `mutation($id: String!, $estimate: Int) {
 		issueUpdate(id: $id, input: { estimate: $estimate }) { success }
-	}`, map[string]any{"id": id, "estimate": points}, &data)
+	}`, map[string]any{"id": issue.ExternalID, "estimate": points}, &data)
 	if err != nil {
 		return writeError(err)
 	}

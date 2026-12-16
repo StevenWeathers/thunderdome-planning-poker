@@ -3416,7 +3416,7 @@ const fr: Translation = {
   connectionTokenHintGitLab:
     'Un jeton d’accès personnel, de projet ou de groupe avec la portée read_api. Stocké chiffré et jamais réaffiché',
   connectionTokenHintGitLabWiki:
-    'Pour publier des rétros dans le wiki d’un projet, le jeton a besoin du scope api au lieu de read_api, et son utilisateur doit avoir au moins le rôle Developer dans le projet.',
+    'Pour publier des rétros dans le wiki d’un projet ou envoyer des estimations aux tickets, le jeton a besoin du scope api au lieu de read_api, et son utilisateur doit avoir au moins le rôle Developer dans le projet.',
   gitlabImportTitle: 'Importer depuis GitLab',
   gitlabImportSelect: 'Sélectionnez une connexion GitLab',
   gitlabImportNoConnection: 'Ajoutez une connexion GitLab pour importer des stories.',

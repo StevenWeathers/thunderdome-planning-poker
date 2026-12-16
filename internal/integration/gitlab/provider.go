@@ -16,13 +16,15 @@ var (
 	_ integration.Exporter           = (*client)(nil)
 	_ integration.Fetcher            = (*client)(nil)
 	_ integration.ContainerValidator = (*client)(nil)
+	_ integration.EstimateWriter     = (*client)(nil)
 )
 
 // Provider provides GitLab
 type Provider struct{}
 
-// Descriptor describes GitLab, whose issues are only read from while wiki pages can be made. HTTPS isn't required because a self-managed instance may
-// be served over HTTP inside a private network, but gitlab.com is always called over HTTPS.
+// Descriptor describes GitLab, whose issues are read from and given a weight, and where wiki pages can be made. HTTPS
+// isn't required because a self-managed instance may be served over HTTP inside a private network, but gitlab.com is
+// always called over HTTPS.
 func (Provider) Descriptor() integration.Descriptor {
 	return integration.Descriptor{ID: thunderdome.ProviderGitLab, Name: "GitLab"}
 }
