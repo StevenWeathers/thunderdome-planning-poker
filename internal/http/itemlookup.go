@@ -224,6 +224,11 @@ var workItemErrors = []struct {
 	{thunderdome.ErrObjectiveRelatedFull, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrObjectiveKeyResultsFull, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrCatalogRelatedFull, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrInitiativeNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrInitiativeInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrInitiativeItemInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrInitiativeTeamInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrInitiativeItemsFull, http.StatusConflict, ECONFLICT},
 }
 
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones
