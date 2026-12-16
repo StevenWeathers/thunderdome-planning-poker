@@ -797,7 +797,7 @@ Pages can embed content of other services, see [Embeds](GUIDE.md#wiki). They are
 ### Outbound webhooks
 
 With `feature.project_outbound_webhooks` on, project admins can have a project tell addresses of what happens in it, see
-[Outbound webhooks](GUIDE.md#outbound-webhooks) in the guide. When subscriptions are enabled, a project needs a
+[Outbound webhooks](GUIDE.md#outbound-webhooks) in the guide. With `feature.wiki` on too, admins of a team, department or organization can have its wiki tell addresses of what happens in it. When subscriptions are enabled, a project needs a
 subscription to add webhooks, send tests or send deliveries again. Without one, what was queued waits, and is sent when
 there is a subscription again or dropped after 30 days.
 

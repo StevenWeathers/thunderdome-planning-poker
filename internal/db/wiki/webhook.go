@@ -17,10 +17,10 @@ import (
 // place, so that a quick run of saves is told of once
 const updateCoalesceWindow = 30 * time.Second
 
-// tellWebhooks queues the event for the outbound webhooks of the project a page's wiki belongs to that chose it. A
-// wiki of another owner has none for now, which is the only reason for nothing to be queued. Failing to queue is
-// logged and not returned, as what happened to the page has been saved and a missed notification is not a reason to
-// say it hasn't. Pages that only some can read are not told of, as the endpoints are outside the app.
+// tellWebhooks queues the event for the outbound webhooks of the owner of the wiki a page is in, a project, team,
+// department or organization, that chose it. Failing to queue is logged and not returned, as what happened to the
+// page has been saved and a missed notification is not a reason to say it hasn't. Pages that only some can read are
+// not told of, as the endpoints are outside the app.
 func (s *Service) tellWebhooks(ctx context.Context, event string, pageID string, actorID string) {
 	s.tellWebhooksOf(ctx, event, pageID, actorID, nil)
 }
@@ -33,29 +33,85 @@ func (s *Service) tellWebhooksOf(ctx context.Context, event string, pageID strin
 	}
 }
 
+// webhookOwnerInfo is what the payload says of the owner of a wiki
+type webhookOwnerInfo struct {
+	// Column is what the owner's webhooks are kept by, and ID the owner in it
+	Column string
+	ID     string
+	// Kind is the key the owner is under in a payload
+	Kind    string
+	Details map[string]any
+	// WikiURL is where the owner's wiki is
+	WikiURL string
+}
+
+func (s *Service) webhookOwner(ctx context.Context, scope thunderdome.WikiScope) (*webhookOwnerInfo, error) {
+	column, id := owner(scope)
+	info := &webhookOwnerInfo{Column: column, ID: id}
+	var err error
+	switch column {
+	case "project_id":
+		var key, name string
+		err = s.DB.QueryRowContext(ctx, `SELECT project_key, name FROM thunderdome.project WHERE id = $1`, id).
+			Scan(&key, &name)
+		info.Kind, info.Details = "project", map[string]any{"id": id, "key": key, "name": name}
+		info.WikiURL = s.AppURL + "/projects/" + id + "/wiki"
+	case "team_id":
+		var name string
+		err = s.DB.QueryRowContext(ctx, `SELECT name FROM thunderdome.team WHERE id = $1`, id).Scan(&name)
+		info.Kind, info.Details = "team", map[string]any{"id": id, "name": name}
+		info.WikiURL = s.AppURL + "/team/" + id + "/wiki"
+	case "department_id":
+		var name, orgID string
+		err = s.DB.QueryRowContext(ctx,
+			`SELECT name, organization_id FROM thunderdome.organization_department WHERE id = $1`, id).Scan(&name, &orgID)
+		info.Kind, info.Details = "department", map[string]any{"id": id, "name": name, "organizationId": orgID}
+		info.WikiURL = s.AppURL + "/organization/" + orgID + "/department/" + id + "/wiki"
+	default:
+		var name string
+		err = s.DB.QueryRowContext(ctx, `SELECT name FROM thunderdome.organization WHERE id = $1`, id).Scan(&name)
+		info.Kind, info.Details = "organization", map[string]any{"id": id, "name": name}
+		info.WikiURL = s.AppURL + "/organization/" + id + "/wiki"
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return info, nil
+}
+
 func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string, actorID string,
 	approval map[string]any,
 ) error {
-	var projectID, key, name, title, approvalStatus string
-	var parentID sql.NullString
+	var title, approvalStatus string
+	var parentID, projectID, teamID, departmentID, organizationID sql.NullString
 	var version int
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT pr.id, pr.project_key, pr.name, p.title, p.parent_id, p.version, p.approval_status
+		`SELECT w.project_id, w.team_id, w.department_id, w.organization_id, p.title, p.parent_id, p.version,
+			p.approval_status
 		FROM thunderdome.wiki_page p
 		JOIN thunderdome.wiki w ON w.id = p.wiki_id
-		JOIN thunderdome.project pr ON pr.id = w.project_id
 		WHERE p.id = $1
 			AND `+publicPage("p"), pageID,
-	).Scan(&projectID, &key, &name, &title, &parentID, &version, &approvalStatus)
+	).Scan(&projectID, &teamID, &departmentID, &organizationID, &title, &parentID, &version, &approvalStatus)
 	if err == sql.ErrNoRows {
 		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("read wiki webhook page error: %w", err)
 	}
+	info, err := s.webhookOwner(ctx, thunderdome.WikiScope{
+		ProjectID: projectID.String, TeamID: teamID.String, DepartmentID: departmentID.String,
+		OrganizationID: organizationID.String,
+	})
+	if err != nil {
+		return fmt.Errorf("read wiki webhook owner error: %w", err)
+	}
 
+	// the column is one of the owner's, never from a request
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, array_to_json(events) FROM thunderdome.project_webhook WHERE project_id = $1 AND active`, projectID)
+		`SELECT id, array_to_json(events) FROM thunderdome.project_webhook WHERE `+info.Column+` = $1 AND active`,
+		info.ID)
 	if err != nil {
 		return fmt.Errorf("list webhook endpoints error: %w", err)
 	}
@@ -87,14 +143,14 @@ func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string
 	payload := map[string]any{
 		"event":     event,
 		"createdAt": time.Now().UTC().Format(time.RFC3339),
-		"project":   map[string]any{"id": projectID, "key": key, "name": name},
+		info.Kind:   info.Details,
 		"actor":     nil,
-		// the owner of the wiki, which is a project's until the others' are told of too
-		"wiki": map[string]any{"owner": "project", "id": projectID, "url": s.AppURL + "/projects/" + projectID + "/wiki"},
+		// the owner of the wiki and where it is
+		"wiki": map[string]any{"owner": info.Kind, "id": info.ID, "url": info.WikiURL},
 		// no body, those who want it can read the page
 		"page": map[string]any{
 			"id": pageID, "title": title, "parentId": nullable(parentID), "version": version,
-			"url": s.AppURL + "/projects/" + projectID + "/wiki/" + pageID,
+			"url": info.WikiURL + "/" + pageID,
 		},
 	}
 	if approvalStatus != "" {

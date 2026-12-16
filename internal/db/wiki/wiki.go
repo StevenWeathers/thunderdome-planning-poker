@@ -26,6 +26,8 @@ type Service struct {
 	Storage *storage.Store
 	// AppURL is where the app is, without a closing slash, which links in what webhooks are told begin with
 	AppURL string
+	// AESHashKey seals the secrets of outbound webhooks
+	AESHashKey string
 }
 
 // owner is the column that says whose wiki it is, and the owner's ID

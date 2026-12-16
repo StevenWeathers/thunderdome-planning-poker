@@ -65,13 +65,17 @@ var (
 	ErrWebhookDeliveryNotFound = errors.New("OUTBOUND_WEBHOOK_DELIVERY_NOT_FOUND")
 )
 
-// ProjectWebhook is an address that a project tells of what happens in it
+// ProjectWebhook is an address that a project, or the team, department or organization of a wiki, tells of what
+// happens in it. Of the owner IDs only the owner's is set.
 type ProjectWebhook struct {
-	ID        string   `json:"id"`
-	ProjectID string   `json:"projectId"`
-	URL       string   `json:"url"`
-	Events    []string `json:"events"`
-	Active    bool     `json:"active"`
+	ID             string   `json:"id"`
+	ProjectID      string   `json:"projectId,omitempty"`
+	TeamID         string   `json:"teamId,omitempty"`
+	DepartmentID   string   `json:"departmentId,omitempty"`
+	OrganizationID string   `json:"organizationId,omitempty"`
+	URL            string   `json:"url"`
+	Events         []string `json:"events"`
+	Active         bool     `json:"active"`
 	// DisabledReason is why the sender turned it off, when it did
 	DisabledReason string `json:"disabledReason"`
 	// FailingSince is when its deliveries began failing without one getting through
@@ -149,6 +153,28 @@ func NormalizeWebhookEvents(events []string) ([]string, bool) {
 	slices.SortFunc(chosen, func(a, b string) int {
 		return slices.Index(WebhookEvents, a) - slices.Index(WebhookEvents, b)
 	})
+
+	return chosen, true
+}
+
+// WikiWebhookEvents are the events the endpoint of a team, department or organization can choose, which are those of
+// its wiki
+var WikiWebhookEvents = []string{
+	WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
+	WebhookEventWikiPageRestored, WebhookEventWikiApprovalRequested, WebhookEventWikiApprovalDecided,
+}
+
+// NormalizeWikiWebhookEvents is NormalizeWebhookEvents for the endpoint of a wiki that isn't a project's
+func NormalizeWikiWebhookEvents(events []string) ([]string, bool) {
+	chosen, ok := NormalizeWebhookEvents(events)
+	if !ok {
+		return nil, false
+	}
+	for _, event := range chosen {
+		if !slices.Contains(WikiWebhookEvents, event) {
+			return nil, false
+		}
+	}
 
 	return chosen, true
 }

@@ -4223,6 +4223,12 @@ const fr: Translation = {
   projectWebhooksDescription:
     "Prévenez un autre outil lorsque des éléments de travail sont créés, modifiés ou supprimés, ou lorsqu'un sprint ou une version commence ou se termine. Chaque événement est envoyé sous forme de requête JSON signée, et renvoyé en cas d'échec.",
   projectWebhooksSubscribe: 'Les webhooks sortants sont réservés aux projets avec abonnement.',
+  wikiWebhooks: 'Webhooks',
+  wikiWebhooksTitle: 'Webhooks du wiki',
+  wikiWebhooksDescription:
+    "Prévenez un autre outil lorsqu'une page de ce wiki est créée, modifiée, déplacée, supprimée, restaurée ou validée. Chaque événement est envoyé sous forme de requête JSON signée, et renvoyé en cas d'échec. Les pages que seules certaines personnes peuvent lire ne sont jamais envoyées, pas plus que leur contenu.",
+  wikiWebhooksSubscribe: 'Les webhooks du wiki sont réservés aux équipes et organisations avec abonnement.',
+  wikiWebhooksNone: "Ce wiki n'a pas encore de webhook sortant.",
   projectWebhooksNone: "Ce projet n'a pas encore de webhook sortant.",
   projectWebhooksAdd: 'Ajouter un webhook',
   projectWebhooksEdit: 'Modifier le webhook',

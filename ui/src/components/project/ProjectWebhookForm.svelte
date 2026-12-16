@@ -15,27 +15,44 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    projectId?: string;
+    /** the API path of the owner when it isn't a project, such as a team or an organization */
+    apiPrefix?: string;
+    /** the events that can be chosen, those of a project when left out */
+    eventChoices?: readonly string[];
+    /** the events a new webhook starts with */
+    defaultEvents?: string[];
     /** the webhook being changed, a new one is made when left out */
     webhook?: ProjectWebhook;
     onSaved: (webhook: ProjectWebhook) => void;
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, webhook, onSaved, onClose }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    projectId,
+    apiPrefix,
+    eventChoices: choices = webhookEvents,
+    defaultEvents = ['item.created', 'item.status_changed'],
+    webhook,
+    onSaved,
+    onClose,
+  }: Props = $props();
 
   // the form starts from the webhook it was opened for
   // svelte-ignore state_referenced_locally
   let url = $state(webhook?.url ?? '');
   // svelte-ignore state_referenced_locally
-  const initial = webhook?.events ?? ['item.created', 'item.status_changed'];
-  let chosen = $state<Record<string, boolean>>(Object.fromEntries(webhookEvents.map(event => [event, initial.includes(event)])));
+  const initial = webhook?.events ?? defaultEvents;
+  // svelte-ignore state_referenced_locally
+  let chosen = $state<Record<string, boolean>>(Object.fromEntries(choices.map(event => [event, initial.includes(event)])));
   // svelte-ignore state_referenced_locally
   let active = $state(webhook?.active ?? true);
   let saving = $state(false);
 
-  const events = $derived(webhookEvents.filter(event => chosen[event]));
-  const base = $derived(`/api/projects/${projectId}/outbound-webhooks`);
+  const events = $derived(choices.filter(event => chosen[event]));
+  const base = $derived(`${apiPrefix ?? `/api/projects/${projectId}`}/outbound-webhooks`);
   const eventLabels: Record<string, () => string> = {
     'item.created': () => $LL.projectWebhookEventItemCreated(),
     'item.updated': () => $LL.projectWebhookEventItemUpdated(),
@@ -109,7 +126,7 @@
     <fieldset class="mt-4">
       <legend class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">{$LL.projectWebhooksEvents()}</legend>
       <div class="grid gap-2 sm:grid-cols-2">
-        {#each webhookEvents as event (event)}
+        {#each choices as event (event)}
           <Checkbox
             id="webhook-event-{event}"
             label={eventLabels[event]()}

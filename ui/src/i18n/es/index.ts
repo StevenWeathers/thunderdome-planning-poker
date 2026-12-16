@@ -4195,6 +4195,12 @@ const es: Translation = {
   projectWebhooksDescription:
     'Avisa a otra herramienta cuando se crean, cambian o eliminan elementos de trabajo, o cuando un sprint o una versión empieza o termina. Cada evento se envía como una solicitud JSON firmada y se reintenta si falla.',
   projectWebhooksSubscribe: 'Los webhooks salientes son para proyectos con suscripción.',
+  wikiWebhooks: 'Webhooks',
+  wikiWebhooksTitle: 'Webhooks de la wiki',
+  wikiWebhooksDescription:
+    'Avisa a otra herramienta cuando se crea, cambia, mueve, elimina, restaura o aprueba una página de esta wiki. Cada evento se envía como una solicitud JSON firmada y se reintenta si falla. Las páginas que solo algunas personas pueden leer nunca se envían, ni tampoco su contenido.',
+  wikiWebhooksSubscribe: 'Los webhooks de la wiki son para equipos y organizaciones con suscripción.',
+  wikiWebhooksNone: 'Esta wiki aún no tiene webhooks salientes.',
   projectWebhooksNone: 'Este proyecto aún no tiene webhooks salientes.',
   projectWebhooksAdd: 'Añadir webhook',
   projectWebhooksEdit: 'Editar webhook',

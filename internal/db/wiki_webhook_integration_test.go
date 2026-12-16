@@ -170,15 +170,48 @@ func TestWikiWebhooks(t *testing.T) {
 		assert.Equal(t, clone, got[0].Payload["page"].(map[string]any)["id"])
 	})
 
-	t.Run("a wiki that isn't a project's tells no one", func(t *testing.T) {
-		teamWiki, err := svc.EnsureWiki(ctx, thunderdome.WikiScope{TeamID: f.team})
-		require.NoError(t, err)
-		before := len(queued(listening))
+	t.Run("a wiki of a team, department or organization tells its own endpoints only", func(t *testing.T) {
+		owners := []struct {
+			name   string
+			column string
+			id     string
+			scope  thunderdome.WikiScope
+			url    string
+		}{
+			{"team", "team_id", f.team, thunderdome.WikiScope{TeamID: f.team}, "/team/" + f.team + "/wiki"},
+			{"department", "department_id", f.dept, thunderdome.WikiScope{DepartmentID: f.dept},
+				"/organization/" + f.org + "/department/" + f.dept + "/wiki"},
+			{"organization", "organization_id", f.org, thunderdome.WikiScope{OrganizationID: f.org},
+				"/organization/" + f.org + "/wiki"},
+		}
+		for _, o := range owners {
+			hookID := insertID(t, d,
+				`INSERT INTO thunderdome.project_webhook (`+o.column+`, url, secret, secret_version, events)
+				VALUES ($1, 'https://example.com/hook', 'secret', 1, $2) RETURNING id`,
+				o.id, "{"+join(all)+"}")
+			wikiOf, err := svc.EnsureWiki(ctx, o.scope)
+			require.NoError(t, err)
+			before := len(queued(listening))
 
-		_, err = svc.CreatePage(ctx, teamWiki, author, nil, thunderdome.WikiPageInput{Title: "Charter"})
-		require.NoError(t, err)
+			page, err := svc.CreatePage(ctx, wikiOf, author, nil,
+				thunderdome.WikiPageInput{Title: "Charter", BodyHTML: "<p>private words</p>"})
+			require.NoError(t, err, o.name)
 
-		assert.Len(t, queued(listening), before)
+			got := queued(hookID)
+			require.Len(t, got, 1, o.name)
+			assert.Len(t, queued(listening), before, "%s: a project's endpoint hears nothing", o.name)
+			payload := got[0].Payload
+			assert.Equal(t, o.id, payload[o.name].(map[string]any)["id"], o.name)
+			wikiInfo := payload["wiki"].(map[string]any)
+			assert.Equal(t, o.name, wikiInfo["owner"])
+			assert.Equal(t, o.id, wikiInfo["id"])
+			assert.Equal(t, "https://td.test/app"+o.url, wikiInfo["url"])
+			assert.Equal(t, "https://td.test/app"+o.url+"/"+page, payload["page"].(map[string]any)["url"])
+			assert.Equal(t, author, payload["actor"].(map[string]any)["id"])
+			assert.NotContains(t, payload, "project")
+			raw, _ := json.Marshal(payload)
+			assert.NotContains(t, string(raw), "private words")
+		}
 	})
 }
 
