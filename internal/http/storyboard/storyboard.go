@@ -152,7 +152,7 @@ type Service struct {
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
 	states                *roomStates
-	claims                wshub.ClaimStore
+	claims                *wshub.Claimer
 	pruning               pruned
 }
 
@@ -292,7 +292,7 @@ func New(
 		sb.RetreatUser,
 	)
 
-	sb.claims = sb.hub.Claims()
+	sb.claims = sb.hub.Claimer(thunderdome.ErrStoryboardStoryLocked, nil)
 	sb.hub.SetRedactor(sb.redact)
 	// another node changed the workshop, so what is remembered of it is read again when next needed
 	sb.hub.OnInvalidate(func(roomID string, _ string) { sb.forget(roomID) })
