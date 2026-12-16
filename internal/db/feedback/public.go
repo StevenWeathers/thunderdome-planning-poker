@@ -30,10 +30,11 @@ func (s *Service) GetPublicFeedbackPortal(ctx context.Context, projectID string,
 ) (*thunderdome.FeedbackPublicPortal, error) {
 	portal := &thunderdome.FeedbackPublicPortal{}
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT f.slug, p.name, f.title, f.description, f.moderate
+		`SELECT f.slug, p.name, f.title, f.description, f.moderate, f.require_login
 		FROM thunderdome.feedback_portal f JOIN thunderdome.project p ON p.id = f.project_id
 		WHERE f.project_id = $1 AND f.enabled`, projectID,
-	).Scan(&portal.Slug, &portal.ProjectName, &portal.Title, &portal.Description, &portal.Moderated)
+	).Scan(&portal.Slug, &portal.ProjectName, &portal.Title, &portal.Description, &portal.Moderated,
+		&portal.RequireLogin)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrFeedbackPortalNotFound
 	}
@@ -355,4 +356,20 @@ func (s *Service) UnsubscribeFeedback(ctx context.Context, token string) error {
 	}
 
 	return nil
+}
+
+// FeedbackPortalRequiresLogin tells whether the portal of a project asks for an account to post and vote
+func (s *Service) FeedbackPortalRequiresLogin(ctx context.Context, projectID string) (bool, error) {
+	var required bool
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT require_login FROM thunderdome.feedback_portal WHERE project_id = $1 AND enabled`, projectID,
+	).Scan(&required)
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, thunderdome.ErrFeedbackPortalNotFound
+	}
+	if err != nil {
+		return false, fmt.Errorf("get feedback portal login setting error: %w", err)
+	}
+
+	return required, nil
 }

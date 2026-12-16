@@ -1,7 +1,8 @@
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import FeedbackPortal from './FeedbackPortal.svelte';
+import { user } from '../../stores';
 
 const ok = (data: any) => Promise.resolve({ json: () => Promise.resolve({ data }) });
 
@@ -171,5 +172,106 @@ describe('FeedbackPortal', () => {
     await page.getByTestId('feedback-submit').click();
 
     await expect.poll(() => toasts.danger).toHaveBeenCalledWith(expect.stringContaining('too often'));
+  });
+});
+
+describe('FeedbackPortal sign in', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => user.delete());
+
+  const signIn = () =>
+    user.create({
+      id: 'u1',
+      name: 'Thor',
+      email: 'thor@example.org',
+      rank: 'REGISTERED',
+      createdDate: '',
+      lastActive: '',
+      locale: 'en',
+    } as any);
+  const asking = portal({ requireLogin: true });
+
+  it('lets a signed out visitor read, and asks them to sign in instead of showing the form', async () => {
+    render(FeedbackPortal, {
+      xfetch: fetcher([post('a')], { portal: asking }) as any,
+      notifications: notifications() as any,
+      slug: 'acme',
+    });
+
+    await expect.element(page.getByTestId('feedback-sign-in')).toBeVisible();
+    await expect.element(page.getByTestId('feedback-sign-in-link')).toHaveAttribute('href', '/login/feedback/acme');
+    await expect.element(page.getByText('Idea a')).toBeVisible();
+    await expect.element(page.getByTestId('feedback-vote-sign-in')).toHaveAttribute('href', '/login/feedback/acme');
+    expect(page.getByTestId('feedback-form').query()).toBeNull();
+    expect(page.getByTestId('feedback-vote').query()).toBeNull();
+  });
+
+  it('shows the form to a signed out visitor when the portal does not ask for an account', async () => {
+    render(FeedbackPortal, {
+      xfetch: fetcher([post('a')], { portal: portal({ requireLogin: false }) }) as any,
+      notifications: notifications() as any,
+      slug: 'acme',
+    });
+
+    await expect.element(page.getByTestId('feedback-form')).toBeVisible();
+    await expect.element(page.getByTestId('feedback-vote')).toBeVisible();
+    expect(page.getByTestId('feedback-sign-in').query()).toBeNull();
+  });
+
+  it('fills in the name and email of a signed in person, and asks for the address once', async () => {
+    signIn();
+    const xfetch = fetcher([], { portal: asking });
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    await expect.element(page.getByTestId('feedback-posting-as')).toBeVisible();
+    await expect.element(page.getByLabelText('Your name')).toHaveValue('Thor');
+    await expect.element(page.getByTestId('feedback-email')).toHaveValue('thor@example.org');
+    await expect.element(page.getByTestId('feedback-email')).toHaveAttribute('readonly');
+    expect(page.getByTestId('feedback-sign-in').query()).toBeNull();
+
+    await page.getByTestId('feedback-title').fill('Offline mode');
+    await page.getByTestId('feedback-submit').click();
+
+    await expect.element(page.getByTestId('feedback-submitted')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts',
+      expect.objectContaining({
+        method: 'POST',
+        body: expect.objectContaining({ authorName: 'Thor', authorEmail: 'thor@example.org' }),
+      }),
+    );
+  });
+
+  it('says to sign in when the server refuses a post, without leaving the page', async () => {
+    signIn();
+    const toasts = notifications();
+    const xfetch = vi.fn((url: string, init?: any) =>
+      init?.method === 'POST'
+        ? Promise.reject([new Error('FEEDBACK_LOGIN_REQUIRED'), { status: 401 }])
+        : fetcher([], { portal: asking })(url, init),
+    );
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: toasts as any, slug: 'acme' });
+
+    await page.getByTestId('feedback-title').fill('Offline mode');
+    await page.getByTestId('feedback-submit').click();
+
+    await expect.poll(() => toasts.danger).toHaveBeenCalledWith(expect.stringContaining('Sign in'));
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts',
+      expect.objectContaining({ skip401Redirect: true }),
+    );
+  });
+
+  it('lets a signed in person vote when the portal asks for an account', async () => {
+    signIn();
+    render(FeedbackPortal, {
+      xfetch: fetcher([post('a')], { portal: asking }) as any,
+      notifications: notifications() as any,
+      slug: 'acme',
+    });
+
+    await page.getByTestId('feedback-vote').click();
+
+    await expect.element(page.getByTestId('feedback-vote-count')).toHaveTextContent('4');
   });
 });

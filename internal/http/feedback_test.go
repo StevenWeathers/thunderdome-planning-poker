@@ -19,19 +19,20 @@ import (
 type feedbackStub struct {
 	FeedbackDataSvc
 	WorkItemDataSvc
-	err      error
-	missing  bool
-	input    thunderdome.FeedbackPostInput
-	voter    thunderdome.FeedbackVoter
-	query    thunderdome.FeedbackPublicQuery
-	portal   thunderdome.FeedbackPortalInput
-	patch    thunderdome.FeedbackPostPatch
-	link     thunderdome.FeedbackLinkInput
-	item     thunderdome.ItemInput
-	mergeInt string
-	voteAdd  int
-	voteDel  int
-	created  int
+	err          error
+	missing      bool
+	requireLogin bool
+	input        thunderdome.FeedbackPostInput
+	voter        thunderdome.FeedbackVoter
+	query        thunderdome.FeedbackPublicQuery
+	portal       thunderdome.FeedbackPortalInput
+	patch        thunderdome.FeedbackPostPatch
+	link         thunderdome.FeedbackLinkInput
+	item         thunderdome.ItemInput
+	mergeInt     string
+	voteAdd      int
+	voteDel      int
+	created      int
 }
 
 func (s *feedbackStub) FeedbackPortalProject(_ context.Context, slug string) (string, error) {
@@ -43,7 +44,11 @@ func (s *feedbackStub) FeedbackPortalProject(_ context.Context, slug string) (st
 }
 
 func (s *feedbackStub) GetPublicFeedbackPortal(context.Context, string) (*thunderdome.FeedbackPublicPortal, error) {
-	return &thunderdome.FeedbackPublicPortal{Title: "Ideas"}, s.err
+	return &thunderdome.FeedbackPublicPortal{Title: "Ideas", RequireLogin: s.requireLogin}, s.err
+}
+
+func (s *feedbackStub) FeedbackPortalRequiresLogin(context.Context, string) (bool, error) {
+	return s.requireLogin, s.err
 }
 
 func (s *feedbackStub) ListPublicFeedbackPosts(_ context.Context, _ string, q thunderdome.FeedbackPublicQuery,
@@ -430,4 +435,85 @@ func (s *feedbackStub) CreateFeedbackCategory(_ context.Context, _ string, in th
 func (s *feedbackStub) UpdateFeedbackCategory(_ context.Context, _ string, _ string, in thunderdome.FeedbackCategoryInput,
 ) (*thunderdome.FeedbackCategory, error) {
 	return &thunderdome.FeedbackCategory{Name: in.Name}, s.err
+}
+
+func TestPublicFeedbackRequireLogin(t *testing.T) {
+	const base = "/api/shared/feedback/acme"
+	votePath := base + "/posts/" + scopeItemID + "/vote"
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		role   string
+		stub   feedbackStub
+		config Config
+		status int
+		check  func(t *testing.T, s *feedbackStub, body string)
+	}{
+		{name: "a portal that asks refuses a post without a session", method: http.MethodPost, path: base + "/posts",
+			body: `{"title":"a","voterId":"browser-id-0001"}`, role: "anonymous", stub: feedbackStub{requireLogin: true},
+			status: http.StatusUnauthorized,
+			check: func(t *testing.T, s *feedbackStub, body string) {
+				assert.Zero(t, s.created)
+				assert.Contains(t, body, "FEEDBACK_LOGIN_REQUIRED")
+			}},
+		{name: "a portal that asks refuses a vote without a session", method: http.MethodPut, path: votePath,
+			body: `{"voterId":"browser-id-0001"}`, role: "anonymous", stub: feedbackStub{requireLogin: true},
+			status: http.StatusUnauthorized,
+			check:  func(t *testing.T, s *feedbackStub, _ string) { assert.Zero(t, s.voteAdd) }},
+		{name: "a portal that asks refuses taking a vote back without a session", method: http.MethodDelete,
+			path: votePath, body: `{"voterId":"browser-id-0001"}`, role: "anonymous",
+			stub: feedbackStub{requireLogin: true}, status: http.StatusUnauthorized,
+			check: func(t *testing.T, s *feedbackStub, _ string) { assert.Zero(t, s.voteDel) }},
+		{name: "the instance asks for every portal", method: http.MethodPost, path: base + "/posts",
+			body: `{"title":"a"}`, role: "anonymous", config: Config{FeedbackRequireLogin: true},
+			status: http.StatusUnauthorized,
+			check:  func(t *testing.T, s *feedbackStub, _ string) { assert.Zero(t, s.created) }},
+		{name: "the instance asks for votes too", method: http.MethodPut, path: votePath,
+			body: `{"voterId":"browser-id-0001"}`, role: "anonymous", config: Config{FeedbackRequireLogin: true},
+			status: http.StatusUnauthorized},
+		{name: "a browser ID is no account", method: http.MethodPost, path: base + "/posts",
+			body: `{"title":"a","voterId":"browser-id-0001","userId":"u"}`, role: "anonymous",
+			stub: feedbackStub{requireLogin: true}, status: http.StatusUnauthorized},
+		{name: "a signed in person posts as their account", method: http.MethodPost, path: base + "/posts",
+			body: `{"title":"a"}`, role: "MEMBER", stub: feedbackStub{requireLogin: true}, status: http.StatusOK,
+			check: func(t *testing.T, s *feedbackStub, _ string) {
+				assert.Equal(t, 1, s.created)
+				assert.Equal(t, "u:"+ownerUserID, s.voter.Key)
+				assert.Equal(t, ownerUserID, s.voter.UserID)
+			}},
+		{name: "a signed in person votes when the instance asks", method: http.MethodPut, path: votePath,
+			body: `{}`, role: "MEMBER", config: Config{FeedbackRequireLogin: true}, status: http.StatusOK,
+			check: func(t *testing.T, s *feedbackStub, _ string) { assert.Equal(t, 1, s.voteAdd) }},
+		{name: "anyone still reads the portal that asks, which says so", method: http.MethodGet, path: base,
+			role: "anonymous", stub: feedbackStub{requireLogin: true}, status: http.StatusOK,
+			check: func(t *testing.T, _ *feedbackStub, body string) { assert.Contains(t, body, `"requireLogin":true`) }},
+		{name: "the instance setting shows on every portal", method: http.MethodGet, path: base, role: "anonymous",
+			config: Config{FeedbackRequireLogin: true}, status: http.StatusOK,
+			check: func(t *testing.T, _ *feedbackStub, body string) { assert.Contains(t, body, `"requireLogin":true`) }},
+		{name: "anyone still reads the posts of a portal that asks", method: http.MethodGet, path: base + "/posts",
+			role: "anonymous", config: Config{FeedbackRequireLogin: true}, status: http.StatusOK},
+		{name: "a portal that doesn't ask takes a post without a session", method: http.MethodPost,
+			path: base + "/posts", body: `{"title":"a"}`, role: "anonymous", status: http.StatusOK,
+			check: func(t *testing.T, s *feedbackStub, _ string) { assert.Equal(t, 1, s.created) }},
+		{name: "a portal that is gone is not found before login is asked", method: http.MethodPost,
+			path: "/api/shared/feedback/gone/posts", body: `{"title":"a"}`, role: "anonymous",
+			config: Config{FeedbackRequireLogin: true}, status: http.StatusNotFound},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := tt.stub
+			handler := feedbackHandler(tt.role, &stub, true, tt.config)
+			rec := httptest.NewRecorder()
+
+			handler.ServeHTTP(rec, httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body)))
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			if tt.check != nil {
+				tt.check(t, &stub, rec.Body.String())
+			}
+		})
+	}
 }

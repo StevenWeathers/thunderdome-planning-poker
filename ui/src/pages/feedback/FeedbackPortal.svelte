@@ -7,6 +7,9 @@
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import FeedbackStatusBadge from '../../components/feedback/FeedbackStatusBadge.svelte';
   import { saveEmail, savedEmail, voterId } from '../../components/feedback/feedback';
+  import { appRoutes } from '../../config';
+  import { user } from '../../stores';
+  import { validateUserIsRegistered } from '../../validationUtils';
   import LL, { locale } from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -52,6 +55,20 @@
   let submitting = $state(false);
   let submitted = $state<'' | 'posted' | 'pending'>('');
 
+  const signedIn = $derived(!!$user.id && !!validateUserIsRegistered($user));
+  // the server decides, this only spares a signed out visitor a form that would be refused
+  const needsSignIn = $derived(!!portal?.requireLogin && !signedIn);
+  // a signed in person posts as their account, so the details of it are already there
+  const useAccount = $derived(!!portal?.requireLogin && signedIn);
+  const signInLink = $derived(`${appRoutes.login}/feedback/${encodeURIComponent(slug)}`);
+
+  $effect(() => {
+    if (useAccount) {
+      authorName = $user.name ?? '';
+      email = $user.email ?? '';
+    }
+  });
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   // a slower, older response must not replace a newer one
   let request = 0;
@@ -68,6 +85,10 @@
 
   function failure(error: any, fallback: string) {
     const code = error?.[1]?.status;
+    if (code === 401) {
+      notifications.danger($LL.feedbackSignInRequired());
+      return;
+    }
     if (code === 429) {
       notifications.danger($LL.feedbackRateLimited());
     } else {
@@ -131,7 +152,7 @@
     const body = { voterId: voterId(), email: email.trim(), website: '' };
     saveEmail(body.email);
 
-    xfetch(`${prefix}/posts/${post.id}/vote`, { method: post.voted ? 'DELETE' : 'PUT', body })
+    xfetch(`${prefix}/posts/${post.id}/vote`, { method: post.voted ? 'DELETE' : 'PUT', body, skip401Redirect: true })
       .then(res => res.json())
       .then(result => replace(result.data))
       .catch(error => failure(error, $LL.feedbackVoteError()));
@@ -147,6 +168,7 @@
 
     xfetch(`${prefix}/posts`, {
       method: 'POST',
+      skip401Redirect: true,
       body: {
         title: title.trim(),
         body: body.trim(),
@@ -230,6 +252,20 @@
           <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{$LL.feedbackModeratedNotice()}</p>
         {/if}
 
+        {#if needsSignIn}
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 rounded bg-blue-50 p-3 text-blue-900 dark:bg-gray-700 dark:text-gray-100"
+            data-testid="feedback-sign-in"
+          >
+            <p>{$LL.feedbackSignInRequired()}</p>
+            <SolidButton href={signInLink} testid="feedback-sign-in-link">{$LL.feedbackSignIn()}</SolidButton>
+          </div>
+        {:else}
+        {#if useAccount}
+          <p class="mb-3 text-sm text-gray-600 dark:text-gray-400" data-testid="feedback-posting-as">
+            {$LL.feedbackPostingAs()}
+          </p>
+        {/if}
         <form onsubmit={submit} data-testid="feedback-form">
           <div class="mb-4">
             <label class={labelClass} for="feedback-title">{$LL.feedbackIdeaTitle()}</label>
@@ -276,6 +312,7 @@
                 type="email"
                 bind:value={email}
                 maxlength="254"
+                readonly={useAccount}
                 autocomplete="email"
                 aria-describedby="feedback-email-help"
                 data-testid="feedback-email"
@@ -295,6 +332,7 @@
             </SolidButton>
           </div>
         </form>
+        {/if}
       </section>
 
       <section aria-labelledby="feedback-ideas">
@@ -348,6 +386,17 @@
         <ul class="space-y-3">
           {#each posts as post (post.id)}
             <li class="flex gap-4 rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="feedback-post">
+              {#if needsSignIn}
+                <a
+                  href={signInLink}
+                  class="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded border-2 border-gray-300 font-semibold text-gray-700 transition hover:border-green-500 dark:border-gray-600 dark:text-gray-300"
+                  aria-label={$LL.feedbackSignInToVote({ title: post.title })}
+                  data-testid="feedback-vote-sign-in"
+                >
+                  <ChevronUp class="h-5 w-5" aria-hidden="true" />
+                  <span data-testid="feedback-vote-count">{post.voteCount}</span>
+                </a>
+              {:else}
               <button
                 type="button"
                 class="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded border-2 font-semibold transition
@@ -364,6 +413,7 @@
                 <ChevronUp class="h-5 w-5" aria-hidden="true" />
                 <span data-testid="feedback-vote-count">{post.voteCount}</span>
               </button>
+              {/if}
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="break-words text-lg font-semibold dark:text-white" dir="auto">{post.title}</h3>

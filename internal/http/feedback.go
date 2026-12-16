@@ -102,6 +102,30 @@ func (s *Service) feedbackVoter(w http.ResponseWriter, r *http.Request, voterID 
 	return voter, true
 }
 
+// feedbackRequireAccount refuses a voter without an account when the instance or the portal asks for one, which is
+// decided by the session and not by anything the client sends. It writes the failure response.
+func (s *Service) feedbackRequireAccount(w http.ResponseWriter, r *http.Request, projectID string,
+	voter thunderdome.FeedbackVoter,
+) bool {
+	if voter.UserID != "" {
+		return true
+	}
+	required := s.Config.FeedbackRequireLogin
+	if !required {
+		var err error
+		if required, err = s.FeedbackDataSvc.FeedbackPortalRequiresLogin(r.Context(), projectID); err != nil {
+			s.workItemFailure(w, r, "check feedback portal login", err)
+			return false
+		}
+	}
+	if required {
+		s.Failure(w, r, http.StatusUnauthorized, Errorf(EUNAUTHORIZED, thunderdome.ErrFeedbackLoginRequired.Error()))
+		return false
+	}
+
+	return true
+}
+
 // handleGetFeedbackPortalSettings gets how a project's feedback portal is set up
 //
 //	@Summary		Get Project Feedback Portal Settings
@@ -128,6 +152,7 @@ func (s *Service) handleGetFeedbackPortalSettings() http.HandlerFunc {
 			return
 		}
 
+		portal.RequireLoginLocked = s.Config.FeedbackRequireLogin
 		s.Success(w, r, http.StatusOK, portal, nil)
 	}
 }
@@ -174,6 +199,7 @@ func (s *Service) handleSaveFeedbackPortal() http.HandlerFunc {
 			return
 		}
 
+		portal.RequireLoginLocked = s.Config.FeedbackRequireLogin
 		s.Success(w, r, http.StatusOK, portal, nil)
 	}
 }
@@ -628,6 +654,8 @@ func (s *Service) handleGetPublicFeedbackPortal() http.HandlerFunc {
 			return
 		}
 
+		portal.RequireLogin = portal.RequireLogin || s.Config.FeedbackRequireLogin
+
 		w.Header().Set("Cache-Control", "no-store")
 		s.Success(w, r, http.StatusOK, portal, nil)
 	}
@@ -697,7 +725,8 @@ func (s *Service) handleGetPublicFeedbackPosts() http.HandlerFunc {
 //	@Summary		Create Public Feedback Post
 //	@Description	adds a post to a public feedback portal, which waits for approval when the portal asks for it. The one
 //	@Description	who posts votes for it, and is emailed when it changes status when they gave an address, which is never
-//	@Description	shown. The number of posts one client may send is limited.
+//	@Description	shown. The number of posts one client may send is limited. When the instance or the portal requires sign in,
+//	@Description	a request without a session is refused with 401.
 //	@Tags			feedback
 //	@Accept			json
 //	@Produce		json
@@ -705,6 +734,7 @@ func (s *Service) handleGetPublicFeedbackPosts() http.HandlerFunc {
 //	@Param			post	body		thunderdome.FeedbackPostInput	true	"the post"
 //	@Success		200		{object}	standardJsonResponse{data=thunderdome.FeedbackSubmission}
 //	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		401		{object}	standardJsonResponse{}
 //	@Failure		404		{object}	standardJsonResponse{}
 //	@Failure		409		{object}	standardJsonResponse{}
 //	@Failure		429		{object}	standardJsonResponse{}
@@ -742,6 +772,9 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 		if !ok {
 			return
 		}
+		if !s.feedbackRequireAccount(w, r, projectID, voter) {
+			return
+		}
 
 		submission, err := s.FeedbackDataSvc.CreateFeedbackPost(r.Context(), projectID, input, voter)
 		if err != nil {
@@ -758,7 +791,8 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 //	@Summary		Vote For Public Feedback Post
 //	@Description	counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
 //	@Description	browser. An address is for being emailed when the post changes status, and is never shown. A closed post
-//	@Description	takes no more votes.
+//	@Description	takes no more votes. When the instance or the portal requires sign in, a request without a session is
+//	@Description	refused with 401.
 //	@Tags			feedback
 //	@Accept			json
 //	@Produce		json
@@ -767,6 +801,7 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 //	@Param			vote	body		thunderdome.FeedbackVoteInput	true	"who votes"
 //	@Success		200		{object}	standardJsonResponse{data=thunderdome.FeedbackPublicPost}
 //	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		401		{object}	standardJsonResponse{}
 //	@Failure		404		{object}	standardJsonResponse{}
 //	@Failure		409		{object}	standardJsonResponse{}
 //	@Failure		429		{object}	standardJsonResponse{}
@@ -796,6 +831,9 @@ func (s *Service) handlePublicFeedbackVote(add bool) http.HandlerFunc {
 		}
 		voter, ok := s.feedbackVoter(w, r, input.VoterID, input.Email)
 		if !ok {
+			return
+		}
+		if !s.feedbackRequireAccount(w, r, projectID, voter) {
 			return
 		}
 		if voter.Key == "" {

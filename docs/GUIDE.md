@@ -2080,13 +2080,20 @@ Admins set it up under **Feedback** in the project's sidebar:
 - **Portal title** and **Introduction** are shown at the top of the page.
 - **Hold new posts until a moderator approves them** keeps new ideas out of the list until an admin approves them. It
   is on to begin with. Turn it off to show ideas as they come.
+- **Require sign in to submit feedback** lets anyone read the portal and its posts, but only signed in people post and
+  vote. A signed out visitor sees a **Sign in** prompt instead of the form and on the vote buttons, and returns to the
+  portal after signing in. A post is attributed to the account, and its name and email are filled in from it, so the
+  address isn't asked for twice. It is off to begin with, so existing portals stay open. Voting follows the same rule,
+  there is no separate setting. The server enforces it: the public post and vote endpoints answer `401` without a
+  session. When the instance sets `config.feedback_require_login`, see [Configuration](CONFIGURATION.md), every portal
+  requires sign in and the setting is shown as on and locked.
 - **Categories** group the ideas, up to 20. Posters choose one, and visitors can filter by them.
 
 ![Setting up the portal and moderating its posts](img/feedback-settings.png)
 
 What visitors can do:
 
-- Post an idea with a title, details, a category and an optional name. Posts are plain text, so markup is removed, and
+- Post an idea with a title, details, a category and an optional name, with an account when the portal requires one. Posts are plain text, so markup is removed, and
   they are limited in size.
 - Vote for an idea once. The browser remembers the vote, and a signed in person's vote follows their account. A vote can
   be taken back.

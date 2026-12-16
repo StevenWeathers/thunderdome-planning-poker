@@ -20,6 +20,7 @@
     teamInviteId: any;
     deptInviteId?: any;
     projectInviteId?: any;
+    feedbackSlug?: string;
   }
 
   let {
@@ -36,6 +37,7 @@
     teamInviteId,
     deptInviteId,
     projectInviteId,
+    feedbackSlug,
   }: Props = $props();
 
   const { AllowRegistration } = AppConfig;
@@ -100,6 +102,9 @@
     }
     if (storyboardId) {
       next = `${appRoutes.storyboard}/${storyboardId}`;
+    }
+    if (feedbackSlug) {
+      next = `${appRoutes.feedbackPortal}/${feedbackSlug}`;
     }
     if (healthCheckTeamId && healthCheckId) {
       next = `${appRoutes.team}/${healthCheckTeamId}/health-checks/${healthCheckId}`;

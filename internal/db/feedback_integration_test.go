@@ -81,6 +81,30 @@ func TestFeedbackPortal(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPortalNotFound)
 	})
 
+	t.Run("a portal doesn't ask for an account until it is told to, and keeps what it was told", func(t *testing.T) {
+		portal := setup(t, false)
+		assert.False(t, portal.RequireLogin, "existing portals stay open")
+		required, err := portals.FeedbackPortalRequiresLogin(ctx, project)
+		require.NoError(t, err)
+		assert.False(t, required)
+
+		portal, err = portals.SaveFeedbackPortal(ctx, project,
+			thunderdome.FeedbackPortalInput{Enabled: true, RequireLogin: true})
+		require.NoError(t, err)
+		assert.True(t, portal.RequireLogin)
+		required, err = portals.FeedbackPortalRequiresLogin(ctx, project)
+		require.NoError(t, err)
+		assert.True(t, required)
+		public, err := portals.GetPublicFeedbackPortal(ctx, project)
+		require.NoError(t, err)
+		assert.True(t, public.RequireLogin)
+
+		_, err = portals.SaveFeedbackPortal(ctx, project, thunderdome.FeedbackPortalInput{Enabled: false})
+		require.NoError(t, err)
+		_, err = portals.FeedbackPortalRequiresLogin(ctx, project)
+		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPortalNotFound, "a portal that is off isn't there")
+	})
+
 	t.Run("an address is taken by one portal", func(t *testing.T) {
 		_, err := portals.SaveFeedbackPortal(ctx, project, thunderdome.FeedbackPortalInput{Enabled: true, Slug: "Acme-Ideas"})
 		require.NoError(t, err)

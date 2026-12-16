@@ -138,6 +138,8 @@ type Config struct {
 	// votes in a minute
 	FeedbackPostLimit int
 	FeedbackVoteLimit int
+	// FeedbackRequireLogin makes every portal need an account to post and vote, whatever its own setting
+	FeedbackRequireLogin bool
 
 	// Whether issues may be imported into a project from a CSV file, and from a Jira XML export
 	AllowCsvImport  bool
@@ -1662,6 +1664,7 @@ type FeedbackDataSvc interface {
 	DeleteFeedbackPost(ctx context.Context, projectID string, postID string) error
 	GetItemFeedbackSummary(ctx context.Context, projectID string, itemID string) (*thunderdome.FeedbackItemSummary, error)
 	FeedbackPortalProject(ctx context.Context, slug string) (string, error)
+	FeedbackPortalRequiresLogin(ctx context.Context, projectID string) (bool, error)
 	GetPublicFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPublicPortal, error)
 	ListPublicFeedbackPosts(ctx context.Context, projectID string, query thunderdome.FeedbackPublicQuery) (*thunderdome.FeedbackPublicPage, error)
 	CreateFeedbackPost(ctx context.Context, projectID string, input thunderdome.FeedbackPostInput, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackSubmission, error)
