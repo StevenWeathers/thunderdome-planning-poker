@@ -159,11 +159,13 @@ const (
 	ItemFormFieldPriority    = "priority"
 	ItemFormFieldLabels      = "labels"
 	ItemFormFieldStoryPoints = "storyPoints"
+	ItemFormFieldTechDebt    = "techDebt"
 )
 
 // ItemFormFields are the fields an intake form can ask for, in the order the form shows them
 var ItemFormFields = []string{
 	ItemFormFieldDescription, ItemFormFieldPriority, ItemFormFieldLabels, ItemFormFieldStoryPoints,
+	ItemFormFieldTechDebt,
 }
 
 // normalizeForm tidies the intake form values, which a template that isn't a form doesn't keep
@@ -214,6 +216,8 @@ type ItemFormSubmission struct {
 	PriorityID  string   `json:"priorityId"`
 	Labels      []string `json:"labels"`
 	StoryPoints string   `json:"storyPoints"`
+	// TechDebt flags the item as tech debt, when the form asks
+	TechDebt bool `json:"techDebt"`
 	// CustomFields are the values of the custom fields the form asks for, by field ID
 	CustomFields map[string]any `json:"customFields"`
 }
@@ -247,6 +251,9 @@ func (t *ItemTemplate) ItemInput(submission ItemFormSubmission) (ItemInput, erro
 	}
 	if t.Asks(ItemFormFieldLabels) {
 		input.Labels = append(input.Labels, submission.Labels...)
+	}
+	if t.Asks(ItemFormFieldTechDebt) {
+		input.TechDebt = submission.TechDebt
 	}
 	if t.Asks(ItemFormFieldStoryPoints) && strings.TrimSpace(submission.StoryPoints) != "" {
 		input.StoryPoints = submission.StoryPoints

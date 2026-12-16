@@ -113,3 +113,36 @@ describe('ItemFields original estimate', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 });
+
+describe('ItemFields tech debt', () => {
+  it('flags the item as tech debt', async () => {
+    const onSave = setup();
+
+    await page.getByRole('checkbox', { name: 'This is tech debt' }).click();
+
+    expect(onSave).toHaveBeenCalledWith({ techDebt: true });
+  });
+
+  it('rates the debt once it is flagged', async () => {
+    const onSave = setup({ techDebt: true, debtImpact: '', debtEffort: 'low' });
+
+    await expect.element(page.getByTestId('item-debtEffort')).toHaveValue('low');
+    await page.getByTestId('item-debtImpact').selectOptions('high');
+
+    expect(onSave).toHaveBeenCalledWith({ debtImpact: 'high' });
+  });
+
+  it('offers no ratings for work that is not debt', async () => {
+    setup();
+
+    expect(page.getByTestId('item-debtImpact').query()).toBeNull();
+  });
+
+  it('says what it is without letting it change when read only', async () => {
+    setup({ techDebt: true, debtImpact: 'high', debtEffort: '' }, true);
+
+    await expect.element(page.getByTestId('item-tech-debt')).toHaveTextContent('This is tech debt');
+    await expect.element(page.getByTestId('item-tech-debt')).toHaveTextContent('Impact: High');
+    expect(page.getByRole('checkbox', { name: 'This is tech debt' }).query()).toBeNull();
+  });
+});

@@ -31,6 +31,10 @@ type itemRequestBody struct {
 	StoryPoints string `json:"storyPoints"`
 	// OriginalEstimateHours is 0 for none
 	OriginalEstimateHours float64 `json:"originalEstimateHours"`
+	// TechDebt flags the work as paying down tech debt, DebtImpact and DebtEffort rate it as low, medium or high
+	TechDebt   bool   `json:"techDebt"`
+	DebtImpact string `json:"debtImpact" validate:"omitempty,oneof=low medium high"`
+	DebtEffort string `json:"debtEffort" validate:"omitempty,oneof=low medium high"`
 	// StartDate and EndDate are YYYY-MM-DD
 	StartDate             string   `json:"startDate"`
 	EndDate               string   `json:"endDate"`
@@ -63,6 +67,10 @@ type itemPatchRequestBody struct {
 	StoryPoints *string `json:"storyPoints"`
 	// OriginalEstimateHours is 0 to clear it
 	OriginalEstimateHours *float64 `json:"originalEstimateHours"`
+	// TechDebt flags or unflags the items, DebtImpact and DebtEffort are low, medium, high or empty to clear
+	TechDebt   *bool   `json:"techDebt"`
+	DebtImpact *string `json:"debtImpact"`
+	DebtEffort *string `json:"debtEffort"`
 	// StartDate and EndDate are YYYY-MM-DD
 	StartDate             *string   `json:"startDate"`
 	EndDate               *string   `json:"endDate"`
@@ -123,6 +131,7 @@ func (s *Service) itemPatch(w http.ResponseWriter, r *http.Request) (thunderdome
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID, SprintID: body.SprintID,
 		OriginalEstimateHours: body.OriginalEstimateHours,
+		TechDebt:              body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
 	}
 	patch.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
 	userType, _ := r.Context().Value(contextKeyUserType).(string)
@@ -217,6 +226,7 @@ func (s *Service) itemInput(w http.ResponseWriter, r *http.Request) (thunderdome
 		ExternalReferenceLink: body.ExternalReferenceLink, AssigneeIDs: body.AssigneeIDs,
 		ReporterID: body.ReporterID, Labels: body.Labels, ReleaseID: body.ReleaseID,
 		SprintID: body.SprintID, TemplateID: body.TemplateID, OriginalEstimateHours: body.OriginalEstimateHours,
+		TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
 		CustomFields: body.CustomFields,
 	}
 	input.ActorID, _ = r.Context().Value(contextKeyUserID).(string)
@@ -251,6 +261,10 @@ type itemBulkRequestBody struct {
 	EndDate   *string `json:"endDate"`
 	// OriginalEstimateHours is 0 to clear the estimates
 	OriginalEstimateHours *float64 `json:"originalEstimateHours"`
+	// TechDebt flags or unflags the items, DebtImpact and DebtEffort are low, medium, high or empty to clear
+	TechDebt   *bool   `json:"techDebt"`
+	DebtImpact *string `json:"debtImpact"`
+	DebtEffort *string `json:"debtEffort"`
 	// CustomFields are the values to set by field ID, null clearing a field
 	CustomFields map[string]any `json:"customFields" validate:"max=50"`
 	AddLabels    []string       `json:"addLabels" validate:"max=10"`
@@ -310,6 +324,7 @@ func (s *Service) handleProjectItemBulk() http.HandlerFunc {
 			AssigneeIDs: body.AssigneeIDs, AddLabels: body.AddLabels, RemoveLabels: body.RemoveLabels,
 			Archive: body.Archive, TypeID: body.TypeID, PriorityID: body.PriorityID, ParentID: body.ParentID,
 			StartDate: body.StartDate, EndDate: body.EndDate, OriginalEstimateHours: body.OriginalEstimateHours,
+			TechDebt: body.TechDebt, DebtImpact: body.DebtImpact, DebtEffort: body.DebtEffort,
 			CustomFields: body.CustomFields,
 		}
 		if !change.Edits() && !change.Archive {
@@ -470,6 +485,7 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			open			query		bool	false	"only unfinished items"
 //	@Param			flagged			query		bool	false	"only flagged items"
 //	@Param			unmetAcceptance	query		bool	false	"only items with acceptance criteria that are not met"
+//	@Param			techDebt		query		bool	false	"only items flagged as tech debt"
 //	@Param			approval		query		string	false	"only requirements in this state of sign off: draft, in_review, approved or changes_requested"
 //	@Param			scheduledFrom	query		string	false	"only items planned on or after this day, YYYY-MM-DD, by their start and end dates"
 //	@Param			scheduledTo		query		string	false	"only items planned on or before this day, YYYY-MM-DD"
@@ -522,7 +538,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
 			Level: query.Get("level"), Open: query.Get("open") == "true",
-			Flagged: query.Get("flagged") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
+			Flagged: query.Get("flagged") == "true", TechDebt: query.Get("techDebt") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
 			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),

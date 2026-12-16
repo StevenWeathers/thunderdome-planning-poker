@@ -15,6 +15,15 @@ describe('ItemFilters', () => {
     expect(onChange).toHaveBeenCalledWith({ ...emptyItemFilters(), flagged: 'true' });
   });
 
+  it('filters to the tech debt', async () => {
+    const onChange = vi.fn();
+    render(ItemFilters, { filters: emptyItemFilters(), lookups, users: [], onChange });
+
+    await userEvent.selectOptions(page.getByTestId('item-filter-tech-debt'), 'true');
+
+    expect(onChange).toHaveBeenCalledWith({ ...emptyItemFilters(), techDebt: 'true' });
+  });
+
   it('can be left out of the filters offered', async () => {
     render(ItemFilters, {
       filters: emptyItemFilters(),

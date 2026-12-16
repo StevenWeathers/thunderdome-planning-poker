@@ -22,6 +22,7 @@ type reportStub struct {
 	offset int
 	filter thunderdome.ReportFilter
 	input  thunderdome.ForecastInput
+	debt   thunderdome.TechDebtReportFilter
 }
 
 func (s *reportStub) GetSprintBurndown(_ context.Context, _ string, _ string, offset int,
@@ -113,6 +114,17 @@ func TestReportHandlers(t *testing.T) {
 			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, 30, s.filter.Days) }},
 		{name: "created and resolved type must be an id", handler: (*Service).handleGetProjectCreatedResolved,
 			query: "typeId=bug", status: http.StatusBadRequest},
+		{name: "tech debt looks back 6 months", handler: (*Service).handleGetProjectTechDebt, status: http.StatusOK,
+			check: func(t *testing.T, s *reportStub) {
+				assert.Equal(t, thunderdome.TechDebtReportFilter{Months: 6}, s.debt)
+			}},
+		{name: "tech debt takes the months and offset", handler: (*Service).handleGetProjectTechDebt,
+			query: "months=12&offset=-300", status: http.StatusOK,
+			check: func(t *testing.T, s *reportStub) {
+				assert.Equal(t, thunderdome.TechDebtReportFilter{Months: 12, OffsetMinutes: -300}, s.debt)
+			}},
+		{name: "tech debt only the periods offered", handler: (*Service).handleGetProjectTechDebt, query: "months=5",
+			status: http.StatusBadRequest},
 		{name: "release burnup", handler: (*Service).handleGetProjectReleaseBurnup, query: "offset=-300",
 			status: http.StatusOK, check: func(t *testing.T, s *reportStub) { assert.Equal(t, -300, s.offset) }},
 		{name: "release burnup no such release", handler: (*Service).handleGetProjectReleaseBurnup,
@@ -194,7 +206,7 @@ func TestReportRoutes(t *testing.T) {
 			want = http.StatusForbidden
 		}
 		for _, path := range []string{"/sprints/" + scopeLookupID + "/burndown", "/velocity", "/cycle-time", "/card-ages",
-			"/cumulative-flow", "/created-resolved", "/forecast", "/releases/" + scopeLookupID + "/burnup"} {
+			"/cumulative-flow", "/created-resolved", "/tech-debt", "/forecast", "/releases/" + scopeLookupID + "/burnup"} {
 			t.Run(name+" "+path, func(t *testing.T) {
 				rec := httptest.NewRecorder()
 				handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, base+path, nil))
@@ -202,4 +214,10 @@ func TestReportRoutes(t *testing.T) {
 			})
 		}
 	}
+}
+
+func (s *reportStub) GetTechDebtReport(_ context.Context, _ string, filter thunderdome.TechDebtReportFilter,
+) (*thunderdome.TechDebtReport, error) {
+	s.debt = filter
+	return &thunderdome.TechDebtReport{}, s.err
 }

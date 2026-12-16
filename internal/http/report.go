@@ -433,3 +433,48 @@ func (s *Service) handleGetProjectForecast() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, forecast, nil)
 	}
 }
+
+// handleGetProjectTechDebt shows how much of a project's work is tech debt
+//
+//	@Summary		Get Project Tech Debt Report
+//	@Description	get how much of the delivered work and of the open backlog is flagged as tech debt, for each of the
+//	@Description	last 3, 6 or 12 months and for each of the latest completed sprints, with the age of the open debt and
+//	@Description	the oldest open items. Which work is debt is as it is flagged now, except that the open debt of a past
+//	@Description	month only counts from when it was flagged.
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			months		query		int		false	"how far back to look, 3, 6 (default) or 12"
+//	@Param			offset		query		int		false	"minutes the viewer's months are ahead of UTC"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.TechDebtReport}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/tech-debt [get]
+func (s *Service) handleGetProjectTechDebt() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		months, ok := s.queryNumber(w, r, "months", 6, func(value int) bool {
+			return slices.Contains(thunderdome.TechDebtPeriods, value)
+		})
+		if !ok {
+			return
+		}
+		offset, ok := s.queryOffset(w, r)
+		if !ok {
+			return
+		}
+
+		report, err := s.WorkItemDataSvc.GetTechDebtReport(r.Context(), ids[0],
+			thunderdome.TechDebtReportFilter{Months: months, OffsetMinutes: offset})
+		if err != nil {
+			s.workItemFailure(w, r, "get tech debt report", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, report, nil)
+	}
+}

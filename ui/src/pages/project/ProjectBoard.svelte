@@ -110,6 +110,7 @@
     'label',
     'releaseId',
     'flagged',
+    'techDebt',
   ];
   // what the board itself filters by, which the server applies over the filters asked for
   const boardFilters = $derived(board?.filters ?? {});
@@ -131,6 +132,8 @@
             return users.find(person => person.id === value)?.name ?? value;
           case 'releaseId':
             return value === 'none' ? $LL.releaseNoRelease() : (releases.find(r => r.id === value)?.name ?? value);
+          case 'techDebt':
+            return $LL.techDebt();
           case 'flagged':
             return $LL.workItemFilterFlagged();
           default:

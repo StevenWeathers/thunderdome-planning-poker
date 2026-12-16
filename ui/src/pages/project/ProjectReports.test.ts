@@ -45,6 +45,15 @@ const createdResolved = {
     { date: '2027-03-02', created: 1, resolved: 2 },
   ],
 };
+const techDebt = {
+  completed: { total: 4, debt: 1 },
+  backlog: { total: 8, debt: 2 },
+  sprints: [],
+  months: [{ month: '2027-03', completed: { total: 4, debt: 1 }, backlog: { total: 8, debt: 2 } }],
+  ages: [{ fromDays: 0, toDays: 0, items: 2 }],
+  oldestAgeDays: 12,
+  open: [{ id: 'i1', itemKey: 'APP-1', title: 'Old', impact: '', effort: '', ageDays: 12 }],
+};
 const release = (id: string, name: string, releasedAt: string | null = null) => ({ id, name, releasedAt });
 const forecast = {
   finished: 42,
@@ -90,6 +99,8 @@ function setup({
       body = { data: flow };
     } else if (url.includes('/created-resolved?')) {
       body = { data: createdResolved };
+    } else if (url.includes('/tech-debt?')) {
+      body = { data: techDebt };
     } else if (url.includes('/burnup?')) {
       body = { data: burnup };
     } else if (url.includes('/cycle-time?')) {
@@ -169,6 +180,16 @@ describe('ProjectReports', () => {
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/velocity');
     // without sprints there are usually no estimates to count
     await expect.element(page.getByRole('radio', { name: 'Items' })).toBeChecked();
+  });
+
+  it('shows the tech debt report', async () => {
+    const { xfetch } = setup();
+
+    await expect.element(page.getByTestId('report-tech-debt')).toBeVisible();
+    await expect.element(page.getByTestId('tech-debt-backlog')).toHaveTextContent('25%');
+    expect(xfetch).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/api\/projects\/p1\/tech-debt\?months=6&offset=-?\d+$/),
+    );
   });
 
   it('shows the cumulative flow and what was created against resolved', async () => {

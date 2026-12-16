@@ -290,10 +290,11 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id, status_id,
 			priority_id, story_points, rank, created_by, external_reference_id, external_reference_link, reporter_id,
 			labels, created_at, updated_at, imported_reporter, imported_assignee, release_id, sprint_id, start_date,
-			end_date, archived_at, checklist_total, checklist_done, acceptance_total, acceptance_met)
+			end_date, archived_at, checklist_total, checklist_done, acceptance_total, acceptance_met, tech_debt,
+			tech_debt_at, debt_impact, debt_effort)
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, $11, $12, $13,
 			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19, NULLIF($20, '')::uuid, NULLIF($21, '')::uuid,
-			NULLIF($22, '')::date, NULLIF($23, '')::date, CASE WHEN $24::boolean THEN NOW() END, $25, $26, $27, $28)
+			NULLIF($22, '')::date, NULLIF($23, '')::date, CASE WHEN $24::boolean THEN NOW() END, $25, $26, $27, $28, $29, CASE WHEN $29::boolean THEN $16::timestamptz END, $30, $31)
 		RETURNING id`,
 		imp.ProjectID, parentID, fmt.Sprintf("%s-%d", projectKey, number), title, s.sanitize(issue.DescriptionHTML), typeID,
 		mapping.Statuses[issue.Status], mapping.Priorities[issue.Priority], points, rank, imp.UserID,
@@ -301,6 +302,7 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 		reporterName, assigneeName, pickRelease(issue, structures), pickSprint(issue, structures),
 		day(startDate(issue)), day(issue.DueDate), issue.Archived, len(issue.Checklist), checkedCount(issue.Checklist),
 		len(issue.AcceptanceCriteria), metCount(issue.AcceptanceCriteria),
+		issue.TechDebt, issue.DebtImpact, issue.DebtEffort,
 	).Scan(&itemID)
 	if err != nil {
 		return "", "", false, fmt.Errorf("create item: %w", err)

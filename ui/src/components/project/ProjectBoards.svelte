@@ -40,6 +40,7 @@
     'label',
     'releaseId',
     'flagged',
+    'techDebt',
   ];
   let lookups = $state<ItemLookups>(emptyLookups());
   let users = $state<ItemAssignee[]>([]);

@@ -21,4 +21,6 @@ type SessionWorkItem struct {
 // SessionWorkItemInput says where a record's work item is made
 type SessionWorkItemInput struct {
 	ProjectID string `json:"projectId"`
+	// TechDebt flags the new work item as tech debt
+	TechDebt bool `json:"techDebt"`
 }

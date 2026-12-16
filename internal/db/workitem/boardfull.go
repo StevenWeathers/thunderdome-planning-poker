@@ -150,6 +150,7 @@ func boardFilter(stored []byte) (thunderdome.ItemFilter, error) {
 	filter.AssigneeID, filter.ReporterID = values["assigneeId"], values["reporterId"]
 	filter.Label, filter.ReleaseID = strings.TrimSpace(values["label"]), values["releaseId"]
 	filter.Flagged = values["flagged"] == "true"
+	filter.TechDebt = values["techDebt"] == "true"
 
 	return filter, nil
 }

@@ -10,6 +10,7 @@
   import CumulativeFlow from '../../components/report/CumulativeFlow.svelte';
   import CreatedResolved from '../../components/report/CreatedResolved.svelte';
   import ReleaseBurnup from '../../components/report/ReleaseBurnup.svelte';
+  import TechDebtReport from '../../components/report/TechDebtReport.svelte';
   import Throughput from '../../components/report/Throughput.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
@@ -285,6 +286,11 @@
         {:else}
           <div class="min-h-40"></div>
         {/if}
+      </section>
+
+      <section class={sectionClass} aria-labelledby="report-tech-debt" data-testid="report-tech-debt">
+        <h2 id="report-tech-debt" class="mb-3 {headingClass}">{$LL.techDebtReport()}</h2>
+        <TechDebtReport {xfetch} {notifications} {projectPrefix} {projectId} />
       </section>
 
       <section class={sectionClass} aria-labelledby="report-burnup" data-testid="report-burnup">

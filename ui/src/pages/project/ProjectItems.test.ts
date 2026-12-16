@@ -179,6 +179,37 @@ describe('ProjectItems', () => {
     await expect.poll(() => page.getByTestId('bulk-edit').query()).toBeNull();
   });
 
+  it('flags the chosen items as tech debt and rates them', async () => {
+    const { xfetch } = setup();
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByTestId('bulk-edit'));
+
+    const dialog = page.getByRole('dialog');
+    await userEvent.selectOptions(dialog.getByLabelText('Tech debt', { exact: true }), 'yes');
+    await userEvent.selectOptions(dialog.getByLabelText('Impact'), 'high');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: { itemIds: ['item-1'], techDebt: true, debtImpact: 'high' },
+    });
+  });
+
+  it('takes the tech debt flag off the chosen items without sending ratings', async () => {
+    const { xfetch } = setup();
+    await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));
+    await userEvent.click(page.getByTestId('bulk-edit'));
+
+    const dialog = page.getByRole('dialog');
+    await userEvent.selectOptions(dialog.getByLabelText('Tech debt', { exact: true }), 'no');
+    await userEvent.click(page.getByTestId('bulk-apply'));
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-bulk', {
+      method: 'PUT',
+      body: { itemIds: ['item-1'], techDebt: false },
+    });
+  });
+
   it('changes priority, type, parent, dates, estimate and custom fields of the chosen items', async () => {
     const { xfetch } = setup();
     await userEvent.click(page.getByRole('checkbox', { name: 'Select APP-1' }));

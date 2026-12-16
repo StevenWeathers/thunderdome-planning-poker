@@ -1463,6 +1463,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/card-ages", projectUser(a.handleGetProjectCardAges()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/cumulative-flow", projectUser(a.handleGetProjectCumulativeFlow()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/created-resolved", projectUser(a.handleGetProjectCreatedResolved()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/tech-debt", projectUser(a.handleGetProjectTechDebt()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/forecast", projectUser(a.handleGetProjectForecast()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}/burnup", projectUser(a.handleGetProjectReleaseBurnup()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))

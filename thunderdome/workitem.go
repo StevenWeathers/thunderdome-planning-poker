@@ -242,6 +242,12 @@ type Item struct {
 	ApprovalChanged bool   `json:"approvalChanged"`
 	// Flag says the item needs attention and why, nil when it isn't flagged
 	Flag *ItemFlag `json:"flag"`
+	// TechDebt says the work pays down tech debt, with how much the debt hurts and how much work it takes to pay down,
+	// ratings that are empty when not rated. TechDebtAt is when it was flagged.
+	TechDebt   bool       `json:"techDebt"`
+	TechDebtAt *time.Time `json:"techDebtAt"`
+	DebtImpact string     `json:"debtImpact"`
+	DebtEffort string     `json:"debtEffort"`
 	// CustomFields holds the values of the organization's custom fields that are set, by field ID
 	CustomFields map[string]any `json:"customFields"`
 	// ChecklistTotal and ChecklistDone count the entries of the item's checklist, and those that are checked
@@ -276,6 +282,11 @@ type ItemInput struct {
 	StoryPoints string
 	// OriginalEstimateHours is 0 for none, and at most ItemOriginalEstimateMaxHours with two decimals
 	OriginalEstimateHours float64
+	// TechDebt flags the work as paying down tech debt. DebtImpact and DebtEffort rate it, a rating of an item that
+	// isn't tech debt is dropped.
+	TechDebt              bool
+	DebtImpact            string
+	DebtEffort            string
 	StartDate             string
 	EndDate               string
 	ExternalReferenceID   string
@@ -312,6 +323,9 @@ type ItemPatch struct {
 	AssigneeIDs, Labels                                                     *[]string
 	// OriginalEstimateHours is 0 to clear the estimate
 	OriginalEstimateHours *float64
+	// TechDebt, DebtImpact and DebtEffort are as in ItemInput
+	TechDebt               *bool
+	DebtImpact, DebtEffort *string
 	// ActorID is who is saving, as in ItemInput
 	ActorID             string
 	ActorIsAdmin        bool
@@ -339,6 +353,11 @@ func (p ItemPatch) Apply(in *ItemInput) {
 	set(&in.ReporterID, p.ReporterID)
 	if p.OriginalEstimateHours != nil {
 		in.OriginalEstimateHours = *p.OriginalEstimateHours
+	}
+	set(&in.DebtImpact, p.DebtImpact)
+	set(&in.DebtEffort, p.DebtEffort)
+	if p.TechDebt != nil {
+		in.TechDebt = *p.TechDebt
 	}
 	if p.ReleaseID != nil {
 		in.ReleaseID = p.ReleaseID
@@ -373,6 +392,9 @@ type ItemBulkChange struct {
 	EndDate   *string
 	// OriginalEstimateHours is 0 to clear the estimates
 	OriginalEstimateHours *float64
+	// TechDebt flags or unflags the items, DebtImpact and DebtEffort rate those that are flagged, empty to clear
+	TechDebt               *bool
+	DebtImpact, DebtEffort *string
 	// CustomFields are the values to set by field ID, a nil value clearing the field. The others stay as they are.
 	CustomFields map[string]any
 	// AddLabels and RemoveLabels change the labels each item has, keeping the others
@@ -390,7 +412,8 @@ type ItemBulkChange struct {
 func (c ItemBulkChange) Edits() bool {
 	return c.StatusID != nil || c.ReleaseID != nil || c.SprintID != nil || c.AssigneeIDs != nil || c.TypeID != nil ||
 		c.PriorityID != nil || c.ParentID != nil || c.StartDate != nil || c.EndDate != nil ||
-		c.OriginalEstimateHours != nil || len(c.CustomFields) > 0 || len(c.AddLabels) > 0 || len(c.RemoveLabels) > 0
+		c.OriginalEstimateHours != nil || c.TechDebt != nil || c.DebtImpact != nil || c.DebtEffort != nil ||
+		len(c.CustomFields) > 0 || len(c.AddLabels) > 0 || len(c.RemoveLabels) > 0
 }
 
 // ItemFilter narrows a work item listing, empty values don't filter
@@ -429,6 +452,8 @@ type ItemFilter struct {
 	Stage string
 	// Flagged lists the items that are flagged
 	Flagged bool
+	// TechDebt lists the items that are tech debt
+	TechDebt bool
 	// UnmetAcceptance lists the items with acceptance criteria that aren't met
 	UnmetAcceptance bool
 	// Approval lists the requirements in this state of sign off, one of ItemApprovalStatuses
@@ -538,6 +563,9 @@ func (i *ItemInput) Normalize() error {
 		return ErrItemInvalid
 	}
 	i.OriginalEstimateHours = math.Round(i.OriginalEstimateHours*100) / 100
+	if err := i.normalizeDebt(); err != nil {
+		return ErrItemInvalid
+	}
 
 	var dates [2]time.Time
 	for index, value := range []string{i.StartDate, i.EndDate} {

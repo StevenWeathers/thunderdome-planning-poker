@@ -63,6 +63,8 @@ type IssueTarget struct {
 	Kind      string
 	SessionID string
 	RecordID  string
+	// TechDebt flags a work item made from the record as tech debt
+	TechDebt bool
 }
 
 // IssueLink is an issue made from a record of a session, as shown to those in it

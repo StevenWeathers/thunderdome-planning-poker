@@ -22,7 +22,7 @@ const (
 )
 
 // BoardFilterNames are the filters a board can have, named as the work item list's query is
-var BoardFilterNames = []string{"typeId", "priorityId", "assigneeId", "reporterId", "label", "releaseId", "flagged"}
+var BoardFilterNames = []string{"typeId", "priorityId", "assigneeId", "reporterId", "label", "releaseId", "flagged", "techDebt"}
 
 var (
 	// ErrBoardNotFound is returned when the project has no such board

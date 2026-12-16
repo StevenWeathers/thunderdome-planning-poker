@@ -240,6 +240,18 @@
     </SelectInput>
   {/if}
 
+  {#if offers('techDebt')}
+    <SelectInput
+      value={filters.techDebt}
+      aria-label={$LL.techDebt()}
+      onchange={(event: Event) => set('techDebt', (event.target as HTMLSelectElement).value)}
+      data-testid="item-filter-tech-debt"
+    >
+      <option value="">{$LL.techDebtFilterAny()}</option>
+      <option value="true">{$LL.techDebtFilterOnly()}</option>
+    </SelectInput>
+  {/if}
+
   {#if offers('unmetAcceptance')}
     <SelectInput
       value={filters.unmetAcceptance}

@@ -73,7 +73,8 @@ func (s *Service) handleCreateSessionWorkItem(session issueSession) http.Handler
 
 		userID, _ := r.Context().Value(contextKeyUserID).(string)
 		link, err := s.WorkItemDataSvc.CreateSessionWorkItem(r.Context(), body.ProjectID, userID,
-			thunderdome.IssueTarget{Kind: session.kind, SessionID: sessionID, RecordID: r.PathValue(session.recordID)},
+			thunderdome.IssueTarget{Kind: session.kind, SessionID: sessionID, RecordID: r.PathValue(session.recordID),
+				TechDebt: body.TechDebt},
 			s.Config.PathPrefix)
 		if err != nil {
 			s.workItemFailure(w, r, "create session work item "+session.routeTitle, err)
