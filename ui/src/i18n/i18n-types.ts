@@ -20517,6 +20517,19 @@ type RootTranslation = {
 	 */
 	feedbackLink: string
 	/**
+	 * C​h​a​n​g​e​ ​l​i​n​k
+	 */
+	feedbackChangeLink: string
+	/**
+	 * C​r​e​a​t​e​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	feedbackCreateWorkItem: string
+	/**
+	 * S​u​b​m​i​t​t​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	feedbackSubmittedBy: RequiredParams<'name'>
+	/**
 	 * R​e​m​o​v​e​ ​l​i​n​k
 	 */
 	feedbackUnlink: string
@@ -40837,6 +40850,18 @@ export type TranslationFunctions = {
 	 * Link
 	 */
 	feedbackLink: () => LocalizedString
+	/**
+	 * Change link
+	 */
+	feedbackChangeLink: () => LocalizedString
+	/**
+	 * Create work item
+	 */
+	feedbackCreateWorkItem: () => LocalizedString
+	/**
+	 * Submitted by {name}
+	 */
+	feedbackSubmittedBy: (arg: { name: unknown }) => LocalizedString
 	/**
 	 * Remove link
 	 */

@@ -456,6 +456,69 @@ func (s *Service) handleFeedbackPostLink() http.HandlerFunc {
 	}
 }
 
+// feedbackWorkItemResponse is the work item made for a post, and the post tied to it
+type feedbackWorkItemResponse struct {
+	Item *thunderdome.Item         `json:"item"`
+	Post *thunderdome.FeedbackPost `json:"post"`
+}
+
+// handleFeedbackPostWorkItem creates a work item for a post
+//
+//	@Summary		Create Work Item From Feedback Post
+//	@Description	creates a work item in the project and ties the post to it in one step, so that a failure leaves
+//	@Description	neither done. Takes the same body as creating an item. The post then takes the status of the item.
+//	@Description	A post that is already tied to work is refused. Project admins only.
+//	@Tags			feedback
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string			true	"the project ID"
+//	@Param			postId		path		string			true	"the post ID"
+//	@Param			item		body		itemRequestBody	true	"the new item"
+//	@Success		200			{object}	standardJsonResponse{data=feedbackWorkItemResponse}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		409			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/feedback/posts/{postId}/work-item [post]
+func (s *Service) handleFeedbackPostWorkItem() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "postId")
+		if !ok {
+			return
+		}
+		input, ok := s.itemInput(w, r)
+		if !ok {
+			return
+		}
+		ctx := r.Context()
+		userID, _ := ctx.Value(contextKeyUserID).(string)
+
+		itemID, err := s.WorkItemDataSvc.CreateItemForFeedbackPost(ctx, ids[0], ids[1], userID, input)
+		if err != nil {
+			s.workItemFailure(w, r, "create item for feedback post", err)
+			return
+		}
+		item, err := s.WorkItemDataSvc.GetItem(ctx, ids[0], itemID)
+		if err != nil {
+			s.workItemFailure(w, r, "get item for feedback post", err)
+			return
+		}
+		if err := s.FeedbackDataSvc.SyncFeedbackStatuses(ctx); err != nil {
+			s.workItemFailure(w, r, "sync feedback statuses", err)
+			return
+		}
+		post, err := s.FeedbackDataSvc.GetFeedbackPost(ctx, ids[0], ids[1])
+		if err != nil {
+			s.workItemFailure(w, r, "get feedback post", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, feedbackWorkItemResponse{Item: item, Post: post}, nil)
+	}
+}
+
 // handleFeedbackPostMerge folds a post into another
 //
 //	@Summary		Merge Feedback Posts

@@ -1052,6 +1052,7 @@ type WorkItemDataSvc interface {
 	ExportItems(ctx context.Context, projectID string, itemIDs []string) ([]*thunderdome.ExportedItem, error)
 	ExportProject(ctx context.Context, projectID string, w io.Writer) error
 	CreateItem(ctx context.Context, projectID string, userID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
+	CreateItemForFeedbackPost(ctx context.Context, projectID string, postID string, userID string, input thunderdome.ItemInput) (string, error)
 	UpdateItem(ctx context.Context, projectID string, itemID string, input thunderdome.ItemInput) (*thunderdome.Item, error)
 	PatchItem(ctx context.Context, projectID string, itemID string, patch thunderdome.ItemPatch) (*thunderdome.Item, error)
 	ChangeItems(ctx context.Context, projectID string, itemIDs []string, change thunderdome.ItemBulkChange) error
@@ -1657,6 +1658,8 @@ type FeedbackDataSvc interface {
 	ListFeedbackPosts(ctx context.Context, projectID string, filter thunderdome.FeedbackPostFilter) ([]*thunderdome.FeedbackPost, error)
 	UpdateFeedbackPost(ctx context.Context, projectID string, postID string, patch thunderdome.FeedbackPostPatch) (*thunderdome.FeedbackPost, error)
 	LinkFeedbackPost(ctx context.Context, projectID string, postID string, input thunderdome.FeedbackLinkInput) (*thunderdome.FeedbackPost, error)
+	GetFeedbackPost(ctx context.Context, projectID string, postID string) (*thunderdome.FeedbackPost, error)
+	SyncFeedbackStatuses(ctx context.Context) error
 	MergeFeedbackPost(ctx context.Context, projectID string, postID string, intoID string) (*thunderdome.FeedbackPost, error)
 	DeleteFeedbackPost(ctx context.Context, projectID string, postID string) error
 	GetItemFeedbackSummary(ctx context.Context, projectID string, itemID string) (*thunderdome.FeedbackItemSummary, error)

@@ -62180,6 +62180,101 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/feedback/posts/{postId}/work-item": {
+            "post": {
+                "description": "creates a work item in the project and ties the post to it in one step, so that a failure leaves\nneither done. Takes the same body as creating an item. The post then takes the status of the item.\nA post that is already tied to work is refused. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "Create Work Item From Feedback Post",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the post ID",
+                        "name": "postId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the new item",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.feedbackWorkItemResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/forecast": {
             "get": {
                 "description": "get how many work items are likely to be finished by a date, or when a number of items are, at 50, 70,\n85 and 95% confidence. 10,000 futures are played out by drawing days at random from the last 30, 90 or\n180, each with the items that were delivered on it, starting tomorrow. Without a date or items it is\nfor the open items. There are no levels when fewer than 5 items were delivered.",
@@ -113930,6 +114025,17 @@ const docTemplate = `{
                 "token": {
                     "type": "string",
                     "maxLength": 64
+                }
+            }
+        },
+        "http.feedbackWorkItemResponse": {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "$ref": "#/definitions/thunderdome.Item"
+                },
+                "post": {
+                    "$ref": "#/definitions/thunderdome.FeedbackPost"
                 }
             }
         },

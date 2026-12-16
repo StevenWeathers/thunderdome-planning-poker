@@ -5260,6 +5260,9 @@ const fr: Translation = {
   feedbackApprove: 'Approuver',
   feedbackReopen: 'Rouvrir',
   feedbackLink: 'Lier',
+  feedbackChangeLink: 'Changer le lien',
+  feedbackCreateWorkItem: 'Créer un élément',
+  feedbackSubmittedBy: 'Soumis par {name}',
   feedbackUnlink: 'Retirer le lien',
   feedbackLinkTitle: 'Lier au travail',
   feedbackLinkHelp:

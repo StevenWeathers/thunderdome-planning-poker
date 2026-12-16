@@ -28,6 +28,7 @@ type feedbackStub struct {
 	portal       thunderdome.FeedbackPortalInput
 	patch        thunderdome.FeedbackPostPatch
 	link         thunderdome.FeedbackLinkInput
+	item         thunderdome.ItemInput
 	mergeInt     string
 	voteAdd      int
 	voteDel      int
@@ -104,6 +105,23 @@ func (s *feedbackStub) LinkFeedbackPost(_ context.Context, _ string, _ string, i
 	s.link = in
 	return &thunderdome.FeedbackPost{}, s.err
 }
+
+func (s *feedbackStub) CreateItemForFeedbackPost(_ context.Context, _ string, _ string, _ string,
+	in thunderdome.ItemInput,
+) (string, error) {
+	s.item = in
+	return scopeItemID, s.err
+}
+
+func (s *feedbackStub) GetItem(context.Context, string, string) (*thunderdome.Item, error) {
+	return &thunderdome.Item{ID: scopeItemID}, nil
+}
+
+func (s *feedbackStub) GetFeedbackPost(context.Context, string, string) (*thunderdome.FeedbackPost, error) {
+	return &thunderdome.FeedbackPost{}, nil
+}
+
+func (s *feedbackStub) SyncFeedbackStatuses(context.Context) error { return nil }
 
 func (s *feedbackStub) MergeFeedbackPost(_ context.Context, _ string, _ string, into string,
 ) (*thunderdome.FeedbackPost, error) {
@@ -339,6 +357,21 @@ func TestFeedbackModeration(t *testing.T) {
 		{name: "links to work that is not an ID", role: "ADMIN", method: http.MethodPut,
 			path: projectBase + "/posts/" + scopeItemID + "/link", body: `{"itemId":"nope"}`, paid: true,
 			status: http.StatusBadRequest},
+		{name: "creates a work item for a post", role: "ADMIN", method: http.MethodPost,
+			path: projectBase + "/posts/" + scopeItemID + "/work-item", body: `{"title":" Build dark mode ","typeId":"` + scopeItemID + `"}`, paid: true,
+			status: http.StatusOK, check: func(t *testing.T, s *feedbackStub) { assert.Equal(t, "Build dark mode", s.item.Title) }},
+		{name: "a work item without a title", role: "ADMIN", method: http.MethodPost,
+			path: projectBase + "/posts/" + scopeItemID + "/work-item", body: `{}`, paid: true,
+			status: http.StatusBadRequest},
+		{name: "a work item for a post that has work", role: "ADMIN", method: http.MethodPost,
+			path: projectBase + "/posts/" + scopeItemID + "/work-item", body: `{"title":"a","typeId":"` + scopeItemID + `"}`, paid: true,
+			stub: feedbackStub{err: thunderdome.ErrFeedbackPostLinked}, status: http.StatusConflict},
+		{name: "a work item for a post that is not there", role: "ADMIN", method: http.MethodPost,
+			path: projectBase + "/posts/" + scopeItemID + "/work-item", body: `{"title":"a","typeId":"` + scopeItemID + `"}`, paid: true,
+			stub: feedbackStub{err: thunderdome.ErrFeedbackPostNotFound}, status: http.StatusNotFound},
+		{name: "a member can't create a work item for a post", role: "MEMBER", method: http.MethodPost,
+			path: projectBase + "/posts/" + scopeItemID + "/work-item", body: `{"title":"a","typeId":"` + scopeItemID + `"}`, paid: true,
+			status: http.StatusForbidden},
 		{name: "merges a post", role: "ADMIN", method: http.MethodPost,
 			path: projectBase + "/posts/" + scopeItemID + "/merge", body: `{"intoId":"` + scopeProjectID + `"}`, paid: true,
 			status: http.StatusOK, check: func(t *testing.T, s *feedbackStub) { assert.Equal(t, scopeProjectID, s.mergeInt) }},

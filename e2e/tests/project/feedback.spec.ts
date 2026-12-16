@@ -136,6 +136,67 @@ test.describe("Project feedback portal", { tag: ["@project"] }, () => {
     await outsider.close();
   });
 
+  test("creates a work item from a post and ties the post to it in one step", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `n${uniqueSuffix()}`;
+    const user = await seeder.createUser(`FBW ${run}`, `feedback-item-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const org = await seeder.createOrganization(`Feedback Item Org ${run}`, user.id);
+    const team = await seeder.createOrgTeam(`Feedback Item Team ${run}`, org.id);
+    await seeder.addUserToTeam(user.id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('FWI', $1, $2) RETURNING id`,
+      [`Feedback Item ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+    await pool.query(
+      `INSERT INTO thunderdome.feedback_portal (project_id, enabled, slug) VALUES ($1, true, $2)`,
+      [projectId, `acme-${run}`],
+    );
+    const title = `Export to CSV ${run}`;
+    await pool.query(
+      `INSERT INTO thunderdome.feedback_post (project_id, title, body, state, author_name, author_email)
+       VALUES ($1, $2, 'Let me export reports', 'open', 'Ana', 'ana@example.com')`,
+      [projectId, title],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const admin = new ProjectFeedbackPage(page);
+    await admin.goto(projectId);
+    await admin.page.getByTestId("feedback-tab-open").click();
+    await expect(admin.post(title).getByTestId("feedback-link-open")).toHaveText(/Link/);
+
+    // the form starts from the post, and the author's email is not copied
+    await admin.post(title).getByTestId("feedback-create-item").click();
+    await expect(page.locator("#itemTitle")).toHaveValue(title);
+    const description = page.getByRole("textbox", { name: "Description" });
+    await expect(description).toContainText("Let me export reports");
+    await expect(description).toContainText("Submitted by Ana");
+    await expect(description).not.toContainText("ana@example.com");
+    await page.getByTestId("item-save").click();
+
+    // the post now shows its item and no longer offers to create one
+    await expect(admin.post(title).getByTestId("feedback-linked-item")).toContainText(title);
+    await expect(admin.post(title).getByTestId("feedback-create-item")).toHaveCount(0);
+    await expect(admin.post(title).getByTestId("feedback-link-open")).toHaveText(/Change link/);
+    await expect(admin.post(title).getByTestId("feedback-status")).toHaveText("Planned");
+
+    const linked = await pool.query(
+      `SELECT COUNT(*)::int AS items, MAX(p.item_id::text) IS NOT NULL AS tied
+       FROM thunderdome.project_item i, thunderdome.feedback_post p
+       WHERE i.project_id = $1 AND p.project_id = $1 AND i.title = $2`,
+      [projectId, title],
+    );
+    expect(linked.rows[0]).toEqual({ items: 1, tied: true });
+  });
+
   test("a portal that requires sign in is read by anyone and posted to by accounts only", async ({
     page,
     request,

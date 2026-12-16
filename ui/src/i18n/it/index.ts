@@ -5234,6 +5234,9 @@ const it: Translation = {
   feedbackApprove: 'Approva',
   feedbackReopen: 'Riapri',
   feedbackLink: 'Collega',
+  feedbackChangeLink: 'Cambia collegamento',
+  feedbackCreateWorkItem: 'Crea elemento',
+  feedbackSubmittedBy: 'Inviato da {name}',
   feedbackUnlink: 'Rimuovi collegamento',
   feedbackLinkTitle: 'Collega al lavoro',
   feedbackLinkHelp:
