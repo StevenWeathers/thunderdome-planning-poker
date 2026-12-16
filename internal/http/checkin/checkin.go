@@ -83,31 +83,29 @@ func New(
 	}
 
 	// check-ins and kudos are written through the REST API, which holds the subscription and date checks
-	s.hub = wshub.NewHub(logger, config.Room("checkin").IgnoringClientEvents(), map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-		"checkin_create":          s.CheckinCreate,
-		"checkin_update":          s.CheckinUpdate,
-		"checkin_delete":          s.CheckinDelete,
-		"kudo_create":             s.KudoCreate,
-		"kudo_update":             s.KudoUpdate,
-		"kudo_delete":             s.KudoDelete,
-		"parking_lot_create":      s.ParkingLotCreate,
-		"parking_lot_update":      s.ParkingLotUpdate,
-		"parking_lot_status":      s.ParkingLotStatus,
-		"parking_lot_delete":      s.ParkingLotDelete,
-		"comment_create":          s.CommentCreate,
-		"comment_update":          s.CommentUpdate,
-		"comment_delete":          s.CommentDelete,
-		"comment_reaction_add":    s.CommentReactionAdd,
-		"comment_reaction_delete": s.CommentReactionDelete,
-	},
-		map[string]struct{}{},
-		nil,
-		nil,
-	)
-
-	s.hub.SetMembershipCheck(func(ctx context.Context, teamID string, userID string) bool {
-		_, err := s.TeamService.TeamUserRoleByUserID(ctx, userID, teamID)
-		return err == nil
+	s.hub = wshub.NewHub(logger, wshub.RoomType{
+		Config: config.Room("checkin").IgnoringClientEvents(),
+		Events: map[string]wshub.Handler{
+			"checkin_create":          s.CheckinCreate,
+			"checkin_update":          s.CheckinUpdate,
+			"checkin_delete":          s.CheckinDelete,
+			"kudo_create":             s.KudoCreate,
+			"kudo_update":             s.KudoUpdate,
+			"kudo_delete":             s.KudoDelete,
+			"parking_lot_create":      s.ParkingLotCreate,
+			"parking_lot_update":      s.ParkingLotUpdate,
+			"parking_lot_status":      s.ParkingLotStatus,
+			"parking_lot_delete":      s.ParkingLotDelete,
+			"comment_create":          s.CommentCreate,
+			"comment_update":          s.CommentUpdate,
+			"comment_delete":          s.CommentDelete,
+			"comment_reaction_add":    s.CommentReactionAdd,
+			"comment_reaction_delete": s.CommentReactionDelete,
+		},
+		Membership: func(ctx context.Context, teamID string, userID string) bool {
+			_, err := s.TeamService.TeamUserRoleByUserID(ctx, userID, teamID)
+			return err == nil
+		},
 	})
 
 	go s.hub.Run()

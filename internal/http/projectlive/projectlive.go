@@ -88,20 +88,17 @@ func New(
 	}
 
 	// changes are written through the REST API, the socket tells what changed and who is dragging what
-	s.hub = wshub.NewHub(logger, config.Room("projectlive").ReportingEventErrors(), map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-		"dragging_item": s.DraggingItem,
-	},
-		map[string]struct{}{},
-		nil,
-		s.RetreatUser,
-	)
+	s.hub = wshub.NewHub(logger, wshub.RoomType{
+		Config:      config.Room("projectlive").ReportingEventErrors(),
+		Events:      map[string]wshub.Handler{"dragging_item": s.DraggingItem},
+		RetreatUser: s.RetreatUser,
+		Membership: func(ctx context.Context, projectID string, userID string) bool {
+			member, _, err := s.projectService.IsUserProjectMember(ctx, userID, projectID)
+			return err == nil && member
+		},
+	})
 
 	s.claims = s.hub.Claims()
-
-	s.hub.SetMembershipCheck(func(ctx context.Context, projectID string, userID string) bool {
-		member, _, err := s.projectService.IsUserProjectMember(ctx, userID, projectID)
-		return err == nil && member
-	})
 
 	go s.hub.Run()
 

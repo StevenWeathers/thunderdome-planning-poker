@@ -104,29 +104,32 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
 	}
 
-	pokerSvc := poker.New(poker.Config{Transport: transport}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.PokerDataSvc)
+	pokerSvc := poker.New(poker.Config{
+		Transport: transport, RequireParticipant: a.sessionParticipantCheck(thunderdome.SessionTypePoker),
+	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.PokerDataSvc)
 	if a.Config.FeatureProject {
 		pokerSvc.EnableWorkItems(a.WorkItemDataSvc, a.workItemURL)
 	}
-	retroSvc := retro.New(retro.Config{Transport: transport, SubscriptionsEnabled: a.Config.SubscriptionsEnabled}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc,
+	retroSvc := retro.New(retro.Config{
+		Transport: transport, SubscriptionsEnabled: a.Config.SubscriptionsEnabled,
+		RequireParticipant: a.sessionParticipantCheck(thunderdome.SessionTypeRetro),
+	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc,
 		a.RetroDataSvc, a.RetroTemplateDataSvc, a.Email)
 	storyboardSvc := storyboard.New(storyboard.Config{
 		Transport:            transport,
 		SubscriptionsEnabled: a.Config.SubscriptionsEnabled,
 		HistoryDays:          a.Config.StoryboardHistoryDays,
+		RequireParticipant:   a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard),
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.StoryboardDataSvc)
 	checkinSvc := checkin.New(checkin.Config{Transport: transport}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
 
 	projectLiveSvc := projectlive.New(projectlive.Config{Transport: transport}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.ProjectDataSvc)
 
-	pokerSvc.Hub().RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
 	if a.IntegrationSvc != nil {
 		pokerSvc.EnableEstimatePush(a.IntegrationSvc)
 		// jobs that copy images change stories in the background
 		a.IntegrationSvc.SetStoriesNotifier(pokerSvc.BroadcastStories)
 	}
-	retroSvc.Hub().RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
-	storyboardSvc.Hub().RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
 	if a.Config.FeatureStoryboard {
 		pokerSvc.EnableStoryboardEstimates(a.StoryboardDataSvc, storyboardSvc.StoryPointsChanged)
 	}

@@ -41,14 +41,14 @@ func newNodeWith(t *testing.T, bus Bus, config Config, handlers map[string]func(
 	t.Helper()
 
 	n := &node{}
-	n.hub = NewHub(otelzap.New(zap.NewNop()), config, handlers, nil, nil, func(_ string, userID string) string {
+	n.hub = NewHub(otelzap.New(zap.NewNop()), RoomType{Config: config, Events: handlers, RetreatUser: func(_ string, userID string) string {
 		n.mu.Lock()
 		defer n.mu.Unlock()
 		n.retreated = append(n.retreated, userID)
 
 		return "[]"
-	})
-	n.hub.SetBus(bus)
+	}})
+	n.hub.bus = bus
 	// quick enough to see a node go quiet, and slow enough not to get in the way
 	n.hub.presenceRefresh = 50 * time.Millisecond
 	go n.hub.Run()
@@ -172,7 +172,7 @@ func TestRevocationReachesEveryNode(t *testing.T) {
 		bus := NewMemoryBus()
 		a, b := newNode(t, bus, nil), newNode(t, bus, nil)
 		for _, n := range []*node{a, b} {
-			n.hub.SetMembershipCheck(func(_ context.Context, _ string, userID string) bool { return userID != "removed" })
+			n.hub.membershipCheck = (func(_ context.Context, _ string, userID string) bool { return userID != "removed" })
 		}
 		onA, onB, kept := a.join("room1", "removed"), b.join("room1", "removed"), b.join("room1", "kept")
 
@@ -364,13 +364,13 @@ func TestInvalidationReachesOtherNodesInOrder(t *testing.T) {
 	a, b := newNode(t, bus, nil), newNode(t, bus, nil)
 	var mu sync.Mutex
 	var got []string
-	b.hub.OnInvalidate(func(roomID string, key string) {
+	b.hub.invalidated = (func(roomID string, key string) {
 		mu.Lock()
 		defer mu.Unlock()
 		got = append(got, roomID+"/"+key)
 	})
 	var own []string
-	a.hub.OnInvalidate(func(roomID string, key string) { own = append(own, roomID+"/"+key) })
+	a.hub.invalidated = (func(roomID string, key string) { own = append(own, roomID+"/"+key) })
 	a.join("room1", "ann")
 	sub := b.join("room1", "bob")
 	require.Eventually(t, func() bool { return subscribed(bus, "poker", "room1") }, 2*time.Second, 5*time.Millisecond)
@@ -394,7 +394,7 @@ func TestAHubTakesItsBusAndClaimsFromTheCluster(t *testing.T) {
 		return store
 	}}
 
-	hub := NewHub(otelzap.New(zap.NewNop()), Config{Namespace: "retro", Cluster: cluster}, nil, nil, nil, nil)
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{Namespace: "retro", Cluster: cluster}})
 
 	assert.Same(t, bus, hub.bus)
 	assert.Same(t, store, hub.Claims())
@@ -403,6 +403,6 @@ func TestAHubTakesItsBusAndClaimsFromTheCluster(t *testing.T) {
 	assert.NoError(t, (*Cluster)(nil).Ping(context.Background()))
 	assert.NoError(t, (*Cluster)(nil).Close())
 
-	own := NewHub(otelzap.New(zap.NewNop()), Config{Namespace: "retro"}, nil, nil, nil, nil)
+	own := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{Namespace: "retro"}})
 	assert.NotSame(t, bus, own.bus, "without a cluster a hub keeps its own bus")
 }

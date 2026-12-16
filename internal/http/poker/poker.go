@@ -14,6 +14,8 @@ import (
 
 type Config struct {
 	wshub.Transport
+	// RequireParticipant limits users the check rejects to watching, nobody is limited when it is nil
+	RequireParticipant func(ctx context.Context, roomID string, userID string) error
 }
 
 type PokerDataSvc interface {
@@ -131,37 +133,39 @@ func New(
 		PokerService:          pokerDataService,
 	}
 
-	s.hub = wshub.NewHub(logger, config.Room("poker"), map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-		"jab_warrior":            s.UserNudge,
-		"vote":                   s.UserVote,
-		"retract_vote":           s.UserVoteRetract,
-		"end_voting":             s.StoryVoteEnd,
-		"extend_vote_time":       s.VoteTimeExtend,
-		"vote_time_ran_out":      s.VoteTimeout,
-		"start_async_voting":     s.AsyncVotingStart,
-		"end_async_voting":       s.AsyncVotingEnd,
-		"update_voting_deadline": s.VotingDeadlineUpdate,
-		"add_plan":               s.StoryAdd,
-		"add_work_items":         s.StoryAddFromWorkItems,
-		"revise_plan":            s.StoryRevise,
-		"story_notes":            s.StoryNotes,
-		"story_rationale":        s.StoryRationale,
-		"story_needs_info":       s.StoryNeedsInfo,
-		"burn_plan":              s.StoryDelete,
-		"story_arrange":          s.StoryArrange,
-		"activate_plan":          s.StoryActivate,
-		"skip_plan":              s.StorySkip,
-		"finalize_plan":          s.StoryFinalize,
-		"promote_leader":         s.UserPromote,
-		"demote_leader":          s.UserDemote,
-		"become_leader":          s.UserPromoteSelf,
-		"spectator_toggle":       s.UserSpectatorToggle,
-		"revise_battle":          s.Revise,
-		"end_game":               s.EndGame,
-		"concede_battle":         s.Delete,
-		"abandon_battle":         s.Abandon,
-	},
-		map[string]struct{}{
+	s.hub = wshub.NewHub(logger, wshub.RoomType{
+		Config: config.Room("poker"),
+		Events: map[string]wshub.Handler{
+			"jab_warrior":            s.UserNudge,
+			"vote":                   s.UserVote,
+			"retract_vote":           s.UserVoteRetract,
+			"end_voting":             s.StoryVoteEnd,
+			"extend_vote_time":       s.VoteTimeExtend,
+			"vote_time_ran_out":      s.VoteTimeout,
+			"start_async_voting":     s.AsyncVotingStart,
+			"end_async_voting":       s.AsyncVotingEnd,
+			"update_voting_deadline": s.VotingDeadlineUpdate,
+			"add_plan":               s.StoryAdd,
+			"add_work_items":         s.StoryAddFromWorkItems,
+			"revise_plan":            s.StoryRevise,
+			"story_notes":            s.StoryNotes,
+			"story_rationale":        s.StoryRationale,
+			"story_needs_info":       s.StoryNeedsInfo,
+			"burn_plan":              s.StoryDelete,
+			"story_arrange":          s.StoryArrange,
+			"activate_plan":          s.StoryActivate,
+			"skip_plan":              s.StorySkip,
+			"finalize_plan":          s.StoryFinalize,
+			"promote_leader":         s.UserPromote,
+			"demote_leader":          s.UserDemote,
+			"become_leader":          s.UserPromoteSelf,
+			"spectator_toggle":       s.UserSpectatorToggle,
+			"revise_battle":          s.Revise,
+			"end_game":               s.EndGame,
+			"concede_battle":         s.Delete,
+			"abandon_battle":         s.Abandon,
+		},
+		FacilitatorOnly: map[string]struct{}{
 			"add_plan":               {},
 			"add_work_items":         {},
 			"revise_plan":            {},
@@ -186,9 +190,10 @@ func New(
 			"end_game":               {},
 			"concede_battle":         {},
 		},
-		s.PokerService.ConfirmFacilitator,
-		s.RetreatUser,
-	)
+		ConfirmFacilitator: s.PokerService.ConfirmFacilitator,
+		RetreatUser:        s.RetreatUser,
+		RequireParticipant: config.RequireParticipant,
+	})
 
 	go s.hub.Run()
 

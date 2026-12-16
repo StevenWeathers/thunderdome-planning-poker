@@ -12,6 +12,8 @@ import (
 
 type Config struct {
 	wshub.Transport
+	// RequireParticipant limits users the check rejects to watching, nobody is limited when it is nil
+	RequireParticipant func(ctx context.Context, roomID string, userID string) error
 
 	// Whether team and organization persona templates and estimation scales require a subscription
 	SubscriptionsEnabled bool
@@ -244,8 +246,10 @@ func New(
 		handlers[eventType] = sb.withHistory(eventType, handler)
 	}
 
-	sb.hub = wshub.NewHub(logger, config.Room("storyboard").ReportingEventErrors(), handlers,
-		map[string]struct{}{
+	sb.hub = wshub.NewHub(logger, wshub.RoomType{
+		Config: config.Room("storyboard").ReportingEventErrors(),
+		Events: handlers,
+		FacilitatorOnly: map[string]struct{}{
 			"facilitator_add":       {},
 			"facilitator_remove":    {},
 			"edit_storyboard":       {},
@@ -264,15 +268,16 @@ func New(
 			"end_dot_voting":        {},
 			"share_view":            {},
 		},
-		sb.StoryboardService.ConfirmStoryboardFacilitator,
-		sb.RetreatUser,
-	)
+		ConfirmFacilitator: sb.StoryboardService.ConfirmStoryboardFacilitator,
+		RetreatUser:        sb.RetreatUser,
+		RequireParticipant: config.RequireParticipant,
+		Redact:             sb.redact,
+		Guard:              sb.guardEvent,
+		// another node changed the workshop, so what is remembered of it is read again when next needed
+		Invalidated: func(roomID string, _ string) { sb.forget(roomID) },
+	})
 
 	sb.claims = sb.hub.Claims()
-	sb.hub.SetRedactor(sb.redact)
-	// another node changed the workshop, so what is remembered of it is read again when next needed
-	sb.hub.OnInvalidate(func(roomID string, _ string) { sb.forget(roomID) })
-	sb.hub.SetEventGuard(sb.guardEvent)
 
 	go sb.hub.Run()
 

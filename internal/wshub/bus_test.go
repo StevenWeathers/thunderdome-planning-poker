@@ -73,8 +73,8 @@ type testNode struct {
 
 func newTestNode(t *testing.T, bus Bus, room string) *testNode {
 	t.Helper()
-	hub := NewHub(otelzap.New(zap.NewNop()), Config{Namespace: "poker"}, nil, nil, nil, nil)
-	hub.SetBus(bus)
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{Namespace: "poker"}})
+	hub.bus = bus
 	go hub.Run()
 
 	conn := Connection{send: make(chan []byte, 8)}

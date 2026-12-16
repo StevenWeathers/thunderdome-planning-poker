@@ -12,6 +12,8 @@ import (
 
 type Config struct {
 	wshub.Transport
+	// RequireParticipant limits users the check rejects to watching, nobody is limited when it is nil
+	RequireParticipant func(ctx context.Context, roomID string, userID string) error
 
 	// Whether team and organization features require a subscription
 	SubscriptionsEnabled bool
@@ -129,61 +131,64 @@ func New(
 		EmailService:          emailService,
 	}
 
-	s.hub = wshub.NewHub(logger, config.Room("retro").ReportingEventErrors(), map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-		"create_item":                  s.CreateItem,
-		"update_item":                  s.UpdateItem,
-		"user_ready":                   s.UserMarkReady,
-		"user_unready":                 s.UserUnMarkReady,
-		"group_item":                   s.GroupItem,
-		"merge_groups":                 s.MergeGroups,
-		"ungroup":                      s.Ungroup,
-		"item_drag_start":              s.ItemDragStart,
-		"item_drag_end":                s.ItemDragEnd,
-		"group_edit_start":             s.GroupEditStart,
-		"group_edit_end":               s.GroupEditEnd,
-		"group_name_change":            s.GroupNameChange,
-		"group_vote":                   s.GroupUserVote,
-		"group_vote_subtract":          s.GroupUserSubtractVote,
-		"delete_item":                  s.DeleteItem,
-		"item_comment_add":             s.ItemCommentAdd,
-		"item_comment_edit":            s.ItemCommentEdit,
-		"item_comment_delete":          s.ItemCommentDelete,
-		"item_comment_reaction_add":    s.ItemCommentReactionAdd,
-		"item_comment_reaction_delete": s.ItemCommentReactionDelete,
-		"item_reaction_add":            s.ItemReactionAdd,
-		"item_reaction_delete":         s.ItemReactionDelete,
-		"item_tag_add":                 s.ItemTagAdd,
-		"item_tag_remove":              s.ItemTagRemove,
-		"create_action":                s.CreateAction,
-		"update_action":                s.UpdateAction,
-		"delete_action":                s.DeleteAction,
-		"action_assignee_add":          s.ActionAddAssignee,
-		"action_assignee_remove":       s.ActionRemoveAssignee,
-		"actions_refresh":              s.ActionsRefresh,
-		"advance_phase":                s.AdvancePhase,
-		"phase_time_ran_out":           s.PhaseTimeout,
-		"phase_time_extend":            s.PhaseTimeExtend,
-		"focus_group":                  s.FocusGroup,
-		"roti_submit":                  s.SubmitRoti,
-		"icebreaker_show":              s.ShowIcebreaker,
-		"group_discussed":              s.GroupDiscussed,
-		"phase_all_ready":              s.PhaseAllReady,
-		"add_facilitator":              s.FacilitatorAdd,
-		"remove_facilitator":           s.FacilitatorRemove,
-		"self_facilitator":             s.FacilitatorSelf,
-		"edit_retro":                   s.EditRetro,
-		"concede_retro":                s.Delete,
-		"abandon_retro":                s.Abandon,
-	},
-		facilitatorOnlyEvents(),
-		s.RetroService.RetroConfirmFacilitator,
-		s.RetreatUser,
-	)
+	s.hub = wshub.NewHub(logger, wshub.RoomType{
+		Config: config.Room("retro").ReportingEventErrors(),
+		Events: map[string]wshub.Handler{
+			"create_item":                  s.CreateItem,
+			"update_item":                  s.UpdateItem,
+			"user_ready":                   s.UserMarkReady,
+			"user_unready":                 s.UserUnMarkReady,
+			"group_item":                   s.GroupItem,
+			"merge_groups":                 s.MergeGroups,
+			"ungroup":                      s.Ungroup,
+			"item_drag_start":              s.ItemDragStart,
+			"item_drag_end":                s.ItemDragEnd,
+			"group_edit_start":             s.GroupEditStart,
+			"group_edit_end":               s.GroupEditEnd,
+			"group_name_change":            s.GroupNameChange,
+			"group_vote":                   s.GroupUserVote,
+			"group_vote_subtract":          s.GroupUserSubtractVote,
+			"delete_item":                  s.DeleteItem,
+			"item_comment_add":             s.ItemCommentAdd,
+			"item_comment_edit":            s.ItemCommentEdit,
+			"item_comment_delete":          s.ItemCommentDelete,
+			"item_comment_reaction_add":    s.ItemCommentReactionAdd,
+			"item_comment_reaction_delete": s.ItemCommentReactionDelete,
+			"item_reaction_add":            s.ItemReactionAdd,
+			"item_reaction_delete":         s.ItemReactionDelete,
+			"item_tag_add":                 s.ItemTagAdd,
+			"item_tag_remove":              s.ItemTagRemove,
+			"create_action":                s.CreateAction,
+			"update_action":                s.UpdateAction,
+			"delete_action":                s.DeleteAction,
+			"action_assignee_add":          s.ActionAddAssignee,
+			"action_assignee_remove":       s.ActionRemoveAssignee,
+			"actions_refresh":              s.ActionsRefresh,
+			"advance_phase":                s.AdvancePhase,
+			"phase_time_ran_out":           s.PhaseTimeout,
+			"phase_time_extend":            s.PhaseTimeExtend,
+			"focus_group":                  s.FocusGroup,
+			"roti_submit":                  s.SubmitRoti,
+			"icebreaker_show":              s.ShowIcebreaker,
+			"group_discussed":              s.GroupDiscussed,
+			"phase_all_ready":              s.PhaseAllReady,
+			"add_facilitator":              s.FacilitatorAdd,
+			"remove_facilitator":           s.FacilitatorRemove,
+			"self_facilitator":             s.FacilitatorSelf,
+			"edit_retro":                   s.EditRetro,
+			"concede_retro":                s.Delete,
+			"abandon_retro":                s.Abandon,
+		},
+		FacilitatorOnly:    facilitatorOnlyEvents(),
+		ConfirmFacilitator: s.RetroService.RetroConfirmFacilitator,
+		RetreatUser:        s.RetreatUser,
+		RequireParticipant: config.RequireParticipant,
+		Redact:             s.redact,
+		// another node changed what the retro is shown as, so what is remembered of it is read again when next needed
+		Invalidated: func(roomID string, _ string) { s.views.forget(roomID) },
+	})
 
 	s.claims = s.hub.Claims()
-	s.hub.SetRedactor(s.redact)
-	// another node changed what the retro is shown as, so what is remembered of it is read again when next needed
-	s.hub.OnInvalidate(func(roomID string, _ string) { s.views.forget(roomID) })
 
 	go s.hub.Run()
 
