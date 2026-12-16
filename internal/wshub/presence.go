@@ -220,6 +220,7 @@ func (h *Hub) publish(e Envelope) {
 	ctx, cancel := context.WithTimeout(context.Background(), publishTimeout)
 	defer cancel()
 	if err := h.bus.Publish(ctx, e); err != nil {
+		publishErrors.Add(1)
 		h.logError("publish error", err, e.Room)
 	}
 }

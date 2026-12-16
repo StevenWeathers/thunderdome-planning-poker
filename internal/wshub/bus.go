@@ -148,6 +148,16 @@ func (h *Hub) Invalidate(roomID string, key string) {
 		Data:      []byte(key),
 	})
 	if err != nil {
+		publishErrors.Add(1)
 		h.logError("publish invalidation error", err, roomID)
 	}
+}
+
+// newBus is the bus a hub starts with: the cluster's, or one of its own that reaches no other node
+func newBus(config Config) Bus {
+	if config.Cluster != nil && config.Cluster.Bus != nil {
+		return config.Cluster.Bus
+	}
+
+	return NewMemoryBus()
 }

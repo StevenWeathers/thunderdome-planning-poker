@@ -130,6 +130,9 @@ func newClaimStore(config Config) ClaimStore {
 	if config.Claims != nil {
 		return config.Claims
 	}
+	if config.Cluster != nil && config.Cluster.Claims != nil {
+		return config.Cluster.Claims(config.Namespace)
+	}
 
 	return NewClaims()
 }

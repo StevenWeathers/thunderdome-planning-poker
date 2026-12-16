@@ -384,3 +384,25 @@ func TestInvalidationReachesOtherNodesInOrder(t *testing.T) {
 	assert.Equal(t, "phase_updated", next(t, sub).Type)
 	assert.Empty(t, own, "the node that changed it already knows")
 }
+
+func TestAHubTakesItsBusAndClaimsFromTheCluster(t *testing.T) {
+	bus := NewMemoryBus()
+	var asked []string
+	store := NewClaims()
+	cluster := &Cluster{Bus: bus, Claims: func(namespace string) ClaimStore {
+		asked = append(asked, namespace)
+		return store
+	}}
+
+	hub := NewHub(otelzap.New(zap.NewNop()), Config{Namespace: "retro", Cluster: cluster}, nil, nil, nil, nil)
+
+	assert.Same(t, bus, hub.bus)
+	assert.Same(t, store, hub.Claims())
+	assert.Equal(t, []string{"retro"}, asked)
+	assert.NoError(t, cluster.Ping(context.Background()))
+	assert.NoError(t, (*Cluster)(nil).Ping(context.Background()))
+	assert.NoError(t, (*Cluster)(nil).Close())
+
+	own := NewHub(otelzap.New(zap.NewNop()), Config{Namespace: "retro"}, nil, nil, nil, nil)
+	assert.NotSame(t, bus, own.bus, "without a cluster a hub keeps its own bus")
+}

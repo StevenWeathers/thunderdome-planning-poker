@@ -2,6 +2,10 @@ app:
   name: app
   group: app
   replicaCount: 1
+  # probes turns on the liveness and readiness checks of the Thunderdome image, pathPrefix is its PATH_PREFIX
+  probes:
+    enabled: false
+    pathPrefix: ""
   ports:
     - name: default
       port: 8080

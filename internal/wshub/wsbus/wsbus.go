@@ -1,0 +1,73 @@
+// Package wsbus makes the cluster of a node from its configuration, choosing the driver of the websocket bus.
+package wsbus
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"strings"
+
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wsclaim"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/natsbus"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/pgbus"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/redisbus"
+)
+
+// The drivers of the websocket bus
+const (
+	// DriverMemory keeps rooms in the process, so there can be only one instance
+	DriverMemory = "memory"
+	// DriverPostgres uses LISTEN/NOTIFY of the database the app already needs
+	DriverPostgres = "postgres"
+	DriverNATS     = "nats"
+	DriverRedis    = "redis"
+)
+
+// Config chooses the driver and holds the settings of each
+type Config struct {
+	// Driver is one of the Driver constants, memory when empty
+	Driver string
+	// PostgresDSN is what the postgres driver's listening connection connects with, the app's own database when empty.
+	// It must reach PostgreSQL directly and not through PgBouncer in transaction pooling mode.
+	PostgresDSN string
+	NATS        natsbus.Config
+	Redis       redisbus.Config
+}
+
+// New connects the bus the configuration names, and returns the cluster the hubs share. It returns none for the memory
+// driver. db is where the claims of every driver but memory are kept, and dsn is how to reach it directly.
+func New(ctx context.Context, config Config, db *sql.DB, dsn string, logger *otelzap.Logger) (*wshub.Cluster, error) {
+	driver := strings.ToLower(strings.TrimSpace(config.Driver))
+
+	var bus wshub.Bus
+	var err error
+	switch driver {
+	case "", DriverMemory:
+		return nil, nil
+	case DriverPostgres:
+		if config.PostgresDSN != "" {
+			dsn = config.PostgresDSN
+		}
+		bus, err = pgbus.New(ctx, dsn, db, logger)
+	case DriverNATS:
+		bus, err = natsbus.New(config.NATS, logger)
+	case DriverRedis:
+		bus, err = redisbus.New(ctx, config.Redis, logger)
+	default:
+		return nil, fmt.Errorf("ws.bus.driver %q is not one of memory, postgres, nats and redis", config.Driver)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("websocket bus %s: %w", driver, err)
+	}
+
+	return &wshub.Cluster{
+		Bus: bus,
+		// claims have to be seen by every node, whichever the bus
+		Claims: func(namespace string) wshub.ClaimStore {
+			return &wsclaim.Service{DB: db, Logger: logger, Namespace: namespace}
+		},
+	}, nil
+}

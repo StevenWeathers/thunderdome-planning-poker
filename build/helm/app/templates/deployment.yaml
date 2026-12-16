@@ -35,3 +35,19 @@ spec:
                   name: thunderdome-secrets
                   key: {{ .key}}
             {{- end}}
+          {{- if .Values.app.probes }}
+          {{- if .Values.app.probes.enabled }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.app.probes.pathPrefix | default "" }}/healthz
+              port: {{ (index .Values.app.ports 0).targetPort }}
+            periodSeconds: 10
+          # not ready while the websocket bus is down, so traffic goes to instances that can reach the others
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.app.probes.pathPrefix | default "" }}/readyz
+              port: {{ (index .Values.app.ports 0).targetPort }}
+            periodSeconds: 5
+            failureThreshold: 2
+          {{- end }}
+          {{- end }}

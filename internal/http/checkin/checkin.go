@@ -10,6 +10,8 @@ import (
 )
 
 type Config struct {
+	// Cluster shares rooms and claims with other nodes, none keeps them in this process
+	Cluster *wshub.Cluster
 	// Time allowed to write a message to the peer.
 	WriteWaitSec int
 
@@ -96,6 +98,7 @@ func New(
 	}
 
 	s.hub = wshub.NewHub(logger, wshub.Config{
+		Cluster:            config.Cluster,
 		AppDomain:          config.AppDomain,
 		WebsocketSubdomain: config.WebsocketSubdomain,
 		WriteWaitSec:       config.WriteWaitSec,

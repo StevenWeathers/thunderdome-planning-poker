@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	_ "embed"
+	"fmt"
 	gonet "net"
 	"time"
 
@@ -25,6 +26,9 @@ import (
 	trelloProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/trello"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/natsbus"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/redisbus"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/wsbus"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
 
@@ -239,6 +243,33 @@ func serve(embedUseOS bool) {
 		DefaultEstimationScale: c.Config.AllowedPointValues,
 	}, logger, true)
 
+	// how this instance shares websocket rooms with the others, started before anything can connect to one
+	wsCluster, wsBusErr := wsbus.New(context.Background(), wsbus.Config{
+		Driver:      c.Ws.Bus.Driver,
+		PostgresDSN: c.Ws.Bus.Postgres.Dsn,
+		NATS: natsbus.Config{
+			URLs: c.Ws.Bus.Nats.Urls, Prefix: c.Ws.Bus.Nats.Prefix, Name: c.Ws.Bus.Nats.Name, Token: c.Ws.Bus.Nats.Token,
+			User: c.Ws.Bus.Nats.User, Password: c.Ws.Bus.Nats.Password, CredsFile: c.Ws.Bus.Nats.CredsFile,
+			NKeySeedFile: c.Ws.Bus.Nats.NkeySeedFile, TLS: c.Ws.Bus.Nats.Tls, CAFile: c.Ws.Bus.Nats.CaFile,
+			CertFile: c.Ws.Bus.Nats.CertFile, KeyFile: c.Ws.Bus.Nats.KeyFile,
+		},
+		Redis: redisbus.Config{
+			URL: c.Ws.Bus.Redis.Url,
+			Sentinel: redisbus.Sentinel{
+				MasterName: c.Ws.Bus.Redis.SentinelMasterName, Addrs: c.Ws.Bus.Redis.SentinelAddrs,
+				Password: c.Ws.Bus.Redis.SentinelPassword,
+			},
+			ClusterAddrs: c.Ws.Bus.Redis.ClusterAddrs, Prefix: c.Ws.Bus.Redis.Prefix, Username: c.Ws.Bus.Redis.Username,
+			Password: c.Ws.Bus.Redis.Password, DB: c.Ws.Bus.Redis.Db, TLS: c.Ws.Bus.Redis.Tls, CAFile: c.Ws.Bus.Redis.CaFile,
+			CertFile: c.Ws.Bus.Redis.CertFile, KeyFile: c.Ws.Bus.Redis.KeyFile,
+		},
+	}, d.DB, fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
+		c.Db.Host, c.Db.Port, c.Db.User, c.Db.Pass, c.Db.Name, c.Db.Sslmode), logger)
+	if wsBusErr != nil {
+		logger.Fatal("invalid websocket bus", zap.Error(wsBusErr))
+	}
+	logger.Info("websocket bus", zap.String("driver", c.Ws.Bus.Driver), zap.Bool("shared", wsCluster != nil))
+
 	userService := &user.Service{DB: d.DB, Logger: logger, Storage: blobs}
 	orgSSOEnabled := c.OrgSSOEnabled()
 	apkService := &apikey.Service{DB: d.DB, Logger: logger, OrgSSOEnabled: orgSSOEnabled}
@@ -376,6 +407,7 @@ func serve(embedUseOS bool) {
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs, AppURL: appURL,
 	}
 	h := http.New(http.Service{
+		WsCluster:          wsCluster,
 		WebAuthn:           passkeyAuth,
 		PasskeyLoginSealer: passkeyLoginSealer,
 		Config: &http.Config{

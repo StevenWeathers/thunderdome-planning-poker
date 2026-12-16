@@ -18,6 +18,8 @@ type Config struct {
 	Subscription thunderdome.SubscriptionConfig
 	// Storage says where the bytes of files such as images are kept
 	Storage storage.Config
+	// Ws is the websocket bus, which lets several instances share rooms
+	Ws Ws
 }
 
 // Http is the application HTTP server configuration
@@ -267,4 +269,60 @@ type AuthLdap struct {
 	Filter   string
 	MailAttr string `mapstructure:"mail_attr"`
 	CnAttr   string `mapstructure:"cn_attr"`
+}
+
+// Ws is the websocket settings beyond those of the HTTP server
+type Ws struct {
+	Bus WsBus
+}
+
+// WsBus is how instances share websocket rooms. The default, memory, keeps them in the process, so there can be only one.
+type WsBus struct {
+	// Driver is memory, postgres, nats or redis
+	Driver   string
+	Postgres WsBusPostgres
+	Nats     WsBusNats
+	Redis    WsBusRedis
+}
+
+// WsBusPostgres is the postgres driver, which needs the database only
+type WsBusPostgres struct {
+	// Dsn is how the listening connection reaches the database when it can't be as the app does, which is through
+	// PgBouncer in transaction pooling mode
+	Dsn string
+}
+
+// WsBusNats is the nats driver
+type WsBusNats struct {
+	// Urls are the servers, separated by commas
+	Urls         string
+	Prefix       string
+	Name         string
+	Token        string
+	User         string
+	Password     string
+	CredsFile    string `mapstructure:"creds_file"`
+	NkeySeedFile string `mapstructure:"nkey_seed_file"`
+	Tls          bool
+	CaFile       string `mapstructure:"ca_file"`
+	CertFile     string `mapstructure:"cert_file"`
+	KeyFile      string `mapstructure:"key_file"`
+}
+
+// WsBusRedis is the redis driver, for Redis and Valkey
+type WsBusRedis struct {
+	// Url is a single server, redis:// or rediss://. Use it, or Sentinel, or ClusterAddrs.
+	Url                string
+	SentinelMasterName string   `mapstructure:"sentinel_master_name"`
+	SentinelAddrs      []string `mapstructure:"sentinel_addrs"`
+	SentinelPassword   string   `mapstructure:"sentinel_password"`
+	ClusterAddrs       []string `mapstructure:"cluster_addrs"`
+	Prefix             string
+	Username           string
+	Password           string
+	Db                 int
+	Tls                bool
+	CaFile             string `mapstructure:"ca_file"`
+	CertFile           string `mapstructure:"cert_file"`
+	KeyFile            string `mapstructure:"key_file"`
 }

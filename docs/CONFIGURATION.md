@@ -33,6 +33,7 @@ located in one of:
 - [Open Telemetry Tracing](#open-telemetry-tracing)
 - [File storage](#file-storage)
   - [Moving images](#moving-images)
+- [Running more than one instance](#running-more-than-one-instance)
 - [Optional configuration items](#optional-configuration-items)
   - [Outbound webhooks](#outbound-webhooks)
   - [MCP server](#mcp-server)
@@ -638,6 +639,71 @@ It doesn't need `feature.project`.
 - **Only who attached a file, or a facilitator of the storyboard, can remove it.** Removing a story or a storyboard
   removes its files in the background, about an hour later.
 - **`migrate-images` moves them too,** between a directory and a bucket.
+
+## Running more than one instance
+
+Games, retros, storyboards, check-ins and the live views of projects and wikis keep their open rooms in the memory of
+the instance that people connected to, so by default there can be only one instance. A websocket bus lets several share
+their rooms: what happens in a room on one instance reaches the people connected to the others. It is free, and the
+`postgres` driver needs nothing beyond the database the app already uses. See
+[Running more than one instance](INSTALLATION.md#running-more-than-one-instance) for choosing a driver.
+
+| Option                          | Environment Variable           | Description                                                                                                         | Default |
+|---------------------------------|--------------------------------|---------------------------------------------------------------------------------------------------------------------|---------|
+| `ws.bus.driver`                 | WS_BUS_DRIVER                  | `memory`, `postgres`, `nats` or `redis` (Valkey too). `memory` keeps rooms in the instance, for one instance only    | memory  |
+| `ws.bus.postgres.dsn`           | WS_BUS_POSTGRES_DSN            | How the listening connection reaches PostgreSQL, when that can't be as the app does. See the pooling note below        |         |
+| `ws.bus.nats.urls`              | WS_BUS_NATS_URLS               | The servers, separated by commas, such as `nats://nats-1:4222,nats://nats-2:4222`                                     |         |
+| `ws.bus.nats.prefix`            | WS_BUS_NATS_PREFIX             | What every subject starts with, to share a server with something else                                                | thunderdome.ws |
+| `ws.bus.nats.name`              | WS_BUS_NATS_NAME               | The name of the connection in the server's monitoring                                                                 | thunderdome |
+| `ws.bus.nats.token`             | WS_BUS_NATS_TOKEN              | Signs in with a token. Use one of token, user and password, creds file and NKey seed file                             |         |
+| `ws.bus.nats.user`, `.password` | WS_BUS_NATS_USER, WS_BUS_NATS_PASSWORD | Signs in with a user and password                                                                            |         |
+| `ws.bus.nats.creds_file`        | WS_BUS_NATS_CREDS_FILE         | A NATS credentials file, which holds a JWT and a seed                                                                 |         |
+| `ws.bus.nats.nkey_seed_file`    | WS_BUS_NATS_NKEY_SEED_FILE     | A file holding an NKey seed                                                                                           |         |
+| `ws.bus.nats.tls`               | WS_BUS_NATS_TLS                | Connect with TLS, which setting a CA or certificate does too                                                          | false   |
+| `ws.bus.nats.ca_file`           | WS_BUS_NATS_CA_FILE            | The CA that signed the server's certificate                                                                           |         |
+| `ws.bus.nats.cert_file`, `.key_file` | WS_BUS_NATS_CERT_FILE, WS_BUS_NATS_KEY_FILE | The certificate and key that identify this instance                                                     |         |
+| `ws.bus.redis.url`              | WS_BUS_REDIS_URL               | One server, `redis://[user:password@]host:port/db`, or `rediss://` for TLS. Use one of url, Sentinel and cluster      |         |
+| `ws.bus.redis.sentinel_master_name` | WS_BUS_REDIS_SENTINEL_MASTER_NAME | The master to find through Sentinel                                                                      |         |
+| `ws.bus.redis.sentinel_addrs`   | WS_BUS_REDIS_SENTINEL_ADDRS    | The Sentinels, `host:port`, separated by commas in the environment                                                    |         |
+| `ws.bus.redis.sentinel_password` | WS_BUS_REDIS_SENTINEL_PASSWORD | The password of the Sentinels, when they have one of their own                                                       |         |
+| `ws.bus.redis.cluster_addrs`    | WS_BUS_REDIS_CLUSTER_ADDRS     | The nodes of a Redis Cluster, `host:port`. It uses sharded Pub/Sub, which needs Redis 7 or Valkey 7.2                 |         |
+| `ws.bus.redis.prefix`           | WS_BUS_REDIS_PREFIX            | What every channel starts with, to share a server with something else                                                | thunderdome:ws |
+| `ws.bus.redis.username`, `.password`, `.db` | WS_BUS_REDIS_USERNAME, WS_BUS_REDIS_PASSWORD, WS_BUS_REDIS_DB | For Sentinel and Cluster. A URL carries its own. A cluster has no `db` | |
+| `ws.bus.redis.tls`, `.ca_file`, `.cert_file`, `.key_file` | WS_BUS_REDIS_TLS, WS_BUS_REDIS_CA_FILE, WS_BUS_REDIS_CERT_FILE, WS_BUS_REDIS_KEY_FILE | TLS for Sentinel and Cluster, as for NATS | |
+
+```yaml
+ws:
+  bus:
+    driver: nats
+    nats:
+      urls: nats://nats:4222
+      creds_file: /etc/thunderdome/nats.creds
+```
+
+- **The bus is checked when the app starts.** An unknown driver, a missing server address, or a server that can't be
+  reached stops the app with the reason, so a mistake shows at once.
+- **Every instance needs the same driver and settings,** the same database, and the same `ws.bus.*.prefix` where one is
+  set. Instances that don't share a bus can't see each other's rooms.
+- **`/readyz` reports the bus.** It answers 200 while the bus can be reached and 503 while it can't, and counts
+  `publishErrors`, `reconnects` and `droppedConnections` since the instance started. Use it as a readiness check and keep
+  `/healthz` for liveness: a down bus is not fixed by restarting the instance. The bus's errors and reconnects are in the
+  log too.
+- **Delivery is at most once.** What is sent while an instance's connection to the bus is down is not delivered to it.
+  The instance connects again by itself and asks the others who is in its rooms, and people's own reloads cover the rest.
+  The bus is for what is happening now and does not keep history.
+- **Claims are kept in PostgreSQL** whichever driver is used, in a table that is not logged to disk, so that two people
+  on different instances can't change one thing at once. Only the `memory` driver keeps them in the instance.
+- **PgBouncer.** The `postgres` driver holds one connection open to listen, which can't go through PgBouncer in
+  transaction pooling mode. Set `ws.bus.postgres.dsn` to reach PostgreSQL directly for that connection, or use another
+  driver. Everything else the bus does uses the app's normal connections.
+- **Payloads.** PostgreSQL limits a notification to about 8 KB. Larger events are kept in a table for a minute and
+  announced by a pointer, which instances read once and the bus then deletes. NATS refuses an event larger than the
+  server's `max_payload`, 1 MB unless you raise it.
+- **Secrets.** Keep passwords, tokens and keys out of files that are committed, as for the other settings.
+
+To try two instances on one machine, `docker-compose.cluster.yml` adds a second instance on port 8081, and
+`docker-compose.nats.yml` and `docker-compose.redis.yml` add a server. They are for development only, as they have no
+passwords.
 
 ## Optional configuration items
 

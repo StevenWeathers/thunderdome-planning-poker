@@ -1,0 +1,27 @@
+# A second instance of the app next to the first, sharing websocket rooms through a bus, to try running more than one.
+# The first is on http://localhost:8080 and the second on http://localhost:8081.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.cluster.yml up --build
+#
+# The bus is the database's by default and needs nothing more. To use a NATS or Redis server add its file and say which:
+#
+#   WS_BUS_DRIVER=nats docker compose -f docker-compose.yml -f docker-compose.nats.yml -f docker-compose.cluster.yml up --build
+#   WS_BUS_DRIVER=redis docker compose -f docker-compose.yml -f docker-compose.redis.yml -f docker-compose.cluster.yml up --build
+#
+# Sign in on one and open the same game on the other to see the rooms shared. Both are for local development only.
+services:
+  thunderdome:
+    environment:
+      WS_BUS_DRIVER: ${WS_BUS_DRIVER:-postgres}
+      WS_BUS_NATS_URLS: nats://nats:4222
+      WS_BUS_REDIS_URL: redis://redis:6379/0
+  thunderdome-2:
+    extends:
+      file: docker-compose.yml
+      service: thunderdome
+    ports: !override
+      - "8081:8080"
+    environment:
+      WS_BUS_DRIVER: ${WS_BUS_DRIVER:-postgres}
+      WS_BUS_NATS_URLS: nats://nats:4222
+      WS_BUS_REDIS_URL: redis://redis:6379/0

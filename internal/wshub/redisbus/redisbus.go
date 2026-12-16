@@ -257,6 +257,7 @@ func (b *Bus) receive(ctx context.Context, s *stream) {
 			if ctx.Err() != nil {
 				return
 			}
+			wshub.RecordReconnect()
 			b.logger.Warn("websocket bus connection to Redis lost, trying again", zap.Error(err), zap.Duration("in", backoff))
 			select {
 			case <-ctx.Done():
@@ -446,4 +447,15 @@ func (b *Bus) Close() error {
 	}
 
 	return err
+}
+
+// Ping reports whether Redis answers
+func (b *Bus) Ping(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, commandTimeout)
+	defer cancel()
+	if err := b.client.Ping(ctx).Err(); err != nil {
+		return fmt.Errorf("the websocket bus can't reach Redis: %w", err)
+	}
+
+	return nil
 }
