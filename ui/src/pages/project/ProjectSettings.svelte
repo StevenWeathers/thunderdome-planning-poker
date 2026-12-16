@@ -13,6 +13,7 @@
   import ProjectAutomation from '../../components/project/ProjectAutomation.svelte';
   import RequirementApprovalSetting from '../../components/project/RequirementApprovalSetting.svelte';
   import ProjectDefinition from '../../components/project/ProjectDefinition.svelte';
+  import ProjectScoring from '../../components/project/ProjectScoring.svelte';
   import ProjectWorkItemSettings from '../../components/project/ProjectWorkItemSettings.svelte';
   import ProjectBoardSettings from '../../components/project/ProjectBoardSettings.svelte';
   import ProjectBoards from '../../components/project/ProjectBoards.svelte';
@@ -264,6 +265,8 @@
         />
 
         <ProjectDefinition {xfetch} {notifications} {projectId} />
+
+        <ProjectScoring {xfetch} {notifications} {projectId} />
 
         <ProjectLabels {xfetch} {notifications} {projectId} />
 

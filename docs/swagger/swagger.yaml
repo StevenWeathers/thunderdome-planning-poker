@@ -2468,6 +2468,12 @@ definitions:
     required:
     - name
     type: object
+  http.scoringRankResponseBody:
+    properties:
+      ranked:
+        description: Ranked is how many items of the backlog were put in order
+        type: integer
+    type: object
   http.sprintCompleteRequestBody:
     properties:
       statusId:
@@ -5871,6 +5877,11 @@ definitions:
         allOf:
         - $ref: '#/definitions/thunderdome.ItemAssignee'
         description: Reporter is who raised the item, nil when their account is gone
+      score:
+        description: |-
+          Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks
+          an input of it
+        type: number
       sprintId:
         description: SprintID is the sprint the item is in, nil when in none
         type: string
@@ -8753,6 +8764,58 @@ definitions:
         type: string
       id:
         type: string
+    type: object
+  thunderdome.ScoringInput:
+    properties:
+      fieldId:
+        type: string
+      name:
+        description: Name is the name of the field
+        type: string
+      options:
+        description: Options are the choices of a choice field, those a MoSCoW model
+          scores by their order
+        items:
+          type: string
+        type: array
+      role:
+        description: Role is what the field is for in the model, ScoringInputWeighted
+          for the fields of a custom model
+        type: string
+      weight:
+        description: Weight is what a custom model multiplies the field by, 1 for
+          the other models
+        type: number
+    type: object
+  thunderdome.ScoringModel:
+    properties:
+      inputs:
+        items:
+          $ref: '#/definitions/thunderdome.ScoringInput'
+        type: array
+      model:
+        type: string
+    type: object
+  thunderdome.ScoringModelInput:
+    properties:
+      choices:
+        description: Choices are the choices of the field made for a MoSCoW model,
+          the first scoring highest
+        items:
+          type: string
+        type: array
+      inputs:
+        items:
+          $ref: '#/definitions/thunderdome.ScoringInput'
+        type: array
+      model:
+        type: string
+      names:
+        additionalProperties:
+          type: string
+        description: Names are the names of the fields to make for the roles the inputs
+          leave out, by role
+        type: object
     type: object
   thunderdome.SessionWorkItem:
     properties:
@@ -59594,6 +59657,156 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /projects/{projectId}/scoring:
+    delete:
+      description: stops the project scoring its work items, which clears their scores.
+        The fields the model read stay.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Project Scoring Model
+      tags:
+      - project
+    get:
+      description: |-
+        get the model a project scores its work items with, RICE, ICE, WSJF, MoSCoW or a custom model of
+        weighted number fields, and the custom fields it reads. The model is empty when there is none.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ScoringModel'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Scoring Model
+      tags:
+      - project
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets the model a project scores its work items with, which scores them again. The fields the model
+        reads are named by role; a role left out is read from a field of the project of the same name, which is
+        made when there is none. Items have no score until all the inputs of the model are set.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the model
+        in: body
+        name: scoring
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ScoringModelInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ScoringModel'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Project Scoring Model
+      tags:
+      - project
+  /projects/{projectId}/scoring/rank:
+    post:
+      description: |-
+        puts the backlog, the unfinished items that are in no running sprint, in the order of their scores,
+        the highest first. Items without a score follow in the order they had, and the rest of the project
+        stays where it was.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.scoringRankResponseBody'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rank Backlog By Score
+      tags:
+      - project
   /projects/{projectId}/services:
     get:
       description: |-

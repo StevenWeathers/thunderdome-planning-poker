@@ -2,6 +2,7 @@
   import { dndzone } from 'svelte-dnd-action';
   import { GripVertical } from '@lucide/svelte';
   import ItemBadge from '../workitem/ItemBadge.svelte';
+  import ScoreBadge from '../workitem/ScoreBadge.svelte';
   import ItemAssignees from '../workitem/ItemAssignees.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ItemDragBadge from '../workitem/ItemDragBadge.svelte';
@@ -135,6 +136,7 @@
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
             <ItemBadge entry={find('types', item.typeId)} kind="types" />
             <ItemBadge entry={find('statuses', item.statusId)} kind="statuses" />
+            <ScoreBadge score={item.score} />
             {#if item.storyPoints}
               <span>{$LL.workItemStoryPoints()}: {item.storyPoints}</span>
             {/if}

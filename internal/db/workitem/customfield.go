@@ -152,6 +152,21 @@ func (s *Service) createCustomField(ctx context.Context, owner customFieldOwner,
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	field, err := s.insertCustomField(ctx, tx, owner, input, options)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("commit custom field error: %w", err)
+	}
+
+	return field, nil
+}
+
+// insertCustomField adds a normalized field to its owner within a transaction, the options being the input's as JSON
+func (s *Service) insertCustomField(ctx context.Context, tx *sql.Tx, owner customFieldOwner,
+	input thunderdome.CustomFieldInput, options []byte,
+) (*thunderdome.CustomField, error) {
 	// held while counting, so that two at once can't pass the limit
 	var id string
 	if err := tx.QueryRowContext(ctx,
@@ -191,9 +206,6 @@ func (s *Service) createCustomField(ctx context.Context, owner customFieldOwner,
 		owner.id, input.Name, input.Type, options, input.SortOrder, input.TypeIDs))
 	if err != nil {
 		return nil, customFieldWriteError("create custom field", err)
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("commit custom field error: %w", err)
 	}
 
 	return field, nil
@@ -252,6 +264,10 @@ func (s *Service) updateCustomField(ctx context.Context, owner customFieldOwner,
 	if err != nil {
 		return nil, customFieldWriteError("update custom field", err)
 	}
+	// the order of a choice, and what it holds, are what a score reads
+	if err := s.rescoreFieldProjects(ctx, fieldID); err != nil {
+		return nil, err
+	}
 
 	return field, nil
 }
@@ -274,6 +290,9 @@ func (s *Service) DeleteTeamCustomField(ctx context.Context, teamID string, fiel
 func (s *Service) deleteCustomField(ctx context.Context, owner customFieldOwner, fieldID string) error {
 	result, err := s.DB.ExecContext(ctx,
 		`DELETE FROM thunderdome.item_custom_field WHERE `+owner.column+` = $1 AND id = $2`, owner.id, fieldID)
+	if scoringFieldInUse(err) {
+		return thunderdome.ErrScoringFieldInUse
+	}
 	if err != nil {
 		return fmt.Errorf("delete custom field error: %w", err)
 	}
@@ -440,6 +459,9 @@ func storeCustomFields(ctx context.Context, tx *sql.Tx, itemID string, values ma
 		`UPDATE thunderdome.project_item SET custom_fields = $2, updated_at = NOW() WHERE id = $1`, itemID, out,
 	); err != nil {
 		return nil, nil, fmt.Errorf("set item custom fields error: %w", err)
+	}
+	if err := rescoreItem(ctx, tx, itemID, held); err != nil {
+		return nil, nil, err
 	}
 
 	return before, held, nil

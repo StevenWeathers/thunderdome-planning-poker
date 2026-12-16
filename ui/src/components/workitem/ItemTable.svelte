@@ -7,6 +7,7 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import TechDebtBadge from './TechDebtBadge.svelte';
+  import { formatScore } from './scoring';
   import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
   import AcceptanceBadge from './AcceptanceBadge.svelte';
   import ChecklistBadge from './ChecklistBadge.svelte';
@@ -70,6 +71,7 @@
     endDate: () => $LL.workItemEndDate(),
     created: () => $LL.workItemTableCreated(),
     updated: () => $LL.workItemTableUpdated(),
+    score: () => $LL.scoringScore(),
   };
 
   const emptyLabels = {
@@ -251,6 +253,8 @@
                 {day(item.createdAt)}
               {:else if column === 'updated'}
                 {day(item.updatedAt)}
+              {:else if column === 'score'}
+                {#if item.score != null}<span data-testid="item-score">{formatScore(item.score)}</span>{/if}
               {:else if isFieldRef(column)}
                 {@const field = fieldOf(column)}
                 {#if field && item.customFields?.[field.id] !== undefined}

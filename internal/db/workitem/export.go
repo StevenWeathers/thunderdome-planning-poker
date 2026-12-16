@@ -74,6 +74,7 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		// who was mentioned is of no use outside the project, the name stays as text
 		out.Approval = item.ApprovalStatus
 		out.TechDebt, out.DebtImpact, out.DebtEffort = item.TechDebt, item.DebtImpact, item.DebtEffort
+		out.Score = item.Score
 		out.Description = imageTags.ReplaceAllString(
 			mentionAttributes.ReplaceAllString(s.sanitize(item.Description), ""), "")
 		out.Assignees = make([]string, 0, len(item.Assignees))

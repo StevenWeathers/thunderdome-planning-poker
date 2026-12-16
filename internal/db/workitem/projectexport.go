@@ -432,6 +432,14 @@ func (s *Service) exportOwned(ctx context.Context, tx *sql.Tx, out *exportWriter
 	if err != nil {
 		return err
 	}
+	scoring, err := loadScoring(ctx, tx, projectID)
+	if err != nil {
+		return err
+	}
+	scoringLines := make([]any, 0, 1)
+	if scoring.Model != "" {
+		scoringLines = append(scoringLines, scoring)
+	}
 
 	for _, owned := range []struct {
 		file string
@@ -444,6 +452,7 @@ func (s *Service) exportOwned(ctx context.Context, tx *sql.Tx, out *exportWriter
 		{"definition_criteria", toAny(criteria)},
 		{"definition_rules", toAny(rules)},
 		{"custom_fields", toAny(fields)},
+		{"scoring_model", scoringLines},
 	} {
 		if err := out.writeLines(owned.file, owned.list); err != nil {
 			return err

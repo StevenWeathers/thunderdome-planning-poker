@@ -69,6 +69,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Checklists](#checklists)
   - [Acceptance criteria](#acceptance-criteria)
   - [Definition of done and ready](#definition-of-done-and-ready)
+  - [Prioritization scoring](#prioritization-scoring)
   - [Requirements and traceability](#requirements-and-traceability)
   - [Incidents and postmortems](#incidents-and-postmortems)
   - [Feedback portal](#feedback-portal)
@@ -3299,6 +3300,54 @@ items**.
   .../definition/rules` with `rules`, each a `kind`, a `statusId` (empty for ready) and a `mode`. A move held back by
   a rule answers 409 `ITEM_DEFINITION_UNMET:<kind>:<mode>:<count>`. Repeat it with the header `X-Definition-Override:
   true` to go past a warning, or a block as an admin of the project.
+
+### Prioritization scoring
+
+Poker estimates effort, but nothing says what is worth building. A project can score its work items with a **scoring
+model** and rank the backlog by the result. It is free, and set by project admins in **Settings**, under **Work
+items**.
+
+![Choosing the RICE model and the fields it reads](img/project-scoring-settings.png)
+
+- A project picks one model:
+  - **RICE** scores reach × impact × confidence ÷ effort. Confidence is a percentage, such as 80.
+  - **ICE** scores impact × confidence × ease.
+  - **WSJF** scores (business value + time criticality + risk reduction) ÷ job size.
+  - **MoSCoW** scores a choice field by the order of its choices, the first scoring highest. With the choices Must,
+    Should, Could and Won't they score 4, 3, 2 and 1.
+  - **Custom** adds up number fields, each times a weight from -1000 to 1000, up to 10 fields. Fields left empty count
+    for nothing.
+- The inputs are [custom fields](#custom-fields) of the project, so they are set on a work item like any other field,
+  in the item's form or its detail page, in bulk, in an import and through the API. Choosing
+  a model makes a number field for each input the project doesn't have, or reads the one of the same name that it has.
+  Switching between models keeps the fields they share, such as impact. A field a model reads can't be deleted until
+  the model stops reading it.
+- The score is worked out when an input changes, and when the model or the choices of its field change, so it is never
+  out of date. An item has no score until it has every input of the model, or when its divisor, such as the effort
+  of RICE, is not above zero. Scores are rounded to two decimals.
+- The score shows on cards, in lists and the backlog, on the item's page, and as the **Score** column of the table
+  view, which sorts by it. Items can be filtered to those with or without a score, and to those scoring at least a
+  number. Saved views keep the column, the sort and the filters.
+
+![The table view sorted by the Score column, an item without every input having no score](img/project-scoring-table.png)
+
+![The backlog after ranking by score, each item showing its score](img/project-scoring-backlog.png)
+
+- **Rank by score** on the backlog page puts the backlog, the unfinished items that are in no running sprint, in the
+  order of their scores, the highest first. Items without a score follow in their old order, and the rest of the
+  project stays where it was. It is for project admins.
+- The **Reports** page lists the ten open items with the highest scores along with their inputs.
+
+![The top scored work report](img/project-scoring-report.png)
+
+- Project templates carry the model and its fields, which are made again in the project made from the template. The
+  [project export](#export-a-project) includes the model as `scoring_model` and each item's `score`, and a work item
+  export has a **Score** column. The inputs are among the custom fields.
+- Through the API, `GET /api/projects/{projectId}/scoring` returns the `model` and its `inputs`, each with a `role`,
+  its `fieldId` and a `weight`, and `PUT` sets it from a `model`, optional `inputs` and, for roles left out, the `names`
+  of the fields to make (and the `choices` of a MoSCoW field). `DELETE` stops scoring and clears the scores, and `POST
+  .../scoring/rank` ranks the backlog. Items have a `score`, `GET .../items` takes `sort=score`, `scored=true` or
+  `false`, and `minScore`.
 
 ### Requirements and traceability
 

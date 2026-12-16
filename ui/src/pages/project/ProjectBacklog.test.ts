@@ -41,6 +41,7 @@ function setup({
   backlogStatusIds = [] as string[],
   statuses = [] as any[],
   disabledFeatures = [] as string[],
+  scoring = '',
 } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     const responses: Record<string, any> = {
@@ -50,6 +51,7 @@ function setup({
       '/api/projects/p1/board-settings': { data: { columnMode: 'category', backlogStatusIds } },
       '/api/projects/p1/items?backlog=true&stage=ready&limit=1000': { data: [item('5')], meta: { count: 1 } },
       '/api/projects/p1/items?backlog=true&stage=backlog&limit=1000': { data: [item('6')], meta: { count: 1 } },
+      '/api/projects/p1/scoring': { data: { model: scoring, inputs: [] } },
       '/api/projects/p1/assignable-users': { data: [] },
       '/api/projects/p1/item-labels': { data: [] },
       '/api/projects/p1/releases': { data: [] },
@@ -59,7 +61,7 @@ function setup({
       '/api/projects/p1/items?sprintId=s3&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?sprintId=s4&limit=1000': { data: [], meta: { count: 0 } },
       '/api/projects/p1/items?backlog=true&limit=1000': {
-        data: [item('2'), item('3', null, '2')],
+        data: [{ ...item('2'), score: 12.5 }, item('3', null, '2')],
         meta: { count: backlogCount },
       },
       '/api/projects/p1/items?backlog=true&limit=1000&offset=1000': {
@@ -91,6 +93,27 @@ describe('ProjectBacklog', () => {
     expect(page.getByTestId('sprint-active').query()).toBeNull();
     expect(page.getByTestId('sprint-create').query()).toBeNull();
     expect(page.getByTestId('sprints-completed').query()).toBeNull();
+  });
+
+  it('ranks the backlog by score for an administrator of a project that scores its work', async () => {
+    const { xfetch } = setup({ role: 'ADMIN', scoring: 'rice' });
+    await expect.element(page.getByTestId('backlog').getByTestId('item-score-badge')).toHaveTextContent('12.5');
+
+    await userEvent.click(page.getByTestId('rank-by-score'));
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/scoring/rank', { method: 'POST' }));
+  });
+
+  it('offers no ranking by score without a model, or to someone who is not an administrator', async () => {
+    setup({ role: 'ADMIN' });
+    await expect.element(page.getByTestId('backlog')).toBeVisible();
+    expect(page.getByTestId('rank-by-score').query()).toBeNull();
+  });
+
+  it('does not offer a member to rank by score', async () => {
+    setup({ role: 'MEMBER', scoring: 'rice' });
+    await expect.element(page.getByTestId('backlog')).toBeVisible();
+    expect(page.getByTestId('rank-by-score').query()).toBeNull();
   });
 
   it('loads more of a list longer than one request holds', async () => {

@@ -248,6 +248,9 @@ type Item struct {
 	TechDebtAt *time.Time `json:"techDebtAt"`
 	DebtImpact string     `json:"debtImpact"`
 	DebtEffort string     `json:"debtEffort"`
+	// Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks
+	// an input of it
+	Score *float64 `json:"score"`
 	// CustomFields holds the values of the organization's custom fields that are set, by field ID
 	CustomFields map[string]any `json:"customFields"`
 	// ChecklistTotal and ChecklistDone count the entries of the item's checklist, and those that are checked
@@ -469,6 +472,10 @@ type ItemFilter struct {
 	// CustomFields narrows the list by custom fields, each value as ParseCustomFieldFilter reads it, by the field's
 	// CustomFieldRef
 	CustomFields map[string]string
+	// Scored lists the items that have a score for "true", and those that have none for "false"
+	Scored string
+	// MinScore lists the items whose score is at least this number
+	MinScore string
 	// Sort is one of ItemSorts or a CustomFieldRef, empty for rank order
 	Sort string
 	// Descending reverses Sort
@@ -480,7 +487,7 @@ type ItemFilter struct {
 // ItemSorts are the orders a list of items can be asked for
 var ItemSorts = []string{
 	"rank", "key", "title", "type", "status", "priority", "points", "estimate", "assignee", "sprint", "release", "startDate",
-	"endDate", "created", "updated",
+	"endDate", "created", "updated", "score",
 }
 
 // ItemGroups are what a list of items can be grouped by

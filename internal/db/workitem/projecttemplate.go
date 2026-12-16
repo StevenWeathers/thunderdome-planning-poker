@@ -314,6 +314,16 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 			thunderdome.TemplateRule{Kind: r.Kind, Status: keys[r.StatusID], Mode: r.Mode})
 	}
 
+	scoring, err := loadScoring(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+	scoringFields, err := s.projectCustomFields(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+	content.Scoring = templateScoring(scoring, scoringFields)
+
 	board, err := s.GetBoardSettings(ctx, projectID, "")
 	if err != nil {
 		return nil, 0, err
@@ -605,6 +615,9 @@ func (s *Service) applyTemplate(ctx context.Context, tx *sql.Tx, projectID strin
 		return err
 	}
 	if err := applyTemplateDefinition(ctx, tx, projectID, content, ids); err != nil {
+		return err
+	}
+	if err := s.applyTemplateScoring(ctx, tx, projectID, content); err != nil {
 		return err
 	}
 	if err := s.applyTemplateItems(ctx, tx, projectID, userID, content, ids); err != nil {

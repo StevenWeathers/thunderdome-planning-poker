@@ -252,6 +252,32 @@
     </SelectInput>
   {/if}
 
+  {#if offers('scored')}
+    <SelectInput
+      value={filters.scored}
+      aria-label={$LL.scoringScore()}
+      onchange={(event: Event) => set('scored', (event.target as HTMLSelectElement).value)}
+      data-testid="item-filter-scored"
+    >
+      <option value="">{$LL.scoringFilterAny()}</option>
+      <option value="true">{$LL.scoringFilterScored()}</option>
+      <option value="false">{$LL.scoringFilterUnscored()}</option>
+    </SelectInput>
+  {/if}
+
+  {#if offers('minScore')}
+    <div class="min-w-32">
+      <TextInput
+        type="number"
+        value={filters.minScore}
+        aria-label={$LL.scoringMinScore()}
+        placeholder={$LL.scoringMinScore()}
+        onchange={(event: Event) => set('minScore', (event.target as HTMLInputElement).value)}
+        data-testid="item-filter-min-score"
+      />
+    </div>
+  {/if}
+
   {#if offers('unmetAcceptance')}
     <SelectInput
       value={filters.unmetAcceptance}

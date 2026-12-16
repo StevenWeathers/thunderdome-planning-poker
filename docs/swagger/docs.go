@@ -74229,6 +74229,240 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/scoring": {
+            "get": {
+                "description": "get the model a project scores its work items with, RICE, ICE, WSJF, MoSCoW or a custom model of\nweighted number fields, and the custom fields it reads. The model is empty when there is none.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Get Project Scoring Model",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ScoringModel"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "sets the model a project scores its work items with, which scores them again. The fields the model\nreads are named by role; a role left out is read from a field of the project of the same name, which is\nmade when there is none. Items have no score until all the inputs of the model are set.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Set Project Scoring Model",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the model",
+                        "name": "scoring",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ScoringModelInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ScoringModel"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "stops the project scoring its work items, which clears their scores. The fields the model read stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Remove Project Scoring Model",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/scoring/rank": {
+            "post": {
+                "description": "puts the backlog, the unfinished items that are in no running sprint, in the order of their scores,\nthe highest first. Items without a score follow in the order they had, and the rest of the project\nstays where it was.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "project"
+                ],
+                "summary": "Rank Backlog By Score",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.scoringRankResponseBody"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/services": {
             "get": {
                 "description": "get the services in the catalogs of the project's teams, departments and organizations that the project\nis linked to, those whose owner the person is in",
@@ -116695,6 +116929,15 @@ const docTemplate = `{
                 }
             }
         },
+        "http.scoringRankResponseBody": {
+            "type": "object",
+            "properties": {
+                "ranked": {
+                    "description": "Ranked is how many items of the backlog were put in order",
+                    "type": "integer"
+                }
+            }
+        },
         "http.sprintCompleteRequestBody": {
             "type": "object",
             "required": [
@@ -121487,6 +121730,10 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "score": {
+                    "description": "Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks\nan input of it",
+                    "type": "number"
+                },
                 "sprintId": {
                     "description": "SprintID is the sprint the item is in, nil when in none",
                     "type": "string"
@@ -125551,6 +125798,75 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ScoringInput": {
+            "type": "object",
+            "properties": {
+                "fieldId": {
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name is the name of the field",
+                    "type": "string"
+                },
+                "options": {
+                    "description": "Options are the choices of a choice field, those a MoSCoW model scores by their order",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "role": {
+                    "description": "Role is what the field is for in the model, ScoringInputWeighted for the fields of a custom model",
+                    "type": "string"
+                },
+                "weight": {
+                    "description": "Weight is what a custom model multiplies the field by, 1 for the other models",
+                    "type": "number"
+                }
+            }
+        },
+        "thunderdome.ScoringModel": {
+            "type": "object",
+            "properties": {
+                "inputs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ScoringInput"
+                    }
+                },
+                "model": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ScoringModelInput": {
+            "type": "object",
+            "properties": {
+                "choices": {
+                    "description": "Choices are the choices of the field made for a MoSCoW model, the first scoring highest",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "inputs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ScoringInput"
+                    }
+                },
+                "model": {
+                    "type": "string"
+                },
+                "names": {
+                    "description": "Names are the names of the fields to make for the roles the inputs leave out, by role",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
                 }
             }
         },

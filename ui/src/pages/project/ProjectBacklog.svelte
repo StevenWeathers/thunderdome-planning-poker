@@ -79,6 +79,9 @@
   // the IDs of the items chosen to change together
   let chosenIds = $state<string[]>([]);
   let showBulkEdit = $state(false);
+  // whether the project scores its work, which the backlog can then be ranked by
+  let scoring = $state(false);
+  let ranking = $state(false);
   // the items under a moved one that could follow it
   let offer = $state<{ itemIds: string[]; sprintId: string; name: string } | null>(null);
 
@@ -361,11 +364,32 @@
       .then(context => {
         ({ projectName, meta, lookups, workflows, users, labels, releases } = context);
         refresh();
+        // only an administrator reorders the whole backlog
+        if (isAdmin) {
+          xfetch(`${projectPrefix}/scoring`)
+            .then(res => res.json())
+            .then(result => (scoring = Boolean(result?.data?.model)))
+            .catch(() => (scoring = false));
+        }
       })
       .catch(function () {
         notifications.danger($LL.sprintError());
       });
   });
+
+  function rankByScore() {
+    if (ranking) {
+      return;
+    }
+    ranking = true;
+
+    xfetch(`${projectPrefix}/scoring/rank`, { method: 'POST' })
+      .then(res => res.json())
+      .then(result => notifications.success($LL.scoringRanked({ count: result.data?.ranked ?? 0 })))
+      .catch(() => notifications.danger($LL.scoringRankError()))
+      .then(refresh)
+      .finally(() => (ranking = false));
+  }
 
   const headingClass = 'break-words text-2xl font-semibold font-rajdhani uppercase dark:text-white';
 </script>
@@ -444,7 +468,12 @@
             </SelectInput>
           </div>
         {/if}
-      {#if ready && !viewOnly && sprinting}
+      {#if ready && !viewOnly && isAdmin && scoring}
+          <HollowButton color="blue" onClick={rankByScore} disabled={ranking} testid="rank-by-score">
+            {$LL.scoringRank()}
+          </HollowButton>
+        {/if}
+        {#if ready && !viewOnly && sprinting}
         <SolidButton onClick={() => (showCreate = true)} testid="sprint-create">{$LL.sprintCreate()}</SolidButton>
       {/if}
       </div>
