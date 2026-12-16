@@ -11,22 +11,7 @@ import (
 )
 
 type Config struct {
-	// Cluster shares rooms and claims with other nodes, none keeps them in this process
-	Cluster *wshub.Cluster
-	// Time allowed to write a message to the peer.
-	WriteWaitSec int
-
-	// Time allowed to read the next pong message from the peer.
-	PongWaitSec int
-
-	// Send pings to peer with this period. Must be less than pongWait.
-	PingPeriodSec int
-
-	// App Domain (for Websocket origin check)
-	AppDomain string
-
-	// Websocket Subdomain (for Websocket origin check)
-	WebsocketSubdomain string
+	wshub.Transport
 
 	// Whether team and organization features require a subscription
 	SubscriptionsEnabled bool
@@ -144,16 +129,7 @@ func New(
 		EmailService:          emailService,
 	}
 
-	s.hub = wshub.NewHub(logger, wshub.Config{
-		Cluster:            config.Cluster,
-		AppDomain:          config.AppDomain,
-		WebsocketSubdomain: config.WebsocketSubdomain,
-		WriteWaitSec:       config.WriteWaitSec,
-		PongWaitSec:        config.PongWaitSec,
-		PingPeriodSec:      config.PingPeriodSec,
-		Namespace:          "retro",
-		ReportEventErrors:  true,
-	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
+	s.hub = wshub.NewHub(logger, config.Room("retro").ReportingEventErrors(), map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"create_item":                  s.CreateItem,
 		"update_item":                  s.UpdateItem,
 		"user_ready":                   s.UserMarkReady,
@@ -214,11 +190,6 @@ func New(
 	return s
 }
 
-// RequireParticipant limits users the check rejects to watching
-func (s *Service) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
-	s.hub.RequireParticipant(confirm)
-}
-
 // facilitatorOnlyEvents are the events only a facilitator of the retro may send
 func facilitatorOnlyEvents() map[string]struct{} {
 	return map[string]struct{}{
@@ -238,4 +209,17 @@ func facilitatorOnlyEvents() map[string]struct{} {
 		"item_tag_add":       {},
 		"item_tag_remove":    {},
 	}
+}
+
+// identity says who is connecting
+func (s *Service) identity() wshub.Identity {
+	return wshub.Identity{
+		SessionCookie: s.validateSessionCookie, UserCookie: s.validateUserCookie,
+		Sessions: s.AuthService, Guests: s.UserService,
+	}
+}
+
+// Hub is the room hub, which closes the connections of users who may no longer be there
+func (s *Service) Hub() *wshub.Hub {
+	return s.hub
 }

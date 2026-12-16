@@ -17,49 +17,8 @@ import (
 
 // ServeWs handles websocket requests from the peer.
 func (s *Service) ServeWs() http.HandlerFunc {
-	return s.hub.WebSocketHandler("retroId", func(w http.ResponseWriter, r *http.Request, c *wshub.Connection, roomID string) *wshub.AuthError {
+	return s.hub.UserHandler("retroId", s.identity(), func(w http.ResponseWriter, r *http.Request, c *wshub.Connection, roomID string, user *thunderdome.User) *wshub.AuthError {
 		ctx := r.Context()
-		var user *thunderdome.User
-
-		sessionID, cookieErr := s.validateSessionCookie(w, r)
-		if cookieErr != nil && cookieErr.Error() != "COOKIE_NOT_FOUND" {
-			authErr := wshub.AuthError{
-				Code:    4001,
-				Message: "unauthorized",
-			}
-			return &authErr
-		}
-
-		if sessionID != "" {
-			var userErr error
-			user, userErr = s.AuthService.GetSessionUserByID(ctx, sessionID)
-			if userErr != nil {
-				authErr := wshub.AuthError{
-					Code:    4001,
-					Message: "unauthorized",
-				}
-				return &authErr
-			}
-		} else {
-			userID, err := s.validateUserCookie(w, r)
-			if err != nil {
-				authErr := wshub.AuthError{
-					Code:    4001,
-					Message: "unauthorized",
-				}
-				return &authErr
-			}
-
-			var userErr error
-			user, userErr = s.UserService.GetGuestUserByID(ctx, userID)
-			if userErr != nil {
-				authErr := wshub.AuthError{
-					Code:    4001,
-					Message: "unauthorized",
-				}
-				return &authErr
-			}
-		}
 
 		// make sure retro is legit
 		retro, retroErr := s.RetroService.RetroGetByID(roomID, user.ID)
@@ -195,9 +154,4 @@ func (s *Service) RetreatUser(roomID string, userID string) string {
 // APIEvent handles api driven events into the retro (if active)
 func (s *Service) APIEvent(ctx context.Context, retroID string, userID, eventType string, eventValue string) (any, error) {
 	return s.hub.ProcessAPIEventHandler(ctx, userID, retroID, eventType, eventValue)
-}
-
-// DisconnectUser closes the user's open connections, used once the user may no longer sign in
-func (s *Service) DisconnectUser(userID string) {
-	s.hub.RevokeUser(userID)
 }

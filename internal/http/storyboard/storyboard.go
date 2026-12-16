@@ -11,22 +11,7 @@ import (
 )
 
 type Config struct {
-	// Cluster shares rooms and claims with other nodes, none keeps them in this process
-	Cluster *wshub.Cluster
-	// Time allowed to write a message to the peer.
-	WriteWaitSec int
-
-	// Time allowed to read the next pong message from the peer.
-	PongWaitSec int
-
-	// Send pings to peer with this period. Must be less than pongWait.
-	PingPeriodSec int
-
-	// App Domain (for Websocket origin check)
-	AppDomain string
-
-	// Websocket Subdomain (for Websocket origin check)
-	WebsocketSubdomain string
+	wshub.Transport
 
 	// Whether team and organization persona templates and estimation scales require a subscription
 	SubscriptionsEnabled bool
@@ -259,16 +244,7 @@ func New(
 		handlers[eventType] = sb.withHistory(eventType, handler)
 	}
 
-	sb.hub = wshub.NewHub(logger, wshub.Config{
-		Cluster:            config.Cluster,
-		AppDomain:          config.AppDomain,
-		WebsocketSubdomain: config.WebsocketSubdomain,
-		WriteWaitSec:       config.WriteWaitSec,
-		PongWaitSec:        config.PongWaitSec,
-		PingPeriodSec:      config.PingPeriodSec,
-		Namespace:          "storyboard",
-		ReportEventErrors:  true,
-	}, handlers,
+	sb.hub = wshub.NewHub(logger, config.Room("storyboard").ReportingEventErrors(), handlers,
 		map[string]struct{}{
 			"facilitator_add":       {},
 			"facilitator_remove":    {},
@@ -303,7 +279,15 @@ func New(
 	return sb
 }
 
-// RequireParticipant limits users the check rejects to watching
-func (s *Service) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
-	s.hub.RequireParticipant(confirm)
+// identity says who is connecting
+func (s *Service) identity() wshub.Identity {
+	return wshub.Identity{
+		SessionCookie: s.validateSessionCookie, UserCookie: s.validateUserCookie,
+		Sessions: s.AuthService, Guests: s.UserService,
+	}
+}
+
+// Hub is the room hub, which closes the connections of users who may no longer be there
+func (s *Service) Hub() *wshub.Hub {
+	return s.hub
 }
