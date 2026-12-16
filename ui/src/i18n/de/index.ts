@@ -3697,6 +3697,15 @@ const de: Translation = {
   connectionTrelloTokenLink: 'Schreibgeschütztes Token bei Trello holen',
   projectImportTrelloConnectionIntro:
     'Kopiere die Karten eines Trello-Boards mit ihren Dateien als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Karten bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
+  projectImportSourceAsanaConnection: 'Asana-Verbindung',
+  projectImportAsanaProject: 'Asana-Projekt',
+  projectImportNoAsanaConnection:
+    'Du hast keine funktionierende Asana-Verbindung. Füge zuerst in deinem Profil eine hinzu oder verbinde sie neu.',
+  asanaSearchProjectSearch: 'Projekte suchen',
+  connectionTokenHintAsana:
+    'Ein persönliches Zugriffstoken, erstellt in Asana unter Meine Apps, Entwicklerkonsole. Wird verschlüsselt gespeichert und nie wieder angezeigt',
+  projectImportAsanaConnectionIntro:
+    'Kopiere die Aufgaben eines Asana-Projekts mit ihren Unteraufgaben, Kommentaren und Dateien als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Aufgaben bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
   connectionsLoginRequired: 'Melde dich an, um andere Tools zu verbinden',
   connectionName: 'Name',
   connectionNameHint: 'Optional, sonst wird die Adresse verwendet',

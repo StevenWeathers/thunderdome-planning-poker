@@ -3678,6 +3678,15 @@ const it: Translation = {
   connectionTrelloTokenLink: 'Ottieni da Trello un token di sola lettura',
   projectImportTrelloConnectionIntro:
     'Copia le schede di una bacheca Trello, con i loro file, in questo progetto come elementi di lavoro. È una copia una tantum, non una sincronizzazione. Le schede importate in precedenza restano intatte e vengono aggiunte solo quelle nuove. Nessuno viene notificato.',
+  projectImportSourceAsanaConnection: 'Connessione Asana',
+  projectImportAsanaProject: 'Progetto Asana',
+  projectImportNoAsanaConnection:
+    'Non hai nessuna connessione Asana funzionante. Aggiungine o ricollegane una prima dal tuo profilo.',
+  asanaSearchProjectSearch: 'Cerca progetti',
+  connectionTokenHintAsana:
+    'Un token di accesso personale, creato in Asana in Le mie app, Console sviluppatori. Conservato cifrato e mai più mostrato',
+  projectImportAsanaConnectionIntro:
+    'Copia le attività di un progetto Asana, con le loro sottoattività, commenti e file, in questo progetto come elementi di lavoro. È una copia una tantum, non una sincronizzazione. Le attività importate in precedenza restano intatte e vengono aggiunte solo quelle nuove. Nessuno viene notificato.',
   connectionsLoginRequired: 'Accedi per collegare altri strumenti',
   connectionName: 'Nome',
   connectionNameHint: 'Facoltativo, se vuoto viene usato l’indirizzo',

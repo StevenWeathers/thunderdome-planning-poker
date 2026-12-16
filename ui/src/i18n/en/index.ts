@@ -3644,6 +3644,15 @@ const en: BaseTranslation = {
   connectionTrelloTokenLink: 'Get a read only token from Trello',
   projectImportTrelloConnectionIntro:
     'Copy the cards of a Trello board into this project as work items, with their files. This is a one time copy, not a sync. Cards imported before are left alone and only new ones are added. Nobody is notified.',
+  projectImportSourceAsanaConnection: 'Asana connection',
+  projectImportAsanaProject: 'Asana project',
+  projectImportNoAsanaConnection:
+    'You have no Asana connection that works. Add or reconnect one on your profile first.',
+  asanaSearchProjectSearch: 'Search projects',
+  connectionTokenHintAsana:
+    'A personal access token, made in Asana under My apps, Developer console. Stored encrypted and never shown again',
+  projectImportAsanaConnectionIntro:
+    'Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.',
   connectionsLoginRequired: 'Log in to connect other tools',
   connectionName: 'Name',
   connectionNameHint: 'Optional, the address is used when left empty',

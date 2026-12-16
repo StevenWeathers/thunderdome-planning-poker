@@ -14560,6 +14560,30 @@ type RootTranslation = {
 	 */
 	projectImportTrelloConnectionIntro: string
 	/**
+	 * A​s​a​n​a​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceAsanaConnection: string
+	/**
+	 * A​s​a​n​a​ ​p​r​o​j​e​c​t
+	 */
+	projectImportAsanaProject: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​A​s​a​n​a​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoAsanaConnection: string
+	/**
+	 * S​e​a​r​c​h​ ​p​r​o​j​e​c​t​s
+	 */
+	asanaSearchProjectSearch: string
+	/**
+	 * A​ ​p​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​,​ ​m​a​d​e​ ​i​n​ ​A​s​a​n​a​ ​u​n​d​e​r​ ​M​y​ ​a​p​p​s​,​ ​D​e​v​e​l​o​p​e​r​ ​c​o​n​s​o​l​e​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintAsana: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​t​a​s​k​s​ ​o​f​ ​a​n​ ​A​s​a​n​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​s​u​b​t​a​s​k​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​f​i​l​e​s​.​ ​T​h​i​s​ ​i​s​ ​a​ ​o​n​e​ ​t​i​m​e​ ​c​o​p​y​,​ ​n​o​t​ ​a​ ​s​y​n​c​.​ ​T​a​s​k​s​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​ ​a​r​e​ ​l​e​f​t​ ​a​l​o​n​e​ ​a​n​d​ ​o​n​l​y​ ​n​e​w​ ​o​n​e​s​ ​a​r​e​ ​a​d​d​e​d​.​ ​N​o​b​o​d​y​ ​i​s​ ​n​o​t​i​f​i​e​d​.
+	 */
+	projectImportAsanaConnectionIntro: string
+	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
 	connectionsLoginRequired: string
@@ -35420,6 +35444,30 @@ export type TranslationFunctions = {
 	 * Copy the cards of a Trello board into this project as work items, with their files. This is a one time copy, not a sync. Cards imported before are left alone and only new ones are added. Nobody is notified.
 	 */
 	projectImportTrelloConnectionIntro: () => LocalizedString
+	/**
+	 * Asana connection
+	 */
+	projectImportSourceAsanaConnection: () => LocalizedString
+	/**
+	 * Asana project
+	 */
+	projectImportAsanaProject: () => LocalizedString
+	/**
+	 * You have no Asana connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoAsanaConnection: () => LocalizedString
+	/**
+	 * Search projects
+	 */
+	asanaSearchProjectSearch: () => LocalizedString
+	/**
+	 * A personal access token, made in Asana under My apps, Developer console. Stored encrypted and never shown again
+	 */
+	connectionTokenHintAsana: () => LocalizedString
+	/**
+	 * Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.
+	 */
+	projectImportAsanaConnectionIntro: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */

@@ -42,6 +42,7 @@
   const isForgejo = $derived(provider?.id === 'forgejo');
   const isLinear = $derived(provider?.id === 'linear');
   const isTrello = $derived(provider?.id === 'trello');
+  const isAsana = $derived(provider?.id === 'asana');
   // the token is made for the API key, which Trello doesn't keep secret, and may only read
   const trelloKey = $derived(
     connection?.provider === 'trello' ? connection.account : isTrello ? account.trim() : '',
@@ -53,7 +54,9 @@
   $effect(() => {
     const next = isGitHub ? 'https://github.com' : isGitLab ? 'https://gitlab.com' : isLinear
           ? 'https://linear.app'
-          : isTrello
+          : isAsana
+            ? 'https://app.asana.com'
+            : isTrello
             ? 'https://trello.com'
             : '';
     untrack(() => {
@@ -112,7 +115,7 @@
           {/each}
         </SelectInput>
       </div>
-      {#if !isLinear && !isTrello}
+      {#if !isLinear && !isTrello && !isAsana}
       <div class="mb-4">
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
@@ -156,7 +159,9 @@
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
       <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
       <span class="text-sm dark:text-gray-400">
-        {isTrello || connection?.provider === 'trello'
+        {isAsana || connection?.provider === 'asana'
+          ? $LL.connectionTokenHintAsana()
+          : isTrello || connection?.provider === 'trello'
           ? $LL.connectionTokenHintTrello()
           : isLinear || connection?.provider === 'linear'
           ? $LL.connectionTokenHintLinear()

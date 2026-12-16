@@ -3696,6 +3696,15 @@ const fr: Translation = {
   connectionTrelloTokenLink: 'Obtenir un jeton en lecture seule auprès de Trello',
   projectImportTrelloConnectionIntro:
     'Copiez les cartes d’un tableau Trello, avec leurs fichiers, dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les cartes déjà importées ne sont pas touchées et seules les nouvelles sont ajoutées. Personne n’est notifié.',
+  projectImportSourceAsanaConnection: 'Connexion Asana',
+  projectImportAsanaProject: 'Projet Asana',
+  projectImportNoAsanaConnection:
+    'Vous n’avez aucune connexion Asana qui fonctionne. Ajoutez-en une ou reconnectez-la d’abord sur votre profil.',
+  asanaSearchProjectSearch: 'Rechercher des projets',
+  connectionTokenHintAsana:
+    'Un jeton d’accès personnel, créé dans Asana sous Mes applications, Console développeur. Stocké chiffré et jamais réaffiché',
+  projectImportAsanaConnectionIntro:
+    'Copiez les tâches d’un projet Asana, avec leurs sous-tâches, commentaires et fichiers, dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les tâches déjà importées ne sont pas touchées et seules les nouvelles sont ajoutées. Personne n’est notifié.',
   connectionsLoginRequired: 'Connectez-vous à Thunderdome pour relier d’autres outils',
   connectionName: 'Nom',
   connectionNameHint: 'Facultatif, l’adresse est utilisée si le champ est vide',

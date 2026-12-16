@@ -3670,6 +3670,15 @@ const es: Translation = {
   connectionTrelloTokenLink: 'Obtener de Trello un token de solo lectura',
   projectImportTrelloConnectionIntro:
     'Copia las tarjetas de un tablero de Trello, con sus archivos, en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las tarjetas importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
+  projectImportSourceAsanaConnection: 'Conexión de Asana',
+  projectImportAsanaProject: 'Proyecto de Asana',
+  projectImportNoAsanaConnection:
+    'No tienes ninguna conexión de Asana que funcione. Añade o reconecta una en tu perfil primero.',
+  asanaSearchProjectSearch: 'Buscar proyectos',
+  connectionTokenHintAsana:
+    'Un token de acceso personal, creado en Asana en Mis aplicaciones, Consola de desarrollador. Se guarda cifrado y no se vuelve a mostrar',
+  projectImportAsanaConnectionIntro:
+    'Copia las tareas de un proyecto de Asana, con sus subtareas, comentarios y archivos, en este proyecto como elementos de trabajo. Es una copia única, no una sincronización. Las tareas importadas antes no se tocan y solo se añaden las nuevas. No se notifica a nadie.',
   connectionsLoginRequired: 'Inicia sesión para conectar otras herramientas',
   connectionName: 'Nombre',
   connectionNameHint: 'Opcional, si se deja vacío se usa la dirección',

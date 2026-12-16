@@ -3624,6 +3624,14 @@ const fa: Translation = {
   connectionTrelloTokenLink: 'دریافت توکن فقط‌خواندنی از Trello',
   projectImportTrelloConnectionIntro:
     'کارت‌های یک برد Trello را همراه با فایل‌هایشان به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. کارت‌هایی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط کارت‌های جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
+  projectImportSourceAsanaConnection: 'اتصال Asana',
+  projectImportAsanaProject: 'پروژه Asana',
+  projectImportNoAsanaConnection: 'هیچ اتصال Asana فعالی ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره وصل کنید.',
+  asanaSearchProjectSearch: 'جستجوی پروژه‌ها',
+  connectionTokenHintAsana:
+    'یک توکن دسترسی شخصی که در Asana از بخش My apps و Developer console ساخته می‌شود. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  projectImportAsanaConnectionIntro:
+    'وظایف یک پروژه Asana را همراه با زیروظیفه‌ها، نظرها و فایل‌هایشان به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. وظایفی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط وظایف جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',
   connectionName: 'نام',
   connectionNameHint: 'اختیاری، اگر خالی بماند از نشانی استفاده می‌شود',
