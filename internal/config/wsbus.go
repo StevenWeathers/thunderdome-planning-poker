@@ -51,3 +51,13 @@ func (c Config) checkWsBus() error {
 		return ValidationIssue{Key: "ws.bus.driver", Message: "must be memory, postgres, nats or redis"}
 	}
 }
+
+// WsBusShared is whether the websocket bus connects this instance to others, which then share the database
+func (c Config) WsBusShared() bool {
+	switch strings.ToLower(strings.TrimSpace(c.Ws.Bus.Driver)) {
+	case "", "memory":
+		return false
+	default:
+		return true
+	}
+}

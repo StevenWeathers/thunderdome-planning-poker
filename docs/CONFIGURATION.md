@@ -693,6 +693,10 @@ ws:
   The bus is for what is happening now and does not keep history.
 - **Claims are kept in PostgreSQL** whichever driver is used, in a table that is not logged to disk, so that two people
   on different instances can't change one thing at once. Only the `memory` driver keeps them in the instance.
+- **Starting an instance doesn't disturb the others.** A single instance marks everyone inactive in games when it
+  starts, to clear what a crash left. Instances sharing a bus first look in PostgreSQL for others that said they were
+  running in the last 30 seconds, and only do that when there are none. A cluster that went down together is cleared by
+  the first instance up once its last beats have lapsed.
 - **Wiki pages written together are kept in PostgreSQL** too, in tables that are not logged to disk. The changes of a
   page are one list for every instance, so someone joining on any instance gets the document everyone else is writing,
   and what is typed on one reaches the writers on the others through the bus. They are forgotten once nobody is writing

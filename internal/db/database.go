@@ -87,11 +87,8 @@ func (s *Service) Instantiate(ctx context.Context, adminEmail string) {
 		s.Logger.Ctx(ctx).Error("migrations error", zap.Error(err))
 	}
 
-	// on server start reset all users to active false for games
-	if _, err := s.DB.Exec(
-		`CALL thunderdome.users_deactivate_all();`); err != nil {
-		s.Logger.Ctx(ctx).Error("CALL thunderdome.deactivate_all_users error", zap.Error(err))
-	}
+	// on server start reset all users to active false for games, unless other instances have people connected
+	s.deactivateStaleUsers(ctx)
 
 	// on server start if admin email is specified set that user to admin type
 	if adminEmail != "" {
