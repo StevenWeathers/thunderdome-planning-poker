@@ -478,6 +478,33 @@ definitions:
       teamRole:
         type: string
     type: object
+  http.digestMemberRequestBody:
+    properties:
+      frequency:
+        enum:
+        - every
+        - weekly
+        - "off"
+        type: string
+    required:
+    - frequency
+    type: object
+  http.digestSettingRequestBody:
+    properties:
+      enabled:
+        type: boolean
+      sendHour:
+        maximum: 23
+        minimum: 0
+        type: integer
+      timezone:
+        maxLength: 64
+        type: string
+      weekdays:
+        maximum: 127
+        minimum: 1
+        type: integer
+    type: object
   http.directoryProfileRequestBody:
     properties:
       askMeAbout:
@@ -3380,7 +3407,8 @@ definitions:
       ownerTeamName:
         type: string
       teamId:
-        description: the owner of the entry, only the one it has is set
+        description: the owner of the entry, only the one it has is set. A department's
+          organization is given too, for its page.
         type: string
       tier:
         description: Tier is 1 for the most critical to 4, and 0 when it isn't set
@@ -3439,7 +3467,8 @@ definitions:
           $ref: '#/definitions/thunderdome.CatalogRelated'
         type: array
       teamId:
-        description: the owner of the entry, only the one it has is set
+        description: the owner of the entry, only the one it has is set. A department's
+          organization is given too, for its page.
         type: string
       tier:
         description: Tier is 1 for the most critical to 4, and 0 when it isn't set
@@ -3826,6 +3855,66 @@ definitions:
         type: string
       role:
         type: string
+    type: object
+  thunderdome.DigestCheckin:
+    properties:
+      blockers:
+        type: string
+      checkinDate:
+        type: string
+      goalsMet:
+        type: boolean
+      name:
+        type: string
+      today:
+        type: string
+      yesterday:
+        type: string
+    type: object
+  thunderdome.DigestItem:
+    properties:
+      id:
+        type: string
+      key:
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.DigestItems:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.DigestItem'
+        type: array
+      total:
+        type: integer
+    type: object
+  thunderdome.DigestMember:
+    properties:
+      frequency:
+        type: string
+    type: object
+  thunderdome.DigestSetting:
+    properties:
+      enabled:
+        type: boolean
+      sendHour:
+        description: SendHour is the hour of the day, 0 to 23, in Timezone
+        type: integer
+      timezone:
+        description: Timezone is an IANA zone name, the team's check-in zone or UTC
+          when blank
+        type: string
+      weekdays:
+        description: Weekdays is a bitmask, Sunday is 1, Monday 2, Tuesday 4 and so
+          on
+        type: integer
     type: object
   thunderdome.DirectoryEntry:
     properties:
@@ -4747,6 +4836,10 @@ definitions:
   thunderdome.ItemEmailPreferences:
     properties:
       assigned:
+        type: boolean
+      digests:
+        description: Digests is the summaries of the teams a person is on, which each
+          team schedules
         type: boolean
       mentioned:
         type: boolean
@@ -7842,6 +7935,37 @@ definitions:
           $ref: '#/definitions/thunderdome.CheckinWorkItem'
         type: array
       yesterday:
+        type: string
+    type: object
+  thunderdome.TeamDigest:
+    properties:
+      blockerTotal:
+        type: integer
+      checkinTotal:
+        type: integer
+      checkins:
+        description: Checkins are the check-ins made in the stretch, and CheckinTotal
+          how many there are
+        items:
+          $ref: '#/definitions/thunderdome.DigestCheckin'
+        type: array
+      goalsMetTotal:
+        type: integer
+      itemsAdded:
+        $ref: '#/definitions/thunderdome.DigestItems'
+      itemsBlocked:
+        $ref: '#/definitions/thunderdome.DigestItems'
+      itemsCompleted:
+        $ref: '#/definitions/thunderdome.DigestItems'
+      itemsStarted:
+        $ref: '#/definitions/thunderdome.DigestItems'
+      since:
+        type: string
+      teamId:
+        type: string
+      teamName:
+        type: string
+      until:
         type: string
     type: object
   thunderdome.TeamMetrics:
@@ -54757,6 +54881,204 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /teams/{teamId}/digest:
+    get:
+      description: Gets a summary of the team's check-ins and, where Projects are
+        on, work item progress over the last day or week. It holds only the work in
+        projects the viewer can open.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: daily (the default) or weekly
+        in: query
+        name: period
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TeamDigest'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Digest
+      tags:
+      - team
+  /teams/{teamId}/digest/me:
+    get:
+      description: 'Gets how often the user wants the team''s digest emailed: every
+        one, weekly, or off'
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DigestMember'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get My Team Digest Choice
+      tags:
+      - team
+    put:
+      description: 'Saves how often the user wants the team''s digest emailed: every
+        one, weekly, or off'
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the choice
+        in: body
+        name: choice
+        required: true
+        schema:
+          $ref: '#/definitions/http.digestMemberRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DigestMember'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save My Team Digest Choice
+      tags:
+      - team
+  /teams/{teamId}/digest/settings:
+    get:
+      description: Gets how the team's digest is scheduled
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DigestSetting'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Digest Schedule
+      tags:
+      - team
+    put:
+      description: Saves whether the team's digest is emailed, on which weekdays (a
+        bitmask, Sunday is 1), at which hour in which time zone. Team admins only,
+        and needs email to be set up.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the schedule
+        in: body
+        name: setting
+        required: true
+        schema:
+          $ref: '#/definitions/http.digestSettingRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DigestSetting'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Team Digest Schedule
+      tags:
+      - team
   /teams/{teamId}/directory:
     get:
       description: Lists the members of an organization with what they chose to share,

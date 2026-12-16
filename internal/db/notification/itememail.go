@@ -22,7 +22,7 @@ const wikiSaveQuietWindow = "5 minutes"
 // GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
 func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
 	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Wiki: true,
-		WikiAutoWatch: true, Retros: true}
+		WikiAutoWatch: true, Retros: true, Digests: true}
 
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
@@ -30,6 +30,13 @@ func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (t
 	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Wiki, &prefs.WikiAutoWatch, &prefs.Retros)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
+	}
+
+	err = s.DB.QueryRowContext(ctx,
+		`SELECT digests FROM thunderdome.user_digest_preference WHERE user_id = $1`, userID,
+	).Scan(&prefs.Digests)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return prefs, fmt.Errorf("get digest preference error: %w", err)
 	}
 
 	return prefs, nil
@@ -48,6 +55,12 @@ func (s *Service) SetItemEmailPreferences(
 		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps, prefs.Wiki, prefs.WikiAutoWatch, prefs.Retros,
 	); err != nil {
 		return fmt.Errorf("set item email preferences error: %w", err)
+	}
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.user_digest_preference (user_id, digests) VALUES ($1, $2)
+		ON CONFLICT (user_id) DO UPDATE SET digests = EXCLUDED.digests`, userID, prefs.Digests,
+	); err != nil {
+		return fmt.Errorf("set digest preference error: %w", err)
 	}
 
 	return nil

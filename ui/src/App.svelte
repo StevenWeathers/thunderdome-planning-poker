@@ -240,11 +240,17 @@
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId/directory`, params => {
     showPage(() => import('./pages/team/TeamDirectory.svelte'), params, 'team-directory');
   });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/digest`, params => {
+    showPage(() => import('./pages/team/TeamDigest.svelte'), params, 'team-digest');
+  });
   router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/directory`, params => {
     showPage(() => import('./pages/department/DepartmentDirectory.svelte'), params, 'department-directory');
   });
   router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/directory`, params => {
     showPage(() => import('./pages/team/TeamDirectory.svelte'), params, 'team-directory');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/digest`, params => {
+    showPage(() => import('./pages/team/TeamDigest.svelte'), params, 'team-digest');
   });
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId/users`, params => {
     showPage(() => import('./pages/team/TeamUsers.svelte'), params, 'team-users');
@@ -286,6 +292,9 @@
   });
   router.on(`${appRoutes.team}/:teamId/directory`, params => {
     showPage(() => import('./pages/team/TeamDirectory.svelte'), params, 'team-directory');
+  });
+  router.on(`${appRoutes.team}/:teamId/digest`, params => {
+    showPage(() => import('./pages/team/TeamDigest.svelte'), params, 'team-digest');
   });
   router.on(`${appRoutes.team}/:teamId/users`, params => {
     showPage(() => import('./pages/team/TeamUsers.svelte'), params, 'team-users');

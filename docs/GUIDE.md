@@ -52,6 +52,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Add User](#add-user)
   - [Checkins](#checkins)
     - [Check In](#check-in)
+    - [Team digest](#team-digest)
     - [Parking Lot](#parking-lot)
     - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
   - [Settings](#settings)
@@ -138,7 +139,7 @@ dismiss them.
 Work item notifications (assigned, mentioned, replies and changes to items you watch), parking lot topics assigned to you, mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
-kinds you want by email, among them changes to the [wiki](#wiki) pages you watch. They are all on until you turn them off. Only a verified email
+kinds you want by email, among them changes to the [wiki](#wiki) pages you watch and the [team digests](#team-digest). They are all on until you turn them off. Only a verified email
 address is emailed, each email links to the work item and to those choices, and one that couldn't be sent is tried again
 a few times.
 
@@ -1287,6 +1288,40 @@ Teams spread across time zones can share a default, so everyone sees check-ins u
 department or organization admin chooses a timezone on the check-in page and selects **Set as team default**. The page
 then opens in that timezone for everyone; each person can still switch their own view. API requests that don't name a
 timezone use the team default too. Existing check-ins keep the day they were recorded under.
+
+##### Team digest
+
+A summary of what happened in a team, in the app and by email. Every team has a **Digest** page, which shows the last day or
+the last week of:
+
+- **Check-ins**: who checked in, their answers, blockers and whether their goals were met.
+- **Work items**, where [Projects](#projects) are on: those completed, started, blocked (flagged or in a blocked status)
+  and newly added in the team's projects, including organization and department projects shared with the team.
+
+A digest only holds what you can open. Work from a project you can't open, or that is archived, is never in it, and the
+check-ins are for members of the team only.
+
+![Team digest](img/team-digest.png)
+
+Where an admin has set up email (SMTP, see [Configuration](CONFIGURATION.md)), the digest can also be emailed. There is
+nothing more to turn on in the configuration, and with SMTP off the email settings are not shown.
+
+- A team, department or organization admin turns the email on in **Email schedule** on the Digest page, and chooses the
+  weekdays (one weekday makes it weekly), the hour and the time zone, which starts as the admin's own. A schedule saved
+  without one, through the API, uses the team's check-in time zone, then UTC. It is off until an admin turns it on.
+- Each member chooses **Every time it is sent**, **At most once a week** or **Never** in **My digest emails**, and can
+  turn all team digests off with **Summaries of what happened in my teams** on the **Notifications** tab of their
+  [Profile](#profile). They are on until you turn them off.
+- Each email covers what happened since the person's last digest, and at most the last seven days. A digest with nothing
+  in it, for that person, is not sent. Only members with a verified email are sent one, and each gets what they can open.
+- The email is in English, like the other emails, and shows the first few of each list with a count of the rest.
+
+  ![Team digest email](img/team-digest-email.png)
+
+  ![Team digest preference](img/team-digest-preferences.png)
+
+- API clients read `GET /api/teams/{teamId}/digest?period=daily|weekly`, and read and save the schedule and the member's
+  choice at `/digest/settings` and `/digest/me`. The same paths exist under an organization and department.
 
 ##### Keyboard shortcuts for Team Checkins
 

@@ -75,6 +75,8 @@ type AppConfig struct {
 	DefaultPointAverageRounding  string
 	// ItemEmailNotifications is whether work item notifications are emailed to those who want them
 	ItemEmailNotifications bool
+	// TeamDigests is whether teams can email digests of what happened in them, which needs email
+	TeamDigests bool
 }
 
 type UIConfig struct {

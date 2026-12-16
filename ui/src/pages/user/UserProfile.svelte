@@ -49,7 +49,7 @@
 
   const isGuest = $derived($user.rank === 'GUEST');
   const canDeleteAccount = !OIDCAuthEnabled && !LdapEnabled && !HeaderAuthEnabled;
-  const showEmailPreferences = $derived(AppConfig.ItemEmailNotifications && !isGuest);
+  const showEmailPreferences = $derived((AppConfig.ItemEmailNotifications || AppConfig.TeamDigests) && !isGuest);
   // guests have no password, and with an identity provider there may be nothing to manage here
   const securityAvailable = $derived(!isGuest && (securityPasswordAvailable() || userCredential !== null));
 

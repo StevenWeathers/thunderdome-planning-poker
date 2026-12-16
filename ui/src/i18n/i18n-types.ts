@@ -17462,6 +17462,158 @@ type RootTranslation = {
 	 * D​i​r​e​c​t​o​r​y
 	 */
 	profileTabDirectory: string
+	/**
+	 * D​i​g​e​s​t
+	 */
+	digest: string
+	/**
+	 * T​e​a​m​ ​d​i​g​e​s​t
+	 */
+	digestTitle: string
+	/**
+	 * L​a​s​t​ ​d​a​y
+	 */
+	digestDaily: string
+	/**
+	 * L​a​s​t​ ​w​e​e​k
+	 */
+	digestWeekly: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​p​p​e​n​e​d​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d
+	 */
+	digestEmpty: string
+	/**
+	 * C​h​e​c​k​-​i​n​s
+	 */
+	digestCheckins: string
+	/**
+	 * {​t​o​t​a​l​}​ ​c​h​e​c​k​-​i​n​s​,​ ​{​g​o​a​l​s​}​ ​w​i​t​h​ ​g​o​a​l​s​ ​m​e​t​,​ ​{​b​l​o​c​k​e​r​s​}​ ​w​i​t​h​ ​b​l​o​c​k​e​r​s
+	 * @param {number} blockers
+	 * @param {number} goals
+	 * @param {number} total
+	 */
+	digestCheckinSummary: RequiredParams<'blockers' | 'goals' | 'total'>
+	/**
+	 * Y​e​s​t​e​r​d​a​y
+	 */
+	digestYesterday: string
+	/**
+	 * T​o​d​a​y
+	 */
+	digestToday: string
+	/**
+	 * B​l​o​c​k​e​r​s
+	 */
+	digestBlockers: string
+	/**
+	 * G​o​a​l​s​ ​m​e​t
+	 */
+	digestGoalsMet: string
+	/**
+	 * C​o​m​p​l​e​t​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	digestCompleted: string
+	/**
+	 * S​t​a​r​t​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	digestStarted: string
+	/**
+	 * B​l​o​c​k​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	digestBlocked: string
+	/**
+	 * A​d​d​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	digestAdded: string
+	/**
+	 * {​c​o​u​n​t​}​ ​m​o​r​e
+	 * @param {number} count
+	 */
+	digestMore: RequiredParams<'count'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​d​i​g​e​s​t
+	 */
+	digestGetError: string
+	/**
+	 * M​y​ ​d​i​g​e​s​t​ ​e​m​a​i​l​s
+	 */
+	digestChoiceTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​h​o​w​ ​o​f​t​e​n​ ​t​h​i​s​ ​t​e​a​m​'​s​ ​d​i​g​e​s​t​ ​i​s​ ​e​m​a​i​l​e​d​ ​t​o​ ​y​o​u​.​ ​Y​o​u​ ​o​n​l​y​ ​g​e​t​ ​w​h​a​t​ ​y​o​u​ ​c​a​n​ ​o​p​e​n​,​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​w​h​e​n​ ​t​h​e​r​e​ ​i​s​ ​n​o​t​h​i​n​g​ ​n​e​w​.
+	 */
+	digestChoiceDescription: string
+	/**
+	 * E​m​a​i​l​ ​m​e​ ​t​h​i​s​ ​d​i​g​e​s​t
+	 */
+	digestChoiceLabel: string
+	/**
+	 * E​v​e​r​y​ ​t​i​m​e​ ​i​t​ ​i​s​ ​s​e​n​t
+	 */
+	digestFrequencyEvery: string
+	/**
+	 * A​t​ ​m​o​s​t​ ​o​n​c​e​ ​a​ ​w​e​e​k
+	 */
+	digestFrequencyWeekly: string
+	/**
+	 * N​e​v​e​r
+	 */
+	digestFrequencyOff: string
+	/**
+	 * D​i​g​e​s​t​ ​e​m​a​i​l​ ​c​h​o​i​c​e​ ​s​a​v​e​d
+	 */
+	digestChoiceSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​d​i​g​e​s​t​ ​e​m​a​i​l​ ​c​h​o​i​c​e
+	 */
+	digestChoiceSaveError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​d​i​g​e​s​t​ ​e​m​a​i​l​ ​c​h​o​i​c​e
+	 */
+	digestChoiceGetError: string
+	/**
+	 * E​m​a​i​l​ ​s​c​h​e​d​u​l​e
+	 */
+	digestScheduleTitle: string
+	/**
+	 * E​m​a​i​l​ ​t​h​e​ ​t​e​a​m​ ​a​ ​d​i​g​e​s​t​ ​o​f​ ​i​t​s​ ​c​h​e​c​k​-​i​n​s​ ​a​n​d​ ​p​r​o​j​e​c​t​ ​w​o​r​k​.​ ​E​a​c​h​ ​m​e​m​b​e​r​ ​c​a​n​ ​o​p​t​ ​o​u​t​ ​o​r​ ​a​s​k​ ​f​o​r​ ​a​ ​w​e​e​k​l​y​ ​o​n​e​,​ ​a​n​d​ ​e​m​p​t​y​ ​d​i​g​e​s​t​s​ ​a​r​e​ ​n​o​t​ ​s​e​n​t​.
+	 */
+	digestScheduleDescription: string
+	/**
+	 * E​m​a​i​l​ ​t​h​i​s​ ​t​e​a​m​ ​a​ ​d​i​g​e​s​t
+	 */
+	digestScheduleEnabled: string
+	/**
+	 * S​e​n​d​ ​o​n
+	 */
+	digestScheduleWeekdays: string
+	/**
+	 * S​e​n​d​ ​a​t
+	 */
+	digestScheduleHour: string
+	/**
+	 * T​i​m​e​ ​z​o​n​e
+	 */
+	digestScheduleTimezone: string
+	/**
+	 * D​i​g​e​s​t​ ​s​c​h​e​d​u​l​e​ ​s​a​v​e​d
+	 */
+	digestScheduleSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​d​i​g​e​s​t​ ​s​c​h​e​d​u​l​e
+	 */
+	digestScheduleSaveError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​t​h​e​ ​d​i​g​e​s​t​ ​s​c​h​e​d​u​l​e
+	 */
+	digestScheduleGetError: string
+	/**
+	 * T​e​a​m​ ​d​i​g​e​s​t​s
+	 */
+	itemEmailGroupDigests: string
+	/**
+	 * S​u​m​m​a​r​i​e​s​ ​o​f​ ​w​h​a​t​ ​h​a​p​p​e​n​e​d​ ​i​n​ ​m​y​ ​t​e​a​m​s
+	 */
+	itemEmailDigests: string
 }
 
 export type TranslationFunctions = {
@@ -34327,6 +34479,154 @@ export type TranslationFunctions = {
 	 * Directory
 	 */
 	profileTabDirectory: () => LocalizedString
+	/**
+	 * Digest
+	 */
+	digest: () => LocalizedString
+	/**
+	 * Team digest
+	 */
+	digestTitle: () => LocalizedString
+	/**
+	 * Last day
+	 */
+	digestDaily: () => LocalizedString
+	/**
+	 * Last week
+	 */
+	digestWeekly: () => LocalizedString
+	/**
+	 * Nothing happened in this period
+	 */
+	digestEmpty: () => LocalizedString
+	/**
+	 * Check-ins
+	 */
+	digestCheckins: () => LocalizedString
+	/**
+	 * {total} check-ins, {goals} with goals met, {blockers} with blockers
+	 */
+	digestCheckinSummary: (arg: { blockers: number, goals: number, total: number }) => LocalizedString
+	/**
+	 * Yesterday
+	 */
+	digestYesterday: () => LocalizedString
+	/**
+	 * Today
+	 */
+	digestToday: () => LocalizedString
+	/**
+	 * Blockers
+	 */
+	digestBlockers: () => LocalizedString
+	/**
+	 * Goals met
+	 */
+	digestGoalsMet: () => LocalizedString
+	/**
+	 * Completed work items
+	 */
+	digestCompleted: () => LocalizedString
+	/**
+	 * Started work items
+	 */
+	digestStarted: () => LocalizedString
+	/**
+	 * Blocked work items
+	 */
+	digestBlocked: () => LocalizedString
+	/**
+	 * Added work items
+	 */
+	digestAdded: () => LocalizedString
+	/**
+	 * {count} more
+	 */
+	digestMore: (arg: { count: number }) => LocalizedString
+	/**
+	 * Failed to get the digest
+	 */
+	digestGetError: () => LocalizedString
+	/**
+	 * My digest emails
+	 */
+	digestChoiceTitle: () => LocalizedString
+	/**
+	 * Choose how often this team's digest is emailed to you. You only get what you can open, and nothing when there is nothing new.
+	 */
+	digestChoiceDescription: () => LocalizedString
+	/**
+	 * Email me this digest
+	 */
+	digestChoiceLabel: () => LocalizedString
+	/**
+	 * Every time it is sent
+	 */
+	digestFrequencyEvery: () => LocalizedString
+	/**
+	 * At most once a week
+	 */
+	digestFrequencyWeekly: () => LocalizedString
+	/**
+	 * Never
+	 */
+	digestFrequencyOff: () => LocalizedString
+	/**
+	 * Digest email choice saved
+	 */
+	digestChoiceSaved: () => LocalizedString
+	/**
+	 * Failed to save the digest email choice
+	 */
+	digestChoiceSaveError: () => LocalizedString
+	/**
+	 * Failed to get the digest email choice
+	 */
+	digestChoiceGetError: () => LocalizedString
+	/**
+	 * Email schedule
+	 */
+	digestScheduleTitle: () => LocalizedString
+	/**
+	 * Email the team a digest of its check-ins and project work. Each member can opt out or ask for a weekly one, and empty digests are not sent.
+	 */
+	digestScheduleDescription: () => LocalizedString
+	/**
+	 * Email this team a digest
+	 */
+	digestScheduleEnabled: () => LocalizedString
+	/**
+	 * Send on
+	 */
+	digestScheduleWeekdays: () => LocalizedString
+	/**
+	 * Send at
+	 */
+	digestScheduleHour: () => LocalizedString
+	/**
+	 * Time zone
+	 */
+	digestScheduleTimezone: () => LocalizedString
+	/**
+	 * Digest schedule saved
+	 */
+	digestScheduleSaved: () => LocalizedString
+	/**
+	 * Failed to save the digest schedule
+	 */
+	digestScheduleSaveError: () => LocalizedString
+	/**
+	 * Failed to get the digest schedule
+	 */
+	digestScheduleGetError: () => LocalizedString
+	/**
+	 * Team digests
+	 */
+	itemEmailGroupDigests: () => LocalizedString
+	/**
+	 * Summaries of what happened in my teams
+	 */
+	itemEmailDigests: () => LocalizedString
 }
 
 export type Formatters = {}

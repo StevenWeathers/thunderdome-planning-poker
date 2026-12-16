@@ -54,6 +54,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/teamdigest"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikireview"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
@@ -485,6 +486,7 @@ func serve(embedUseOS bool) {
 		RetroTagDataSvc:            retroService,
 		UserTitleDataSvc:           organizationService,
 		DirectoryDataSvc:           teamService,
+		DigestDataSvc:              teamService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},
@@ -552,6 +554,7 @@ func serve(embedUseOS bool) {
 				WebsocketSubdomain:           c.Http.WebsocketSubdomain,
 				DefaultPointAverageRounding:  c.Config.DefaultPointAverageRounding,
 				ItemEmailNotifications:       c.Config.ItemEmailNotifications && c.Smtp.Enabled,
+				TeamDigests:                  c.Smtp.Enabled,
 			},
 		},
 	}, uiFilesystem, uiHTTPFilesystem)
@@ -580,6 +583,11 @@ func serve(embedUseOS bool) {
 			MaxAttempts: 5, RetryDelay: 5 * time.Minute, BatchSize: 20,
 		}
 		go itemEmailSender.Run(context.Background())
+	}
+
+	// emails the members of teams that turned on digests a summary of what happened, on the team's schedule
+	if c.Smtp.Enabled {
+		go (&teamdigest.Runner{Store: teamService, Email: emailSvc, Logger: logger, WithProjects: c.Feature.Project}).Run(context.Background())
 	}
 
 	// tells the addresses projects set up of what happens in them, and keeps trying those that fail

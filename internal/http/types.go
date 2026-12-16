@@ -234,6 +234,7 @@ type Service struct {
 	RetroTagDataSvc            RetroTagDataSvc
 	UserTitleDataSvc           UserTitleDataSvc
 	DirectoryDataSvc           DirectoryDataSvc
+	DigestDataSvc              DigestDataSvc
 	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
@@ -1473,6 +1474,17 @@ type DirectoryDataSvc interface {
 	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
 	DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error)
 	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error)
+}
+
+// DigestDataSvc serves the digests of teams
+type DigestDataSvc interface {
+	DigestSettingGet(ctx context.Context, teamID string) (*thunderdome.DigestSetting, error)
+	DigestSettingSave(ctx context.Context, teamID string, setting *thunderdome.DigestSetting) error
+	DigestMemberGet(ctx context.Context, teamID string, userID string) (*thunderdome.DigestMember, error)
+	DigestMemberSave(ctx context.Context, teamID string, userID string, frequency string) error
+	DigestBuild(
+		ctx context.Context, teamID string, userID string, since time.Time, until time.Time, withProjects bool,
+	) (*thunderdome.TeamDigest, error)
 }
 
 // CatalogDataSvc represents the interface for the service catalogs of teams, departments and organizations

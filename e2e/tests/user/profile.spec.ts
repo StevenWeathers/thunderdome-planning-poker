@@ -218,9 +218,11 @@ test.describe("User Profile page", { tag: ["@user"] }, () => {
       await profilePage.goto();
       await expect(profilePage.details).toBeVisible();
 
-      // the tab follows config.item_email_notifications, which CI leaves off
+      // the tab follows config.item_email_notifications and, for team digests, smtp.enabled
       const emailsOn = await profilePage.page.evaluate(
-        () => (window as any).appConfig?.ItemEmailNotifications === true,
+        () =>
+          (window as any).appConfig?.ItemEmailNotifications === true ||
+          (window as any).appConfig?.TeamDigests === true,
       );
       await expect(profilePage.page.getByTestId("item-email-preferences")).toHaveCount(0);
       if (!emailsOn) {

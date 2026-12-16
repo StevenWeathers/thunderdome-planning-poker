@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
 
   import LL from '../../i18n/i18n-svelte';
+  import { AppConfig } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -21,11 +22,15 @@
     wiki: boolean;
     wikiAutoWatch: boolean;
     retros: boolean;
+    digests: boolean;
   };
 
   let { xfetch, notifications, userId }: Props = $props();
 
   let preferences = $state<Preferences | null>(null);
+
+  // the work item emails can be off while the team digests are on, which only need email
+  const showItemChoices = $derived(AppConfig.ItemEmailNotifications !== false);
 
   // the order they are listed in, by the feature they are about
   const groups = [
@@ -50,7 +55,16 @@
       title: () => $LL.itemEmailGroupRetros(),
       choices: [{ key: 'retros', label: () => $LL.itemEmailRetros() }],
     },
+    {
+      title: () => $LL.itemEmailGroupDigests(),
+      choices: [{ key: 'digests', label: () => $LL.itemEmailDigests() }],
+    },
   ] as const;
+  const visibleGroups = $derived(
+    groups.filter(group =>
+      group.choices.some(choice => choice.key === 'digests') ? AppConfig.TeamDigests : showItemChoices,
+    ),
+  );
 
   function save(key: keyof Preferences, checked: boolean) {
     if (!preferences) {
@@ -89,7 +103,7 @@
 
   {#if preferences}
     <div class="space-y-5">
-      {#each groups as group (group.title())}
+      {#each visibleGroups as group (group.title())}
         <fieldset class="space-y-3">
           <legend class="font-semibold text-gray-800 dark:text-gray-200 mb-2">{group.title()}</legend>
           {#each group.choices as choice (choice.key)}  

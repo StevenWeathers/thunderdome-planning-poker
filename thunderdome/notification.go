@@ -129,6 +129,8 @@ type ItemEmailPreferences struct {
 	WikiAutoWatch bool `json:"wikiAutoWatch"`
 	// Retros is the overview emailed when a retro the person joined is completed
 	Retros bool `json:"retros"`
+	// Digests is the summaries of the teams a person is on, which each team schedules
+	Digests bool `json:"digests"`
 }
 
 // QueuedItemEmail is a work item notification waiting to be emailed, with what the email says
