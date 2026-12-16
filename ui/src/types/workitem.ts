@@ -19,6 +19,8 @@ export type ItemLookup = {
   hierarchyLevel: number;
   /** the type requirements are made with */
   isRequirement?: boolean;
+  /** the type incidents are made with */
+  isIncident?: boolean;
   isGlobal: boolean;
   inherited: boolean;
   /** hidden entries are not offered for new use */

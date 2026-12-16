@@ -51,5 +51,21 @@ func checkRequirementLink(ctx context.Context, tx *sql.Tx, linkType string, sour
 	return nil
 }
 
-// requirementDraftStatus is the status key a new requirement starts in
-const requirementDraftStatus = "draft"
+const (
+	// requirementDraftStatus is the status key a new requirement starts in
+	requirementDraftStatus = "draft"
+	// incidentStartStatus is the status key a new incident starts in
+	incidentStartStatus = "investigating"
+)
+
+// startStatus is the key of the status a new item of the type starts in, empty for the first one offered
+func startStatus(itemType *thunderdome.ItemLookup) string {
+	switch {
+	case itemType.IsRequirement:
+		return requirementDraftStatus
+	case itemType.IsIncident:
+		return incidentStartStatus
+	}
+
+	return ""
+}

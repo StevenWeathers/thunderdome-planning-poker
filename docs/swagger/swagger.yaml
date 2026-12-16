@@ -730,6 +730,48 @@ definitions:
     - deadline
     - name
     type: object
+  http.incidentActionAddRequestBody:
+    properties:
+      title:
+        type: string
+    type: object
+  http.incidentEventAddRequestBody:
+    properties:
+      note:
+        type: string
+      occurredAt:
+        type: string
+    type: object
+  http.incidentEventUpdateRequestBody:
+    properties:
+      note:
+        type: string
+      occurredAt:
+        type: string
+    type: object
+  http.incidentUpdateRequestBody:
+    properties:
+      clearResolvedAt:
+        type: boolean
+      detectedAt:
+        type: string
+      leadId:
+        type: string
+      postmortemPageId:
+        description: PostmortemPageID is the wiki page of the project the postmortem
+          is written in, empty to unlink it
+        type: string
+      resolvedAt:
+        type: string
+      serviceIds:
+        items:
+          type: string
+        type: array
+      severity:
+        type: string
+      startedAt:
+        type: string
+    type: object
   http.issueSearchRequestBody:
     properties:
       cursor:
@@ -5091,6 +5133,182 @@ definitions:
           $ref: '#/definitions/thunderdome.ImportCount'
         type: array
     type: object
+  thunderdome.Incident:
+    properties:
+      detectedAt:
+        type: string
+      itemId:
+        type: string
+      leadId:
+        description: LeadID is who leads the response, nil when nobody does or their
+          account is gone
+        type: string
+      leadName:
+        type: string
+      postmortem:
+        allOf:
+        - $ref: '#/definitions/thunderdome.IncidentPostmortem'
+        description: Postmortem is the page the postmortem is written in, nil before
+          it is made
+      resolvedAt:
+        description: ResolvedAt is empty while the incident is open. It is set when
+          the item moves to a status that is done.
+        type: string
+      services:
+        description: Services are the services of the catalog the incident affects
+        items:
+          $ref: '#/definitions/thunderdome.IncidentService'
+        type: array
+      severity:
+        description: Severity is sev1 to sev4, sev1 being the worst
+        type: string
+      startedAt:
+        description: StartedAt is when the disruption began and DetectedAt when it
+          was noticed
+        type: string
+      timeToDetectSeconds:
+        description: |-
+          TimeToDetect is the seconds from the start to the detection, and TimeToResolve those from the detection to the
+          resolution, nil while the incident is open
+        type: integer
+      timeToResolveSeconds:
+        type: integer
+    type: object
+  thunderdome.IncidentAction:
+    properties:
+      item:
+        $ref: '#/definitions/thunderdome.LinkedItem'
+    type: object
+  thunderdome.IncidentEvent:
+    properties:
+      createdAt:
+        type: string
+      createdBy:
+        description: CreatedBy is who wrote it, nil when their account is gone, and
+          CreatedByName their name
+        type: string
+      createdByName:
+        type: string
+      id:
+        type: string
+      itemId:
+        type: string
+      note:
+        type: string
+      occurredAt:
+        type: string
+    type: object
+  thunderdome.IncidentPostmortem:
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.IncidentReport:
+    properties:
+      byMonth:
+        items:
+          $ref: '#/definitions/thunderdome.IncidentReportMonth'
+        type: array
+      bySeverity:
+        items:
+          $ref: '#/definitions/thunderdome.IncidentReportSeverity'
+        type: array
+      days:
+        type: integer
+      incidents:
+        items:
+          $ref: '#/definitions/thunderdome.IncidentSummary'
+        type: array
+      incidentsTruncated:
+        description: IncidentsTruncated is set when there are more incidents than
+          are listed
+        type: boolean
+      meanTimeToDetectSeconds:
+        description: MeanTimeToDetectSeconds and MeanTimeToResolveSeconds are nil
+          when no incident is resolved
+        type: integer
+      meanTimeToResolveSeconds:
+        type: integer
+      open:
+        type: integer
+      repeatServices:
+        items:
+          $ref: '#/definitions/thunderdome.IncidentReportService'
+        type: array
+      resolved:
+        type: integer
+      total:
+        type: integer
+    type: object
+  thunderdome.IncidentReportMonth:
+    properties:
+      count:
+        type: integer
+      meanTimeToResolveSeconds:
+        type: integer
+      month:
+        type: string
+    type: object
+  thunderdome.IncidentReportService:
+    properties:
+      count:
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.IncidentReportSeverity:
+    properties:
+      count:
+        type: integer
+      meanTimeToResolveSeconds:
+        description: MeanTimeToResolveSeconds is nil when none of them is resolved
+        type: integer
+      severity:
+        type: string
+    type: object
+  thunderdome.IncidentService:
+    properties:
+      id:
+        type: string
+      lifecycle:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.IncidentSummary:
+    properties:
+      archived:
+        type: boolean
+      detectedAt:
+        type: string
+      hasPostmortem:
+        type: boolean
+      id:
+        type: string
+      itemKey:
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      resolvedAt:
+        type: string
+      restricted:
+        type: boolean
+      severity:
+        type: string
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      timeToResolveSeconds:
+        description: TimeToResolveSeconds is nil while the incident is open
+        type: integer
+      title:
+        type: string
+    type: object
   thunderdome.IssueLink:
     properties:
       id:
@@ -5661,6 +5879,9 @@ definitions:
         type: boolean
       isGlobal:
         type: boolean
+      isIncident:
+        description: IsIncident is set on the type incidents are made with
+        type: boolean
       isRequirement:
         description: IsRequirement is set on the type requirements are made with
         type: boolean
@@ -5741,6 +5962,9 @@ definitions:
           are global
         type: boolean
       isGlobal:
+        type: boolean
+      isIncident:
+        description: IsIncident is set on the type incidents are made with
         type: boolean
       isRequirement:
         description: IsRequirement is set on the type requirements are made with
@@ -49161,6 +49385,89 @@ paths:
       summary: Start Project Import From File
       tags:
       - project
+  /projects/{projectId}/incident-services:
+    get:
+      description: |-
+        gets the services of the catalog the project is linked to that the user can see, which an incident of the
+        project can be said to affect
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IncidentService'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Incident Services
+      tags:
+      - workItem
+  /projects/{projectId}/incidents/report:
+    get:
+      description: |-
+        counts the incidents of a project detected in the last days, 90 unless asked for another, up to 730: how
+        many by severity and by month, the mean time to detect and to resolve them, the services with more than one
+        incident, and the incidents themselves, up to 500, newest first. Archived incidents are left out.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: how many days back to count from, 1 to 730
+        in: query
+        name: days
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IncidentReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Incident Report
+      tags:
+      - workItem
   /projects/{projectId}/invites:
     get:
       description: get the project's pending invites and those that expired in the
@@ -52287,6 +52594,411 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Item History
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/incident:
+    get:
+      description: |-
+        gets the severity, the times it started, was detected and was resolved, the lead, the affected services and
+        the postmortem page of an incident work item, with how long it took to detect and resolve. The item must be
+        of the incident type.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Incident'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Item Incident
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes an incident's severity (sev1 is the worst to sev4), the times it started and was detected, which
+        may not come after it was detected, who leads it, the services of the catalog it affects, or the wiki page of
+        the project its postmortem is written in. It is resolved when its status is moved to one that is done, which
+        sets the time, and reopened when moved back, but the time may be set or cleared here. What isn't sent stays as
+        it is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: what to change
+        in: body
+        name: incident
+        required: true
+        schema:
+          $ref: '#/definitions/http.incidentUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Incident'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Item Incident
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/incident/actions:
+    get:
+      description: |-
+        gets the work items made from an incident's postmortem, with their status. Of one in a project the user
+        can't open only the key is given, marked restricted.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IncidentAction'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Incident Action Items
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a work item in the incident's project from its postmortem, as a retro's action item makes one,
+        of the task type where the project has it, and keeps it with the incident. An incident has at most 50.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the incident's item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the title of the work item
+        in: body
+        name: action
+        required: true
+        schema:
+          $ref: '#/definitions/http.incidentActionAddRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IncidentAction'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Incident Action Item
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/incident/events:
+    get:
+      description: gets the notes of an incident's timeline, the earliest first, each
+        with the time it happened
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IncidentEvent'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Incident Timeline
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a note of up to 1000 characters to an incident's timeline, at the time it happened. An incident has
+        at most 200.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the note
+        in: body
+        name: event
+        required: true
+        schema:
+          $ref: '#/definitions/http.incidentEventAddRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IncidentEvent'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Incident Timeline Note
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/incident/events/{eventId}:
+    delete:
+      description: removes a note from an incident's timeline
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the note ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Incident Timeline Note
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: changes the time or the text of a note of an incident's timeline.
+        What isn't sent stays as it is.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      - description: the note ID
+        in: path
+        name: eventId
+        required: true
+        type: string
+      - description: what to change
+        in: body
+        name: event
+        required: true
+        schema:
+          $ref: '#/definitions/http.incidentEventUpdateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.IncidentEvent'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Incident Timeline Note
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/link-candidates:

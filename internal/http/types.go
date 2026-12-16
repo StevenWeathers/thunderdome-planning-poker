@@ -1056,6 +1056,16 @@ type WorkItemDataSvc interface {
 	RemoveItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relationID string) error
 	ListBlockedItems(ctx context.Context, projectID string) ([]string, error)
 	GetTraceability(ctx context.Context, projectID string, releaseID string, viewer thunderdome.ItemViewer) (*thunderdome.Traceability, error)
+	GetItemIncident(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) (*thunderdome.Incident, error)
+	UpdateItemIncident(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentInput) (*thunderdome.Incident, error)
+	ListIncidentServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentService, error)
+	ListIncidentEvents(ctx context.Context, projectID string, itemID string) ([]*thunderdome.IncidentEvent, error)
+	AddIncidentEvent(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.IncidentEventInput) (*thunderdome.IncidentEvent, error)
+	UpdateIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string, patch thunderdome.IncidentEventPatch) (*thunderdome.IncidentEvent, error)
+	DeleteIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string) error
+	ListIncidentActions(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]*thunderdome.IncidentAction, error)
+	CreateIncidentAction(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentActionInput) (*thunderdome.IncidentAction, error)
+	GetIncidentReport(ctx context.Context, projectID string, days int, viewer thunderdome.ItemViewer) (*thunderdome.IncidentReport, error)
 	ListItemBlockers(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) (map[string][]*thunderdome.LinkedItem, error)
 	GetDependencyGraph(ctx context.Context, projectID string, scope thunderdome.DependencyScope, viewer thunderdome.ItemViewer) (*thunderdome.DependencyGraph, error)
 

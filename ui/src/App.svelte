@@ -555,6 +555,9 @@
     router.on(`${appRoutes.projects}/:projectId/traceability`, params => {
       showPage(() => import('./pages/project/ProjectTraceability.svelte'), params, 'project-traceability');
     });
+    router.on(`${appRoutes.projects}/:projectId/incidents`, params => {
+      showPage(() => import('./pages/project/ProjectIncidents.svelte'), params, 'project-incidents');
+    });
     router.on(`${appRoutes.projects}/:projectId/timesheet`, params => {
       showPage(() => import('./pages/project/ProjectTimesheet.svelte'), params, 'project-timesheet');
     });

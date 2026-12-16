@@ -75,6 +75,7 @@ export function itemLookupName(entry: ItemLookup, kind: ItemLookupKind, LL: Tran
       task: LL.workItemTypeTask,
       'sub-task': LL.workItemTypeSubTask,
       requirement: LL.workItemTypeRequirement,
+      incident: LL.workItemTypeIncident,
     },
     statuses: {
       'not-started': LL.workItemStatusNotStarted,
@@ -92,6 +93,9 @@ export function itemLookupName(entry: ItemLookup, kind: ItemLookupKind, LL: Tran
       approved: LL.workItemStatusApproved,
       implemented: LL.workItemStatusImplemented,
       verified: LL.workItemStatusVerified,
+      investigating: LL.workItemStatusInvestigating,
+      mitigated: LL.workItemStatusMitigated,
+      resolved: LL.workItemStatusResolved,
     },
     priorities: {
       lowest: LL.workItemPriorityLowest,

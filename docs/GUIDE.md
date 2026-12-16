@@ -70,6 +70,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Acceptance criteria](#acceptance-criteria)
   - [Definition of done and ready](#definition-of-done-and-ready)
   - [Requirements and traceability](#requirements-and-traceability)
+  - [Incidents and postmortems](#incidents-and-postmortems)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -3205,6 +3206,51 @@ along with the other types. Make one like any work item, choosing the type **Req
   ![A requirement changed since it was approved](img/requirement-approval-changed.png)
 
   ![The work items narrowed to requirements in review](img/requirement-approval-filter.png)
+
+### Incidents and postmortems
+
+An **Incident** is a work item type for an outage or a degradation of service, tracked from detection to a blameless
+postmortem. Incidents are free. Make one like any work item, choosing the type **Incident**.
+
+![Creating an incident, which starts as Investigating](img/incidents-create.png)
+
+- An incident is numbered with its own prefix, `INC-1`, `INC-2` and so on, in place of the project's key. It has its
+  own statuses: **Investigating**, **Mitigated** and **Resolved**, offered like other statuses, so they can be hidden
+  or limited with a workflow. A new incident starts as **Investigating**.
+- Under its description an incident shows its **severity** (SEV1 Critical to SEV4 Low), when it **started**, was
+  **detected** and was **resolved**, its **lead** and the **affected services**. Services are the
+  [service catalog](#service-catalog) entries linked to the project that you can see. **Time to detect** is from
+  start to detection, and **time to resolve** is from detection to resolution.
+- Moving the item to a done status such as **Resolved** sets the resolved time to now, and moving it back clears it.
+  The resolved time can also be set by hand.
+- The **timeline** is a list of notes with the time each happened, added as the incident unfolds and edited or removed
+  by anyone who can change the item. An incident keeps up to 200 notes.
+- **Create postmortem** makes a wiki page in the project's wiki from a blameless template, with the incident's
+  details and timeline filled in, in your language, and links it to the incident. The page names the incident, so the
+  incident also lists it under its wiki pages. Wiki must be on for the project.
+- **Action items** are work items made from the incident, in the same project, for the follow-up the postmortem
+  agrees on. They are ordinary work items, so they are planned, assigned and done like any other.
+
+  ![An incident with its timeline, postmortem and action items](img/incidents-item.png)
+
+  ![The postmortem made from the incident](img/incidents-postmortem.png)
+
+**Incidents** is a page of the project, shown when reports are on. Choose the period, 90 days by default, up to two
+years:
+
+![The incident report](img/incidents-report.png)
+
+- The number of incidents, how many are still open, and the mean time to detect and to resolve.
+- Incidents by severity and by month, each with its mean time to resolve.
+- **Repeat incidents per service**: services with more than one incident in the period.
+- The incidents themselves, up to 500, with severity, status, when detected, time to resolve and whether a postmortem
+  exists.
+- Through the API, `GET` and `PUT /api/projects/{projectId}/items/{itemId}/incident`, `GET` and `POST .../incident/events`,
+  `PUT` and `DELETE .../incident/events/{eventId}`, `GET` and `POST .../incident/actions`,
+  `GET /api/projects/{projectId}/incident-services` and `GET /api/projects/{projectId}/incidents/report` with the
+  optional `days`.
+- Runbooks used during an incident are not linked yet, as runbooks themselves are still to come. On-call schedules,
+  paging and a public status page are not part of this.
 
 ### Web links
 
