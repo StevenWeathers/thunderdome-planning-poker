@@ -2926,6 +2926,46 @@ organization's other premium features. Deleting and unlinking are always allowed
 
 ![A service with its links, dependency graph and linked work](img/service-catalog-detail.png)
 
+### Objectives and key results
+
+**Objectives** say what an organization, department or team is trying to achieve in a period, and **key results** say
+how you will know. They are under **Objectives** in the navigation of an organization or team (for a department, on its
+page), and a work item lists the objectives that count it under **Objectives**. Reading is free. Creating and changing
+objectives, key results and check-ins needs a subscription, where subscriptions are turned on, as for a team's or
+organization's other premium features. Deleting and unlinking are always allowed.
+
+- An objective belongs to one organization, department or team. Its admins create, change and delete objectives and
+  key results and link the work they count. Members read. The **owner** of an objective, who has to be a member of the
+  scope, can also **Check in** on it.
+- An objective has a title, description, owner and a period, either a **Quarter** or **Custom dates**. It can **roll up
+  to** a parent objective in the same scope or one above it, so a team's objective can feed a department's, and a
+  department's an organization's. An objective can't roll up to itself or to one of its own descendants, and the chain
+  is at most 6 levels deep.
+- An objective has up to 10 key results. A key result is **Updated by hand**, with a start, current and target value and
+  a unit, or it is measured by work, as a percentage of what is done:
+  - **Work items done** counts the work items you link.
+  - **Epics done** counts the child items of the epics you link, or the epic itself when it has none.
+  - **Releases done** counts the items in the releases you link.
+
+  Archived items and those marked not delivered aren't counted. A key result counts up to 200 links, and changing how it
+  is measured removes the links.
+- **Progress** of a key result is how far its current value is from the start to the target. The progress of an
+  objective is the average of its key results and of the objectives that roll up to it, each counting equally.
+- A **Check-in** records the status (**On track**, **At risk** or **Off track**), a note, and new values for the key
+  results updated by hand. The objective shows the latest status and note, and the **History** of check-ins.
+- The list is a tree, with each objective under the one it rolls up to, and its progress. Filter it by period, owner,
+  status, and on an organization or department by team. An objective that you can read and that those listed roll up to
+  is shown for context.
+- You can read the objectives of your own scope and of those above it, so a team sees the department's and
+  organization's objectives it contributes to. A member of an organization reads only the organization's own objectives,
+  not those of its departments and teams, unless they are an admin.
+- Work you can't open is shown only as a count, such as "2 linked that you can't open", but still counts in the
+  progress, so that everyone sees the same number.
+
+![Objectives as a tree with progress](img/objectives-list.png)
+
+![An objective with its key results, linked work and check-ins](img/objectives-detail.png)
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see

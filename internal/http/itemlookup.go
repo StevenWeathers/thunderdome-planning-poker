@@ -199,6 +199,12 @@ var workItemErrors = []struct {
 	{thunderdome.ErrCatalogServiceExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrCatalogServiceInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCatalogRelatedInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrObjectiveNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrObjectiveInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrObjectiveForbidden, http.StatusForbidden, EUNAUTHORIZED},
+	{thunderdome.ErrObjectiveRelatedInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrObjectiveRelatedFull, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrObjectiveKeyResultsFull, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrCatalogRelatedFull, http.StatusConflict, ECONFLICT},
 }
 
