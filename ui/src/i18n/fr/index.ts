@@ -3730,6 +3730,17 @@ const fr: Translation = {
     "Un jeton d'une intégration interne de Notion, dans Paramètres, Connexions, Développer ou gérer les intégrations. Partagez-y les pages avec elle. Stocké chiffré et jamais réaffiché",
   projectImportAsanaConnectionIntro:
     'Copiez les tâches d’un projet Asana, avec leurs sous-tâches, commentaires et fichiers, dans ce projet sous forme d’éléments de travail. C’est une copie unique, pas une synchronisation. Les tâches déjà importées ne sont pas touchées et seules les nouvelles sont ajoutées. Personne n’est notifié.',
+  projectImportSourceAzureDevOpsConnection: 'Connexion Azure DevOps',
+  projectImportAzureDevOpsProject: 'Projet ou zone Azure DevOps',
+  projectImportNoAzureDevOpsConnection:
+    'Vous n’avez aucune connexion Azure DevOps qui fonctionne. Ajoutez-en une ou reconnectez-la d’abord sur votre profil.',
+  azureDevOpsSearchProjectSearch: 'Rechercher des projets',
+  connectionTokenHintAzureDevOps:
+    'Un jeton d’accès personnel avec accès en lecture aux éléments de travail, créé dans Azure DevOps sous Paramètres utilisateur, Jetons d’accès personnels. Stocké chiffré et jamais réaffiché',
+  connectionAddressHintAzureDevOps:
+    'L’adresse de votre organisation, comme https://dev.azure.com/votreorganisation, ou celle de votre collection Azure DevOps Server',
+  projectImportAzureDevOpsConnectionIntro:
+    'Copiez les éléments de travail d’un projet Azure DevOps, ou d’une de ses zones, dans ce projet, avec leurs commentaires, liens, sprints et fichiers. C’est une copie unique, pas une synchronisation. Les éléments déjà importés ne sont pas touchés et seuls les nouveaux sont ajoutés. Personne n’est notifié.',
   connectionsLoginRequired: 'Connectez-vous à Thunderdome pour relier d’autres outils',
   connectionName: 'Nom',
   connectionNameHint: 'Facultatif, l’adresse est utilisée si le champ est vide',

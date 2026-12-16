@@ -3656,6 +3656,17 @@ const fa: Translation = {
     'توکن یک یکپارچه‌سازی داخلی Notion، در تنظیمات، اتصال‌ها، توسعه یا مدیریت یکپارچه‌سازی‌ها. صفحه‌ها را همان‌جا با آن به اشتراک بگذارید. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
   projectImportAsanaConnectionIntro:
     'وظایف یک پروژه Asana را همراه با زیروظیفه‌ها، نظرها و فایل‌هایشان به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. وظایفی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط وظایف جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
+  projectImportSourceAzureDevOpsConnection: 'اتصال Azure DevOps',
+  projectImportAzureDevOpsProject: 'پروژه یا ناحیه Azure DevOps',
+  projectImportNoAzureDevOpsConnection:
+    'هیچ اتصال Azure DevOps فعالی ندارید. ابتدا در نمایه خود یکی اضافه یا دوباره وصل کنید.',
+  azureDevOpsSearchProjectSearch: 'جستجوی پروژه‌ها',
+  connectionTokenHintAzureDevOps:
+    'یک توکن دسترسی شخصی با دسترسی خواندن به آیتم‌های کاری که در Azure DevOps از بخش User settings و Personal access tokens ساخته می‌شود. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  connectionAddressHintAzureDevOps:
+    'نشانی سازمان شما، مانند https://dev.azure.com/yourorganization، یا نشانی مجموعه Azure DevOps Server شما',
+  projectImportAzureDevOpsConnectionIntro:
+    'آیتم‌های کاری یک پروژه Azure DevOps یا یکی از ناحیه‌های آن را همراه با نظرها، پیوندها، اسپرینت‌ها و فایل‌هایشان در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. آیتم‌هایی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط آیتم‌های جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',
   connectionName: 'نام',
   connectionNameHint: 'اختیاری، اگر خالی بماند از نشانی استفاده می‌شود',

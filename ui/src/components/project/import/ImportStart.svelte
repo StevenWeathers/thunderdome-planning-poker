@@ -20,9 +20,9 @@
 
   let { projectId, onstarted, xfetch, notifications }: Props = $props();
 
-  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'trello' | 'asana' | 'csv' | 'jira_xml' | 'trello_json';
+  type Source = 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'trello' | 'asana' | 'azure_devops' | 'csv' | 'jira_xml' | 'trello_json';
 
-  // what can be imported from, besides a connection to Jira, GitHub, GitLab, Forgejo, Linear, Trello or Asana, is up to the instance
+  // what can be imported from, besides a connection to Jira, GitHub, GitLab, Forgejo, Linear, Trello, Asana or Azure DevOps, is up to the instance
   const sources = $derived<{ id: Source; label: string }[]>([
     { id: 'jira', label: $LL.projectImportSourceJira() },
     { id: 'github', label: $LL.projectImportSourceGitHub() },
@@ -31,6 +31,7 @@
     { id: 'linear', label: $LL.projectImportSourceLinear() },
     { id: 'trello', label: $LL.projectImportSourceTrelloConnection() },
     { id: 'asana', label: $LL.projectImportSourceAsanaConnection() },
+    { id: 'azure_devops', label: $LL.projectImportSourceAzureDevOpsConnection() },
     ...(AppConfig.AllowCsvImport ? [{ id: 'csv' as Source, label: $LL.projectImportSourceCsv() }] : []),
     ...(AppConfig.AllowJiraImport ? [{ id: 'jira_xml' as Source, label: $LL.projectImportSourceJiraXml() }] : []),
     { id: 'trello_json', label: $LL.projectImportSourceTrello() },
@@ -85,14 +86,16 @@
       <p class="text-gray-700 dark:text-gray-300">
         {source === 'trello'
           ? $LL.projectImportTrelloConnectionIntro()
-          : source === 'asana'
+          : source === 'azure_devops'
+            ? $LL.projectImportAzureDevOpsConnectionIntro()
+            : source === 'asana'
             ? $LL.projectImportAsanaConnectionIntro()
             : $LL.projectImportIntro()}
       </p>
 
       {#key source}
         <JiraProjectPicker
-          provider={source === 'github' || source === 'gitlab' || source === 'forgejo' || source === 'linear' || source === 'trello' || source === 'asana' ? source : 'jira'}
+          provider={source === 'github' || source === 'gitlab' || source === 'forgejo' || source === 'linear' || source === 'trello' || source === 'asana' || source === 'azure_devops' ? source : 'jira'}
           bind:connectionId bind:containerKey {xfetch} {notifications} />
       {/key}
 

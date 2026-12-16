@@ -14670,6 +14670,34 @@ type RootTranslation = {
 	 */
 	projectImportAsanaConnectionIntro: string
 	/**
+	 * A​z​u​r​e​ ​D​e​v​O​p​s​ ​c​o​n​n​e​c​t​i​o​n
+	 */
+	projectImportSourceAzureDevOpsConnection: string
+	/**
+	 * A​z​u​r​e​ ​D​e​v​O​p​s​ ​p​r​o​j​e​c​t​ ​o​r​ ​a​r​e​a
+	 */
+	projectImportAzureDevOpsProject: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​A​z​u​r​e​ ​D​e​v​O​p​s​ ​c​o​n​n​e​c​t​i​o​n​ ​t​h​a​t​ ​w​o​r​k​s​.​ ​A​d​d​ ​o​r​ ​r​e​c​o​n​n​e​c​t​ ​o​n​e​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​f​i​r​s​t​.
+	 */
+	projectImportNoAzureDevOpsConnection: string
+	/**
+	 * S​e​a​r​c​h​ ​p​r​o​j​e​c​t​s
+	 */
+	azureDevOpsSearchProjectSearch: string
+	/**
+	 * A​ ​p​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​ ​w​i​t​h​ ​r​e​a​d​ ​a​c​c​e​s​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​m​a​d​e​ ​i​n​ ​A​z​u​r​e​ ​D​e​v​O​p​s​ ​u​n​d​e​r​ ​U​s​e​r​ ​s​e​t​t​i​n​g​s​,​ ​P​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​s​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintAzureDevOps: string
+	/**
+	 * T​h​e​ ​a​d​d​r​e​s​s​ ​o​f​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​,​ ​s​u​c​h​ ​a​s​ ​h​t​t​p​s​:​/​/​d​e​v​.​a​z​u​r​e​.​c​o​m​/​y​o​u​r​o​r​g​a​n​i​z​a​t​i​o​n​,​ ​o​r​ ​o​f​ ​y​o​u​r​ ​A​z​u​r​e​ ​D​e​v​O​p​s​ ​S​e​r​v​e​r​ ​c​o​l​l​e​c​t​i​o​n
+	 */
+	connectionAddressHintAzureDevOps: string
+	/**
+	 * C​o​p​y​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​f​ ​a​n​ ​A​z​u​r​e​ ​D​e​v​O​p​s​ ​p​r​o​j​e​c​t​,​ ​o​r​ ​o​f​ ​o​n​e​ ​a​r​e​a​ ​o​f​ ​i​t​,​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​c​o​m​m​e​n​t​s​,​ ​l​i​n​k​s​,​ ​s​p​r​i​n​t​s​ ​a​n​d​ ​f​i​l​e​s​.​ ​T​h​i​s​ ​i​s​ ​a​ ​o​n​e​ ​t​i​m​e​ ​c​o​p​y​,​ ​n​o​t​ ​a​ ​s​y​n​c​.​ ​W​o​r​k​ ​i​t​e​m​s​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​ ​a​r​e​ ​l​e​f​t​ ​a​l​o​n​e​ ​a​n​d​ ​o​n​l​y​ ​n​e​w​ ​o​n​e​s​ ​a​r​e​ ​a​d​d​e​d​.​ ​N​o​b​o​d​y​ ​i​s​ ​n​o​t​i​f​i​e​d​.
+	 */
+	projectImportAzureDevOpsConnectionIntro: string
+	/**
 	 * L​o​g​ ​i​n​ ​t​o​ ​c​o​n​n​e​c​t​ ​o​t​h​e​r​ ​t​o​o​l​s
 	 */
 	connectionsLoginRequired: string
@@ -35658,6 +35686,34 @@ export type TranslationFunctions = {
 	 * Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.
 	 */
 	projectImportAsanaConnectionIntro: () => LocalizedString
+	/**
+	 * Azure DevOps connection
+	 */
+	projectImportSourceAzureDevOpsConnection: () => LocalizedString
+	/**
+	 * Azure DevOps project or area
+	 */
+	projectImportAzureDevOpsProject: () => LocalizedString
+	/**
+	 * You have no Azure DevOps connection that works. Add or reconnect one on your profile first.
+	 */
+	projectImportNoAzureDevOpsConnection: () => LocalizedString
+	/**
+	 * Search projects
+	 */
+	azureDevOpsSearchProjectSearch: () => LocalizedString
+	/**
+	 * A personal access token with read access to work items, made in Azure DevOps under User settings, Personal access tokens. Stored encrypted and never shown again
+	 */
+	connectionTokenHintAzureDevOps: () => LocalizedString
+	/**
+	 * The address of your organization, such as https://dev.azure.com/yourorganization, or of your Azure DevOps Server collection
+	 */
+	connectionAddressHintAzureDevOps: () => LocalizedString
+	/**
+	 * Copy the work items of an Azure DevOps project, or of one area of it, into this project, with their comments, links, sprints and files. This is a one time copy, not a sync. Work items imported before are left alone and only new ones are added. Nobody is notified.
+	 */
+	projectImportAzureDevOpsConnectionIntro: () => LocalizedString
 	/**
 	 * Log in to connect other tools
 	 */

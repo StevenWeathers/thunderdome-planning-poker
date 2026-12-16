@@ -21,7 +21,7 @@
     /** keeps the ids of two pickers on a page apart */
     idPrefix?: string;
     /** the tool whose connections and projects are offered, which for GitHub are repositories */
-    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'trello' | 'asana';
+    provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear' | 'trello' | 'asana' | 'azure_devops';
     xfetch: ApiClient;
     notifications: NotificationService;
   }
@@ -42,8 +42,11 @@
   const linear = $derived(provider === 'linear');
   const trello = $derived(provider === 'trello');
   const asana = $derived(provider === 'asana');
+  const azureDevOps = $derived(provider === 'azure_devops');
   const searchLabel = $derived(
-    asana
+    azureDevOps
+      ? $LL.azureDevOpsSearchProjectSearch()
+      : asana
       ? $LL.asanaSearchProjectSearch()
       : trello
       ? $LL.trelloSearchBoardSearch()
@@ -124,7 +127,9 @@
 
 {#if loaded && connections.length === 0}
   <p class="text-gray-700 dark:text-gray-300" data-testid="import-no-connection">
-    {asana
+    {azureDevOps
+      ? $LL.projectImportNoAzureDevOpsConnection()
+      : asana
       ? $LL.projectImportNoAsanaConnection()
       : trello
       ? $LL.projectImportNoTrelloConnection()
@@ -155,7 +160,7 @@
     {#if connectionId !== ''}
       <div>
         <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1" for="{idPrefix}-jira-project">
-          {asana ? $LL.projectImportAsanaProject() : trello ? $LL.projectImportTrelloBoard() : linear ? $LL.projectImportLinearTeam() : forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
+          {azureDevOps ? $LL.projectImportAzureDevOpsProject() : asana ? $LL.projectImportAsanaProject() : trello ? $LL.projectImportTrelloBoard() : linear ? $LL.projectImportLinearTeam() : forgejo ? $LL.projectImportForgejoRepository() : gitlab ? $LL.projectImportGitLabProject() : github ? $LL.projectImportGitHubRepository() : $LL.projectImportJiraProject()}
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="sm:w-1/3">
@@ -172,7 +177,7 @@
               <option value="">{$LL.projectImportChooseProject()}</option>
               {#each listed as jiraProject (jiraProject.key)}
                 <option value={jiraProject.key}>
-                  {github || gitlab || forgejo || trello || asana ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
+                  {github || gitlab || forgejo || trello || asana || azureDevOps ? jiraProject.name : `${jiraProject.name} (${jiraProject.key})`}
                 </option>
               {/each}
             </SelectInput>

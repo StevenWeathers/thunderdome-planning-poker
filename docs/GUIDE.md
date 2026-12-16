@@ -253,7 +253,7 @@ what to keep in mind before connecting an agent.
 ### Connections (premium only)
 
 Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
-GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Notion, Confluence Cloud and Confluence Data Center are supported.
+GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Azure DevOps, Notion, Confluence Cloud and Confluence Data Center are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -284,6 +284,9 @@ still delete your connections after a subscription ends.
 - **Asana:** a personal access token, which you make in Asana under **My apps**, **Developer console**, **Create new
   token**. There is no address to give, as Asana is only served from `app.asana.com`, and the token is never sent
   anywhere else. Asana connections only read, and can read what you can see in Asana.
+- **Azure DevOps:** the address of your organization, such as `https://dev.azure.com/yourorganization`, or of an Azure
+  DevOps Server collection, and a personal access token that you make in Azure DevOps under **User settings**,
+  **Personal access tokens**, with **Work Items (Read)**. Azure DevOps connections only read.
 - **Notion:** the token of an internal integration, which you make in Notion under **Settings**, **Connections**, **Develop
   or manage integrations**. Share the pages to import with the integration there. There is no address to give, as Notion
   is only served from `api.notion.com`, and the token is never sent anywhere else. Notion connections only read, and are
@@ -296,7 +299,7 @@ still delete your connections after a subscription ends.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
 a Jira, Linear, GitHub or GitLab connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
-to Jira, Linear, GitHub and GitLab, and not to Forgejo, Trello or Asana.
+to Jira, Linear, GitHub and GitLab, and not to Forgejo, Trello, Asana or Azure DevOps.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -2732,7 +2735,7 @@ What the import makes:
   50, or when what arrived isn't what its name says. A file Jira won't give is counted as failed. If your connection stops
   working meanwhile, the work items stay and the rest of the files are counted as failed. Files that were copied are
   not copied again when the project is imported again.
-- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards and Asana tasks, and any column of a CSV file
+- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards, Asana tasks and Azure DevOps work items, and any column of a CSV file
   that isn't one of an issue's own, are listed in the match step. Each can go to a custom field of the project, or be
   left out. Those who can make entries can choose **Make a text field named ...**, which makes a field of the project.
   Values are read as the field holds them: numbers may have thousands commas, dates are taken from the day, a choice is
@@ -2856,6 +2859,49 @@ A task is imported into the project chosen, and its other Asana projects aren't 
 followers aren't imported. Milestones are work items, not releases. Asana limits how many requests are made in a minute,
 so a large project is read slowly, waiting and carrying on when Asana asks for it. Asana's pictures stop working after a
 while, so they aren't copied. Importing the same project again adds only the tasks that are new.
+
+#### Import an Azure DevOps project
+
+Copy the work items of an Azure DevOps Boards project with an [Azure DevOps connection](#connections-premium-only). It
+goes on from step 2 above, needs the project's owner to be subscribed, and notifies nobody. Choose **Azure DevOps
+connection** as the source, then the connection and a project, or one area of a project, such as a team's. Up to 10,000
+work items are imported.
+
+| Azure DevOps                                               | Becomes                                                                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Work item                                                  | a work item, with its ID as its key and its link as the external reference                                                      |
+| Work item type                                             | a type, which you match in step 2. **Task** is taken for the lowest level, and **Epic** for the highest.                         |
+| State                                                      | a status, which you match in step 2. The state's category, and not its name, says if it is to do, in progress or done.           |
+| Removed state                                              | a done status, which isn't counted as delivered                                                                                 |
+| Priority (1 to 4)                                          | a priority named **Priority 1** to **Priority 4**, which you match in step 2                                                      |
+| Story Points, Effort or Size                               | story points                                                                                                                    |
+| Description, Acceptance Criteria, Repro Steps              | the description, sanitized, each under a heading when there is more than one                                                     |
+| Assigned To, Created By                                    | the assignee and reporter, matched by email in step 3                                                                            |
+| Tags                                                       | labels                                                                                                                          |
+| Area path                                                  | a label of the path under the project, as there are no components                                                                |
+| Iteration path                                             | a sprint, with the iteration's dates. Iterations that have ended are completed.                                                  |
+| Parent                                                     | the parent, where the levels of the types allow it, otherwise a related link                                                      |
+| Related, predecessor and successor, duplicate links        | relates to, blocks and duplicates links                                                                                          |
+| Hyperlinks                                                 | web links                                                                                                                       |
+| Comments                                                   | comments with their authors and times                                                                                           |
+| Attachments, and pictures in descriptions and comments     | copied where the server keeps files, with the same limits as from Jira. Pictures held elsewhere become links.                    |
+| Custom fields, severity, risk, business value, Original Estimate, Completed Work and Remaining Work | matched by name in step 2 to the project's [custom fields](#custom-fields), as for Trello |
+
+Azure DevOps commonly has four levels (Epic, Feature, User Story or Product Backlog Item, Task) and a project has three
+(epic, item, sub-item). Match the types to the levels you want. A work item whose parent is not one level above it keeps
+the parent as a related link, and the preview says how many. Work items are only
+linked to a parent that is in the import.
+
+Teams have their own iterations in Azure DevOps, but iterations are read from the project, whichever team uses them. Where
+iterations that are running overlap, the one that started last stays running. A release field such as Target Version isn't
+imported as a release. Test cases, test plans, pull requests, builds and commits aren't imported.
+
+The address of a connection is the one of your organization, such as `https://dev.azure.com/yourorganization`, or of the
+collection of an Azure DevOps Server, such as `https://tfs.example.com/tfs/DefaultCollection`, which needs version 2022
+or later. The personal access token only needs **Work Items (Read)**. The original estimate and completed work are given
+as values for custom fields, as work items don't track time yet. Azure DevOps limits how many requests a person makes, so a
+large project is read slowly, waiting and carrying on when it asks for it. If Azure DevOps refuses to list a very large project, it can be
+imported one area at a time. Importing the same project again adds only the work items that are new.
 
 ### My Work and Search
 

@@ -3678,6 +3678,17 @@ const en: BaseTranslation = {
     'A token made for an internal integration in Notion, under Settings, Connections, Develop or manage integrations. Share pages with it there. Stored encrypted and never shown again',
   projectImportAsanaConnectionIntro:
     'Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.',
+  projectImportSourceAzureDevOpsConnection: 'Azure DevOps connection',
+  projectImportAzureDevOpsProject: 'Azure DevOps project or area',
+  projectImportNoAzureDevOpsConnection:
+    'You have no Azure DevOps connection that works. Add or reconnect one on your profile first.',
+  azureDevOpsSearchProjectSearch: 'Search projects',
+  connectionTokenHintAzureDevOps:
+    'A personal access token with read access to work items, made in Azure DevOps under User settings, Personal access tokens. Stored encrypted and never shown again',
+  connectionAddressHintAzureDevOps:
+    'The address of your organization, such as https://dev.azure.com/yourorganization, or of your Azure DevOps Server collection',
+  projectImportAzureDevOpsConnectionIntro:
+    'Copy the work items of an Azure DevOps project, or of one area of it, into this project, with their comments, links, sprints and files. This is a one time copy, not a sync. Work items imported before are left alone and only new ones are added. Nobody is notified.',
   connectionsLoginRequired: 'Log in to connect other tools',
   connectionName: 'Name',
   connectionNameHint: 'Optional, the address is used when left empty',

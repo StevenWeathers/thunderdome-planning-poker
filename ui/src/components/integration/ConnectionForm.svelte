@@ -43,6 +43,7 @@
   const isLinear = $derived(provider?.id === 'linear');
   const isTrello = $derived(provider?.id === 'trello');
   const isAsana = $derived(provider?.id === 'asana');
+  const isAzureDevOps = $derived(provider?.id === 'azure_devops');
   const isNotion = $derived(provider?.id === 'notion');
   // the token is made for the API key, which Trello doesn't keep secret, and may only read
   const trelloKey = $derived(
@@ -123,7 +124,9 @@
         <label class="block dark:text-gray-400 font-bold mb-2" for="connection-address">{$LL.connectionAddress()}</label>
         <TextInput id="connection-address" type="url" bind:value={address} required />
         <span class="text-sm dark:text-gray-400">
-          {isConfluence
+          {isAzureDevOps
+            ? $LL.connectionAddressHintAzureDevOps()
+            : isConfluence
             ? $LL.connectionAddressHintConfluence()
             : isForgejo
             ? $LL.connectionAddressHintForgejo()
@@ -162,7 +165,9 @@
       <label class="block dark:text-gray-400 font-bold mb-2" for="connection-token">{$LL.connectionToken()}</label>
       <TextInput id="connection-token" type="password" bind:value={token} autocomplete="off" required />
       <span class="text-sm dark:text-gray-400">
-        {isNotion || connection?.provider === 'notion'
+        {isAzureDevOps || connection?.provider === 'azure_devops'
+          ? $LL.connectionTokenHintAzureDevOps()
+          : isNotion || connection?.provider === 'notion'
           ? $LL.connectionTokenHintNotion()
           : isAsana || connection?.provider === 'asana'
           ? $LL.connectionTokenHintAsana()
