@@ -218,6 +218,35 @@ func TestFeedbackPortal(t *testing.T) {
 		assert.Greater(t, page.Total, 1)
 	})
 
+	t.Run("a post the checks doubt waits for a moderator on a portal that doesn't moderate", func(t *testing.T) {
+		setup(t, false)
+		submission, err := portals.CreateFeedbackPost(ctx, project,
+			thunderdome.FeedbackPostInput{Title: "Held quokka", Hold: true}, voter("a:quokka-author-1", ""))
+		require.NoError(t, err)
+		assert.True(t, submission.Pending)
+
+		page, err := portals.ListPublicFeedbackPosts(ctx, project, thunderdome.FeedbackPublicQuery{Search: "quokka"})
+		require.NoError(t, err)
+		assert.Empty(t, page.Posts)
+	})
+
+	t.Run("what the checks turned away is counted by reason, for this project only", func(t *testing.T) {
+		before, err := portals.GetFeedbackPortal(ctx, project)
+		require.NoError(t, err)
+		require.NoError(t, portals.RecordFeedbackBlocked(ctx, project, thunderdome.FeedbackBlockHoneypot))
+		require.NoError(t, portals.RecordFeedbackBlocked(ctx, project, thunderdome.FeedbackBlockHoneypot))
+		require.NoError(t, portals.RecordFeedbackBlocked(ctx, project, thunderdome.FeedbackBlockLinks))
+
+		after, err := portals.GetFeedbackPortal(ctx, project)
+		require.NoError(t, err)
+		assert.Equal(t, before.Blocked[thunderdome.FeedbackBlockHoneypot]+2, after.Blocked[thunderdome.FeedbackBlockHoneypot])
+		assert.Equal(t, before.Blocked[thunderdome.FeedbackBlockLinks]+1, after.Blocked[thunderdome.FeedbackBlockLinks])
+
+		other, err := portals.GetFeedbackPortal(ctx, otherProject)
+		require.NoError(t, err)
+		assert.Empty(t, other.Blocked)
+	})
+
 	t.Run("a closed post takes no more votes, a pending one can't be voted on", func(t *testing.T) {
 		setup(t, false)
 		created := post(t, "Closing soon", voter("a:closing-author-1", ""))

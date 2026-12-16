@@ -141,6 +141,8 @@ type Config struct {
 	// votes in a minute
 	FeedbackPostLimit int
 	FeedbackVoteLimit int
+	// FeedbackGuard is how the portals turn bots away
+	FeedbackGuard FeedbackGuardConfig
 	// FeedbackRequireLogin makes every portal need an account to post and vote, whatever its own setting
 	FeedbackRequireLogin bool
 
@@ -214,6 +216,9 @@ type Service struct {
 	feedbackPostLimiter *ipLimiter
 	feedbackVoteLimiter *ipLimiter
 	feedbackReadLimiter *ipLimiter
+	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
+	feedbackVoterLimiter *ipLimiter
+	feedbackDuplicates   *duplicateGuard
 
 	// OrgSSODataSvc stores organizations' SSO, nil when it is off
 	OrgSSODataSvc OrgSSODataSvc
@@ -1674,4 +1679,5 @@ type FeedbackDataSvc interface {
 	VoteFeedbackPost(ctx context.Context, projectID string, postID string, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackPublicPost, error)
 	RemoveFeedbackVote(ctx context.Context, projectID string, postID string, voterKey string) (*thunderdome.FeedbackPublicPost, error)
 	UnsubscribeFeedback(ctx context.Context, token string) error
+	RecordFeedbackBlocked(ctx context.Context, projectID string, reason string) error
 }

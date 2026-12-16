@@ -183,7 +183,9 @@ func (s *Service) CreateFeedbackPost(ctx context.Context, projectID string, inpu
 	}
 
 	state := thunderdome.FeedbackStateOpen
-	if moderate {
+	// a post the checks doubt waits for a moderator even where the portal doesn't ask for it, and takes a place in the
+	// queue like any other
+	if moderate || input.Hold {
 		state = thunderdome.FeedbackStatePending
 		var waiting int
 		if err := tx.QueryRowContext(ctx,

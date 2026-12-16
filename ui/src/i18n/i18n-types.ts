@@ -20789,6 +20789,42 @@ type RootTranslation = {
 	 */
 	feedbackVoteError: string
 	/**
+	 * T​u​r​n​e​d​ ​a​w​a​y​ ​a​s​ ​s​p​a​m​ ​(​l​a​s​t​ ​3​0​ ​d​a​y​s​)
+	 */
+	feedbackBlockedTitle: string
+	/**
+	 * P​o​s​t​s​ ​a​n​d​ ​v​o​t​e​s​ ​t​h​e​ ​c​h​e​c​k​s​ ​a​g​a​i​n​s​t​ ​b​o​t​s​ ​r​e​f​u​s​e​d​.​ ​N​o​t​h​i​n​g​ ​o​f​ ​w​h​a​t​ ​t​h​e​y​ ​s​a​i​d​ ​i​s​ ​k​e​p​t​.
+	 */
+	feedbackBlockedHelp: string
+	/**
+	 * H​i​d​d​e​n​ ​f​i​e​l​d​ ​f​i​l​l​e​d​ ​i​n
+	 */
+	feedbackBlockHoneypot: string
+	/**
+	 * M​i​s​s​i​n​g​ ​o​r​ ​i​n​v​a​l​i​d​ ​f​o​r​m​ ​t​o​k​e​n
+	 */
+	feedbackBlockToken: string
+	/**
+	 * S​e​n​t​ ​t​o​o​ ​f​a​s​t
+	 */
+	feedbackBlockTooFast: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​l​i​n​k​s
+	 */
+	feedbackBlockLinks: string
+	/**
+	 * B​l​o​c​k​e​d​ ​t​e​x​t
+	 */
+	feedbackBlockTerms: string
+	/**
+	 * S​a​m​e​ ​t​e​x​t​ ​p​o​s​t​e​d​ ​a​g​a​i​n
+	 */
+	feedbackBlockDuplicate: string
+	/**
+	 * T​o​o​ ​m​a​n​y​ ​v​o​t​e​s​ ​f​r​o​m​ ​o​n​e​ ​v​o​t​e​r
+	 */
+	feedbackBlockVoter: string
+	/**
 	 * Y​o​u​ ​a​r​e​ ​d​o​i​n​g​ ​t​h​a​t​ ​t​o​o​ ​o​f​t​e​n​.​ ​T​r​y​ ​a​g​a​i​n​ ​i​n​ ​a​ ​l​i​t​t​l​e​ ​w​h​i​l​e​.
 	 */
 	feedbackRateLimited: string
@@ -41141,6 +41177,42 @@ export type TranslationFunctions = {
 	 * Could not save your vote
 	 */
 	feedbackVoteError: () => LocalizedString
+	/**
+	 * Turned away as spam (last 30 days)
+	 */
+	feedbackBlockedTitle: () => LocalizedString
+	/**
+	 * Posts and votes the checks against bots refused. Nothing of what they said is kept.
+	 */
+	feedbackBlockedHelp: () => LocalizedString
+	/**
+	 * Hidden field filled in
+	 */
+	feedbackBlockHoneypot: () => LocalizedString
+	/**
+	 * Missing or invalid form token
+	 */
+	feedbackBlockToken: () => LocalizedString
+	/**
+	 * Sent too fast
+	 */
+	feedbackBlockTooFast: () => LocalizedString
+	/**
+	 * Too many links
+	 */
+	feedbackBlockLinks: () => LocalizedString
+	/**
+	 * Blocked text
+	 */
+	feedbackBlockTerms: () => LocalizedString
+	/**
+	 * Same text posted again
+	 */
+	feedbackBlockDuplicate: () => LocalizedString
+	/**
+	 * Too many votes from one voter
+	 */
+	feedbackBlockVoter: () => LocalizedString
 	/**
 	 * You are doing that too often. Try again in a little while.
 	 */

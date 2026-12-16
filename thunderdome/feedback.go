@@ -104,6 +104,15 @@ var (
 	ErrFeedbackPostLinked = errors.New("FEEDBACK_POST_LINKED")
 	// ErrFeedbackRateLimited is returned when someone sends more than the portal takes
 	ErrFeedbackRateLimited = errors.New("FEEDBACK_RATE_LIMITED")
+	// ErrFeedbackTokenInvalid is returned when a post or vote has no form token, or one that was tampered with or is
+	// too old
+	ErrFeedbackTokenInvalid = errors.New("FEEDBACK_TOKEN_INVALID")
+	// ErrFeedbackTooFast is returned when a post is sent sooner after the form loaded than a person could write it
+	ErrFeedbackTooFast = errors.New("FEEDBACK_TOO_FAST")
+	// ErrFeedbackContentRejected is returned when a post has more links than the portal takes, or text it blocks
+	ErrFeedbackContentRejected = errors.New("FEEDBACK_CONTENT_REJECTED")
+	// ErrFeedbackDuplicate is returned when the same text is posted again by one client within the window
+	ErrFeedbackDuplicate = errors.New("FEEDBACK_DUPLICATE")
 	// ErrFeedbackUnsubscribeNotFound is returned when an unsubscribe link isn't one that was sent
 	ErrFeedbackUnsubscribeNotFound = errors.New("FEEDBACK_UNSUBSCRIBE_NOT_FOUND")
 )
@@ -149,6 +158,8 @@ type FeedbackPortal struct {
 	RequireLogin       bool                `json:"requireLogin"`
 	RequireLoginLocked bool                `json:"requireLoginLocked"`
 	Categories         []*FeedbackCategory `json:"categories"`
+	// Blocked is what the checks against bots turned away in the last 30 days
+	Blocked FeedbackBlockedCounts `json:"blocked"`
 }
 
 // FeedbackPortalInput is what the admins of a project set for its portal
@@ -256,13 +267,34 @@ type FeedbackLinkInput struct {
 	ReleaseID string `json:"releaseId" validate:"omitempty,uuid"`
 }
 
+// The reasons the checks against bots turn a post or vote away, as counted for moderators
+const (
+	FeedbackBlockHoneypot  = "honeypot"
+	FeedbackBlockToken     = "token"
+	FeedbackBlockTooFast   = "too_fast"
+	FeedbackBlockLinks     = "links"
+	FeedbackBlockTerms     = "blocked_terms"
+	FeedbackBlockDuplicate = "duplicate"
+	FeedbackBlockVoter     = "voter_limit"
+)
+
+// FeedbackBlockedCounts is how many posts and votes were turned away lately, by reason
+type FeedbackBlockedCounts map[string]int
+
+// FeedbackBlockedDays is how far back moderators see what was turned away
+const FeedbackBlockedDays = 30
+
 // FeedbackPublicPortal is what anyone sees of a portal
 type FeedbackPublicPortal struct {
-	Slug        string `json:"slug"`
-	ProjectName string `json:"projectName"`
-	Title       string `json:"title"`
-	Description string `json:"description"`
-	Moderated   bool   `json:"moderated"`
+	// FormToken is signed when the portal is loaded, and sent back with a post or vote to show it came from the form
+	FormToken string `json:"formToken,omitempty"`
+	// FormMinSeconds is how long after the portal loaded a post is taken, so the form waits it out instead of failing
+	FormMinSeconds int    `json:"formMinSeconds,omitempty"`
+	Slug           string `json:"slug"`
+	ProjectName    string `json:"projectName"`
+	Title          string `json:"title"`
+	Description    string `json:"description"`
+	Moderated      bool   `json:"moderated"`
 	// RequireLogin is whether posting and voting needs an account, from the portal or the instance
 	RequireLogin bool                `json:"requireLogin"`
 	Categories   []*FeedbackCategory `json:"categories"`
@@ -333,6 +365,10 @@ type FeedbackPostInput struct {
 	VoterID string `json:"voterId"`
 	// Website is a field people don't see. Whoever fills it in is a program.
 	Website string `json:"website"`
+	// Token is the FormToken the portal gave when it loaded
+	Token string `json:"token"`
+	// Hold keeps the post waiting for a moderator, set by the checks and never by the sender
+	Hold bool `json:"-"`
 }
 
 // Normalize trims the text and checks it
@@ -366,6 +402,8 @@ type FeedbackVoteInput struct {
 	Email   string `json:"email"`
 	// Website is a field people don't see. Whoever fills it in is a program.
 	Website string `json:"website"`
+	// Token is the FormToken the portal gave when it loaded
+	Token string `json:"token"`
 }
 
 // FeedbackVoter is who sends a post or a vote, as far as the portal knows

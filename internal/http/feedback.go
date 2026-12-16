@@ -654,6 +654,10 @@ func (s *Service) handleGetPublicFeedbackPortal() http.HandlerFunc {
 			return
 		}
 
+		if s.Config.FeedbackGuard.Token {
+			portal.FormToken = s.Config.FeedbackGuard.issueToken(projectID, time.Now())
+			portal.FormMinSeconds = s.Config.FeedbackGuard.MinSeconds
+		}
 		portal.RequireLogin = portal.RequireLogin || s.Config.FeedbackRequireLogin
 
 		w.Header().Set("Cache-Control", "no-store")
@@ -753,6 +757,31 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 		if !s.decodeBody(w, r, &input) {
 			return
 		}
+		guard := s.Config.FeedbackGuard
+		// a program fills in every field it finds. It is told the post was taken, and nothing is kept.
+		if guard.Honeypot && input.Website != "" {
+			s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockHoneypot, nil)
+			s.Success(w, r, http.StatusOK, &thunderdome.FeedbackSubmission{Pending: true}, nil)
+			return
+		}
+		// who is sending comes first, so a visitor who must sign in is told so rather than about the token
+		voter, ok := s.feedbackVoter(w, r, input.VoterID, input.AuthorEmail)
+		if !ok {
+			return
+		}
+		if !s.feedbackRequireAccount(w, r, projectID, voter) {
+			return
+		}
+		if guard.Token {
+			if err := guard.checkToken(input.Token, projectID, time.Now(), true); err != nil {
+				reason := thunderdome.FeedbackBlockToken
+				if errors.Is(err, thunderdome.ErrFeedbackTooFast) {
+					reason = thunderdome.FeedbackBlockTooFast
+				}
+				s.feedbackTurnedAway(w, r, projectID, reason, err)
+				return
+			}
+		}
 		if err := input.Normalize(); err != nil {
 			s.workItemFailure(w, r, "create public feedback post", err)
 			return
@@ -763,16 +792,17 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 				return
 			}
 		}
-		// a program fills in every field it finds. It is told the post was taken, and nothing is kept.
-		if input.Website != "" {
-			s.Success(w, r, http.StatusOK, &thunderdome.FeedbackSubmission{Pending: true}, nil)
-			return
+		texts := []string{input.Title, input.Body, input.AuthorName}
+		if reason := guard.checkContent(texts...); reason != "" {
+			s.feedbackTurnedAway(w, r, projectID, reason, nil)
+			if guard.ContentAction != FeedbackContentHold {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrFeedbackContentRejected.Error()))
+				return
+			}
+			input.Hold = true
 		}
-		voter, ok := s.feedbackVoter(w, r, input.VoterID, input.AuthorEmail)
-		if !ok {
-			return
-		}
-		if !s.feedbackRequireAccount(w, r, projectID, voter) {
+		if s.feedbackDuplicates.repeated(clientAddr(r, s.Config.TrustedProxies), projectID, texts, time.Now()) {
+			s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockDuplicate, thunderdome.ErrFeedbackDuplicate)
 			return
 		}
 
@@ -825,7 +855,9 @@ func (s *Service) handlePublicFeedbackVote(add bool) http.HandlerFunc {
 		if r.ContentLength != 0 && !s.decodeBody(w, r, &input) {
 			return
 		}
-		if input.Website != "" {
+		guard := s.Config.FeedbackGuard
+		if guard.Honeypot && input.Website != "" {
+			s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockHoneypot, nil)
 			s.Success(w, r, http.StatusOK, nil, nil)
 			return
 		}
@@ -836,8 +868,18 @@ func (s *Service) handlePublicFeedbackVote(add bool) http.HandlerFunc {
 		if !s.feedbackRequireAccount(w, r, projectID, voter) {
 			return
 		}
+		if guard.Token {
+			if err := guard.checkToken(input.Token, projectID, time.Now(), false); err != nil {
+				s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockToken, err)
+				return
+			}
+		}
 		if voter.Key == "" {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrFeedbackPostInvalid.Error()))
+			return
+		}
+		if !s.feedbackVoterLimiter.allow(voter.Key, time.Now()) {
+			s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockVoter, thunderdome.ErrFeedbackRateLimited)
 			return
 		}
 

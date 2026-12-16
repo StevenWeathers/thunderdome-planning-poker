@@ -33,6 +33,12 @@ type feedbackStub struct {
 	voteAdd      int
 	voteDel      int
 	created      int
+	blocked      []string
+}
+
+func (s *feedbackStub) RecordFeedbackBlocked(_ context.Context, _ string, reason string) error {
+	s.blocked = append(s.blocked, reason)
+	return nil
 }
 
 func (s *feedbackStub) FeedbackPortalProject(_ context.Context, slug string) (string, error) {
@@ -232,7 +238,8 @@ func TestPublicFeedback(t *testing.T) {
 			status: http.StatusBadRequest},
 		{name: "a program fills in the hidden field and keeps nothing", method: http.MethodPost, path: base + "/posts",
 			paid: true, body: `{"title":"Buy pills","website":"http://spam"}`, status: http.StatusOK,
-			check: func(t *testing.T, s *feedbackStub) { assert.Zero(t, s.created) }},
+			config: Config{FeedbackGuard: FeedbackGuardConfig{Honeypot: true}},
+			check:  func(t *testing.T, s *feedbackStub) { assert.Zero(t, s.created) }},
 		{name: "a full queue", method: http.MethodPost, path: base + "/posts", paid: true, body: `{"title":"a"}`,
 			stub: feedbackStub{err: thunderdome.ErrFeedbackQueueFull}, status: http.StatusConflict},
 		{name: "a post in a project that is not subscribed", method: http.MethodPost, path: base + "/posts",
