@@ -132,6 +132,12 @@ type Config struct {
 	FeatureWiki bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
 	FeatureWikiPublicLinks bool
+	// FeatureProjectFeedbackPortal lets project admins open a public feedback portal
+	FeatureProjectFeedbackPortal bool
+	// FeedbackPostLimit is how many posts one client address may send to portals in an hour, FeedbackVoteLimit how many
+	// votes in a minute
+	FeedbackPostLimit int
+	FeedbackVoteLimit int
 
 	// Whether issues may be imported into a project from a CSV file, and from a Jira XML export
 	AllowCsvImport  bool
@@ -198,6 +204,11 @@ type Service struct {
 	// orgSSOAdminLimiter bounds the requests an organization admin makes the server send to an identity provider or
 	// DNS, by user, set by New
 	orgSSOAdminLimiter *ipLimiter
+	// feedbackPostLimiter, feedbackVoteLimiter and feedbackReadLimiter bound what the public sends to feedback portals,
+	// by client address, set by New
+	feedbackPostLimiter *ipLimiter
+	feedbackVoteLimiter *ipLimiter
+	feedbackReadLimiter *ipLimiter
 
 	// OrgSSODataSvc stores organizations' SSO, nil when it is off
 	OrgSSODataSvc OrgSSODataSvc
@@ -252,6 +263,7 @@ type Service struct {
 	RoadmapDataSvc             RoadmapDataSvc
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
+	FeedbackDataSvc            FeedbackDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
 	EntityLogoDataSvc EntityLogoDataSvc
 }
@@ -1617,4 +1629,26 @@ type OnboardingDataSvc interface {
 	OnboardingSetStep(ctx context.Context, teamID string, onboardingID string, stepID string, done bool, userID string) (*thunderdome.Onboarding, error)
 	OnboardingSetStepWorkItem(ctx context.Context, onboardingID string, stepID string, projectID string, itemID string) error
 	OnboardingDelete(ctx context.Context, teamID string, onboardingID string) error
+}
+
+// FeedbackDataSvc represents the interface for the public feedback portals of projects
+type FeedbackDataSvc interface {
+	GetFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPortal, error)
+	SaveFeedbackPortal(ctx context.Context, projectID string, input thunderdome.FeedbackPortalInput) (*thunderdome.FeedbackPortal, error)
+	CreateFeedbackCategory(ctx context.Context, projectID string, input thunderdome.FeedbackCategoryInput) (*thunderdome.FeedbackCategory, error)
+	UpdateFeedbackCategory(ctx context.Context, projectID string, categoryID string, input thunderdome.FeedbackCategoryInput) (*thunderdome.FeedbackCategory, error)
+	DeleteFeedbackCategory(ctx context.Context, projectID string, categoryID string) error
+	ListFeedbackPosts(ctx context.Context, projectID string, filter thunderdome.FeedbackPostFilter) ([]*thunderdome.FeedbackPost, error)
+	UpdateFeedbackPost(ctx context.Context, projectID string, postID string, patch thunderdome.FeedbackPostPatch) (*thunderdome.FeedbackPost, error)
+	LinkFeedbackPost(ctx context.Context, projectID string, postID string, input thunderdome.FeedbackLinkInput) (*thunderdome.FeedbackPost, error)
+	MergeFeedbackPost(ctx context.Context, projectID string, postID string, intoID string) (*thunderdome.FeedbackPost, error)
+	DeleteFeedbackPost(ctx context.Context, projectID string, postID string) error
+	GetItemFeedbackSummary(ctx context.Context, projectID string, itemID string) (*thunderdome.FeedbackItemSummary, error)
+	FeedbackPortalProject(ctx context.Context, slug string) (string, error)
+	GetPublicFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPublicPortal, error)
+	ListPublicFeedbackPosts(ctx context.Context, projectID string, query thunderdome.FeedbackPublicQuery) (*thunderdome.FeedbackPublicPage, error)
+	CreateFeedbackPost(ctx context.Context, projectID string, input thunderdome.FeedbackPostInput, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackSubmission, error)
+	VoteFeedbackPost(ctx context.Context, projectID string, postID string, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackPublicPost, error)
+	RemoveFeedbackVote(ctx context.Context, projectID string, postID string, voterKey string) (*thunderdome.FeedbackPublicPost, error)
+	UnsubscribeFeedback(ctx context.Context, token string) error
 }

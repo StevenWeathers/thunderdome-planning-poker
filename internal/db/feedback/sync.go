@@ -1,0 +1,146 @@
+package feedback
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"time"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// queueEmails queues an email about a status to each follower of the posts, in the transaction of the change
+func (s *Service) queueEmails(ctx context.Context, tx *sql.Tx, postIDs []string, status string) error {
+	if !s.NotifyByEmail || len(postIDs) == 0 {
+		return nil
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.feedback_notification (post_id, email, token, status)
+		SELECT post_id, email, token, $2 FROM thunderdome.feedback_subscriber WHERE post_id = ANY($1)`,
+		postIDs, status); err != nil {
+		return fmt.Errorf("queue feedback emails error: %w", err)
+	}
+
+	return nil
+}
+
+// SyncFeedbackStatuses gives each post tied to a work item or a release the status of that work, and has those who
+// follow the post told of a change
+func (s *Service) SyncFeedbackStatuses(ctx context.Context) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("sync feedback statuses error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	rows, err := tx.QueryContext(ctx,
+		`UPDATE thunderdome.feedback_post p SET status = d.status, updated_at = NOW()
+		FROM (
+			SELECT p.id,
+				CASE WHEN p.item_id IS NOT NULL THEN
+					CASE WHEN COALESCE(s.not_delivered, FALSE) THEN 'declined'
+						WHEN s.category::text = 'done' THEN 'shipped'
+						WHEN s.category::text = 'in_progress' THEN 'in_progress'
+						ELSE 'planned' END
+				ELSE CASE WHEN r.released_at IS NOT NULL THEN 'shipped' ELSE 'planned' END END AS status
+			FROM thunderdome.feedback_post p
+			LEFT JOIN thunderdome.project_item i ON i.id = p.item_id
+			LEFT JOIN thunderdome.item_status s ON s.id = i.status_id
+			LEFT JOIN thunderdome.project_release r ON r.id = p.release_id
+			WHERE p.state <> 'merged' AND (p.item_id IS NOT NULL OR p.release_id IS NOT NULL)
+		) d
+		WHERE p.id = d.id AND p.status <> d.status
+		RETURNING p.id, p.status`)
+	if err != nil {
+		return fmt.Errorf("sync feedback statuses error: %w", err)
+	}
+	changed := make(map[string][]string)
+	for rows.Next() {
+		var id, status string
+		if err := rows.Scan(&id, &status); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("sync feedback statuses error: %w", err)
+		}
+		changed[status] = append(changed[status], id)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("sync feedback statuses error: %w", err)
+	}
+	_ = rows.Close()
+
+	for status, ids := range changed {
+		if err := s.queueEmails(ctx, tx, ids, status); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("sync feedback statuses error: %w", err)
+	}
+
+	return nil
+}
+
+// ClaimFeedbackEmails takes the emails that are waiting to be sent, counting a try for each so that one that keeps
+// failing is given up on
+func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
+) ([]thunderdome.QueuedFeedbackEmail, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`WITH claimed AS (
+			UPDATE thunderdome.feedback_notification n
+			SET attempts = n.attempts + 1, last_attempt_at = NOW()
+			WHERE n.id IN (
+				SELECT id FROM thunderdome.feedback_notification
+				WHERE sent_at IS NULL AND attempts < $1
+					AND (last_attempt_at IS NULL OR last_attempt_at < NOW() - attempts * $2::interval)
+				ORDER BY created_at LIMIT $3
+				FOR UPDATE SKIP LOCKED
+			)
+			RETURNING n.id, n.post_id, n.email, n.token, n.status, n.created_at
+		)
+		SELECT c.id, c.post_id, c.email, c.token, c.status, p.title, project.name, f.slug
+		FROM claimed c
+		JOIN thunderdome.feedback_post p ON p.id = c.post_id
+		JOIN thunderdome.project ON project.id = p.project_id
+		JOIN thunderdome.feedback_portal f ON f.project_id = p.project_id
+		ORDER BY c.created_at, c.id`,
+		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit)
+	if err != nil {
+		return nil, fmt.Errorf("claim feedback emails error: %w", err)
+	}
+	defer rows.Close()
+
+	queued := make([]thunderdome.QueuedFeedbackEmail, 0)
+	for rows.Next() {
+		var q thunderdome.QueuedFeedbackEmail
+		if err := rows.Scan(&q.ID, &q.PostID, &q.Email, &q.Token, &q.Status, &q.PostTitle, &q.ProjectName,
+			&q.PortalSlug); err != nil {
+			return nil, fmt.Errorf("scan feedback email error: %w", err)
+		}
+		queued = append(queued, q)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("claim feedback emails error: %w", err)
+	}
+
+	return queued, nil
+}
+
+// FeedbackEmailSent records that an email went out
+func (s *Service) FeedbackEmailSent(ctx context.Context, id string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.feedback_notification SET sent_at = NOW(), last_error = NULL WHERE id = $1`, id); err != nil {
+		return fmt.Errorf("record feedback email sent error: %w", err)
+	}
+
+	return nil
+}
+
+// FeedbackEmailFailed records why an email couldn't be sent
+func (s *Service) FeedbackEmailFailed(ctx context.Context, id string, reason string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.feedback_notification SET last_error = $2 WHERE id = $1`, id, reason); err != nil {
+		return fmt.Errorf("record feedback email failure error: %w", err)
+	}
+
+	return nil
+}

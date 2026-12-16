@@ -83,6 +83,8 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("config.invite_resend_retry_minutes", 15)
 	viper.SetDefault("config.invite_resend_batch_size", 10)
 	viper.SetDefault("config.item_email_notifications", false)
+	viper.SetDefault("config.feedback_post_limit", 5)
+	viper.SetDefault("config.feedback_vote_limit", 30)
 	viper.SetDefault("config.default_locale", "en")
 	viper.SetDefault("config.friendly_ui_verbs", false)
 	viper.SetDefault("config.allow_external_api", true)
@@ -146,6 +148,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.project_outbound_webhooks", false)
 	viper.SetDefault("feature.wiki", false) // work-in-progress
 	viper.SetDefault("feature.wiki_public_links", false)
+	viper.SetDefault("feature.project_feedback_portal", true)
 	viper.SetDefault("feature.user_avatar_uploads", false)
 	viper.SetDefault("feature.logo_uploads", false)
 	viper.SetDefault("feature.story_image_import", false)

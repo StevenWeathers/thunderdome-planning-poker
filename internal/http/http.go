@@ -57,6 +57,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.verifyResendLimiter = newIPLimiter(10, 15*time.Minute)
 	a.orgSSOPublicLimiter = newIPLimiter(30, time.Minute)
 	a.orgSSOAdminLimiter = newIPLimiter(20, 15*time.Minute)
+	a.feedbackPostLimiter = newIPLimiter(max(a.Config.FeedbackPostLimit, 1), time.Hour)
+	a.feedbackVoteLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
+	a.feedbackReadLimiter = newIPLimiter(120, time.Minute)
 	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
 		a.OrgSSOProviders = &orgsso.Providers{Client: orgsso.NewClient(a.Config.OrgSSOAllowedPrefixes, nil)}
 	}
@@ -1120,6 +1123,17 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		// A shared roadmap is read by anyone with its link, the token being the secret
 		router.Handle("GET "+prefix+"/api/shared/roadmaps/{token}", a.handleGetSharedRoadmap())
 
+		// A project's feedback portal is used by anyone with its address, without signing in. Its limits, and the
+		// project being subscribed, are checked as it is used.
+		if a.Config.FeatureProjectFeedbackPortal {
+			router.Handle("GET "+prefix+"/api/shared/feedback/{slug}", a.handleGetPublicFeedbackPortal())
+			router.Handle("GET "+prefix+"/api/shared/feedback/{slug}/posts", a.handleGetPublicFeedbackPosts())
+			router.Handle("POST "+prefix+"/api/shared/feedback/{slug}/posts", a.handlePublicFeedbackPostCreate())
+			router.Handle("PUT "+prefix+"/api/shared/feedback/{slug}/posts/{postId}/vote", a.handlePublicFeedbackVote(true))
+			router.Handle("DELETE "+prefix+"/api/shared/feedback/{slug}/posts/{postId}/vote", a.handlePublicFeedbackVote(false))
+			router.Handle("POST "+prefix+"/api/shared/feedback-unsubscribe", a.handleFeedbackUnsubscribe())
+		}
+
 		// Roadmaps of an organization, department, team (on each of its paths) or project. Everyone who can see the
 		// owner reads them, its admins change them.
 		roadmapRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
@@ -1404,6 +1418,21 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/item-templates/{templateId}", projectAdmin(a.handleItemTemplateDelete()))
 		// viewers and members of participating teams may send a form too, which only makes the work item it describes
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-forms/{templateId}", a.userOnly(a.projectReaderOnly(a.announceChange(a.handleItemFormSubmit()))))
+		if a.Config.FeatureProjectFeedbackPortal {
+			// the admins of a project set up and moderate its feedback portal, those who read the project see how much a
+			// work item was asked for
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/feedback/portal", a.userOnly(a.projectAdminOnly(a.handleGetFeedbackPortalSettings())))
+			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/portal", projectAdmin(a.handleSaveFeedbackPortal()))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/categories", projectAdmin(a.handleFeedbackCategoryCreate()))
+			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/categories/{categoryId}", projectAdmin(a.handleFeedbackCategoryUpdate()))
+			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/feedback/categories/{categoryId}", projectAdmin(a.handleFeedbackCategoryDelete()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/feedback/posts", a.userOnly(a.projectAdminOnly(a.handleGetFeedbackPosts())))
+			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}", projectAdmin(a.handleFeedbackPostUpdate()))
+			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/link", projectAdmin(a.handleFeedbackPostLink()))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/merge", projectAdmin(a.handleFeedbackPostMerge()))
+			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}", projectAdmin(a.handleFeedbackPostDelete()))
+			router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/feedback", a.userOnly(a.projectReaderOnly(a.handleGetItemFeedback())))
+		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/reporter-candidates", projectUser(a.handleGetProjectReporterCandidates()))
 		// importing holds the person's token for a while, so API keys can't start one
 		projectImport := func(h http.HandlerFunc) http.HandlerFunc {

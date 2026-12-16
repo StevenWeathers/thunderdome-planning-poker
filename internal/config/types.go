@@ -129,6 +129,11 @@ type AppConfig struct {
 	// ItemEmailNotifications turns on emailing work item notifications to the people who haven't turned them off.
 	// It needs SMTP.
 	ItemEmailNotifications bool `mapstructure:"item_email_notifications"`
+
+	// FeedbackPostLimit is how many posts one client address may send to the public feedback portals in an hour,
+	// FeedbackVoteLimit how many votes in a minute
+	FeedbackPostLimit int `mapstructure:"feedback_post_limit"`
+	FeedbackVoteLimit int `mapstructure:"feedback_vote_limit"`
 }
 
 // Feature is the application feature enablement configuration
@@ -158,6 +163,8 @@ type Feature struct {
 	Wiki bool `mapstructure:"wiki"`
 	// WikiPublicLinks lets admins give wiki pages links that anyone reads without signing in
 	WikiPublicLinks bool `mapstructure:"wiki_public_links"`
+	// ProjectFeedbackPortal lets project admins open a public feedback portal, which anyone with its address uses
+	ProjectFeedbackPortal bool `mapstructure:"project_feedback_portal"`
 	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories
 	StoryImageImport bool `mapstructure:"story_image_import"`
 }
