@@ -11,6 +11,7 @@ const sourceKeys = {
   items: 'keyResultSourceItems',
   epics: 'keyResultSourceEpics',
   releases: 'keyResultSourceReleases',
+  initiatives: 'keyResultSourceInitiatives',
 } as const;
 
 /** the key of the name of a confidence status */

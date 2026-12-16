@@ -60,17 +60,21 @@ const (
 	KeyResultSourceEpics = "epics"
 	// KeyResultSourceReleases is the share of the work items in its linked releases that are done
 	KeyResultSourceReleases = "releases"
+	// KeyResultSourceInitiatives is the share of the work of its linked initiatives that is done
+	KeyResultSourceInitiatives = "initiatives"
 )
 
 // KeyResultSources are the ways a key result is measured
 var KeyResultSources = []string{
 	KeyResultSourceManual, KeyResultSourceItems, KeyResultSourceEpics, KeyResultSourceReleases,
+	KeyResultSourceInitiatives,
 }
 
 // What a computed key result is linked to
 const (
-	ObjectiveRelatedItems    = "items"
-	ObjectiveRelatedReleases = "releases"
+	ObjectiveRelatedItems       = "items"
+	ObjectiveRelatedReleases    = "releases"
+	ObjectiveRelatedInitiatives = "initiatives"
 )
 
 var (
@@ -125,6 +129,10 @@ type ObjectiveRelated struct {
 	Key       string `json:"key,omitempty"`
 	Detail    string `json:"detail,omitempty"`
 	ProjectID string `json:"projectId,omitempty"`
+	// the scope that owns an initiative, to link to it
+	TeamID         string `json:"teamId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
 	// Done and Total count the work behind it: the item itself, the items under an epic, or the items in a release
 	Done  int `json:"done"`
 	Total int `json:"total"`

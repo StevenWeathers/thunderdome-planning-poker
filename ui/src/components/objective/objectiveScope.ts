@@ -11,7 +11,7 @@ import type {
 } from '../../types/objective';
 
 export const objectiveStatuses: ObjectiveStatus[] = ['on_track', 'at_risk', 'off_track'];
-export const keyResultSources: KeyResultSource[] = ['manual', 'items', 'epics', 'releases'];
+export const keyResultSources: KeyResultSource[] = ['manual', 'items', 'epics', 'releases', 'initiatives'];
 
 export type ObjectiveOwner = RoadmapOwner;
 
@@ -52,7 +52,20 @@ export function objectiveHref(objective: Objective): string {
 }
 
 /** the page of what a key result counts, empty when it can't be told */
-export function objectiveRelatedHref(source: KeyResultSource, related: { id: string; projectId?: string }): string {
+export function objectiveRelatedHref(
+  source: KeyResultSource,
+  related: { id: string; projectId?: string; teamId?: string; departmentId?: string; organizationId?: string },
+): string {
+  if (source === 'initiatives') {
+    if (related.teamId) return `${appRoutes.team}/${related.teamId}/initiatives/${related.id}`;
+    if (related.departmentId && related.organizationId) {
+      return `${appRoutes.organization}/${related.organizationId}/department/${related.departmentId}/initiatives/${related.id}`;
+    }
+
+    return related.organizationId
+      ? `${appRoutes.organization}/${related.organizationId}/initiatives/${related.id}`
+      : '';
+  }
   if (!related.projectId) return '';
 
   return source === 'releases'

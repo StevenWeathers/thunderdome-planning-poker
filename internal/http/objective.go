@@ -25,8 +25,8 @@ type objectiveRequestBody struct {
 type keyResultRequestBody struct {
 	Title string `json:"title" validate:"required"`
 	Unit  string `json:"unit"`
-	// Source is manual, items, epics or releases, manual when empty. The others are the share of work done.
-	Source       string  `json:"source" validate:"omitempty,oneof=manual items epics releases"`
+	// Source is manual, items, epics, releases or initiatives, manual when empty. The others are the share of work done.
+	Source       string  `json:"source" validate:"omitempty,oneof=manual items epics releases initiatives"`
 	StartValue   float64 `json:"startValue"`
 	TargetValue  float64 `json:"targetValue"`
 	CurrentValue float64 `json:"currentValue"`

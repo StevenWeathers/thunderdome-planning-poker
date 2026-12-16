@@ -11,6 +11,7 @@
   import { apiErrorCode } from '../workitem/itemLookups';
   import { initiativeErrorKey } from './initiativeLabels';
   import { initiativeItemHref } from './initiativeScope';
+  import { objectiveHref } from '../objective/objectiveScope';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -245,6 +246,26 @@
         </p>
       {/if}
     </section>
+
+    {#if initiative.objectives.length > 0}
+      <section aria-labelledby="initiative-objectives-heading" data-testid="initiative-objectives">
+        <h3 id="initiative-objectives-heading" class="mb-2 text-xl font-semibold dark:text-white">
+          {$LL.initiativeObjectives()}
+        </h3>
+        <ul class="space-y-2">
+          {#each initiative.objectives as objective (objective.id)}
+            <li class="rounded-lg bg-white p-3 shadow dark:bg-gray-800">
+              <a class="text-blue-600 hover:underline dark:text-sky-400" href={objectiveHref(objective)}>
+                {objective.title}
+              </a>
+              <span class="ms-1 text-sm text-gray-500 dark:text-gray-400">
+                {objective.scopeName} · {objective.periodStart} – {objective.periodEnd}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </section>
+    {/if}
 
     {#if editing}
       <InitiativeForm

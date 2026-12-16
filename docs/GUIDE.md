@@ -3168,6 +3168,9 @@ organization's other premium features. Deleting and unlinking are always allowed
   - **Work items done** counts the work items you link.
   - **Epics done** counts the child items of the epics you link, or the epic itself when it has none.
   - **Releases done** counts the items in the releases you link.
+  - **Initiatives done** counts the work of the [initiatives](#initiatives-and-quarterly-planning) you link, the
+    initiatives of the objective's scope and below that you can open. Work in more than one of them counts once. An
+    initiative lists the objectives that count it under **Objectives**.
 
   Archived items and those marked not delivered aren't counted. A key result counts up to 200 links, and changing how it
   is measured removes the links.

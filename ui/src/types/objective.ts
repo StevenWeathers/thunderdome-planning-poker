@@ -1,6 +1,6 @@
 export type ObjectiveStatus = 'on_track' | 'at_risk' | 'off_track';
 export type ObjectivePeriodKind = 'quarter' | 'custom';
-export type KeyResultSource = 'manual' | 'items' | 'epics' | 'releases';
+export type KeyResultSource = 'manual' | 'items' | 'epics' | 'releases' | 'initiatives';
 
 export type Objective = {
   id: string;
@@ -55,6 +55,10 @@ export type ObjectiveRelated = {
   key?: string;
   detail?: string;
   projectId?: string;
+  /** the scope that owns an initiative, to link to it */
+  teamId?: string;
+  departmentId?: string;
+  organizationId?: string;
   done: number;
   total: number;
 };

@@ -145,4 +145,64 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     await page.getByRole("button", { name: "Delete", exact: true }).last().click();
     await expect(page.getByTestId("initiatives-none")).toBeVisible();
   });
+
+  test("an objective's key result counts the work of an initiative, which lists the objective", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `k${uniqueSuffix()}`;
+    const admin = await seeder.createUser(`KRA ${run}`, `ini-kr-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [admin.id]);
+    const org = await seeder.createOrganization(`Kr Org ${run}`, admin.id);
+    const apps = await seeder.createOrganizationProject("APP", `Apps ${run}`, org.id);
+    const seedItem = async (key: string, status: string) =>
+      pool.query(
+        `INSERT INTO thunderdome.project_item (project_id, item_key, title, type_id, status_id, rank, created_by)
+          VALUES ($1, $2, $5,
+            (SELECT id FROM thunderdome.item_type WHERE type_key = 'task' AND organization_id IS NULL AND team_id IS NULL),
+            (SELECT id FROM thunderdome.item_status WHERE status_key = $3 AND organization_id IS NULL AND team_id IS NULL),
+            $6, $4) RETURNING id`,
+        [apps.id, key, status, admin.id, key, key],
+      );
+    const done = await seedItem("APP-1", "done");
+    const todo = await seedItem("APP-2", "to-do");
+    const title = `Ship apps ${run}`;
+    const initiative = await pool.query(
+      `INSERT INTO thunderdome.initiative (organization_id, title, start_date, end_date, created_by)
+        VALUES ($1, $2, '2027-01-01', '2027-03-31', $3) RETURNING id`,
+      [org.id, title, admin.id],
+    );
+    for (const item of [done, todo]) {
+      await pool.query(
+        "INSERT INTO thunderdome.initiative_item (initiative_id, item_id) VALUES ($1, $2)",
+        [initiative.rows[0].id, item.rows[0].id],
+      );
+    }
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(admin.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    await page.goto(`/organization/${org.id}/objectives`);
+    await page.getByTestId("objective-create").click();
+    await page.getByRole("dialog").getByLabel("Objective", { exact: true }).fill(`Ship ${run}`);
+    await page.getByTestId("objective-save").click();
+    await page.getByRole("link", { name: `Ship ${run}` }).click();
+    await page.getByTestId("key-result-add").click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Key result", { exact: true }).fill("Apps shipped");
+    await dialog.getByLabel("Measured by").selectOption("initiatives");
+    await page.getByTestId("key-result-save").click();
+
+    await page.getByTestId("key-result-link").click();
+    await page.getByTestId("key-result-candidate").filter({ hasText: title }).click();
+    await expect(page.getByTestId("key-result-work-row")).toContainText(title);
+    await expect(page.getByTestId("key-result-percent")).toHaveText("50%");
+
+    // the initiative lists the objective
+    await page.getByRole("link", { name: title }).click();
+    await expect(page.getByTestId("initiative-objectives")).toContainText(`Ship ${run}`);
+  });
 });

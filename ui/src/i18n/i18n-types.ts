@@ -21732,6 +21732,14 @@ type RootTranslation = {
 	 * N​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​t​o​ ​s​h​o​w​ ​o​n​ ​t​h​e​ ​r​o​a​d​m​a​p​.
 	 */
 	initiativeRoadmapEmpty: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​s​ ​d​o​n​e
+	 */
+	keyResultSourceInitiatives: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​s
+	 */
+	initiativeObjectives: string
 }
 
 export type TranslationFunctions = {
@@ -42721,6 +42729,14 @@ export type TranslationFunctions = {
 	 * No initiatives to show on the roadmap.
 	 */
 	initiativeRoadmapEmpty: () => LocalizedString
+	/**
+	 * Initiatives done
+	 */
+	keyResultSourceInitiatives: () => LocalizedString
+	/**
+	 * Objectives
+	 */
+	initiativeObjectives: () => LocalizedString
 }
 
 export type Formatters = {}
