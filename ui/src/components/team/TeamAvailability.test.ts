@@ -62,6 +62,15 @@ describe('TeamAvailability', () => {
     await expect.element(page.getByTestId('holiday-h1')).toHaveTextContent('Founders Day');
   });
 
+  it('gives member names a light text colour in dark mode', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('availability-member-u1')).toBeVisible();
+    const name = page.getByTestId('availability-member-u1').getByText('Sam').element();
+    expect(name.className).toContain('dark:text-white');
+    expect(page.getByTestId('time-off-t1').getByText('Sam').element().className).toContain('dark:text-white');
+  });
+
   it('lets a member change only their own working days and time off', async () => {
     setup();
 
