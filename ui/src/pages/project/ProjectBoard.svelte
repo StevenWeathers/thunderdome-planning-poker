@@ -32,7 +32,7 @@
   import { provideViewOnly } from '../../components/global/viewOnly';
   import {
     emptyLookups,
-    loadBlockedItems,
+    loadItemBlockers,
     loadProjectItemContext,
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
@@ -143,7 +143,8 @@
   const offeredFilterFields = $derived(filterFields.filter(name => !boardFilters[name]));
   // the filters are in the address, so the board can be shared and reloaded as it is
   let filters = $state<ItemFilterValues>(filtersFromAddress(window.location.search, filterFields));
-  let blocked = $state(new Set<string>());
+  let blockers = $state<Record<string, LinkedItem[]>>({});
+  let blocked = $derived(new Set(Object.keys(blockers)));
   let ages = $state<CardAges>();
   let limits = $state<BoardLimits>({});
   let editingLimits = $state(false);
@@ -207,10 +208,10 @@
   // asked for along with the items, as moving one can unblock others
   function getBlocked() {
     const current = ++blockedRequest;
-    loadBlockedItems(xfetch, projectPrefix)
-      .then(ids => {
+    loadItemBlockers(xfetch, projectPrefix)
+      .then(found => {
         if (current === blockedRequest) {
-          blocked = ids;
+          blockers = found;
         }
       })
       .catch(() => {
@@ -671,6 +672,7 @@
         {workflows}
         {projectId}
         {blocked}
+        {blockers}
         {ages}
         backlogStatusIds={settings.backlogStatusIds}
         {limits}

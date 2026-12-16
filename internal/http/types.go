@@ -1050,6 +1050,8 @@ type WorkItemDataSvc interface {
 	RemoveItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relationID string) error
 	ListBlockedItems(ctx context.Context, projectID string) ([]string, error)
 	GetTraceability(ctx context.Context, projectID string, releaseID string, viewer thunderdome.ItemViewer) (*thunderdome.Traceability, error)
+	ListItemBlockers(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) (map[string][]*thunderdome.LinkedItem, error)
+	GetDependencyGraph(ctx context.Context, projectID string, scope thunderdome.DependencyScope, viewer thunderdome.ItemViewer) (*thunderdome.DependencyGraph, error)
 
 	ListReleases(ctx context.Context, projectID string) ([]*thunderdome.Release, error)
 	GetRelease(ctx context.Context, projectID string, releaseID string) (*thunderdome.Release, error)

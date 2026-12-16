@@ -17614,6 +17614,117 @@ type RootTranslation = {
 	 * S​u​m​m​a​r​i​e​s​ ​o​f​ ​w​h​a​t​ ​h​a​p​p​e​n​e​d​ ​i​n​ ​m​y​ ​t​e​a​m​s
 	 */
 	itemEmailDigests: string
+	/**
+	 * D​e​p​e​n​d​e​n​c​i​e​s
+	 */
+	dependencies: string
+	/**
+	 * V​i​e​w​ ​d​e​p​e​n​d​e​n​c​y​ ​g​r​a​p​h
+	 */
+	dependencyViewGraph: string
+	/**
+	 * S​c​o​p​e
+	 */
+	dependencyScope: string
+	/**
+	 * W​h​o​l​e​ ​p​r​o​j​e​c​t
+	 */
+	dependencyScopeProject: string
+	/**
+	 * S​i​n​g​l​e​ ​i​t​e​m
+	 */
+	dependencyScopeItem: string
+	/**
+	 * C​h​a​i​n​s​ ​o​f​ ​{​k​e​y​}
+	 * @param {unknown} key
+	 */
+	dependencyItemScope: RequiredParams<'key'>
+	/**
+	 * S​h​o​w​ ​t​h​e​ ​w​h​o​l​e​ ​p​r​o​j​e​c​t
+	 */
+	dependencyShowProject: string
+	/**
+	 * H​i​d​e​ ​f​i​n​i​s​h​e​d​ ​w​o​r​k
+	 */
+	dependencyHideDone: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​h​e​r​e​ ​b​l​o​c​k​ ​o​r​ ​a​r​e​ ​b​l​o​c​k​e​d​ ​b​y​ ​o​t​h​e​r​s​.
+	 */
+	dependencyNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​d​e​p​e​n​d​e​n​c​y​ ​g​r​a​p​h​.
+	 */
+	dependencyError: string
+	/**
+	 * T​h​e​s​e​ ​c​h​a​i​n​s​ ​a​r​e​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​s​h​o​w​ ​i​n​ ​f​u​l​l​.
+	 */
+	dependencyTruncated: string
+	/**
+	 * C​r​i​t​i​c​a​l​ ​p​a​t​h
+	 */
+	dependencyCriticalPath: string
+	/**
+	 * N​o​ ​c​h​a​i​n​ ​o​f​ ​u​n​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​d​e​p​e​n​d​s​ ​o​n​ ​e​a​c​h​ ​o​t​h​e​r​ ​h​e​r​e​.
+	 */
+	dependencyCriticalPathNone: string
+	/**
+	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​i​n​ ​a​ ​r​o​w​,​ ​{​h​o​u​r​s​}​ ​h​ ​e​s​t​i​m​a​t​e​d
+	 * @param {unknown} count
+	 * @param {unknown} hours
+	 */
+	dependencyCriticalPathSummary: RequiredParams<'count' | 'hours'>
+	/**
+	 * {​c​o​u​n​t​}​ ​w​i​t​h​o​u​t​ ​a​n​ ​e​s​t​i​m​a​t​e
+	 * @param {unknown} count
+	 */
+	dependencyUnestimated: RequiredParams<'count'>
+	/**
+	 * B​l​o​c​k​i​n​g​ ​t​h​e​ ​m​o​s​t​ ​w​o​r​k
+	 */
+	dependencyTopBlockers: string
+	/**
+	 * B​l​o​c​k​s​ ​{​c​o​u​n​t​}
+	 * @param {unknown} count
+	 */
+	dependencyBlocksCount: RequiredParams<'count'>
+	/**
+	 * N​o​t​h​i​n​g​ ​u​n​f​i​n​i​s​h​e​d​ ​i​s​ ​b​l​o​c​k​i​n​g​ ​o​t​h​e​r​ ​w​o​r​k​.
+	 */
+	dependencyNoBlockers: string
+	/**
+	 * {​c​o​u​n​t​}​ ​b​l​o​c​k​e​d
+	 * @param {unknown} count
+	 */
+	dependencyBlockedCount: RequiredParams<'count'>
+	/**
+	 * C​y​c​l​e​s
+	 */
+	dependencyCycles: string
+	/**
+	 * T​h​e​s​e​ ​i​t​e​m​s​ ​b​l​o​c​k​ ​e​a​c​h​ ​o​t​h​e​r​,​ ​s​o​ ​n​o​n​e​ ​o​f​ ​t​h​e​m​ ​c​a​n​ ​f​i​n​i​s​h​ ​f​i​r​s​t​.
+	 */
+	dependencyCycleHint: string
+	/**
+	 * N​o​ ​c​y​c​l​e​s​.
+	 */
+	dependencyNoCycles: string
+	/**
+	 * L​e​g​e​n​d
+	 */
+	dependencyLegend: string
+	/**
+	 * H​e​l​d​ ​u​p​ ​b​y​ ​u​n​f​i​n​i​s​h​e​d​ ​w​o​r​k
+	 */
+	dependencyLegendBlocking: string
+	/**
+	 * R​e​s​t​r​i​c​t​e​d​ ​i​t​e​m
+	 */
+	dependencyRestricted: string
+	/**
+	 * B​l​o​c​k​e​d​ ​b​y​ ​{​k​e​y​s​}
+	 * @param {unknown} keys
+	 */
+	workItemBlockedBy: RequiredParams<'keys'>
 }
 
 export type TranslationFunctions = {
@@ -34627,6 +34738,110 @@ export type TranslationFunctions = {
 	 * Summaries of what happened in my teams
 	 */
 	itemEmailDigests: () => LocalizedString
+	/**
+	 * Dependencies
+	 */
+	dependencies: () => LocalizedString
+	/**
+	 * View dependency graph
+	 */
+	dependencyViewGraph: () => LocalizedString
+	/**
+	 * Scope
+	 */
+	dependencyScope: () => LocalizedString
+	/**
+	 * Whole project
+	 */
+	dependencyScopeProject: () => LocalizedString
+	/**
+	 * Single item
+	 */
+	dependencyScopeItem: () => LocalizedString
+	/**
+	 * Chains of {key}
+	 */
+	dependencyItemScope: (arg: { key: unknown }) => LocalizedString
+	/**
+	 * Show the whole project
+	 */
+	dependencyShowProject: () => LocalizedString
+	/**
+	 * Hide finished work
+	 */
+	dependencyHideDone: () => LocalizedString
+	/**
+	 * No work items here block or are blocked by others.
+	 */
+	dependencyNone: () => LocalizedString
+	/**
+	 * Failed to load the dependency graph.
+	 */
+	dependencyError: () => LocalizedString
+	/**
+	 * These chains are too large to show in full.
+	 */
+	dependencyTruncated: () => LocalizedString
+	/**
+	 * Critical path
+	 */
+	dependencyCriticalPath: () => LocalizedString
+	/**
+	 * No chain of unfinished work depends on each other here.
+	 */
+	dependencyCriticalPathNone: () => LocalizedString
+	/**
+	 * {count} items in a row, {hours} h estimated
+	 */
+	dependencyCriticalPathSummary: (arg: { count: unknown, hours: unknown }) => LocalizedString
+	/**
+	 * {count} without an estimate
+	 */
+	dependencyUnestimated: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Blocking the most work
+	 */
+	dependencyTopBlockers: () => LocalizedString
+	/**
+	 * Blocks {count}
+	 */
+	dependencyBlocksCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Nothing unfinished is blocking other work.
+	 */
+	dependencyNoBlockers: () => LocalizedString
+	/**
+	 * {count} blocked
+	 */
+	dependencyBlockedCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Cycles
+	 */
+	dependencyCycles: () => LocalizedString
+	/**
+	 * These items block each other, so none of them can finish first.
+	 */
+	dependencyCycleHint: () => LocalizedString
+	/**
+	 * No cycles.
+	 */
+	dependencyNoCycles: () => LocalizedString
+	/**
+	 * Legend
+	 */
+	dependencyLegend: () => LocalizedString
+	/**
+	 * Held up by unfinished work
+	 */
+	dependencyLegendBlocking: () => LocalizedString
+	/**
+	 * Restricted item
+	 */
+	dependencyRestricted: () => LocalizedString
+	/**
+	 * Blocked by {keys}
+	 */
+	workItemBlockedBy: (arg: { keys: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

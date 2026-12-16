@@ -17,7 +17,7 @@
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import type { Snippet } from 'svelte';
-  import type { ItemLookups, WorkItem } from '../../types/workitem';
+  import type { ItemLookups, LinkedItem, WorkItem } from '../../types/workitem';
 
   interface Props {
     items: WorkItem[];
@@ -27,6 +27,8 @@
     sortable?: boolean;
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
+    /** what blocks each blocked item, by item ID */
+    blockers?: Record<string, LinkedItem[]>;
     /** whether rows name their release */
     showRelease?: boolean;
     /** a control at the end of each row */
@@ -45,6 +47,7 @@
     projectId,
     sortable = false,
     blocked = new Set(),
+    blockers = {},
     showRelease = true,
     action,
     selected,
@@ -128,7 +131,7 @@
         </a>
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
           {#if blocked.has(item.id)}
-            <BlockedBadge />
+            <BlockedBadge by={blockers[item.id]} />
           {/if}
           {#if item.flag}
             <ItemFlagBadge reason={item.flag.reason} />

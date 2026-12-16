@@ -2547,6 +2547,32 @@ that have no dates listed beside each chart.
 - **Progress:** an epic's bar fills with the share of the work directly under it that is done. Work closed without being
   delivered isn't counted.
 
+### Dependency graph
+
+The **Dependencies** page of a project draws the "blocks" links between work items as a graph, with what blocks an item
+to its left and what it blocks to its right. It is free.
+
+- **Scope:** draw the whole project, one release or one sprint. On a work item with a Blocks or Blocked by link, choose
+  **View dependency graph** to draw the chains of that single item. The chosen scope is kept in the page's address, so
+  it can be shared.
+- **Whole chains:** the items asked about come with every item chained to them, in any project you can open. Items with
+  no blocks link are left out, as are archived items.
+- **Colors:** the stripe on a card shows the status category: grey to do, blue in progress, green done. A red outline
+  marks an item held up by unfinished work, an amber outline and line the critical path, and a purple dashed line a
+  cycle. The red badge on a card is how many unfinished items wait on it, directly or through a chain.
+- **Critical path:** the longest chain of unfinished items in which each waits on the one before. The page gives its
+  length, the sum of the items' original estimates and how many items on it have none. Equal chains go by the larger
+  estimate. Items in a cycle are left out of it.
+- **Blocking the most work:** the five items with the most unfinished items waiting on them.
+- **Cycles:** items that block each other, directly or around a loop, so none can finish first. Remove one of the links.
+- **Filter** by assignee, label and type, and choose **Hide finished work**. Open any item by choosing its card.
+- **Other projects:** an item in a project you can't open is drawn as a locked placeholder with only its key. It still
+  counts in the chains and can't be opened.
+- A chain of more than 500 items is cut off, and the page says so.
+
+Finished work, including work in a status that closes it without delivering it, no longer blocks anything. Links don't
+restrict anything: a blocked item can still be moved to **Done**.
+
 ### Roadmaps
 
 A **Roadmap** plans work items and releases over time on a timeline. Roadmaps belong to a project, team, department or
@@ -2702,8 +2728,9 @@ and remove links.
 - Two items have one link between them. Remove it to choose a different one.
 - Someone who can't open the other item's project sees only its key, in the list of links and in history, and can't
   remove the link.
-- An unfinished item is marked **Blocked** on the list and board while an item blocking it is not **Done** or
-  archived, including one you can't open.
+- An unfinished item is marked **Blocked by** the key of the item holding it up, on the list, the table and the board,
+  while an item blocking it is not **Done** or archived, including one you can't open. See the
+  [dependency graph](#dependency-graph) for the whole chain.
 - Links don't restrict anything: a blocked item can still be moved to **Done**.
 
 ### Archive

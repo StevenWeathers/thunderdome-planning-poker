@@ -63,6 +63,21 @@ describe('ItemLinks', () => {
     await expect.element(there.getByText('To Do')).toBeVisible();
   });
 
+  it('links to the dependency graph of an item that blocks or is blocked', async () => {
+    setup();
+
+    await expect
+      .element(page.getByTestId('item-dependency-graph'))
+      .toHaveAttribute('href', '/projects/p1/dependencies?scope=item&itemId=i1');
+  });
+
+  it('has no dependency graph to offer for items that only relate', async () => {
+    setup({ data: [links[0]] });
+
+    await expect.element(page.getByTestId('item-links')).toBeVisible();
+    expect(page.getByTestId('item-dependency-graph').query()).toBeNull();
+  });
+
   it('shows only the key of an item that can not be opened', async () => {
     setup({
       data: [{ id: 'l3', relation: 'blockedBy', item: { itemKey: 'SEC-3', restricted: true } as any }],

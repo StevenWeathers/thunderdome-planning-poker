@@ -34,6 +34,7 @@
     CustomField,
     ItemCategory,
     ItemLookups,
+    LinkedItem,
     ItemWorkflow,
     WorkItem,
   } from '../../types/workitem';
@@ -46,6 +47,8 @@
     projectId: string;
     /** the IDs of the items something is blocking */
     blocked?: Set<string>;
+    /** what blocks each blocked item, by item ID */
+    blockers?: Record<string, LinkedItem[]>;
     /** how long the cards in progress have been going */
     ages?: CardAges;
     /** the statuses of work not yet committed to, which a card is only given when asked for */
@@ -74,6 +77,7 @@
     workflows = [],
     projectId,
     blocked = new Set(),
+    blockers = {},
     ages,
     backlogStatusIds = [],
     onMove,
@@ -401,7 +405,7 @@
     </div>
     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 dark:text-gray-300">
       {#if blocked.has(item.id)}
-        <BlockedBadge />
+        <BlockedBadge by={blockers[item.id]} />
       {/if}
       {#if item.flag}
         <ItemFlagBadge reason={item.flag.reason} />

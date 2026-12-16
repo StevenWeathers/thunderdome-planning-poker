@@ -528,6 +528,9 @@
     router.on(`${appRoutes.projects}/:projectId/timeline`, params => {
       showPage(() => import('./pages/project/ProjectTimeline.svelte'), params, 'project-timeline');
     });
+    router.on(`${appRoutes.projects}/:projectId/dependencies`, params => {
+      showPage(() => import('./pages/project/ProjectDependencies.svelte'), params, 'project-dependencies');
+    });
     if (AppConfig.FeatureWiki) {
       router.on(`${appRoutes.projects}/:projectId/wiki`, params => {
         showPage(() => import('./pages/project/ProjectWiki.svelte'), params, 'project-wiki');

@@ -41,7 +41,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import {
     emptyLookups,
-    loadBlockedItems,
+    loadItemBlockers,
     loadProjectItemContext,
   } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
@@ -59,7 +59,7 @@
   import type { ProjectMeta } from '../../types/project';
   import type { Release } from '../../types/release';
   import type { Sprint } from '../../types/sprint';
-  import type { CustomField, ItemAssignee, ItemLookups, WorkItem } from '../../types/workitem';
+  import type { CustomField, ItemAssignee, ItemLookups, LinkedItem, WorkItem } from '../../types/workitem';
 
   interface Props {
     xfetch: ApiClient;
@@ -96,7 +96,8 @@
   // how the items are shown is in the address too
   let layout = $state<ItemLayout>(layoutFromAddress(window.location.search));
   let showColumns = $state(false);
-  let blocked = $state(new Set<string>());
+  let blockers = $state<Record<string, LinkedItem[]>>({});
+  let blocked = $derived(new Set(Object.keys(blockers)));
   let ready = $state(false);
   let showCreate = $state(false);
   // kept as items rather than IDs, so that they stay chosen across pages and filters
@@ -132,10 +133,10 @@
   // asked for along with the items, as moving one can unblock others
   function getBlocked() {
     const current = ++blockedRequest;
-    loadBlockedItems(xfetch, projectPrefix)
-      .then(ids => {
+    loadItemBlockers(xfetch, projectPrefix)
+      .then(found => {
         if (current === blockedRequest) {
-          blocked = ids;
+          blockers = found;
         }
       })
       .catch(() => {
@@ -491,6 +492,7 @@
             {layout}
             fields={customFields}
             {blocked}
+            {blockers}
             selected={chosenIds}
             maxSelected={exportMaxItems}
             onSelect={handleSelect}
@@ -503,6 +505,7 @@
             {lookups}
             {projectId}
             {blocked}
+            {blockers}
             sortable={!filtered}
             onReorder={handleReorder}
             selected={chosenIds}

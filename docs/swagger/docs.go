@@ -46430,6 +46430,88 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/dependency-graph": {
+            "get": {
+                "description": "get the work items that block or are blocked by others as a directed graph, with the blocked chains,\nwhat blocks the most work, cycles and the critical path. Chains reach into other projects; items in\nprojects the user can't open are marked restricted and give only their key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Dependency Graph",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "project (default), release, sprint or item",
+                        "name": "scope",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release, for the release scope",
+                        "name": "releaseId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint, for the sprint scope",
+                        "name": "sprintId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the work item, for the item scope",
+                        "name": "itemId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.DependencyGraph"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/epic-timeline": {
             "get": {
                 "description": "gives the progress of the work directly under each epic and which epics block which, by item ID",
@@ -47658,6 +47740,64 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/item-blockers": {
+            "get": {
+                "description": "get, by item ID, the unfinished items that block each of the project's unfinished work items. Items\nin projects the user can't open are marked restricted and give only their key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Item Blockers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "$ref": "#/definitions/thunderdome.LinkedItem"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -94380,6 +94520,137 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.DependencyEdge": {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.DependencyGraph": {
+            "type": "object",
+            "properties": {
+                "criticalPath": {
+                    "description": "CriticalPath is the longest chain of unfinished items, first to do first. It is empty without a chain of two\nor more, and leaves out items in cycles.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "criticalPathHours": {
+                    "description": "CriticalPathHours adds up the original estimates on the critical path, CriticalPathUnestimated counts the items\non it that have none",
+                    "type": "number"
+                },
+                "criticalPathUnestimated": {
+                    "type": "integer"
+                },
+                "cycles": {
+                    "description": "Cycles lists the items of each cycle, which can never be finished in order",
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "edges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DependencyEdge"
+                    }
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DependencyNode"
+                    }
+                },
+                "truncated": {
+                    "description": "Truncated is set when the chains were larger than DependencyGraphMaxItems",
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.DependencyNode": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "assignees": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemAssignee"
+                    }
+                },
+                "blockedBy": {
+                    "description": "BlockedBy lists the unfinished items that block this unfinished item",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "blocksCount": {
+                    "description": "BlocksCount is how many unfinished items wait on this one, directly or through a chain",
+                    "type": "integer"
+                },
+                "done": {
+                    "description": "Done is set when the item's status is in the done category, such as for canceled work too",
+                    "type": "boolean"
+                },
+                "estimateHours": {
+                    "type": "number"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "inCycle": {
+                    "description": "InCycle is set when the item is part of a cycle of items that block each other",
+                    "type": "boolean"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "onCriticalPath": {
+                    "description": "OnCriticalPath is set when the item is on the longest chain of unfinished items",
+                    "type": "boolean"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "storyPoints": {
+                    "description": "StoryPoints is as written on the item, EstimateHours is its original estimate, 0 when nobody gave one",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "description": "Type is the name of the item's type",
                     "type": "string"
                 }
             }
