@@ -134,6 +134,8 @@ type AppConfig struct {
 	// FeedbackVoteLimit how many votes in a minute
 	FeedbackPostLimit int `mapstructure:"feedback_post_limit"`
 	FeedbackVoteLimit int `mapstructure:"feedback_vote_limit"`
+	// FeedbackRequireLogin makes every public feedback portal need an account to post and vote
+	FeedbackRequireLogin bool `mapstructure:"feedback_require_login"`
 }
 
 // Feature is the application feature enablement configuration

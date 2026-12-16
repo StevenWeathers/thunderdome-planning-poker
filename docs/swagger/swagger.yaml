@@ -4834,6 +4834,13 @@ definitions:
         type: boolean
       projectId:
         type: string
+      requireLogin:
+        description: |-
+          RequireLogin is the portal's own setting, RequireLoginLocked is set when the instance makes every portal need
+          an account, which the portal can't undo
+        type: boolean
+      requireLoginLocked:
+        type: boolean
       slug:
         type: string
       title:
@@ -4846,6 +4853,9 @@ definitions:
       enabled:
         type: boolean
       moderate:
+        type: boolean
+      requireLogin:
+        description: RequireLogin asks for an account to post and vote
         type: boolean
       slug:
         description: Slug is the public address, made up when it is left empty
@@ -4942,6 +4952,10 @@ definitions:
         type: boolean
       projectName:
         type: string
+      requireLogin:
+        description: RequireLogin is whether posting and voting needs an account,
+          from the portal or the instance
+        type: boolean
       slug:
         type: string
       title:
@@ -66503,7 +66517,8 @@ paths:
       description: |-
         adds a post to a public feedback portal, which waits for approval when the portal asks for it. The one
         who posts votes for it, and is emailed when it changes status when they gave an address, which is never
-        shown. The number of posts one client may send is limited.
+        shown. The number of posts one client may send is limited. When the instance or the portal requires sign in,
+        a request without a session is refused with 401.
       parameters:
       - description: the portal's address
         in: path
@@ -66532,6 +66547,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
           schema:
@@ -66558,7 +66577,8 @@ paths:
       description: |-
         counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
         browser. An address is for being emailed when the post changes status, and is never shown. A closed post
-        takes no more votes.
+        takes no more votes. When the instance or the portal requires sign in, a request without a session is
+        refused with 401.
       parameters:
       - description: the portal's address
         in: path
@@ -66590,6 +66610,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -66617,7 +66641,8 @@ paths:
       description: |-
         counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
         browser. An address is for being emailed when the post changes status, and is never shown. A closed post
-        takes no more votes.
+        takes no more votes. When the instance or the portal requires sign in, a request without a session is
+        refused with 401.
       parameters:
       - description: the portal's address
         in: path
@@ -66649,6 +66674,10 @@ paths:
               type: object
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "401":
+          description: Unauthorized
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":

@@ -84,6 +84,8 @@ var (
 	ErrFeedbackPostInvalid = errors.New("FEEDBACK_POST_INVALID")
 	// ErrFeedbackPostClosed is returned when a closed post is voted on
 	ErrFeedbackPostClosed = errors.New("FEEDBACK_POST_CLOSED")
+	// ErrFeedbackLoginRequired is returned when the portal asks for an account to post or vote and there is no session
+	ErrFeedbackLoginRequired = errors.New("FEEDBACK_LOGIN_REQUIRED")
 	// ErrFeedbackQueueFull is returned when as many posts wait for approval as may
 	ErrFeedbackQueueFull = errors.New("FEEDBACK_QUEUE_FULL")
 	// ErrFeedbackCategoryNotFound is returned when the portal has no such category
@@ -139,8 +141,12 @@ type FeedbackPortal struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	// Moderate holds new posts until a moderator approves them
-	Moderate   bool                `json:"moderate"`
-	Categories []*FeedbackCategory `json:"categories"`
+	Moderate bool `json:"moderate"`
+	// RequireLogin is the portal's own setting, RequireLoginLocked is set when the instance makes every portal need
+	// an account, which the portal can't undo
+	RequireLogin       bool                `json:"requireLogin"`
+	RequireLoginLocked bool                `json:"requireLoginLocked"`
+	Categories         []*FeedbackCategory `json:"categories"`
 }
 
 // FeedbackPortalInput is what the admins of a project set for its portal
@@ -151,6 +157,8 @@ type FeedbackPortalInput struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Moderate    bool   `json:"moderate"`
+	// RequireLogin asks for an account to post and vote
+	RequireLogin bool `json:"requireLogin"`
 }
 
 // Normalize trims the text and checks it
@@ -248,12 +256,14 @@ type FeedbackLinkInput struct {
 
 // FeedbackPublicPortal is what anyone sees of a portal
 type FeedbackPublicPortal struct {
-	Slug        string              `json:"slug"`
-	ProjectName string              `json:"projectName"`
-	Title       string              `json:"title"`
-	Description string              `json:"description"`
-	Moderated   bool                `json:"moderated"`
-	Categories  []*FeedbackCategory `json:"categories"`
+	Slug        string `json:"slug"`
+	ProjectName string `json:"projectName"`
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Moderated   bool   `json:"moderated"`
+	// RequireLogin is whether posting and voting needs an account, from the portal or the instance
+	RequireLogin bool                `json:"requireLogin"`
+	Categories   []*FeedbackCategory `json:"categories"`
 }
 
 // FeedbackPublicPost is what anyone sees of a post. Nothing about the work it is linked to, but its status.

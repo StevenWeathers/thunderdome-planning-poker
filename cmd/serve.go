@@ -417,6 +417,7 @@ func serve(embedUseOS bool) {
 			FeatureProjectFeedbackPortal: c.Feature.Project && c.Feature.ProjectFeedbackPortal,
 			FeedbackPostLimit:            c.Config.FeedbackPostLimit,
 			FeedbackVoteLimit:            c.Config.FeedbackVoteLimit,
+			FeedbackRequireLogin:         c.Config.FeedbackRequireLogin,
 			AllowCsvImport:               c.Config.AllowCsvImport,
 			AllowJiraImport:              c.Config.AllowJiraImport,
 			AttachmentMaxBytes:           attachmentMaxBytes,

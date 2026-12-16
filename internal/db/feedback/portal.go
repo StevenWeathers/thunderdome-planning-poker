@@ -74,9 +74,10 @@ func isUniqueViolation(err error) bool {
 func (s *Service) GetFeedbackPortal(ctx context.Context, projectID string) (*thunderdome.FeedbackPortal, error) {
 	portal := &thunderdome.FeedbackPortal{ProjectID: projectID, Moderate: true}
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT enabled, slug, title, description, moderate FROM thunderdome.feedback_portal WHERE project_id = $1`,
+		`SELECT enabled, slug, title, description, moderate, require_login FROM thunderdome.feedback_portal
+		WHERE project_id = $1`,
 		projectID,
-	).Scan(&portal.Enabled, &portal.Slug, &portal.Title, &portal.Description, &portal.Moderate)
+	).Scan(&portal.Enabled, &portal.Slug, &portal.Title, &portal.Description, &portal.Moderate, &portal.RequireLogin)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("get feedback portal error: %w", err)
 	}
@@ -136,12 +137,12 @@ func (s *Service) SaveFeedbackPortal(ctx context.Context, projectID string, inpu
 			}
 		}
 		_, err := s.DB.ExecContext(ctx,
-			`INSERT INTO thunderdome.feedback_portal (project_id, enabled, slug, title, description, moderate)
-			VALUES ($1, $2, $3, $4, $5, $6)
+			`INSERT INTO thunderdome.feedback_portal (project_id, enabled, slug, title, description, moderate, require_login)
+			VALUES ($1, $2, $3, $4, $5, $6, $7)
 			ON CONFLICT (project_id) DO UPDATE SET enabled = EXCLUDED.enabled, slug = EXCLUDED.slug,
-				title = EXCLUDED.title, description = EXCLUDED.description, moderate = EXCLUDED.moderate,
+				title = EXCLUDED.title, description = EXCLUDED.description, moderate = EXCLUDED.moderate, require_login = EXCLUDED.require_login,
 				updated_at = NOW()`,
-			projectID, input.Enabled, candidate, input.Title, input.Description, input.Moderate)
+			projectID, input.Enabled, candidate, input.Title, input.Description, input.Moderate, input.RequireLogin)
 		if err == nil {
 			break
 		}

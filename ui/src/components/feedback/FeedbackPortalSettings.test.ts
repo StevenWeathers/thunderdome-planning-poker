@@ -1,0 +1,74 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+
+import FeedbackPortalSettings from './FeedbackPortalSettings.svelte';
+
+const notifications = () =>
+  ({ success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn(), show: vi.fn(), removeToast: vi.fn() }) as any;
+
+const settings = (extra: object = {}) => ({
+  projectId: 'p1',
+  enabled: true,
+  slug: 'acme',
+  title: '',
+  description: '',
+  moderate: true,
+  requireLogin: false,
+  requireLoginLocked: false,
+  categories: [],
+  ...extra,
+});
+
+describe('FeedbackPortalSettings require sign in', () => {
+  it('saves the choice of the portal', async () => {
+    const xfetch = vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify({ data: settings({ requireLogin: true }) }))),
+    );
+    render(FeedbackPortalSettings, {
+      xfetch: xfetch as any,
+      notifications: notifications(),
+      projectPrefix: '/api/projects/p1',
+      portal: settings(),
+      onChange: vi.fn(),
+    });
+
+    const box = page.getByLabelText('Require sign in to submit feedback');
+    await expect.element(box).not.toBeChecked();
+    await userEvent.click(box);
+    await userEvent.click(page.getByTestId('feedback-save'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        '/api/projects/p1/feedback/portal',
+        expect.objectContaining({ method: 'PUT', body: expect.objectContaining({ requireLogin: true }) }),
+      ),
+    );
+  });
+
+  it('shows it on and locked when the instance requires it, and keeps the portal choice', async () => {
+    const xfetch = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ data: settings() }))));
+    render(FeedbackPortalSettings, {
+      xfetch: xfetch as any,
+      notifications: notifications(),
+      projectPrefix: '/api/projects/p1',
+      portal: settings({ requireLoginLocked: true }),
+      onChange: vi.fn(),
+    });
+
+    const box = page.getByLabelText('Require sign in to submit feedback');
+    await expect.element(box).toBeChecked();
+    await expect.element(box).toBeDisabled();
+    await expect
+      .element(page.getByTestId('feedback-require-login-help'))
+      .toHaveTextContent('requires sign in on every portal');
+
+    await userEvent.click(page.getByTestId('feedback-save'));
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(
+        '/api/projects/p1/feedback/portal',
+        expect.objectContaining({ body: expect.objectContaining({ requireLogin: false }) }),
+      ),
+    );
+  });
+});

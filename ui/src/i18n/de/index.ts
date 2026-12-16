@@ -5298,6 +5298,15 @@ const de: Translation = {
   feedbackSubmitted: 'Danke, deine Idee wurde gepostet.',
   feedbackSubmittedPending: 'Danke! Ein Moderator prüft deine Idee, bevor sie angezeigt wird.',
   feedbackSubmitError: 'Die Idee konnte nicht gepostet werden',
+  feedbackRequireLogin: 'Anmeldung zum Einreichen von Feedback verlangen',
+  feedbackRequireLoginHelp: 'Jeder kann das Portal weiterhin lesen, aber zum Posten und Abstimmen ist ein Konto nötig.',
+  feedbackRequireLoginLocked:
+    'Diese Instanz verlangt auf jedem Portal eine Anmeldung, daher kann diese Einstellung nicht geändert werden.',
+  feedbackSignIn: 'Anmelden',
+  feedbackSignInRequired:
+    'Melde dich an, um eine Idee zu teilen oder abzustimmen. Lesen kannst du hier weiterhin alles.',
+  feedbackSignInToVote: 'Anmelden, um für {title} abzustimmen',
+  feedbackPostingAs: 'Du postest mit den Daten deines Kontos',
   feedbackModeratedNotice: 'Neue Ideen werden geprüft, bevor sie angezeigt werden.',
   feedbackIdeas: 'Ideen',
   feedbackSortLabel: 'Sortieren nach',

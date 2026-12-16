@@ -662,6 +662,7 @@ needs.
 | `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most a project's attachments may take up together | 500 |
 | `config.feedback_post_limit` | CONFIG_FEEDBACK_POST_LIMIT | How many ideas one address may post to feedback portals in an hour. Past it, posting is refused until the hour is over | 5 |
 | `config.feedback_vote_limit` | CONFIG_FEEDBACK_VOTE_LIMIT | How many votes, or votes taken back, one address may make on feedback portals in a minute | 30 |
+| `config.feedback_require_login` | CONFIG_FEEDBACK_REQUIRE_LOGIN | Make every feedback portal need a signed in account to post and vote. Anyone may still read a portal. Portal admins then see their own setting as on and locked. See [Feedback portal](GUIDE.md#feedback-portal) | false |
 | `config.invite_resend_max_attempts` | CONFIG_INVITE_RESEND_MAX_ATTEMPTS | How many times emailing an invite again is tried before giving up, from 1 to 20. Only invites that were pending when invite links became codes are emailed again this way, see [Notifications and Invites](GUIDE.md#notifications-and-invites) | 5 |
 | `config.invite_resend_retry_minutes` | CONFIG_INVITE_RESEND_RETRY_MINUTES | How many minutes a failed try waits, multiplied by the tries made so far, before the next, from 1 to 1440 | 15 |
 | `config.invite_resend_batch_size` | CONFIG_INVITE_RESEND_BATCH_SIZE | How many of those invites are emailed each minute, from 1 to 500. Lower it if your mail server limits how fast you can send | 10 |
