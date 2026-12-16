@@ -500,3 +500,9 @@ func requireShareWritable(ctx context.Context, db queryRower, wikiID string, par
 
 	return thunderdome.ErrWikiSharedAdminOnly
 }
+
+// verificationStatus is the SQL that says whether a page is unverified, verified, expiring or expired, for the pages
+// called alias
+func verificationStatus(alias string) string {
+	return access.VerificationStatus(alias)
+}

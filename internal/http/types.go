@@ -1059,6 +1059,7 @@ type WorkItemDataSvc interface {
 	GetItemIncident(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) (*thunderdome.Incident, error)
 	UpdateItemIncident(ctx context.Context, projectID string, itemID string, userID string, viewer thunderdome.ItemViewer, input thunderdome.IncidentInput) (*thunderdome.Incident, error)
 	ListIncidentServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentService, error)
+	ListIncidentRunbooks(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]thunderdome.IncidentRunbook, error)
 	ListIncidentEvents(ctx context.Context, projectID string, itemID string) ([]*thunderdome.IncidentEvent, error)
 	AddIncidentEvent(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.IncidentEventInput) (*thunderdome.IncidentEvent, error)
 	UpdateIncidentEvent(ctx context.Context, projectID string, itemID string, eventID string, patch thunderdome.IncidentEventPatch) (*thunderdome.IncidentEvent, error)
@@ -1445,6 +1446,13 @@ type WikiDataSvc interface {
 	SetDecision(ctx context.Context, wikiID string, pageID string, input thunderdome.WikiDecisionInput) error
 	RemoveDecision(ctx context.Context, wikiID string, pageID string) error
 	DecisionLog(ctx context.Context, wikiID string, query thunderdome.WikiDecisionQuery) ([]*thunderdome.WikiDecisionRow, error)
+	// GetRunbook, SetRunbook and RemoveRunbook are what makes a page a runbook, RunbookList lists them and RunbookServices
+	// the services of the catalog they can be for
+	GetRunbook(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiRunbook, error)
+	SetRunbook(ctx context.Context, wikiID string, pageID string, userID string, input thunderdome.WikiRunbookInput) error
+	RemoveRunbook(ctx context.Context, wikiID string, pageID string) error
+	RunbookList(ctx context.Context, wikiID string, query thunderdome.WikiRunbookQuery) ([]*thunderdome.WikiRunbookRow, error)
+	RunbookServices(ctx context.Context, wikiID string) ([]thunderdome.WikiRunbookService, error)
 	// GetApproval gets who signs a page off and what they decided, SetApproval chooses them and the rule, RequestApproval
 	// asks them and DecideApproval is a reviewer's answer on the version of the page they read
 	GetApproval(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiApproval, error)

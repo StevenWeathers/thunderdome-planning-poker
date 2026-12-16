@@ -4,6 +4,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import IncidentTimeline from './IncidentTimeline.svelte';
   import IncidentActions from './IncidentActions.svelte';
+  import IncidentRunbooks from './IncidentRunbooks.svelte';
   import { apiErrorCode } from './itemLookups';
   import {
     formatIncidentDuration,
@@ -97,6 +98,7 @@
     INCIDENT_INVALID: () => $LL.incidentInvalid(),
     INCIDENT_LIMIT_REACHED: () => $LL.incidentLimit(),
     INCIDENT_POSTMORTEM_INVALID: () => $LL.incidentPostmortemInvalid(),
+    INCIDENT_RUNBOOK_INVALID: () => $LL.incidentRunbookInvalid(),
     ITEM_ARCHIVED: () => $LL.workItemArchivedNotice(),
   };
 
@@ -348,6 +350,17 @@
         <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.incidentPostmortemNone()}</p>
       {/if}
     </div>
+
+    <IncidentRunbooks
+      {xfetch}
+      {notifications}
+      {base}
+      runbooks={incident.runbooks ?? []}
+      {version}
+      servicesKey={incident.services.map(entry => entry.id).join(',')}
+      {readOnly}
+      onSave={runbookIds => save({ runbookIds })}
+    />
 
     <IncidentActions {xfetch} {notifications} {base} {version} {readOnly} {projectId} {onChange} />
   </section>

@@ -195,6 +195,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrIncidentEventInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrIncidentLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrIncidentPostmortemInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrIncidentRunbookInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCatalogServiceNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrCatalogServiceExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrCatalogServiceInvalid, http.StatusBadRequest, EINVALID},

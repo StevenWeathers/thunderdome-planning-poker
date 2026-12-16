@@ -79,6 +79,12 @@ func (s *incidentStub) ListIncidentServices(context.Context, string, thunderdome
 	return []thunderdome.IncidentService{}, s.err
 }
 
+func (s *incidentStub) ListIncidentRunbooks(_ context.Context, _ string, _ string, viewer thunderdome.ItemViewer,
+) ([]thunderdome.IncidentRunbook, error) {
+	s.viewer = viewer
+	return []thunderdome.IncidentRunbook{{ID: scopeItemID, Title: "Restart checkout", ForServices: true}}, s.err
+}
+
 func (s *incidentStub) GetIncidentReport(_ context.Context, _ string, days int, viewer thunderdome.ItemViewer,
 ) (*thunderdome.IncidentReport, error) {
 	s.days, s.viewer = days, viewer
@@ -117,6 +123,17 @@ func TestIncidentHandlers(t *testing.T) {
 			check: func(t *testing.T, s *incidentStub) {
 				assert.Equal(t, []string{scopeItemID}, *s.input.ServiceIDs)
 				assert.Empty(t, *s.input.LeadID, "an empty lead removes them")
+			}},
+		{name: "sets the runbooks used", handler: (*Service).handleItemIncidentUpdate,
+			body: `{"runbookIds":["` + scopeItemID + `"]}`, status: http.StatusOK,
+			check: func(t *testing.T, s *incidentStub) { assert.Equal(t, []string{scopeItemID}, *s.input.RunbookIDs) }},
+		{name: "a runbook that is not an ID", handler: (*Service).handleItemIncidentUpdate,
+			body: `{"runbookIds":["nope"]}`, status: http.StatusBadRequest},
+		{name: "a runbook that is not one", handler: (*Service).handleItemIncidentUpdate, body: `{"severity":"sev2"}`,
+			err: thunderdome.ErrIncidentRunbookInvalid, status: http.StatusBadRequest},
+		{name: "lists the runbooks as the session user", handler: (*Service).handleGetIncidentRunbooks, status: http.StatusOK,
+			check: func(t *testing.T, s *incidentStub) {
+				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
 			}},
 		{name: "a severity that is not one", handler: (*Service).handleItemIncidentUpdate, body: `{"severity":"sev9"}`,
 			status: http.StatusBadRequest},
