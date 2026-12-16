@@ -594,6 +594,21 @@ definitions:
     - scaleType
     - values
     type: object
+  http.feedbackMergeRequestBody:
+    properties:
+      intoId:
+        type: string
+    required:
+    - intoId
+    type: object
+  http.feedbackUnsubscribeRequestBody:
+    properties:
+      token:
+        maxLength: 64
+        type: string
+    required:
+    - token
+    type: object
   http.forgotPasswordRequestBody:
     properties:
       email:
@@ -4725,6 +4740,222 @@ definitions:
         description: Type and Priority are the tool's own names
         type: string
       url:
+        type: string
+    type: object
+  thunderdome.FeedbackCategory:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      position:
+        type: integer
+    type: object
+  thunderdome.FeedbackCategoryInput:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  thunderdome.FeedbackItemSummary:
+    properties:
+      posts:
+        type: integer
+      requesters:
+        type: integer
+      votes:
+        type: integer
+    type: object
+  thunderdome.FeedbackLink:
+    properties:
+      itemId:
+        type: string
+      itemKey:
+        type: string
+      itemTitle:
+        type: string
+      releaseId:
+        type: string
+      releaseName:
+        type: string
+    type: object
+  thunderdome.FeedbackLinkInput:
+    properties:
+      itemId:
+        type: string
+      releaseId:
+        type: string
+    type: object
+  thunderdome.FeedbackPortal:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackCategory'
+        type: array
+      description:
+        type: string
+      enabled:
+        type: boolean
+      moderate:
+        description: Moderate holds new posts until a moderator approves them
+        type: boolean
+      projectId:
+        type: string
+      slug:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPortalInput:
+    properties:
+      description:
+        type: string
+      enabled:
+        type: boolean
+      moderate:
+        type: boolean
+      slug:
+        description: Slug is the public address, made up when it is left empty
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPost:
+    properties:
+      authorEmail:
+        type: string
+      authorName:
+        type: string
+      body:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      link:
+        $ref: '#/definitions/thunderdome.FeedbackLink'
+      mergedIntoId:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      subscribers:
+        type: integer
+      title:
+        type: string
+      voteCount:
+        type: integer
+    type: object
+  thunderdome.FeedbackPostInput:
+    properties:
+      authorEmail:
+        type: string
+      authorName:
+        description: |-
+          AuthorName and AuthorEmail are optional. The address is for being told what happens to the post, and is never
+          shown.
+        type: string
+      body:
+        type: string
+      categoryId:
+        type: string
+      title:
+        type: string
+      voterId:
+        description: VoterID is the ID the browser made for itself, which counts the
+          author's own vote when they have no account
+        type: string
+      website:
+        description: Website is a field people don't see. Whoever fills it in is a
+          program.
+        type: string
+    type: object
+  thunderdome.FeedbackPostPatch:
+    properties:
+      body:
+        type: string
+      categoryId:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPublicPage:
+    properties:
+      posts:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+        type: array
+      total:
+        type: integer
+    type: object
+  thunderdome.FeedbackPublicPortal:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackCategory'
+        type: array
+      description:
+        type: string
+      moderated:
+        type: boolean
+      projectName:
+        type: string
+      slug:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPublicPost:
+    properties:
+      authorName:
+        type: string
+      body:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      closed:
+        type: boolean
+      createdAt:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+      voteCount:
+        type: integer
+      voted:
+        type: boolean
+    type: object
+  thunderdome.FeedbackSubmission:
+    properties:
+      pending:
+        type: boolean
+      post:
+        $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+    type: object
+  thunderdome.FeedbackVoteInput:
+    properties:
+      email:
+        type: string
+      voterId:
+        type: string
+      website:
+        description: Website is a field people don't see. Whoever fills it in is a
+          program.
         type: string
     type: object
   thunderdome.FlowDay:
@@ -50572,6 +50803,513 @@ paths:
       summary: Set Project Features
       tags:
       - project
+  /projects/{projectId}/feedback/categories:
+    post:
+      consumes:
+      - application/json
+      description: adds a category people sort their posts into. A portal has at most
+        20. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackCategoryInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackCategory'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Feedback Category
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/categories/{categoryId}:
+    delete:
+      description: removes a category of the portal, leaving its posts without one.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Feedback Category
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: renames a category of the portal. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      - description: the category
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackCategoryInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackCategory'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Feedback Category
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/portal:
+    get:
+      description: gets whether the project's public feedback portal is on, its address,
+        text and categories. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPortal'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Feedback Portal Settings
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: |-
+        turns the project's public feedback portal on or off and sets its address, text and whether new posts
+        wait for approval. It is off until turned on, and the project must be subscribed when subscriptions are
+        on. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the portal
+        in: body
+        name: portal
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackPortalInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPortal'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Project Feedback Portal
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts:
+    get:
+      description: |-
+        lists the posts of the project's portal, those waiting for approval first and then the most voted. Merged
+        posts are left out. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: pending, open, closed or merged
+        in: query
+        name: state
+        type: string
+      - description: text in the title or body
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.FeedbackPost'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Feedback Posts
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}:
+    delete:
+      description: removes a post of the portal, with its votes and followers. Project
+        admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Feedback Post
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: |-
+        edits a post of the portal, approves it, closes it or sets its status. Only what is sent changes. A
+        post tied to work has the status of that work. Those who follow the post are emailed when its status
+        changes. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: what to change
+        in: body
+        name: post
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackPostPatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Feedback Post
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}/link:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        ties a post to a work item or a release of the project, so that its status follows the work, or to
+        neither to untie it. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackLinkInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Feedback Post
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}/merge:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        folds a post into another that asks for the same. The other takes its votes and followers, and the
+        merged post is no longer shown. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post to fold in
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: the post to merge into
+        in: body
+        name: merge
+        required: true
+        schema:
+          $ref: '#/definitions/http.feedbackMergeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Merge Feedback Posts
+      tags:
+      - feedback
   /projects/{projectId}/forecast:
     get:
       description: |-
@@ -54139,6 +54877,51 @@ paths:
       summary: Set Item Custom Fields
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/feedback:
+    get:
+      description: |-
+        counts the posts of the project's feedback portal that are tied to the work item, their votes and the
+        people who asked for it. Nothing of the posts themselves is given.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackItemSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Feedback
+      tags:
+      - feedback
   /projects/{projectId}/items/{itemId}/flag:
     delete:
       consumes:
@@ -65079,6 +65862,323 @@ paths:
       summary: Get Session Work Items
       tags:
       - workItem
+  /shared/feedback-unsubscribe:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        stops the emails about the status of posts of a feedback portal to the address the unsubscribe link in
+        one of them was sent to. Anyone who has the link may use it.
+      parameters:
+      - description: the token of the link
+        in: body
+        name: unsubscribe
+        required: true
+        schema:
+          $ref: '#/definitions/http.feedbackUnsubscribeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Unsubscribe From Feedback Emails
+      tags:
+      - feedback
+  /shared/feedback/{slug}:
+    get:
+      description: |-
+        gets the title, text and categories of a project's public feedback portal. Nothing of the project is
+        given beyond its name.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPortal'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Public Feedback Portal
+      tags:
+      - feedback
+  /shared/feedback/{slug}/posts:
+    get:
+      description: |-
+        lists the posts of a public feedback portal that were approved, with their votes and status. Posts
+        waiting for approval and merged ones are left out, and so are the addresses of those who posted.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: votes (the default) or recent
+        in: query
+        name: sort
+        type: string
+      - description: text in the title or body
+        in: query
+        name: search
+        type: string
+      - description: only this category
+        in: query
+        name: categoryId
+        type: string
+      - description: only this status
+        in: query
+        name: status
+        type: string
+      - description: how many, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: how many to skip
+        in: query
+        name: offset
+        type: integer
+      - description: the ID the browser made for itself, to mark what it voted for
+        in: query
+        name: voterId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPage'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: List Public Feedback Posts
+      tags:
+      - feedback
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a post to a public feedback portal, which waits for approval when the portal asks for it. The one
+        who posts votes for it, and is emailed when it changes status when they gave an address, which is never
+        shown. The number of posts one client may send is limited.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the post
+        in: body
+        name: post
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackPostInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackSubmission'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Public Feedback Post
+      tags:
+      - feedback
+  /shared/feedback/{slug}/posts/{postId}/vote:
+    delete:
+      consumes:
+      - application/json
+      description: |-
+        counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
+        browser. An address is for being emailed when the post changes status, and is never shown. A closed post
+        takes no more votes.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: who votes
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackVoteInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Vote For Public Feedback Post
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: |-
+        counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
+        browser. An address is for being emailed when the post changes status, and is never shown. A closed post
+        takes no more votes.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: who votes
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackVoteInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Vote For Public Feedback Post
+      tags:
+      - feedback
   /shared/roadmaps/{token}:
     get:
       description: gets a roadmap by the token of its share link, for anyone who has

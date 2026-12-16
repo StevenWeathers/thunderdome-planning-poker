@@ -1,0 +1,138 @@
+import { expect, test } from "@fixtures/test-setup";
+import { LoginPage } from "@fixtures/pages/login-page";
+import { ProjectItemsPage } from "@fixtures/pages/project-items-page";
+import { FeedbackPortalPage, ProjectFeedbackPage } from "@fixtures/pages/project-feedback-page";
+import { uniqueSuffix } from "@fixtures/random";
+
+// users seeded by createUser have this password
+const password = "kentRules!";
+
+test.describe("Project feedback portal", { tag: ["@project"] }, () => {
+  test("takes ideas from the public, moderates them and follows the work they are tied to", async ({
+    page,
+    browser,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `n${uniqueSuffix()}`;
+    const slug = `acme-${run}`;
+    const user = await seeder.createUser(`FB ${run}`, `feedback-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const org = await seeder.createOrganization(`Feedback Org ${run}`, user.id);
+    const team = await seeder.createOrgTeam(`Feedback Team ${run}`, org.id);
+    await seeder.addUserToTeam(user.id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('FDB', $1, $2) RETURNING id`,
+      [`Feedback ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    // the portal is off until its admins turn it on, and nobody finds it before
+    const outsider = await browser.newContext();
+    const visitor = await outsider.newPage();
+    const portal = new FeedbackPortalPage(visitor);
+    await portal.goto(slug);
+    await expect(visitor.getByTestId("feedback-missing")).toBeVisible();
+
+    const admin = new ProjectFeedbackPage(page);
+    await admin.goto(projectId);
+    await page.getByText("Turn on the public feedback portal").click();
+    await admin.slug.fill(slug);
+    await page.getByTestId("feedback-portal-title").fill("Ideas for Feedback Co");
+    await admin.save.click();
+    await expect(admin.publicLink).toContainText(`/feedback/${slug}`);
+
+    // anyone with the address posts an idea without signing in, which waits for a moderator
+    await portal.goto(slug);
+    await expect(
+      visitor.getByRole("heading", { name: "Ideas for Feedback Co", level: 1 }),
+    ).toBeVisible();
+    await portal.title.fill("Dark mode");
+    await portal.body.fill("Easier on the eyes at night");
+    await portal.email.fill(`ana-${run}@example.com`);
+    await portal.submit.click();
+    await expect(portal.submitted).toContainText("A moderator will review");
+    await expect(portal.post("Dark mode")).toHaveCount(0);
+
+    // the moderator approves it, and it is shown with its author's vote
+    await admin.goto(projectId);
+    await expect(admin.post("Dark mode")).toContainText(`ana-${run}@example.com`);
+    await admin.post("Dark mode").getByTestId("feedback-approve").click();
+    await expect(admin.post("Dark mode")).toHaveCount(0);
+
+    await portal.goto(slug);
+    await expect(portal.post("Dark mode")).toBeVisible();
+    await expect(portal.post("Dark mode").getByTestId("feedback-vote-count")).toHaveText("1");
+    await expect(portal.post("Dark mode").getByTestId("feedback-vote")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(portal.post("Dark mode").getByTestId("feedback-status")).toHaveText(
+      "Under review",
+    );
+    await expect(visitor.getByText(`ana-${run}@example.com`)).toHaveCount(0);
+
+    // another visitor's vote counts once, and can be taken back
+    const other = await browser.newContext();
+    const otherVisitor = await other.newPage();
+    const otherPortal = new FeedbackPortalPage(otherVisitor);
+    await otherPortal.goto(slug);
+    const vote = otherPortal.post("Dark mode").getByTestId("feedback-vote");
+    const count = otherPortal.post("Dark mode").getByTestId("feedback-vote-count");
+    await vote.click();
+    await expect(count).toHaveText("2");
+    await otherVisitor.reload();
+    await expect(vote).toHaveAttribute("aria-pressed", "true");
+    await vote.click();
+    await expect(count).toHaveText("1");
+    await vote.click();
+    await expect(count).toHaveText("2");
+    await other.close();
+
+    // tied to a work item, the post takes on its status and the item counts the votes
+    const items = new ProjectItemsPage(page);
+    await items.goto(projectId);
+    await items.create("Build dark mode");
+    await admin.goto(projectId);
+    await admin.page.getByTestId("feedback-tab-open").click();
+    await admin.post("Dark mode").getByTestId("feedback-link-open").click();
+    await page.getByTestId("feedback-link-search").fill("Build dark mode");
+    await page.getByTestId("feedback-link-item").first().click();
+    await expect(admin.post("Dark mode").getByTestId("feedback-linked-item")).toContainText(
+      "Build dark mode",
+    );
+    await expect(admin.post("Dark mode").getByTestId("feedback-status")).toHaveText("Planned");
+
+    await portal.goto(slug);
+    await expect(portal.post("Dark mode").getByTestId("feedback-status")).toHaveText("Planned");
+
+    await items.goto(projectId);
+    await items.openPage("Build dark mode");
+    await expect(page.getByTestId("item-feedback-votes")).toHaveText("2");
+    await expect(page.getByTestId("item-feedback-requesters")).toHaveText("2");
+
+    // closing the post stops its votes
+    await admin.goto(projectId);
+    await admin.page.getByTestId("feedback-tab-open").click();
+    await admin.post("Dark mode").getByTestId("feedback-close").click();
+    await portal.goto(slug);
+    await expect(portal.post("Dark mode").getByTestId("feedback-vote")).toBeDisabled();
+
+    // the address in an email's link stops the emails
+    const token = await pool.query(
+      `SELECT s.token FROM thunderdome.feedback_subscriber s
+       JOIN thunderdome.feedback_post p ON p.id = s.post_id WHERE p.project_id = $1 LIMIT 1`,
+      [projectId],
+    );
+    await visitor.goto(`/feedback/unsubscribe/${token.rows[0].token}`);
+    await visitor.getByTestId("feedback-unsubscribe").click();
+    await expect(visitor.getByTestId("feedback-unsubscribed")).toBeVisible();
+
+    await outsider.close();
+  });
+});
