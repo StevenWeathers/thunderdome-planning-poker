@@ -93,6 +93,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("config.feedback_blocked_terms", []string{})
 	viper.SetDefault("config.feedback_content_action", "reject")
 	viper.SetDefault("config.feedback_duplicate_window_minutes", 0)
+	viper.SetDefault("config.feedback_require_login", false)
 	viper.SetDefault("config.default_locale", "en")
 	viper.SetDefault("config.friendly_ui_verbs", false)
 	viper.SetDefault("config.allow_external_api", true)

@@ -84,6 +84,8 @@ var (
 	ErrFeedbackPostInvalid = errors.New("FEEDBACK_POST_INVALID")
 	// ErrFeedbackPostClosed is returned when a closed post is voted on
 	ErrFeedbackPostClosed = errors.New("FEEDBACK_POST_CLOSED")
+	// ErrFeedbackLoginRequired is returned when the portal asks for an account to post or vote and there is no session
+	ErrFeedbackLoginRequired = errors.New("FEEDBACK_LOGIN_REQUIRED")
 	// ErrFeedbackQueueFull is returned when as many posts wait for approval as may
 	ErrFeedbackQueueFull = errors.New("FEEDBACK_QUEUE_FULL")
 	// ErrFeedbackCategoryNotFound is returned when the portal has no such category
@@ -150,8 +152,12 @@ type FeedbackPortal struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	// Moderate holds new posts until a moderator approves them
-	Moderate   bool                `json:"moderate"`
-	Categories []*FeedbackCategory `json:"categories"`
+	Moderate bool `json:"moderate"`
+	// RequireLogin is the portal's own setting, RequireLoginLocked is set when the instance makes every portal need
+	// an account, which the portal can't undo
+	RequireLogin       bool                `json:"requireLogin"`
+	RequireLoginLocked bool                `json:"requireLoginLocked"`
+	Categories         []*FeedbackCategory `json:"categories"`
 	// Blocked is what the checks against bots turned away in the last 30 days
 	Blocked FeedbackBlockedCounts `json:"blocked"`
 }
@@ -164,6 +170,8 @@ type FeedbackPortalInput struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Moderate    bool   `json:"moderate"`
+	// RequireLogin asks for an account to post and vote
+	RequireLogin bool `json:"requireLogin"`
 }
 
 // Normalize trims the text and checks it
@@ -281,13 +289,15 @@ type FeedbackPublicPortal struct {
 	// FormToken is signed when the portal is loaded, and sent back with a post or vote to show it came from the form
 	FormToken string `json:"formToken,omitempty"`
 	// FormMinSeconds is how long after the portal loaded a post is taken, so the form waits it out instead of failing
-	FormMinSeconds int                 `json:"formMinSeconds,omitempty"`
-	Slug           string              `json:"slug"`
-	ProjectName    string              `json:"projectName"`
-	Title          string              `json:"title"`
-	Description    string              `json:"description"`
-	Moderated      bool                `json:"moderated"`
-	Categories     []*FeedbackCategory `json:"categories"`
+	FormMinSeconds int    `json:"formMinSeconds,omitempty"`
+	Slug           string `json:"slug"`
+	ProjectName    string `json:"projectName"`
+	Title          string `json:"title"`
+	Description    string `json:"description"`
+	Moderated      bool   `json:"moderated"`
+	// RequireLogin is whether posting and voting needs an account, from the portal or the instance
+	RequireLogin bool                `json:"requireLogin"`
+	Categories   []*FeedbackCategory `json:"categories"`
 }
 
 // FeedbackPublicPost is what anyone sees of a post. Nothing about the work it is linked to, but its status.

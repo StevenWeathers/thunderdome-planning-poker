@@ -145,6 +145,8 @@ type AppConfig struct {
 	FeedbackBlockedTerms           []string `mapstructure:"feedback_blocked_terms"`
 	FeedbackContentAction          string   `mapstructure:"feedback_content_action"`
 	FeedbackDuplicateWindowMinutes int      `mapstructure:"feedback_duplicate_window_minutes"`
+	// FeedbackRequireLogin makes every public feedback portal need an account to post and vote
+	FeedbackRequireLogin bool `mapstructure:"feedback_require_login"`
 }
 
 // Feature is the application feature enablement configuration

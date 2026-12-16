@@ -85168,7 +85168,7 @@ const docTemplate = `{
                 }
             },
             "post": {
-                "description": "adds a post to a public feedback portal, which waits for approval when the portal asks for it. The one\nwho posts votes for it, and is emailed when it changes status when they gave an address, which is never\nshown. The number of posts one client may send is limited.",
+                "description": "adds a post to a public feedback portal, which waits for approval when the portal asks for it. The one\nwho posts votes for it, and is emailed when it changes status when they gave an address, which is never\nshown. The number of posts one client may send is limited. When the instance or the portal requires sign in,\na request without a session is refused with 401.",
                 "consumes": [
                     "application/json"
                 ],
@@ -85222,6 +85222,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -85251,7 +85257,7 @@ const docTemplate = `{
         },
         "/shared/feedback/{slug}/posts/{postId}/vote": {
             "put": {
-                "description": "counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the\nbrowser. An address is for being emailed when the post changes status, and is never shown. A closed post\ntakes no more votes.",
+                "description": "counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the\nbrowser. An address is for being emailed when the post changes status, and is never shown. A closed post\ntakes no more votes. When the instance or the portal requires sign in, a request without a session is\nrefused with 401.",
                 "consumes": [
                     "application/json"
                 ],
@@ -85308,6 +85314,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -85339,7 +85351,7 @@ const docTemplate = `{
                 }
             },
             "delete": {
-                "description": "counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the\nbrowser. An address is for being emailed when the post changes status, and is never shown. A closed post\ntakes no more votes.",
+                "description": "counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the\nbrowser. An address is for being emailed when the post changes status, and is never shown. A closed post\ntakes no more votes. When the instance or the portal requires sign in, a request without a session is\nrefused with 401.",
                 "consumes": [
                     "application/json"
                 ],
@@ -85396,6 +85408,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -119939,6 +119957,13 @@ const docTemplate = `{
                 "projectId": {
                     "type": "string"
                 },
+                "requireLogin": {
+                    "description": "RequireLogin is the portal's own setting, RequireLoginLocked is set when the instance makes every portal need\nan account, which the portal can't undo",
+                    "type": "boolean"
+                },
+                "requireLoginLocked": {
+                    "type": "boolean"
+                },
                 "slug": {
                     "type": "string"
                 },
@@ -119957,6 +119982,10 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "moderate": {
+                    "type": "boolean"
+                },
+                "requireLogin": {
+                    "description": "RequireLogin asks for an account to post and vote",
                     "type": "boolean"
                 },
                 "slug": {
@@ -120107,6 +120136,10 @@ const docTemplate = `{
                 },
                 "projectName": {
                     "type": "string"
+                },
+                "requireLogin": {
+                    "description": "RequireLogin is whether posting and voting needs an account, from the portal or the instance",
+                    "type": "boolean"
                 },
                 "slug": {
                     "type": "string"

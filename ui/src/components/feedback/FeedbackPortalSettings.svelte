@@ -26,6 +26,7 @@
   let title = $state(untrack(() => portal.title));
   let description = $state(untrack(() => portal.description));
   let moderate = $state(untrack(() => portal.moderate));
+  let requireLogin = $state(untrack(() => portal.requireLogin));
   let saving = $state(false);
 
   let newCategory = $state('');
@@ -56,7 +57,7 @@
 
     xfetch(`${projectPrefix}/feedback/portal`, {
       method: 'PUT',
-      body: { enabled, slug: slug.trim(), title: title.trim(), description: description.trim(), moderate },
+      body: { enabled, slug: slug.trim(), title: title.trim(), description: description.trim(), moderate, requireLogin },
     })
       .then(res => res.json())
       .then(result => {
@@ -187,6 +188,17 @@
         </ul>
       </div>
     {/if}
+    <div class="mb-4">
+      <!-- when the instance asks for it, the portal's own choice is kept and the box shows what is in force -->
+      {#if portal.requireLoginLocked}
+        <Checkbox id="feedback-require-login" checked={true} disabled label={$LL.feedbackRequireLogin()} />
+      {:else}
+        <Checkbox id="feedback-require-login" bind:checked={requireLogin} label={$LL.feedbackRequireLogin()} />
+      {/if}
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="feedback-require-login-help">
+        {portal.requireLoginLocked ? $LL.feedbackRequireLoginLocked() : $LL.feedbackRequireLoginHelp()}
+      </p>
+    </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       {#if link && portal.enabled}

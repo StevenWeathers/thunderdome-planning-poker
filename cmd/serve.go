@@ -428,6 +428,7 @@ func serve(embedUseOS bool) {
 				ContentAction:          c.Config.FeedbackContentAction,
 				DuplicateWindowMinutes: c.Config.FeedbackDuplicateWindowMinutes,
 			},
+			FeedbackRequireLogin:       c.Config.FeedbackRequireLogin,
 			AllowCsvImport:             c.Config.AllowCsvImport,
 			AllowJiraImport:            c.Config.AllowJiraImport,
 			AttachmentMaxBytes:         attachmentMaxBytes,

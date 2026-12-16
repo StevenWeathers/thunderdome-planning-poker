@@ -20679,6 +20679,35 @@ type RootTranslation = {
 	 */
 	feedbackSubmitError: string
 	/**
+	 * R​e​q​u​i​r​e​ ​s​i​g​n​ ​i​n​ ​t​o​ ​s​u​b​m​i​t​ ​f​e​e​d​b​a​c​k
+	 */
+	feedbackRequireLogin: string
+	/**
+	 * A​n​y​o​n​e​ ​c​a​n​ ​s​t​i​l​l​ ​r​e​a​d​ ​t​h​e​ ​p​o​r​t​a​l​,​ ​b​u​t​ ​p​o​s​t​i​n​g​ ​a​n​d​ ​v​o​t​i​n​g​ ​n​e​e​d​ ​a​n​ ​a​c​c​o​u​n​t​.
+	 */
+	feedbackRequireLoginHelp: string
+	/**
+	 * T​h​i​s​ ​i​n​s​t​a​n​c​e​ ​r​e​q​u​i​r​e​s​ ​s​i​g​n​ ​i​n​ ​o​n​ ​e​v​e​r​y​ ​p​o​r​t​a​l​,​ ​s​o​ ​t​h​i​s​ ​s​e​t​t​i​n​g​ ​c​a​n​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	feedbackRequireLoginLocked: string
+	/**
+	 * S​i​g​n​ ​i​n
+	 */
+	feedbackSignIn: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​t​o​ ​s​h​a​r​e​ ​a​n​ ​i​d​e​a​ ​o​r​ ​v​o​t​e​.​ ​Y​o​u​ ​c​a​n​ ​s​t​i​l​l​ ​r​e​a​d​ ​e​v​e​r​y​t​h​i​n​g​ ​h​e​r​e​.
+	 */
+	feedbackSignInRequired: string
+	/**
+	 * S​i​g​n​ ​i​n​ ​t​o​ ​v​o​t​e​ ​f​o​r​ ​{​t​i​t​l​e​}
+	 * @param {unknown} title
+	 */
+	feedbackSignInToVote: RequiredParams<'title'>
+	/**
+	 * P​o​s​t​i​n​g​ ​w​i​t​h​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​d​e​t​a​i​l​s
+	 */
+	feedbackPostingAs: string
+	/**
 	 * N​e​w​ ​i​d​e​a​s​ ​a​r​e​ ​r​e​v​i​e​w​e​d​ ​b​e​f​o​r​e​ ​t​h​e​y​ ​a​r​e​ ​s​h​o​w​n​.
 	 */
 	feedbackModeratedNotice: string
@@ -41013,6 +41042,34 @@ export type TranslationFunctions = {
 	 * Could not post your idea
 	 */
 	feedbackSubmitError: () => LocalizedString
+	/**
+	 * Require sign in to submit feedback
+	 */
+	feedbackRequireLogin: () => LocalizedString
+	/**
+	 * Anyone can still read the portal, but posting and voting need an account.
+	 */
+	feedbackRequireLoginHelp: () => LocalizedString
+	/**
+	 * This instance requires sign in on every portal, so this setting can not be changed.
+	 */
+	feedbackRequireLoginLocked: () => LocalizedString
+	/**
+	 * Sign in
+	 */
+	feedbackSignIn: () => LocalizedString
+	/**
+	 * Sign in to share an idea or vote. You can still read everything here.
+	 */
+	feedbackSignInRequired: () => LocalizedString
+	/**
+	 * Sign in to vote for {title}
+	 */
+	feedbackSignInToVote: (arg: { title: unknown }) => LocalizedString
+	/**
+	 * Posting with your account details
+	 */
+	feedbackPostingAs: () => LocalizedString
 	/**
 	 * New ideas are reviewed before they are shown.
 	 */

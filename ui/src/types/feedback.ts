@@ -18,6 +18,10 @@ export type FeedbackPortalSettings = {
   title: string;
   description: string;
   moderate: boolean;
+  /** the portal's own setting */
+  requireLogin: boolean;
+  /** the instance makes every portal need sign in, which the portal can't change */
+  requireLoginLocked: boolean;
   categories: FeedbackCategory[];
   /** posts and votes the checks against bots turned away in the last 30 days, by reason */
   blocked?: Record<string, number>;
@@ -56,6 +60,8 @@ export type FeedbackPublicPortal = {
   title: string;
   description: string;
   moderated: boolean;
+  /** posting and voting need an account, from the portal or the instance */
+  requireLogin: boolean;
   categories: FeedbackCategory[];
   /** signed when the portal loaded, sent back with a post or vote */
   formToken?: string;

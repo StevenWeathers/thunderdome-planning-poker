@@ -152,6 +152,10 @@
   router.on(`${appRoutes.login}/department/:deptInviteId`, params => {
     showPage(() => import('./pages/user/Login.svelte'), params, 'login');
   });
+  // sends someone who had to sign in to post or vote on a feedback portal back to it
+  router.on(`${appRoutes.login}/feedback/:feedbackSlug`, params => {
+    showPage(() => import('./pages/user/Login.svelte'), params, 'login');
+  });
   router.on(`${appRoutes.resetPwd}/:resetId`, params => {
     showPage(() => import('./pages/user/ResetPassword.svelte'), params, 'reset-password');
   });

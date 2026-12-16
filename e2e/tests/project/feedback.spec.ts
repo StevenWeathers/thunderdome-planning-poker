@@ -197,6 +197,82 @@ test.describe("Project feedback portal", { tag: ["@project"] }, () => {
     expect(linked.rows[0]).toEqual({ items: 1, tied: true });
   });
 
+  test("a portal that requires sign in is read by anyone and posted to by accounts only", async ({
+    page,
+    request,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `n${uniqueSuffix()}`;
+    const slug = `signin-${run}`;
+    const user = await seeder.createUser(
+      `FB Login ${run}`,
+      `feedback-login-${run}@thunderdome.dev`,
+      "REGISTERED",
+      true,
+    );
+    const org = await seeder.createOrganization(`Feedback Login Org ${run}`, user.id);
+    const team = await seeder.createOrgTeam(`Feedback Login Team ${run}`, org.id);
+    await seeder.addUserToTeam(user.id, team.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('FLG', $1, $2) RETURNING id`,
+      [`Feedback Login ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+    await pool.query(
+      `INSERT INTO thunderdome.feedback_portal (project_id, enabled, slug, title, moderate, require_login)
+       VALUES ($1, true, $2, 'Members only ideas', false, true)`,
+      [projectId, slug],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.feedback_post (project_id, title, state, author_name)
+       VALUES ($1, 'Keyboard shortcuts', 'open', 'Ana')`,
+      [projectId],
+    );
+
+    // the API refuses a post and a vote without a session, whatever the page shows
+    const refused = await request.post(`/api/shared/feedback/${slug}/posts`, {
+      data: { title: "Sneaky", voterId: "browser-id-0001" },
+    });
+    expect(refused.status()).toBe(401);
+
+    // a signed out visitor reads the portal and is asked to sign in instead of posting or voting
+    const portal = new FeedbackPortalPage(page);
+    await portal.goto(slug);
+    await expect(portal.post("Keyboard shortcuts")).toBeVisible();
+    await expect(page.getByTestId("feedback-sign-in")).toBeVisible();
+    await expect(portal.title).toHaveCount(0);
+    await expect(page.getByTestId("feedback-vote-sign-in")).toBeVisible();
+
+    // signing in brings them back to the portal, with their details filled in
+    await page.getByTestId("feedback-sign-in-link").click();
+    const login = new LoginPage(page);
+    await login.login(user.email, password);
+    await expect(page).toHaveURL(new RegExp(`/feedback/${slug}$`));
+    await expect(page.getByTestId("feedback-posting-as")).toBeVisible();
+    await expect(page.getByLabel("Your name")).toHaveValue(user.name);
+    await expect(portal.email).toHaveValue(user.email);
+
+    await portal.title.fill("Dark mode");
+    await portal.submit.click();
+    await expect(portal.submitted).toBeVisible();
+    await expect(portal.post("Dark mode")).toBeVisible();
+
+    const { rows: posts } = await pool.query(
+      `SELECT author_user_id, author_name FROM thunderdome.feedback_post WHERE project_id = $1 AND title = 'Dark mode'`,
+      [projectId],
+    );
+    expect(posts[0].author_user_id).toBe(user.id);
+    expect(posts[0].author_name).toBe(user.name);
+
+    // and they can vote for what others asked for
+    const vote = portal.post("Keyboard shortcuts").getByTestId("feedback-vote");
+    await vote.click();
+    await expect(portal.post("Keyboard shortcuts").getByTestId("feedback-vote-count")).toHaveText(
+      "1",
+    );
+  });
+
   test("a person posts straight away and the checks against bots never get in their way", async ({
     page,
     testDatabase,
