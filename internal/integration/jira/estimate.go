@@ -21,8 +21,8 @@ const storyPointsType = "com.pyxis.greenhopper.jira:jsw-story-points"
 
 // EstimateFields lists the number fields of an issue the person may set, those Jira uses for story points first.
 // Sites name and number the field differently, so it is found on the issue.
-func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.EstimateField, error) {
-	if !issueID.MatchString(id) {
+func (c *client) EstimateFields(ctx context.Context, issue thunderdome.ExternalRef) ([]thunderdome.EstimateField, error) {
+	if !issueID.MatchString(issue.ExternalID) {
 		return nil, &thunderdome.WriteRefusedError{}
 	}
 	jira, err := c.open(ctx)
@@ -38,7 +38,7 @@ func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.E
 			} `json:"schema"`
 		} `json:"fields"`
 	}
-	if err := jira.EditMeta(ctx, id, &meta); err != nil {
+	if err := jira.EditMeta(ctx, issue.ExternalID, &meta); err != nil {
 		return nil, translate(err)
 	}
 
@@ -67,8 +67,8 @@ func (c *client) EstimateFields(ctx context.Context, id string) ([]thunderdome.E
 }
 
 // SetEstimate writes a number of points to an issue's field
-func (c *client) SetEstimate(ctx context.Context, id string, fieldID string, value string) error {
-	if !issueID.MatchString(id) || !customField.MatchString(fieldID) {
+func (c *client) SetEstimate(ctx context.Context, issue thunderdome.ExternalRef, fieldID string, value string) error {
+	if !issueID.MatchString(issue.ExternalID) || !customField.MatchString(fieldID) {
 		return &thunderdome.WriteRefusedError{}
 	}
 	points, err := number(value)
@@ -80,7 +80,7 @@ func (c *client) SetEstimate(ctx context.Context, id string, fieldID string, val
 		return err
 	}
 
-	return translate(jira.SetFields(ctx, id, map[string]any{fieldID: points}))
+	return translate(jira.SetFields(ctx, issue.ExternalID, map[string]any{fieldID: points}))
 }
 
 // number reads an estimate Jira can hold, which excludes sizes such as XL

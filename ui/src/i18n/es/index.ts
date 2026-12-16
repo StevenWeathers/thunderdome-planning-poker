@@ -3483,7 +3483,9 @@ const es: Translation = {
   connectionTokenHintGitLab:
     'Un token de acceso personal, de proyecto o de grupo con el alcance read_api. Se guarda cifrado y no se vuelve a mostrar',
   connectionTokenHintGitLabWiki:
-    'Para publicar retros en la wiki de un proyecto, el token necesita el scope api en lugar de read_api, y su usuario necesita el rol Developer o superior en el proyecto.',
+    'Para publicar retros en la wiki de un proyecto o enviar estimaciones a las incidencias, el token necesita el scope api en lugar de read_api, y su usuario necesita el rol Developer o superior en el proyecto.',
+  connectionGitLabWeightHint:
+    'Enviar estimaciones al peso de una incidencia requiere GitLab Premium o Ultimate. En otros planes, elige la opción de etiqueta al enviar estimaciones desde una partida.',
   gitlabImportTitle: 'Importar desde GitLab',
   gitlabImportSelect: 'Selecciona una conexión de GitLab',
   gitlabImportNoConnection: 'Añade una conexión de GitLab para importar historias.',

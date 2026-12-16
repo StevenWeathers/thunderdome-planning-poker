@@ -6,6 +6,7 @@ import { user } from '../../stores';
 import ConnectionForm from './ConnectionForm.svelte';
 
 const wikiHint = 'its user needs the Developer role or higher in the project';
+const weightHint = 'needs GitLab Premium or Ultimate';
 
 const gitlab = { id: 'gitlab', name: 'GitLab', readOnly: false };
 
@@ -38,6 +39,7 @@ describe('ConnectionForm', () => {
     setup({});
 
     await expect.element(page.getByText(wikiHint)).toBeVisible();
+    await expect.element(page.getByText(weightHint)).toBeVisible();
   });
 
   it('explains them when replacing the token of a GitLab connection that writes', async () => {
@@ -51,5 +53,6 @@ describe('ConnectionForm', () => {
 
     await expect.element(page.getByLabelText('Access token')).toBeInTheDocument();
     expect(page.getByText(wikiHint).query()).toBeNull();
+    expect(page.getByText(weightHint).query()).toBeNull();
   });
 });

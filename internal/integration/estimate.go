@@ -114,7 +114,7 @@ func (s *Service) EstimateFields(ctx context.Context, actor Actor, pokerID strin
 	if err != nil {
 		return nil, "", err
 	}
-	fields, err := writer.EstimateFields(ctx, ref.ExternalID)
+	fields, err := writer.EstimateFields(ctx, ref)
 	if err != nil {
 		return nil, "", s.writeError(ctx, conn, err)
 	}
@@ -416,7 +416,7 @@ func (s *Service) sendEstimate(ctx context.Context, job thunderdome.Job) (outcom
 		return outcome{}, err
 	}
 	if fieldID == "" {
-		fields, err := writer.EstimateFields(ctx, ref.ExternalID)
+		fields, err := writer.EstimateFields(ctx, ref)
 		if err != nil {
 			return writeOutcome(ctx, s, conn, err)
 		}
@@ -432,7 +432,7 @@ func (s *Service) sendEstimate(ctx context.Context, job thunderdome.Job) (outcom
 		}
 	}
 
-	if err := writer.SetEstimate(ctx, ref.ExternalID, fieldID, payload.Value); err != nil {
+	if err := writer.SetEstimate(ctx, ref, fieldID, payload.Value); err != nil {
 		return writeOutcome(ctx, s, conn, err)
 	}
 	s.Used(ctx, conn.ID, UsedForEstimate)

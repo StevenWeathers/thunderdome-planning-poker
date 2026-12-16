@@ -328,7 +328,7 @@ func TestEstimates(t *testing.T) {
 	ctx := context.Background()
 
 	t.Run("the estimate of the issue is the one place", func(t *testing.T) {
-		fields, err := c.EstimateFields(ctx, issueID)
+		fields, err := c.EstimateFields(ctx, ref(issueID))
 		require.NoError(t, err)
 		assert.Equal(t, []thunderdome.EstimateField{{ID: "estimate", Name: "Estimate", Recommended: true}}, fields)
 	})
@@ -336,45 +336,45 @@ func TestEstimates(t *testing.T) {
 	t.Run("a team that doesn't estimate is refused with the reason", func(t *testing.T) {
 		scale = "notUsed"
 		var refused *thunderdome.WriteRefusedError
-		_, err := c.EstimateFields(ctx, issueID)
+		_, err := c.EstimateFields(ctx, ref(issueID))
 		require.ErrorAs(t, err, &refused)
 		assert.Contains(t, refused.Message, "doesn't use estimates")
-		assert.ErrorAs(t, c.SetEstimate(ctx, issueID, "estimate", "3"), &refused)
+		assert.ErrorAs(t, c.SetEstimate(ctx, ref(issueID), "estimate", "3"), &refused)
 		scale = "fibonacci"
 	})
 
 	t.Run("points are written", func(t *testing.T) {
-		require.NoError(t, c.SetEstimate(ctx, issueID, "estimate", "5"))
+		require.NoError(t, c.SetEstimate(ctx, ref(issueID), "estimate", "5"))
 		assert.Equal(t, float64(5), mutation.Variables["estimate"])
 		assert.Equal(t, issueID, mutation.Variables["id"])
 	})
 
 	t.Run("sizes are written as the numbers they are on a t-shirt scale", func(t *testing.T) {
 		scale = "tShirt"
-		require.NoError(t, c.SetEstimate(ctx, issueID, "estimate", "XL"))
+		require.NoError(t, c.SetEstimate(ctx, ref(issueID), "estimate", "XL"))
 		assert.Equal(t, float64(8), mutation.Variables["estimate"])
 
 		scale = "fibonacci"
-		assert.ErrorIs(t, c.SetEstimate(ctx, issueID, "estimate", "XL"), thunderdome.ErrEstimateValueUnsupported)
+		assert.ErrorIs(t, c.SetEstimate(ctx, ref(issueID), "estimate", "XL"), thunderdome.ErrEstimateValueUnsupported)
 	})
 
 	t.Run("what can't be a number of points is unsupported", func(t *testing.T) {
 		for _, value := range []string{"1/2", "?", "-1", "2.5", "coffee", ""} {
-			assert.ErrorIs(t, c.SetEstimate(ctx, issueID, "estimate", value), thunderdome.ErrEstimateValueUnsupported, value)
+			assert.ErrorIs(t, c.SetEstimate(ctx, ref(issueID), "estimate", value), thunderdome.ErrEstimateValueUnsupported, value)
 		}
 	})
 
 	t.Run("a value the scale turns down is refused with its reason", func(t *testing.T) {
 		var refused *thunderdome.WriteRefusedError
-		require.ErrorAs(t, c.SetEstimate(ctx, issueID, "estimate", "4"), &refused)
+		require.ErrorAs(t, c.SetEstimate(ctx, ref(issueID), "estimate", "4"), &refused)
 		assert.Equal(t, "Estimate 4 is not allowed", refused.Message)
 	})
 
 	t.Run("nothing but an issue's ID and the estimate field are let through", func(t *testing.T) {
 		var refused *thunderdome.WriteRefusedError
-		assert.ErrorAs(t, c.SetEstimate(ctx, "ENG-7", "estimate", "3"), &refused)
-		assert.ErrorAs(t, c.SetEstimate(ctx, issueID, "title", "3"), &refused)
-		_, err := c.EstimateFields(ctx, "../x")
+		assert.ErrorAs(t, c.SetEstimate(ctx, ref("ENG-7"), "estimate", "3"), &refused)
+		assert.ErrorAs(t, c.SetEstimate(ctx, ref(issueID), "title", "3"), &refused)
+		_, err := c.EstimateFields(ctx, ref("../x"))
 		assert.ErrorAs(t, err, &refused)
 	})
 }
@@ -421,3 +421,6 @@ func TestImagesAreCopiedOnlyFromLinearsFileSite(t *testing.T) {
 	assert.NotContains(t, kept, `<img src="https://elsewhere`)
 	assert.NotContains(t, c.portable(html), "<img")
 }
+
+// ref is the issue with an ID, as a story from the tool is linked
+func ref(id string) thunderdome.ExternalRef { return thunderdome.ExternalRef{ExternalID: id} }

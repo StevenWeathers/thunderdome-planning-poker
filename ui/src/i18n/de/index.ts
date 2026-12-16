@@ -3509,7 +3509,9 @@ const de: Translation = {
   connectionTokenHintGitLab:
     'Ein persönliches, Projekt- oder Gruppen-Zugriffstoken mit dem Scope read_api. Verschlüsselt gespeichert und nie wieder angezeigt',
   connectionTokenHintGitLabWiki:
-    'Um Retros im Wiki eines Projekts zu veröffentlichen, braucht das Token den Scope api statt read_api, und sein Benutzer muss im Projekt mindestens die Rolle Developer haben.',
+    'Um Retros im Wiki eines Projekts zu veröffentlichen oder Schätzungen an Issues zu senden, braucht das Token den Scope api statt read_api, und sein Benutzer muss im Projekt mindestens die Rolle Developer haben.',
+  connectionGitLabWeightHint:
+    'Schätzungen an das Gewicht eines Issues zu senden, erfordert GitLab Premium oder Ultimate. In anderen Tarifen wähle beim Senden von Schätzungen aus einem Spiel die Label-Option.',
   gitlabImportTitle: 'Aus GitLab importieren',
   gitlabImportSelect: 'GitLab-Verbindung auswählen',
   gitlabImportNoConnection: 'Füge eine GitLab-Verbindung hinzu, um Stories zu importieren.',
