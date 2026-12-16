@@ -1404,6 +1404,13 @@ type WikiDataSvc interface {
 	SetPageLabels(ctx context.Context, wikiID string, pageID string, labelIDs []string) error
 	SetPageOwner(ctx context.Context, wikiID string, pageID string, ownerID string) error
 	SetPageReviewDate(ctx context.Context, wikiID string, pageID string, date string) error
+	// SetPageVerification marks a page as checked by the user for a number of days, 0 for no end, and
+	// ClearPageVerification takes it away. VerifyReport lists the pages that are unverified, expired or soon to expire.
+	SetPageVerification(ctx context.Context, wikiID string, pageID string, userID string, days int) error
+	ClearPageVerification(ctx context.Context, wikiID string, pageID string) error
+	GetVerifySettings(ctx context.Context, wikiID string) (*thunderdome.WikiVerifySettings, error)
+	SetVerifySettings(ctx context.Context, wikiID string, settings thunderdome.WikiVerifySettings) error
+	VerifyReport(ctx context.Context, wikiID string, status string, label string) ([]*thunderdome.WikiVerifyReportRow, error)
 	// GetApproval gets who signs a page off and what they decided, SetApproval chooses them and the rule, RequestApproval
 	// asks them and DecideApproval is a reviewer's answer on the version of the page they read
 	GetApproval(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiApproval, error)

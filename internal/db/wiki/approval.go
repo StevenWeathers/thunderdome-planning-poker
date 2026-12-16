@@ -128,6 +128,12 @@ func (s *Service) refreshApproval(ctx context.Context, pageID string) (before st
 		return "", "", fmt.Errorf("update wiki page approval error: %w", err)
 	}
 
+	if status != thunderdome.WikiApprovalApproved {
+		if err := s.clearVerificationUnlessApproved(ctx, pageID); err != nil {
+			return "", "", err
+		}
+	}
+
 	return state.status, status, nil
 }
 

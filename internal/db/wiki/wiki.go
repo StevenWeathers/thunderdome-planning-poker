@@ -75,7 +75,7 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 	// the same placeholders as the condition above, which are the same values
 	editable, _ := accessOf(ctx).can("wp", true, 2)
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT wp.id, wp.parent_id, wp.title, wp.position, wp.icon, COALESCE(wp.review_by < CURRENT_DATE, false),
+		`SELECT wp.id, wp.parent_id, wp.title, wp.position, wp.icon, COALESCE(wp.review_by < CURRENT_DATE, false), `+verificationStatus("wp")+`,
 			wp.updated_at, wp.children_sort, wp.show_children, `+restrictedPage("wp")+`, NOT `+editable+`, wp.approval_status, wp.approval_changed
 		FROM thunderdome.wiki_page wp
 		WHERE wp.wiki_id = $1 AND wp.deleted_at IS NULL AND `+visible+`
@@ -89,7 +89,7 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 	for rows.Next() {
 		page := &thunderdome.WikiPageSummary{}
 		if err := rows.Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Icon,
-			&page.ReviewOverdue, &page.UpdatedAt, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
+			&page.ReviewOverdue, &page.Verification, &page.UpdatedAt, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
 			&page.ReadOnly, &page.ApprovalStatus, &page.ApprovalChanged); err != nil {
 			return nil, fmt.Errorf("scan wiki page error: %w", err)
 		}
@@ -126,15 +126,20 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 			COALESCE(u.name, ''), p.updated_at, p.icon, p.cover, p.share_token IS NOT NULL,
 			COALESCE(p.owner_id, p.created_by)::text, COALESCE(ou.name, ''),
 			COALESCE(to_char(p.review_by, 'YYYY-MM-DD'), ''), COALESCE(p.review_by < CURRENT_DATE, false),
+			`+verificationStatus("p")+`, COALESCE(p.verified_by::text, ''), COALESCE(vu.name, ''),
+			COALESCE(to_char(p.verified_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), ''),
+			COALESCE(to_char(p.verified_until, 'YYYY-MM-DD'), ''),
 			p.children_sort, p.show_children, `+restrictedPage("p")+`, NOT `+editable+`, p.approval_status, p.approval_changed
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		LEFT JOIN thunderdome.users ou ON ou.id = COALESCE(p.owner_id, p.created_by)
+		LEFT JOIN thunderdome.users vu ON vu.id = p.verified_by
 		WHERE p.wiki_id = $1 AND p.id = $2 AND p.deleted_at IS NULL`, append([]any{wikiID, pageID}, editableArgs...)...,
 	).Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Format, &page.Markdown, &page.BodyHTML,
 		&page.Version, &page.CreatedByID,
 		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover, &page.Shared, &owner, &page.OwnerName,
-		&page.ReviewBy, &page.ReviewOverdue, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
+		&page.ReviewBy, &page.ReviewOverdue, &page.Verification.Status, &page.Verification.VerifiedByID,
+		&page.Verification.VerifiedByName, &page.Verification.VerifiedAt, &page.Verification.VerifiedUntil, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
 		&page.ReadOnly, &page.ApprovalStatus, &page.ApprovalChanged)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
@@ -357,6 +362,7 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 	// those mentioned were told of that already
 	s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageUpdated, pageID, userID, false, mentioned)
 	s.saveItemLinks(ctx, pageID, body)
+	s.clearVerificationAfterSave(ctx, pageID)
 	s.refreshApprovalAfterSave(ctx, pageID)
 	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageUpdated, pageID, userID)
 

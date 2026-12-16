@@ -568,6 +568,16 @@ func (s *Service) copyPages(ctx context.Context, tx *sql.Tx, t thunderdome.WikiT
 		if err := s.copyLabels(ctx, tx, t.SourceWikiID, page.id, t.DestWikiID, id); err != nil {
 			return "", err
 		}
+		if t.Move {
+			// a moved page is the same page, so it stays as verified as it was. A copy is not, and starts unverified.
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.wiki_page n SET verified_by = o.verified_by, verified_at = o.verified_at,
+					verified_until = o.verified_until, verified_length = length(n.body_html) + length(n.markdown)
+				FROM thunderdome.wiki_page o WHERE n.id = $1 AND o.id = $2 AND o.verified_at IS NOT NULL`, id, page.id,
+			); err != nil {
+				return "", fmt.Errorf("move wiki page verification error: %w", err)
+			}
+		}
 		if err := copyRestriction(ctx, tx, page.id, id, t.DestWikiID, t.UserID); err != nil {
 			return "", err
 		}

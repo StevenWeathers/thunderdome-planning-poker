@@ -4,7 +4,7 @@
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
     Lock,
-    Star, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
+    Star, BadgeCheck, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
   import WikiSearch from './WikiSearch.svelte';
@@ -19,6 +19,8 @@
   import WikiRestriction from './WikiRestriction.svelte';
   import WikiPageDetails from './WikiPageDetails.svelte';
   import WikiApproval from './WikiApproval.svelte';
+  import WikiVerification from './WikiVerification.svelte';
+  import WikiVerifyReport from './WikiVerifyReport.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
   import { neighbour, treeOrder } from './treeOrder';
   import WikiMoveTo from './WikiMoveTo.svelte';
@@ -95,6 +97,8 @@
   const inTrash = $derived(pageId === 'trash');
   // as have the recent changes, which may also be what shows when no page is open
   const atChanges = $derived(pageId === 'changes');
+  // and the stale content report
+  const atVerify = $derived(pageId === 'verification');
   // kept for this browser, by wiki however its API is reached
   const landingKey = $derived(`wikiShowChanges:${$user.id}:${imagePrefix ?? apiPrefix}`);
   let landing = $state(false);
@@ -431,7 +435,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash' || id === 'changes') {
+    if (!id || id === 'trash' || id === 'changes' || id === 'verification') {
       return;
     }
     // opening a page is what puts it among the recent ones
@@ -1297,6 +1301,17 @@
       <History class="h-4 w-4" aria-hidden="true" />
       {$LL.wikiChanges()}
     </a>
+    <a
+      class="flex items-center gap-1 rounded px-2 py-1 {atVerify
+        ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+        : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+      href="{basePath}/verification"
+      aria-current={atVerify ? 'page' : undefined}
+      data-testid="wiki-verify-report-link"
+    >
+      <BadgeCheck class="h-4 w-4" aria-hidden="true" />
+      {$LL.wikiVerifyReport()}
+    </a>
     {#if canWrite}
       <a
         class="flex items-center gap-1 rounded px-2 py-1 {inTrash
@@ -1412,6 +1427,10 @@
           {/if}
         </div>
       </form>
+    {:else if atVerify && !form}
+      {#key apiPrefix}
+        <WikiVerifyReport wikiPath="{apiPrefix}/wiki" {basePath} {isAdmin} {xfetch} {notifications} />
+      {/key}
     {:else if atChanges || (!pageId && landing && pages?.length)}
       {#key apiPrefix}
         <WikiChanges
@@ -1543,6 +1562,19 @@
           </button>
         {/if}
       </div>
+      {#key page.id}
+        <WikiVerification
+          path="{pagesPath}/{page.id}/verification"
+          verification={page.verification}
+          canManage={writable}
+          {xfetch}
+          {notifications}
+          onChange={() => {
+            loadPage(pageId);
+            loadPages();
+          }}
+        />
+      {/key}
       {#key page.id}
         <WikiApproval
           path="{pagesPath}/{page.id}/approval"

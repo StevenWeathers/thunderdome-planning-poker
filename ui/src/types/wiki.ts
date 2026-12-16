@@ -38,6 +38,42 @@ export type WikiApproval = {
   history: WikiApprovalDecision[];
 };
 
+/** whether a page was checked and found right, and whether that still stands */
+export type WikiVerificationStatus = 'unverified' | 'verified' | 'expiring' | 'expired';
+
+export type WikiVerification = {
+  status: WikiVerificationStatus;
+  /** empty when no one is, or their account is gone */
+  verifiedById: string;
+  verifiedByName: string;
+  /** when it was verified, empty when it is not */
+  verifiedAt: string;
+  /** the last day, as YYYY-MM-DD, it stands, empty for one that does not end */
+  verifiedUntil: string;
+};
+
+/** how a wiki's verifications behave */
+export type WikiVerifySettings = {
+  /** how far an edit may change a verified page, in characters, before it is not verified, null for no limit */
+  clearChars: number | null;
+  /** whether a page must be approved to be verified */
+  requiresApproval: boolean;
+};
+
+/** a page of the stale content report */
+export type WikiVerifyReportRow = {
+  id: string;
+  title: string;
+  icon: string;
+  ownerName: string;
+  status: WikiVerificationStatus;
+  verifiedUntil: string;
+  verifiedByName: string;
+  /** days since it was verified, or when it never was, since it was changed */
+  ageDays: number;
+  labels: string[];
+};
+
 /** a page's place in the tree */
 export type WikiPageSummary = {
   id: string;
@@ -51,6 +87,8 @@ export type WikiPageSummary = {
   labelIds?: string[];
   /** whether the day the page is to be reviewed by has passed */
   reviewOverdue?: boolean;
+  /** whether the page was verified, and whether that still stands */
+  verification?: WikiVerificationStatus;
   /** when the page was last saved, which the pages under it are ordered by when they are ordered by change */
   updatedAt?: string;
   /** how the pages under this one are ordered, by hand when it isn't said */
@@ -129,7 +167,9 @@ export type WikiContent = {
   markdown: string;
 };
 
-export type WikiPage = WikiPageSummary & {
+export type WikiPage = Omit<WikiPageSummary, 'verification'> & {
+  /** who verified the page and until when */
+  verification?: WikiVerification;
   /** color: and a name, or an uploaded image's address, empty for none */
   cover: string;
   format: WikiFormat;
@@ -185,6 +225,7 @@ export type WikiEmbeddedItem = Omit<WikiLinkedItem, 'statusCategory'> & {
 
 /** a wiki page found by a search, with the IDs that say where it is */
 export type WikiSearchResult = WikiItemPage & {
+  verification?: WikiVerificationStatus;
   ownerName: string;
   /** the words around those found, which are between U+E000 and U+E001, empty when only the title has them */
   snippet: string;

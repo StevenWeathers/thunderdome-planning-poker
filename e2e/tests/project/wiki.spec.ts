@@ -1359,6 +1359,68 @@ test.describe("Wiki labels, owner and review date", { tag: ["@project"] }, () =>
   });
 });
 
+test.describe("Wiki page verification", { tag: ["@project"] }, () => {
+  test("an unverified page is verified and shows it in the tree, and an expired one is in the stale content report", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `v${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WV ${run}`, `wiki-verify-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Verify Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WVF', $1, $2) RETURNING id`,
+      [`Verify ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const create = async (title: string) => {
+      const made = await page.request.post(`/api/projects/${projectId}/wiki/pages`, {
+        data: { title, bodyHtml: `<p>${title}</p>` },
+      });
+      return (await made.json()).data.id as string;
+    };
+    const runbook = await create("Runbook");
+    const policy = await create("Policy");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId, runbook);
+    await expect(page.getByTestId("wiki-verify-banner")).toContainText("has not been verified");
+
+    await page.getByTestId("wiki-verify-open").click();
+    await page.getByTestId("wiki-verify-submit").click();
+    await expect(page.getByTestId("wiki-verify-banner")).toHaveCount(0);
+    await expect(page.getByTestId("wiki-verified-by")).toContainText(`Verified by ${user.name}`);
+    await expect(
+      page
+        .getByTestId("wiki-tree-page")
+        .filter({ hasText: "Runbook" })
+        .getByTestId("wiki-verify-badge"),
+    ).toHaveAttribute("data-status", "verified");
+
+    // the verification of the other page ended some days ago
+    await pool.query(
+      `UPDATE thunderdome.wiki_page SET verified_by = $2, verified_at = NOW() - INTERVAL '40 days',
+        verified_until = CURRENT_DATE - 2 WHERE id = $1`,
+      [policy, user.id],
+    );
+    await page.getByTestId("wiki-verify-report-link").click();
+    const listed = page.getByTestId("wiki-verify-row");
+    await expect(listed).toHaveCount(1);
+    await expect(listed.first()).toContainText("Policy");
+    await expect(listed.first()).toHaveAttribute("data-status", "expired");
+
+    await listed.first().getByRole("link", { name: "Policy" }).click();
+    await expect(page.getByTestId("wiki-verify-banner")).toContainText("ended on");
+  });
+});
+
 test.describe("Wiki co-editing", { tag: ["@project"] }, () => {
   test("two people write a page together and either can save it", async ({
     page,

@@ -207,6 +207,10 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiEmbedProject.Error()))
 	case errors.Is(err, thunderdome.ErrWikiReviewDateInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiReviewDateInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiVerifyInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiVerifyInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiVerifyNeedsApproval):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiVerifyNeedsApproval.Error()))
 	case errors.Is(err, thunderdome.ErrWikiApprovalInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiApprovalInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiApprovalNotReviewer):
@@ -1550,6 +1554,12 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+pages+"/{pageId}/labels", member(s.handleWikiPageLabels(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/owner", member(s.handleWikiPageOwner(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/review", member(s.handleWikiPageReview(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/verification", member(s.handleWikiPageVerify(pathName)))
+	router.Handle("DELETE "+pages+"/{pageId}/verification", member(s.handleWikiPageUnverify(pathName)))
+	verification := path + "/verification"
+	router.Handle("GET "+verification+"/settings", member(s.handleGetWikiVerifySettings(pathName)))
+	router.Handle("PUT "+verification+"/settings", admin(s.handleWikiVerifySettingsUpdate(pathName)))
+	router.Handle("GET "+verification+"/report", member(s.handleGetWikiVerifyReport(pathName)))
 	approval := pages + "/{pageId}/approval"
 	router.Handle("GET "+approval, member(s.handleGetWikiApproval(pathName)))
 	router.Handle("PUT "+approval, member(s.handleWikiApprovalSet(pathName)))

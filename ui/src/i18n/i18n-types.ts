@@ -9543,6 +9543,182 @@ type RootTranslation = {
 	 */
 	wikiReviewOverdue: RequiredParams<'date'>
 	/**
+	 * U​n​v​e​r​i​f​i​e​d
+	 */
+	wikiVerifyUnverified: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	wikiVerifyVerified: string
+	/**
+	 * E​x​p​i​r​e​s​ ​s​o​o​n
+	 */
+	wikiVerifyExpiring: string
+	/**
+	 * V​e​r​i​f​i​c​a​t​i​o​n​ ​e​x​p​i​r​e​d
+	 */
+	wikiVerifyExpired: string
+	/**
+	 * T​h​i​s​ ​p​a​g​e​ ​h​a​s​ ​n​o​t​ ​b​e​e​n​ ​v​e​r​i​f​i​e​d​,​ ​s​o​ ​i​t​s​ ​c​o​n​t​e​n​t​ ​m​a​y​ ​b​e​ ​o​u​t​ ​o​f​ ​d​a​t​e​.
+	 */
+	wikiVerifyBannerUnverified: string
+	/**
+	 * T​h​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​o​f​ ​t​h​i​s​ ​p​a​g​e​ ​e​n​d​e​d​ ​o​n​ ​{​d​a​t​e​}​,​ ​s​o​ ​i​t​s​ ​c​o​n​t​e​n​t​ ​m​a​y​ ​b​e​ ​o​u​t​ ​o​f​ ​d​a​t​e​.
+	 * @param {unknown} date
+	 */
+	wikiVerifyBannerExpired: RequiredParams<'date'>
+	/**
+	 * T​h​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​o​f​ ​t​h​i​s​ ​p​a​g​e​ ​e​n​d​s​ ​o​n​ ​{​d​a​t​e​}​.
+	 * @param {unknown} date
+	 */
+	wikiVerifyBannerExpiring: RequiredParams<'date'>
+	/**
+	 * V​e​r​i​f​i​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	wikiVerifiedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * V​e​r​i​f​i​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}​,​ ​u​n​t​i​l​ ​{​u​n​t​i​l​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 * @param {unknown} until
+	 */
+	wikiVerifiedByUntil: RequiredParams<'date' | 'name' | 'until'>
+	/**
+	 * V​e​r​i​f​y​ ​p​a​g​e
+	 */
+	wikiVerifyAction: string
+	/**
+	 * V​e​r​i​f​y​ ​a​g​a​i​n
+	 */
+	wikiVerifyAgain: string
+	/**
+	 * V​e​r​i​f​y​ ​f​o​r
+	 */
+	wikiVerifyLasts: string
+	/**
+	 * {​d​a​y​s​}​ ​d​a​y​s
+	 * @param {unknown} days
+	 */
+	wikiVerifyDays: RequiredParams<'days'>
+	/**
+	 * C​u​s​t​o​m
+	 */
+	wikiVerifyCustom: string
+	/**
+	 * N​o​ ​e​x​p​i​r​y
+	 */
+	wikiVerifyNoEnd: string
+	/**
+	 * N​u​m​b​e​r​ ​o​f​ ​d​a​y​s
+	 */
+	wikiVerifyCustomDays: string
+	/**
+	 * R​e​m​o​v​e​ ​v​e​r​i​f​i​c​a​t​i​o​n
+	 */
+	wikiVerifyClear: string
+	/**
+	 * P​a​g​e​ ​v​e​r​i​f​i​e​d
+	 */
+	wikiVerifyDone: string
+	/**
+	 * V​e​r​i​f​i​c​a​t​i​o​n​ ​r​e​m​o​v​e​d
+	 */
+	wikiVerifyCleared: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​v​e​r​i​f​i​e​d
+	 */
+	wikiVerifyError: string
+	/**
+	 * T​h​i​s​ ​w​i​k​i​ ​a​s​k​s​ ​f​o​r​ ​a​ ​p​a​g​e​ ​t​o​ ​b​e​ ​a​p​p​r​o​v​e​d​ ​b​e​f​o​r​e​ ​i​t​ ​i​s​ ​v​e​r​i​f​i​e​d
+	 */
+	wikiVerifyNeedsApproval: string
+	/**
+	 * S​t​a​l​e​ ​c​o​n​t​e​n​t
+	 */
+	wikiVerifyReport: string
+	/**
+	 * P​a​g​e​s​ ​t​h​a​t​ ​a​r​e​ ​u​n​v​e​r​i​f​i​e​d​,​ ​e​x​p​i​r​e​d​ ​o​r​ ​s​o​o​n​ ​t​o​ ​e​x​p​i​r​e​,​ ​e​x​p​i​r​e​d​ ​f​i​r​s​t​.
+	 */
+	wikiVerifyReportHint: string
+	/**
+	 * E​v​e​r​y​ ​p​a​g​e​ ​i​s​ ​v​e​r​i​f​i​e​d​.
+	 */
+	wikiVerifyReportNone: string
+	/**
+	 * T​h​e​ ​r​e​p​o​r​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d
+	 */
+	wikiVerifyReportError: string
+	/**
+	 * P​a​g​e
+	 */
+	wikiVerifyColPage: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	wikiVerifyColStatus: string
+	/**
+	 * O​w​n​e​r
+	 */
+	wikiVerifyColOwner: string
+	/**
+	 * A​g​e
+	 */
+	wikiVerifyColAge: string
+	/**
+	 * V​e​r​i​f​i​e​d​ ​u​n​t​i​l
+	 */
+	wikiVerifyColUntil: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	wikiVerifyColLabels: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	wikiVerifyFilterStatus: string
+	/**
+	 * L​a​b​e​l
+	 */
+	wikiVerifyFilterLabel: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	wikiVerifyAnyStatus: string
+	/**
+	 * A​n​y​ ​l​a​b​e​l
+	 */
+	wikiVerifyAnyLabel: string
+	/**
+	 * V​e​r​i​f​i​c​a​t​i​o​n​ ​s​e​t​t​i​n​g​s
+	 */
+	wikiVerifySettings: string
+	/**
+	 * R​e​m​o​v​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​w​h​e​n​ ​a​n​ ​e​d​i​t​ ​c​h​a​n​g​e​s​ ​t​h​e​ ​p​a​g​e​ ​b​y​ ​m​o​r​e​ ​t​h​a​n​ ​a​ ​s​e​t​ ​s​i​z​e
+	 */
+	wikiVerifySettingsClear: string
+	/**
+	 * c​h​a​r​a​c​t​e​r​s
+	 */
+	wikiVerifySettingsChars: string
+	/**
+	 * A​ ​p​a​g​e​ ​m​u​s​t​ ​b​e​ ​a​p​p​r​o​v​e​d​ ​b​e​f​o​r​e​ ​i​t​ ​c​a​n​ ​b​e​ ​v​e​r​i​f​i​e​d
+	 */
+	wikiVerifySettingsApproval: string
+	/**
+	 * S​e​t​t​i​n​g​s​ ​s​a​v​e​d
+	 */
+	wikiVerifySettingsSaved: string
+	/**
+	 * T​h​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​o​f​ ​a​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​o​w​n​ ​e​n​d​s​ ​s​o​o​n
+	 */
+	notificationWikiPageVerifyExpiring: string
+	/**
+	 * T​h​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​o​f​ ​a​ ​w​i​k​i​ ​p​a​g​e​ ​y​o​u​ ​o​w​n​ ​h​a​s​ ​e​n​d​e​d
+	 */
+	notificationWikiPageVerifyExpired: string
+	/**
 	 * N​e​x​t​ ​p​a​g​e​ ​i​n​ ​t​h​e​ ​t​r​e​e
 	 */
 	wikiShortcutNext: string
@@ -26966,6 +27142,174 @@ export type TranslationFunctions = {
 	 * Review overdue: was due {date}
 	 */
 	wikiReviewOverdue: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Unverified
+	 */
+	wikiVerifyUnverified: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	wikiVerifyVerified: () => LocalizedString
+	/**
+	 * Expires soon
+	 */
+	wikiVerifyExpiring: () => LocalizedString
+	/**
+	 * Verification expired
+	 */
+	wikiVerifyExpired: () => LocalizedString
+	/**
+	 * This page has not been verified, so its content may be out of date.
+	 */
+	wikiVerifyBannerUnverified: () => LocalizedString
+	/**
+	 * The verification of this page ended on {date}, so its content may be out of date.
+	 */
+	wikiVerifyBannerExpired: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * The verification of this page ends on {date}.
+	 */
+	wikiVerifyBannerExpiring: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Verified by {name} on {date}
+	 */
+	wikiVerifiedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * Verified by {name} on {date}, until {until}
+	 */
+	wikiVerifiedByUntil: (arg: { date: unknown, name: unknown, until: unknown }) => LocalizedString
+	/**
+	 * Verify page
+	 */
+	wikiVerifyAction: () => LocalizedString
+	/**
+	 * Verify again
+	 */
+	wikiVerifyAgain: () => LocalizedString
+	/**
+	 * Verify for
+	 */
+	wikiVerifyLasts: () => LocalizedString
+	/**
+	 * {days} days
+	 */
+	wikiVerifyDays: (arg: { days: unknown }) => LocalizedString
+	/**
+	 * Custom
+	 */
+	wikiVerifyCustom: () => LocalizedString
+	/**
+	 * No expiry
+	 */
+	wikiVerifyNoEnd: () => LocalizedString
+	/**
+	 * Number of days
+	 */
+	wikiVerifyCustomDays: () => LocalizedString
+	/**
+	 * Remove verification
+	 */
+	wikiVerifyClear: () => LocalizedString
+	/**
+	 * Page verified
+	 */
+	wikiVerifyDone: () => LocalizedString
+	/**
+	 * Verification removed
+	 */
+	wikiVerifyCleared: () => LocalizedString
+	/**
+	 * The page could not be verified
+	 */
+	wikiVerifyError: () => LocalizedString
+	/**
+	 * This wiki asks for a page to be approved before it is verified
+	 */
+	wikiVerifyNeedsApproval: () => LocalizedString
+	/**
+	 * Stale content
+	 */
+	wikiVerifyReport: () => LocalizedString
+	/**
+	 * Pages that are unverified, expired or soon to expire, expired first.
+	 */
+	wikiVerifyReportHint: () => LocalizedString
+	/**
+	 * Every page is verified.
+	 */
+	wikiVerifyReportNone: () => LocalizedString
+	/**
+	 * The report could not be loaded
+	 */
+	wikiVerifyReportError: () => LocalizedString
+	/**
+	 * Page
+	 */
+	wikiVerifyColPage: () => LocalizedString
+	/**
+	 * Status
+	 */
+	wikiVerifyColStatus: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	wikiVerifyColOwner: () => LocalizedString
+	/**
+	 * Age
+	 */
+	wikiVerifyColAge: () => LocalizedString
+	/**
+	 * Verified until
+	 */
+	wikiVerifyColUntil: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	wikiVerifyColLabels: () => LocalizedString
+	/**
+	 * Status
+	 */
+	wikiVerifyFilterStatus: () => LocalizedString
+	/**
+	 * Label
+	 */
+	wikiVerifyFilterLabel: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	wikiVerifyAnyStatus: () => LocalizedString
+	/**
+	 * Any label
+	 */
+	wikiVerifyAnyLabel: () => LocalizedString
+	/**
+	 * Verification settings
+	 */
+	wikiVerifySettings: () => LocalizedString
+	/**
+	 * Remove verification when an edit changes the page by more than a set size
+	 */
+	wikiVerifySettingsClear: () => LocalizedString
+	/**
+	 * characters
+	 */
+	wikiVerifySettingsChars: () => LocalizedString
+	/**
+	 * A page must be approved before it can be verified
+	 */
+	wikiVerifySettingsApproval: () => LocalizedString
+	/**
+	 * Settings saved
+	 */
+	wikiVerifySettingsSaved: () => LocalizedString
+	/**
+	 * The verification of a wiki page you own ends soon
+	 */
+	notificationWikiPageVerifyExpiring: () => LocalizedString
+	/**
+	 * The verification of a wiki page you own has ended
+	 */
+	notificationWikiPageVerifyExpired: () => LocalizedString
 	/**
 	 * Next page in the tree
 	 */

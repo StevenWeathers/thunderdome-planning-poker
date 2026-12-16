@@ -101,7 +101,7 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, params thund
 			COALESCE(r.project_id::text, ''), COALESCE(r.team_id::text, ''),
 			COALESCE(r.department_id::text, tm.department_id::text, ''),
 			COALESCE(r.organization_id::text, dep.organization_id::text, tm.organization_id::text,
-				tmdep.organization_id::text, '')
+				tmdep.organization_id::text, ''), `+verificationStatus("wp")+`
 		`+from+`
 		ORDER BY CASE
 				WHEN NOT EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE NOT (`+title+` @@ `+termQuery+`)) THEN 0
@@ -122,7 +122,7 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, params thund
 	for rows.Next() {
 		result := &thunderdome.WikiSearchResult{}
 		if err := rows.Scan(&result.ID, &result.Title, &result.OwnerName, &result.ProjectID, &result.TeamID,
-			&result.DepartmentID, &result.OrganizationID); err != nil {
+			&result.DepartmentID, &result.OrganizationID, &result.Verification); err != nil {
 			return nil, 0, fmt.Errorf("scan wiki search result error: %w", err)
 		}
 		ids = append(ids, result.ID)
