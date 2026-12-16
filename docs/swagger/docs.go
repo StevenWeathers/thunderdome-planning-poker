@@ -10495,6 +10495,601 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/services": {
+            "get": {
+                "description": "get the services of a team, department or organization by name, narrowed by the filters given",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Services",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's services",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's services",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in the name or description",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the team that runs the services",
+                        "name": "ownerTeamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only the services that no team runs",
+                        "name": "unowned",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "only the services of the tier, 1 to 4",
+                        "name": "tier",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services in the lifecycle",
+                        "name": "lifecycle",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services with the label",
+                        "name": "label",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogService"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a service to the catalog of a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Create Catalog Service",
+                "parameters": [
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/services/{serviceId}": {
+            "get": {
+                "description": "get a service with its links, what it depends on and is used by, and the projects, wiki pages, work\nitems and releases it is linked to that the viewer can open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogServiceDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what a service says of itself, its links and what it depends on, for admins of a subscribed\nowner. What it is linked to stays.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Update Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a service and what ties it to others, not the things it was linked to, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Delete Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/services/{serviceId}/candidates/{kind}": {
+            "get": {
+                "description": "find the projects, wiki pages, work items or releases that a service can be linked to: those of the\nowner that the viewer can open and the service isn't linked to yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogRelated"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/services/{serviceId}/related/{kind}": {
+            "post": {
+                "description": "links a service to a project, wiki page, work item or release of the owner that the person can open,\nfor admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Link Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to link to",
+                        "name": "related",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogRelatedRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/services/{serviceId}/related/{kind}/{targetId}": {
+            "delete": {
+                "description": "takes a project, wiki page, work item or release off a service, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Unlink Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of what it is linked to",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams": {
             "get": {
                 "description": "Gets a list of organization department teams, non organization or department admins only get teams they are a member of",
@@ -13970,6 +14565,607 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services": {
+            "get": {
+                "description": "get the services of a team, department or organization by name, narrowed by the filters given",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Services",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's services",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's services",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's services",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in the name or description",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the team that runs the services",
+                        "name": "ownerTeamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only the services that no team runs",
+                        "name": "unowned",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "only the services of the tier, 1 to 4",
+                        "name": "tier",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services in the lifecycle",
+                        "name": "lifecycle",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services with the label",
+                        "name": "label",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogService"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a service to the catalog of a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Create Catalog Service",
+                "parameters": [
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}": {
+            "get": {
+                "description": "get a service with its links, what it depends on and is used by, and the projects, wiki pages, work\nitems and releases it is linked to that the viewer can open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogServiceDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what a service says of itself, its links and what it depends on, for admins of a subscribed\nowner. What it is linked to stays.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Update Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a service and what ties it to others, not the things it was linked to, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Delete Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}/candidates/{kind}": {
+            "get": {
+                "description": "find the projects, wiki pages, work items or releases that a service can be linked to: those of the\nowner that the viewer can open and the service isn't linked to yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogRelated"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}/related/{kind}": {
+            "post": {
+                "description": "links a service to a project, wiki page, work item or release of the owner that the person can open,\nfor admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Link Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to link to",
+                        "name": "related",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogRelatedRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/services/{serviceId}/related/{kind}/{targetId}": {
+            "delete": {
+                "description": "takes a project, wiki page, work item or release off a service, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Unlink Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of what it is linked to",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates": {
             "get": {
                 "description": "get list of storyboard templates for a team",
@@ -16147,6 +17343,338 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval": {
+            "get": {
+                "description": "gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the page was changed since by\nmore than the tolerance, and the page shows as changed since it was approved.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Set Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the\nversion they read. A page that has been saved since is refused with a conflict, for the reviewer to read\nagain. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided\nare told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Decide Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Request Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/clone": {
             "post": {
                 "description": "copies a page to just after it, under the same parent, with its body, format, icon and cover, and\nthose of the pages below it when asked. The copy starts its own history, and has none of the original's\ncomments, favorites or public link. Without a title it is named \"Copy of\" and the page's own. Viewers\nand archived projects are read only.",
@@ -17210,6 +18738,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only the pages saved on or before this day, as 2026-12-31",
                         "name": "changedTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
                         "in": "query"
                     },
                     {
@@ -20304,6 +21838,314 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval": {
+            "get": {
+                "description": "gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the page was changed since by\nmore than the tolerance, and the page shows as changed since it was approved.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Set Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the\nversion they read. A page that has been saved since is refused with a conflict, for the reviewer to read\nagain. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided\nare told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Decide Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Request Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's wiki",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/clone": {
             "post": {
                 "description": "copies a page to just after it, under the same parent, with its body, format, icon and cover, and\nthose of the pages below it when asked. The copy starts its own history, and has none of the original's\ncomments, favorites or public link. Without a title it is named \"Copy of\" and the page's own. Viewers\nand archived projects are read only.",
@@ -22085,6 +23927,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only the pages saved on or before this day, as 2026-12-31",
                         "name": "changedTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
                         "in": "query"
                     },
                     {
@@ -27530,6 +29378,595 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/services": {
+            "get": {
+                "description": "get the services of a team, department or organization by name, narrowed by the filters given",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Services",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's services",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in the name or description",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the team that runs the services",
+                        "name": "ownerTeamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only the services that no team runs",
+                        "name": "unowned",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "only the services of the tier, 1 to 4",
+                        "name": "tier",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services in the lifecycle",
+                        "name": "lifecycle",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services with the label",
+                        "name": "label",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogService"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a service to the catalog of a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Create Catalog Service",
+                "parameters": [
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/services/{serviceId}": {
+            "get": {
+                "description": "get a service with its links, what it depends on and is used by, and the projects, wiki pages, work\nitems and releases it is linked to that the viewer can open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogServiceDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what a service says of itself, its links and what it depends on, for admins of a subscribed\nowner. What it is linked to stays.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Update Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a service and what ties it to others, not the things it was linked to, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Delete Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/services/{serviceId}/candidates/{kind}": {
+            "get": {
+                "description": "find the projects, wiki pages, work items or releases that a service can be linked to: those of the\nowner that the viewer can open and the service isn't linked to yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogRelated"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/services/{serviceId}/related/{kind}": {
+            "post": {
+                "description": "links a service to a project, wiki page, work item or release of the owner that the person can open,\nfor admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Link Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to link to",
+                        "name": "related",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogRelatedRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/services/{serviceId}/related/{kind}/{targetId}": {
+            "delete": {
+                "description": "takes a project, wiki page, work item or release off a service, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Unlink Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of what it is linked to",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/sso": {
             "get": {
                 "description": "Gets the organization's single sign-on configuration, without its client secret, and its domains",
@@ -31982,6 +34419,601 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/services": {
+            "get": {
+                "description": "get the services of a team, department or organization by name, narrowed by the filters given",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Services",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's services",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's services",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in the name or description",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the team that runs the services",
+                        "name": "ownerTeamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only the services that no team runs",
+                        "name": "unowned",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "only the services of the tier, 1 to 4",
+                        "name": "tier",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services in the lifecycle",
+                        "name": "lifecycle",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services with the label",
+                        "name": "label",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogService"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a service to the catalog of a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Create Catalog Service",
+                "parameters": [
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/services/{serviceId}": {
+            "get": {
+                "description": "get a service with its links, what it depends on and is used by, and the projects, wiki pages, work\nitems and releases it is linked to that the viewer can open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogServiceDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what a service says of itself, its links and what it depends on, for admins of a subscribed\nowner. What it is linked to stays.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Update Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a service and what ties it to others, not the things it was linked to, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Delete Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/services/{serviceId}/candidates/{kind}": {
+            "get": {
+                "description": "find the projects, wiki pages, work items or releases that a service can be linked to: those of the\nowner that the viewer can open and the service isn't linked to yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogRelated"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/services/{serviceId}/related/{kind}": {
+            "post": {
+                "description": "links a service to a project, wiki page, work item or release of the owner that the person can open,\nfor admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Link Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to link to",
+                        "name": "related",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogRelatedRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/services/{serviceId}/related/{kind}/{targetId}": {
+            "delete": {
+                "description": "takes a project, wiki page, work item or release off a service, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Unlink Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of what it is linked to",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/storyboard-templates": {
             "get": {
                 "description": "get list of storyboard templates for a team",
@@ -34044,6 +37076,314 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval": {
+            "get": {
+                "description": "gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the page was changed since by\nmore than the tolerance, and the page shows as changed since it was approved.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Set Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the\nversion they read. A page that has been saved since is refused with a conflict, for the reviewer to read\nagain. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided\nare told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Decide Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Request Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/clone": {
             "post": {
                 "description": "copies a page to just after it, under the same parent, with its body, format, icon and cover, and\nthose of the pages below it when asked. The copy starts its own history, and has none of the original's\ncomments, favorites or public link. Without a title it is named \"Copy of\" and the page's own. Viewers\nand archived projects are read only.",
@@ -35047,6 +38387,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only the pages saved on or before this day, as 2026-12-31",
                         "name": "changedTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
                         "in": "query"
                     },
                     {
@@ -38155,6 +41501,290 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/wiki/pages/{pageId}/approval": {
+            "get": {
+                "description": "gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the page was changed since by\nmore than the tolerance, and the page shows as changed since it was approved.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Set Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/pages/{pageId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the\nversion they read. A page that has been saved since is refused with a conflict, for the reviewer to read\nagain. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided\nare told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Decide Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/wiki/pages/{pageId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Request Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's or department's wiki",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/wiki/pages/{pageId}/clone": {
             "post": {
                 "description": "copies a page to just after it, under the same parent, with its body, format, icon and cover, and\nthose of the pages below it when asked. The copy starts its own history, and has none of the original's\ncomments, favorites or public link. Without a title it is named \"Copy of\" and the page's own. Viewers\nand archived projects are read only.",
@@ -39816,6 +43446,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only the pages saved on or before this day, as 2026-12-31",
                         "name": "changedTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
                         "in": "query"
                     },
                     {
@@ -45798,6 +49434,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "only requirements in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "only items planned on or after this day, YYYY-MM-DD, by their start and end dates",
                         "name": "scheduledFrom",
                         "in": "query"
@@ -46229,6 +49871,306 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/approval": {
+            "get": {
+                "description": "gets who signs a requirement off, the rule, where it is in the sign off (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the requirement was changed since\nby more than the tolerance, and the requirement shows as changed since it was approved. enabled is false\nfor an item that isn't a requirement, or in a project that doesn't ask for sign off.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ItemApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a requirement off, and the rule: every reviewer, or at least min of them. Reviewers must\nbe able to open the project. The tolerance is how many characters a save may change the title and\ndescription by without taking decisions back, where 0 is any save. Without reviewers the sign off ends.\nOnly for requirements of a project that asks for sign off. Needs a subscription where the instance\nrequires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the requirement or asks for changes, with a comment which asking for changes needs,\non the version they read. A requirement changed since answers with a conflict. The requirement's reporter\nand creator, and those watching it, are notified, and project webhooks that chose item.approval_decided\nare told. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Decide Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.itemApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/items/{itemId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the requirement off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose item.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Request Item Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "400": {
@@ -51479,6 +55421,76 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/requirement-approval": {
+            "put": {
+                "description": "turns on or off that the project asks for sign off of its requirements. It is off for a new project.\nTurning it off keeps what was decided. Turning it on needs a subscription where the instance requires one.\nProject admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Set Requirement Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether it is on",
+                        "name": "setting",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.requirementApprovalRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/retro-templates": {
             "get": {
                 "description": "get the retro templates of the project's team and organization",
@@ -53191,6 +57203,67 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/services": {
+            "get": {
+                "description": "get the services in the catalogs of the project's teams, departments and organizations that the project\nis linked to, those whose owner the person is in",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Project Services",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogService"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/sprints": {
             "get": {
                 "description": "get a project's sprints with their progress: the active one, those planned, then those completed",
@@ -54639,6 +58712,134 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/traceability": {
+            "get": {
+                "description": "traces the requirements of a project to the work that satisfies and verifies them: the requirements with\nno work, those whose work is not done, and the work that satisfies or verifies no requirement, with the coverage of\neach release. Work in projects the user can't open counts, but shows only its key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Get Project Traceability",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit it to the requirements of a release, or none for those in no release",
+                        "name": "releaseId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Traceability"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/traceability/export": {
+            "get": {
+                "description": "downloads the traceability report of a project as CSV, a row for each requirement and for each piece of\nwork that satisfies none",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "workItem"
+                ],
+                "summary": "Export Project Traceability",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit it to the requirements of a release, or none for those in no release",
+                        "name": "releaseId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -57631,6 +61832,290 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/wiki/pages/{pageId}/approval": {
+            "get": {
+                "description": "gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the page was changed since by\nmore than the tolerance, and the page shows as changed since it was approved.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Set Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/pages/{pageId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the\nversion they read. A page that has been saved since is refused with a conflict, for the reviewer to read\nagain. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided\nare told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Decide Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/wiki/pages/{pageId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Request Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's wiki",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/wiki/pages/{pageId}/clone": {
             "post": {
                 "description": "copies a page to just after it, under the same parent, with its body, format, icon and cover, and\nthose of the pages below it when asked. The copy starts its own history, and has none of the original's\ncomments, favorites or public link. Without a title it is named \"Copy of\" and the page's own. Viewers\nand archived projects are read only.",
@@ -59313,6 +63798,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only the pages saved on or before this day, as 2026-12-31",
                         "name": "changedTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
                         "in": "query"
                     },
                     {
@@ -72674,6 +77165,595 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/services": {
+            "get": {
+                "description": "get the services of a team, department or organization by name, narrowed by the filters given",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Services",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's services",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in the name or description",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of the team that runs the services",
+                        "name": "ownerTeamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only the services that no team runs",
+                        "name": "unowned",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "only the services of the tier, 1 to 4",
+                        "name": "tier",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services in the lifecycle",
+                        "name": "lifecycle",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the services with the label",
+                        "name": "label",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogService"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a service to the catalog of a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Create Catalog Service",
+                "parameters": [
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/services/{serviceId}": {
+            "get": {
+                "description": "get a service with its links, what it depends on and is used by, and the projects, wiki pages, work\nitems and releases it is linked to that the viewer can open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogServiceDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what a service says of itself, its links and what it depends on, for admins of a subscribed\nowner. What it is linked to stays.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Update Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the service",
+                        "name": "service",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogServiceRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CatalogService"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes a service and what ties it to others, not the things it was linked to, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Delete Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/services/{serviceId}/candidates/{kind}": {
+            "get": {
+                "description": "find the projects, wiki pages, work items or releases that a service can be linked to: those of the\nowner that the viewer can open and the service isn't linked to yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Get Catalog Service Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.CatalogRelated"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/services/{serviceId}/related/{kind}": {
+            "post": {
+                "description": "links a service to a project, wiki page, work item or release of the owner that the person can open,\nfor admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Link Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to link to",
+                        "name": "related",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.catalogRelatedRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/services/{serviceId}/related/{kind}/{targetId}": {
+            "delete": {
+                "description": "takes a project, wiki page, work item or release off a service, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "catalog"
+                ],
+                "summary": "Unlink Catalog Service",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the service ID",
+                        "name": "serviceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "projects, wiki-pages, items or releases",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of what it is linked to",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/storyboard-templates": {
             "get": {
                 "description": "get list of storyboard templates for a team",
@@ -75642,6 +80722,290 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/wiki/pages/{pageId}/approval": {
+            "get": {
+                "description": "gets who signs a page off, the rule, where the page is in it (draft, in_review, approved or\nchanges_requested, empty without reviewers), what each reviewer decided and every decision made, newest\nfirst, with the version it was made on. A decision no longer stands when the page was changed since by\nmore than the tolerance, and the page shows as changed since it was approved.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Get Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiApproval"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Set Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reviewers and rule",
+                        "name": "approval",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalSettingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/pages/{pageId}/approval/decision": {
+            "post": {
+                "description": "a reviewer approves the page or asks for changes, with a comment which asking for changes needs, on the\nversion they read. A page that has been saved since is refused with a conflict, for the reviewer to read\nagain. The page's owner and watchers are notified, and project webhooks that chose wiki.approval_decided\nare told. Only reviewers can, once it was requested. Needs a subscription where the instance requires one.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Decide Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the decision",
+                        "name": "decision",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.wikiApprovalDecisionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/wiki/pages/{pageId}/approval/request": {
+            "post": {
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Request Wiki Page Approval",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's wiki",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the page ID",
+                        "name": "pageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/wiki/pages/{pageId}/clone": {
             "post": {
                 "description": "copies a page to just after it, under the same parent, with its body, format, icon and cover, and\nthose of the pages below it when asked. The copy starts its own history, and has none of the original's\ncomments, favorites or public link. Without a title it is named \"Copy of\" and the page's own. Viewers\nand archived projects are read only.",
@@ -77303,6 +82667,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "only the pages saved on or before this day, as 2026-12-31",
                         "name": "changedTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
                         "in": "query"
                     },
                     {
@@ -82690,6 +88060,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "only the pages in this state of sign off: draft, in_review, approved or changes_requested",
+                        "name": "approval",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "Max number of results to return, at most 100",
                         "name": "limit",
@@ -83865,6 +89241,91 @@ const docTemplate = `{
                 }
             }
         },
+        "http.catalogLinkRequestBody": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "repository",
+                        "dashboard",
+                        "on_call",
+                        "documentation",
+                        "other"
+                    ]
+                },
+                "name": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.catalogRelatedRequestBody": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "description": "ID is the project, wiki page, work item or release to link to",
+                    "type": "string"
+                }
+            }
+        },
+        "http.catalogServiceRequestBody": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "dependsOn": {
+                    "description": "DependsOn are the IDs of services of the same owner that this one depends on",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "description": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "lifecycle": {
+                    "description": "Lifecycle is experimental, production or deprecated, experimental when empty",
+                    "type": "string",
+                    "enum": [
+                        "experimental",
+                        "production",
+                        "deprecated"
+                    ]
+                },
+                "links": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/http.catalogLinkRequestBody"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "ownerTeamId": {
+                    "description": "OwnerTeamID is the team that runs the service, one of the owner's teams",
+                    "type": "string"
+                },
+                "tier": {
+                    "description": "Tier is 1, the most critical, to 4, and 0 when it isn't set",
+                    "type": "integer",
+                    "maximum": 4,
+                    "minimum": 0
+                }
+            }
+        },
         "http.changeEmailRequestBody": {
             "type": "object",
             "required": [
@@ -84581,6 +90042,64 @@ const docTemplate = `{
                 }
             }
         },
+        "http.itemApprovalDecisionRequestBody": {
+            "type": "object",
+            "required": [
+                "decision",
+                "version"
+            ],
+            "properties": {
+                "comment": {
+                    "description": "Comment is needed to ask for changes",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "decision": {
+                    "type": "string",
+                    "enum": [
+                        "approved",
+                        "changes_requested"
+                    ]
+                },
+                "version": {
+                    "description": "Version is the one of the requirement the reviewer read, which must still be its",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "http.itemApprovalSettingsRequestBody": {
+            "type": "object",
+            "properties": {
+                "min": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 0
+                },
+                "reviewerIds": {
+                    "description": "ReviewerIDs are all who sign the requirement off, which replace those it has. None ends the sign off.",
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "rule": {
+                    "description": "Rule is all, for every reviewer, or min, for at least Min of them",
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "min"
+                    ]
+                },
+                "tolerance": {
+                    "description": "Tolerance is how many characters a save may change the text by and leave decisions as they are, 0 for any",
+                    "type": "integer",
+                    "maximum": 10000,
+                    "minimum": 0
+                }
+            }
+        },
         "http.itemBulkRequestBody": {
             "type": "object",
             "required": [
@@ -84935,7 +90454,13 @@ const docTemplate = `{
                         "blockedBy",
                         "duplicates",
                         "duplicatedBy",
-                        "relatesTo"
+                        "relatesTo",
+                        "satisfies",
+                        "satisfiedBy",
+                        "verifies",
+                        "verifiedBy",
+                        "derivedFrom",
+                        "parentOf"
                     ]
                 }
             }
@@ -86078,6 +91603,14 @@ const docTemplate = `{
                         "remove",
                         "keep"
                     ]
+                }
+            }
+        },
+        "http.requirementApprovalRequestBody": {
+            "type": "object",
+            "properties": {
+                "enabled": {
+                    "type": "boolean"
                 }
             }
         },
@@ -87291,6 +92824,64 @@ const docTemplate = `{
                 }
             }
         },
+        "http.wikiApprovalDecisionRequestBody": {
+            "type": "object",
+            "required": [
+                "decision",
+                "version"
+            ],
+            "properties": {
+                "comment": {
+                    "description": "Comment is needed to ask for changes",
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "decision": {
+                    "type": "string",
+                    "enum": [
+                        "approved",
+                        "changes_requested"
+                    ]
+                },
+                "version": {
+                    "description": "Version is the one of the page the reviewer read, which must still be the page's",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "http.wikiApprovalSettingsRequestBody": {
+            "type": "object",
+            "properties": {
+                "min": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 0
+                },
+                "reviewerIds": {
+                    "description": "ReviewerIDs are all who sign the page off, which replace those it has. None ends the sign off.",
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "rule": {
+                    "description": "Rule is all, for every reviewer, or min, for at least Min of them",
+                    "type": "string",
+                    "enum": [
+                        "all",
+                        "min"
+                    ]
+                },
+                "tolerance": {
+                    "description": "Tolerance is how many characters a save may change the text by and leave decisions as they are, 0 for any",
+                    "type": "integer",
+                    "maximum": 10000,
+                    "minimum": 0
+                }
+            }
+        },
         "http.wikiAttachmentSettings": {
             "type": "object",
             "properties": {
@@ -88064,6 +93655,214 @@ const docTemplate = `{
                 "slowAfterDays": {
                     "description": "SlowAfterDays is the age past which an item is slow, nil until enough items have finished to say",
                     "type": "number"
+                }
+            }
+        },
+        "thunderdome.CatalogLink": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.CatalogRelated": {
+            "type": "object",
+            "properties": {
+                "detail": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "description": "Key is the work item's key, and Detail what else is worth saying of the thing, such as its project",
+                    "type": "string"
+                },
+                "projectId": {
+                    "description": "ProjectID and OwnerPath say where to find it: a work item or release by its project, a wiki page by its owner",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "wikiOwner": {
+                    "description": "WikiOwner is the path the page's wiki is at, such as teams/{id} or projects/{id}",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.CatalogService": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "departmentId": {
+                    "type": "string"
+                },
+                "dependsOnCount": {
+                    "type": "integer"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "lifecycle": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "ownerTeamId": {
+                    "description": "OwnerTeamID is the team that runs the service, empty when none does",
+                    "type": "string"
+                },
+                "ownerTeamName": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "the owner of the entry, only the one it has is set. A department's organization is given too, for its page.",
+                    "type": "string"
+                },
+                "tier": {
+                    "description": "Tier is 1 for the most critical to 4, and 0 when it isn't set",
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "usedByCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.CatalogServiceDetail": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "departmentId": {
+                    "type": "string"
+                },
+                "dependsOn": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogServiceRef"
+                    }
+                },
+                "dependsOnCount": {
+                    "type": "integer"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogRelated"
+                    }
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "lifecycle": {
+                    "type": "string"
+                },
+                "links": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogLink"
+                    }
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "ownerTeamId": {
+                    "description": "OwnerTeamID is the team that runs the service, empty when none does",
+                    "type": "string"
+                },
+                "ownerTeamName": {
+                    "type": "string"
+                },
+                "projects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogRelated"
+                    }
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogRelated"
+                    }
+                },
+                "teamId": {
+                    "description": "the owner of the entry, only the one it has is set. A department's organization is given too, for its page.",
+                    "type": "string"
+                },
+                "tier": {
+                    "description": "Tier is 1 for the most critical to 4, and 0 when it isn't set",
+                    "type": "integer"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "usedBy": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogServiceRef"
+                    }
+                },
+                "usedByCount": {
+                    "type": "integer"
+                },
+                "wikiPages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CatalogRelated"
+                    }
+                }
+            }
+        },
+        "thunderdome.CatalogServiceRef": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "lifecycle": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },
@@ -89504,6 +95303,13 @@ const docTemplate = `{
         "thunderdome.Item": {
             "type": "object",
             "properties": {
+                "approvalChanged": {
+                    "type": "boolean"
+                },
+                "approvalStatus": {
+                    "description": "ApprovalStatus is where a requirement is in its sign off, empty when it has no reviewers, and ApprovalChanged\nwhether it was changed since it was approved",
+                    "type": "string"
+                },
                 "archivedAt": {
                     "description": "ArchivedAt is set while the item is archived: kept with its history, but out of the way and read only",
                     "type": "string"
@@ -89633,6 +95439,104 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ItemApproval": {
+            "type": "object",
+            "properties": {
+                "changed": {
+                    "description": "Changed is whether the requirement shows as changed since it was approved",
+                    "type": "boolean"
+                },
+                "enabled": {
+                    "description": "Enabled is whether the project asks for sign off of its requirements",
+                    "type": "boolean"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemApprovalDecision"
+                    }
+                },
+                "min": {
+                    "type": "integer"
+                },
+                "requested": {
+                    "description": "Requested is whether the reviewers were asked",
+                    "type": "boolean"
+                },
+                "reviewers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ItemApprovalReviewer"
+                    }
+                },
+                "rule": {
+                    "description": "Rule is all, or min for at least Min of the reviewers",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is empty for a requirement with no reviewers",
+                    "type": "string"
+                },
+                "tolerance": {
+                    "description": "Tolerance is how many characters a save may change the title and description by without taking decisions back,\n0 for any",
+                    "type": "integer"
+                },
+                "version": {
+                    "description": "Version is the requirement's, which decisions are made on",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ItemApprovalDecision": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "current": {
+                    "description": "Current is whether it still counts, as the requirement hasn't changed by enough since",
+                    "type": "boolean"
+                },
+                "decision": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "userId": {
+                    "description": "UserID is empty when their account is gone",
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ItemApprovalReviewer": {
+            "type": "object",
+            "properties": {
+                "decision": {
+                    "description": "Decision is what they last decided, empty when they haven't",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stale": {
+                    "description": "Stale is whether the requirement was changed since, by enough to need the decision again",
+                    "type": "boolean"
+                },
+                "userId": {
                     "type": "string"
                 }
             }
@@ -90073,6 +95977,10 @@ const docTemplate = `{
                 "isGlobal": {
                     "type": "boolean"
                 },
+                "isRequirement": {
+                    "description": "IsRequirement is set on the type requirements are made with",
+                    "type": "boolean"
+                },
                 "key": {
                     "description": "Key identifies the entry within its owner, global entries are translated by it",
                     "type": "string"
@@ -90170,6 +96078,10 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "isGlobal": {
+                    "type": "boolean"
+                },
+                "isRequirement": {
+                    "description": "IsRequirement is set on the type requirements are made with",
                     "type": "boolean"
                 },
                 "key": {
@@ -94507,6 +100419,194 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.TraceCoverage": {
+            "type": "object",
+            "properties": {
+                "percent": {
+                    "description": "Percent is the share of requirements whose work is done, whole numbers",
+                    "type": "integer"
+                },
+                "requirements": {
+                    "type": "integer"
+                },
+                "verified": {
+                    "description": "Verified is the requirements that done work verifies",
+                    "type": "integer"
+                },
+                "withWork": {
+                    "description": "WithWork is the requirements something satisfies",
+                    "type": "integer"
+                },
+                "workDone": {
+                    "description": "WorkDone is the requirements all of whose work is done",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceReleaseCoverage": {
+            "type": "object",
+            "properties": {
+                "percent": {
+                    "description": "Percent is the share of requirements whose work is done, whole numbers",
+                    "type": "integer"
+                },
+                "releaseId": {
+                    "description": "ReleaseID is empty for requirements that are in no release",
+                    "type": "string"
+                },
+                "releaseName": {
+                    "type": "string"
+                },
+                "requirements": {
+                    "type": "integer"
+                },
+                "verified": {
+                    "description": "Verified is the requirements that done work verifies",
+                    "type": "integer"
+                },
+                "withWork": {
+                    "description": "WithWork is the requirements something satisfies",
+                    "type": "integer"
+                },
+                "workDone": {
+                    "description": "WorkDone is the requirements all of whose work is done",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceRequirement": {
+            "type": "object",
+            "properties": {
+                "approvalStatus": {
+                    "description": "ApprovalStatus is where its sign off is, empty without reviewers",
+                    "type": "string"
+                },
+                "archived": {
+                    "type": "boolean"
+                },
+                "children": {
+                    "description": "Children is how many requirements derive from it",
+                    "type": "integer"
+                },
+                "gap": {
+                    "description": "Gap is TraceGapNoWork, TraceGapWorkNotDone or empty",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "progress": {
+                    "description": "Progress is the share of that work done, whole numbers",
+                    "type": "integer"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "releaseId": {
+                    "type": "string"
+                },
+                "releaseName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "verified": {
+                    "description": "Verified is set when done work verifies it",
+                    "type": "boolean"
+                },
+                "work": {
+                    "description": "Work is what satisfies or verifies the requirement, with that of the requirements derived from it",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceWork"
+                    }
+                },
+                "workDone": {
+                    "type": "integer"
+                },
+                "workTotal": {
+                    "description": "WorkTotal and WorkDone count the work that satisfies it, leaving out work that was not delivered",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceWork": {
+            "type": "object",
+            "properties": {
+                "archived": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "Kind is satisfies or verifies, as the work reads it",
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "restricted": {
+                    "type": "boolean"
+                },
+                "status": {
+                    "$ref": "#/definitions/thunderdome.LinkedItemStatus"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Traceability": {
+            "type": "object",
+            "properties": {
+                "coverage": {
+                    "$ref": "#/definitions/thunderdome.TraceCoverage"
+                },
+                "releases": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceReleaseCoverage"
+                    }
+                },
+                "requirements": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceRequirement"
+                    }
+                },
+                "withoutRequirement": {
+                    "description": "WithoutRequirement is work that satisfies or verifies no requirement",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.LinkedItem"
+                    }
+                },
+                "withoutRequirementTruncated": {
+                    "description": "WithoutRequirementTruncated is set when there is more of it than is listed",
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.User": {
             "type": "object",
             "properties": {
@@ -94840,6 +100940,100 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "webhookId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.WikiApproval": {
+            "type": "object",
+            "properties": {
+                "changed": {
+                    "description": "Changed is whether the page shows as changed since it was approved",
+                    "type": "boolean"
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiApprovalDecision"
+                    }
+                },
+                "min": {
+                    "type": "integer"
+                },
+                "requested": {
+                    "description": "Requested is whether the reviewers were asked",
+                    "type": "boolean"
+                },
+                "reviewers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiApprovalReviewer"
+                    }
+                },
+                "rule": {
+                    "description": "Rule is all, or min for at least Min of the reviewers",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is empty for a page with no reviewers",
+                    "type": "string"
+                },
+                "tolerance": {
+                    "description": "Tolerance is how many characters a save may change the text by without taking decisions back, 0 for any",
+                    "type": "integer"
+                },
+                "version": {
+                    "description": "Version is the page's, which decisions are made on",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.WikiApprovalDecision": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "createdAt": {
+                    "type": "string"
+                },
+                "current": {
+                    "description": "Current is whether it still counts, as the page hasn't changed by enough since",
+                    "type": "boolean"
+                },
+                "decision": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "userId": {
+                    "description": "UserID is empty when their account is gone",
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.WikiApprovalReviewer": {
+            "type": "object",
+            "properties": {
+                "decision": {
+                    "description": "Decision is what they last decided, empty when they haven't",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "stale": {
+                    "description": "Stale is whether the page was changed since, by enough to need the decision again",
+                    "type": "boolean"
+                },
+                "userId": {
                     "type": "string"
                 }
             }
@@ -95280,6 +101474,13 @@ const docTemplate = `{
         "thunderdome.WikiPage": {
             "type": "object",
             "properties": {
+                "approvalChanged": {
+                    "type": "boolean"
+                },
+                "approvalStatus": {
+                    "description": "ApprovalStatus is where the page is in being signed off, empty when it has no reviewers, and ApprovalChanged\nwhether it was changed since it was approved",
+                    "type": "string"
+                },
                 "backlinks": {
                     "description": "Backlinks are the other pages of the wiki that link to this one, by title",
                     "type": "array",
@@ -95431,6 +101632,13 @@ const docTemplate = `{
         "thunderdome.WikiPageSummary": {
             "type": "object",
             "properties": {
+                "approvalChanged": {
+                    "type": "boolean"
+                },
+                "approvalStatus": {
+                    "description": "ApprovalStatus is where the page is in being signed off, empty when it has no reviewers, and ApprovalChanged\nwhether it was changed since it was approved",
+                    "type": "string"
+                },
                 "childrenSort": {
                     "description": "ChildrenSort is how the pages under this one are ordered, and ShowChildren whether they are listed below it",
                     "type": "string"

@@ -89,8 +89,10 @@ type WikiSearchParams struct {
 	// ChangedFrom and ChangedTo are the first and last day a page was saved in, either may be empty
 	ChangedFrom string
 	ChangedTo   string
-	Limit       int
-	Offset      int
+	// ApprovalStatus narrows it to the pages in one state of sign off, empty for any
+	ApprovalStatus string
+	Limit          int
+	Offset         int
 }
 
 // WikiSearchMarkStart and WikiSearchMarkEnd surround the words found in a snippet, which no page text has

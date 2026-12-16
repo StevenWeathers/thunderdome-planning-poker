@@ -1097,6 +1097,46 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.projectReaderOnly(h)) },
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.projectAdminOnly(h)) })
 
+		// The service catalogs of an organization, department and team (on each of its paths). Everyone who can see the
+		// owner reads them and its admins change them, which needs a subscription where the instance asks for one, as
+		// using what a subscription made does not.
+		catalogRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
+			admin func(http.HandlerFunc) http.HandlerFunc, paid func(http.HandlerFunc) http.HandlerFunc,
+		) {
+			router.Handle("GET "+path, read(a.handleGetCatalogServices(pathName)))
+			router.Handle("POST "+path, paid(a.handleCatalogServiceCreate(pathName)))
+			router.Handle("GET "+path+"/{serviceId}", read(a.handleGetCatalogService(pathName)))
+			router.Handle("PUT "+path+"/{serviceId}", paid(a.handleCatalogServiceUpdate(pathName)))
+			router.Handle("DELETE "+path+"/{serviceId}", admin(a.handleCatalogServiceDelete(pathName)))
+			router.Handle("GET "+path+"/{serviceId}/candidates/{kind}", admin(a.handleGetCatalogCandidates(pathName)))
+			router.Handle("POST "+path+"/{serviceId}/related/{kind}", paid(a.handleCatalogRelatedAdd(pathName)))
+			router.Handle("DELETE "+path+"/{serviceId}/related/{kind}/{targetId}", admin(a.handleCatalogRelatedRemove(pathName)))
+		}
+		catalogRoutes(prefix+"/api/organizations/{orgId}/services", "orgId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(h))) })
+		catalogRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/services", "departmentId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc {
+				return a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(h)))
+			})
+		for _, teamPath := range []string{
+			"/api/teams/{teamId}",
+			"/api/organizations/{orgId}/teams/{teamId}",
+			"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+		} {
+			catalogRoutes(prefix+teamPath+"/services", "teamId",
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) },
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) },
+				func(h http.HandlerFunc) http.HandlerFunc {
+					return a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(h))))
+				})
+		}
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/services",
+			a.userOnly(a.projectReaderOnly(a.handleGetProjectCatalogServices())))
+
 		// Work item types, statuses and priorities
 		orgPath := prefix + "/api/organizations/{orgId}"
 		deptPath := orgPath + "/departments/{departmentId}"
@@ -1218,6 +1258,11 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/automation", projectUser(a.handleGetProjectAutomation()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/automation", projectAdmin(a.handleSetProjectAutomation()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/requirement-approval", projectAdmin(a.handleSetRequirementApproval()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/approval", projectUser(a.handleGetItemApproval()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/approval", projectUser(a.handleItemApprovalSet()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/approval/request", projectUser(a.handleItemApprovalRequest()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/items/{itemId}/approval/decision", projectUser(a.handleItemApprovalDecide()))
 		// saved views are the person's own, so viewers keep theirs as they follow items
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleGetItemViews())))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/item-views", a.userOnly(a.projectReaderOnly(a.handleItemViewCreate())))
@@ -1289,6 +1334,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/timesheet", projectUser(a.handleGetProjectTimesheet()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-sprint", projectUser(a.guardDrag(a.handleProjectItemSprint())))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability", projectUser(a.handleGetProjectTraceability()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability/export", projectUser(a.handleProjectTraceabilityExport()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", projectUser(a.handleGetProjectItemWatch()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(true))))
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/items/{itemId}/watch", a.userOnly(a.projectReaderOnly(a.handleProjectItemWatch(false))))

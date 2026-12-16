@@ -19,7 +19,7 @@ const links = [
   { id: 'l2', relation: 'blockedBy', item: linked('core-7', 'p2', { archived: true }) },
 ];
 
-function setup({ data = links, readOnly = false, addError = '' } = {}) {
+function setup({ data = links, readOnly = false, addError = '', isRequirement = false } = {}) {
   const xfetch = vi.fn((url: string, config?: any) => {
     if (config?.method === 'POST' && addError) {
       return Promise.reject([new Error(), { json: () => Promise.resolve({ error: addError }) }]);
@@ -37,6 +37,7 @@ function setup({ data = links, readOnly = false, addError = '' } = {}) {
     projectId: 'p1',
     itemId: 'i1',
     readOnly,
+    isRequirement,
     onChange,
   });
 
@@ -99,6 +100,35 @@ describe('ItemLinks', () => {
     await userEvent.click(page.getByRole('option', { name: /CORE-9/ }));
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('These items are already linked.'));
+  });
+
+  it('offers work the links to requirements, and requirements the links to work', async () => {
+    setup({ data: [], isRequirement: false });
+    await userEvent.click(page.getByTestId('item-add-link'));
+    const work = page.getByRole('combobox', { name: 'Link type' });
+    await expect.element(work.getByRole('option', { name: 'Satisfies' })).toBeInTheDocument();
+    await expect.element(work.getByRole('option', { name: 'Verifies' })).toBeInTheDocument();
+    expect(work.getByRole('option', { name: 'Satisfied by' }).query()).toBeNull();
+  });
+
+  it('offers a requirement the work that satisfies it and the requirements it derives from', async () => {
+    setup({ data: [], isRequirement: true });
+    await userEvent.click(page.getByTestId('item-add-link'));
+    const requirement = page.getByRole('combobox', { name: 'Link type' });
+    await expect.element(requirement.getByRole('option', { name: 'Satisfied by' })).toBeInTheDocument();
+    await expect.element(requirement.getByRole('option', { name: 'Derived from' })).toBeInTheDocument();
+    expect(requirement.getByRole('option', { name: 'Satisfies' }).query()).toBeNull();
+  });
+
+  it('says when the items can not be linked that way', async () => {
+    const { notifications } = setup({ data: [], addError: 'ITEM_RELATION_INVALID' });
+
+    await userEvent.click(page.getByTestId('item-add-link'));
+    await userEvent.click(page.getByRole('option', { name: /CORE-9/ }));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(expect.stringContaining("can't be linked that way")),
+    );
   });
 
   it('removes a link', async () => {

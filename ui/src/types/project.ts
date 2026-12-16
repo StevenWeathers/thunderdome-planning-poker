@@ -37,6 +37,8 @@ export type ProjectFeature =
 
 export type ProjectMeta = {
   disabledFeatures?: ProjectFeature[];
+  /** whether the project asks for sign-off of its requirements */
+  requirementApproval?: boolean;
   role: string;
   canManage: boolean;
   /** whether the project gets what needs its owner to be subscribed, undefined from a server that does not say */

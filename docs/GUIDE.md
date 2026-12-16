@@ -66,6 +66,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Attachments](#attachments)
   - [Checklists](#checklists)
   - [Definition of done and ready](#definition-of-done-and-ready)
+  - [Requirements and traceability](#requirements-and-traceability)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -1721,6 +1722,32 @@ organization, department, team and project has one of its own. It is new and sti
   needs the right to change every page below it. Setting a restriction needs a subscription where the instance requires
   one, lifting one doesn't. Images and files are kept per wiki and are served by their unguessable address to anyone who
   can open the wiki, whichever page shows them.
+- **Sign-off** (premium) asks named people to approve a page before it is relied on, such as a runbook or a decision
+  record. Anyone who can change the page opens **Ask for sign-off** under its title, picks up to 20 **reviewers** from the
+  people who can open the wiki, and chooses whether **every reviewer** or **at least a number of them** must approve.
+  The page is a **Draft** until **Ask for review** is chosen, which notifies the reviewers (and emails them where it is
+  on) and makes it **In review**; **Ask again** nudges those who haven't decided on the version as it is now. A reviewer
+  who reads the page chooses **Approve**, or **Request changes** with a comment saying what is needed, on the version they
+  read: if it was saved since, the decision is refused and they read it again. The page is **Approved** once enough
+  reviewers approved, and **Changes requested** while any reviewer's request stands. The page's owner and creator, and
+  those watching it, are notified of each decision. The status shows on the page, in the page tree, and can be searched
+  from the wiki search **Filters**. Each decision is kept in the **Sign-off history** with who, when and which version.
+  A later edit takes decisions back, so a page that was approved is **In review** again and shows **Changed since
+  approval**; the **Edits that leave decisions standing** setting lets a save that changes the text by no more than that
+  many characters keep them, measured against the version each was made on (0 is any edit). Removing every reviewer ends
+  the sign-off but keeps its history. Setting reviewers, asking and deciding need a subscription where the instance
+  requires one, and reviewers who only have viewer access to the wiki can't decide. A project's webhooks can choose
+  `wiki.approval_requested` and `wiki.approval_decided`.
+
+  ![A page in review, with who has decided](img/wiki-approval-in-review.png)
+
+  ![Choosing reviewers and the rule](img/wiki-approval-reviewers.png)
+
+  ![A reviewer requesting changes with a comment](img/wiki-approval-decision.png)
+
+  ![A page changed since it was approved, with its history](img/wiki-approval-changed.png)
+
+  ![Searching the wiki for pages in review](img/wiki-approval-search.png)
 - Discuss a page in the comments below it, with replies, reactions and @mentions. Viewers read them. Writers edit and
   delete their own, and owner admins anyone's.
 - Star a page to list it under **Favorites** above the page tree. Favorites are your own, and viewers have them too.
@@ -2619,6 +2646,37 @@ dialog is open.
 Single keys can be turned off in your profile, as described under
 [keyboard shortcuts for Projects](#keyboard-shortcuts-for-projects).
 
+### Service catalog
+
+The **Service catalog** lists the services an organization, department or team runs, who owns them, what they depend on
+and the work and documents about them. It is under **Services** in the navigation of an organization or team (for a
+department, on its page), and each project lists the services linked to it under **Services**. Reading is free.
+Creating and changing services needs a subscription, where subscriptions are turned on, as for a team's or
+organization's other premium features. Deleting and unlinking are always allowed.
+
+- Everyone in the organization, department or team can read its services. Its admins create, change and delete them,
+  and link what they relate to. A service belongs to one of them and is shared by its projects.
+- A service has a name, description, lifecycle (**Experimental**, **Production** or **Deprecated**), a tier from 1 (the
+  most critical) to 4, or none, labels, an owning team and up to 20 links to its repository, dashboard, on-call,
+  documentation or elsewhere. Links must be `http` or `https` addresses. A name is unique within the owner, ignoring
+  case. The owning team has to be a team of the owner: a team's own services can only be owned by that team, and a
+  department's or organization's by a team below it.
+- **Depends on** and **Used by** are set on the service that depends on another, among the owner's services, up to 50
+  of them. A service can't depend on itself. The service's page lists both sides and draws a graph, with the services
+  that use it on the left and those it depends on on the right. Selecting a service in the graph opens it.
+- **Projects**, **Runbooks and wiki pages**, **Work items** and **Releases** link a service to what concerns it. Choose
+  **Link**, search, and pick one. The choices are those within the owner that you can open, so a wiki page you can't
+  read, or a project you aren't in, isn't offered and isn't shown to others who can't open it either. A service can be
+  linked to 200 of each. Unlinking, or deleting the service, doesn't change what was linked.
+- Search the list by name or description, and filter by owning team, tier, lifecycle and label. **Without an owner**
+  lists the services no team owns.
+- A project's **Services** page lists the services linked to it. It only shows those of a team, department or
+  organization you are in, so a collaborator from outside doesn't see them.
+
+![Service catalog list with filters](img/service-catalog-list.png)
+
+![A service with its links, dependency graph and linked work](img/service-catalog-detail.png)
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see
@@ -2753,6 +2811,84 @@ items**.
   a rule answers 409 `ITEM_DEFINITION_UNMET:<kind>:<mode>:<count>`. Repeat it with the header `X-Definition-Override:
   true` to go past a warning, or a block as an admin of the project.
 
+### Requirements and traceability
+
+A **Requirement** is a work item type for a need the work is built to satisfy. It is free, and every project has it
+along with the other types. Make one like any work item, choosing the type **Requirement**.
+
+![Creating a requirement, which starts as a draft](img/requirements-create.png)
+
+- A requirement is numbered with its own prefix, `REQ-1`, `REQ-2` and so on, in place of the project's key. The numbers
+  are the project's, so they are never reused. A new requirement starts as a **Draft**.
+- Requirements have their own statuses: **Draft**, **Approved**, **Implemented** and **Verified**. They are offered to
+  every work item like other statuses, so an organization, department or team can hide the ones it doesn't want, or
+  limit where each can lead with a workflow. Comments, history, attachments, custom fields, labels and search work as
+  they do for other items.
+- On a requirement, **Add link** also offers **Satisfied by** and **Verified by** for the work that builds it and the
+  work that proves it is met, and **Derived from** and **Parent of** for other requirements. On other work items it
+  offers **Satisfies** and **Verifies**. Only work is linked to a requirement this way, and only a requirement derives
+  from another requirement. Everything else about [links](#links) applies, including one link between two items.
+
+  ![The links of a requirement](img/requirements-item.png)
+
+- A wiki page is linked to a requirement from the page, as it is to any work item.
+
+**Traceability** is a page of the project, next to **Reports** and shown when reports are on. It finds the gaps:
+
+![The traceability page, with coverage by release](img/requirements-traceability.png)
+
+![Requirements that nothing satisfies](img/requirements-gaps.png)
+
+- **No work**: requirements nothing satisfies.
+- **Work not done**: requirements whose work is not all done. Work that was not delivered, such as **Canceled**, and
+  archived work are left out.
+- **Work without a requirement**: active work of the standard level that neither satisfies nor verifies a requirement. Epics and sub-tasks
+  are left out. The first 500 are listed.
+- A requirement's **progress** is the share of its work that is done. A requirement that others derive from counts the
+  work of those too. It is **verified** when done work verifies it.
+- **Coverage** counts the requirements, those with work, those whose work is all done, and those verified. It is also
+  given for each release, by the release a requirement is in, and **All releases** can be narrowed to one release or
+  to requirements in none.
+- **Export CSV** downloads the report for the release chosen: a row for each requirement, then one for each piece of
+  work without a requirement.
+- Work in a project you can't open counts as work, but only its key is shown, and it is not counted as done.
+- Requirements are in the [project export](#export-a-project) with the other work items and their links, and in the
+  work item export as items of the type **Requirement**.
+- Through the API, `GET /api/projects/{projectId}/traceability` and `GET .../traceability/export`, each with the
+  optional `releaseId` (a release ID, or `none`). Links take the relations `satisfies`, `satisfiedBy`, `verifies`,
+  `verifiedBy`, `derivedFrom` and `parentOf`.
+- **Sign-off** (premium) asks named people to approve a requirement before it is built, in the way a [wiki page](#wiki)
+  is signed off. A project admin turns it on under **Settings** > **Work items** > **Requirement sign-off**, which is
+  off for a new project. Then a requirement shows **Sign-off** under its details, where anyone who can change it picks
+  up to 20 **reviewers**, whether **every reviewer** or **at least** a number of them must approve, and how many
+  characters of the title and description an edit may change without taking decisions back. **Ask for review** notifies
+  the reviewers, and each approves or requests changes, with a comment which requesting changes needs, on the version
+  they read.
+- An edit to a requirement's title or description is a new version. Decisions made on an earlier one no longer count,
+  unless the edit stayed within the tolerance, the requirement shows **Changed since approval** and the reviewers are
+  asked again. Other changes, such as its status or assignee, don't. Each decision is kept in the **Sign-off history**
+  with who, when and which version.
+- The status (**Draft**, **In review**, **Approved** or **Changes requested**) shows beside the requirement in lists,
+  boards, tables and the traceability report, and the work item filters narrow to one of them. A requirement without
+  reviewers has none. The reviewers are told when asked, and the requirement's reporter, creator and watchers when a
+  decision is made, in the app and by email, and project webhooks can choose `item.approval_requested` and
+  `item.approval_decided`. Setting reviewers, asking and deciding need a subscription where the instance requires
+  one. Turning the setting off keeps what was decided.
+- Through the API, `GET` and `PUT /api/projects/{projectId}/items/{itemId}/approval`, `POST .../approval/request`,
+  `POST .../approval/decision`, `PUT /api/projects/{projectId}/requirement-approval`, and the `approval` filter
+  (`draft`, `in_review`, `approved` or `changes_requested`) of the work item list. The decisions and reviewers are in
+  the [project export](#export-a-project), and the status in the work item export.
+
+  ![Turning on requirement sign-off in the project settings](img/requirement-approval-setting.png)
+
+  ![Choosing the reviewers of a requirement](img/requirement-approval-reviewers.png)
+
+  ![A requirement with changes requested, and its history](img/requirement-approval-decisions.png)
+
+  ![A requirement changed since it was approved](img/requirement-approval-changed.png)
+
+  ![The work items narrowed to requirements in review](img/requirement-approval-filter.png)
+
 ### Web links
 
 A work item has a **Web links** section for pages that are useful for it, such as a design, a document or a pull request.
@@ -2839,6 +2975,8 @@ enters the address (http or https) and ticks the events to send. The signing sec
 | `wiki.page_moved` | A wiki page is moved or reordered in its wiki |
 | `wiki.page_deleted` | A wiki page is deleted, or moved out to another wiki |
 | `wiki.page_restored` | A deleted wiki page is restored |
+| `wiki.approval_requested` | A wiki page's reviewers are asked to sign it off |
+| `wiki.approval_decided` | A reviewer approves a wiki page or asks for changes. The event has an `approval` with the `decision`, `comment` and `version`, and the page's `approvalStatus` |
 
 Importing work items sends nothing.
 

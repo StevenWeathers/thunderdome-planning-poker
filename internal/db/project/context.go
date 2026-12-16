@@ -52,6 +52,12 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 	if err != nil {
 		return nil, err
 	}
+	var requirementApproval bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT requirement_approval FROM thunderdome.project WHERE id = $1`, projectID,
+	).Scan(&requirementApproval); err != nil {
+		return nil, fmt.Errorf("get project requirement approval error: %w", err)
+	}
 
 	orgAdmin := organizationRole.String == thunderdome.AdminUserType
 	departmentAdmin := orgAdmin || departmentRole.String == thunderdome.AdminUserType
@@ -69,13 +75,14 @@ func (s *Service) GetProjectContext(ctx context.Context, projectID string, userI
 
 	return &thunderdome.ProjectContext{
 		// only a team's admins can come from the team itself
-		CanManage:        orgAdmin || departmentRole.String == thunderdome.AdminUserType || (teamID.Valid && teamAdmin),
-		IsDirectMember:   isDirectMember,
-		Organization:     owner(organizationID, organizationName, organizationColor, organizationLogo, organizationRole.Valid),
-		Department:       owner(departmentID, departmentName, departmentColor, departmentLogo, orgAdmin || departmentRole.Valid),
-		Team:             owner(teamID, teamName, teamColor, teamLogo, departmentAdmin || teamRole.Valid),
-		DisabledFeatures: disabled,
-		ArchivedAt:       archivedAt,
-		ArchivedByName:   archivedByName,
+		CanManage:           orgAdmin || departmentRole.String == thunderdome.AdminUserType || (teamID.Valid && teamAdmin),
+		IsDirectMember:      isDirectMember,
+		Organization:        owner(organizationID, organizationName, organizationColor, organizationLogo, organizationRole.Valid),
+		Department:          owner(departmentID, departmentName, departmentColor, departmentLogo, orgAdmin || departmentRole.Valid),
+		Team:                owner(teamID, teamName, teamColor, teamLogo, departmentAdmin || teamRole.Valid),
+		DisabledFeatures:    disabled,
+		RequirementApproval: requirementApproval,
+		ArchivedAt:          archivedAt,
+		ArchivedByName:      archivedByName,
 	}, nil
 }

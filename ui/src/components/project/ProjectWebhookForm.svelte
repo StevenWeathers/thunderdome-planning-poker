@@ -50,6 +50,10 @@
     'wiki.page_moved': () => $LL.projectWebhookEventWikiPageMoved(),
     'wiki.page_deleted': () => $LL.projectWebhookEventWikiPageDeleted(),
     'wiki.page_restored': () => $LL.projectWebhookEventWikiPageRestored(),
+    'item.approval_requested': () => $LL.projectWebhookEventItemApprovalRequested(),
+    'item.approval_decided': () => $LL.projectWebhookEventItemApprovalDecided(),
+    'wiki.approval_requested': () => $LL.projectWebhookEventWikiApprovalRequested(),
+    'wiki.approval_decided': () => $LL.projectWebhookEventWikiApprovalDecided(),
   };
 
   async function failed(error: unknown) {

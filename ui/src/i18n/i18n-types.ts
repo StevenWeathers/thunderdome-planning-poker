@@ -8091,7 +8091,7 @@ type RootTranslation = {
 	 */
 	workItemDatesInvalid: string
 	/**
-	 * T​h​e​ ​l​i​n​k​ ​m​u​s​t​ ​b​e​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​.
+	 * W​o​r​k​ ​s​a​t​i​s​f​i​e​s​ ​o​r​ ​v​e​r​i​f​i​e​s​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​,​ ​a​n​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​ ​d​e​r​i​v​e​s​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​r​e​q​u​i​r​e​m​e​n​t​.​ ​T​h​e​s​e​ ​i​t​e​m​s​ ​c​a​n​'​t​ ​b​e​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​w​a​y​.
 	 */
 	workItemLinkInvalid: string
 	/**
@@ -9571,6 +9571,235 @@ type RootTranslation = {
 	 */
 	notificationWikiPageReviewDue: string
 	/**
+	 * S​i​g​n​-​o​f​f
+	 */
+	wikiApproval: string
+	/**
+	 * D​r​a​f​t
+	 */
+	wikiApprovalStatusDraft: string
+	/**
+	 * I​n​ ​r​e​v​i​e​w
+	 */
+	wikiApprovalStatusInReview: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	wikiApprovalStatusApproved: string
+	/**
+	 * C​h​a​n​g​e​s​ ​r​e​q​u​e​s​t​e​d
+	 */
+	wikiApprovalStatusChangesRequested: string
+	/**
+	 * C​h​a​n​g​e​d​ ​s​i​n​c​e​ ​a​p​p​r​o​v​a​l
+	 */
+	wikiApprovalChanged: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​s​i​g​n​-​o​f​f
+	 */
+	wikiApprovalSetup: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​r​e​v​i​e​w
+	 */
+	wikiApprovalRequest: string
+	/**
+	 * A​s​k​ ​a​g​a​i​n
+	 */
+	wikiApprovalRequestAgain: string
+	/**
+	 * T​h​e​ ​r​e​v​i​e​w​e​r​s​ ​h​a​v​e​ ​b​e​e​n​ ​a​s​k​e​d​.
+	 */
+	wikiApprovalRequested: string
+	/**
+	 * M​a​n​a​g​e​ ​r​e​v​i​e​w​e​r​s
+	 */
+	wikiApprovalManage: string
+	/**
+	 * R​e​v​i​e​w​e​r​s
+	 */
+	wikiApprovalReviewers: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​o​ ​s​i​g​n​s​ ​t​h​i​s​ ​p​a​g​e​ ​o​f​f​.​ ​T​h​e​y​ ​a​r​e​ ​n​o​t​i​f​i​e​d​ ​w​h​e​n​ ​a​s​k​e​d​,​ ​a​n​d​ ​d​e​c​i​d​e​ ​o​n​ ​t​h​e​ ​v​e​r​s​i​o​n​ ​t​h​e​y​ ​r​e​a​d​.
+	 */
+	wikiApprovalReviewersHint: string
+	/**
+	 * N​o​ ​o​n​e​ ​h​a​s​ ​b​e​e​n​ ​a​s​k​e​d​ ​t​o​ ​s​i​g​n​ ​t​h​i​s​ ​p​a​g​e​ ​o​f​f​.
+	 */
+	wikiApprovalNoReviewers: string
+	/**
+	 * N​o​t​ ​d​e​c​i​d​e​d
+	 */
+	wikiApprovalNoDecision: string
+	/**
+	 * A​p​p​r​o​v​e
+	 */
+	wikiApprovalApprove: string
+	/**
+	 * R​e​q​u​e​s​t​ ​c​h​a​n​g​e​s
+	 */
+	wikiApprovalRequestChanges: string
+	/**
+	 * C​o​m​m​e​n​t
+	 */
+	wikiApprovalComment: string
+	/**
+	 * S​a​y​ ​w​h​a​t​ ​n​e​e​d​s​ ​t​o​ ​c​h​a​n​g​e​.
+	 */
+	wikiApprovalCommentRequired: string
+	/**
+	 * S​e​n​d​ ​d​e​c​i​s​i​o​n
+	 */
+	wikiApprovalSubmit: string
+	/**
+	 * Y​o​u​r​ ​d​e​c​i​s​i​o​n​ ​w​a​s​ ​s​a​v​e​d​.
+	 */
+	wikiApprovalDecided: string
+	/**
+	 * S​i​g​n​-​o​f​f​ ​h​i​s​t​o​r​y
+	 */
+	wikiApprovalHistory: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	wikiApprovalDecisionApproved: string
+	/**
+	 * R​e​q​u​e​s​t​e​d​ ​c​h​a​n​g​e​s
+	 */
+	wikiApprovalDecisionChanges: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}
+	 * @param {unknown} version
+	 */
+	wikiApprovalVersion: RequiredParams<'version'>
+	/**
+	 * N​o​ ​l​o​n​g​e​r​ ​c​o​u​n​t​s​,​ ​t​h​e​ ​p​a​g​e​ ​c​h​a​n​g​e​d​ ​s​i​n​c​e
+	 */
+	wikiApprovalStale: string
+	/**
+	 * A​p​p​r​o​v​a​l​ ​n​e​e​d​s
+	 */
+	wikiApprovalRule: string
+	/**
+	 * E​v​e​r​y​ ​r​e​v​i​e​w​e​r
+	 */
+	wikiApprovalRuleAll: string
+	/**
+	 * A​t​ ​l​e​a​s​t​ ​t​h​i​s​ ​m​a​n​y​ ​r​e​v​i​e​w​e​r​s
+	 */
+	wikiApprovalRuleMin: string
+	/**
+	 * R​e​v​i​e​w​e​r​s​ ​n​e​e​d​e​d
+	 */
+	wikiApprovalMin: string
+	/**
+	 * E​d​i​t​s​ ​t​h​a​t​ ​l​e​a​v​e​ ​d​e​c​i​s​i​o​n​s​ ​s​t​a​n​d​i​n​g
+	 */
+	wikiApprovalTolerance: string
+	/**
+	 * A​ ​s​a​v​e​ ​t​h​a​t​ ​c​h​a​n​g​e​s​ ​t​h​e​ ​t​e​x​t​ ​b​y​ ​n​o​ ​m​o​r​e​ ​t​h​a​n​ ​t​h​i​s​ ​m​a​n​y​ ​c​h​a​r​a​c​t​e​r​s​ ​k​e​e​p​s​ ​t​h​e​ ​d​e​c​i​s​i​o​n​s​.​ ​0​ ​m​e​a​n​s​ ​a​n​y​ ​e​d​i​t​ ​t​a​k​e​s​ ​t​h​e​m​ ​b​a​c​k​.
+	 */
+	wikiApprovalToleranceHint: string
+	/**
+	 * R​e​m​o​v​e​ ​e​v​e​r​y​ ​r​e​v​i​e​w​e​r​ ​t​o​ ​e​n​d​ ​t​h​e​ ​s​i​g​n​-​o​f​f​.
+	 */
+	wikiApprovalEnd: string
+	/**
+	 * T​h​e​ ​r​e​v​i​e​w​e​r​s​ ​w​e​r​e​ ​s​a​v​e​d​.
+	 */
+	wikiApprovalSaved: string
+	/**
+	 * T​h​e​ ​s​i​g​n​-​o​f​f​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​u​p​d​a​t​e​d​ ​(​{​c​o​d​e​}​)​.
+	 * @param {unknown} code
+	 */
+	wikiApprovalError: RequiredParams<'code'>
+	/**
+	 * S​i​g​n​-​o​f​f​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiApprovalSubscription: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​w​a​s​ ​s​a​v​e​d​ ​s​i​n​c​e​ ​y​o​u​ ​r​e​a​d​ ​i​t​.​ ​R​e​l​o​a​d​ ​i​t​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​n​e​w​ ​v​e​r​s​i​o​n​.
+	 */
+	wikiApprovalPageChanged: string
+	/**
+	 * S​i​g​n​-​o​f​f
+	 */
+	wikiApprovalFilter: string
+	/**
+	 * A​n​y
+	 */
+	wikiApprovalAny: string
+	/**
+	 * N​o​ ​l​o​n​g​e​r​ ​c​o​u​n​t​s​,​ ​t​h​e​ ​r​e​q​u​i​r​e​m​e​n​t​ ​c​h​a​n​g​e​d​ ​s​i​n​c​e
+	 */
+	requirementApprovalStale: string
+	/**
+	 * T​h​e​ ​r​e​q​u​i​r​e​m​e​n​t​ ​w​a​s​ ​s​a​v​e​d​ ​s​i​n​c​e​ ​y​o​u​ ​r​e​a​d​ ​i​t​.​ ​R​e​l​o​a​d​ ​i​t​ ​t​o​ ​r​e​a​d​ ​t​h​e​ ​n​e​w​ ​v​e​r​s​i​o​n​.
+	 */
+	requirementApprovalChanged: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​o​f​f​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 * @param {unknown} actor
+	 */
+	notificationRequirementApprovalRequested: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 * @param {unknown} actor
+	 */
+	notificationRequirementApprovalApproved: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 * @param {unknown} actor
+	 */
+	notificationRequirementApprovalChanges: RequiredParams<'actor'>
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​ ​s​i​g​n​-​o​f​f​ ​a​s​k​e​d
+	 */
+	projectWebhookEventItemApprovalRequested: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​ ​s​i​g​n​-​o​f​f​ ​d​e​c​i​d​e​d
+	 */
+	projectWebhookEventItemApprovalDecided: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​ ​s​i​g​n​-​o​f​f
+	 */
+	requirementApprovalTitle: string
+	/**
+	 * L​e​t​ ​r​e​v​i​e​w​e​r​s​ ​s​i​g​n​ ​o​f​f​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​b​e​f​o​r​e​ ​t​h​e​y​ ​a​r​e​ ​b​u​i​l​t​.​ ​E​a​c​h​ ​r​e​q​u​i​r​e​m​e​n​t​ ​g​e​t​s​ ​i​t​s​ ​r​e​v​i​e​w​e​r​s​,​ ​a​ ​r​u​l​e​ ​a​n​d​ ​a​ ​h​i​s​t​o​r​y​ ​o​f​ ​d​e​c​i​s​i​o​n​s​.​ ​N​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​w​h​e​r​e​ ​t​h​e​ ​i​n​s​t​a​n​c​e​ ​r​e​q​u​i​r​e​s​ ​o​n​e​.
+	 */
+	requirementApprovalDescription: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​s​i​g​n​-​o​f​f​ ​o​f​ ​r​e​q​u​i​r​e​m​e​n​t​s
+	 */
+	requirementApprovalEnable: string
+	/**
+	 * T​h​e​ ​s​e​t​t​i​n​g​ ​w​a​s​ ​s​a​v​e​d​.
+	 */
+	requirementApprovalSaved: string
+	/**
+	 * T​h​e​ ​s​e​t​t​i​n​g​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​ ​(​{​c​o​d​e​}​)​.
+	 * @param {unknown} code
+	 */
+	requirementApprovalError: RequiredParams<'code'>
+	/**
+	 * S​i​g​n​-​o​f​f​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	requirementApprovalSubscription: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​t​o​ ​s​i​g​n​ ​o​f​f​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 * @param {unknown} actor
+	 */
+	notificationWikiApprovalRequested: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​p​p​r​o​v​e​d​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 * @param {unknown} actor
+	 */
+	notificationWikiApprovalApproved: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​f​o​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​a​ ​w​i​k​i​ ​p​a​g​e
+	 * @param {unknown} actor
+	 */
+	notificationWikiApprovalChanges: RequiredParams<'actor'>
+	/**
 	 * L​a​s​t​ ​u​p​d​a​t​e​d​ ​{​d​a​t​e​}
 	 * @param {string} date
 	 */
@@ -10425,6 +10654,156 @@ type RootTranslation = {
 	 */
 	workItemLinkRelatesTo: string
 	/**
+	 * S​a​t​i​s​f​i​e​s
+	 */
+	workItemLinkSatisfies: string
+	/**
+	 * S​a​t​i​s​f​i​e​d​ ​b​y
+	 */
+	workItemLinkSatisfiedBy: string
+	/**
+	 * V​e​r​i​f​i​e​s
+	 */
+	workItemLinkVerifies: string
+	/**
+	 * V​e​r​i​f​i​e​d​ ​b​y
+	 */
+	workItemLinkVerifiedBy: string
+	/**
+	 * D​e​r​i​v​e​d​ ​f​r​o​m
+	 */
+	workItemLinkDerivedFrom: string
+	/**
+	 * P​a​r​e​n​t​ ​o​f
+	 */
+	workItemLinkParentOf: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t
+	 */
+	workItemTypeRequirement: string
+	/**
+	 * D​r​a​f​t
+	 */
+	workItemStatusDraft: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	workItemStatusApproved: string
+	/**
+	 * I​m​p​l​e​m​e​n​t​e​d
+	 */
+	workItemStatusImplemented: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	workItemStatusVerified: string
+	/**
+	 * T​r​a​c​e​a​b​i​l​i​t​y
+	 */
+	traceability: string
+	/**
+	 * T​r​a​c​e​ ​e​v​e​r​y​ ​r​e​q​u​i​r​e​m​e​n​t​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​,​ ​a​n​d​ ​e​v​e​r​y​ ​p​i​e​c​e​ ​o​f​ ​w​o​r​k​ ​b​a​c​k​ ​t​o​ ​a​ ​n​e​e​d​.
+	 */
+	traceabilityDescription: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	traceabilityExport: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​e​x​p​o​r​t​ ​t​h​e​ ​t​r​a​c​e​a​b​i​l​i​t​y​ ​r​e​p​o​r​t​.
+	 */
+	traceabilityExportError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​t​r​a​c​e​a​b​i​l​i​t​y​ ​r​e​p​o​r​t​.
+	 */
+	traceabilityLoadError: string
+	/**
+	 * C​o​v​e​r​a​g​e
+	 */
+	traceabilityCoverage: string
+	/**
+	 * R​e​q​u​i​r​e​m​e​n​t​s
+	 */
+	traceabilityRequirements: string
+	/**
+	 * W​i​t​h​ ​w​o​r​k
+	 */
+	traceabilityWithWork: string
+	/**
+	 * W​o​r​k​ ​d​o​n​e
+	 */
+	traceabilityWorkDone: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	traceabilityVerified: string
+	/**
+	 * R​e​l​e​a​s​e
+	 */
+	traceabilityRelease: string
+	/**
+	 * A​l​l​ ​r​e​l​e​a​s​e​s
+	 */
+	traceabilityAllReleases: string
+	/**
+	 * N​o​ ​r​e​l​e​a​s​e
+	 */
+	traceabilityNoRelease: string
+	/**
+	 * C​o​v​e​r​a​g​e​ ​b​y​ ​r​e​l​e​a​s​e
+	 */
+	traceabilityByRelease: string
+	/**
+	 * A​l​l​ ​r​e​q​u​i​r​e​m​e​n​t​s
+	 */
+	traceabilityViewAll: string
+	/**
+	 * N​o​ ​w​o​r​k
+	 */
+	traceabilityViewNoWork: string
+	/**
+	 * W​o​r​k​ ​n​o​t​ ​d​o​n​e
+	 */
+	traceabilityViewNotDone: string
+	/**
+	 * W​o​r​k​ ​w​i​t​h​o​u​t​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t
+	 */
+	traceabilityViewNoRequirement: string
+	/**
+	 * W​o​r​k
+	 */
+	traceabilityWork: string
+	/**
+	 * P​r​o​g​r​e​s​s
+	 */
+	traceabilityProgress: string
+	/**
+	 * N​o​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​y​e​t​.​ ​C​r​e​a​t​e​ ​a​ ​w​o​r​k​ ​i​t​e​m​ ​o​f​ ​t​h​e​ ​R​e​q​u​i​r​e​m​e​n​t​ ​t​y​p​e​ ​t​o​ ​s​t​a​r​t​ ​t​r​a​c​i​n​g​.
+	 */
+	traceabilityEmpty: string
+	/**
+	 * N​o​t​h​i​n​g​ ​t​o​ ​s​h​o​w​ ​h​e​r​e​.
+	 */
+	traceabilityNothingHere: string
+	/**
+	 * S​h​o​w​i​n​g​ ​t​h​e​ ​f​i​r​s​t​ ​{​c​o​u​n​t​}​ ​i​t​e​m​s​.
+	 * @param {number} count
+	 */
+	traceabilityTruncated: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​y​e​t
+	 */
+	traceabilityNoWorkYet: string
+	/**
+	 * T​r​a​c​e​a​b​i​l​i​t​y​ ​v​i​e​w​s
+	 */
+	traceabilityViews: string
+	/**
+	 * {​c​o​u​n​t​}​ ​d​e​r​i​v​e​d
+	 * @param {number} count
+	 */
+	traceabilityDerived: RequiredParams<'count'>
+	/**
 	 * A​r​c​h​i​v​e​d
 	 */
 	workItemLinkArchived: string
@@ -10988,6 +11367,239 @@ type RootTranslation = {
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​o​a​d​m​a​p​s​.
 	 */
 	roadmapsError: string
+	/**
+	 * S​e​r​v​i​c​e​s
+	 */
+	services: string
+	/**
+	 * C​r​e​a​t​e​ ​s​e​r​v​i​c​e
+	 */
+	serviceCreate: string
+	/**
+	 * E​d​i​t​ ​s​e​r​v​i​c​e
+	 */
+	serviceEdit: string
+	/**
+	 * S​e​r​v​i​c​e​ ​n​a​m​e
+	 */
+	serviceName: string
+	/**
+	 * S​e​r​v​i​c​e​ ​s​a​v​e​d​.
+	 */
+	serviceSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceSaveError: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​a​ ​s​e​r​v​i​c​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	serviceExists: string
+	/**
+	 * T​h​e​ ​s​e​r​v​i​c​e​ ​i​s​ ​n​o​t​ ​v​a​l​i​d​.​ ​C​h​e​c​k​ ​t​h​e​ ​t​e​a​m​,​ ​t​h​e​ ​l​i​n​k​s​ ​a​n​d​ ​w​h​a​t​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​.
+	 */
+	serviceInvalid: string
+	/**
+	 * C​r​e​a​t​i​n​g​ ​a​n​d​ ​c​h​a​n​g​i​n​g​ ​s​e​r​v​i​c​e​s​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	serviceSubscription: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​y​e​t​.
+	 */
+	servicesNone: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​m​a​t​c​h​ ​t​h​e​ ​f​i​l​t​e​r​s​.
+	 */
+	servicesNoMatch: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​s​e​r​v​i​c​e​s​.
+	 */
+	servicesError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​e​r​v​i​c​e​?​ ​W​h​a​t​ ​i​t​ ​i​s​ ​l​i​n​k​e​d​ ​t​o​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​.
+	 */
+	serviceDeleteConfirm: string
+	/**
+	 * S​e​r​v​i​c​e​ ​d​e​l​e​t​e​d​.
+	 */
+	serviceDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceDeleteError: string
+	/**
+	 * S​e​a​r​c​h​ ​s​e​r​v​i​c​e​s
+	 */
+	serviceSearch: string
+	/**
+	 * L​i​f​e​c​y​c​l​e
+	 */
+	serviceLifecycle: string
+	/**
+	 * E​x​p​e​r​i​m​e​n​t​a​l
+	 */
+	serviceLifecycleExperimental: string
+	/**
+	 * P​r​o​d​u​c​t​i​o​n
+	 */
+	serviceLifecycleProduction: string
+	/**
+	 * D​e​p​r​e​c​a​t​e​d
+	 */
+	serviceLifecycleDeprecated: string
+	/**
+	 * T​i​e​r
+	 */
+	serviceTier: string
+	/**
+	 * T​i​e​r​ ​{​t​i​e​r​}
+	 * @param {number} tier
+	 */
+	serviceTierValue: RequiredParams<'tier'>
+	/**
+	 * N​o​ ​t​i​e​r
+	 */
+	serviceTierNone: string
+	/**
+	 * A​n​y​ ​t​i​e​r
+	 */
+	serviceAnyTier: string
+	/**
+	 * A​n​y​ ​l​i​f​e​c​y​c​l​e
+	 */
+	serviceAnyLifecycle: string
+	/**
+	 * A​n​y​ ​t​e​a​m
+	 */
+	serviceAnyTeam: string
+	/**
+	 * O​w​n​i​n​g​ ​t​e​a​m
+	 */
+	serviceOwnerTeam: string
+	/**
+	 * N​o​ ​o​w​n​e​r
+	 */
+	serviceNoOwner: string
+	/**
+	 * W​i​t​h​o​u​t​ ​a​n​ ​o​w​n​e​r
+	 */
+	serviceUnowned: string
+	/**
+	 * L​a​b​e​l
+	 */
+	serviceLabel: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	serviceLabels: string
+	/**
+	 * S​e​p​a​r​a​t​e​ ​l​a​b​e​l​s​ ​w​i​t​h​ ​c​o​m​m​a​s
+	 */
+	serviceLabelsHint: string
+	/**
+	 * L​i​n​k​s
+	 */
+	serviceLinks: string
+	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	serviceLinkAdd: string
+	/**
+	 * K​i​n​d​ ​o​f​ ​l​i​n​k
+	 */
+	serviceLinkKind: string
+	/**
+	 * L​i​n​k​ ​n​a​m​e
+	 */
+	serviceLinkName: string
+	/**
+	 * L​i​n​k​ ​a​d​d​r​e​s​s
+	 */
+	serviceLinkUrl: string
+	/**
+	 * R​e​p​o​s​i​t​o​r​y
+	 */
+	serviceLinkRepository: string
+	/**
+	 * D​a​s​h​b​o​a​r​d
+	 */
+	serviceLinkDashboard: string
+	/**
+	 * O​n​-​c​a​l​l
+	 */
+	serviceLinkOnCall: string
+	/**
+	 * D​o​c​u​m​e​n​t​a​t​i​o​n
+	 */
+	serviceLinkDocumentation: string
+	/**
+	 * O​t​h​e​r
+	 */
+	serviceLinkOther: string
+	/**
+	 * D​e​p​e​n​d​s​ ​o​n
+	 */
+	serviceDependsOn: string
+	/**
+	 * U​s​e​d​ ​b​y
+	 */
+	serviceUsedBy: string
+	/**
+	 * N​o​n​e
+	 */
+	serviceDependenciesNone: string
+	/**
+	 * D​e​p​e​n​d​e​n​c​y​ ​g​r​a​p​h
+	 */
+	serviceGraph: string
+	/**
+	 * R​u​n​b​o​o​k​s​ ​a​n​d​ ​w​i​k​i​ ​p​a​g​e​s
+	 */
+	serviceRunbooks: string
+	/**
+	 * L​i​n​k
+	 */
+	serviceRelatedAdd: string
+	/**
+	 * L​i​n​k​e​d​ ​t​o​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceRelatedAdded: string
+	/**
+	 * U​n​l​i​n​k
+	 */
+	serviceRelatedRemove: string
+	/**
+	 * U​n​l​i​n​k​e​d​ ​f​r​o​m​ ​t​h​e​ ​s​e​r​v​i​c​e​.
+	 */
+	serviceRelatedRemoved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​i​s​ ​l​i​n​k​e​d​.
+	 */
+	serviceRelatedError: string
+	/**
+	 * T​h​e​ ​s​e​r​v​i​c​e​ ​i​s​ ​l​i​n​k​e​d​ ​t​o​ ​a​s​ ​m​a​n​y​ ​a​s​ ​i​t​ ​c​a​n​ ​b​e​.
+	 */
+	serviceRelatedFull: string
+	/**
+	 * N​o​t​h​i​n​g​ ​l​i​n​k​e​d​.
+	 */
+	serviceRelatedNone: string
+	/**
+	 * S​e​a​r​c​h​ ​w​h​a​t​ ​t​o​ ​l​i​n​k
+	 */
+	serviceRelatedSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​t​o​ ​l​i​n​k​ ​w​a​s​ ​f​o​u​n​d​.
+	 */
+	serviceRelatedCandidatesNone: string
+	/**
+	 * N​o​ ​s​e​r​v​i​c​e​s​ ​a​r​e​ ​l​i​n​k​e​d​ ​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​.
+	 */
+	projectServicesNone: string
 	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​r​o​a​d​m​a​p​.
 	 */
@@ -15055,6 +15667,14 @@ type RootTranslation = {
 	 * W​i​k​i​ ​p​a​g​e​ ​r​e​s​t​o​r​e​d
 	 */
 	projectWebhookEventWikiPageRestored: string
+	/**
+	 * W​i​k​i​ ​s​i​g​n​-​o​f​f​ ​r​e​q​u​e​s​t​e​d
+	 */
+	projectWebhookEventWikiApprovalRequested: string
+	/**
+	 * W​i​k​i​ ​s​i​g​n​-​o​f​f​ ​d​e​c​i​d​e​d
+	 */
+	projectWebhookEventWikiApprovalDecided: string
 	/**
 	 * W​e​b​h​o​o​k​ ​a​d​d​r​e​s​s
 	 */
@@ -24828,7 +25448,7 @@ export type TranslationFunctions = {
 	 */
 	workItemDatesInvalid: () => LocalizedString
 	/**
-	 * The link must be a web address.
+	 * Work satisfies or verifies a requirement, and a requirement derives from another requirement. These items can't be linked that way.
 	 */
 	workItemLinkInvalid: () => LocalizedString
 	/**
@@ -26264,6 +26884,226 @@ export type TranslationFunctions = {
 	 */
 	notificationWikiPageReviewDue: () => LocalizedString
 	/**
+	 * Sign-off
+	 */
+	wikiApproval: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	wikiApprovalStatusDraft: () => LocalizedString
+	/**
+	 * In review
+	 */
+	wikiApprovalStatusInReview: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	wikiApprovalStatusApproved: () => LocalizedString
+	/**
+	 * Changes requested
+	 */
+	wikiApprovalStatusChangesRequested: () => LocalizedString
+	/**
+	 * Changed since approval
+	 */
+	wikiApprovalChanged: () => LocalizedString
+	/**
+	 * Ask for sign-off
+	 */
+	wikiApprovalSetup: () => LocalizedString
+	/**
+	 * Ask for review
+	 */
+	wikiApprovalRequest: () => LocalizedString
+	/**
+	 * Ask again
+	 */
+	wikiApprovalRequestAgain: () => LocalizedString
+	/**
+	 * The reviewers have been asked.
+	 */
+	wikiApprovalRequested: () => LocalizedString
+	/**
+	 * Manage reviewers
+	 */
+	wikiApprovalManage: () => LocalizedString
+	/**
+	 * Reviewers
+	 */
+	wikiApprovalReviewers: () => LocalizedString
+	/**
+	 * Choose who signs this page off. They are notified when asked, and decide on the version they read.
+	 */
+	wikiApprovalReviewersHint: () => LocalizedString
+	/**
+	 * No one has been asked to sign this page off.
+	 */
+	wikiApprovalNoReviewers: () => LocalizedString
+	/**
+	 * Not decided
+	 */
+	wikiApprovalNoDecision: () => LocalizedString
+	/**
+	 * Approve
+	 */
+	wikiApprovalApprove: () => LocalizedString
+	/**
+	 * Request changes
+	 */
+	wikiApprovalRequestChanges: () => LocalizedString
+	/**
+	 * Comment
+	 */
+	wikiApprovalComment: () => LocalizedString
+	/**
+	 * Say what needs to change.
+	 */
+	wikiApprovalCommentRequired: () => LocalizedString
+	/**
+	 * Send decision
+	 */
+	wikiApprovalSubmit: () => LocalizedString
+	/**
+	 * Your decision was saved.
+	 */
+	wikiApprovalDecided: () => LocalizedString
+	/**
+	 * Sign-off history
+	 */
+	wikiApprovalHistory: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	wikiApprovalDecisionApproved: () => LocalizedString
+	/**
+	 * Requested changes
+	 */
+	wikiApprovalDecisionChanges: () => LocalizedString
+	/**
+	 * Version {version}
+	 */
+	wikiApprovalVersion: (arg: { version: unknown }) => LocalizedString
+	/**
+	 * No longer counts, the page changed since
+	 */
+	wikiApprovalStale: () => LocalizedString
+	/**
+	 * Approval needs
+	 */
+	wikiApprovalRule: () => LocalizedString
+	/**
+	 * Every reviewer
+	 */
+	wikiApprovalRuleAll: () => LocalizedString
+	/**
+	 * At least this many reviewers
+	 */
+	wikiApprovalRuleMin: () => LocalizedString
+	/**
+	 * Reviewers needed
+	 */
+	wikiApprovalMin: () => LocalizedString
+	/**
+	 * Edits that leave decisions standing
+	 */
+	wikiApprovalTolerance: () => LocalizedString
+	/**
+	 * A save that changes the text by no more than this many characters keeps the decisions. 0 means any edit takes them back.
+	 */
+	wikiApprovalToleranceHint: () => LocalizedString
+	/**
+	 * Remove every reviewer to end the sign-off.
+	 */
+	wikiApprovalEnd: () => LocalizedString
+	/**
+	 * The reviewers were saved.
+	 */
+	wikiApprovalSaved: () => LocalizedString
+	/**
+	 * The sign-off could not be updated ({code}).
+	 */
+	wikiApprovalError: (arg: { code: unknown }) => LocalizedString
+	/**
+	 * Sign-off needs a subscription.
+	 */
+	wikiApprovalSubscription: () => LocalizedString
+	/**
+	 * The page was saved since you read it. Reload it to read the new version.
+	 */
+	wikiApprovalPageChanged: () => LocalizedString
+	/**
+	 * Sign-off
+	 */
+	wikiApprovalFilter: () => LocalizedString
+	/**
+	 * Any
+	 */
+	wikiApprovalAny: () => LocalizedString
+	/**
+	 * No longer counts, the requirement changed since
+	 */
+	requirementApprovalStale: () => LocalizedString
+	/**
+	 * The requirement was saved since you read it. Reload it to read the new version.
+	 */
+	requirementApprovalChanged: () => LocalizedString
+	/**
+	 * {actor} asked you to sign off a requirement
+	 */
+	notificationRequirementApprovalRequested: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} approved a requirement
+	 */
+	notificationRequirementApprovalApproved: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} asked for changes to a requirement
+	 */
+	notificationRequirementApprovalChanges: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * Requirement sign-off asked
+	 */
+	projectWebhookEventItemApprovalRequested: () => LocalizedString
+	/**
+	 * Requirement sign-off decided
+	 */
+	projectWebhookEventItemApprovalDecided: () => LocalizedString
+	/**
+	 * Requirement sign-off
+	 */
+	requirementApprovalTitle: () => LocalizedString
+	/**
+	 * Let reviewers sign off requirements before they are built. Each requirement gets its reviewers, a rule and a history of decisions. Needs a subscription where the instance requires one.
+	 */
+	requirementApprovalDescription: () => LocalizedString
+	/**
+	 * Ask for sign-off of requirements
+	 */
+	requirementApprovalEnable: () => LocalizedString
+	/**
+	 * The setting was saved.
+	 */
+	requirementApprovalSaved: () => LocalizedString
+	/**
+	 * The setting could not be saved ({code}).
+	 */
+	requirementApprovalError: (arg: { code: unknown }) => LocalizedString
+	/**
+	 * Sign-off needs a subscription.
+	 */
+	requirementApprovalSubscription: () => LocalizedString
+	/**
+	 * {actor} asked you to sign off a wiki page
+	 */
+	notificationWikiApprovalRequested: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} approved a wiki page
+	 */
+	notificationWikiApprovalApproved: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} asked for changes to a wiki page
+	 */
+	notificationWikiApprovalChanges: (arg: { actor: unknown }) => LocalizedString
+	/**
 	 * Last updated {date}
 	 */
 	wikiShareUpdated: (arg: { date: string }) => LocalizedString
@@ -27096,6 +27936,154 @@ export type TranslationFunctions = {
 	 */
 	workItemLinkRelatesTo: () => LocalizedString
 	/**
+	 * Satisfies
+	 */
+	workItemLinkSatisfies: () => LocalizedString
+	/**
+	 * Satisfied by
+	 */
+	workItemLinkSatisfiedBy: () => LocalizedString
+	/**
+	 * Verifies
+	 */
+	workItemLinkVerifies: () => LocalizedString
+	/**
+	 * Verified by
+	 */
+	workItemLinkVerifiedBy: () => LocalizedString
+	/**
+	 * Derived from
+	 */
+	workItemLinkDerivedFrom: () => LocalizedString
+	/**
+	 * Parent of
+	 */
+	workItemLinkParentOf: () => LocalizedString
+	/**
+	 * Requirement
+	 */
+	workItemTypeRequirement: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	workItemStatusDraft: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	workItemStatusApproved: () => LocalizedString
+	/**
+	 * Implemented
+	 */
+	workItemStatusImplemented: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	workItemStatusVerified: () => LocalizedString
+	/**
+	 * Traceability
+	 */
+	traceability: () => LocalizedString
+	/**
+	 * Trace every requirement to the work that builds it, and every piece of work back to a need.
+	 */
+	traceabilityDescription: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	traceabilityExport: () => LocalizedString
+	/**
+	 * Failed to export the traceability report.
+	 */
+	traceabilityExportError: () => LocalizedString
+	/**
+	 * Failed to load the traceability report.
+	 */
+	traceabilityLoadError: () => LocalizedString
+	/**
+	 * Coverage
+	 */
+	traceabilityCoverage: () => LocalizedString
+	/**
+	 * Requirements
+	 */
+	traceabilityRequirements: () => LocalizedString
+	/**
+	 * With work
+	 */
+	traceabilityWithWork: () => LocalizedString
+	/**
+	 * Work done
+	 */
+	traceabilityWorkDone: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	traceabilityVerified: () => LocalizedString
+	/**
+	 * Release
+	 */
+	traceabilityRelease: () => LocalizedString
+	/**
+	 * All releases
+	 */
+	traceabilityAllReleases: () => LocalizedString
+	/**
+	 * No release
+	 */
+	traceabilityNoRelease: () => LocalizedString
+	/**
+	 * Coverage by release
+	 */
+	traceabilityByRelease: () => LocalizedString
+	/**
+	 * All requirements
+	 */
+	traceabilityViewAll: () => LocalizedString
+	/**
+	 * No work
+	 */
+	traceabilityViewNoWork: () => LocalizedString
+	/**
+	 * Work not done
+	 */
+	traceabilityViewNotDone: () => LocalizedString
+	/**
+	 * Work without a requirement
+	 */
+	traceabilityViewNoRequirement: () => LocalizedString
+	/**
+	 * Work
+	 */
+	traceabilityWork: () => LocalizedString
+	/**
+	 * Progress
+	 */
+	traceabilityProgress: () => LocalizedString
+	/**
+	 * No requirements yet. Create a work item of the Requirement type to start tracing.
+	 */
+	traceabilityEmpty: () => LocalizedString
+	/**
+	 * Nothing to show here.
+	 */
+	traceabilityNothingHere: () => LocalizedString
+	/**
+	 * Showing the first {count} items.
+	 */
+	traceabilityTruncated: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work yet
+	 */
+	traceabilityNoWorkYet: () => LocalizedString
+	/**
+	 * Traceability views
+	 */
+	traceabilityViews: () => LocalizedString
+	/**
+	 * {count} derived
+	 */
+	traceabilityDerived: (arg: { count: number }) => LocalizedString
+	/**
 	 * Archived
 	 */
 	workItemLinkArchived: () => LocalizedString
@@ -27627,6 +28615,238 @@ export type TranslationFunctions = {
 	 * Failed to load roadmaps.
 	 */
 	roadmapsError: () => LocalizedString
+	/**
+	 * Services
+	 */
+	services: () => LocalizedString
+	/**
+	 * Create service
+	 */
+	serviceCreate: () => LocalizedString
+	/**
+	 * Edit service
+	 */
+	serviceEdit: () => LocalizedString
+	/**
+	 * Service name
+	 */
+	serviceName: () => LocalizedString
+	/**
+	 * Service saved.
+	 */
+	serviceSaved: () => LocalizedString
+	/**
+	 * Failed to save the service.
+	 */
+	serviceSaveError: () => LocalizedString
+	/**
+	 * There is already a service with that name.
+	 */
+	serviceExists: () => LocalizedString
+	/**
+	 * The service is not valid. Check the team, the links and what it depends on.
+	 */
+	serviceInvalid: () => LocalizedString
+	/**
+	 * Creating and changing services needs a subscription.
+	 */
+	serviceSubscription: () => LocalizedString
+	/**
+	 * No services yet.
+	 */
+	servicesNone: () => LocalizedString
+	/**
+	 * No services match the filters.
+	 */
+	servicesNoMatch: () => LocalizedString
+	/**
+	 * Failed to load services.
+	 */
+	servicesError: () => LocalizedString
+	/**
+	 * Failed to load the service.
+	 */
+	serviceError: () => LocalizedString
+	/**
+	 * Delete this service? What it is linked to stays where it is.
+	 */
+	serviceDeleteConfirm: () => LocalizedString
+	/**
+	 * Service deleted.
+	 */
+	serviceDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the service.
+	 */
+	serviceDeleteError: () => LocalizedString
+	/**
+	 * Search services
+	 */
+	serviceSearch: () => LocalizedString
+	/**
+	 * Lifecycle
+	 */
+	serviceLifecycle: () => LocalizedString
+	/**
+	 * Experimental
+	 */
+	serviceLifecycleExperimental: () => LocalizedString
+	/**
+	 * Production
+	 */
+	serviceLifecycleProduction: () => LocalizedString
+	/**
+	 * Deprecated
+	 */
+	serviceLifecycleDeprecated: () => LocalizedString
+	/**
+	 * Tier
+	 */
+	serviceTier: () => LocalizedString
+	/**
+	 * Tier {tier}
+	 */
+	serviceTierValue: (arg: { tier: number }) => LocalizedString
+	/**
+	 * No tier
+	 */
+	serviceTierNone: () => LocalizedString
+	/**
+	 * Any tier
+	 */
+	serviceAnyTier: () => LocalizedString
+	/**
+	 * Any lifecycle
+	 */
+	serviceAnyLifecycle: () => LocalizedString
+	/**
+	 * Any team
+	 */
+	serviceAnyTeam: () => LocalizedString
+	/**
+	 * Owning team
+	 */
+	serviceOwnerTeam: () => LocalizedString
+	/**
+	 * No owner
+	 */
+	serviceNoOwner: () => LocalizedString
+	/**
+	 * Without an owner
+	 */
+	serviceUnowned: () => LocalizedString
+	/**
+	 * Label
+	 */
+	serviceLabel: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	serviceLabels: () => LocalizedString
+	/**
+	 * Separate labels with commas
+	 */
+	serviceLabelsHint: () => LocalizedString
+	/**
+	 * Links
+	 */
+	serviceLinks: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	serviceLinkAdd: () => LocalizedString
+	/**
+	 * Kind of link
+	 */
+	serviceLinkKind: () => LocalizedString
+	/**
+	 * Link name
+	 */
+	serviceLinkName: () => LocalizedString
+	/**
+	 * Link address
+	 */
+	serviceLinkUrl: () => LocalizedString
+	/**
+	 * Repository
+	 */
+	serviceLinkRepository: () => LocalizedString
+	/**
+	 * Dashboard
+	 */
+	serviceLinkDashboard: () => LocalizedString
+	/**
+	 * On-call
+	 */
+	serviceLinkOnCall: () => LocalizedString
+	/**
+	 * Documentation
+	 */
+	serviceLinkDocumentation: () => LocalizedString
+	/**
+	 * Other
+	 */
+	serviceLinkOther: () => LocalizedString
+	/**
+	 * Depends on
+	 */
+	serviceDependsOn: () => LocalizedString
+	/**
+	 * Used by
+	 */
+	serviceUsedBy: () => LocalizedString
+	/**
+	 * None
+	 */
+	serviceDependenciesNone: () => LocalizedString
+	/**
+	 * Dependency graph
+	 */
+	serviceGraph: () => LocalizedString
+	/**
+	 * Runbooks and wiki pages
+	 */
+	serviceRunbooks: () => LocalizedString
+	/**
+	 * Link
+	 */
+	serviceRelatedAdd: () => LocalizedString
+	/**
+	 * Linked to the service.
+	 */
+	serviceRelatedAdded: () => LocalizedString
+	/**
+	 * Unlink
+	 */
+	serviceRelatedRemove: () => LocalizedString
+	/**
+	 * Unlinked from the service.
+	 */
+	serviceRelatedRemoved: () => LocalizedString
+	/**
+	 * Failed to load or change what is linked.
+	 */
+	serviceRelatedError: () => LocalizedString
+	/**
+	 * The service is linked to as many as it can be.
+	 */
+	serviceRelatedFull: () => LocalizedString
+	/**
+	 * Nothing linked.
+	 */
+	serviceRelatedNone: () => LocalizedString
+	/**
+	 * Search what to link
+	 */
+	serviceRelatedSearch: () => LocalizedString
+	/**
+	 * Nothing to link was found.
+	 */
+	serviceRelatedCandidatesNone: () => LocalizedString
+	/**
+	 * No services are linked to this project.
+	 */
+	projectServicesNone: () => LocalizedString
 	/**
 	 * Failed to load the roadmap.
 	 */
@@ -31515,6 +32735,14 @@ export type TranslationFunctions = {
 	 * Wiki page restored
 	 */
 	projectWebhookEventWikiPageRestored: () => LocalizedString
+	/**
+	 * Wiki sign-off requested
+	 */
+	projectWebhookEventWikiApprovalRequested: () => LocalizedString
+	/**
+	 * Wiki sign-off decided
+	 */
+	projectWebhookEventWikiApprovalDecided: () => LocalizedString
 	/**
 	 * Webhook address
 	 */

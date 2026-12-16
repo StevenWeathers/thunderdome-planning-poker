@@ -27,6 +27,8 @@ type FixedFilterValues = {
   archived: string;
   /** 'true' lists only the flagged items */
   flagged: string;
+  /** lists the requirements in this state of sign-off: draft, in_review, approved or changes_requested */
+  approval: string;
 };
 
 /** the filters, and those of custom fields, by the field's name for them: what a text holds, a choice, true or false for a checkbox, and for a number or date one value or a range as 5..10, 5.. or ..10 */
@@ -47,6 +49,7 @@ export const emptyItemFilters = (): ItemFilterValues => ({
   sprintId: '',
   archived: '',
   flagged: '',
+  approval: '',
 });
 
 const filterNames = Object.keys(emptyItemFilters()) as ItemFilterName[];

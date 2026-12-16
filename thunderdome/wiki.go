@@ -109,6 +109,10 @@ type WikiPageSummary struct {
 	Restricted bool `json:"restricted"`
 	// ReadOnly is whether the reader may read the page but not change it, as it is restricted
 	ReadOnly bool `json:"readOnly"`
+	// ApprovalStatus is where the page is in being signed off, empty when it has no reviewers, and ApprovalChanged
+	// whether it was changed since it was approved
+	ApprovalStatus  string `json:"approvalStatus"`
+	ApprovalChanged bool   `json:"approvalChanged"`
 }
 
 // WikiPage is a page as it was last saved

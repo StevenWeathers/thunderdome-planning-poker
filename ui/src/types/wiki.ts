@@ -1,3 +1,43 @@
+/** where a page is in being signed off */
+export type WikiApprovalStatus = '' | 'draft' | 'in_review' | 'approved' | 'changes_requested';
+
+export type WikiApprovalDecisionKind = 'approved' | 'changes_requested';
+
+export type WikiApprovalReviewer = {
+  userId: string;
+  name: string;
+  /** what they last decided, empty when they haven't */
+  decision: WikiApprovalDecisionKind | '';
+  /** whether the page changed since by enough to need the decision again */
+  stale: boolean;
+};
+
+export type WikiApprovalDecision = {
+  id: string;
+  userId: string;
+  name: string;
+  version: number;
+  decision: WikiApprovalDecisionKind;
+  comment: string;
+  createdAt: string;
+  /** whether it still counts */
+  current: boolean;
+};
+
+export type WikiApproval = {
+  /** false for a requirement of a project that does not ask for sign-off, left out for a page */
+  enabled?: boolean;
+  status: WikiApprovalStatus;
+  rule: 'all' | 'min';
+  min: number;
+  tolerance: number;
+  requested: boolean;
+  changed: boolean;
+  version: number;
+  reviewers: WikiApprovalReviewer[];
+  history: WikiApprovalDecision[];
+};
+
 /** a page's place in the tree */
 export type WikiPageSummary = {
   id: string;
@@ -21,6 +61,10 @@ export type WikiPageSummary = {
   restricted?: boolean;
   /** whether the person can read the page but not change it, because of a restriction */
   readOnly?: boolean;
+  /** where the page is in being signed off, empty when it has no reviewers */
+  approvalStatus?: WikiApprovalStatus;
+  /** whether the page changed since it was approved */
+  approvalChanged?: boolean;
 };
 
 /** someone a restricted page lets in */

@@ -1,3 +1,4 @@
+import type { WikiApprovalStatus } from './wiki';
 export type ItemLookupKind = 'types' | 'statuses' | 'priorities';
 
 export type ItemCategory = 'todo' | 'in_progress' | 'done';
@@ -16,6 +17,8 @@ export type ItemLookup = {
   notDelivered?: boolean;
   /** a type's level: 0 epic, 1 standard, 2 sub-task */
   hierarchyLevel: number;
+  /** the type requirements are made with */
+  isRequirement?: boolean;
   isGlobal: boolean;
   inherited: boolean;
   /** hidden entries are not offered for new use */
@@ -60,7 +63,18 @@ export type ItemComment = {
   replies: ItemComment[];
 };
 
-export type ItemRelationType = 'blocks' | 'blockedBy' | 'duplicates' | 'duplicatedBy' | 'relatesTo';
+export type ItemRelationType =
+  | 'blocks'
+  | 'blockedBy'
+  | 'duplicates'
+  | 'duplicatedBy'
+  | 'relatesTo'
+  | 'satisfies'
+  | 'satisfiedBy'
+  | 'verifies'
+  | 'verifiedBy'
+  | 'derivedFrom'
+  | 'parentOf';
 
 /** the other end of a link, which may be in another project. Restricted ones only give their key */
 export type LinkedItem = {
@@ -220,6 +234,10 @@ export type WorkItem = {
   sprintName?: string;
   /** null when the item isn't flagged */
   flag?: ItemFlag | null;
+  /** where a requirement is in its sign-off, empty without reviewers */
+  approvalStatus?: WikiApprovalStatus;
+  /** whether the requirement changed since it was approved */
+  approvalChanged?: boolean;
   /** how many entries the item's checklist has, and how many are checked */
   checklistTotal?: number;
   checklistDone?: number;

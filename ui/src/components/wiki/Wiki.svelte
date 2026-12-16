@@ -18,6 +18,7 @@
   import WikiShare from './WikiShare.svelte';
   import WikiRestriction from './WikiRestriction.svelte';
   import WikiPageDetails from './WikiPageDetails.svelte';
+  import WikiApproval from './WikiApproval.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
   import { neighbour, treeOrder } from './treeOrder';
   import WikiMoveTo from './WikiMoveTo.svelte';
@@ -1542,6 +1543,19 @@
           </button>
         {/if}
       </div>
+      {#key page.id}
+        <WikiApproval
+          path="{pagesPath}/{page.id}/approval"
+          peoplePath="{apiPrefix}/wiki/mentionable"
+          version={page.version}
+          userId={$user.id ?? ''}
+          canManage={writable}
+          {xfetch}
+          {notifications}
+          onChange={loadPages}
+          onStale={() => loadPage(pageId)}
+        />
+      {/key}
       <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
         {$LL.wikiSavedBy({ name: page.updatedByName || '?', date: new Date(page.updatedAt).toLocaleString() })}
       </p>

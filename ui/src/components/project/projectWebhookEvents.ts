@@ -5,6 +5,8 @@ export const webhookEvents = [
   'item.status_changed',
   'item.deleted',
   'item.commented',
+  'item.approval_requested',
+  'item.approval_decided',
   'sprint.started',
   'sprint.completed',
   'release.released',
@@ -13,6 +15,8 @@ export const webhookEvents = [
   'wiki.page_moved',
   'wiki.page_deleted',
   'wiki.page_restored',
+  'wiki.approval_requested',
+  'wiki.approval_decided',
 ] as const;
 
 export type WebhookEvent = (typeof webhookEvents)[number];

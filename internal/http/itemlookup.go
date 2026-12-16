@@ -173,12 +173,22 @@ var workItemErrors = []struct {
 	{thunderdome.ErrItemRelationNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemRelationInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemRelationExists, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemApprovalInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemApprovalUnavailable, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemApprovalNotReviewer, http.StatusForbidden, EUNAUTHORIZED},
+	{thunderdome.ErrItemApprovalNotRequested, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrItemApprovalVersionChanged, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrGameItemInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrProjectTemplateNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrProjectTemplateExists, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrProjectTemplateInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrProjectTemplateTooManyItems, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrProjectTemplateSubscriptionRequired, http.StatusForbidden, EUNAUTHORIZED},
+	{thunderdome.ErrCatalogServiceNotFound, http.StatusNotFound, ENOTFOUND},
+	{thunderdome.ErrCatalogServiceExists, http.StatusConflict, ECONFLICT},
+	{thunderdome.ErrCatalogServiceInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrCatalogRelatedInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrCatalogRelatedFull, http.StatusConflict, ECONFLICT},
 }
 
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones

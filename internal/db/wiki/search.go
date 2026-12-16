@@ -67,7 +67,7 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, params thund
 	results := make([]*thunderdome.WikiSearchResult, 0)
 	labels, words := labelTerms(params.Search)
 	terms := searchWords(words)
-	narrowed := params.OwnerID != "" || params.ChangedFrom != "" || params.ChangedTo != ""
+	narrowed := params.OwnerID != "" || params.ApprovalStatus != "" || params.ChangedFrom != "" || params.ChangedTo != ""
 	if len(terms) == 0 && len(labels) == 0 && !narrowed {
 		return results, 0, nil
 	}
@@ -77,12 +77,13 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, params thund
 			AND ($5::text = '' OR COALESCE(wp.owner_id, wp.created_by) = NULLIF($5, '')::uuid)
 			AND ($6::text = '' OR wp.updated_at >= $6::date)
 			AND ($7::text = '' OR wp.updated_at < $7::date + 1)
+			AND ($8::text = '' OR wp.approval_status = $8)
 			AND NOT EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE NOT (wp.search_vector @@ ` + termQuery + `))
 			AND NOT EXISTS (SELECT 1 FROM unnest($3::text[]) AS label
 				WHERE NOT EXISTS (SELECT 1 FROM thunderdome.wiki_page_label pl
 					JOIN thunderdome.wiki_label l ON l.id = pl.label_id
 					WHERE pl.page_id = wp.id AND lower(replace(l.name, ' ', '-')) = label))`
-	args := []any{terms, viewerID, labels, params.WikiID, params.OwnerID, params.ChangedFrom, params.ChangedTo}
+	args := []any{terms, viewerID, labels, params.WikiID, params.OwnerID, params.ChangedFrom, params.ChangedTo, params.ApprovalStatus}
 
 	var count int
 	if err := s.DB.QueryRowContext(ctx, `SELECT COUNT(*) `+from, args...).Scan(&count); err != nil {
@@ -107,11 +108,11 @@ func (s *Service) SearchPages(ctx context.Context, viewerID string, params thund
 				WHEN EXISTS (SELECT 1 FROM unnest($1::text[]) AS term WHERE `+title+` @@ `+termQuery+`) THEN 1
 				ELSE 2
 			END,
-			CASE WHEN $8::text = '' THEN 0 ELSE
-				ts_rank_cd(wp.search_vector, to_tsquery('simple', $8)) +
-				ts_rank_cd(wp.search_vector, to_tsquery('english', $8)) END DESC,
+			CASE WHEN $9::text = '' THEN 0 ELSE
+				ts_rank_cd(wp.search_vector, to_tsquery('simple', $9)) +
+				ts_rank_cd(wp.search_vector, to_tsquery('english', $9)) END DESC,
 			wp.updated_at DESC, wp.id
-		LIMIT $9 OFFSET $10`, append(args, rank, params.Limit, params.Offset)...)
+		LIMIT $10 OFFSET $11`, append(args, rank, params.Limit, params.Offset)...)
 	if err != nil {
 		return nil, 0, fmt.Errorf("search wiki pages error: %w", err)
 	}

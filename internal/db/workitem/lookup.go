@@ -170,21 +170,21 @@ func resolveScope(ctx context.Context, q querier, scope thunderdome.ItemScope) (
 type lookupTable struct {
 	name, keyColumn, hiddenColumn string
 	// sortOrder, category, level and notDelivered are select expressions over alias l
-	sortOrder, category, level, notDelivered string
+	sortOrder, category, level, notDelivered, requirement string
 }
 
 var lookupTables = map[thunderdome.ItemLookupKind]lookupTable{
 	thunderdome.ItemLookupType: {
 		name: "thunderdome.item_type", keyColumn: "type_key", hiddenColumn: "type_id",
-		sortOrder: "0", category: "''", level: "l.hierarchy_level", notDelivered: "FALSE",
+		sortOrder: "0", category: "''", level: "l.hierarchy_level", notDelivered: "FALSE", requirement: "l.is_requirement",
 	},
 	thunderdome.ItemLookupStatus: {
 		name: "thunderdome.item_status", keyColumn: "status_key", hiddenColumn: "status_id",
-		sortOrder: "COALESCE(l.sort_order, 0)", category: "l.category", level: "1", notDelivered: "l.not_delivered",
+		sortOrder: "COALESCE(l.sort_order, 0)", category: "l.category", level: "1", notDelivered: "l.not_delivered", requirement: "FALSE",
 	},
 	thunderdome.ItemLookupPriority: {
 		name: "thunderdome.item_priority", keyColumn: "priority_key", hiddenColumn: "priority_id",
-		sortOrder: "l.priority_level", category: "''", level: "1", notDelivered: "FALSE",
+		sortOrder: "l.priority_level", category: "''", level: "1", notDelivered: "FALSE", requirement: "FALSE",
 	},
 }
 
@@ -214,11 +214,11 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 			(SELECT MIN(CASE WHEN h.project_id IS NOT NULL THEN 4 WHEN h.team_id IS NOT NULL THEN 3
 					WHEN h.department_id IS NOT NULL THEN 2 ELSE 1 END)
 				FROM thunderdome.item_lookup_hidden h WHERE h.%[5]s = l.id AND %[6]s),
-			%[9]s AS not_delivered
+			%[9]s AS not_delivered, %[10]s AS is_requirement
 		FROM %[7]s l
 		WHERE COALESCE(l.is_active, TRUE) AND %[8]s
 		ORDER BY hierarchy_level, sort_order, owner_level, lower(l.name), l.id`,
-		t.keyColumn, t.sortOrder, t.category, t.level, t.hiddenColumn, inChain("h"), t.name, available(), t.notDelivered,
+		t.keyColumn, t.sortOrder, t.category, t.level, t.hiddenColumn, inChain("h"), t.name, available(), t.notDelivered, t.requirement,
 	), c.args()...)
 	if err != nil {
 		return nil, fmt.Errorf("list item %s error: %w", kind, err)
@@ -230,7 +230,7 @@ func listLookups(ctx context.Context, q querier, c chain, kind thunderdome.ItemL
 		var ownerLevel int
 		var hiddenAt sql.NullInt64
 		if err := rows.Scan(&e.ID, &e.Name, &e.Key, &e.Description, &e.Color, &e.SortOrder, &e.Category,
-			&e.HierarchyLevel, &ownerLevel, &hiddenAt, &e.NotDelivered); err != nil {
+			&e.HierarchyLevel, &ownerLevel, &hiddenAt, &e.NotDelivered, &e.IsRequirement); err != nil {
 			return nil, fmt.Errorf("scan item %s error: %w", kind, err)
 		}
 		e.IsGlobal = ownerLevel == 0

@@ -32,6 +32,7 @@
   let ownerId = $state('');
   let changedFrom = $state('');
   let changedTo = $state('');
+  let approval = $state('');
   let filtering = $state(false);
   let results = $state.raw<WikiSearchResult[] | null>(null);
   let count = $state(0);
@@ -39,7 +40,7 @@
   // answers come back in any order, and only the last one asked for is shown
   let asked = 0;
 
-  const narrowed = $derived(!!ownerId || !!changedFrom || !!changedTo);
+  const narrowed = $derived(!!ownerId || !!changedFrom || !!changedTo || !!approval);
   const wanted = $derived(!!query.trim() || narrowed);
 
   function search() {
@@ -56,6 +57,9 @@
     }
     if (changedTo) {
       params.set('changedTo', changedTo);
+    }
+    if (approval) {
+      params.set('approval', approval);
     }
     xfetch(`${apiPrefix}/wiki/search?${params}`)
       .then(res => res.json())
@@ -74,7 +78,7 @@
 
   $effect(() => {
     // read here so that a change to any of them is a new search
-    query, ownerId, changedFrom, changedTo;
+    query, ownerId, changedFrom, changedTo, approval;
     clearTimeout(timer);
     if (!wanted) {
       asked++;
@@ -96,6 +100,7 @@
     ownerId = '';
     changedFrom = '';
     changedTo = '';
+    approval = '';
   }
 
   const field =
@@ -145,6 +150,16 @@
       <label class="block">
         <span class="mb-1 block font-semibold">{$LL.wikiSearchTo()}</span>
         <input type="date" class={field} bind:value={changedTo} min={changedFrom || undefined} data-testid="wiki-search-to" />
+      </label>
+      <label class="block">
+        <span class="mb-1 block font-semibold">{$LL.wikiApprovalFilter()}</span>
+        <select class={field} bind:value={approval} data-testid="wiki-search-approval">
+          <option value="">{$LL.wikiApprovalAny()}</option>
+          <option value="draft">{$LL.wikiApprovalStatusDraft()}</option>
+          <option value="in_review">{$LL.wikiApprovalStatusInReview()}</option>
+          <option value="approved">{$LL.wikiApprovalStatusApproved()}</option>
+          <option value="changes_requested">{$LL.wikiApprovalStatusChangesRequested()}</option>
+        </select>
       </label>
       <p class="text-gray-500 dark:text-gray-400">{$LL.wikiSearchHint()}</p>
     </div>

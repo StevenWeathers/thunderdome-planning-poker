@@ -246,6 +246,7 @@ type Service struct {
 	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
 	RoadmapDataSvc             RoadmapDataSvc
+	CatalogDataSvc             CatalogDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
 	EntityLogoDataSvc EntityLogoDataSvc
 }
@@ -1048,6 +1049,7 @@ type WorkItemDataSvc interface {
 	AddItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relation string, otherID string) error
 	RemoveItemRelation(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer, relationID string) error
 	ListBlockedItems(ctx context.Context, projectID string) ([]string, error)
+	GetTraceability(ctx context.Context, projectID string, releaseID string, viewer thunderdome.ItemViewer) (*thunderdome.Traceability, error)
 
 	ListReleases(ctx context.Context, projectID string) ([]*thunderdome.Release, error)
 	GetRelease(ctx context.Context, projectID string, releaseID string) (*thunderdome.Release, error)
@@ -1105,6 +1107,11 @@ type WorkItemDataSvc interface {
 	SetBoardSettings(ctx context.Context, projectID string, boardID string, settings thunderdome.BoardSettings) error
 	GetProjectAutomation(ctx context.Context, projectID string) (thunderdome.ProjectAutomation, error)
 	SetProjectAutomation(ctx context.Context, projectID string, automation thunderdome.ProjectAutomation) error
+	GetItemApproval(ctx context.Context, projectID string, itemID string) (*thunderdome.ItemApproval, error)
+	SetItemApproval(ctx context.Context, projectID string, itemID string, userID string, settings thunderdome.ItemApprovalSettings) error
+	RequestItemApproval(ctx context.Context, projectID string, itemID string, userID string) error
+	DecideItemApproval(ctx context.Context, projectID string, itemID string, userID string, input thunderdome.ItemApprovalDecisionInput) error
+	SetRequirementApproval(ctx context.Context, projectID string, enabled bool) error
 	ListItemViews(ctx context.Context, projectID string, userID string) ([]*thunderdome.ItemView, error)
 	CreateItemView(ctx context.Context, projectID string, userID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
 	UpdateItemView(ctx context.Context, projectID string, userID string, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error)
@@ -1395,6 +1402,12 @@ type WikiDataSvc interface {
 	SetPageLabels(ctx context.Context, wikiID string, pageID string, labelIDs []string) error
 	SetPageOwner(ctx context.Context, wikiID string, pageID string, ownerID string) error
 	SetPageReviewDate(ctx context.Context, wikiID string, pageID string, date string) error
+	// GetApproval gets who signs a page off and what they decided, SetApproval chooses them and the rule, RequestApproval
+	// asks them and DecideApproval is a reviewer's answer on the version of the page they read
+	GetApproval(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiApproval, error)
+	SetApproval(ctx context.Context, wikiID string, pageID string, userID string, settings thunderdome.WikiApprovalSettings) error
+	RequestApproval(ctx context.Context, wikiID string, pageID string, userID string) error
+	DecideApproval(ctx context.Context, wikiID string, pageID string, userID string, input thunderdome.WikiApprovalDecisionInput) error
 	SetPageWatch(ctx context.Context, userID string, viewerID string, pageID string, watch thunderdome.WikiPageWatch) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error
@@ -1472,4 +1485,17 @@ type DigestDataSvc interface {
 	DigestBuild(
 		ctx context.Context, teamID string, userID string, since time.Time, until time.Time, withProjects bool,
 	) (*thunderdome.TeamDigest, error)
+}
+
+// CatalogDataSvc represents the interface for the service catalogs of teams, departments and organizations
+type CatalogDataSvc interface {
+	ListServices(ctx context.Context, scope thunderdome.CatalogScope, filter thunderdome.CatalogFilter) ([]*thunderdome.CatalogService, error)
+	GetService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, viewer thunderdome.ItemViewer) (*thunderdome.CatalogServiceDetail, error)
+	CreateService(ctx context.Context, scope thunderdome.CatalogScope, userID string, input thunderdome.CatalogServiceInput) (*thunderdome.CatalogService, error)
+	UpdateService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, input thunderdome.CatalogServiceInput) (*thunderdome.CatalogService, error)
+	DeleteService(ctx context.Context, scope thunderdome.CatalogScope, serviceID string) error
+	ListCandidates(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, viewer thunderdome.ItemViewer, kind string, text string) ([]thunderdome.CatalogRelated, error)
+	AddRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, userID string, viewer thunderdome.ItemViewer, kind string, targetID string) error
+	RemoveRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, kind string, targetID string) error
+	ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]*thunderdome.CatalogService, error)
 }

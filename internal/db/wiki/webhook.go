@@ -22,24 +22,31 @@ const updateCoalesceWindow = 30 * time.Second
 // logged and not returned, as what happened to the page has been saved and a missed notification is not a reason to
 // say it hasn't. Pages that only some can read are not told of, as the endpoints are outside the app.
 func (s *Service) tellWebhooks(ctx context.Context, event string, pageID string, actorID string) {
-	if err := s.queueWebhooks(context.WithoutCancel(ctx), event, pageID, actorID); err != nil {
+	s.tellWebhooksOf(ctx, event, pageID, actorID, nil)
+}
+
+// tellWebhooksOf is tellWebhooks with what else the event says, under approval
+func (s *Service) tellWebhooksOf(ctx context.Context, event string, pageID string, actorID string, approval map[string]any) {
+	if err := s.queueWebhooks(context.WithoutCancel(ctx), event, pageID, actorID, approval); err != nil {
 		s.Logger.Ctx(ctx).Error("queue wiki webhook error", zap.Error(err), zap.String("event", event),
 			zap.String("wiki_page_id", pageID))
 	}
 }
 
-func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string, actorID string) error {
-	var projectID, key, name, title string
+func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string, actorID string,
+	approval map[string]any,
+) error {
+	var projectID, key, name, title, approvalStatus string
 	var parentID sql.NullString
 	var version int
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT pr.id, pr.project_key, pr.name, p.title, p.parent_id, p.version
+		`SELECT pr.id, pr.project_key, pr.name, p.title, p.parent_id, p.version, p.approval_status
 		FROM thunderdome.wiki_page p
 		JOIN thunderdome.wiki w ON w.id = p.wiki_id
 		JOIN thunderdome.project pr ON pr.id = w.project_id
 		WHERE p.id = $1
 			AND `+publicPage("p"), pageID,
-	).Scan(&projectID, &key, &name, &title, &parentID, &version)
+	).Scan(&projectID, &key, &name, &title, &parentID, &version, &approvalStatus)
 	if err == sql.ErrNoRows {
 		return nil
 	}
@@ -89,6 +96,13 @@ func (s *Service) queueWebhooks(ctx context.Context, event string, pageID string
 			"id": pageID, "title": title, "parentId": nullable(parentID), "version": version,
 			"url": s.AppURL + "/projects/" + projectID + "/wiki/" + pageID,
 		},
+	}
+	if approvalStatus != "" {
+		page, _ := payload["page"].(map[string]any)
+		page["approvalStatus"] = approvalStatus
+		if approval != nil {
+			payload["approval"] = approval
+		}
 	}
 	if actorID != "" {
 		var actorName string

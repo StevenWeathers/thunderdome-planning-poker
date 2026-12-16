@@ -91,7 +91,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	COALESCE(reporter.email, ''), COALESCE(reporter.avatar, ''), COALESCE(reporter.picture, ''), i.release_id,
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
 	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields,
-	i.original_estimate_hours, i.checklist_total, i.checklist_done`
+	i.original_estimate_hours, i.checklist_total, i.checklist_done, i.approval_status, i.approval_changed`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -122,7 +122,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&reporter.PictureURL, &item.ReleaseID, &item.ReleaseName, &item.SprintID, &item.SprintName, &item.ParentTitle,
 		&item.ImportedReporter, &item.ImportedAssignee,
 		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields, &item.OriginalEstimateHours,
-		&item.ChecklistTotal, &item.ChecklistDone,
+		&item.ChecklistTotal, &item.ChecklistDone, &item.ApprovalStatus, &item.ApprovalChanged,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -355,6 +355,9 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	}
 	if filter.Flagged {
 		conditions = append(conditions, "i.flagged_at IS NOT NULL")
+	}
+	if slices.Contains(thunderdome.ItemApprovalStatuses, filter.Approval) {
+		add("i.approval_status = ?", filter.Approval)
 	}
 	if filter.Unscheduled {
 		conditions = append(conditions, "i.start_date IS NULL AND i.end_date IS NULL")
@@ -631,7 +634,17 @@ func (s *Service) checkLookups(ctx context.Context, tx *sql.Tx, projectID string
 		result.statusID = stored.statusID
 	}
 	if result.statusID == "" {
-		index := slices.IndexFunc(lookups.Statuses, func(e *thunderdome.ItemLookup) bool { return !e.Hidden })
+		// a requirement starts as a draft
+		first := func(e *thunderdome.ItemLookup) bool { return !e.Hidden }
+		if itemType.IsRequirement {
+			first = func(e *thunderdome.ItemLookup) bool {
+				return !e.Hidden && e.IsGlobal && e.Key == requirementDraftStatus
+			}
+		}
+		index := slices.IndexFunc(lookups.Statuses, first)
+		if index < 0 {
+			index = slices.IndexFunc(lookups.Statuses, func(e *thunderdome.ItemLookup) bool { return !e.Hidden })
+		}
 		if index < 0 {
 			return result, thunderdome.ErrItemStatusUnavailable
 		}
@@ -873,6 +886,11 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		return "", fmt.Errorf("number item error: %w", err)
 	}
 
+	newKey, err := itemKey(ctx, tx, input.TypeID, key, number)
+	if err != nil {
+		return "", err
+	}
+
 	var last string
 	if err := tx.QueryRowContext(ctx,
 		`SELECT COALESCE(MAX(rank), '') FROM thunderdome.project_item WHERE project_id = $1`, projectID,
@@ -891,7 +909,7 @@ func (s *Service) createItem(ctx context.Context, tx *sql.Tx, projectID string, 
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10,
 			NULLIF($11, '')::date, NULLIF($12, '')::date, $13, $14, $15, $16, $17::text[], NULLIF($18, '')::uuid, NULLIF($19, '')::uuid, $20)
 		RETURNING id`,
-		projectID, input.ParentID, fmt.Sprintf("%s-%d", key, number), input.Title, s.sanitize(input.Description),
+		projectID, input.ParentID, newKey, input.Title, s.sanitize(input.Description),
 		input.TypeID, values.statusID, input.PriorityID, input.StoryPoints, rank, input.StartDate, input.EndDate,
 		userID, input.ExternalReferenceID, input.ExternalReferenceLink, reporterID, labels, releaseID,
 		sprintID, input.OriginalEstimateHours,
@@ -1108,6 +1126,10 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	if err != nil {
 		return err
 	}
+	content, err := readItemContent(ctx, tx, itemID)
+	if err != nil {
+		return err
+	}
 
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.project_item SET parent_id = NULLIF($3, '')::uuid, title = $4, description = $5,
@@ -1126,6 +1148,9 @@ func (s *Service) updateItem(ctx context.Context, tx *sql.Tx, projectID string, 
 	}
 
 	if err := setAssignees(ctx, tx, projectID, itemID, input.AssigneeIDs); err != nil {
+		return err
+	}
+	if err := refreshApprovalAfterSave(ctx, tx, projectID, itemID, content); err != nil {
 		return err
 	}
 
