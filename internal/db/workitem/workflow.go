@@ -286,7 +286,18 @@ func (s *Service) checkWorkflowRules(ctx context.Context, tx *sql.Tx, projectID 
 	if err != nil {
 		return err
 	}
-	if missing := workflow.Missing(toStatusID, input); len(missing) > 0 {
+	missing := workflow.Missing(toStatusID, input)
+	// an item that is being created has no criteria to be met yet, so only an existing one can lack them
+	if itemID != "" && workflow.Requires(toStatusID, thunderdome.ItemFieldAcceptanceCriteria) {
+		unmet, err := unmetAcceptanceCount(ctx, tx, itemID)
+		if err != nil {
+			return err
+		}
+		if unmet > 0 {
+			missing = append(missing, thunderdome.ItemFieldAcceptanceCriteria)
+		}
+	}
+	if len(missing) > 0 {
 		return &thunderdome.ItemFieldsRequiredError{Fields: missing}
 	}
 

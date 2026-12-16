@@ -240,6 +240,18 @@
     </SelectInput>
   {/if}
 
+  {#if offers('unmetAcceptance')}
+    <SelectInput
+      value={filters.unmetAcceptance}
+      aria-label={$LL.workItemFilterAcceptance()}
+      onchange={(event: Event) => set('unmetAcceptance', (event.target as HTMLSelectElement).value)}
+      data-testid="item-filter-acceptance"
+    >
+      <option value="">{$LL.workItemFilterAcceptanceAny()}</option>
+      <option value="true">{$LL.workItemFilterAcceptanceUnmet()}</option>
+    </SelectInput>
+  {/if}
+
   {#if offers('approval')}
     <SelectInput
       value={filters.approval}

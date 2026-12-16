@@ -290,16 +290,17 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 		`INSERT INTO thunderdome.project_item (project_id, parent_id, item_key, title, description, type_id, status_id,
 			priority_id, story_points, rank, created_by, external_reference_id, external_reference_link, reporter_id,
 			labels, created_at, updated_at, imported_reporter, imported_assignee, release_id, sprint_id, start_date,
-			end_date, archived_at, checklist_total, checklist_done)
+			end_date, archived_at, checklist_total, checklist_done, acceptance_total, acceptance_met)
 		VALUES ($1, NULLIF($2, '')::uuid, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, $9, $10, $11, $12, $13,
 			NULLIF($14, '')::uuid, $15::text[], $16, $17, $18, $19, NULLIF($20, '')::uuid, NULLIF($21, '')::uuid,
-			NULLIF($22, '')::date, NULLIF($23, '')::date, CASE WHEN $24::boolean THEN NOW() END, $25, $26)
+			NULLIF($22, '')::date, NULLIF($23, '')::date, CASE WHEN $24::boolean THEN NOW() END, $25, $26, $27, $28)
 		RETURNING id`,
 		imp.ProjectID, parentID, fmt.Sprintf("%s-%d", projectKey, number), title, s.sanitize(issue.DescriptionHTML), typeID,
 		mapping.Statuses[issue.Status], mapping.Priorities[issue.Priority], points, rank, imp.UserID,
 		cut(issue.Key, thunderdome.ItemExternalIDMaxLength), webAddress(issue.URL), reporterID, labels, created, updated,
 		reporterName, assigneeName, pickRelease(issue, structures), pickSprint(issue, structures),
 		day(startDate(issue)), day(issue.DueDate), issue.Archived, len(issue.Checklist), checkedCount(issue.Checklist),
+		len(issue.AcceptanceCriteria), metCount(issue.AcceptanceCriteria),
 	).Scan(&itemID)
 	if err != nil {
 		return "", "", false, fmt.Errorf("create item: %w", err)
@@ -311,6 +312,9 @@ func (s *Service) importIssue(ctx context.Context, tx *sql.Tx, imp thunderdome.P
 		}
 	}
 	if err := importChecklist(ctx, tx, imp.ProjectID, itemID, issue.Checklist); err != nil {
+		return "", "", false, err
+	}
+	if err := importAcceptance(ctx, tx, imp.ProjectID, itemID, imp.UserID, issue.AcceptanceCriteria); err != nil {
 		return "", "", false, err
 	}
 	if err := importWebLinks(ctx, tx, imp, itemID, issue.WebLinks); err != nil {
@@ -419,6 +423,34 @@ func checkedCount(entries []thunderdome.ImportChecklistEntry) (n int) {
 	}
 
 	return n
+}
+
+func metCount(criteria []thunderdome.ImportAcceptanceCriterion) (n int) {
+	for _, c := range criteria {
+		if c.Met {
+			n++
+		}
+	}
+
+	return n
+}
+
+// importAcceptance adds an imported issue's acceptance criteria, the counts of which are on the item already. Those
+// that are met were met by the person importing, as the other tool doesn't say who.
+func importAcceptance(ctx context.Context, tx *sql.Tx, projectID string, itemID string, userID string,
+	criteria []thunderdome.ImportAcceptanceCriterion,
+) error {
+	for position, c := range criteria {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_acceptance_criterion (project_id, item_id, text, met, met_by, met_at,
+				position)
+			VALUES ($1, $2, $3, $4, CASE WHEN $4 THEN NULLIF($5, '')::uuid END, CASE WHEN $4 THEN NOW() END, $6)`,
+			projectID, itemID, c.Text, c.Met, userID, position); err != nil {
+			return fmt.Errorf("create imported acceptance criterion: %w", err)
+		}
+	}
+
+	return nil
 }
 
 // importChecklist adds an imported issue's checklist, the counts of which are on the item already

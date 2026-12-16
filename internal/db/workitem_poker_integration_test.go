@@ -98,6 +98,31 @@ func TestWorkItemPokerStories(t *testing.T) {
 		assert.Len(t, games.GetStories(gameID, ""), 2)
 	})
 
+	t.Run("a story shows the acceptance criteria of the item", func(t *testing.T) {
+		item := create("With criteria", "story", "", "")
+		met := true
+		for _, in := range []thunderdome.ItemAcceptanceCriterionInput{
+			{Text: "Sign in", Given: "a user", Then: "they see <b>home</b>"}, {Text: "Sign out"},
+		} {
+			c, err := items.AddItemAcceptanceCriterion(ctx, f.teamProject, item.ID, member, in)
+			require.NoError(t, err)
+			if in.Text == "Sign in" {
+				_, err = items.UpdateItemAcceptanceCriterion(ctx, f.teamProject, item.ID, c.ID, member,
+					thunderdome.ItemAcceptanceCriterionPatch{Met: &met})
+				require.NoError(t, err)
+			}
+		}
+
+		gameID := newGame()
+		require.NoError(t, add(gameID, member, item))
+		stories := games.GetStories(gameID, "")
+		require.Len(t, stories, 1)
+		assert.Contains(t, stories[0].AcceptanceCriteria, "☑ Sign in")
+		assert.Contains(t, stories[0].AcceptanceCriteria, "☐ Sign out")
+		assert.Contains(t, stories[0].AcceptanceCriteria, "Given")
+		assert.NotContains(t, stories[0].AcceptanceCriteria, "<b>")
+	})
+
 	t.Run("only active items the user can open", func(t *testing.T) {
 		gameID := newGame()
 		assert.ErrorIs(t, add(gameID, outsider, bug), thunderdome.ErrGameItemInvalid)

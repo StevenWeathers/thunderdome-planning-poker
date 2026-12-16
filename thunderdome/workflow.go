@@ -24,7 +24,7 @@ const ItemWorkflowCustomFieldsMax = 50
 // reference, cf.<fieldId>
 var ItemRequirableFields = []string{
 	ItemFieldAssignee, ItemFieldStoryPoints, ItemFieldPriority, ItemFieldDescription, ItemFieldLabels,
-	ItemFieldStartDate, ItemFieldEndDate,
+	ItemFieldStartDate, ItemFieldEndDate, ItemFieldAcceptanceCriteria,
 }
 
 var (
@@ -122,6 +122,20 @@ func (w *ItemWorkflow) Missing(statusID string, input ItemInput) []string {
 	}
 
 	return missing
+}
+
+// Requires says whether the workflow requires the field to enter the status
+func (w *ItemWorkflow) Requires(statusID string, field string) bool {
+	if w == nil {
+		return false
+	}
+	for _, req := range w.Requirements {
+		if req.StatusID == statusID && slices.Contains(req.Fields, field) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // CustomFieldHasValue says whether a value given for a custom field is one that fills it in: not nothing, blank text

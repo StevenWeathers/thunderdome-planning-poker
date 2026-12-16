@@ -59,7 +59,7 @@ var (
 	mcpProjectExtras = []mcpExtra{
 		{"members", "/users"}, {"assignableUsers", "/assignable-users"}, {"labels", "/labels"},
 	}
-	mcpItemExtras = []mcpExtra{{"comments", "/comments"}, {"links", "/links"}}
+	mcpItemExtras = []mcpExtra{{"comments", "/comments"}, {"links", "/links"}, {"acceptanceCriteria", "/acceptance-criteria"}}
 	// the reports that need no more than the project
 	mcpProjectReports = map[string]string{
 		"velocity": "/velocity", "cycle_time": "/cycle-time", "card_ages": "/card-ages",

@@ -15,18 +15,19 @@ import (
 
 const templateColumns = `id, project_id, name, COALESCE(type_id::text, ''), COALESCE(priority_id::text, ''),
 	title_prefix, description, array_to_json(labels), story_points, array_to_json(sub_items), is_form, form_intro,
-	array_to_json(form_fields), created_at, updated_at, array_to_json(checklist), custom_fields`
+	array_to_json(form_fields), created_at, updated_at, array_to_json(checklist), custom_fields,
+	acceptance_criteria`
 
 func scanTemplate(row interface{ Scan(dest ...any) error }) (*thunderdome.ItemTemplate, error) {
 	t := &thunderdome.ItemTemplate{}
-	var labels, subItems, formFields, checklist, customFields []byte
+	var labels, subItems, formFields, checklist, customFields, acceptance []byte
 	if err := row.Scan(&t.ID, &t.ProjectID, &t.Name, &t.TypeID, &t.PriorityID, &t.TitlePrefix, &t.Description,
-		&labels, &t.StoryPoints, &subItems, &t.IsForm, &t.FormIntro, &formFields, &t.CreatedAt, &t.UpdatedAt, &checklist, &customFields); err != nil {
+		&labels, &t.StoryPoints, &subItems, &t.IsForm, &t.FormIntro, &formFields, &t.CreatedAt, &t.UpdatedAt, &checklist, &customFields, &acceptance); err != nil {
 		return nil, err
 	}
 	if err := errors.Join(json.Unmarshal(labels, &t.Labels), json.Unmarshal(subItems, &t.SubItems),
 		json.Unmarshal(formFields, &t.FormFields), json.Unmarshal(checklist, &t.Checklist),
-		json.Unmarshal(customFields, &t.CustomFields)); err != nil {
+		json.Unmarshal(customFields, &t.CustomFields), json.Unmarshal(acceptance, &t.AcceptanceCriteria)); err != nil {
 		return nil, fmt.Errorf("decode item template error: %w", err)
 	}
 
@@ -147,6 +148,10 @@ func (s *Service) CreateItemTemplate(ctx context.Context, projectID string, inpu
 		if err != nil {
 			return err
 		}
+		acceptance, err := encodeAcceptanceCriteria(input.AcceptanceCriteria)
+		if err != nil {
+			return err
+		}
 		// the project lock keeps simultaneous saves from passing the limit together
 		var count int
 		if err := tx.QueryRowContext(ctx,
@@ -160,13 +165,14 @@ func (s *Service) CreateItemTemplate(ctx context.Context, projectID string, inpu
 
 		template, err = scanTemplate(tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.project_item_template (project_id, name, type_id, priority_id, title_prefix,
-				description, labels, story_points, sub_items, is_form, form_intro, form_fields, checklist, custom_fields)
+				description, labels, story_points, sub_items, is_form, form_intro, form_fields, checklist, custom_fields,
+				acceptance_criteria)
 			VALUES ($1, $2, NULLIF($3, '')::uuid, NULLIF($4, '')::uuid, $5, $6, $7::text[], $8, $9::text[], $10, $11,
-				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'), $14::jsonb)
+				COALESCE($12::text[], '{}'), COALESCE($13::text[], '{}'), $14::jsonb, $15::jsonb)
 			RETURNING `+templateColumns,
 			projectID, input.Name, input.TypeID, input.PriorityID, input.TitlePrefix, s.sanitize(input.Description),
 			input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro, input.FormFields,
-			input.Checklist, customFields))
+			input.Checklist, customFields, acceptance))
 		if err != nil {
 			return templateWriteError("create item template", err)
 		}
@@ -194,15 +200,20 @@ func (s *Service) UpdateItemTemplate(ctx context.Context, projectID string, temp
 		if err != nil {
 			return err
 		}
+		acceptance, err := encodeAcceptanceCriteria(input.AcceptanceCriteria)
+		if err != nil {
+			return err
+		}
 		template, err = scanTemplate(tx.QueryRowContext(ctx,
 			`UPDATE thunderdome.project_item_template SET name = $3, type_id = NULLIF($4, '')::uuid,
 				priority_id = NULLIF($5, '')::uuid, title_prefix = $6, description = $7, labels = $8::text[],
 				story_points = $9, sub_items = $10::text[], is_form = $11, form_intro = $12, form_fields = COALESCE($13::text[], '{}'),
-				checklist = COALESCE($14::text[], '{}'), custom_fields = $15::jsonb, updated_at = CURRENT_TIMESTAMP
+				checklist = COALESCE($14::text[], '{}'), custom_fields = $15::jsonb,
+				acceptance_criteria = $16::jsonb, updated_at = CURRENT_TIMESTAMP
 			WHERE project_id = $1 AND id = $2 RETURNING `+templateColumns,
 			projectID, templateID, input.Name, input.TypeID, input.PriorityID, input.TitlePrefix,
 			s.sanitize(input.Description), input.Labels, input.StoryPoints, input.SubItems, input.IsForm, input.FormIntro,
-			input.FormFields, input.Checklist, customFields))
+			input.FormFields, input.Checklist, customFields, acceptance))
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrItemTemplateNotFound
 		}

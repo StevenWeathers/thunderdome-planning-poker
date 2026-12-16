@@ -38,6 +38,12 @@ const (
 	// ItemHistoryChecklistChecked records a checklist entry checked, with its text as what it became, or unchecked, with
 	// its text as what it was
 	ItemHistoryChecklistChecked = "checklistChecked"
+	// ItemHistoryAcceptance records an acceptance criterion added or removed, with its text. Changing the text is the old
+	// one removed and the new one added.
+	ItemHistoryAcceptance = "acceptance"
+	// ItemHistoryAcceptanceMet records an acceptance criterion met, with its text as what it became, or set back to not
+	// met, with its text as what it was
+	ItemHistoryAcceptanceMet = "acceptanceMet"
 	// ItemHistoryCodeLinks records a commit or pull request linked by a code host's webhook, with its title
 	ItemHistoryCodeLinks = "codeLinks"
 	// ItemHistoryStatusSkipped records a status a rule would have given the item but its workflow didn't allow. The

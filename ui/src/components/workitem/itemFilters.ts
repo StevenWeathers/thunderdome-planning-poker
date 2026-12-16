@@ -27,6 +27,8 @@ type FixedFilterValues = {
   archived: string;
   /** 'true' lists only the flagged items */
   flagged: string;
+  /** 'true' lists only the items with acceptance criteria that aren't met */
+  unmetAcceptance: string;
   /** lists the requirements in this state of sign-off: draft, in_review, approved or changes_requested */
   approval: string;
 };
@@ -49,6 +51,7 @@ export const emptyItemFilters = (): ItemFilterValues => ({
   sprintId: '',
   archived: '',
   flagged: '',
+  unmetAcceptance: '',
   approval: '',
 });
 

@@ -26,6 +26,7 @@
   import ItemFlag from './ItemFlag.svelte';
   import ItemFlagClear from './ItemFlagClear.svelte';
   import ItemFlagForm from './ItemFlagForm.svelte';
+  import ItemAcceptance from './ItemAcceptance.svelte';
   import ItemChecklist from './ItemChecklist.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
@@ -711,6 +712,16 @@
           onDirty={value => setDirty('description', value)}
           {xfetch}
           {notifications}
+        />
+
+        <ItemAcceptance
+          {xfetch}
+          {notifications}
+          {projectPrefix}
+          itemId={item.id}
+          version={item.updatedAt}
+          readOnly={locked}
+          onChange={changed}
         />
 
         <ItemChecklist

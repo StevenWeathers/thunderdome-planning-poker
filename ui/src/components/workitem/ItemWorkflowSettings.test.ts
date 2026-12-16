@@ -277,6 +277,12 @@ describe('workflow helpers', () => {
     expect(workflowErrorMessage('ITEM_FIELDS_REQUIRED:assignee,cf.sev,cf.gone', text)).toBe(
       'Fill in Assignees, Severity, Deleted custom field before moving to this status.',
     );
+    expect(workflowErrorMessage('ITEM_FIELDS_REQUIRED:acceptanceCriteria', text)).toBe(
+      'Meet all acceptance criteria before moving to this status.',
+    );
+    expect(workflowErrorMessage('ITEM_FIELDS_REQUIRED:assignee,acceptanceCriteria', text)).toBe(
+      'Fill in Assignees before moving to this status. Meet all acceptance criteria before moving to this status.',
+    );
     expect(workflowErrorMessage('ITEM_INVALID', text)).toBe('');
   });
 });

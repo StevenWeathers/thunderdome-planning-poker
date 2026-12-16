@@ -66,6 +66,8 @@ type ItemTemplateInput struct {
 	SubItems []string `json:"subItems"`
 	// Checklist is the text of the checklist entries that are added, none of them checked
 	Checklist []string `json:"checklist"`
+	// AcceptanceCriteria are the acceptance criteria that are added, none of them met
+	AcceptanceCriteria []ItemAcceptanceCriterionInput `json:"acceptanceCriteria"`
 	// CustomFields are the values of custom fields a new item starts with, by field ID
 	CustomFields map[string]any `json:"customFields"`
 	// IsForm offers the template as an intake form, which any member of the project can fill in, viewers included. A form
@@ -134,6 +136,12 @@ func (i *ItemTemplateInput) Normalize() error {
 		return ErrItemTemplateInvalid
 	}
 	i.Checklist = checklist
+
+	criteria, err := NormalizeItemAcceptanceCriteria(i.AcceptanceCriteria)
+	if err != nil {
+		return ErrItemTemplateInvalid
+	}
+	i.AcceptanceCriteria = criteria
 
 	if len(i.CustomFields) > CustomFieldsMaxPerOwner {
 		return ErrItemTemplateInvalid

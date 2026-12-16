@@ -155,6 +155,37 @@ func ParseCSV(data []byte) ([]thunderdome.ImportItem, error) {
 	return items, nil
 }
 
+// acceptanceCriteria reads a cell as the criteria it lists, one for each line. A line starting [x] is met, one starting
+// [ ] or a bullet isn't, which is how an export writes them. Lines past what an item holds are left out.
+func acceptanceCriteria(cell string) []thunderdome.ImportAcceptanceCriterion {
+	criteria := make([]thunderdome.ImportAcceptanceCriterion, 0)
+	for _, line := range strings.Split(strings.ReplaceAll(cell, "\r\n", "\n"), "\n") {
+		line = strings.TrimSpace(line)
+		met := false
+		switch {
+		case strings.HasPrefix(line, "[x]"), strings.HasPrefix(line, "[X]"):
+			met = true
+			line = line[3:]
+		case strings.HasPrefix(line, "[ ]"):
+			line = line[3:]
+		default:
+			line = strings.TrimLeft(line, "-*• ")
+		}
+		line = strings.Join(strings.Fields(line), " ")
+		if line == "" {
+			continue
+		}
+		if len(criteria) >= thunderdome.ItemAcceptanceMaxPerItem {
+			break
+		}
+		criteria = append(criteria, thunderdome.ImportAcceptanceCriterion{
+			Text: truncate(line, thunderdome.ItemAcceptanceMaxTextLength), Met: met,
+		})
+	}
+
+	return criteria
+}
+
 // csvItem makes an issue of the cells of one row. A row without a key is given one that no other can have, as the
 // issues of an import are told apart by them.
 func csvItem(cells map[int][]string, row int) thunderdome.ImportItem {
@@ -192,9 +223,7 @@ func csvItem(cells map[int][]string, row int) thunderdome.ImportItem {
 	item.PriorityRank = priorityRank(item.Priority)
 
 	item.DescriptionHTML = textToHTML(first(fieldDescription))
-	if acceptance := textToHTML(first(fieldAcceptance)); acceptance != "" {
-		item.DescriptionHTML += "<h3>Acceptance criteria</h3>" + acceptance
-	}
+	item.AcceptanceCriteria = acceptanceCriteria(first(fieldAcceptance))
 	if item.UpdatedAt.IsZero() {
 		item.UpdatedAt = item.CreatedAt
 	}

@@ -110,6 +110,11 @@
                 {$LL.workItemTemplateChecklist({ count: template.checklist.length })}
               </div>
             {/if}
+            {#if template.acceptanceCriteria?.length}
+              <div class="text-sm text-gray-600 dark:text-gray-400">
+                {$LL.workItemTemplateAcceptance({ count: template.acceptanceCriteria.length })}
+              </div>
+            {/if}
             {#if template.subItems.length}
               <div class="text-sm text-gray-600 dark:text-gray-400">
                 {$LL.workItemTemplateSubItems({ count: template.subItems.length })}

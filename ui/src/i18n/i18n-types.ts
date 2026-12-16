@@ -14856,6 +14856,135 @@ type RootTranslation = {
 	 */
 	workItemChecklistNoSubItemType: string
 	/**
+	 * A​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a
+	 */
+	workItemAcceptance: string
+	/**
+	 * {​m​e​t​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a​ ​m​e​t
+	 * @param {number} met
+	 * @param {number} total
+	 */
+	workItemAcceptanceProgress: RequiredParams<'met' | 'total'>
+	/**
+	 * A​d​d​ ​a​n​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​o​n
+	 */
+	workItemAcceptancePlaceholder: string
+	/**
+	 * A​d​d
+	 */
+	workItemAcceptanceAdd: string
+	/**
+	 * M​a​r​k​ ​{​t​e​x​t​}​ ​a​s​ ​m​e​t
+	 * @param {string} text
+	 */
+	workItemAcceptanceToggle: RequiredParams<'text'>
+	/**
+	 * M​e​t​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	workItemAcceptanceMetBy: RequiredParams<'date' | 'name'>
+	/**
+	 * E​d​i​t​ ​{​t​e​x​t​}
+	 * @param {string} text
+	 */
+	workItemAcceptanceEdit: RequiredParams<'text'>
+	/**
+	 * R​e​m​o​v​e​ ​{​t​e​x​t​}
+	 * @param {string} text
+	 */
+	workItemAcceptanceRemove: RequiredParams<'text'>
+	/**
+	 * M​o​v​e​ ​{​t​e​x​t​}​ ​u​p
+	 * @param {string} text
+	 */
+	workItemAcceptanceMoveUp: RequiredParams<'text'>
+	/**
+	 * M​o​v​e​ ​{​t​e​x​t​}​ ​d​o​w​n
+	 * @param {string} text
+	 */
+	workItemAcceptanceMoveDown: RequiredParams<'text'>
+	/**
+	 * A​d​d​ ​G​i​v​e​n​ ​/​ ​W​h​e​n​ ​/​ ​T​h​e​n
+	 */
+	workItemAcceptanceSteps: string
+	/**
+	 * G​i​v​e​n
+	 */
+	workItemAcceptanceGiven: string
+	/**
+	 * W​h​e​n
+	 */
+	workItemAcceptanceWhen: string
+	/**
+	 * T​h​e​n
+	 */
+	workItemAcceptanceThen: string
+	/**
+	 * A​ ​c​r​i​t​e​r​i​o​n​ ​i​s​ ​o​n​e​ ​l​i​n​e​ ​o​f​ ​u​p​ ​t​o​ ​{​m​a​x​}​ ​c​h​a​r​a​c​t​e​r​s​,​ ​a​n​d​ ​e​a​c​h​ ​s​t​e​p​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​s​t​e​p​M​a​x​}
+	 * @param {number} max
+	 * @param {number} stepMax
+	 */
+	workItemAcceptanceTooLong: RequiredParams<'max' | 'stepMax'>
+	/**
+	 * A​n​ ​i​t​e​m​ ​h​a​s​ ​a​t​ ​m​o​s​t​ ​{​m​a​x​}​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a
+	 * @param {number} max
+	 */
+	workItemAcceptanceLimit: RequiredParams<'max'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a
+	 */
+	workItemAcceptanceLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a
+	 */
+	workItemAcceptanceError: string
+	/**
+	 * A​d​d​e​d​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​o​n
+	 */
+	workItemHistoryAcceptanceAdded: string
+	/**
+	 * R​e​m​o​v​e​d​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​o​n
+	 */
+	workItemHistoryAcceptanceRemoved: string
+	/**
+	 * M​e​t
+	 */
+	workItemHistoryAcceptanceMet: string
+	/**
+	 * S​e​t​ ​b​a​c​k​ ​t​o​ ​n​o​t​ ​m​e​t
+	 */
+	workItemHistoryAcceptanceNotMet: string
+	/**
+	 * A​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a
+	 */
+	workItemFilterAcceptance: string
+	/**
+	 * C​r​i​t​e​r​i​a​ ​m​e​t​ ​o​r​ ​n​o​t
+	 */
+	workItemFilterAcceptanceAny: string
+	/**
+	 * M​e​e​t​ ​a​l​l​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a​ ​b​e​f​o​r​e​ ​m​o​v​i​n​g​ ​t​o​ ​t​h​i​s​ ​s​t​a​t​u​s​.
+	 */
+	workItemAcceptanceRequired: string
+	/**
+	 * U​n​m​e​t​ ​c​r​i​t​e​r​i​a​ ​o​n​l​y
+	 */
+	workItemFilterAcceptanceUnmet: string
+	/**
+	 * A​l​l​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a​ ​m​e​t
+	 */
+	workItemWorkflowAcceptanceCriteria: string
+	/**
+	 * A​d​d​s​ ​{​c​o​u​n​t​}​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a
+	 * @param {unknown} count
+	 */
+	workItemTemplateAcceptance: RequiredParams<'count'>
+	/**
+	 * O​n​e​ ​c​r​i​t​e​r​i​o​n​ ​t​o​ ​a​ ​l​i​n​e​,​ ​u​p​ ​t​o​ ​5​0​.​ ​A​d​d​ ​t​h​e​ ​G​i​v​e​n​,​ ​W​h​e​n​ ​a​n​d​ ​T​h​e​n​ ​a​f​t​e​r​ ​t​h​e​ ​t​e​x​t​,​ ​s​e​p​a​r​a​t​e​d​ ​b​y​ ​|​.​ ​A​ ​n​e​w​ ​w​o​r​k​ ​i​t​e​m​ ​s​t​a​r​t​s​ ​w​i​t​h​ ​t​h​e​m​,​ ​n​o​n​e​ ​m​e​t​.
+	 */
+	itemTemplateAcceptanceHint: string
+	/**
 	 * D​e​f​i​n​i​t​i​o​n​ ​o​f​ ​d​o​n​e​ ​a​n​d​ ​r​e​a​d​y
 	 */
 	definitionTitle: string
@@ -32058,6 +32187,122 @@ export type TranslationFunctions = {
 	 * This type of item can't have sub-items
 	 */
 	workItemChecklistNoSubItemType: () => LocalizedString
+	/**
+	 * Acceptance criteria
+	 */
+	workItemAcceptance: () => LocalizedString
+	/**
+	 * {met} of {total} acceptance criteria met
+	 */
+	workItemAcceptanceProgress: (arg: { met: number, total: number }) => LocalizedString
+	/**
+	 * Add an acceptance criterion
+	 */
+	workItemAcceptancePlaceholder: () => LocalizedString
+	/**
+	 * Add
+	 */
+	workItemAcceptanceAdd: () => LocalizedString
+	/**
+	 * Mark {text} as met
+	 */
+	workItemAcceptanceToggle: (arg: { text: string }) => LocalizedString
+	/**
+	 * Met by {name} on {date}
+	 */
+	workItemAcceptanceMetBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Edit {text}
+	 */
+	workItemAcceptanceEdit: (arg: { text: string }) => LocalizedString
+	/**
+	 * Remove {text}
+	 */
+	workItemAcceptanceRemove: (arg: { text: string }) => LocalizedString
+	/**
+	 * Move {text} up
+	 */
+	workItemAcceptanceMoveUp: (arg: { text: string }) => LocalizedString
+	/**
+	 * Move {text} down
+	 */
+	workItemAcceptanceMoveDown: (arg: { text: string }) => LocalizedString
+	/**
+	 * Add Given / When / Then
+	 */
+	workItemAcceptanceSteps: () => LocalizedString
+	/**
+	 * Given
+	 */
+	workItemAcceptanceGiven: () => LocalizedString
+	/**
+	 * When
+	 */
+	workItemAcceptanceWhen: () => LocalizedString
+	/**
+	 * Then
+	 */
+	workItemAcceptanceThen: () => LocalizedString
+	/**
+	 * A criterion is one line of up to {max} characters, and each step has at most {stepMax}
+	 */
+	workItemAcceptanceTooLong: (arg: { max: number, stepMax: number }) => LocalizedString
+	/**
+	 * An item has at most {max} acceptance criteria
+	 */
+	workItemAcceptanceLimit: (arg: { max: number }) => LocalizedString
+	/**
+	 * Couldn't load the acceptance criteria
+	 */
+	workItemAcceptanceLoadError: () => LocalizedString
+	/**
+	 * Couldn't change the acceptance criteria
+	 */
+	workItemAcceptanceError: () => LocalizedString
+	/**
+	 * Added acceptance criterion
+	 */
+	workItemHistoryAcceptanceAdded: () => LocalizedString
+	/**
+	 * Removed acceptance criterion
+	 */
+	workItemHistoryAcceptanceRemoved: () => LocalizedString
+	/**
+	 * Met
+	 */
+	workItemHistoryAcceptanceMet: () => LocalizedString
+	/**
+	 * Set back to not met
+	 */
+	workItemHistoryAcceptanceNotMet: () => LocalizedString
+	/**
+	 * Acceptance criteria
+	 */
+	workItemFilterAcceptance: () => LocalizedString
+	/**
+	 * Criteria met or not
+	 */
+	workItemFilterAcceptanceAny: () => LocalizedString
+	/**
+	 * Meet all acceptance criteria before moving to this status.
+	 */
+	workItemAcceptanceRequired: () => LocalizedString
+	/**
+	 * Unmet criteria only
+	 */
+	workItemFilterAcceptanceUnmet: () => LocalizedString
+	/**
+	 * All acceptance criteria met
+	 */
+	workItemWorkflowAcceptanceCriteria: () => LocalizedString
+	/**
+	 * Adds {count} acceptance criteria
+	 */
+	workItemTemplateAcceptance: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * One criterion to a line, up to 50. Add the Given, When and Then after the text, separated by |. A new work item starts with them, none met.
+	 */
+	itemTemplateAcceptanceHint: () => LocalizedString
 	/**
 	 * Definition of done and ready
 	 */

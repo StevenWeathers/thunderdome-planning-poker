@@ -60,6 +60,12 @@ func (s *mcpItemStub) ListItems(
 	return []*thunderdome.Item{{ID: scopeItemID, Title: "Fix login"}}, 1, nil
 }
 
+func (s *mcpItemStub) ListItemAcceptanceCriteria(
+	context.Context, string, string,
+) ([]*thunderdome.ItemAcceptanceCriterion, error) {
+	return []*thunderdome.ItemAcceptanceCriterion{}, nil
+}
+
 func (s *mcpItemStub) PatchItem(
 	_ context.Context, _ string, itemID string, patch thunderdome.ItemPatch,
 ) (*thunderdome.Item, error) {
@@ -166,7 +172,7 @@ func TestMCPTools(t *testing.T) {
 			"list_projects", "get_project_options", "list_work_items", "get_work_item", "create_work_item",
 			"update_work_item", "list_organizations", "list_departments", "list_teams", "get_team_checkins",
 			"get_project", "find_work_items", "get_sprints", "get_releases", "get_project_report", "get_team_report",
-			"get_work_item_history", "list_project_updates",
+			"get_work_item_history", "list_project_updates", "add_acceptance_criterion", "update_acceptance_criterion",
 		}, names)
 	})
 
@@ -184,6 +190,7 @@ func TestMCPTools(t *testing.T) {
 			Name: "list_work_items",
 			Arguments: map[string]any{
 				"projectId": scopeProjectID, "search": " login ", "statusId": scopeLookupID, "open": true,
+				"unmetAcceptanceCriteria": true,
 			},
 		})
 		require.NoError(t, err)
@@ -191,6 +198,7 @@ func TestMCPTools(t *testing.T) {
 		assert.Equal(t, "login", items.filter.Search)
 		assert.Equal(t, scopeLookupID, items.filter.StatusID)
 		assert.True(t, items.filter.Open)
+		assert.True(t, items.filter.UnmetAcceptance)
 	})
 
 	t.Run("creates a work item", func(t *testing.T) {
@@ -343,13 +351,13 @@ func TestMCPToolAnnotations(t *testing.T) {
 
 	for _, tool := range tools.Tools {
 		switch tool.Name {
-		case "update_work_item", "update_wiki_page":
+		case "update_work_item", "update_wiki_page", "update_acceptance_criterion":
 			// clients ask before calls that overwrite what is there
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)
 			assert.True(t, *tool.Annotations.DestructiveHint)
 			assert.True(t, tool.Annotations.IdempotentHint)
-		case "create_work_item", "create_wiki_page":
+		case "create_work_item", "create_wiki_page", "add_acceptance_criterion":
 			// clients ask before writes, so what an agent read can't be copied into another project unseen
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)

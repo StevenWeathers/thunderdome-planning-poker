@@ -65,6 +65,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Comments](#comments)
   - [Attachments](#attachments)
   - [Checklists](#checklists)
+  - [Acceptance criteria](#acceptance-criteria)
   - [Definition of done and ready](#definition-of-done-and-ready)
   - [Requirements and traceability](#requirements-and-traceability)
   - [Web links](#web-links)
@@ -2000,7 +2001,7 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   renewing it for 10 seconds. Viewers can't hold items.
 - **Clone** makes a copy of an item, named "Clone of" and its title, and opens it. The copy has the original's
   description, type, priority, story points, labels, assignees and parent. You are its reporter, it takes the first
-  status offered and goes to the end of the order. Its checklist is copied with no entry checked. Sub-items, comments, attachments, links, sprint, release
+  status offered and goes to the end of the order. Its checklist and acceptance criteria are copied with none checked or met. Sub-items, comments, attachments, links, sprint, release
   and dates are not copied. An archived item can be cloned, and its copy is active.
 - **Move to project** (project admins) moves an item and its sub-items to another project you work in. They get the next
   keys of that project, and their old keys and links still lead to them (a link to the old project redirects, and
@@ -2131,6 +2132,8 @@ sprint's capacity is fixed.
 - Each item has its key, type, title, description, status and status category, priority, story points, parent key,
   assignees, reporter, labels, release, sprint, dates, external reference and link, and when it was created, updated and
   archived. People are named, without email addresses.
+- The acceptance criteria are listed, each with its Given, When and Then and whether it is met and by whom. In CSV they share
+  a cell, a line for each, starting `[x]` or `[ ]`.
 - Descriptions are HTML. **Images are left out**, as are comments, links between items and history. To take those too, [export the whole project](#export-a-project).
 - In CSV, assignees and labels share a cell, separated by `; `. A value starting with `=`, `+`, `-` or `@` gets a `'`
   in front, so that a spreadsheet doesn't run it as a formula.
@@ -2378,7 +2381,7 @@ The first row is a header, and columns are matched by their name, ignoring case,
 | Key, Issue key, ReferenceId                    | the work item's external reference. Without one it is `row_` and the line it is on.        |
 | Title, Summary                                 | the title                                                                        |
 | Description                                    | the description, as plain text                                                   |
-| Acceptance Criteria                            | added to the description under a heading                                         |
+| Acceptance Criteria                            | acceptance criteria, one for each line. A line starting `[x]` is met, others aren't. Lines past 50 are left out. |
 | Type, Issue Type, Status, Priority             | what you match in step 2. Status names such as Done or In Progress are matched by category. |
 | Labels                                         | labels, separated by commas or semicolons, or one column each                    |
 | Story Points, Story point estimate, Points     | story points                                                                     |
@@ -2811,6 +2814,34 @@ checklist. Checklists are free. Type an entry and press Enter to add it. Pasting
   each of its lines, and `PUT` any of `text`, `checked` and `position` (from 0). Items carry `checklistTotal` and
   `checklistDone`.
 
+### Acceptance criteria
+
+A work item has an **Acceptance criteria** section for the tests of what done means for that item. Unlike a
+[checklist](#checklists), which tracks steps, each criterion is met or not, and shows who met it and when. They are free.
+
+- A criterion is one line of up to 255 characters. Select **Add Given / When / Then** to give it the optional steps of
+  that form, each up to 500 characters. An item has up to 50 criteria.
+- Select the box to mark a criterion met, the pencil to change it, or the arrows to move it. A met criterion shows who
+  met it and when. Setting it back clears them.
+- Progress shows as `2/4` beside the checklist's on the item, board cards and the work item list and table. Filter the
+  list to **Unmet criteria only** to find items that still have some, in the filters, saved views and the address
+  (`unmetAcceptance=true`).
+- Everyone who can edit the item can add, change, meet and remove criteria. Viewers and archived items only read them.
+- Adding, changing, removing and meeting show in the item's history. Meeting a criterion tells nobody.
+- **Require them before done.** In a [workflow rule](#workflow-rules), **All acceptance criteria met** can be chosen
+  under **Needs before entering** for a status, usually a done status. An item with a criterion not met can't enter it.
+  An item with no criteria can.
+- [Item templates](#item-templates) can list criteria, which new items start with, none met. Cloning an item copies its
+  criteria, none met. The [project export](#export-a-project) and the [work item export](#exporting-work-items) include
+  them, and a CSV file's **Acceptance Criteria** column [imports](#import-from-a-csv-file) as criteria, one for each line.
+- Work items added to a [Poker Planning game](#poker-planning-from-work-items) show their criteria, with whether each is
+  met, as the story's acceptance criteria. Like the rest of the story it is a copy.
+- Through the API, `GET` and `POST` `/api/projects/{projectId}/items/{itemId}/acceptance-criteria`, and `PUT` and
+  `DELETE` `.../acceptance-criteria/{criterionId}`. `POST` takes `text` and the optional `given`, `when` and `then`,
+  and `PUT` any of those, `met` and `position` (from 0). Items carry `acceptanceTotal` and `acceptanceMet`, and
+  `GET /api/projects/{projectId}/items` takes `unmetAcceptance=true`. An AI agent connected through
+  [MCP](#connect-an-ai-agent-mcp) reads them with `get_work_item` and can add and update them.
+
 ### Definition of done and ready
 
 A project can keep a **definition of done** and a **definition of ready**: criteria every work item is held to, such as
@@ -3058,6 +3089,11 @@ Sub-items copy nothing else from the template.
 sent through its [intake form](#intake-forms), starts with them as its [checklist](#checklists), none checked. They are
 part of [saving a project as a template](#project-templates) too.
 
+**Acceptance criteria.** Write one to a line, up to 50, with the optional Given, When and Then after the text, separated
+by `|`, such as `Sign in | a registered user | they send the form | they see their dashboard`. A new item made from the
+template, or sent through its [intake form](#intake-forms), starts with them as its [acceptance criteria](#acceptance-criteria),
+none met.
+
 ### Intake forms
 
 An intake form lets anyone on a project ask for a work item without knowing how the project is set up. It is an [item
@@ -3249,8 +3285,8 @@ item type. The saved rules are shown as a summary, and **Edit** opens the checkb
 - **Can move to** lists the statuses an item can move to from a status. A status with nothing chosen can move to any
   status, so nothing changes until rules are set.
 - **Needs before entering** lists the fields an item must have to enter a status: assignee, story points, priority,
-  description, labels, start date or end date. It is checked when an item moves into the status, and when one is
-  created with it.
+  description, labels, start date, end date, or all acceptance criteria met. It is checked when an item moves into the
+  status, and when one is created with it.
 - A project uses its own rules for a type, or those of its team, department or organization. A level with rules for a
   type replaces the rules of the levels above for that type. **Remove rules** goes back to the parent's. Project
   admins set a project's rules in its **Settings**, along with its own types and statuses.

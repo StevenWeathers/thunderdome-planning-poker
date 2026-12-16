@@ -86,6 +86,7 @@ func TestWritingAnImport(t *testing.T) {
 	rich.Assignee = &thunderdome.ImportPerson{ID: "a", Name: "Ada", Email: "ada@example.com"}
 	rich.Reporter = &thunderdome.ImportPerson{ID: "b", Name: "Bob Outsider"}
 	rich.Labels = []string{"web", "WEB", "", "l1", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9", "l10"}
+	rich.AcceptanceCriteria = []thunderdome.ImportAcceptanceCriterion{{Text: "Works", Met: true}, {Text: "Documented"}}
 	rich.Links = []thunderdome.ImportLink{{Kind: "Blocks", Key: "ABC-6", Outward: true}}
 	rich.Comments = []thunderdome.ImportComment{
 		{ID: "c1", Author: rich.Assignee, BodyHTML: "<p>First <b>words</b></p><script>alert(1)</script>",
@@ -197,6 +198,14 @@ func TestWritingAnImport(t *testing.T) {
 	// the names of people without an account come back with the item
 	fetched, err := items.GetItem(ctx, projectID, story.id)
 	require.NoError(t, err)
+	assert.Equal(t, 2, fetched.AcceptanceTotal)
+	assert.Equal(t, 1, fetched.AcceptanceMet)
+	criteria, err := items.ListItemAcceptanceCriteria(ctx, projectID, story.id)
+	require.NoError(t, err)
+	require.Len(t, criteria, 2)
+	assert.Equal(t, "Works", criteria[0].Text)
+	assert.True(t, criteria[0].Met)
+	assert.False(t, criteria[1].Met)
 	assert.Equal(t, "Bob Outsider", fetched.ImportedReporter)
 	assert.Empty(t, fetched.ImportedAssignee)
 	assert.Nil(t, fetched.Reporter)

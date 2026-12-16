@@ -8,6 +8,7 @@
   import { apiErrorCode, itemLookupName } from '../workitem/itemLookups';
   import CustomFieldInputs from '../workitem/CustomFieldInputs.svelte';
   import { customFieldAppliesTo } from '../workitem/customFields';
+  import { formatCriterion, parseCriterion } from '../workitem/acceptance';
   import LL from '../../i18n/i18n-svelte';
   import { onMount } from 'svelte';
 
@@ -52,6 +53,9 @@
   // one checklist entry to a line
   // svelte-ignore state_referenced_locally
   let checklist = $state((template?.checklist ?? []).join('\n'));
+  // one acceptance criterion to a line, its Given, When and Then after the text, parted by |
+  // svelte-ignore state_referenced_locally
+  let acceptance = $state((template?.acceptanceCriteria ?? []).map(formatCriterion).join('\n'));
   // svelte-ignore state_referenced_locally
   let isForm = $state(template?.isForm ?? false);
   // svelte-ignore state_referenced_locally
@@ -126,6 +130,7 @@
       labels: $state.snapshot(labels),
       subItems: subItems.split('\n'),
       checklist: checklist.split('\n'),
+      acceptanceCriteria: acceptance.split('\n').map(parseCriterion),
       isForm,
       formIntro,
       formFields: $state.snapshot(formFields),
@@ -226,6 +231,18 @@
         data-testid="template-checklist"
       ></textarea>
       <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateChecklistHint()}</p>
+    </div>
+
+    <div>
+      <label class={labelClass} for="templateAcceptance">{$LL.workItemAcceptance()}</label>
+      <textarea
+        id="templateAcceptance"
+        bind:value={acceptance}
+        rows="4"
+        class="w-full rounded border-2 border-gray-300 bg-gray-100 p-2 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        data-testid="template-acceptance"
+      ></textarea>
+      <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.itemTemplateAcceptanceHint()}</p>
     </div>
 
     {#if customFields.length}

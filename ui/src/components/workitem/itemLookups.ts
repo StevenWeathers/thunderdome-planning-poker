@@ -140,6 +140,7 @@ export const workflowFields: ItemWorkflowField[] = [
   'labels',
   'startDate',
   'endDate',
+  'acceptanceCriteria',
 ];
 
 export function workflowFieldName(
@@ -158,6 +159,7 @@ export function workflowFieldName(
     labels: LL.workItemLabels,
     startDate: LL.workItemStartDate,
     endDate: LL.workItemEndDate,
+    acceptanceCriteria: LL.workItemWorkflowAcceptanceCriteria,
   };
 
   return names[field as (typeof workflowFields)[number]]();
@@ -195,13 +197,18 @@ export function workflowErrorMessage(code: string, LL: TranslationFunctions): st
     return LL.workItemInUse();
   }
   if (code.startsWith('ITEM_FIELDS_REQUIRED:')) {
-    const fields = code
-      .slice('ITEM_FIELDS_REQUIRED:'.length)
-      .split(',')
+    const required = code.slice('ITEM_FIELDS_REQUIRED:'.length).split(',');
+    const fields = required
+      .filter(field => field !== 'acceptanceCriteria')
       .filter(field => workflowFields.includes(field as ItemWorkflowField) || field.startsWith('cf.'))
       .map(field => workflowFieldName(field as ItemWorkflowField, LL));
+    // the criteria are met rather than filled in
+    const messages = [
+      ...(fields.length ? [LL.workItemFieldsRequired({ fields: fields.join(', ') })] : []),
+      ...(required.includes('acceptanceCriteria') ? [LL.workItemAcceptanceRequired()] : []),
+    ];
 
-    return LL.workItemFieldsRequired({ fields: fields.join(', ') });
+    return messages.join(' ');
   }
 
   return '';

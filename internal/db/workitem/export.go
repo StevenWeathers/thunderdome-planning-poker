@@ -86,6 +86,18 @@ func (s *Service) ExportItems(ctx context.Context, projectID string, itemIDs []s
 		if item.Reporter != nil {
 			out.Reporter = item.Reporter.Name
 		}
+		out.AcceptanceCriteria = make([]thunderdome.ExportedAcceptanceCriterion, 0, item.AcceptanceTotal)
+		if item.AcceptanceTotal > 0 {
+			criteria, err := listAcceptance(ctx, s.DB, item.ID)
+			if err != nil {
+				return nil, err
+			}
+			for _, c := range criteria {
+				out.AcceptanceCriteria = append(out.AcceptanceCriteria, thunderdome.ExportedAcceptanceCriterion{
+					Text: c.Text, Given: c.Given, When: c.When, Then: c.Then, Met: c.Met, MetBy: c.MetByName, MetAt: c.MetAt,
+				})
+			}
+		}
 	}
 
 	return exported, nil

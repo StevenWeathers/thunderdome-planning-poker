@@ -44,7 +44,7 @@ const byteOrderMark = "\xef\xbb\xbf"
 var csvHeader = []string{
 	"Key", "Type", "Title", "Description", "Status", "Status Category", "Priority", "Story Points", "Parent Key",
 	"Assignees", "Reporter", "Labels", "Release", "Sprint", "Start Date", "End Date", "External Reference",
-	"External Link", "Created", "Updated", "Archived",
+	"External Link", "Created", "Updated", "Archived", "Acceptance Criteria",
 }
 
 // Write puts the items into w in the format
@@ -100,7 +100,7 @@ func writeCSV(w io.Writer, items []*thunderdome.ExportedItem) error {
 			item.StoryPoints, item.ParentKey, strings.Join(item.Assignees, listSeparator), item.Reporter,
 			strings.Join(item.Labels, listSeparator), item.Release, item.Sprint, item.StartDate, item.EndDate,
 			item.ExternalReferenceID, item.ExternalReferenceLink, item.CreatedAt.UTC().Format(time.RFC3339),
-			item.UpdatedAt.UTC().Format(time.RFC3339), archived,
+			item.UpdatedAt.UTC().Format(time.RFC3339), archived, criteriaCell(item.AcceptanceCriteria),
 		}
 		for index := range record {
 			record[index] = cell(record[index])
@@ -120,6 +120,20 @@ func writeCSV(w io.Writer, items []*thunderdome.ExportedItem) error {
 	writer.Flush()
 
 	return writer.Error()
+}
+
+// criteriaCell lists the criteria one to a line, as [x] or [ ] and the text, in the form an import reads
+func criteriaCell(criteria []thunderdome.ExportedAcceptanceCriterion) string {
+	lines := make([]string, 0, len(criteria))
+	for _, c := range criteria {
+		mark := "[ ] "
+		if c.Met {
+			mark = "[x] "
+		}
+		lines = append(lines, mark+c.Text)
+	}
+
+	return strings.Join(lines, "\n")
 }
 
 func writeXML(w io.Writer, items []*thunderdome.ExportedItem) error {

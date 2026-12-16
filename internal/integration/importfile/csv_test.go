@@ -24,7 +24,19 @@ func TestParseCSV(t *testing.T) {
 		assert.Equal(t, "Sign in", item.Title)
 		assert.Equal(t, "story", item.Type)
 		assert.Equal(t, "https://example.com/AB-7", item.URL)
-		assert.Equal(t, "<p>Line one</p><p>Line &lt;two&gt;</p><h3>Acceptance criteria</h3><p>Must work</p>", item.DescriptionHTML)
+		assert.Equal(t, "<p>Line one</p><p>Line &lt;two&gt;</p>", item.DescriptionHTML)
+		assert.Equal(t, []thunderdome.ImportAcceptanceCriterion{{Text: "Must work"}}, item.AcceptanceCriteria)
+	})
+
+	t.Run("reads the lines of the acceptance criteria column as criteria", func(t *testing.T) {
+		items, err := importfile.ParseCSV([]byte("Title,Acceptance Criteria\n" +
+			"One,\"[x] Signed in\n[ ] Signed out\n- Plain bullet\n\n\"\n"))
+
+		require.NoError(t, err)
+		require.Len(t, items, 1)
+		assert.Equal(t, []thunderdome.ImportAcceptanceCriterion{
+			{Text: "Signed in", Met: true}, {Text: "Signed out"}, {Text: "Plain bullet"},
+		}, items[0].AcceptanceCriteria)
 	})
 
 	t.Run("reads the columns of Jira's CSV export", func(t *testing.T) {

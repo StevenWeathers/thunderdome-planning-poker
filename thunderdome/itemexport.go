@@ -39,8 +39,21 @@ type ExportedItem struct {
 	CreatedAt             time.Time  `json:"createdAt" xml:"createdAt"`
 	UpdatedAt             time.Time  `json:"updatedAt" xml:"updatedAt"`
 	ArchivedAt            *time.Time `json:"archivedAt" xml:"archivedAt,omitempty"`
+	// AcceptanceCriteria are the item's acceptance criteria in order, none for an item that has none
+	AcceptanceCriteria []ExportedAcceptanceCriterion `json:"acceptanceCriteria" xml:"acceptanceCriteria>criterion"`
 	// CustomFields has every custom field of the project, in order, with an empty value for those the item has none of
 	CustomFields []ExportedCustomField `json:"customFields" xml:"customFields>customField"`
+}
+
+// ExportedAcceptanceCriterion is an acceptance criterion of an exported item, with who met it by name
+type ExportedAcceptanceCriterion struct {
+	Text  string     `json:"text" xml:"text"`
+	Given string     `json:"given" xml:"given"`
+	When  string     `json:"when" xml:"when"`
+	Then  string     `json:"then" xml:"then"`
+	Met   bool       `json:"met" xml:"met"`
+	MetBy string     `json:"metBy" xml:"metBy"`
+	MetAt *time.Time `json:"metAt" xml:"metAt,omitempty"`
 }
 
 // ExportedCustomField is the value an item holds for a custom field. A number is written as it is, a date as

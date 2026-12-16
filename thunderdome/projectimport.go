@@ -105,6 +105,12 @@ type ImportChecklistEntry struct {
 	Checked bool   `json:"checked"`
 }
 
+// ImportAcceptanceCriterion is one acceptance criterion of an issue
+type ImportAcceptanceCriterion struct {
+	Text string `json:"text"`
+	Met  bool   `json:"met"`
+}
+
 // ImportWebLink is a web page an issue points to
 type ImportWebLink struct {
 	URL   string `json:"url"`
@@ -160,8 +166,10 @@ type ImportItem struct {
 	Checklist     []ImportChecklistEntry `json:"checklist,omitempty"`
 	ChecklistCut  int                    `json:"checklistCut,omitempty"`
 	ChecklistOver int                    `json:"checklistOver,omitempty"`
-	WebLinks      []ImportWebLink        `json:"webLinks,omitempty"`
-	WebLinksOver  int                    `json:"webLinksOver,omitempty"`
+	// AcceptanceCriteria are within a work item's limits, longer ones shortened and those over the limit left out
+	AcceptanceCriteria []ImportAcceptanceCriterion `json:"acceptanceCriteria,omitempty"`
+	WebLinks           []ImportWebLink             `json:"webLinks,omitempty"`
+	WebLinksOver       int                         `json:"webLinksOver,omitempty"`
 	// FilesLinked is how many of the web links are files the tool holds, which aren't copied
 	FilesLinked int `json:"filesLinked,omitempty"`
 	// CommentsMissing is set when the source says the issue has more comments than it gave
