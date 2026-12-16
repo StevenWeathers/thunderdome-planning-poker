@@ -160,6 +160,9 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 	if page.Backlinks, err = s.backlinks(ctx, wikiID, page.ID); err != nil {
 		return nil, err
 	}
+	if page.Decision, err = s.GetDecision(ctx, wikiID, page.ID); err != nil {
+		return nil, err
+	}
 
 	return page, nil
 }

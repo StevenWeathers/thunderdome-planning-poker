@@ -1677,6 +1677,23 @@ organization, department, team and project has one of its own. It is new and sti
   question you asked or follow, accepts your answer, or mentions you in one. **Follow answers** on a question starts or
   stops that; you follow what you ask, and what you answer or are mentioned in under the same choice as watching pages.
   Questions are free in every plan, and are not carried along when a wiki is transferred.
+- **Decision records** keep why something was decided, on top of the wiki rather than beside it. Choose **Decision
+  record (ADR)** in **New page from template** (it is in every wiki, with nothing to set up) or **New decision record**
+  in the **Decisions** log to start a page with the sections of an architecture decision record: context, decision,
+  options considered, consequences and related work. Saving it numbers it from 1 in its wiki (`ADR-1`, `ADR-2`, …;
+  a number is never given again). Any page can become one with **Make this a decision record** above it, and stop being
+  one with **Stop being a decision record**, which keeps the page. A record has a **status** of proposed, accepted,
+  rejected, deprecated or superseded, and the day it was decided, which is set to today when it is first accepted or
+  rejected unless you pick one. **Supersedes** chooses the record a new one replaces: that record becomes superseded and
+  shows a banner linking to its replacement, and the new one links back. A record can't replace itself or one that
+  already replaces it. Work items and requirements are linked by writing their keys (such as `PROJ-12`) in the page, as
+  in any wiki page, so they show on the page and the page shows on the item. If you ask for sign off on a record (see
+  approvals above), it can only be accepted once its reviewers have approved it. **Decisions** (under the page tree) is
+  the decision log: a table of the wiki's records by number with title, status, date, owner and labels, narrowed by
+  status and label, listing only the pages you can read. The same table can be put in a page with the `{{decisions}}`
+  block (`/decisions`), optionally `{{decisions:status=accepted;label=infra}}`. Changing a record needs the right to edit
+  its page, and viewers can read but not change it. Decision records are free, and a page that is sent to another wiki
+  is not a record there.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
   in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
   ones added later. Only people who can still read the page are told, and never the one who made the change. A run of
@@ -1767,6 +1784,7 @@ organization, department, team and project has one of its own. It is new and sti
   | Status (`/status`) | `{{status:green:Done}}` among words | a coloured label: choose its text and its colour (gray, blue, green, yellow, red or purple) |
   | Page properties (`/properties`) | `{{properties}}` in a paragraph | the page's labels, owner and review date, the review date in red once it has passed. Shown only in the app, not on public links or in print |
   | Properties report (`/report`) | `{{report:label=ops;review=overdue;owner=me}}` in a paragraph | a table of the wiki's pages with what is asked for, up to 100: a **label**, a **review** that is `overdue`, `due` (today or within 30 days) or `none`, and an **owner** of `me` for the pages of whoever reads the page. Each shows its page, owner, review date and labels, read when the page is shown. A report with nothing asked for lists every page |
+  | Decision log (`/decisions`) | `{{decisions}}` or `{{decisions:status=accepted;label=infra}}` in a paragraph | a table of the wiki's [decision records](#wiki) by number, narrowed by a **status** and a **label** when given, up to 500, read when the page is shown |
   | Include a page (`/include`) | `{{include:<page ID>}}` in a paragraph | another page of the same wiki shown in place, with the page's title linking to it. It is read as the person reading would read it, so a page that is gone, or not in this wiki, shows only that it can't be shown, and a page never includes itself or what the page it includes includes. Work item cards and tables in an included page show as their text. Shown in the app and in print, not on public links |
 
   The same blocks are in the **Insert block** menu in the toolbar of both editors. A date, status, report or included

@@ -6,6 +6,7 @@ import {
   hasBlock,
   includeToken,
   inlineAt,
+  parseDecisions,
   parseReport,
   reportToken,
   parseInline,
@@ -188,6 +189,41 @@ describe('the blocks that read the wiki', () => {
     stop();
     expect(root.innerHTML).toBe('<p>{{report:label=Ops;review=overdue}}</p>');
     root.remove();
+  });
+
+  it('list the decision records a decision log asks for, and put the text back', async () => {
+    const decisions = vi.fn().mockResolvedValue([
+      {
+        pageId: 'p1',
+        number: 7,
+        title: 'Use Postgres',
+        icon: '',
+        status: 'accepted',
+        date: '2026-12-01',
+        ownerName: 'Ada',
+        labels: ['Data'],
+        supersededByNumber: 0,
+      },
+    ]);
+    const { root, stop } = show('<p>{{decisions:status=accepted;label=Data}}</p>', { decisions, basePath: '/wiki' });
+    await pause();
+
+    expect(decisions).toHaveBeenCalledWith({ status: 'accepted', label: 'Data' });
+    expect(root.querySelectorAll('[data-testid="wiki-decisions-row"]')).toHaveLength(1);
+    expect(root.textContent).toContain('ADR-7');
+    expect(root.textContent).toContain('Accepted');
+    expect(root.querySelector('a')!.getAttribute('href')).toBe('/wiki/p1');
+    stop();
+    expect(root.innerHTML).toBe('<p>{{decisions:status=accepted;label=Data}}</p>');
+    root.remove();
+
+    const all = show('<p>{{decisions}}</p>', { decisions });
+    await pause();
+    expect(decisions).toHaveBeenLastCalledWith({});
+    all.stop();
+    all.root.remove();
+    expect(parseDecisions('status=accepted;nonsense;other=x;label=')).toEqual({ status: 'accepted' });
+    expect(blockChoices(get(LL)).map(choice => choice.id)).toContain('decisions');
   });
 
   it('say so when a report has nothing, or can not be read, and leave a page put back alone', async () => {

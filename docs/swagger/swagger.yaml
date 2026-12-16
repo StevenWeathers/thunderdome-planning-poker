@@ -3009,6 +3009,21 @@ definitions:
       bodyHtml:
         type: string
     type: object
+  http.wikiDecisionRequestBody:
+    properties:
+      decidedOn:
+        description: DecidedOn is the day it was decided, as YYYY-MM-DD
+        maxLength: 10
+        type: string
+      status:
+        description: Status is proposed, accepted, rejected, deprecated or superseded,
+          proposed when empty
+        maxLength: 20
+        type: string
+      supersedesId:
+        description: SupersedesId is the page of the decision record this one replaces
+        type: string
+    type: object
   http.wikiLabelRequestBody:
     properties:
       name:
@@ -9440,6 +9455,68 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.WikiDecision:
+    properties:
+      decidedOn:
+        description: DecidedOn is the day it was decided, as YYYY-MM-DD, empty for
+          none
+        type: string
+      number:
+        description: Number counts the records of the wiki, and isn't reused
+        type: integer
+      status:
+        type: string
+      supersededBy:
+        description: SupersededBy are the records that replace this one which the
+          reader can open, the latest first
+        items:
+          $ref: '#/definitions/thunderdome.WikiDecisionLink'
+        type: array
+      supersedes:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WikiDecisionLink'
+        description: Supersedes is the record this one replaces, when the reader can
+          open it
+    type: object
+  thunderdome.WikiDecisionLink:
+    properties:
+      number:
+        type: integer
+      pageId:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.WikiDecisionRow:
+    properties:
+      date:
+        description: Date is the day it was decided, or when it was made until it
+          is, as YYYY-MM-DD
+        type: string
+      icon:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      number:
+        type: integer
+      ownerName:
+        description: OwnerName is empty when the page's owner has no account
+        type: string
+      pageId:
+        type: string
+      status:
+        type: string
+      supersededByNumber:
+        description: SupersededByNumber is the number of the latest record that replaces
+          it, 0 for none
+        type: integer
+      title:
+        type: string
+    type: object
   thunderdome.WikiEmbedLookup:
     properties:
       isGlobal:
@@ -9666,6 +9743,10 @@ definitions:
       createdById:
         description: CreatedByID is empty when their account is gone
         type: string
+      decision:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WikiDecision'
+        description: Decision is set when the page is a decision record
       format:
         description: Format is rich or markdown
         type: string
@@ -21077,6 +21158,60 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/decisions:
+    get:
+      description: |-
+        lists the wiki's decision records by number, each with its title, status, date, owner and labels. Only
+        the pages the reader can open are listed.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: 'only records of this status: proposed, accepted, rejected, deprecated
+          or superseded'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDecisionRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Decision Log
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/export:
     get:
       description: |-
@@ -22240,6 +22375,120 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Clone Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/decision:
+    delete:
+      description: makes a decision record a plain page again. Its number isn't given
+        to another. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Decision Record
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a decision record, which gives it the next number of the wiki, or changes the record it
+        is: its status, the day it was decided and the record it supersedes, which becomes superseded. Accepting
+        a record that has reviewers needs them to have approved it. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the record
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiDecision'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Decision Record
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/display:
@@ -24916,6 +25165,56 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/decisions:
+    get:
+      description: |-
+        lists the wiki's decision records by number, each with its title, status, date, owner and labels. Only
+        the pages the reader can open are listed.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: 'only records of this status: proposed, accepted, rejected, deprecated
+          or superseded'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDecisionRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Decision Log
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/export:
     get:
       description: |-
@@ -26295,6 +26594,112 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/decision:
+    delete:
+      description: makes a decision record a plain page again. Its number isn't given
+        to another. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Decision Record
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a decision record, which gives it the next number of the wiki, or changes the record it
+        is: its status, the day it was decided and the record it supersedes, which becomes superseded. Accepting
+        a record that has reviewers needs them to have approved it. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the record
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiDecision'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Decision Record
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/display:
@@ -36198,6 +36603,56 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/decisions:
+    get:
+      description: |-
+        lists the wiki's decision records by number, each with its title, status, date, owner and labels. Only
+        the pages the reader can open are listed.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: 'only records of this status: proposed, accepted, rejected, deprecated
+          or superseded'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDecisionRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Decision Log
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/export:
     get:
       description: |-
@@ -37293,6 +37748,112 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Clone Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/decision:
+    delete:
+      description: makes a decision record a plain page again. Its number isn't given
+        to another. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Decision Record
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a decision record, which gives it the next number of the wiki, or changes the record it
+        is: its status, the day it was decided and the record it supersedes, which becomes superseded. Accepting
+        a record that has reviewers needs them to have approved it. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the record
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiDecision'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Decision Record
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/display:
@@ -39917,6 +40478,52 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /organizations/{orgId}/wiki/decisions:
+    get:
+      description: |-
+        lists the wiki's decision records by number, each with its title, status, date, owner and labels. Only
+        the pages the reader can open are listed.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: 'only records of this status: proposed, accepted, rejected, deprecated
+          or superseded'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDecisionRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Decision Log
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/export:
     get:
       description: |-
@@ -41204,6 +41811,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/decision:
+    delete:
+      description: makes a decision record a plain page again. Its number isn't given
+        to another. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Decision Record
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a decision record, which gives it the next number of the wiki, or changes the record it
+        is: its status, the day it was decided and the record it supersedes, which becomes superseded. Accepting
+        a record that has reviewers needs them to have approved it. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the record
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiDecision'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Decision Record
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/display:
@@ -54433,6 +55138,52 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /projects/{projectId}/wiki/decisions:
+    get:
+      description: |-
+        lists the wiki's decision records by number, each with its title, status, date, owner and labels. Only
+        the pages the reader can open are listed.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: 'only records of this status: proposed, accepted, rejected, deprecated
+          or superseded'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDecisionRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Decision Log
+      tags:
+      - wiki
   /projects/{projectId}/wiki/export:
     get:
       description: |-
@@ -55740,6 +56491,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/decision:
+    delete:
+      description: makes a decision record a plain page again. Its number isn't given
+        to another. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Decision Record
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a decision record, which gives it the next number of the wiki, or changes the record it
+        is: its status, the day it was decided and the record it supersedes, which becomes superseded. Accepting
+        a record that has reviewers needs them to have approved it. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the record
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiDecision'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Decision Record
       tags:
       - wiki
   /projects/{projectId}/wiki/pages/{pageId}/display:
@@ -68005,6 +68854,52 @@ paths:
       summary: Convert Wiki Page to Markdown
       tags:
       - wiki
+  /teams/{teamId}/wiki/decisions:
+    get:
+      description: |-
+        lists the wiki's decision records by number, each with its title, status, date, owner and labels. Only
+        the pages the reader can open are listed.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: 'only records of this status: proposed, accepted, rejected, deprecated
+          or superseded'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiDecisionRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Decision Log
+      tags:
+      - wiki
   /teams/{teamId}/wiki/export:
     get:
       description: |-
@@ -69292,6 +70187,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Wiki Page Comment
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/decision:
+    delete:
+      description: makes a decision record a plain page again. Its number isn't given
+        to another. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Decision Record
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a decision record, which gives it the next number of the wiki, or changes the record it
+        is: its status, the day it was decided and the record it supersedes, which becomes superseded. Accepting
+        a record that has reviewers needs them to have approved it. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the record
+        in: body
+        name: decision
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiDecisionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiDecision'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Decision Record
       tags:
       - wiki
   /teams/{teamId}/wiki/pages/{pageId}/display:

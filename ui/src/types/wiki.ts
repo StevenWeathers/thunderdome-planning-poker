@@ -196,6 +196,8 @@ export type WikiPage = Omit<WikiPageSummary, 'verification'> & {
   backlinks?: { id: string; title: string }[];
   /** the work items the page names by key, of those the reader can open */
   items?: WikiLinkedItem[] | null;
+  /** set when the page is a decision record */
+  decision?: WikiDecision | null;
 };
 
 export type WikiLinkedItem = {
@@ -362,3 +364,46 @@ export type WikiQuestionFilter = 'all' | 'unanswered' | 'answered' | 'mine';
 
 /** what asking or changing a question holds */
 export type WikiQuestionInput = { title: string; bodyHtml: string; pageId: string; labelIds: string[] };
+
+export type WikiDecisionStatus = 'proposed' | 'accepted' | 'rejected' | 'deprecated' | 'superseded';
+
+export const WIKI_DECISION_STATUSES: WikiDecisionStatus[] = [
+  'proposed',
+  'accepted',
+  'rejected',
+  'deprecated',
+  'superseded',
+];
+
+/** a decision record another is linked to */
+export type WikiDecisionLink = {
+  pageId: string;
+  number: number;
+  title: string;
+  status: WikiDecisionStatus;
+};
+
+/** what makes a page a decision record */
+export type WikiDecision = {
+  number: number;
+  status: WikiDecisionStatus;
+  /** the day it was decided, as YYYY-MM-DD, empty for none */
+  decidedOn: string;
+  supersedes: WikiDecisionLink | null;
+  /** the records that replace it, the latest first */
+  supersededBy: WikiDecisionLink[];
+};
+
+/** a record as the decision log shows it */
+export type WikiDecisionRow = {
+  pageId: string;
+  number: number;
+  title: string;
+  icon: string;
+  status: WikiDecisionStatus;
+  date: string;
+  ownerName: string;
+  labels: string[];
+  /** the number of the latest record that replaces it, 0 for none */
+  supersededByNumber: number;
+};
