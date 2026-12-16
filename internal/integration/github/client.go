@@ -1,6 +1,7 @@
 package github
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -156,4 +157,49 @@ func (c *client) Verify(ctx context.Context) (thunderdome.ExternalAccount, error
 	}
 
 	return thunderdome.ExternalAccount{ID: strconv.FormatInt(me.ID, 10), Name: me.Login}, nil
+}
+
+// send changes something at GitHub, with a JSON body where there is one, decoding the answer into out when asked to
+func (c *client) send(ctx context.Context, method string, path string, body any, out any) error {
+	token, err := c.credentials.Token(ctx)
+	if err != nil {
+		return err
+	}
+
+	var payload io.Reader
+	if body != nil {
+		raw, err := json.Marshal(body)
+		if err != nil {
+			return err
+		}
+		payload = bytes.NewReader(raw)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.api+path, payload)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("X-GitHub-Api-Version", apiVersion)
+	req.Header.Set("User-Agent", "Thunderdome")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+
+	res, err := c.http.Do(req)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = res.Body.Close() }()
+
+	if res.StatusCode < 200 || res.StatusCode > 299 {
+		return answerError(res)
+	}
+	if out != nil {
+		if err := json.NewDecoder(res.Body).Decode(out); err != nil {
+			return fmt.Errorf("read github answer: %w", err)
+		}
+	}
+
+	return nil
 }
