@@ -15,7 +15,6 @@ test.describe("GitHub connections", { tag: ["@integration"] }, () => {
     await connections.addBtn.click();
     await expect(connections.allowUpdates).toBeVisible();
     await connections.tool.selectOption("github");
-    await expect(connections.allowUpdates).toHaveCount(0);
     await expect(connections.address).toHaveValue("https://github.com");
     await connections.address.fill(fakeGitHub.address);
     await connections.token.fill("wrong-token");
@@ -34,9 +33,12 @@ test.describe("GitHub connections", { tag: ["@integration"] }, () => {
     const verified = fakeGitHub.sent("GET", "/api/v3/user");
     expect(verified.at(-1)?.authorization).toBe(`Bearer ${fakeGitHub.token}`);
 
-    // GitHub is only read from, so there are no updates to allow
+    // it only reads until updates are allowed, which sending estimates needs
     await expect(row.getByTestId("connection-access")).toHaveText("Read only");
-    await expect(row.getByTestId("connection-write")).toHaveCount(0);
+    await row.getByTestId("connection-write").click();
+    await expect(row.getByTestId("connection-access")).toHaveText("Can update issues");
+    await row.getByTestId("connection-write").click();
+    await expect(row.getByTestId("connection-access")).toHaveText("Read only");
 
     await row.getByTestId("connection-test").click();
     await expect(page.getByText("Connected as octo")).toBeVisible();
@@ -70,20 +72,18 @@ test.describe("GitHub connections", { tag: ["@integration"] }, () => {
     await expect(row).not.toContainText("Reconnect needed");
   });
 
-  test("refuses to allow updates, which GitHub has none of", async ({
-    page,
-    member,
-    fakeGitHub,
-  }) => {
-    const refused = await page.request.post(`/api/users/${member.id}/connections`, {
+  test("allows updates, which sending estimates needs", async ({ page, member, fakeGitHub }) => {
+    const created = await page.request.post(`/api/users/${member.id}/connections`, {
       data: {
         provider: "github",
+        name: "Writes",
         address: fakeGitHub.address,
         token: fakeGitHub.token,
         allowWrite: true,
       },
     });
-    expect(refused.ok()).toBe(false);
+    expect(created.ok()).toBe(true);
+    expect((await created.json()).data.access).toBe("write");
   });
 
   test("refuses an address that isn't one", async ({ page, member }) => {

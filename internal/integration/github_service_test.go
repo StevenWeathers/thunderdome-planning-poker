@@ -76,16 +76,13 @@ func TestGitHubThroughTheService(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrConnectionSubscriptionNeeded)
 	})
 
-	t.Run("it is only read from, so updates can't be allowed", func(t *testing.T) {
+	t.Run("updates can be allowed, to send estimates", func(t *testing.T) {
 		s := &store{}
-		_, err := githubService(s, true).Create(ctx, actor, owner, integration.NewConnection{
+		conn, err := githubService(s, true).Create(ctx, actor, owner, integration.NewConnection{
 			Provider: thunderdome.ProviderGitHub, Address: server.URL, Token: "ghp_token", AllowWrite: true,
 		})
-		assert.ErrorIs(t, err, thunderdome.ErrConnectionUnsupported)
-
-		existing := thunderdome.Connection{ID: "c1", UserID: owner, Provider: thunderdome.ProviderGitHub, BaseURL: server.URL}
-		_, err = githubService(&store{conn: existing}, true).SetAllowWrite(ctx, actor, "c1", true)
-		assert.ErrorIs(t, err, thunderdome.ErrConnectionUnsupported)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.ConnectionAccessWrite, conn.Access)
 	})
 
 	conn := thunderdome.Connection{ID: "c1", UserID: owner, Provider: thunderdome.ProviderGitHub, BaseURL: server.URL, APIURL: server.URL}

@@ -53,6 +53,11 @@ export class FakeGitHub {
   readonly requests: FakeRequest[] = [];
   /** the token that is accepted */
   token = "ghp_good-token";
+  /** the labels each issue is given by estimates, and the comments they make, by issue number */
+  readonly written = new Map<
+    number,
+    { labels: string[]; comments: { id: number; body: string; author: string }[] }
+  >();
 
   private server: http.Server;
 
@@ -129,12 +134,19 @@ export class FakeGitHub {
       const found = this.issues.find((i) => i.number === Number(one[1]));
       return found ? reply(200, this.issue(found)) : reply(404, { message: "Not Found" });
     }
+    const write = this.write(req.method ?? "GET", path, body);
+    if (write) {
+      return reply(write.status, write.data);
+    }
     const comments = new RegExp(`^/repos/${fakeRepository}/issues/(\\d+)/comments$`).exec(path);
     if (comments) {
       const found = this.issues.find((i) => i.number === Number(comments[1]));
       return reply(
         200,
-        (found?.comments ?? []).map((c, i) => ({
+        [
+          ...(found?.comments ?? []),
+          ...(this.written.get(Number(comments[1]))?.comments ?? []),
+        ].map((c: { id: number; body: string; bodyHtml?: string; author?: string }, i) => ({
           id: c.id,
           body: c.body,
           body_html: c.bodyHtml ?? `<p>${c.body}</p>`,
@@ -153,6 +165,56 @@ export class FakeGitHub {
     }
 
     return reply(404, { message: "Not Found" });
+  }
+
+  /** the changes an estimate makes: labels and comments, which are kept for tests to look at */
+  private write(method: string, path: string, body: string) {
+    if (method === "GET") {
+      return null;
+    }
+    const labels = new RegExp(`^/repos/${fakeRepository}/issues/(\\d+)/labels(?:/(.+))?$`).exec(
+      path,
+    );
+    if (labels) {
+      const state = this.stateOf(Number(labels[1]));
+      if (labels[2]) {
+        state.labels = state.labels.filter((l) => l !== decodeURIComponent(labels[2]));
+      } else {
+        state.labels.push(...JSON.parse(body).labels);
+      }
+
+      return { status: 200, data: state.labels.map((name) => ({ name })) };
+    }
+    const comment = new RegExp(
+      `^/repos/${fakeRepository}/issues/(?:(\\d+)/comments|comments/(\\d+))$`,
+    ).exec(path);
+    if (comment) {
+      const text = JSON.parse(body).body as string;
+      if (comment[1]) {
+        const state = this.stateOf(Number(comment[1]));
+        state.comments.push({ id: 500 + state.comments.length, body: text, author: "octo" });
+
+        return { status: 201, data: {} };
+      }
+      for (const state of this.written.values()) {
+        const found = state.comments.find((c) => c.id === Number(comment[2]));
+        if (found) {
+          found.body = text;
+        }
+      }
+
+      return { status: 200, data: {} };
+    }
+
+    return null;
+  }
+
+  private stateOf(number: number) {
+    if (!this.written.has(number)) {
+      this.written.set(number, { labels: [], comments: [] });
+    }
+
+    return this.written.get(number)!;
   }
 
   private search(params: URLSearchParams) {
@@ -186,7 +248,9 @@ export class FakeGitHub {
         ? `${this.address}/api/v3/repos/${fakeRepository}/issues/${i.parent}`
         : null,
       comments: (i.comments ?? []).length,
-      labels: (i.labels ?? []).map((name) => ({ name })),
+      labels: [...(i.labels ?? []), ...(this.written.get(i.number)?.labels ?? [])].map((name) => ({
+        name,
+      })),
       type: i.type ? { name: i.type } : null,
       user: { id: 7, login: i.author ?? "rae" },
       assignee: i.assignee ? { id: 8, login: i.assignee } : null,
