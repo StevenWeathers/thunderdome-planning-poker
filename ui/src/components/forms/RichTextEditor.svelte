@@ -42,6 +42,7 @@
   import './richContent.css';
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
+  import { linkTargetPath, linkTargetText, type LinkFinder, type LinkTarget } from './linkTargets';
 
   interface Props {
     /** others writing the same page */
@@ -66,6 +67,8 @@
     people?: { id: string; name: string }[];
     /** what can be linked to by typing [[ */
     pageLinks?: { id: string; title: string; url: string; linkOnly?: boolean }[];
+    /** finds what else can be linked to, by typing [[ or # for a work item */
+    findLinks?: LinkFinder;
     /** grows with what is written instead of scrolling within itself, keeping the toolbar in view */
     fullPage?: boolean;
     /**
@@ -77,7 +80,7 @@
     labelNames?: string[];
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, labelNames = [] }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, labelNames = [], findLinks }: Props = $props();
 
   function chooseWorkItems() {
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
@@ -111,6 +114,10 @@
   let mention = $state<string | null>(null);
   let command = $state<string | null>(null);
   let pageQuery = $state<string | null>(null);
+  let itemQuery = $state<string | null>(null);
+  // what the server found to link to for the page or work item being typed, only the answer asked for last is kept
+  let found = $state.raw<LinkTarget[]>([]);
+  let searched = 0;
   let dismissed = $state(false);
   let active = $state(0);
 
@@ -208,17 +215,23 @@
     if (dismissed) {
       return [];
     }
+    if (itemQuery !== null) {
+      return found.map(target => targetSuggestion(target, 'item'));
+    }
     if (pageQuery !== null) {
       const query = pageQuery.toLocaleLowerCase();
 
-      return pageLinks
-        .filter(link => link.title.toLocaleLowerCase().includes(query))
-        .slice(0, 8)
-        .map(link => ({
-          id: link.id,
-          label: link.title,
-          choose: () => editor?.insertPageLink(link.url, link.title),
-        }));
+      return [
+        ...pageLinks
+          .filter(link => link.title.toLocaleLowerCase().includes(query))
+          .slice(0, 8)
+          .map(link => ({
+            id: link.id,
+            label: link.title,
+            choose: () => editor?.insertPageLink(link.url, link.title),
+          })),
+        ...found.map(target => targetSuggestion(target, 'page')),
+      ];
     }
     if (mention !== null) {
       const query = mention.toLocaleLowerCase();
@@ -250,6 +263,45 @@
       }));
   });
 
+  const kindNames = $derived({
+    item: $LL.linkKindItem(),
+    retro: $LL.linkKindRetro(),
+    storyboard: $LL.linkKindStoryboard(),
+    game: $LL.linkKindGame(),
+  });
+
+  function targetSuggestion(target: LinkTarget, trigger: 'page' | 'item'): Suggestion {
+    return {
+      id: `${target.kind}-${target.id}`,
+      label: `${kindNames[target.kind]} · ${linkTargetText(target)}`,
+      choose: () => editor?.insertPageLink(linkTargetPath(target), linkTargetText(target), trigger),
+    };
+  }
+
+  // asks for the work items, retros, storyboards and games to link to once there is something to look for, which
+  // waits for the typing to pause. A # only looks for work items.
+  $effect(() => {
+    const query = itemQuery ?? pageQuery;
+    const kind = itemQuery !== null ? 'item' : undefined;
+    if (!findLinks || query === null || query.trim().length < (kind ? 1 : 2)) {
+      found = [];
+      return;
+    }
+    const request = ++searched;
+    const timer = setTimeout(() => {
+      findLinks(query.trim(), kind)
+        .then(targets => {
+          if (request === searched) {
+            found = targets.slice(0, 8);
+          }
+        })
+        // without them the pages are still offered
+        .catch(() => (found = []));
+    }, 200);
+
+    return () => clearTimeout(timer);
+  });
+
   function track(query: string | null, previous: string | null) {
     if (query !== previous) {
       active = 0;
@@ -272,6 +324,8 @@
     void mention;
     void command;
     void pageQuery;
+    void itemQuery;
+    void found;
     const selection = window.getSelection();
     if (!fullPage || !list || !selection?.rangeCount) {
       return;
@@ -495,6 +549,7 @@
       onMention: query => (mention = track(query, mention)),
       onCommand: query => (command = track(query, command)),
       onPageLink: query => (pageQuery = track(query, pageQuery)),
+      onItemLink: query => (itemQuery = track(query, itemQuery)),
       onMentionKey: handleSuggestionKey,
     });
 
@@ -1016,7 +1071,7 @@
       bind:this={list}
       id={listId}
       role="listbox"
-      aria-label={pageQuery !== null
+      aria-label={pageQuery !== null || itemQuery !== null
         ? $LL.richTextPageLink()
         : mention !== null
           ? $LL.richTextMention()

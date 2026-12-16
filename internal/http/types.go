@@ -1505,6 +1505,11 @@ type WikiDataSvc interface {
 	ListRecentPages(ctx context.Context, wikiID string, userID string) ([]*thunderdome.WikiRecentPage, error)
 	SetPageDisplay(ctx context.Context, wikiID string, pageID string, display thunderdome.WikiPageDisplay) error
 	PageLocation(ctx context.Context, pageID string) (*thunderdome.WikiItemPage, error)
+	// ResolveLinks tells how links read to the viewer: open with a title, restricted or deleted. LinkTargets finds what
+	// a link can be made to, of the kinds. BrokenLinks lists the links of a wiki's pages whose target is gone.
+	ResolveLinks(ctx context.Context, refs []thunderdome.WikiLinkRef, viewerID string) ([]*thunderdome.WikiResolvedLink, error)
+	LinkTargets(ctx context.Context, viewerID string, kinds []string, search string) ([]*thunderdome.WikiLinkTarget, error)
+	BrokenLinks(ctx context.Context, wikiID string, limit int) ([]*thunderdome.WikiBrokenLink, error)
 	// ItemPages gets the pages that name a work item, of those the viewer can read
 	ItemPages(ctx context.Context, projectID string, itemID string, viewerID string) ([]*thunderdome.WikiItemPage, error)
 	// Mentionable gets the people who can be mentioned in the wiki's pages: those who can read it

@@ -3,6 +3,7 @@
   import { onMount, untrack } from 'svelte';
 
   import Modal from '../global/Modal.svelte';
+  import { linkFinder } from '../forms/linkTargets';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
@@ -379,6 +380,7 @@
             id="itemDescription"
             onChange={(html: string) => (description = html)}
             {uploadImage}
+            findLinks={linkFinder(xfetch)}
             onBusy={(busy: boolean) => (uploading = busy)}
           />
         {/key}

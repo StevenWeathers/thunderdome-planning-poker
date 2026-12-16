@@ -336,6 +336,12 @@ func (s *Service) sendWikiPage(w http.ResponseWriter, r *http.Request, page *thu
 		}
 		page.Items = items
 	}
+	links, err := s.WikiDataSvc.ResolveLinks(r.Context(), thunderdome.PageLinkRefs(page.BodyHTML), viewerID(r))
+	if err != nil {
+		s.wikiFailure(w, r, "resolve wiki links", err)
+		return
+	}
+	page.Links = links
 
 	s.Success(w, r, http.StatusOK, page, nil)
 }
@@ -1600,6 +1606,7 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("GET "+verification+"/settings", member(s.handleGetWikiVerifySettings(pathName)))
 	router.Handle("PUT "+verification+"/settings", admin(s.handleWikiVerifySettingsUpdate(pathName)))
 	router.Handle("GET "+verification+"/report", member(s.handleGetWikiVerifyReport(pathName)))
+	router.Handle("GET "+path+"/links/broken", member(s.handleGetWikiBrokenLinks(pathName)))
 	runbooks := path + "/runbooks"
 	router.Handle("GET "+runbooks, member(s.handleGetWikiRunbooks(pathName)))
 	router.Handle("GET "+runbooks+"/services", member(s.handleGetWikiRunbookServices(pathName)))

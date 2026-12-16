@@ -3,6 +3,7 @@
   import MarkdownEditor from './MarkdownEditor.svelte';
   import WikiItemsDialog from './WikiItemsDialog.svelte';
   import RichText from '../workitem/RichText.svelte';
+  import { linkFinder } from '../forms/linkTargets';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -335,6 +336,7 @@
               {uploadFile}
               {people}
               {pageLinks}
+              findLinks={linkFinder(xfetch)}
               onBusy={setBusy}
               onWorkItems={chooseWorkItems}
               {labelNames}

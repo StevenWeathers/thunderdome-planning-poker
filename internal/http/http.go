@@ -1009,6 +1009,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	// the wikis of organizations, departments and teams (on each of its paths), which don't need projects
 	if a.Config.FeatureWiki {
+		router.Handle("GET "+prefix+"/api/link-targets", a.userOnly(a.handleGetLinkTargets()))
 		router.Handle("GET "+prefix+"/api/users/{userId}/wiki-search",
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSearchUserWikiPages()))))
 		// A shared page is read by anyone with its link, the token being the secret. Turning the setting off stops

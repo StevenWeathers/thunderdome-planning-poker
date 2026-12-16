@@ -167,6 +167,9 @@ const COMMAND_PATTERN = /(^|\s)\/([^\s/]{0,20})$/;
 // [[ and what has been typed of a page's title after it
 const PAGE_PATTERN = /(^|[^[])\[\[([^[\]\n]{0,60})$/;
 
+// a # starting a word, and what has been typed of a work item's key or title after it
+const ITEM_PATTERN = /(^|\s)#([^\s#]{1,40})$/;
+
 export type MentionKey = 'ArrowDown' | 'ArrowUp' | 'Enter' | 'Tab' | 'Escape';
 
 interface Options {
@@ -185,6 +188,8 @@ interface Options {
   onCommand?: (query: string | null) => void;
   /** receives what follows a [[ at the cursor, null when there is none */
   onPageLink?: (query: string | null) => void;
+  /** receives what follows a # at the cursor, null when there is none */
+  onItemLink?: (query: string | null) => void;
   /** offered the keys that move through suggestions, returns whether it used one */
   onMentionKey?: (key: MentionKey) => boolean;
 }
@@ -540,7 +545,19 @@ function buildEditor(initial: (() => void) | null, history: boolean) {
 /** attaches a Lexical editor to the element, returning what the toolbar needs */
 export function createRichTextEditor(
   root: HTMLElement,
-  { content, onChange, onState, onFiles, onMention, onCommand, onPageLink, onMentionKey, collab, cursors }: Options,
+  {
+    content,
+    onChange,
+    onState,
+    onFiles,
+    onMention,
+    onCommand,
+    onPageLink,
+    onItemLink,
+    onMentionKey,
+    collab,
+    cursors,
+  }: Options,
 ) {
   // a shared page starts empty, its document fills it, and undoing is only of one's own changes there
   const editor = collab ? buildEditor(null, false) : buildEditor(() => $importContent(content), true);
@@ -554,6 +571,7 @@ export function createRichTextEditor(
         onMention?.($triggerAtCursor(MENTION_PATTERN)?.query ?? null);
         onCommand?.($triggerAtCursor(COMMAND_PATTERN)?.query ?? null);
         onPageLink?.($triggerAtCursor(PAGE_PATTERN)?.query ?? null);
+        onItemLink?.($triggerAtCursor(ITEM_PATTERN)?.query ?? null);
         // moving the cursor alone changes nothing
         if (dirtyElements.size > 0 || dirtyLeaves.size > 0) {
           onChange(empty ? '' : plainCode($generateHtmlFromNodes(editor, null)));
@@ -673,10 +691,12 @@ export function createRichTextEditor(
       });
       editor.focus();
     },
-    /** replaces the [[ and what follows it at the cursor with a link to the page, named by its title */
-    insertPageLink(url: string, title: string) {
+    /**
+     * replaces the [[ (or the # of a work item) and what follows it at the cursor with a link, named by its title
+     */
+    insertPageLink(url: string, title: string, trigger: 'page' | 'item' = 'page') {
       editor.update(() => {
-        const found = $triggerAtCursor(PAGE_PATTERN);
+        const found = $triggerAtCursor(trigger === 'item' ? ITEM_PATTERN : PAGE_PATTERN);
         if (!found) {
           return;
         }

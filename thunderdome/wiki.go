@@ -143,6 +143,8 @@ type WikiPage struct {
 	Backlinks []*WikiPageLink `json:"backlinks"`
 	// Items are the work items the page names by key, of those the reader can open
 	Items []*WikiLinkedItem `json:"items"`
+	// Links say how each link to a page, work item, retro, storyboard or poker game reads to the reader
+	Links []*WikiResolvedLink `json:"links"`
 	// Labels are the wiki labels the page has
 	Labels []*WikiLabel `json:"labels"`
 	// OwnerID is who the page belongs to, its creator until someone else is chosen, empty when neither has an account

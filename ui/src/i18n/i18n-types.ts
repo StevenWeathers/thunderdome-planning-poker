@@ -9145,6 +9145,62 @@ type RootTranslation = {
 	 */
 	wikiBacklinks: string
 	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	linkKindItem: string
+	/**
+	 * R​e​t​r​o
+	 */
+	linkKindRetro: string
+	/**
+	 * S​t​o​r​y​b​o​a​r​d
+	 */
+	linkKindStoryboard: string
+	/**
+	 * P​o​k​e​r​ ​g​a​m​e
+	 */
+	linkKindGame: string
+	/**
+	 * T​h​i​s​ ​l​i​n​k​ ​p​o​i​n​t​s​ ​t​o​ ​s​o​m​e​t​h​i​n​g​ ​t​h​a​t​ ​w​a​s​ ​d​e​l​e​t​e​d
+	 */
+	wikiLinkDeleted: string
+	/**
+	 * Y​o​u​ ​d​o​ ​n​o​t​ ​h​a​v​e​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​i​s​ ​l​i​n​k
+	 */
+	wikiLinkRestricted: string
+	/**
+	 * B​r​o​k​e​n​ ​l​i​n​k​s
+	 */
+	wikiBrokenLinks: string
+	/**
+	 * L​i​n​k​s​ ​i​n​ ​t​h​e​s​e​ ​p​a​g​e​s​ ​t​o​ ​p​a​g​e​s​,​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​r​e​t​r​o​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​ ​a​n​d​ ​p​o​k​e​r​ ​g​a​m​e​s​ ​t​h​a​t​ ​h​a​v​e​ ​b​e​e​n​ ​d​e​l​e​t​e​d​.
+	 */
+	wikiBrokenLinksHint: string
+	/**
+	 * N​o​ ​b​r​o​k​e​n​ ​l​i​n​k​s
+	 */
+	wikiBrokenLinksNone: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​b​r​o​k​e​n​ ​l​i​n​k​s
+	 */
+	wikiBrokenLinksError: string
+	/**
+	 * P​a​g​e
+	 */
+	wikiBrokenColPage: string
+	/**
+	 * L​i​n​k​ ​t​e​x​t
+	 */
+	wikiBrokenColLink: string
+	/**
+	 * P​o​i​n​t​s​ ​t​o
+	 */
+	wikiBrokenColTarget: string
+	/**
+	 * L​i​n​k​e​d​ ​i​t​e​m​s
+	 */
+	wikiSearchLinked: string
+	/**
 	 * O​n​ ​t​h​i​s​ ​p​a​g​e
 	 */
 	wikiContents: string
@@ -29804,6 +29860,62 @@ export type TranslationFunctions = {
 	 * Pages linking here
 	 */
 	wikiBacklinks: () => LocalizedString
+	/**
+	 * Work item
+	 */
+	linkKindItem: () => LocalizedString
+	/**
+	 * Retro
+	 */
+	linkKindRetro: () => LocalizedString
+	/**
+	 * Storyboard
+	 */
+	linkKindStoryboard: () => LocalizedString
+	/**
+	 * Poker game
+	 */
+	linkKindGame: () => LocalizedString
+	/**
+	 * This link points to something that was deleted
+	 */
+	wikiLinkDeleted: () => LocalizedString
+	/**
+	 * You do not have access to this link
+	 */
+	wikiLinkRestricted: () => LocalizedString
+	/**
+	 * Broken links
+	 */
+	wikiBrokenLinks: () => LocalizedString
+	/**
+	 * Links in these pages to pages, work items, retros, storyboards and poker games that have been deleted.
+	 */
+	wikiBrokenLinksHint: () => LocalizedString
+	/**
+	 * No broken links
+	 */
+	wikiBrokenLinksNone: () => LocalizedString
+	/**
+	 * Failed to load the broken links
+	 */
+	wikiBrokenLinksError: () => LocalizedString
+	/**
+	 * Page
+	 */
+	wikiBrokenColPage: () => LocalizedString
+	/**
+	 * Link text
+	 */
+	wikiBrokenColLink: () => LocalizedString
+	/**
+	 * Points to
+	 */
+	wikiBrokenColTarget: () => LocalizedString
+	/**
+	 * Linked items
+	 */
+	wikiSearchLinked: () => LocalizedString
 	/**
 	 * On this page
 	 */

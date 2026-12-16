@@ -4,7 +4,7 @@
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
     Lock,
-    Star, BadgeCheck, CircleHelp, Scale, BookOpenCheck, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
+    Star, BadgeCheck, CircleHelp, Link2Off, Scale, BookOpenCheck, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
   import WikiSearch from './WikiSearch.svelte';
@@ -21,6 +21,7 @@
   import WikiApproval from './WikiApproval.svelte';
   import WikiVerification from './WikiVerification.svelte';
   import WikiVerifyReport from './WikiVerifyReport.svelte';
+  import WikiBrokenLinks from './WikiBrokenLinks.svelte';
   import WikiDecisionLog from './WikiDecisionLog.svelte';
   import WikiDecisionPanel from './WikiDecisionPanel.svelte';
   import { decisionTemplate } from './decisionTemplate';
@@ -46,6 +47,7 @@
   import type { LiveSession } from './liveSession';
   import { wikiFileUploader } from './uploadFile';
   import { linkItemKeys } from './itemLinks';
+  import { showLinkStates } from './linkStates';
   import { embedWorkItems } from './workItemEmbeds';
   import { blockReaders, hasBlock, renderWikiBlocks } from './wikiBlocks';
   import PageContents from './PageContents.svelte';
@@ -112,6 +114,8 @@
   const atQuestions = $derived(pageId === 'questions');
   // and the decision log
   const atDecisions = $derived(pageId === 'decisions');
+  // and the broken links report
+  const atLinks = $derived(pageId === 'links');
   // and the runbooks
   const atRunbooks = $derived(pageId === 'runbooks');
   // kept for this browser, by wiki however its API is reached
@@ -273,6 +277,9 @@
         : undefined;
     if (shownBody && page?.items) {
       linkItemKeys(shownBody, page.items);
+    }
+    if (shownBody && page?.links) {
+      showLinkStates(shownBody, page.links, { deleted: $LL.wikiLinkDeleted(), restricted: $LL.wikiLinkRestricted() });
     }
     // cards and tables of work items, read as the page is shown, and gone with it
     if (shownBody && page?.bodyHtml) {
@@ -489,7 +496,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions' || id === 'decisions' || id === 'runbooks') {
+    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions' || id === 'decisions' || id === 'runbooks' || id === 'links') {
       return;
     }
     // opening a page is what puts it among the recent ones
@@ -1473,6 +1480,17 @@
       {$LL.wikiDecisionLog()}
     </a>
     <a
+      class="flex items-center gap-1 rounded px-2 py-1 {atLinks
+        ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+        : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+      href="{basePath}/links"
+      aria-current={atLinks ? 'page' : undefined}
+      data-testid="wiki-broken-links-link"
+    >
+      <Link2Off class="h-4 w-4" aria-hidden="true" />
+      {$LL.wikiBrokenLinks()}
+    </a>
+    <a
       class="flex items-center gap-1 rounded px-2 py-1 {atRunbooks
         ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
         : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
@@ -1634,6 +1652,10 @@
           {notifications}
           onNew={addDecision}
         />
+      {/key}
+    {:else if atLinks && !form}
+      {#key apiPrefix}
+        <WikiBrokenLinks wikiPath="{apiPrefix}/wiki" {basePath} {xfetch} {notifications} />
       {/key}
     {:else if atRunbooks && !form}
       {#key apiPrefix}

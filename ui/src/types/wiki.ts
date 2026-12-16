@@ -196,6 +196,8 @@ export type WikiPage = Omit<WikiPageSummary, 'verification'> & {
   backlinks?: { id: string; title: string }[];
   /** the work items the page names by key, of those the reader can open */
   items?: WikiLinkedItem[] | null;
+  /** how each link to a page, work item, retro, storyboard or poker game reads to the reader */
+  links?: WikiResolvedLink[] | null;
   /** set when the page is a decision record */
   decision?: WikiDecision | null;
   /** set when the page is a runbook */
@@ -408,6 +410,27 @@ export type WikiDecisionRow = {
   labels: string[];
   /** the number of the latest record that replaces it, 0 for none */
   supersededByNumber: number;
+};
+
+/** how a link in a page reads to the person looking at it, a restricted one says nothing of what it is called */
+export type WikiResolvedLink = {
+  kind: 'page' | 'item' | 'retro' | 'storyboard' | 'game';
+  id: string;
+  projectId?: string;
+  /** what the page calls the link */
+  text: string;
+  state: 'ok' | 'deleted' | 'restricted';
+  /** empty unless the link can be opened */
+  title: string;
+};
+
+/** a link in a page whose target has been deleted */
+export type WikiBrokenLink = {
+  pageId: string;
+  pageTitle: string;
+  kind: WikiResolvedLink['kind'];
+  id: string;
+  text: string;
 };
 
 export type WikiRunbookSeverity = 'sev1' | 'sev2' | 'sev3' | 'sev4';
