@@ -188,10 +188,11 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
       `/api/projects/${projectId}/wiki/export?format=confluence`,
     );
     expect(confluence.status()).toBe(200);
-    const confluenceNames = names(await confluence.body(), "(?:html|md)");
-    expect(confluenceNames).toContain("Handbook.html");
-    expect(confluenceNames).toContain("Handbook/Onboarding.html");
-    expect(confluenceNames).toContain("_export-summary.md");
+    const confluenceNames = names(await confluence.body(), "html");
+    // one folder of pages, as Confluence's importer reads a space, without the tree
+    expect(confluenceNames).toContain("wiki/Handbook.html");
+    expect(confluenceNames).toContain("wiki/Onboarding.html");
+    expect(confluenceNames).toContain("wiki/Export summary.html");
 
     const unknown = await page.request.get(`/api/projects/${projectId}/wiki/export?format=onenote`);
     expect(unknown.status()).toBe(400);

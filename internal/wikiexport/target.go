@@ -3,7 +3,7 @@ package wikiexport
 import (
 	"fmt"
 	"html"
-	"path"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -11,6 +11,7 @@ import (
 	"golang.org/x/net/html/atom"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // What a wiki can be exported for. The Markdown one is the default, and keeps front matter for tools that read it.
@@ -20,11 +21,15 @@ const (
 	TargetConfluence = "confluence"
 )
 
-// SummaryFile is what was left out, which goes in the zip beside the pages
+// SummaryFile is what was left out of an export for Notion, which goes in the zip beside the pages
 const SummaryFile = "_export-summary.md"
 
 // summaryName is SummaryFile as a page of that name would be placed
 const summaryName = "_export-summary"
+
+// ConfluenceSummaryTitle is the page of an export for Confluence that says what was left out. Confluence's importer
+// makes a page of each file, so it is one.
+const ConfluenceSummaryTitle = "Export summary"
 
 // ValidTarget says whether a wiki can be exported for it
 func ValidTarget(target string) bool {
@@ -49,7 +54,7 @@ type Properties struct {
 }
 
 func (p Properties) empty() bool {
-	return p.Owner == "" && len(p.Labels) == 0 && p.ReviewBy == "" && (p.Verification == "" || p.Verification == "unverified")
+	return len(p.rows()) == 0
 }
 
 func (p Properties) rows() [][2]string {
@@ -80,7 +85,7 @@ func NotionHeading(title string, icon string, props Properties) string {
 	}
 	out.WriteString(strings.Join(strings.Fields(title), " ") + "\n\n")
 	for _, row := range props.rows() {
-		out.WriteString("- **" + row[0] + ":** " + strings.NewReplacer("\n", " ", "\r", " ").Replace(row[1]) + "\n")
+		fmt.Fprintf(&out, "- **%s:** %s\n", row[0], strings.NewReplacer("\n", " ", "\r", " ").Replace(row[1]))
 	}
 	if !props.empty() {
 		out.WriteString("\n")
@@ -89,46 +94,91 @@ func NotionHeading(title string, icon string, props Properties) string {
 	return out.String()
 }
 
-// confluenceKinds says which of Confluence's panels a kind of callout becomes
-var confluenceKinds = map[string]string{
-	"note": "note", "info": "info", "tip": "tip", "success": "tip", "warning": "warning", "danger": "warning",
-	"error": "warning", "caution": "warning",
+// LayoutConfluence puts the pages of a wiki, or a page and those below it, in the folder Confluence's HTML importer
+// reads as a space: a file for each page named by its title, with no folders for the tree, which the importer has no
+// way to read. Pages come in the order of the tree, and the second of two sharing a title is numbered. The
+// summary's title is kept free.
+func LayoutConfluence(pages []*thunderdome.WikiPageSummary, rootID string, space string) []Entry {
+	ordered := LayoutAs(pages, rootID, ".html")
+	taken := map[string]bool{strings.ToLower(ConfluenceSummaryTitle): true}
+	entries := make([]Entry, 0, len(ordered))
+	for _, entry := range ordered {
+		base := name(entry.Page.Title)
+		unique := base
+		for number := 2; taken[strings.ToLower(unique)]; number++ {
+			unique = fmt.Sprintf("%s (%d)", base, number)
+		}
+		taken[strings.ToLower(unique)] = true
+		entries = append(entries, Entry{Page: entry.Page, Path: space + "/" + unique + ".html"})
+	}
+
+	return entries
 }
 
-// ConfluencePage writes the body of a page in Confluence's storage format, with the pages it links to named by title
-// and the images and files it shows named as attachments. Properties come first as the page properties macro.
-func ConfluencePage(body string, props Properties, paths Paths) (string, error) {
+// SpaceName is the folder the pages of an export for Confluence are in, which becomes the name of its space
+func SpaceName(title string) string {
+	return name(title)
+}
+
+// MediaDir is the folder that holds the images of the page in the file at pagePath, as the importer looks for it
+func MediaDir(pagePath string) string {
+	return strings.TrimSuffix(pagePath, ".html")
+}
+
+// ConfluenceResult is a page written for Confluence's importer
+type ConfluenceResult struct {
+	HTML string
+	// Images are the IDs of the images the page shows, which go in a folder named like the page
+	Images []string
+	// Files and PageLinks are how many links to files and to other pages were left as their text
+	Files     int
+	PageLinks int
+
+	dir string
+}
+
+var (
+	pageHref = regexp.MustCompile(`/wiki/(` + uuidPattern + `)(?:[#?].*)?$`)
+	fileSrc  = regexp.MustCompile(`/api/[^"'\s]*?/wiki/(files|attachments)/(` + uuidPattern + `)`)
+)
+
+// ConfluencePage writes the body of a page as the plain HTML Confluence's importer reads, with what it can't read
+// written as what it can: images point at the page's folder, task lists and toggles are text, and links to other
+// pages and to files are left as their text, as it has nothing to link them to. images says the file name of each
+// image, by ID, and dir the folder they are in. Properties come first as a table.
+func ConfluencePage(body string, props Properties, dir string, images map[string]string) (ConfluenceResult, error) {
+	result := ConfluenceResult{dir: url.PathEscape(dir)}
 	root := &xhtml.Node{Type: xhtml.ElementNode, Data: "body", DataAtom: atom.Body}
 	nodes, err := xhtml.ParseFragment(strings.NewReader(body), root)
 	if err != nil {
-		return "", fmt.Errorf("read wiki page error: %w", err)
+		return result, fmt.Errorf("read wiki page error: %w", err)
 	}
 	for _, node := range nodes {
 		root.AppendChild(node)
 	}
-	storage(root, paths)
+	plain(root, images, &result, make(map[string]bool))
 
 	var out strings.Builder
 	if !props.empty() {
-		out.WriteString(`<ac:structured-macro ac:name="details"><ac:rich-text-body><table><tbody>`)
+		out.WriteString("<table><tbody>")
 		for _, row := range props.rows() {
-			out.WriteString("<tr><th>" + html.EscapeString(row[0]) + "</th><td>" + html.EscapeString(row[1]) + "</td></tr>")
+			fmt.Fprintf(&out, "<tr><th>%s</th><td>%s</td></tr>", html.EscapeString(row[0]), html.EscapeString(row[1]))
 		}
-		out.WriteString(`</tbody></table></ac:rich-text-body></ac:structured-macro>`)
-		out.WriteString("\n")
+		out.WriteString("</tbody></table>\n")
 	}
 	for child := root.FirstChild; child != nil; child = child.NextSibling {
 		if err := xhtml.Render(&out, child); err != nil {
-			return "", fmt.Errorf("write wiki page error: %w", err)
+			return result, fmt.Errorf("write wiki page error: %w", err)
 		}
 		out.WriteString("\n")
 	}
+	result.HTML = out.String()
 
-	return out.String(), nil
+	return result, nil
 }
 
 func element(name string, attrs ...string) *xhtml.Node {
-	node := &xhtml.Node{Type: xhtml.ElementNode, Data: name}
+	node := &xhtml.Node{Type: xhtml.ElementNode, Data: name, DataAtom: atom.Lookup([]byte(name))}
 	for i := 0; i+1 < len(attrs); i += 2 {
 		node.Attr = append(node.Attr, xhtml.Attribute{Key: attrs[i], Val: attrs[i+1]})
 	}
@@ -137,11 +187,6 @@ func element(name string, attrs ...string) *xhtml.Node {
 }
 
 func text(value string) *xhtml.Node { return &xhtml.Node{Type: xhtml.TextNode, Data: value} }
-
-// cdata is text written as it is, which a macro's body is
-func cdata(value string) *xhtml.Node {
-	return &xhtml.Node{Type: xhtml.RawNode, Data: "<![CDATA[" + strings.ReplaceAll(value, "]]>", "]]]]><![CDATA[>") + "]]>"}
-}
 
 func attr(n *xhtml.Node, key string) string {
 	for _, a := range n.Attr {
@@ -165,71 +210,52 @@ func textOf(n *xhtml.Node) string {
 	return out.String()
 }
 
-func moveChildren(from *xhtml.Node, to *xhtml.Node) {
-	for child := from.FirstChild; child != nil; child = from.FirstChild {
-		from.RemoveChild(child)
-		to.AppendChild(child)
+func unwrapNode(n *xhtml.Node) {
+	for child := n.FirstChild; child != nil; child = n.FirstChild {
+		n.RemoveChild(child)
+		n.Parent.InsertBefore(child, n)
 	}
+	n.Parent.RemoveChild(n)
 }
 
-var (
-	pageHref = regexp.MustCompile(`/wiki/(` + uuidPattern + `)(?:[#?].*)?$`)
-	fileSrc  = regexp.MustCompile(`/api/[^"'\s]*?/wiki/(?:files|attachments)/(` + uuidPattern + `)`)
-)
-
-// storage turns what the editor writes into what Confluence stores, below the node
-func storage(n *xhtml.Node, paths Paths) {
+// plain turns what the editor writes into what the importer reads, below the node
+func plain(n *xhtml.Node, images map[string]string, result *ConfluenceResult, seen map[string]bool) {
 	for child := n.FirstChild; child != nil; {
 		next := child.NextSibling
 		if child.Type == xhtml.ElementNode {
-			storage(child, paths)
-			replaceElement(child, paths)
+			plain(child, images, result, seen)
+			plainElement(child, images, result, seen)
 		}
 		child = next
 	}
 }
 
-func replaceElement(n *xhtml.Node, paths Paths) {
-	swap := func(with *xhtml.Node) {
-		n.Parent.InsertBefore(with, n)
-		n.Parent.RemoveChild(n)
-	}
+func plainElement(n *xhtml.Node, images map[string]string, result *ConfluenceResult, seen map[string]bool) {
 	switch n.DataAtom {
 	case atom.Img:
-		if found := fileSrc.FindStringSubmatch(attr(n, "src")); found != nil {
-			if to, ok := paths.Files[found[1]]; ok {
-				image := element("ac:image")
-				image.AppendChild(element("ri:attachment", "ri:filename", path.Base(to)))
-				swap(image)
-			}
-		}
-	case atom.A:
-		href := attr(n, "href")
-		if found := pageHref.FindStringSubmatch(href); found != nil && !strings.Contains(href, "/wiki/files/") {
-			title, ok := paths.Titles[found[1]]
-			if !ok {
-				// a page that isn't in the zip is left as the text it showed
-				unwrapNode(n)
-				return
-			}
-			link := element("ac:link")
-			link.AppendChild(element("ri:page", "ri:content-title", title))
-			label := element("ac:plain-text-link-body")
-			label.AppendChild(cdata(textOf(n)))
-			link.AppendChild(label)
-			swap(link)
-
+		found := fileSrc.FindStringSubmatch(attr(n, "src"))
+		if found == nil {
 			return
 		}
-		if found := fileSrc.FindStringSubmatch(href); found != nil {
-			if to, ok := paths.Files[found[1]]; ok {
-				link := element("ac:link")
-				link.AppendChild(element("ri:attachment", "ri:filename", path.Base(to)))
-				label := element("ac:plain-text-link-body")
-				label.AppendChild(cdata(textOf(n)))
-				link.AppendChild(label)
-				swap(link)
-			}
+		id := found[2]
+		file, ok := images[id]
+		if !ok {
+			return
+		}
+		if !seen[id] {
+			seen[id] = true
+			result.Images = append(result.Images, id)
+		}
+		n.Attr = []xhtml.Attribute{{Key: "src", Val: result.dir + "/" + url.PathEscape(file)}, {Key: "alt", Val: attr(n, "alt")}}
+	case atom.A:
+		href := attr(n, "href")
+		switch {
+		case fileSrc.MatchString(href):
+			result.Files++
+			unwrapNode(n)
+		case pageHref.MatchString(href):
+			result.PageLinks++
+			unwrapNode(n)
 		}
 	case atom.Span:
 		if attr(n, "data-mention") != "" {
@@ -244,96 +270,32 @@ func replaceElement(n *xhtml.Node, paths Paths) {
 				anchor.AppendChild(text(link))
 				paragraph.AppendChild(anchor)
 			}
-			swap(paragraph)
-
-			return
+			n.Parent.InsertBefore(paragraph, n)
+			n.Parent.RemoveChild(n)
 		}
-		macro := element("ac:structured-macro", "ac:name", "code")
-		if language := attr(n, "data-language"); language != "" {
-			parameter := element("ac:parameter", "ac:name", "language")
-			parameter.AppendChild(text(language))
-			macro.AppendChild(parameter)
+	case atom.Li:
+		if attr(n, "role") == "checkbox" {
+			box := "☐ "
+			if attr(n, "aria-checked") == "true" {
+				box = "☑ "
+			}
+			n.InsertBefore(text(box), n.FirstChild)
 		}
-		body := element("ac:plain-text-body")
-		body.AppendChild(cdata(textOf(n)))
-		macro.AppendChild(body)
-		swap(macro)
-	case atom.Blockquote:
-		kind := attr(n, "data-callout")
-		if kind == "" {
-			return
-		}
-		name, ok := confluenceKinds[strings.ToLower(kind)]
-		if !ok {
-			name = "info"
-		}
-		macro := element("ac:structured-macro", "ac:name", name)
-		body := element("ac:rich-text-body")
-		moveChildren(n, body)
-		macro.AppendChild(body)
-		swap(macro)
 	case atom.Details:
-		macro := element("ac:structured-macro", "ac:name", "expand")
-		body := element("ac:rich-text-body")
+		// a toggle has no equivalent, so its title is a line above what it holds
 		for child := n.FirstChild; child != nil; child = n.FirstChild {
 			n.RemoveChild(child)
 			if child.DataAtom == atom.Summary {
-				title := element("ac:parameter", "ac:name", "title")
-				title.AppendChild(text(strings.TrimSpace(textOf(child))))
-				macro.AppendChild(title)
-				continue
+				title := element("p")
+				strong := element("strong")
+				strong.AppendChild(text(strings.TrimSpace(textOf(child))))
+				title.AppendChild(strong)
+				child = title
 			}
-			body.AppendChild(child)
+			n.Parent.InsertBefore(child, n)
 		}
-		macro.AppendChild(body)
-		swap(macro)
-	case atom.Ul:
-		if !isTaskList(n) {
-			return
-		}
-		list := element("ac:task-list")
-		for item := n.FirstChild; item != nil; item = item.NextSibling {
-			if item.DataAtom != atom.Li {
-				continue
-			}
-			status := "incomplete"
-			if attr(item, "aria-checked") == "true" {
-				status = "complete"
-			}
-			task := element("ac:task")
-			state := element("ac:task-status")
-			state.AppendChild(text(status))
-			body := element("ac:task-body")
-			moveChildren(item, body)
-			task.AppendChild(state)
-			task.AppendChild(body)
-			list.AppendChild(task)
-		}
-		swap(list)
+		n.Parent.RemoveChild(n)
 	}
-}
-
-func isTaskList(list *xhtml.Node) bool {
-	found := false
-	for item := list.FirstChild; item != nil; item = item.NextSibling {
-		if item.DataAtom != atom.Li {
-			continue
-		}
-		if attr(item, "role") != "checkbox" {
-			return false
-		}
-		found = true
-	}
-
-	return found
-}
-
-func unwrapNode(n *xhtml.Node) {
-	for child := n.FirstChild; child != nil; child = n.FirstChild {
-		n.RemoveChild(child)
-		n.Parent.InsertBefore(child, n)
-	}
-	n.Parent.RemoveChild(n)
 }
 
 // Note is something a page had that the export doesn't carry
@@ -342,35 +304,80 @@ type Note struct {
 	What string
 }
 
-// Summary says in Markdown what the export carries and what it leaves out, by page where it is by page
-func Summary(target string, notes []Note) string {
-	var out strings.Builder
-	tool := "Notion"
+func summaryText(target string, notes []Note) (carried []string, left []string, pages []string) {
 	if target == TargetConfluence {
-		tool = "Confluence"
-	}
-	out.WriteString("# Export for " + tool + "\n\n## Carried over\n\n")
-	if target == TargetConfluence {
-		out.WriteString("- Each page's body as Confluence storage format, in folders that follow the page tree\n" +
-			"- Tables, task lists, code blocks, callouts and toggles as the Confluence macros that match them\n" +
-			"- Links between pages by title, and images and files as attachments (in the `_assets` folder)\n" +
-			"- Owner, labels, review date and verification as a page properties table at the top of each page\n")
+		carried = []string{
+			"Each page as a file of HTML named by its title, in one folder, which Confluence's HTML importer makes a space of",
+			"Headings, lists, tables, quotes, code, links and images, with each page's images in a folder named like it",
+			"Owner, labels, review date and verification as a table at the top of each page",
+		}
+		left = []string{
+			"The page tree: the importer reads no folders, so every page is at the top of the space",
+			"Links between pages, and links to files, which are left as their text",
+			"Files, which the importer ignores",
+			"Task lists and toggles, which are text, and callouts, which are quotes",
+			"Comments, version history, watchers and public links",
+			"Page restrictions, and any page the person exporting couldn't read",
+			"Covers, and the look of each page",
+			"Embeds, which are kept as their links",
+		}
 	} else {
-		out.WriteString("- Each page as Markdown, in folders that follow the page tree, its title as the first heading\n" +
-			"- Tables, task lists, code blocks and links between pages, and images and files in the `_assets` folder\n" +
-			"- Owner, labels, review date and verification as a list under each title\n")
+		carried = []string{
+			"Each page as Markdown, in folders that follow the page tree, its title as the first heading",
+			"Tables, task lists, code blocks and links between pages, and images and files in the `_assets` folder",
+			"Owner, labels, review date and verification as a list under each title",
+		}
+		left = []string{
+			"Comments, version history, watchers and public links",
+			"Page restrictions, and any page the person exporting couldn't read",
+			"Covers, and the look of each page",
+			"Embeds, which are kept as their links",
+		}
 	}
-	out.WriteString("\n## Left out\n\n" +
-		"- Comments, version history, watchers and public links\n" +
-		"- Page restrictions, and any page the person exporting couldn't read\n" +
-		"- Covers, and the look of each page\n" +
-		"- Embeds, which are kept as their links\n")
-	if len(notes) == 0 {
-		return out.String()
-	}
-	out.WriteString("\n## Pages with something left out\n\n")
 	for _, note := range notes {
-		out.WriteString("- " + strings.Join(strings.Fields(note.Page), " ") + ": " + note.What + "\n")
+		pages = append(pages, strings.Join(strings.Fields(note.Page), " ")+": "+note.What)
+	}
+
+	return carried, left, pages
+}
+
+// Summary says in Markdown what the export for Notion carries and what it leaves out, by page where it is by page
+func Summary(target string, notes []Note) string {
+	carried, left, pages := summaryText(target, notes)
+	var out strings.Builder
+	out.WriteString("# Export for Notion\n\n## Carried over\n\n")
+	for _, line := range carried {
+		out.WriteString("- " + line + "\n")
+	}
+	out.WriteString("\n## Left out\n\n")
+	for _, line := range left {
+		out.WriteString("- " + line + "\n")
+	}
+	if len(pages) > 0 {
+		out.WriteString("\n## Pages with something left out\n\n")
+		for _, line := range pages {
+			out.WriteString("- " + line + "\n")
+		}
+	}
+
+	return out.String()
+}
+
+// SummaryHTML is Summary for Confluence, a page of the space
+func SummaryHTML(notes []Note) string {
+	carried, left, pages := summaryText(TargetConfluence, notes)
+	var out strings.Builder
+	list := func(heading string, lines []string) {
+		fmt.Fprintf(&out, "<h2>%s</h2>\n<ul>\n", html.EscapeString(heading))
+		for _, line := range lines {
+			fmt.Fprintf(&out, "<li>%s</li>\n", html.EscapeString(line))
+		}
+		out.WriteString("</ul>\n")
+	}
+	list("Carried over", carried)
+	list("Left out", left)
+	if len(pages) > 0 {
+		list("Pages with something left out", pages)
 	}
 
 	return out.String()

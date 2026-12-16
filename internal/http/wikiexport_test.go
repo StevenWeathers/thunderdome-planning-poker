@@ -194,7 +194,7 @@ func TestWikiExportForTools(t *testing.T) {
 		assert.Contains(t, files["_export-summary.md"], "- Onboarding: formatting Markdown has no way to say: indent")
 	})
 
-	t.Run("Confluence gets a file of storage format for each page, linked by title", func(t *testing.T) {
+	t.Run("Confluence gets a folder of plain HTML for the importer, each page's images in a folder named like it", func(t *testing.T) {
 		stub := exportStub()
 		stub.bodies = map[string]string{
 			exportPageA: `<p><a href="/projects/p/wiki/` + exportPageB + `">more</a> ` +
@@ -206,14 +206,17 @@ func TestWikiExportForTools(t *testing.T) {
 		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 		assert.Contains(t, rec.Header().Get("Content-Disposition"), "wiki-confluence.zip")
 		files := zipFiles(t, rec)
+		// no folders for the tree, and no files, which the importer ignores
 		assert.Equal(t, []string{
-			"Handbook.html", "Handbook/Onboarding.html", "_assets/files/" + exportFile + "/Plan v2.pdf",
-			"_assets/images/" + exportImage + ".png", "_export-summary.md",
+			"wiki/Export summary.html", "wiki/Handbook.html", "wiki/Handbook/" + exportImage + ".png", "wiki/Onboarding.html",
 		}, names(files))
-		assert.Contains(t, files["Handbook.html"], `<ri:page ri:content-title="Onboarding">`)
-		assert.Contains(t, files["Handbook.html"], `<ri:attachment ri:filename="`+exportImage+`.png">`)
-		assert.Equal(t, "<p>rich</p>\n", files["Handbook/Onboarding.html"])
-		assert.Contains(t, files["_export-summary.md"], "# Export for Confluence")
+		assert.Contains(t, files["wiki/Handbook.html"], `<img src="Handbook/`+exportImage+`.png"`)
+		assert.Contains(t, files["wiki/Handbook.html"], "more <img")
+		assert.Contains(t, files["wiki/Handbook.html"], "/> plan")
+		assert.Equal(t, "pixels", files["wiki/Handbook/"+exportImage+".png"])
+		assert.Equal(t, "<p>rich</p>\n", files["wiki/Onboarding.html"])
+		assert.Contains(t, files["wiki/Export summary.html"], "Handbook: 1 links to pages, left as their text")
+		assert.Contains(t, files["wiki/Export summary.html"], "Handbook: 1 links to files, left as their text")
 	})
 
 	t.Run("holds a tool's export to what the plain one is held to", func(t *testing.T) {

@@ -45,8 +45,6 @@ type Paths struct {
 	Pages map[string]string
 	// Files is by image or file ID
 	Files map[string]string
-	// Titles is by page ID, which Confluence links pages by
-	Titles map[string]string
 }
 
 // name makes a title into one that a folder or file can have

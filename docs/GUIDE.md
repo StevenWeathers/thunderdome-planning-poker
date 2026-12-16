@@ -1895,16 +1895,17 @@ organization, department, team and project has one of its own. It is new and sti
   takes its title and icon from the front matter.
 - **Export wiki for Notion** and **Export wiki for Confluence** (admins) and **Export page for Notion** and **Export
   page for Confluence** (anyone who can read the wiki, on any page) download a zip shaped for the tool, with the same
-  folders, images and files, limits and rate limits as the Markdown export. Each reader gets only the pages they may
-  read, so restricted pages they can't open are left out. For **Notion**, each page is Markdown whose first heading is
-  its title (with its icon), followed by its owner, labels, review date and verification, which Notion has no place for
-  in a file; use Notion's Import, Text & Markdown, and choose the zip. For **Confluence**, each page is a file of
-  Confluence storage format: tables stay tables, task lists, code, callouts and toggles become the matching macros,
-  links between pages are by title, images and files are attachments, and the properties are a page properties table.
-  These are the bodies in the format Confluence stores, to bring in with its API or a migration tool.
-  Both zips have an `_export-summary.md` that says what is carried over and what is left out, by page where it differs:
-  comments, history, watchers, public links, covers, decision record and runbook fields, and formatting that Markdown
-  can't say. Pushing pages straight to either tool is not part of this. Exports are free.
+  limits and rate limits as the Markdown export. Each reader gets only the pages they may read, so restricted pages
+  they can't open are left out. For **Notion**, the zip has the same folders, images and files as the Markdown export,
+  each page's first heading is its title (with its icon), and its owner, labels, review date and verification follow
+  as a list; use Notion's Import, choose Text & Markdown, and pick the zip. For **Confluence**, the zip is what its
+  HTML importer reads (Spaces, Import from other tools, HTML): one folder, which becomes the space, with a file for
+  each page named by its title, and the images of each page in a folder named like it. The importer has no way to read
+  a page tree, so every page is at the top of the space, and links between pages and to files are left as their text.
+  Task lists and toggles become text, and files are left out, as the importer ignores them. Both zips say what was left
+  out (`_export-summary.md` for Notion, an Export summary page for Confluence), by page where it differs: comments,
+  history, watchers, public links, covers, decision record and runbook fields, and formatting the tool can't say.
+  Pushing pages straight to either tool is not part of this. Exports are free.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
   | Wiki of | Who reads | Who writes |
