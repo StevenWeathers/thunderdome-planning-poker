@@ -60,6 +60,7 @@ func TestWikiSearch(t *testing.T) {
 	require.Equal(t, []string{inTitle, inBody}, ids(found))
 	assert.Equal(t, thunderdome.WikiSearchResult{
 		ID: inTitle, Title: "Zebra release", OwnerName: "Core", TeamID: teamID, OrganizationID: orgID,
+		Verification: thunderdome.WikiVerificationUnverified,
 	}, *found[0])
 	assert.Equal(t, "Search", found[1].OwnerName)
 	assert.Equal(t, projectID, found[1].ProjectID)

@@ -4,6 +4,7 @@
   import { sortedChildren } from './treeOrder';
   import { Lock } from '@lucide/svelte';
   import WikiApprovalBadge from './WikiApprovalBadge.svelte';
+  import WikiVerifyBadge from './WikiVerifyBadge.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { WikiPageSummary } from '../../types/wiki';
@@ -163,6 +164,7 @@
           {#if page.restricted}
             <Lock class="ms-1 inline h-3 w-3 text-gray-500 dark:text-gray-400" aria-label={$LL.wikiRestricted()} />
           {/if}
+          <WikiVerifyBadge status={page.verification} compact />
           {#if page.approvalStatus}
             <WikiApprovalBadge status={page.approvalStatus} changed={page.approvalChanged} compact />
           {/if}

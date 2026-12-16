@@ -1572,6 +1572,21 @@ organization, department, team and project has one of its own. It is new and sti
   The **owner** is whoever created the page until another person who can read the wiki is chosen. Give a page a
   **Review by** date and it shows as overdue once the day has passed; on the day the owner gets the page in their
   notifications, and by email where it is on, once for that date. Clearing or changing the date starts over.
+- **Verify page** (under a page's title, for everyone who can write the page) says it was checked and found right. Choose how
+  long it stands: 30, 60 or 90 days, a number of days of your own, or no end. The page then shows who verified it and
+  when, and until when. A page that is unverified, or whose verification has ended, shows a banner that its content may
+  be out of date, and each page has a badge in the tree and the search results (verified, expires soon within 7 days,
+  expired or unverified; hover it for the words). **Remove verification** takes it away, and verifying again starts the
+  time over. Owners are told in their notifications, and by email where it is on, when a verification is about to end
+  (7 days before) and when it has, once for each end date, along with review dates. A page that is moved to another wiki
+  stays verified; a clone or a copy starts unverified.
+- **Stale content** (under the page tree) lists the pages that are unverified, expired or soon to expire, those expired
+  first, each with its owner, how long since it was verified or last changed, and its labels, and links to the page.
+  Narrow it by status or label. Only pages you can read are listed. Admins of the wiki's owner also choose, under the
+  list, whether an edit that changes a verified page by more than a number of characters (0 for any save) takes its
+  verification away, measured from when it was verified, and whether a page must be approved (sign-off) before it can be
+  verified. With that on, a verified page that loses its approval is no longer verified. Both are off until chosen, and
+  apply from then on.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
   in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
   ones added later. Only people who can still read the page are told, and never the one who made the change. A run of

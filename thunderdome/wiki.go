@@ -100,6 +100,8 @@ type WikiPageSummary struct {
 	LabelIDs []string `json:"labelIds"`
 	// ReviewOverdue is whether the date the page is to be reviewed by has passed
 	ReviewOverdue bool `json:"reviewOverdue"`
+	// Verification is unverified, verified, expiring or expired
+	Verification string `json:"verification"`
 	// UpdatedAt is when the page was last saved, which the pages under a page are ordered by when they are by change
 	UpdatedAt time.Time `json:"updatedAt"`
 	// ChildrenSort is how the pages under this one are ordered, and ShowChildren whether they are listed below it
@@ -145,6 +147,8 @@ type WikiPage struct {
 	OwnerName string `json:"ownerName"`
 	// ReviewBy is the day the page is to be reviewed by, empty for none
 	ReviewBy string `json:"reviewBy"`
+	// Verification says whether, by whom and until when the page was checked and found right
+	Verification WikiVerification `json:"verification"`
 }
 
 // WikiPageLink names a page to link to
@@ -263,6 +267,8 @@ type WikiSearchResult struct {
 	TeamID         string `json:"teamId"`
 	DepartmentID   string `json:"departmentId"`
 	OrganizationID string `json:"organizationId"`
+	// Verification is unverified, verified, expiring or expired
+	Verification string `json:"verification"`
 	// Snippet is the text around a word found in the page, when the title doesn't have them all
 	Snippet string `json:"snippet"`
 }

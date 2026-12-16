@@ -201,6 +201,10 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 		summary = "%s deleted the wiki page %s, which you watch."
 	case thunderdome.NotificationTypeWikiPageReviewDue:
 		summary = "The wiki page %[2]s, which you own, is due for review."
+	case thunderdome.NotificationTypeWikiPageVerifyExpiring:
+		summary = "The verification of the wiki page %[2]s, which you own, is about to end."
+	case thunderdome.NotificationTypeWikiPageVerifyExpired:
+		summary = "The verification of the wiki page %[2]s, which you own, has ended."
 	case thunderdome.NotificationTypeWikiApprovalRequested:
 		summary = "%s asked you to sign off the wiki page %s."
 	case thunderdome.NotificationTypeWikiApprovalDecided:

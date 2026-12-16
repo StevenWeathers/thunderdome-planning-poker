@@ -2996,6 +2996,15 @@ definitions:
     - title
     - version
     type: object
+  http.wikiPageVerifyRequestBody:
+    properties:
+      days:
+        description: Days is how long the verification lasts, in days from today,
+          and 0 for one that doesn't end
+        maximum: 3650
+        minimum: 0
+        type: integer
+    type: object
   http.wikiPreview:
     properties:
       bodyHtml:
@@ -3070,6 +3079,18 @@ definitions:
         type: string
       target:
         $ref: '#/definitions/thunderdome.WikiTarget'
+    type: object
+  http.wikiVerifySettingsRequestBody:
+    properties:
+      clearChars:
+        description: |-
+          ClearChars is how far an edit may change a verified page, in characters, before it is no longer verified, and
+          null for no limit
+        maximum: 10000
+        minimum: 0
+        type: integer
+      requiresApproval:
+        type: boolean
     type: object
   http.wikiWatchRequestBody:
     properties:
@@ -9032,6 +9053,11 @@ definitions:
         type: string
       updatedByName:
         type: string
+      verification:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WikiVerification'
+        description: Verification says whether, by whom and until when the page was
+          checked and found right
       version:
         description: Version goes up with each save, which must say the one it started
           from
@@ -9110,6 +9136,9 @@ definitions:
       updatedAt:
         description: UpdatedAt is when the page was last saved, which the pages under
           a page are ordered by when they are by change
+        type: string
+      verification:
+        description: Verification is unverified, verified, expiring or expired
         type: string
     type: object
   thunderdome.WikiPageVersion:
@@ -9260,6 +9289,9 @@ definitions:
         type: string
       title:
         type: string
+      verification:
+        description: Verification is unverified, verified, expiring or expired
+        type: string
     type: object
   thunderdome.WikiTarget:
     properties:
@@ -9323,6 +9355,65 @@ definitions:
         type: integer
       title:
         type: string
+    type: object
+  thunderdome.WikiVerification:
+    properties:
+      status:
+        description: Status is unverified, verified, expiring when it ends within
+          WikiVerifySoonDays, or expired
+        type: string
+      verifiedAt:
+        description: VerifiedAt is when, empty when unverified
+        type: string
+      verifiedById:
+        description: VerifiedByID and VerifiedByName are empty when no one is, or
+          the account is gone
+        type: string
+      verifiedByName:
+        type: string
+      verifiedUntil:
+        description: VerifiedUntil is the last day it stands, empty for one that doesn't
+          end
+        type: string
+    type: object
+  thunderdome.WikiVerifyReportRow:
+    properties:
+      ageDays:
+        description: AgeDays is how long it is since the page was verified, or when
+          never, since it was last changed
+        type: integer
+      icon:
+        type: string
+      id:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      ownerName:
+        description: OwnerName is empty when the page's owner has no account
+        type: string
+      status:
+        description: Status is unverified, expiring or expired
+        type: string
+      title:
+        type: string
+      verifiedByName:
+        type: string
+      verifiedUntil:
+        type: string
+    type: object
+  thunderdome.WikiVerifySettings:
+    properties:
+      clearChars:
+        description: |-
+          ClearChars is how far an edit may change a verified page, in characters, before it is no longer verified. Nil
+          leaves a page verified whatever is done to it.
+        type: integer
+      requiresApproval:
+        description: RequiresApproval has a page count as verified only while its
+          sign off is approved
+        type: boolean
     type: object
   thunderdome.Workload:
     properties:
@@ -21197,6 +21288,113 @@ paths:
       summary: Move or Clone Wiki Page to Another Wiki
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/verification:
+    delete:
+      description: takes a page's verification away. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Wiki Page Verification
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a page as checked by the person making the request and found right, for a number of days or, with
+        0, until it is cleared. Viewers can't. A wiki that asks for sign off first refuses a page that isn't approved.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how long it lasts
+        in: body
+        name: verification
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageVerifyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -21752,6 +21950,147 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/verification/report:
+    get:
+      description: |-
+        lists the pages that are unverified, expired or soon to expire, those expired first, each with its
+        owner and age. Only the pages the reader can see are listed.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: 'only this kind of page: unverified, expiring or expired'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiVerifyReportRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Stale Content Report
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/verification/settings:
+    get:
+      description: |-
+        gets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiVerifySettings'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Verification Settings
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiVerifySettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Verification Settings
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/workload:
@@ -24597,6 +24936,105 @@ paths:
       summary: Move or Clone Wiki Page to Another Wiki
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/verification:
+    delete:
+      description: takes a page's verification away. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Wiki Page Verification
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a page as checked by the person making the request and found right, for a number of days or, with
+        0, until it is cleared. Viewers can't. A wiki that asks for sign off first refuses a page that isn't approved.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how long it lasts
+        in: body
+        name: verification
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageVerifyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -25352,6 +25790,135 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/verification/report:
+    get:
+      description: |-
+        lists the pages that are unverified, expired or soon to expire, those expired first, each with its
+        owner and age. Only the pages the reader can see are listed.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: 'only this kind of page: unverified, expiring or expired'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiVerifyReportRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Stale Content Report
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/verification/settings:
+    get:
+      description: |-
+        gets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiVerifySettings'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Verification Settings
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiVerifySettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Verification Settings
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/workload:
@@ -33731,6 +34298,105 @@ paths:
       summary: Move or Clone Wiki Page to Another Wiki
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/verification:
+    delete:
+      description: takes a page's verification away. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Wiki Page Verification
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a page as checked by the person making the request and found right, for a number of days or, with
+        0, until it is cleared. Viewers can't. A wiki that asks for sign off first refuses a page that isn't approved.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how long it lasts
+        in: body
+        name: verification
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageVerifyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -34246,6 +34912,135 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/verification/report:
+    get:
+      description: |-
+        lists the pages that are unverified, expired or soon to expire, those expired first, each with its
+        owner and age. Only the pages the reader can see are listed.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: 'only this kind of page: unverified, expiring or expired'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiVerifyReportRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Stale Content Report
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/verification/settings:
+    get:
+      description: |-
+        gets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiVerifySettings'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Verification Settings
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiVerifySettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Verification Settings
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/workload:
@@ -37031,6 +37826,97 @@ paths:
       summary: Move or Clone Wiki Page to Another Wiki
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/verification:
+    delete:
+      description: takes a page's verification away. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Wiki Page Verification
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a page as checked by the person making the request and found right, for a number of days or, with
+        0, until it is cleared. Viewers can't. A wiki that asks for sign off first refuses a page that isn't approved.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how long it lasts
+        in: body
+        name: verification
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageVerifyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Wiki Page
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -37726,6 +38612,123 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/verification/report:
+    get:
+      description: |-
+        lists the pages that are unverified, expired or soon to expire, those expired first, each with its
+        owner and age. Only the pages the reader can see are listed.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: 'only this kind of page: unverified, expiring or expired'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiVerifyReportRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Stale Content Report
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/verification/settings:
+    get:
+      description: |-
+        gets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiVerifySettings'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Verification Settings
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiVerifySettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Verification Settings
       tags:
       - wiki
   /organizations/{orgId}/workload:
@@ -50238,6 +51241,97 @@ paths:
       summary: Move or Clone Wiki Page to Another Wiki
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/verification:
+    delete:
+      description: takes a page's verification away. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Wiki Page Verification
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a page as checked by the person making the request and found right, for a number of days or, with
+        0, until it is cleared. Viewers can't. A wiki that asks for sign off first refuses a page that isn't approved.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how long it lasts
+        in: body
+        name: verification
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageVerifyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Wiki Page
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -50933,6 +52027,123 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Wiki Page
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/verification/report:
+    get:
+      description: |-
+        lists the pages that are unverified, expired or soon to expire, those expired first, each with its
+        owner and age. Only the pages the reader can see are listed.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: 'only this kind of page: unverified, expiring or expired'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiVerifyReportRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Stale Content Report
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/verification/settings:
+    get:
+      description: |-
+        gets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiVerifySettings'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Verification Settings
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified. Admins of the owner only.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiVerifySettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Verification Settings
       tags:
       - wiki
   /projects/{projectId}/work-summary:
@@ -62193,6 +63404,97 @@ paths:
       summary: Move or Clone Wiki Page to Another Wiki
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/verification:
+    delete:
+      description: takes a page's verification away. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Clear Wiki Page Verification
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        marks a page as checked by the person making the request and found right, for a number of days or, with
+        0, until it is cleared. Viewers can't. A wiki that asks for sign off first refuses a page that isn't approved.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: how long it lasts
+        in: body
+        name: verification
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiPageVerifyRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Verify Wiki Page
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/versions:
     get:
       description: get who saved a page and when, newest first, for everyone who can
@@ -62888,6 +64190,123 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Restore Wiki Page
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/verification/report:
+    get:
+      description: |-
+        lists the pages that are unverified, expired or soon to expire, those expired first, each with its
+        owner and age. Only the pages the reader can see are listed.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: 'only this kind of page: unverified, expiring or expired'
+        in: query
+        name: status
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiVerifyReportRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Stale Content Report
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/verification/settings:
+    get:
+      description: |-
+        gets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiVerifySettings'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Verification Settings
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets how far an edit may change a verified page before it is no longer verified, and whether a page
+        must be approved to be verified. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiVerifySettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Verification Settings
       tags:
       - wiki
   /teams/{teamId}/workload:

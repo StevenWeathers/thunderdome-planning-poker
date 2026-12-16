@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { Search, SlidersHorizontal, X } from '@lucide/svelte';
   import SnippetText from './SnippetText.svelte';
+  import WikiVerifyBadge from './WikiVerifyBadge.svelte';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -191,7 +192,7 @@
               href="{basePath}/{found.id}"
               data-testid="wiki-search-result"
             >
-              <span class="block font-medium">{found.title}</span>
+              <span class="block font-medium">{found.title}<WikiVerifyBadge status={found.verification} compact /></span>
               {#if found.snippet}
                 <SnippetText text={found.snippet} class="block text-sm text-gray-600 dark:text-gray-400" />
               {/if}
