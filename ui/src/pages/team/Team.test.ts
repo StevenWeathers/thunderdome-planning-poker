@@ -30,7 +30,7 @@ function setup(teamRole: string) {
   });
 }
 
-const openComments = () => page.getByRole('button', { name: '0', exact: true }).click();
+const openComments = () => page.getByTestId('action-comments').click();
 
 describe('Team action item comments', () => {
   let retroEnabled: boolean;
@@ -62,6 +62,52 @@ describe('Team action item comments', () => {
     await expect.element(page.getByRole('dialog')).toBeVisible();
     expect(page.getByRole('dialog').getByRole('textbox').query()).toBeNull();
     expect(page.getByTestId('view-only').query()).not.toBeNull();
+  });
+});
+
+describe('Team action items', () => {
+  let retroEnabled: boolean;
+
+  beforeEach(() => {
+    retroEnabled = AppConfig.FeatureRetro;
+    AppConfig.FeatureRetro = true;
+    user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  afterEach(() => {
+    AppConfig.FeatureRetro = retroEnabled;
+    user.delete();
+  });
+
+  it('are shown as cards, not a table', async () => {
+    setup('MEMBER');
+
+    await expect.element(page.getByText('Fix the build')).toBeVisible();
+    expect(page.getByRole('table').query()).toBeNull();
+    await expect.element(page.getByTestId('team-action-item')).toBeVisible();
+  });
+
+  it('lets a member edit and assign', async () => {
+    setup('MEMBER');
+
+    await expect.element(page.getByTestId('action-edit')).toBeVisible();
+    await expect.element(page.getByTestId('action-assignees')).toBeVisible();
+  });
+
+  it('are read only for a viewer', async () => {
+    setup('VIEWER');
+
+    await expect.element(page.getByText('Fix the build')).toBeVisible();
+    expect(page.getByTestId('action-edit').query()).toBeNull();
+    expect(page.getByTestId('action-assignees').query()).toBeNull();
+  });
+
+  it('are hidden when retros are disabled', async () => {
+    AppConfig.FeatureRetro = false;
+    setup('MEMBER');
+
+    await expect.element(page.getByText('Rockets').first()).toBeVisible();
+    expect(page.getByTestId('team-action-items').query()).toBeNull();
   });
 });
 
