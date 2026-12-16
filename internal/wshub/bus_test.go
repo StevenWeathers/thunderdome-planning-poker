@@ -79,6 +79,10 @@ func newTestNode(t *testing.T, bus Bus, room string) *testNode {
 
 	conn := Connection{send: make(chan []byte, 8)}
 	hub.Register(Subscription{Conn: conn, RoomID: room, UserID: "user-" + hub.nodeID})
+	// registering returns before the hub follows the room on the bus, and what is published meanwhile is missed
+	if memory, ok := bus.(*MemoryBus); ok {
+		require.Eventually(t, func() bool { return subscribed(memory, "poker", room) }, 2*time.Second, 5*time.Millisecond)
+	}
 
 	return &testNode{hub: hub, conn: conn}
 }
