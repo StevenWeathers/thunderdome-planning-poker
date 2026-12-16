@@ -141,7 +141,7 @@ func (h *Hub) Invalidate(roomID string, key string) {
 		Data:      []byte(key),
 	})
 	if err != nil {
-		publishErrors.Add(1)
+		h.counters().publishFailed()
 		h.logError("publish invalidation error", err, roomID)
 	}
 }

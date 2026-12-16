@@ -3,6 +3,7 @@ package wshub
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -405,4 +406,35 @@ func TestAHubTakesItsBusAndClaimsFromTheCluster(t *testing.T) {
 
 	own := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{Namespace: "retro"}})
 	assert.NotSame(t, bus, own.bus, "without a cluster a hub keeps its own bus")
+}
+
+type failingBus struct{ *MemoryBus }
+
+func (failingBus) Publish(context.Context, Envelope) error { return errors.New("down") }
+
+func TestClusterStats(t *testing.T) {
+	t.Run("a cluster counts what goes wrong with its own counters", func(t *testing.T) {
+		counters := &Counters{}
+		cluster := &Cluster{Bus: failingBus{NewMemoryBus()}, Counters: counters}
+		other := &Cluster{Bus: NewMemoryBus(), Counters: &Counters{}}
+
+		counters.Reconnected()
+		counters.Reconnected()
+		hub := NewHub(nil, RoomType{Config: Config{Cluster: cluster, Namespace: "poker"}})
+		hub.publish(Envelope{Kind: KindBroadcast, Namespace: "poker", Room: "room"})
+
+		assert.Equal(t, Stats{PublishErrors: 1, Reconnects: 2}, cluster.Stats())
+		assert.Equal(t, Stats{}, other.Stats(), "another cluster is not counted in")
+	})
+
+	t.Run("no cluster, no counters, no trouble", func(t *testing.T) {
+		var none *Cluster
+		var counters *Counters
+
+		counters.Reconnected()
+		assert.Equal(t, Stats{}, none.Stats())
+		assert.Equal(t, Stats{}, (&Cluster{}).Stats())
+		hub := NewHub(nil, RoomType{})
+		assert.NotPanics(t, func() { hub.publish(Envelope{Room: "room"}) })
+	})
 }

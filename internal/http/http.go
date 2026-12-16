@@ -1914,7 +1914,7 @@ func (s *Service) handleReadyCheck() http.HandlerFunc {
 
 		ctx, cancel := context.WithTimeout(r.Context(), readyTimeout)
 		defer cancel()
-		stats := wshub.ReadStats()
+		stats := s.WsCluster.Stats()
 		out := response{Status: "ok", Bus: "ok", Stats: &stats}
 		code := http.StatusOK
 		if err := s.WsCluster.Ping(ctx); err != nil {
