@@ -93,15 +93,15 @@
             <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
               {#if checkin.yesterday}
                 <dt class="text-gray-500 dark:text-gray-400">{$LL.digestYesterday()}</dt>
-                <dd class="whitespace-pre-wrap" dir="auto">{checkin.yesterday}</dd>
+                <dd class="unreset" dir="auto" data-testid="digest-checkin-yesterday">{@html checkin.yesterday}</dd>
               {/if}
               {#if checkin.today}
                 <dt class="text-gray-500 dark:text-gray-400">{$LL.digestToday()}</dt>
-                <dd class="whitespace-pre-wrap" dir="auto">{checkin.today}</dd>
+                <dd class="unreset" dir="auto" data-testid="digest-checkin-today">{@html checkin.today}</dd>
               {/if}
               {#if checkin.blockers}
                 <dt class="text-red-600 dark:text-red-400">{$LL.digestBlockers()}</dt>
-                <dd class="whitespace-pre-wrap" dir="auto">{checkin.blockers}</dd>
+                <dd class="unreset" dir="auto" data-testid="digest-checkin-blockers">{@html checkin.blockers}</dd>
               {/if}
             </dl>
           </li>

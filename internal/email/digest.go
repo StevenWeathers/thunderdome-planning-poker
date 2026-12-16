@@ -2,11 +2,13 @@ package email
 
 import (
 	"fmt"
+	"html"
 	"strings"
 	"time"
 	"unicode/utf8"
 
 	"github.com/matcornic/hermes/v2"
+	"github.com/microcosm-cc/bluemonday"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -16,6 +18,7 @@ const digestTextLimit = 280
 
 // digestText puts an answer on one line and cuts it short. It goes into a table, which the template escapes.
 func digestText(text string) string {
+	text = htmlToText(text)
 	text = strings.Join(strings.Fields(text), " ")
 	if utf8.RuneCountInString(text) > digestTextLimit {
 		text = string([]rune(text)[:digestTextLimit]) + "…"
@@ -110,4 +113,14 @@ func digestDate(value string) string {
 	}
 
 	return t.UTC().Format("Mon Jan 2, 15:04 UTC")
+}
+
+var (
+	digestStripPolicy = bluemonday.StrictPolicy()
+	digestBreaks      = strings.NewReplacer("</p>", " ", "</li>", " ", "<br>", " ", "<br/>", " ", "<br />", " ")
+)
+
+// htmlToText turns the rich text of a check-in answer into plain text
+func htmlToText(text string) string {
+	return html.UnescapeString(digestStripPolicy.Sanitize(digestBreaks.Replace(text)))
 }

@@ -10,6 +10,7 @@ import (
 )
 
 func TestDigestText(t *testing.T) {
+	assert.Equal(t, "a b & c", digestText("<p>a</p><p><strong>b</strong> &amp; c</p>"))
 	assert.Equal(t, "-", digestText("  \n "))
 	assert.Equal(t, "a b c", digestText("a\n b\t c"))
 	long := digestText(strings.Repeat("x", digestTextLimit+20))
@@ -32,7 +33,7 @@ func TestDigestRows(t *testing.T) {
 	assert.Len(t, rows, 2)
 	assert.Equal(t, "Check-in", rows[0][0].Value)
 	assert.Contains(t, rows[0][2].Value, "Goals met: yes")
-	assert.Equal(t, "<b>B</b>", digestText(d.Checkins[0].Blockers), "kept as text for the template to escape")
+	assert.Equal(t, "B", digestText(d.Checkins[0].Blockers), "tags are stripped")
 	assert.Equal(t, "Completed", rows[1][0].Value)
 	assert.Equal(t, []string{"Check-ins: 2 more in the app.", "Completed work items: 11 more in the app."}, more)
 }

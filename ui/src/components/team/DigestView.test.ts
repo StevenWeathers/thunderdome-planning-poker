@@ -50,6 +50,20 @@ describe('DigestView', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/digest?period=daily');
   });
 
+  it('renders check-in rich text as elements, not literal tags', async () => {
+    const rich = {
+      ...digest,
+      checkins: [{ ...digest.checkins[0], yesterday: '<p>Finished the <strong>API</strong></p>' }],
+    };
+    const xfetch = vi.fn(() => respond(rich));
+    render(DigestView, { xfetch, notifications: { danger: vi.fn() }, apiPrefix: '/api/teams/t1' } as any);
+
+    const el = page.getByTestId('digest-checkin-yesterday');
+    await expect.element(el).toBeVisible();
+    expect(el.element().querySelector('p strong')?.textContent).toBe('API');
+    expect(el.element().textContent).not.toContain('<p>');
+  });
+
   it('says so when nothing happened', async () => {
     const empty = { ...digest, checkins: [], checkinTotal: 0, itemsCompleted: none };
     render(DigestView, {
