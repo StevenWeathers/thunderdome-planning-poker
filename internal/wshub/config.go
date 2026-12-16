@@ -21,6 +21,8 @@ type Config struct {
 	ReportEventErrors bool
 	// MaxMessageBytes is the largest message a client may send, the hub's own limit when zero
 	MaxMessageBytes int64
+	// Namespace names the hub's game on a shared bus, so rooms of different games never meet. Set it when hubs share a bus.
+	Namespace string
 }
 
 // WriteWait returns the write wait duration.
