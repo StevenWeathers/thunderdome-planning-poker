@@ -115727,7 +115727,21 @@ const docTemplate = `{
             }
         },
         "http.passkeyLoginFinishRequestBody": {
-            "type": "object"
+            "type": "object",
+            "required": [
+                "challengeId",
+                "credential"
+            ],
+            "properties": {
+                "challengeId": {
+                    "description": "ChallengeID is the signed token from the login's start, which holds its state",
+                    "type": "string",
+                    "maxLength": 4096
+                },
+                "credential": {
+                    "type": "object"
+                }
+            }
         },
         "http.passkeyRegisterBeginRequestBody": {
             "type": "object",
@@ -115744,7 +115758,25 @@ const docTemplate = `{
             }
         },
         "http.passkeyRegisterFinishRequestBody": {
-            "type": "object"
+            "type": "object",
+            "required": [
+                "challengeId",
+                "credential",
+                "name"
+            ],
+            "properties": {
+                "challengeId": {
+                    "type": "string",
+                    "maxLength": 128
+                },
+                "credential": {
+                    "type": "object"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 64
+                }
+            }
         },
         "http.pendingUserInvitesResponse": {
             "type": "object",

@@ -1818,6 +1818,17 @@ definitions:
     - status
     type: object
   http.passkeyLoginFinishRequestBody:
+    properties:
+      challengeId:
+        description: ChallengeID is the signed token from the login's start, which
+          holds its state
+        maxLength: 4096
+        type: string
+      credential:
+        type: object
+    required:
+    - challengeId
+    - credential
     type: object
   http.passkeyRegisterBeginRequestBody:
     properties:
@@ -1831,6 +1842,19 @@ definitions:
         type: string
     type: object
   http.passkeyRegisterFinishRequestBody:
+    properties:
+      challengeId:
+        maxLength: 128
+        type: string
+      credential:
+        type: object
+      name:
+        maxLength: 64
+        type: string
+    required:
+    - challengeId
+    - credential
+    - name
     type: object
   http.pendingUserInvitesResponse:
     properties:
