@@ -15,6 +15,8 @@ export class ProjectWikiPage {
   readonly importExportMenu: Locator;
   readonly transferButton: Locator;
   readonly exportPageLink: Locator;
+  readonly exportPageNotionLink: Locator;
+  readonly exportPageConfluenceLink: Locator;
   readonly saveButton: Locator;
   readonly titleField: Locator;
   readonly bodyField: Locator;
@@ -39,6 +41,8 @@ export class ProjectWikiPage {
     this.importExportMenu = page.getByTestId("wiki-import-export");
     this.transferButton = page.getByTestId("wiki-transfer");
     this.exportPageLink = page.getByTestId("wiki-export-page");
+    this.exportPageNotionLink = page.getByTestId("wiki-export-page-notion");
+    this.exportPageConfluenceLink = page.getByTestId("wiki-export-page-confluence");
     this.saveButton = page.getByTestId("wiki-save");
     this.titleField = page.getByTestId("wiki-title");
     this.bodyField = page.getByRole("textbox", { name: "Page content" });

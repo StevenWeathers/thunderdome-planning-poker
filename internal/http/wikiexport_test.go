@@ -27,6 +27,8 @@ type wikiExportStub struct {
 	*wikiStub
 	pages []*thunderdome.WikiPageSummary
 	files []*thunderdome.WikiExportFile
+	// bodies are the HTML of pages that have some, by page ID
+	bodies map[string]string
 }
 
 func (s *wikiExportStub) ListPages(context.Context, string) ([]*thunderdome.WikiPageSummary, error) {
@@ -39,6 +41,7 @@ func (s *wikiExportStub) GetPage(_ context.Context, _ string, id string) (*thund
 			continue
 		}
 		found := &thunderdome.WikiPage{WikiPageSummary: *page, Format: thunderdome.WikiFormatMarkdown}
+		found.BodyHTML = s.bodies[id]
 		if id == exportPageA {
 			found.Markdown = "See [more](/projects/p/wiki/" + exportPageB + ") and [gone](/projects/p/wiki/99999999-9999-4999-8999-999999999999)\n\n" +
 				"![](/api/projects/p/wiki/files/" + exportImage + ") [plan](/api/projects/p/wiki/attachments/" + exportFile + ")"
@@ -168,5 +171,66 @@ func TestWikiExport(t *testing.T) {
 		rec := serveExport(big, "ADMIN", "")
 		assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
 		assert.Contains(t, rec.Body.String(), "WIKI_EXPORT_TOO_LARGE")
+	})
+}
+
+func TestWikiExportForTools(t *testing.T) {
+	t.Run("Notion gets Markdown with the title as its heading, and a summary of what is left out", func(t *testing.T) {
+		rec := serveExport(exportStub(), "ADMIN", "format=notion")
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "wiki-notion.zip")
+		files := zipFiles(t, rec)
+		assert.Equal(t, []string{
+			"Handbook.md", "Handbook/Onboarding.md", "_assets/files/" + exportFile + "/Plan v2.pdf",
+			"_assets/images/" + exportImage + ".png", "_export-summary.md",
+		}, names(files))
+		assert.Equal(t, "# 📘 Handbook\n\n"+
+			"See [more](Handbook/Onboarding.md) and gone\n\n"+
+			"![](_assets/images/"+exportImage+".png) [plan](_assets/files/"+exportFile+"/Plan%20v2.pdf)", files["Handbook.md"])
+		assert.Equal(t, "# Onboarding\n\n**converted**", files["Handbook/Onboarding.md"])
+		assert.Contains(t, files["_export-summary.md"], "# Export for Notion")
+		// what the converter couldn't hold is said by page
+		assert.Contains(t, files["_export-summary.md"], "- Onboarding: formatting Markdown has no way to say: indent")
+	})
+
+	t.Run("Confluence gets a folder of plain HTML for the importer, each page's images in a folder named like it", func(t *testing.T) {
+		stub := exportStub()
+		stub.bodies = map[string]string{
+			exportPageA: `<p><a href="/projects/p/wiki/` + exportPageB + `">more</a> ` +
+				`<img src="/api/projects/p/wiki/files/` + exportImage + `"> ` +
+				`<a href="/api/projects/p/wiki/attachments/` + exportFile + `">plan</a></p>`,
+		}
+		rec := serveExport(stub, "ADMIN", "format=confluence")
+
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "wiki-confluence.zip")
+		files := zipFiles(t, rec)
+		// no folders for the tree, and no files, which the importer ignores
+		assert.Equal(t, []string{
+			"wiki/Export summary.html", "wiki/Handbook.html", "wiki/Handbook/" + exportImage + ".png", "wiki/Onboarding.html",
+		}, names(files))
+		assert.Contains(t, files["wiki/Handbook.html"], `<img src="Handbook/`+exportImage+`.png"`)
+		assert.Contains(t, files["wiki/Handbook.html"], "more <img")
+		assert.Contains(t, files["wiki/Handbook.html"], "/> plan")
+		assert.Equal(t, "pixels", files["wiki/Handbook/"+exportImage+".png"])
+		assert.Equal(t, "<p>rich</p>\n", files["wiki/Onboarding.html"])
+		assert.Contains(t, files["wiki/Export summary.html"], "Handbook: 1 links to pages, left as their text")
+		assert.Contains(t, files["wiki/Export summary.html"], "Handbook: 1 links to files, left as their text")
+	})
+
+	t.Run("holds a tool's export to what the plain one is held to", func(t *testing.T) {
+		assert.Equal(t, http.StatusForbidden, serveExport(exportStub(), "MEMBER", "format=notion").Code)
+		rec := serveExport(exportStub(), "VIEWER", "format=confluence&pageId="+exportPageB)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		assert.Contains(t, rec.Header().Get("Content-Disposition"), "Onboarding-confluence.zip")
+
+		bad := serveExport(exportStub(), "ADMIN", "format=onenote")
+		assert.Equal(t, http.StatusBadRequest, bad.Code)
+		assert.Contains(t, bad.Body.String(), "WIKI_EXPORT_FORMAT_INVALID")
+
+		big := exportStub()
+		big.files[0].Size = thunderdome.WikiExportMaxBytes
+		assert.Equal(t, http.StatusRequestEntityTooLarge, serveExport(big, "ADMIN", "format=notion").Code)
 	})
 }

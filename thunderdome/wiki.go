@@ -38,6 +38,8 @@ var (
 	ErrWikiTransferInvalid = errors.New("WIKI_TRANSFER_INVALID")
 	// ErrWikiExportTooLarge is returned when what is to be exported would be larger than WikiExportMaxBytes
 	ErrWikiExportTooLarge = errors.New("WIKI_EXPORT_TOO_LARGE")
+	// ErrWikiExportFormatInvalid is returned when an export is asked for in a format there isn't
+	ErrWikiExportFormatInvalid = errors.New("WIKI_EXPORT_FORMAT_INVALID")
 )
 
 // How a wiki page is written
