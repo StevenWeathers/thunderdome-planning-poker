@@ -103,4 +103,10 @@ describe('EndGameModal component', () => {
 
     await expect.element(select).toHaveValue('Cancelled');
   });
+
+  it('preselects the reason it is given', () => {
+    const { container } = render(EndGameModal, { ...baseProps, initialReason: 'Completed' });
+
+    expect((container.querySelector('select[name="endGameReason"]') as HTMLSelectElement).value).toBe('Completed');
+  });
 });

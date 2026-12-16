@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getNextStory, getStoryProgress } from './storyProgress';
+import { getNextStory, getStoryProgress, isReadyToComplete } from './storyProgress';
 
 const story = (id: string, points = '', extra = {}) => ({ id, points, ...extra });
 
@@ -46,5 +46,18 @@ describe('getNextStory', () => {
 
   it('returns undefined when everything is estimated', () => {
     expect(getNextStory([story('a', '1'), story('b', '2')], 'a')).toBeUndefined();
+  });
+});
+
+describe('isReadyToComplete', () => {
+  it('needs every story estimated, and at least one', () => {
+    expect(isReadyToComplete({ estimated: 2, total: 2, skipped: 0 }, false)).toBe(true);
+    expect(isReadyToComplete({ estimated: 1, total: 2, skipped: 0 }, false)).toBe(false);
+    expect(isReadyToComplete({ estimated: 0, total: 0, skipped: 0 }, false)).toBe(false);
+  });
+
+  it('is not ready while a skipped story is left, or while votes are collected', () => {
+    expect(isReadyToComplete({ estimated: 2, total: 3, skipped: 1 }, false)).toBe(false);
+    expect(isReadyToComplete({ estimated: 2, total: 2, skipped: 0 }, true)).toBe(false);
   });
 });

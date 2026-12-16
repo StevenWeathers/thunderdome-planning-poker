@@ -27,3 +27,9 @@ export function getNextStory<T extends ProgressStory>(plans: T[], currentId = ''
   const currentIdx = plans.findIndex(p => p.id === currentId);
   return plans.slice(currentIdx + 1).find(isCandidate) ?? plans.slice(0, Math.max(currentIdx, 0)).find(isCandidate);
 }
+
+// Whether to offer the facilitator to complete the game: every story estimated, none skipped, and, in an async
+// game, votes no longer being collected.
+export function isReadyToComplete(progress: StoryProgress, collectingVotes: boolean): boolean {
+  return progress.total > 0 && progress.estimated === progress.total && progress.skipped === 0 && !collectingVotes;
+}

@@ -25,6 +25,7 @@
     notifications: NotificationService;
     xfetch: ApiClient;
     votesHidden?: boolean;
+    initialReason?: string;
   }
 
   let {
@@ -33,12 +34,15 @@
     notifications,
     xfetch,
     votesHidden = false,
+    initialReason = '',
   }: Props = $props();
 
   // a game whose votes were never revealed can only be cancelled
   let reasons = $derived(votesHidden ? allowedReasons.filter(r => r.value === 'Cancelled') : allowedReasons);
 
-  let endGameReason = $state('');
+  // only the starting value, the reason is the user's to change
+  // svelte-ignore state_referenced_locally
+  let endGameReason = $state(initialReason);
   let submitDisabled = $derived(() => {
     return endGameReason === '';
   });
