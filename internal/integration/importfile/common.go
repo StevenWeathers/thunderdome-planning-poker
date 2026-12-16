@@ -209,3 +209,11 @@ func appendField(fields []thunderdome.ImportField, name string, value string) []
 		Value: string([]rune(value)[:min(len([]rune(value)), thunderdome.CustomFieldTextMaxLength)]),
 	})
 }
+
+// StatusCategory guesses where a status is in the flow of work from its name, for sources that don't say
+func StatusCategory(status string) string { return statusCategory(status) }
+
+// AppendField adds the value of one of the other tool's fields to an issue's, as the files do
+func AppendField(fields []thunderdome.ImportField, name string, value string) []thunderdome.ImportField {
+	return appendField(fields, name, value)
+}

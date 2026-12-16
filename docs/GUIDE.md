@@ -252,7 +252,7 @@ what to keep in mind before connecting an agent.
 ### Connections (premium only)
 
 Connect your accounts in other tools to import your stories to point, or to publish a retro. Jira Cloud, Jira Data Center,
-GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Confluence Cloud and Confluence Data Center are supported.
+GitHub, GitLab, Forgejo (or Gitea), Linear, Trello, Asana, Confluence Cloud and Confluence Data Center are supported.
 
 On the hosted service this needs your own subscription, or membership of a subscribed Team or Organization. You can
 still delete your connections after a subscription ends.
@@ -280,6 +280,9 @@ still delete your connections after a subscription ends.
   <https://trello.com/power-ups/admin> create a Power-Up and generate its API key. Enter the key, then follow **Get a read
   only token from Trello** and paste the token it gives, which lasts 30 days. The key isn't secret, the token is. There is
   no address to give, and Trello connections only read.
+- **Asana:** a personal access token, which you make in Asana under **My apps**, **Developer console**, **Create new
+  token**. There is no address to give, as Asana is only served from `app.asana.com`, and the token is never sent
+  anywhere else. Asana connections only read, and can read what you can see in Asana.
 - **Confluence Cloud:** the address of your site, such as `https://yourteam.atlassian.net`, your account email and an API
   token. Confluence is used to publish retros, which needs **Allow Thunderdome to create or update pages** ticked so that pages
   can be made.
@@ -288,7 +291,7 @@ still delete your connections after a subscription ends.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
 a Jira, Linear or GitLab connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
-to Jira, Linear and GitLab, and not to GitHub, Forgejo or Trello.
+to Jira, Linear and GitLab, and not to GitHub, Forgejo, Trello or Asana.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -2694,7 +2697,7 @@ What the import makes:
   50, or when what arrived isn't what its name says. A file Jira won't give is counted as failed. If your connection stops
   working meanwhile, the work items stay and the rest of the files are counted as failed. Files that were copied are
   not copied again when the project is imported again.
-- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards, and any column of a CSV file
+- **Custom fields**: the other fields of Jira's issues, the custom fields of Trello cards and Asana tasks, and any column of a CSV file
   that isn't one of an issue's own, are listed in the match step. Each can go to a custom field of the project, or be
   left out. Those who can make entries can choose **Make a text field named ...**, which makes a field of the project.
   Values are read as the field holds them: numbers may have thousands commas, dates are taken from the day, a choice is
@@ -2790,6 +2793,34 @@ Custom fields are matched by name in step 2 to the project's [custom fields](#cu
 and those left unmatched aren't imported. A card's place in its list gives its rank. Trello's export holds only the latest
 activity of a board, so older comments of a busy board may be missing from a file. The preview step says how many cards this and
 the limits of work items affect. Importing the same board again, either way, adds only the cards that are new.
+
+
+#### Import an Asana project
+
+Copy an Asana project with an [Asana connection](#connections-premium-only). It goes on from step 2 above, needs the
+project's owner to be subscribed, and notifies nobody. Choose **Asana connection** as the source, then the connection
+and a project. Up to 10,000 tasks, with their subtasks, are imported.
+
+| Asana                       | Becomes                                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Task                        | a work item, of the type you choose for **Task**, **Milestone** or **Approval**                       |
+| Subtask                     | a child work item where the types allow it, otherwise a related link, as from Jira                    |
+| Section                     | a status, which you match in step 2                                                                  |
+| Completed                   | the status **Completed**, whatever the section was, so one done status is chosen for them all        |
+| Task ID and link            | the external reference and link. A task's ID is its key.                                              |
+| Notes                       | the description, sanitized. Pictures and mentions in it are left out.                                  |
+| Comments                    | comments with their authors and times. What Asana says happened, such as a task being assigned, isn't one. |
+| Assignee                    | the assignee, matched by email in step 3. The task's creator is its reporter.                          |
+| Start date, due date        | start and end date                                                                                   |
+| Tags                        | labels                                                                                               |
+| Dependencies                | blocks and blocked by links                                                                           |
+| Attachments                 | files Asana holds are copied where the server keeps files, with the same limits as from Jira. Links to files elsewhere become web links. |
+| Custom fields               | matched by name in step 2 to the project's [custom fields](#custom-fields), as for Trello. A **Priority** choice field is the priority, and a number field named Story points, Points or Estimate is the story points. |
+
+A task is imported into the project chosen, and its other Asana projects aren't followed. Asana has no sprints, and
+followers aren't imported. Milestones are work items, not releases. Asana limits how many requests are made in a minute,
+so a large project is read slowly, waiting and carrying on when Asana asks for it. Asana's pictures stop working after a
+while, so they aren't copied. Importing the same project again adds only the tasks that are new.
 
 ### My Work and Search
 

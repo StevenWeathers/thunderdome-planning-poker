@@ -14,6 +14,7 @@ const (
 	ProviderForgejo              = "forgejo"
 	ProviderLinear               = "linear"
 	ProviderTrello               = "trello"
+	ProviderAsana                = "asana"
 	ProviderConfluenceCloud      = "confluence_cloud"
 	ProviderConfluenceDataCenter = "confluence_data_center"
 )
