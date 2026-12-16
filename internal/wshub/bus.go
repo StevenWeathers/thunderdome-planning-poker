@@ -119,6 +119,16 @@ func (b *MemoryBus) Close() error {
 	return nil
 }
 
+// Has reports whether anything is subscribed to the room, for a bus that carries envelopes in to it and can skip
+// the work of those nobody here wants.
+func (b *MemoryBus) Has(namespace string, room string) bool {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+
+	return len(b.rooms[[2]string{namespace, room}]) > 0
+
+}
+
 // OnInvalidate sets what is done when another node reports a change to something it remembers of a room, such as a
 // cached setting that decides what people may see. The key is the one the other node gave Invalidate. It is called from
 // the bus's goroutines, so it must be safe to call concurrently. Call it before connections are accepted.
