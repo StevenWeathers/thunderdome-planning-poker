@@ -2364,6 +2364,29 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   applies one again, in any project page that has the filters. **Update view** replaces a saved view with the filters
   set now, and **Delete view** removes it. Saved views are your own, up to 50 in each project, and viewers of a
   project have theirs too.
+- The work item list has a **Query** box for what the filters can't say, written like
+  `type in (Bug, Story) AND priority = High AND (assignee = me() OR reporter = me()) AND updated >= -7d ORDER BY
+  priority DESC, updated DESC`. It narrows the list beside the filters, which keep working, and **Save view** keeps it
+  with them. The box completes field names, operators and the names the project has, and a query that can't be run says
+  at which character it went wrong.
+  - **Fields:** type, status, statusCategory (todo, in_progress or done), priority, assignee, reporter, parent (an item
+    key), label, release, sprint, key, title, text (the search of the filters), created, updated, startDate, endDate,
+    points, estimate, score, flagged, techDebt, archived, and custom fields by name, in quotes when the name has spaces
+    (`"Customer tier" = Gold`).
+  - **Operators:** `=`, `!=`, `in (...)`, `not in (...)`, `<`, `<=`, `>`, `>=`, `~` for contains (title, text and
+    custom text fields), `is empty` and `is not empty`, joined by `AND`, `OR` and `NOT` with brackets, and
+    `ORDER BY` one to three fields, each `ASC` or `DESC`. `AND` binds tighter than `OR`. Words are not case sensitive.
+  - **Values:** names or keys, not IDs: `status = "In review"`, `type in (Bug, Story)`. A name that matches nothing is
+    an error, not an empty list. `me()` is you, `activeSprint()` the running sprints and `unreleased()` the releases
+    not shipped. Dates are `YYYY-MM-DD` or relative to today: `-7d`, `+2w`, `-1m`, `+1y`, `today()`,
+    `startOfWeek()` (a Monday), `endOfWeek()`, `startOfMonth()`, `endOfMonth()`, `startOfYear()` and `endOfYear()`,
+    in your own time zone. A day covers all of it, so `created = -1d` is anything yesterday.
+  - Items that are archived are left out unless the query mentions `archived`. `ORDER BY` replaces the sort of the
+    list, and grouping still comes first.
+  - A query is read on the server and every value is a parameter of the SQL, never part of it. It is at most 1000
+    characters, 25 conditions, 6 levels of brackets and 50 values in a list.
+  - The API takes it as `query` on `GET /api/projects/{projectId}/items`, with `tz` for the IANA time zone of its
+    days (UTC when left out). A query that can't be run answers 400 with the message and position.
 - The work item list has two layouts, **List** and **Table**. The list is in rank order, and dragging an item
   changes its place. The table shows one row per item and a choice of columns: key, title, type, status, priority,
   story points, original estimate, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks
