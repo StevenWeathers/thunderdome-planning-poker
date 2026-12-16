@@ -40,7 +40,7 @@ func (s *Service) handleGetItemViews() http.HandlerFunc {
 //
 //	@Summary		Create Item View
 //	@Description	saves the filters of the work item list under a name. The filters are search, typeId, statusId,
-//	@Description	priorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived and flagged, and at
+//	@Description	priorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at
 //	@Description	least one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,
 //	@Description	never the same twice.
 //	@Tags			workItem

@@ -47,6 +47,7 @@
   let priorityId = $state('');
   let labels = $state<string[]>([]);
   let storyPoints = $state('');
+  let techDebt = $state(false);
   // the custom fields the form asks for, and what was given for them
   let customFields = $state<CustomField[]>([]);
   let customValues = $state<Record<string, CustomFieldValue>>({});
@@ -100,6 +101,7 @@
     if (asks('priority')) body.priorityId = priorityId;
     if (asks('labels')) body.labels = $state.snapshot(labels);
     if (asks('storyPoints')) body.storyPoints = storyPoints;
+    if (asks('techDebt')) body.techDebt = techDebt;
     if (customFields.length) body.customFields = $state.snapshot(customValues);
 
     xfetch(`/api/projects/${projectId}/item-forms/${templateId}`, { method: 'POST', body })
@@ -118,6 +120,7 @@
     priorityId = '';
     labels = [];
     storyPoints = '';
+    techDebt = false;
     customValues = {};
     round++;
   }
@@ -225,6 +228,13 @@
               <label class={labelClass} for="formPoints">{$LL.workItemStoryPoints()}</label>
               <TextInput bind:value={storyPoints} id="formPoints" maxlength={8} data-testid="item-form-points" />
             </div>
+          {/if}
+
+          {#if asks('techDebt')}
+            <label class="flex items-center gap-2 text-gray-800 dark:text-gray-200">
+              <input type="checkbox" bind:checked={techDebt} data-testid="item-form-tech-debt" />
+              {$LL.techDebtFormAsk()}
+            </label>
           {/if}
 
           {#if customFields.length}

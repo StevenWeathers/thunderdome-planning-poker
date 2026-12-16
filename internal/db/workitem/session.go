@@ -154,7 +154,9 @@ func (s *Service) CreateSessionWorkItem(ctx context.Context, projectID string, u
 			`</a></p>`
 	}
 
-	input := thunderdome.ItemInput{Title: title, Description: description, TypeID: typeID, ActorID: userID}
+	input := thunderdome.ItemInput{
+		Title: title, Description: description, TypeID: typeID, ActorID: userID, TechDebt: target.TechDebt,
+	}
 	if err := input.Normalize(); err != nil {
 		return nil, err
 	}

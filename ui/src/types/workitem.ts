@@ -104,6 +104,9 @@ export type ItemRelation = {
   item: LinkedItem;
 };
 
+/** how much tech debt hurts, or how much work it takes to pay down */
+export type DebtRating = '' | 'low' | 'medium' | 'high';
+
 export type ItemHistoryBuiltInField =
   | 'links'
   | 'attachments'
@@ -116,6 +119,9 @@ export type ItemHistoryBuiltInField =
   | 'statusSkipped'
   | 'flag'
   | 'flagCleared'
+  | 'techDebt'
+  | 'debtImpact'
+  | 'debtEffort'
   | 'created'
   | 'imported'
   | 'archived'
@@ -217,6 +223,12 @@ export type WorkItem = {
   storyPoints: string;
   /** hours the work was first expected to take, 0 when nobody estimated it */
   originalEstimateHours: number;
+  /** whether the work pays down tech debt, with how much the debt hurts and how much work it takes to pay down */
+  techDebt?: boolean;
+  debtImpact?: DebtRating;
+  debtEffort?: DebtRating;
+  /** when it was flagged as tech debt */
+  techDebtAt?: string | null;
   rank: string;
   /** YYYY-MM-DD, empty when not set */
   startDate: string;
@@ -536,7 +548,7 @@ export type ItemTemplateInput = Pick<
 >;
 
 /** a custom field is asked for by its reference, cf.<fieldId> */
-export type ItemFormField = 'description' | 'priority' | 'labels' | 'storyPoints' | `cf.${string}`;
+export type ItemFormField = 'description' | 'priority' | 'labels' | 'storyPoints' | 'techDebt' | `cf.${string}`;
 
 /** what a person fills in on an intake form */
 export interface ItemFormSubmission {
@@ -545,6 +557,8 @@ export interface ItemFormSubmission {
   priorityId?: string;
   labels?: string[];
   storyPoints?: string;
+  /** whether the work is tech debt, when the form asks */
+  techDebt?: boolean;
   /** the values of the custom fields the form asks for, by field ID */
   customFields?: Record<string, string | number | boolean>;
 }

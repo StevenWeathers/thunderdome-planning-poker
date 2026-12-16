@@ -122,6 +122,22 @@ describe('work items made from a retro action item', () => {
     expect(localStorage.getItem('thunderdome.sessionWorkItemProject')).toBe('p2');
   });
 
+  it('can be flagged as tech debt when made from an action item', async () => {
+    const { xfetch } = show([]);
+
+    await userEvent.click(page.getByTestId('session-work-item-new'));
+    await userEvent.selectOptions(page.getByLabelText('Project', { exact: true }), 'p2');
+    await userEvent.click(page.getByTestId('session-work-item-tech-debt'));
+    await userEvent.click(page.getByTestId('session-work-item-create'));
+
+    await vi.waitFor(() =>
+      expect(called(xfetch, '/api/retros/r1/actions/a1/work-item', 'POST')).toEqual({
+        method: 'POST',
+        body: { projectId: 'p2', techDebt: true },
+      }),
+    );
+  });
+
   it('start with the project that was picked last', async () => {
     localStorage.setItem('thunderdome.sessionWorkItemProject', 'p2');
     show([]);

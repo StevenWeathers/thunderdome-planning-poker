@@ -168,8 +168,12 @@ type ImportItem struct {
 	ChecklistOver int                    `json:"checklistOver,omitempty"`
 	// AcceptanceCriteria are within a work item's limits, longer ones shortened and those over the limit left out
 	AcceptanceCriteria []ImportAcceptanceCriterion `json:"acceptanceCriteria,omitempty"`
-	WebLinks           []ImportWebLink             `json:"webLinks,omitempty"`
-	WebLinksOver       int                         `json:"webLinksOver,omitempty"`
+	// TechDebt flags the issue as tech debt, with ratings of its impact and effort that are empty when not given
+	TechDebt     bool            `json:"techDebt,omitempty"`
+	DebtImpact   string          `json:"debtImpact,omitempty"`
+	DebtEffort   string          `json:"debtEffort,omitempty"`
+	WebLinks     []ImportWebLink `json:"webLinks,omitempty"`
+	WebLinksOver int             `json:"webLinksOver,omitempty"`
 	// FilesLinked is how many of the web links are files the tool holds, which aren't copied
 	FilesLinked int `json:"filesLinked,omitempty"`
 	// CommentsMissing is set when the source says the issue has more comments than it gave

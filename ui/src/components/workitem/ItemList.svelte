@@ -7,6 +7,7 @@
   import ItemLabels from './ItemLabels.svelte';
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
+  import TechDebtBadge from './TechDebtBadge.svelte';
   import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
   import AcceptanceBadge from './AcceptanceBadge.svelte';
   import ChecklistBadge from './ChecklistBadge.svelte';
@@ -133,6 +134,9 @@
         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-400">
           {#if blocked.has(item.id)}
             <BlockedBadge by={blockers[item.id]} />
+          {/if}
+          {#if item.techDebt}
+            <TechDebtBadge impact={item.debtImpact} effort={item.debtEffort} />
           {/if}
           {#if item.flag}
             <ItemFlagBadge reason={item.flag.reason} />

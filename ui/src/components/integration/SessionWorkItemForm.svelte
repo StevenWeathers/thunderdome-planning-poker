@@ -36,6 +36,7 @@
   let projects = $state<ProjectChoice[]>([]);
   let loaded = $state(false);
   let projectId = $state('');
+  let techDebt = $state(false);
   let saving = $state(false);
 
   const path = $derived(`${session?.path}/${records}/${recordId}/work-item`);
@@ -58,6 +59,7 @@
 
   function start() {
     open = true;
+    techDebt = false;
     loaded = false;
     session!
       .xfetch(`/api/users/${$user.id}/projects?limit=100`)
@@ -91,7 +93,7 @@
     saving = true;
 
     session!
-      .xfetch(path, { method: 'POST', body: { projectId } })
+      .xfetch(path, { method: 'POST', body: { projectId, ...(techDebt ? { techDebt } : {}) } })
       .then(res => res.json())
       .then(result => {
         remember(projectId);
@@ -152,6 +154,12 @@
             {/each}
           </SelectInput>
           <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.sessionWorkItemNotice()}</p>
+          {#if records === 'actions'}
+            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <input type="checkbox" bind:checked={techDebt} data-testid="session-work-item-tech-debt" />
+              {$LL.techDebtCreateFromAction()}
+            </label>
+          {/if}
         {/if}
 
         <div class="flex flex-wrap justify-end gap-2">

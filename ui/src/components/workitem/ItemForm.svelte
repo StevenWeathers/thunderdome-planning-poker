@@ -11,6 +11,7 @@
   import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
   import { projectImageUploader } from './uploadImage';
   import LabelInput from './LabelInput.svelte';
+  import TechDebtInput from './TechDebtInput.svelte';
   import CustomFieldInputs from './CustomFieldInputs.svelte';
   import { customFieldAppliesTo, rememberCustomFields } from './customFields';
   import ParentSelect from './ParentSelect.svelte';
@@ -24,6 +25,7 @@
   import type { Sprint } from '../../types/sprint';
   import type {
     CustomField,
+    DebtRating,
     CustomFieldValue,
     ItemAssignee,
     ItemLookupKind,
@@ -92,6 +94,9 @@
   let parent = $state.raw<WorkItem | null>(startParent);
   let storyPoints = $state('');
   let originalEstimate = $state('');
+  let techDebt = $state(false);
+  let debtImpact = $state<DebtRating>('');
+  let debtEffort = $state<DebtRating>('');
   let startDate = $state('');
   let endDate = $state('');
   let externalReferenceId = $state('');
@@ -254,6 +259,9 @@
     templateId = '';
     storyPoints = '';
     originalEstimate = '';
+    techDebt = false;
+    debtImpact = '';
+    debtEffort = '';
     startDate = '';
     endDate = '';
     externalReferenceId = '';
@@ -277,6 +285,7 @@
       description,
       storyPoints,
       originalEstimateHours: originalEstimate === '' ? 0 : Number(originalEstimate),
+      ...(techDebt ? { techDebt, debtImpact, debtEffort } : {}),
       startDate,
       endDate,
       externalReferenceId,
@@ -495,6 +504,7 @@
         <label class={labelClass} for="itemLabels">{$LL.workItemLabels()}</label>
         <LabelInput id="itemLabels" {labels} suggestions={labelSuggestions} onChange={value => (labels = value)} />
       </div>
+      <TechDebtInput bind:techDebt bind:impact={debtImpact} bind:effort={debtEffort} />
       {#if customFields.length}
         <CustomFieldInputs fields={customFields} values={customValues} people={users} onChange={next => (customValues = next)} />
       {/if}

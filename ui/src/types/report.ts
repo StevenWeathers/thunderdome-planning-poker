@@ -133,3 +133,46 @@ export type Forecast = {
   /** empty when too few items were finished to say, or there are none to finish */
   levels: ForecastLevel[];
 };
+
+/** work counted, and how much of it is tech debt */
+export type TechDebtShare = { total: number; debt: number };
+
+export type TechDebtSprint = {
+  id: string;
+  name: string;
+  completedAt: string;
+  completed: TechDebtShare;
+};
+
+export type TechDebtMonth = {
+  /** YYYY-MM */
+  month: string;
+  /** the work delivered in the month, and the work open when it ended */
+  completed: TechDebtShare;
+  backlog: TechDebtShare;
+};
+
+/** the open debt flagged for fromDays up to toDays, no limit when toDays is 0 */
+export type TechDebtAgeBucket = { fromDays: number; toDays: number; items: number };
+
+export type TechDebtOpenItem = {
+  id: string;
+  itemKey: string;
+  title: string;
+  impact: string;
+  effort: string;
+  ageDays: number;
+};
+
+export type TechDebtReport = {
+  completed: TechDebtShare;
+  backlog: TechDebtShare;
+  /** the latest completed sprints, oldest first */
+  sprints: TechDebtSprint[];
+  /** oldest first, up to the current month */
+  months: TechDebtMonth[];
+  ages: TechDebtAgeBucket[];
+  oldestAgeDays: number;
+  /** the oldest open debt first */
+  open: TechDebtOpenItem[];
+};

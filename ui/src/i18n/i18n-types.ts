@@ -20194,6 +20194,145 @@ type RootTranslation = {
 	 */
 	onboardingMembersError: string
 	/**
+	 * T​e​c​h​ ​d​e​b​t
+	 */
+	techDebt: string
+	/**
+	 * T​h​i​s​ ​i​s​ ​t​e​c​h​ ​d​e​b​t
+	 */
+	techDebtYes: string
+	/**
+	 * I​m​p​a​c​t
+	 */
+	techDebtImpact: string
+	/**
+	 * E​f​f​o​r​t
+	 */
+	techDebtEffort: string
+	/**
+	 * N​o​t​ ​r​a​t​e​d
+	 */
+	techDebtNotRated: string
+	/**
+	 * L​o​w
+	 */
+	techDebtRatingLow: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	techDebtRatingMedium: string
+	/**
+	 * H​i​g​h
+	 */
+	techDebtRatingHigh: string
+	/**
+	 * T​e​c​h​ ​d​e​b​t​:​ ​a​n​y
+	 */
+	techDebtFilterAny: string
+	/**
+	 * T​e​c​h​ ​d​e​b​t​ ​o​n​l​y
+	 */
+	techDebtFilterOnly: string
+	/**
+	 * F​l​a​g​ ​a​s​ ​t​e​c​h​ ​d​e​b​t
+	 */
+	techDebtBulkFlag: string
+	/**
+	 * N​o​t​ ​t​e​c​h​ ​d​e​b​t
+	 */
+	techDebtBulkUnflag: string
+	/**
+	 * T​h​i​s​ ​i​s​ ​t​e​c​h​ ​d​e​b​t
+	 */
+	techDebtFormAsk: string
+	/**
+	 * F​l​a​g​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​ ​a​s​ ​t​e​c​h​ ​d​e​b​t
+	 */
+	techDebtCreateFromAction: string
+	/**
+	 * T​e​c​h​ ​d​e​b​t
+	 */
+	techDebtReport: string
+	/**
+	 * M​o​n​t​h​s​ ​c​o​v​e​r​e​d
+	 */
+	techDebtPeriod: string
+	/**
+	 * L​a​s​t​ ​{​c​o​u​n​t​}​ ​m​o​n​t​h​s
+	 * @param {number} count
+	 */
+	techDebtLastMonths: RequiredParams<'count'>
+	/**
+	 * D​e​l​i​v​e​r​e​d​ ​w​o​r​k​ ​t​h​a​t​ ​i​s​ ​d​e​b​t
+	 */
+	techDebtCompletedShare: string
+	/**
+	 * O​p​e​n​ ​b​a​c​k​l​o​g​ ​t​h​a​t​ ​i​s​ ​d​e​b​t
+	 */
+	techDebtBacklogShare: string
+	/**
+	 * {​d​e​b​t​}​ ​o​f​ ​{​t​o​t​a​l​}
+	 * @param {number} debt
+	 * @param {number} total
+	 */
+	techDebtOf: RequiredParams<'debt' | 'total'>
+	/**
+	 * O​l​d​e​s​t​ ​o​p​e​n​ ​d​e​b​t
+	 */
+	techDebtOldest: string
+	/**
+	 * {​c​o​u​n​t​}​ ​d​a​y​s
+	 * @param {number} count
+	 */
+	techDebtDays: RequiredParams<'count'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​w​a​s​ ​d​e​l​i​v​e​r​e​d​ ​o​r​ ​i​s​ ​o​p​e​n​ ​i​n​ ​t​h​i​s​ ​p​e​r​i​o​d​.
+	 */
+	techDebtNoWork: string
+	/**
+	 * S​h​a​r​e​ ​o​f​ ​w​o​r​k​ ​t​h​a​t​ ​i​s​ ​d​e​b​t​,​ ​b​y​ ​m​o​n​t​h
+	 */
+	techDebtOverTime: string
+	/**
+	 * M​o​n​t​h
+	 */
+	techDebtMonth: string
+	/**
+	 * D​e​l​i​v​e​r​e​d​ ​p​e​r​ ​s​p​r​i​n​t
+	 */
+	techDebtPerSprint: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t​ ​h​a​s​ ​b​e​e​n​ ​c​o​m​p​l​e​t​e​d​ ​y​e​t​.
+	 */
+	techDebtNoSprints: string
+	/**
+	 * A​g​e​ ​o​f​ ​o​p​e​n​ ​d​e​b​t
+	 */
+	techDebtAge: string
+	/**
+	 * {​f​r​o​m​}​ ​t​o​ ​{​t​o​}​ ​d​a​y​s
+	 * @param {number} from
+	 * @param {number} to
+	 */
+	techDebtAgeRange: RequiredParams<'from' | 'to'>
+	/**
+	 * O​v​e​r​ ​{​f​r​o​m​}​ ​d​a​y​s
+	 * @param {number} from
+	 */
+	techDebtAgeOver: RequiredParams<'from'>
+	/**
+	 * O​p​e​n​ ​d​e​b​t​,​ ​o​l​d​e​s​t​ ​f​i​r​s​t
+	 */
+	techDebtOpenItems: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​t​e​c​h​ ​d​e​b​t​.
+	 */
+	techDebtNoOpen: string
+	/**
+	 * S​e​e​ ​a​l​l​ ​t​e​c​h​ ​d​e​b​t​ ​i​t​e​m​s
+	 */
+	techDebtViewAll: string
+	/**
 	 * F​e​e​d​b​a​c​k
 	 */
 	feedback: string
@@ -40297,6 +40436,138 @@ export type TranslationFunctions = {
 	 * Could not get the members of the team.
 	 */
 	onboardingMembersError: () => LocalizedString
+	/**
+	 * Tech debt
+	 */
+	techDebt: () => LocalizedString
+	/**
+	 * This is tech debt
+	 */
+	techDebtYes: () => LocalizedString
+	/**
+	 * Impact
+	 */
+	techDebtImpact: () => LocalizedString
+	/**
+	 * Effort
+	 */
+	techDebtEffort: () => LocalizedString
+	/**
+	 * Not rated
+	 */
+	techDebtNotRated: () => LocalizedString
+	/**
+	 * Low
+	 */
+	techDebtRatingLow: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	techDebtRatingMedium: () => LocalizedString
+	/**
+	 * High
+	 */
+	techDebtRatingHigh: () => LocalizedString
+	/**
+	 * Tech debt: any
+	 */
+	techDebtFilterAny: () => LocalizedString
+	/**
+	 * Tech debt only
+	 */
+	techDebtFilterOnly: () => LocalizedString
+	/**
+	 * Flag as tech debt
+	 */
+	techDebtBulkFlag: () => LocalizedString
+	/**
+	 * Not tech debt
+	 */
+	techDebtBulkUnflag: () => LocalizedString
+	/**
+	 * This is tech debt
+	 */
+	techDebtFormAsk: () => LocalizedString
+	/**
+	 * Flag the work item as tech debt
+	 */
+	techDebtCreateFromAction: () => LocalizedString
+	/**
+	 * Tech debt
+	 */
+	techDebtReport: () => LocalizedString
+	/**
+	 * Months covered
+	 */
+	techDebtPeriod: () => LocalizedString
+	/**
+	 * Last {count} months
+	 */
+	techDebtLastMonths: (arg: { count: number }) => LocalizedString
+	/**
+	 * Delivered work that is debt
+	 */
+	techDebtCompletedShare: () => LocalizedString
+	/**
+	 * Open backlog that is debt
+	 */
+	techDebtBacklogShare: () => LocalizedString
+	/**
+	 * {debt} of {total}
+	 */
+	techDebtOf: (arg: { debt: number, total: number }) => LocalizedString
+	/**
+	 * Oldest open debt
+	 */
+	techDebtOldest: () => LocalizedString
+	/**
+	 * {count} days
+	 */
+	techDebtDays: (arg: { count: number }) => LocalizedString
+	/**
+	 * No work was delivered or is open in this period.
+	 */
+	techDebtNoWork: () => LocalizedString
+	/**
+	 * Share of work that is debt, by month
+	 */
+	techDebtOverTime: () => LocalizedString
+	/**
+	 * Month
+	 */
+	techDebtMonth: () => LocalizedString
+	/**
+	 * Delivered per sprint
+	 */
+	techDebtPerSprint: () => LocalizedString
+	/**
+	 * No sprint has been completed yet.
+	 */
+	techDebtNoSprints: () => LocalizedString
+	/**
+	 * Age of open debt
+	 */
+	techDebtAge: () => LocalizedString
+	/**
+	 * {from} to {to} days
+	 */
+	techDebtAgeRange: (arg: { from: number, to: number }) => LocalizedString
+	/**
+	 * Over {from} days
+	 */
+	techDebtAgeOver: (arg: { from: number }) => LocalizedString
+	/**
+	 * Open debt, oldest first
+	 */
+	techDebtOpenItems: () => LocalizedString
+	/**
+	 * No open tech debt.
+	 */
+	techDebtNoOpen: () => LocalizedString
+	/**
+	 * See all tech debt items
+	 */
+	techDebtViewAll: () => LocalizedString
 	/**
 	 * Feedback
 	 */

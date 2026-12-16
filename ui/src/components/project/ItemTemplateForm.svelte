@@ -96,6 +96,7 @@
     { field: 'priority', label: () => $LL.workItemPriority() },
     { field: 'labels', label: () => $LL.workItemLabels() },
     { field: 'storyPoints', label: () => $LL.workItemStoryPoints() },
+    { field: 'techDebt', label: () => $LL.techDebt() },
   ];
   // hidden entries are only for what already uses them
   const offered = (entries: ItemLookup[], kept: string) => entries.filter(entry => !entry.hidden || entry.id === kept);

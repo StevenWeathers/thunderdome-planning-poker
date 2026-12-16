@@ -6,6 +6,7 @@
   import { itemRelationName } from './itemRelations';
   import { formatAge } from '../../dateUtils';
   import { formatHours } from './worklogTime';
+  import { debtRatingName } from './techDebt';
   import LL, { locale } from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -105,6 +106,9 @@
     statusSkipped: '',
     flag: '',
     flagCleared: '',
+    techDebt: $LL.techDebt(),
+    debtImpact: $LL.techDebtImpact(),
+    debtEffort: $LL.techDebtEffort(),
     archived: '',
     restored: '',
     project: $LL.project(),
@@ -164,6 +168,12 @@
     }
     if (field === 'project') {
       return value.key ? `${value.name ?? ''} (${value.key})` : (value.name ?? '');
+    }
+    if (field === 'techDebt') {
+      return $LL.yes();
+    }
+    if (field === 'debtImpact' || field === 'debtEffort') {
+      return debtRatingName($LL, value.name);
     }
     if (field === 'originalEstimate') {
       return formatHours(Number(value.name));

@@ -39,6 +39,20 @@ func TestParseCSV(t *testing.T) {
 		}, items[0].AcceptanceCriteria)
 	})
 
+	t.Run("reads the tech debt columns", func(t *testing.T) {
+		items, err := importfile.ParseCSV([]byte("Title,Tech Debt,Debt Impact,Debt Effort\n" +
+			"Parser,yes,High,huge\nPlain,no,high,low\nBlank,,,\n"))
+
+		require.NoError(t, err)
+		require.Len(t, items, 3)
+		assert.True(t, items[0].TechDebt)
+		assert.Equal(t, "high", items[0].DebtImpact)
+		assert.Empty(t, items[0].DebtEffort, "a rating that isn't one is left out")
+		assert.False(t, items[1].TechDebt)
+		assert.Empty(t, items[1].DebtImpact, "ratings only count for debt")
+		assert.False(t, items[2].TechDebt)
+	})
+
 	t.Run("reads the columns of Jira's CSV export", func(t *testing.T) {
 		items, err := importfile.ParseCSV([]byte("\xef\xbb\xbfSummary,Issue key,Issue Type,Status,Priority,Assignee,Reporter,Labels,Labels," +
 			"Sprint,Sprint,Fix versions,Custom field (Story point estimate),Parent,Created,Resolved\n" +

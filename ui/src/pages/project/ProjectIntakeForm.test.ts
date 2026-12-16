@@ -102,6 +102,21 @@ describe('ProjectIntakeForm', () => {
     await expect.element(page.getByTestId('item-form-title')).toHaveValue('');
   });
 
+  it('asks whether it is tech debt when the form says so', async () => {
+    const { xfetch } = setup({ templates: [{ ...form, formFields: ['techDebt'] }] });
+
+    await page.getByTestId('item-form-title').fill('Replace the parser');
+    await page.getByTestId('item-form-tech-debt').click();
+    await page.getByTestId('item-form-submit').click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-forms/t1', {
+        method: 'POST',
+        body: { title: 'Replace the parser', techDebt: true },
+      }),
+    );
+  });
+
   it('asks for the custom fields the form names, and sends what was given for them', async () => {
     const { xfetch } = setup({ templates: [{ ...form, formFields: ['priority', 'cf.f-customer'] }] });
 

@@ -64294,7 +64294,7 @@
                 ]
             },
             "post": {
-                "description": "saves the filters of the work item list under a name. The filters are search, typeId, statusId,\npriorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived and flagged, and at\nleast one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,\nnever the same twice.",
+                "description": "saves the filters of the work item list under a name. The filters are search, typeId, statusId,\npriorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at\nleast one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,\nnever the same twice.",
                 "consumes": [
                     "application/json"
                 ],
@@ -64749,6 +64749,12 @@
                         "type": "boolean",
                         "description": "only items with acceptance criteria that are not met",
                         "name": "unmetAcceptance",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "only items flagged as tech debt",
+                        "name": "techDebt",
                         "in": "query"
                     },
                     {
@@ -75180,6 +75186,76 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/tech-debt": {
+            "get": {
+                "description": "get how much of the delivered work and of the open backlog is flagged as tech debt, for each of the\nlast 3, 6 or 12 months and for each of the latest completed sprints, with the age of the open debt and\nthe oldest open items. Which work is debt is as it is flagged now, except that the open debt of a past\nmonth only counts from when it was flagged.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Tech Debt Report",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how far back to look, 3, 6 (default) or 12",
+                        "name": "months",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's months are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.TechDebtReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -113787,6 +113863,12 @@
                     "type": "object",
                     "additionalProperties": {}
                 },
+                "debtEffort": {
+                    "type": "string"
+                },
+                "debtImpact": {
+                    "type": "string"
+                },
                 "endDate": {
                     "type": "string"
                 },
@@ -113830,6 +113912,10 @@
                 "statusId": {
                     "description": "StatusID, ReleaseID, SprintID and AssigneeIDs are left out to keep what each item has",
                     "type": "string"
+                },
+                "techDebt": {
+                    "description": "TechDebt flags or unflags the items, DebtImpact and DebtEffort are low, medium, high or empty to clear",
+                    "type": "boolean"
                 },
                 "typeId": {
                     "description": "TypeID is the type to give the items, left out to keep what each has",
@@ -113994,6 +114080,12 @@
                         "type": "string"
                     }
                 },
+                "debtEffort": {
+                    "type": "string"
+                },
+                "debtImpact": {
+                    "type": "string"
+                },
                 "description": {
                     "type": "string"
                 },
@@ -114042,6 +114134,10 @@
                 },
                 "storyPoints": {
                     "type": "string"
+                },
+                "techDebt": {
+                    "description": "TechDebt flags or unflags the items, DebtImpact and DebtEffort are low, medium, high or empty to clear",
+                    "type": "boolean"
                 },
                 "title": {
                     "type": "string"
@@ -114165,6 +114261,22 @@
                     "type": "object",
                     "additionalProperties": {}
                 },
+                "debtEffort": {
+                    "type": "string",
+                    "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                    ]
+                },
+                "debtImpact": {
+                    "type": "string",
+                    "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                    ]
+                },
                 "description": {
                     "type": "string"
                 },
@@ -114215,6 +114327,10 @@
                 },
                 "storyPoints": {
                     "type": "string"
+                },
+                "techDebt": {
+                    "description": "TechDebt flags the work as paying down tech debt, DebtImpact and DebtEffort rate it as low, medium or high",
+                    "type": "boolean"
                 },
                 "templateId": {
                     "description": "TemplateID is the item template a new item is made from, which adds its sub-items. Updating ignores it.",
@@ -120516,6 +120632,12 @@
                     "type": "object",
                     "additionalProperties": {}
                 },
+                "debtEffort": {
+                    "type": "string"
+                },
+                "debtImpact": {
+                    "type": "string"
+                },
                 "description": {
                     "type": "string"
                 },
@@ -120608,6 +120730,13 @@
                     "type": "string"
                 },
                 "storyPoints": {
+                    "type": "string"
+                },
+                "techDebt": {
+                    "description": "TechDebt says the work pays down tech debt, with how much the debt hurts and how much work it takes to pay down,\nratings that are empty when not rated. TechDebtAt is when it was flagged.",
+                    "type": "boolean"
+                },
+                "techDebtAt": {
                     "type": "string"
                 },
                 "title": {
@@ -121100,6 +121229,10 @@
                 },
                 "storyPoints": {
                     "type": "string"
+                },
+                "techDebt": {
+                    "description": "TechDebt flags the item as tech debt, when the form asks",
+                    "type": "boolean"
                 },
                 "title": {
                     "type": "string"
@@ -124665,6 +124798,10 @@
             "properties": {
                 "projectId": {
                     "type": "string"
+                },
+                "techDebt": {
+                    "description": "TechDebt flags the new work item as tech debt",
+                    "type": "boolean"
                 }
             }
         },
@@ -126422,6 +126559,145 @@
                     "type": "string"
                 },
                 "team_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.TechDebtAgeBucket": {
+            "type": "object",
+            "properties": {
+                "fromDays": {
+                    "type": "integer"
+                },
+                "items": {
+                    "type": "integer"
+                },
+                "toDays": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TechDebtMonth": {
+            "type": "object",
+            "properties": {
+                "backlog": {
+                    "description": "Backlog is the work open when the month ended, or now for the current month",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.TechDebtShare"
+                        }
+                    ]
+                },
+                "completed": {
+                    "description": "Completed is the work delivered in the month",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.TechDebtShare"
+                        }
+                    ]
+                },
+                "month": {
+                    "description": "Month is YYYY-MM in the viewer's time zone",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.TechDebtOpenItem": {
+            "type": "object",
+            "properties": {
+                "ageDays": {
+                    "type": "integer"
+                },
+                "effort": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "impact": {
+                    "description": "Impact and Effort are ratings, empty when not rated",
+                    "type": "string"
+                },
+                "itemKey": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.TechDebtReport": {
+            "type": "object",
+            "properties": {
+                "ages": {
+                    "description": "Ages groups the open debt by how long it has been flagged",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TechDebtAgeBucket"
+                    }
+                },
+                "backlog": {
+                    "$ref": "#/definitions/thunderdome.TechDebtShare"
+                },
+                "completed": {
+                    "description": "Completed is all the delivered work, Backlog all the open work",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.TechDebtShare"
+                        }
+                    ]
+                },
+                "months": {
+                    "description": "Months run oldest first up to the current month",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TechDebtMonth"
+                    }
+                },
+                "oldestAgeDays": {
+                    "description": "OldestAgeDays is the age of the oldest open debt, 0 when there is none",
+                    "type": "integer"
+                },
+                "open": {
+                    "description": "Open lists the open debt with the oldest first, at most TechDebtOpenListMax",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TechDebtOpenItem"
+                    }
+                },
+                "sprints": {
+                    "description": "Sprints are the latest completed sprints, oldest first",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TechDebtSprint"
+                    }
+                }
+            }
+        },
+        "thunderdome.TechDebtShare": {
+            "type": "object",
+            "properties": {
+                "debt": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TechDebtSprint": {
+            "type": "object",
+            "properties": {
+                "completed": {
+                    "$ref": "#/definitions/thunderdome.TechDebtShare"
+                },
+                "completedAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }

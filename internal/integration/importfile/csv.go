@@ -33,6 +33,9 @@ const (
 	fieldResolved
 	fieldSprint
 	fieldRelease
+	fieldTechDebt
+	fieldDebtImpact
+	fieldDebtEffort
 )
 
 // the names a column goes by, which are matched with case, spaces and punctuation left out. They are the columns of
@@ -57,6 +60,7 @@ var columnFields = map[string]int{
 	"resolved": fieldResolved, "resolutiondate": fieldResolved,
 	"sprint": fieldSprint, "sprints": fieldSprint,
 	"fixversions": fieldRelease, "fixversion": fieldRelease, "release": fieldRelease,
+	"techdebt": fieldTechDebt, "debtimpact": fieldDebtImpact, "debteffort": fieldDebtEffort,
 }
 
 // normalizeColumn leaves a column's name as lower case letters and digits, so that "Issue key" and "issue_key" are one
@@ -224,9 +228,33 @@ func csvItem(cells map[int][]string, row int) thunderdome.ImportItem {
 
 	item.DescriptionHTML = textToHTML(first(fieldDescription))
 	item.AcceptanceCriteria = acceptanceCriteria(first(fieldAcceptance))
+	item.TechDebt = isYes(first(fieldTechDebt))
+	if item.TechDebt {
+		item.DebtImpact, item.DebtEffort = debtRating(first(fieldDebtImpact)), debtRating(first(fieldDebtEffort))
+	}
 	if item.UpdatedAt.IsZero() {
 		item.UpdatedAt = item.CreatedAt
 	}
 
 	return item
+}
+
+// isYes reads a cell as a yes, as the spreadsheet of an export writes it or a person would
+func isYes(cell string) bool {
+	switch strings.ToLower(strings.TrimSpace(cell)) {
+	case "yes", "y", "true", "1", "x":
+		return true
+	}
+
+	return false
+}
+
+// debtRating reads a cell as a rating of tech debt, empty when it isn't one
+func debtRating(cell string) string {
+	rating, err := thunderdome.NormalizeDebtRating(cell)
+	if err != nil {
+		return ""
+	}
+
+	return rating
 }

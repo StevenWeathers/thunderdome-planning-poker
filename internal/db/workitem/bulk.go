@@ -88,7 +88,8 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 		StatusID: change.StatusID, ReleaseID: change.ReleaseID, SprintID: change.SprintID, TypeID: change.TypeID,
 		PriorityID: change.PriorityID, ParentID: change.ParentID, StartDate: change.StartDate, EndDate: change.EndDate,
 		OriginalEstimateHours: change.OriginalEstimateHours,
-		ActorID:               change.ActorID, ActorIsAdmin: change.ActorIsAdmin, ActorIsProjectAdmin: change.ActorIsProjectAdmin,
+		TechDebt:              change.TechDebt, DebtImpact: change.DebtImpact, DebtEffort: change.DebtEffort,
+		ActorID: change.ActorID, ActorIsAdmin: change.ActorIsAdmin, ActorIsProjectAdmin: change.ActorIsProjectAdmin,
 	}
 	if change.AssigneeIDs != nil {
 		// each item gets its own copy, as saving sorts them
@@ -113,6 +114,7 @@ func (s *Service) editItem(ctx context.Context, tx *sql.Tx, projectID string, it
 		input.PriorityID == before.PriorityID && input.ParentID == before.ParentID &&
 		input.StartDate == before.StartDate && input.EndDate == before.EndDate &&
 		input.OriginalEstimateHours == before.OriginalEstimateHours &&
+		input.TechDebt == before.TechDebt && input.DebtImpact == before.DebtImpact && input.DebtEffort == before.DebtEffort &&
 		(change.ReleaseID == nil || *change.ReleaseID == releaseID) &&
 		(change.SprintID == nil || *change.SprintID == sprintID)
 	// first, so that a status the workflow lets an item enter once its fields are filled in can be given with them. A

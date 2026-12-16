@@ -660,6 +660,7 @@ is offered first.
 - Everyone in the session sees the key. Only those who can open the project see the status and can follow the key to
   the item, to others the key is all there is.
 - Deleting the work item removes the link. Anyone who can change the action item or story can make and remove links.
+- An action item's work item can be flagged as [tech debt](#tech-debt) with a checkbox when creating it.
 
 ## Retrospectives
 
@@ -2678,6 +2679,7 @@ The first row is a header, and columns are matched by their name, ignoring case,
 | Link, URL                                      | the external link                                                                |
 | Created, Updated, Resolved                     | dates, as `2024-01-31`, `2024-01-31 15:04:05`, RFC 3339, or as Jira writes them  |
 | Sprint, Fix versions                           | sprints and releases by name. A column may be repeated.                          |
+| Tech Debt, Debt Impact, Debt Effort            | the [tech debt](#tech-debt) flag (`yes`, `true` or `1`) and its `low`, `medium` or `high` ratings. Ratings of a row that isn't debt are left out. |
 
 A file can be Thunderdome's own template (`Type,Title,ReferenceId,Link,Description,AcceptanceCriteria`) or a CSV export
 from Jira. A Jira export's comments and attachments aren't imported. Keys must be unique in a file. An issue with no key
@@ -2818,6 +2820,7 @@ the top. Each chart's figures are also listed under **Show figures**.
 - **Release burnup** follows one release chosen from the list, from its start date, or creation, until it was released
   or is due, up to 366 days: the work in the release, so that added work shows, and how much of it is done, with the
   target date marked. Work closed without being delivered leaves the scope. It follows the points or items switch.
+- **Tech debt** shows how much of the work is debt. See [Tech debt](#tech-debt).
 - Items deleted since drop out of the reports, and items finished before history was kept are left out.
 
 #### Forecasting
@@ -3309,6 +3312,44 @@ along with the other types. Make one like any work item, choosing the type **Req
 
   ![The work items narrowed to requirements in review](img/requirement-approval-filter.png)
 
+### Tech debt
+
+**Tech debt** is a flag on any work item, free like the other reports, for work that makes later work slower or riskier
+and is not a feature or a fix.
+
+![The tech debt report](img/tech-debt-report.png)
+
+- **Flag it** with the **Tech debt** checkbox on the item, when creating it, in **Edit selected** on the work item list
+  (flag, unflag or keep as it is), from an [intake form](#intake-forms) that asks for it, in an import file (see the CSV
+  columns above), or when creating a work item from a retro's action item.
+- **Rate it**, if you wish, with an **Impact** and an **Effort** of low, medium or high. The ratings only go with debt:
+  unflagging an item clears them. Flagging, unflagging and rating are in the item's history, and the date it was flagged
+  is kept to tell how old the debt is.
+- **Find it.** Debt shows as a **Tech debt** badge in the list, board and table. The **Tech debt** filter of the work
+  item list, saved views and the board narrows them to debt or to everything else, and the CSV, JSON and XML exports
+  have its columns and follow the filter. The API takes `techDebt=true` on `GET /api/projects/{projectId}/items`.
+
+![Work items narrowed to tech debt](img/tech-debt-list.png)
+
+![Rating an item's debt](img/tech-debt-item.png)
+
+![Flagging items together](img/tech-debt-bulk.png)
+
+The **Tech debt** report on a project's **Reports** page covers the last 3, 6 or 12 months and shows:
+
+- the share of the work delivered in the period that is debt, and of the open backlog that is debt, with the oldest open
+  debt;
+- both shares by month, and the share of each of the latest completed sprints that was debt;
+- how old the open debt is, in bands of up to 30, 90, 180 and 365 days and more, and the oldest 50 open debt items with
+  their ratings.
+
+Work closed without being delivered and archived work are not counted. It is `GET /api/projects/{projectId}/tech-debt`
+with `months` (3, 6 or 12) and `offset`, your time zone's offset in minutes.
+
+The report goes by the flag **as it is now**: an item flagged today counts as debt in the past months in which it was
+delivered. The exception is the open backlog of a past month, which counts an item as debt only from the day it was
+flagged. Age is from that day, or from creation for work flagged when it was made.
+
 ### Incidents and postmortems
 
 An **Incident** is a work item type for an outage or a degradation of service, tracked from detection to a blameless
@@ -3515,7 +3556,7 @@ they are for people signed in to Thunderdome: there are no public or anonymous l
 
 **Set it up.** A project admin opens an item template in **Settings**, chooses **Offer as an intake form**, and picks a
 type, which every form needs. Write an introduction to show above the form, and choose which of **Description**,
-**Priority**, **Labels** and **Story points** it asks for besides the title. The title is always asked for.
+**Priority**, **Labels**, **Story points** and **Tech debt** it asks for besides the title. The title is always asked for.
 
 **Send it.** Forms are listed under **Intake forms** on the project's overview, and each has its own address, which
 the template in **Settings** links to. Anyone who can open the project can send one, viewers and members of

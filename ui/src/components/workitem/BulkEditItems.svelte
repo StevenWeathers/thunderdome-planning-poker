@@ -7,6 +7,7 @@
   import ParentSelect, { type ParentChoice } from './ParentSelect.svelte';
   import LabelInput from './LabelInput.svelte';
   import { apiErrorCode, itemLookupName, workflowErrorMessage } from './itemLookups';
+  import { debtRatingName, debtRatings } from './techDebt';
   import { onMount } from 'svelte';
   import { offeredReleases } from '../release/releases';
   import LL from '../../i18n/i18n-svelte';
@@ -50,6 +51,7 @@
   // the value of a box left to keep what each item has, as an empty one clears
   const KEEP = 'keep';
   const UNASSIGNED = '';
+  const NONE = 'none';
 
   let statusId = $state(KEEP);
   let assigneeId = $state(KEEP);
@@ -66,6 +68,10 @@
   let clearEndDate = $state(false);
   let estimate = $state('');
   let clearEstimate = $state(false);
+  // keep, or yes and no for tech debt, and for the ratings keep, none or a rating
+  let techDebt = $state(KEEP);
+  let debtImpact = $state(KEEP);
+  let debtEffort = $state(KEEP);
   let customFields = $state<CustomField[]>([]);
   // what was typed or chosen for each custom field, left out to keep what each item has
   let customValues = $state<Record<string, string>>({});
@@ -118,6 +124,9 @@
     ...(clearStartDate ? { startDate: '' } : startDate ? { startDate } : {}),
     ...(clearEndDate ? { endDate: '' } : endDate ? { endDate } : {}),
     ...(clearEstimate ? { originalEstimateHours: 0 } : estimate !== '' ? { originalEstimateHours: Number(estimate) } : {}),
+    ...(techDebt === KEEP ? {} : { techDebt: techDebt === 'yes' }),
+    ...(techDebt !== 'no' && debtImpact !== KEEP ? { debtImpact: debtImpact === NONE ? '' : debtImpact } : {}),
+    ...(techDebt !== 'no' && debtEffort !== KEEP ? { debtEffort: debtEffort === NONE ? '' : debtEffort } : {}),
     ...(Object.keys(customChanges).length ? { customFields: customChanges } : {}),
     ...(addLabels.length ? { addLabels: [...addLabels] } : {}),
     ...(removeLabels.length ? { removeLabels: [...removeLabels] } : {}),
@@ -279,6 +288,32 @@
           {$LL.clear()}
         </label>
       </div>
+    </div>
+    <div data-testid="bulk-tech-debt">
+      <label class={labelClass} for="bulkTechDebt">{$LL.techDebt()}</label>
+      <SelectInput bind:value={techDebt} id="bulkTechDebt">
+        <option value={KEEP}>{$LL.workItemsBulkKeep()}</option>
+        <option value="yes">{$LL.techDebtBulkFlag()}</option>
+        <option value="no">{$LL.techDebtBulkUnflag()}</option>
+      </SelectInput>
+      {#if techDebt !== 'no'}
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <SelectInput bind:value={debtImpact} aria-label={$LL.techDebtImpact()}>
+            <option value={KEEP}>{$LL.techDebtImpact()}: {$LL.workItemsBulkKeep()}</option>
+            <option value={NONE}>{$LL.techDebtImpact()}: {$LL.techDebtNotRated()}</option>
+            {#each debtRatings as rating (rating)}
+              <option value={rating}>{$LL.techDebtImpact()}: {debtRatingName($LL, rating)}</option>
+            {/each}
+          </SelectInput>
+          <SelectInput bind:value={debtEffort} aria-label={$LL.techDebtEffort()}>
+            <option value={KEEP}>{$LL.techDebtEffort()}: {$LL.workItemsBulkKeep()}</option>
+            <option value={NONE}>{$LL.techDebtEffort()}: {$LL.techDebtNotRated()}</option>
+            {#each debtRatings as rating (rating)}
+              <option value={rating}>{$LL.techDebtEffort()}: {debtRatingName($LL, rating)}</option>
+            {/each}
+          </SelectInput>
+        </div>
+      {/if}
     </div>
     {#if featureOn('timeTracking')}
     <div>

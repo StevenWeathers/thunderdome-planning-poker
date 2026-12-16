@@ -22,7 +22,11 @@ type ExportedItem struct {
 	StatusCategory string `json:"statusCategory" xml:"statusCategory"`
 	Priority       string `json:"priority" xml:"priority"`
 	// Approval is where a requirement is in its sign off, left out for other items
-	Approval    string `json:"approval,omitempty" xml:"approval,omitempty"`
+	Approval string `json:"approval,omitempty" xml:"approval,omitempty"`
+	// TechDebt says the item is tech debt, DebtImpact and DebtEffort rate it and are empty when not rated
+	TechDebt    bool   `json:"techDebt" xml:"techDebt"`
+	DebtImpact  string `json:"debtImpact" xml:"debtImpact"`
+	DebtEffort  string `json:"debtEffort" xml:"debtEffort"`
 	StoryPoints string `json:"storyPoints" xml:"storyPoints"`
 	// ParentKey may name an item that isn't in the export
 	ParentKey string   `json:"parentKey" xml:"parentKey"`
