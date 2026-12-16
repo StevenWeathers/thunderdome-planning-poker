@@ -17,6 +17,8 @@ const (
 	KindPresenceSync = "presence_sync"
 	// KindRevoke closes connections on every node, sent to the ControlRoom.
 	KindRevoke = "revoke"
+	// KindInvalidate tells the other nodes with connections to a room that something they remember of it has changed.
+	KindInvalidate = "invalidate"
 )
 
 // ControlRoom is the room of a namespace for what concerns no room in particular. Room IDs are UUIDs, so it can't
@@ -115,4 +117,27 @@ func (b *MemoryBus) Close() error {
 	b.rooms = make(map[[2]string]map[uint64]memorySubscriber)
 
 	return nil
+}
+
+// OnInvalidate sets what is done when another node reports a change to something it remembers of a room, such as a
+// cached setting that decides what people may see. The key is the one the other node gave Invalidate. It is called from
+// the bus's goroutines, so it must be safe to call concurrently. Call it before connections are accepted.
+func (h *Hub) OnInvalidate(forget func(roomID string, key string)) {
+	h.invalidated = forget
+}
+
+// Invalidate tells the other nodes with connections to the room that what they remember under the key is out of date.
+// Call it after the change is stored and before broadcasting the event that depends on it, as the bus keeps the order
+// so the other nodes forget it before they handle the event. It is not delivered to this node.
+func (h *Hub) Invalidate(roomID string, key string) {
+	err := h.bus.Publish(context.Background(), Envelope{
+		Kind:      KindInvalidate,
+		Namespace: h.config.Namespace,
+		Room:      roomID,
+		Origin:    h.nodeID,
+		Data:      []byte(key),
+	})
+	if err != nil {
+		h.logError("publish invalidation error", err, roomID)
+	}
 }

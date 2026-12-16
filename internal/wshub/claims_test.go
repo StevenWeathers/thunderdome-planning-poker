@@ -60,9 +60,9 @@ func TestClaims(t *testing.T) {
 		c, clk := testClaims()
 		require.NoError(t, c.Claim(roomA, "a", "alice"))
 
-		clk.now = clk.now.Add(claimTTL - time.Second)
+		clk.now = clk.now.Add(ClaimTTL - time.Second)
 		require.NoError(t, c.Claim(roomA, "a", "alice"))
-		clk.now = clk.now.Add(claimTTL - time.Second)
+		clk.now = clk.now.Add(ClaimTTL - time.Second)
 
 		assert.ErrorIs(t, c.Check(roomA, "a", "bob"), ErrClaimed)
 	})
@@ -71,7 +71,7 @@ func TestClaims(t *testing.T) {
 		c, clk := testClaims()
 		require.NoError(t, c.Claim(roomA, "a", "alice"))
 
-		clk.now = clk.now.Add(claimTTL)
+		clk.now = clk.now.Add(ClaimTTL)
 
 		assert.NoError(t, c.Check(roomA, "a", "bob"))
 		assert.NoError(t, c.Claim(roomA, "a", "bob"))
@@ -92,7 +92,7 @@ func TestClaims(t *testing.T) {
 		c, clk := testClaims()
 		require.NoError(t, c.Claim(roomA, "a", "alice"))
 
-		clk.now = clk.now.Add(claimTTL)
+		clk.now = clk.now.Add(ClaimTTL)
 
 		assert.False(t, c.Release(roomA, "a", "alice"), "nothing is held to tell anyone about")
 	})
@@ -117,7 +117,7 @@ func TestClaims(t *testing.T) {
 		require.NoError(t, c.Claim(roomA, "a", "alice"))
 		require.NoError(t, c.Claim(roomB, "a", "alice"))
 		c.Release(roomA, "a", "alice")
-		clk.now = clk.now.Add(claimTTL)
+		clk.now = clk.now.Add(ClaimTTL)
 		_ = c.Check(roomB, "a", "bob")
 
 		assert.Empty(t, c.byRoom)

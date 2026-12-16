@@ -150,7 +150,7 @@ type Service struct {
 	StoryboardService     StoryboardDataSvc
 	hub                   *wshub.Hub
 	states                *roomStates
-	claims                *wshub.Claims
+	claims                wshub.ClaimStore
 	pruning               pruned
 }
 
@@ -291,6 +291,8 @@ func New(
 
 	sb.claims = sb.hub.Claims()
 	sb.hub.SetRedactor(sb.redact)
+	// another node changed the workshop, so what is remembered of it is read again when next needed
+	sb.hub.OnInvalidate(func(roomID string, _ string) { sb.forget(roomID) })
 	sb.hub.SetEventGuard(sb.guardEvent)
 
 	go sb.hub.Run()

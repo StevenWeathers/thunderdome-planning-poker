@@ -236,6 +236,7 @@ func (s *Service) BoardRestored(ctx context.Context, storyboardID string) error 
 	}
 	if board.Workshop != nil {
 		s.remember(storyboardID, board.Workshop)
+		s.workshopChanged(storyboardID)
 	}
 	s.hub.Broadcast(wshub.Message{Data: wshub.CreateSocketEvent("storyboard_updated", string(value), ""), Room: storyboardID})
 
