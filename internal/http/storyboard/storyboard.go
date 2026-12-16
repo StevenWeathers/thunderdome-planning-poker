@@ -2,6 +2,7 @@ package storyboard
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
@@ -163,6 +164,17 @@ func New(
 		states:                newRoomStates(),
 	}
 
+	facilitators := wshub.Facilitation{
+		Event: "storyboard_updated", WrongCode: errors.New("INCORRECT_FACILITATOR_CODE"),
+		Add: func(id string, userID string) (any, error) {
+			return sb.StoryboardService.StoryboardFacilitatorAdd(id, userID)
+		},
+		Remove: func(id string, userID string) (any, error) {
+			return sb.StoryboardService.StoryboardFacilitatorRemove(id, userID)
+		},
+		Code: sb.StoryboardService.GetStoryboardFacilitatorCode,
+	}
+
 	handlers := map[string]eventHandler{
 		"add_goal":                      sb.AddGoal,
 		"revise_goal":                   sb.ReviseGoal,
@@ -234,9 +246,9 @@ func New(
 		"update_persona":                sb.UpdatePersona,
 		"delete_persona":                sb.DeletePersona,
 		"load_persona_template":         sb.LoadPersonaTemplate,
-		"facilitator_add":               sb.FacilitatorAdd,
-		"facilitator_remove":            sb.FacilitatorRemove,
-		"facilitator_self":              sb.FacilitatorSelf,
+		"facilitator_add":               facilitators.Promote,
+		"facilitator_remove":            facilitators.Demote,
+		"facilitator_self":              facilitators.PromoteSelf,
 		"revise_color_legend":           sb.ReviseColorLegend,
 		"edit_storyboard":               sb.EditStoryboard,
 		"concede_storyboard":            sb.Delete,

@@ -3,6 +3,7 @@ package poker
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -133,6 +134,14 @@ func New(
 		PokerService:          pokerDataService,
 	}
 
+	leaders := wshub.Facilitation{
+		Event: "leaders_updated", WrongCode: errors.New("INCORRECT_LEADER_CODE"),
+		Target: func(value string) (string, error) { return value, nil },
+		Add:    func(id string, userID string) (any, error) { return s.PokerService.AddFacilitator(id, userID) },
+		Remove: func(id string, userID string) (any, error) { return s.PokerService.RemoveFacilitator(id, userID) },
+		Code:   s.PokerService.GetFacilitatorCode,
+	}
+
 	s.hub = wshub.NewHub(logger, wshub.RoomType{
 		Config: config.Room("poker"),
 		Events: map[string]wshub.Handler{
@@ -156,9 +165,9 @@ func New(
 			"activate_plan":          s.StoryActivate,
 			"skip_plan":              s.StorySkip,
 			"finalize_plan":          s.StoryFinalize,
-			"promote_leader":         s.UserPromote,
-			"demote_leader":          s.UserDemote,
-			"become_leader":          s.UserPromoteSelf,
+			"promote_leader":         leaders.Promote,
+			"demote_leader":          leaders.Demote,
+			"become_leader":          leaders.PromoteSelf,
 			"spectator_toggle":       s.UserSpectatorToggle,
 			"revise_battle":          s.Revise,
 			"end_game":               s.EndGame,

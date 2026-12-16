@@ -591,68 +591,6 @@ func (s *Service) LoadPersonaTemplate(ctx context.Context, storyboardID string, 
 	return nil, msg, nil, false
 }
 
-// FacilitatorAdd handles adding a storyboard facilitator
-func (s *Service) FacilitatorAdd(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
-	var rs struct {
-		UserID string `json:"userId"`
-	}
-	err := json.Unmarshal([]byte(eventValue), &rs)
-	if err != nil {
-		return nil, nil, err, false
-	}
-
-	storyboard, err := s.StoryboardService.StoryboardFacilitatorAdd(storyboardID, rs.UserID)
-	if err != nil {
-		return nil, nil, err, false
-	}
-	updatedStoryboard, _ := json.Marshal(storyboard)
-	msg := wshub.CreateSocketEvent("storyboard_updated", string(updatedStoryboard), "")
-
-	return nil, msg, nil, false
-}
-
-// FacilitatorRemove handles removing a storyboard facilitator
-func (s *Service) FacilitatorRemove(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
-	var rs struct {
-		UserID string `json:"userId"`
-	}
-	err := json.Unmarshal([]byte(eventValue), &rs)
-	if err != nil {
-		return nil, nil, err, false
-	}
-
-	storyboard, err := s.StoryboardService.StoryboardFacilitatorRemove(storyboardID, rs.UserID)
-	if err != nil {
-		return nil, nil, err, false
-	}
-	updatedStoryboard, _ := json.Marshal(storyboard)
-	msg := wshub.CreateSocketEvent("storyboard_updated", string(updatedStoryboard), "")
-
-	return nil, msg, nil, false
-}
-
-// FacilitatorSelf handles self-promoting a user to a facilitator
-func (s *Service) FacilitatorSelf(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
-	facilitatorCode, err := s.StoryboardService.GetStoryboardFacilitatorCode(storyboardID)
-	if err != nil {
-		return nil, nil, err, false
-	}
-
-	if eventValue == facilitatorCode {
-		storyboard, err := s.StoryboardService.StoryboardFacilitatorAdd(storyboardID, userID)
-		if err != nil {
-			return nil, nil, err, false
-		}
-		updatedStoryboard, _ := json.Marshal(storyboard)
-
-		msg := wshub.CreateSocketEvent("storyboard_updated", string(updatedStoryboard), "")
-
-		return nil, msg, nil, false
-	} else {
-		return nil, nil, errors.New("INCORRECT_FACILITATOR_CODE"), false
-	}
-}
-
 // ReviseColorLegend handles revising a storyboard color legend
 func (s *Service) ReviseColorLegend(ctx context.Context, storyboardID string, userID string, eventValue string) (any, []byte, error, bool) {
 	storyboard, err := s.StoryboardService.StoryboardReviseColorLegend(storyboardID, userID, eventValue)
