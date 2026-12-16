@@ -29,6 +29,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
   import RetroTrendsView from '../../components/retro/RetroTrends.svelte';
+  import RetroFollowThrough from '../../components/retro/RetroFollowThrough.svelte';
   import type { RetroAction, RetroTrends } from '../../types/retro';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
   import { severityClasses, severityLabel } from '../../components/checkin/parkingLotView';
@@ -645,6 +646,10 @@
           <RetroTrendsView trends={retroTrends} />
         </div>
       {/if}
+
+      <div class="w-full pt-4 px-4">
+        <RetroFollowThrough {xfetch} {notifications} {teamPrefix} workItems={AppConfig.FeatureProject} />
+      </div>
     </div>
 
     {#if showCreateRetro}

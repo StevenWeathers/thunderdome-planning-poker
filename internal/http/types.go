@@ -733,6 +733,7 @@ type RetroDataSvc interface {
 	GetRetroActions(retroID string) []*thunderdome.RetroAction
 	GetTeamRetroActions(teamID string, limit int, offset int, completed bool, excludeRetroID string) ([]*thunderdome.RetroAction, int, error)
 	GetTeamRetroTrends(ctx context.Context, teamID string, limit int) (thunderdome.RetroTrends, error)
+	GetTeamRetroFollowThrough(ctx context.Context, teamID string, query thunderdome.RetroFollowThroughQuery) (thunderdome.RetroFollowThrough, error)
 	GetUserRetroActions(userID string, teamID string, limit int, offset int, completed bool) ([]*thunderdome.RetroAction, int, error)
 	RetroActionCommentAdd(retroID string, actionID string, userID string, comment string, parentID string) ([]*thunderdome.RetroAction, error)
 	RetroActionCommentEdit(retroID string, actionID string, commentID string, userID string, comment string) ([]*thunderdome.RetroAction, error)

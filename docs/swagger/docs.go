@@ -78507,6 +78507,94 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/retro-follow-through": {
+            "get": {
+                "description": "The actions created, completed, carried over and overdue per completed retro, and the actions still open across the team's retros with their age and assignees",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Team Retro Follow Through",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "How many completed retros to cover, 12 by default, 50 at most",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only the open actions given to this user",
+                        "name": "assigneeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Only the open actions of this retro",
+                        "name": "retroId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Leave out the actions of this retro, such as the one being run",
+                        "name": "excludeRetroId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Count an action as done when the work item made from it has a done status",
+                        "name": "workItems",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.RetroFollowThrough"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/retro-settings": {
             "get": {
                 "description": "get retro settings for a specific team",
@@ -102431,6 +102519,158 @@ const docTemplate = `{
                 },
                 "user_id": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroFollowThrough": {
+            "type": "object",
+            "properties": {
+                "open": {
+                    "description": "Open are the open actions, oldest first, narrowed by the query and at most RetroFollowThroughMaxOpen",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroFollowThroughAction"
+                    }
+                },
+                "openRetros": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroFollowThroughRetro"
+                    }
+                },
+                "openTotal": {
+                    "type": "integer"
+                },
+                "people": {
+                    "description": "People and OpenRetros are what Open can be narrowed to, whatever the query narrowed it to",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroFollowThroughPerson"
+                    }
+                },
+                "retros": {
+                    "description": "Retros are the latest completed retros, oldest first",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroFollowThroughPoint"
+                    }
+                },
+                "summary": {
+                    "$ref": "#/definitions/thunderdome.RetroFollowThroughSummary"
+                }
+            }
+        },
+        "thunderdome.RetroFollowThroughAction": {
+            "type": "object",
+            "properties": {
+                "ageDays": {
+                    "description": "AgeDays is the days since the action was made",
+                    "type": "integer"
+                },
+                "assignees": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.RetroFollowThroughPerson"
+                    }
+                },
+                "carriedOver": {
+                    "type": "boolean"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "description": "DueDate is a YYYY-MM-DD date, empty when the action has none",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "overdue": {
+                    "type": "boolean"
+                },
+                "retroId": {
+                    "type": "string"
+                },
+                "retroName": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroFollowThroughPerson": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "gravatarHash": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroFollowThroughPoint": {
+            "type": "object",
+            "properties": {
+                "carriedOver": {
+                    "description": "CarriedOver are the open actions of a retro the team has held another after",
+                    "type": "integer"
+                },
+                "completed": {
+                    "description": "Completed are the actions that are done",
+                    "type": "integer"
+                },
+                "created": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "overdue": {
+                    "description": "Overdue are the open actions past their due date",
+                    "type": "integer"
+                },
+                "retroId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroFollowThroughRetro": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.RetroFollowThroughSummary": {
+            "type": "object",
+            "properties": {
+                "carriedOver": {
+                    "type": "integer"
+                },
+                "completed": {
+                    "type": "integer"
+                },
+                "created": {
+                    "type": "integer"
+                },
+                "open": {
+                    "type": "integer"
+                },
+                "overdue": {
+                    "type": "integer"
                 }
             }
         },

@@ -181,3 +181,42 @@ export type RetroTrends = {
   tags: RetroTrendTag[];
   teamMembers: number;
 };
+
+export type RetroFollowThroughPoint = {
+  retroId: string;
+  name: string;
+  date: string;
+  created: number;
+  completed: number;
+  carriedOver: number;
+  overdue: number;
+};
+
+export type RetroFollowThroughPerson = {
+  id: string;
+  name: string;
+  avatar: string;
+  gravatarHash: string;
+};
+
+export type RetroFollowThroughAction = {
+  id: string;
+  retroId: string;
+  retroName: string;
+  content: string;
+  // YYYY-MM-DD, empty when the action has no due date
+  dueDate: string;
+  overdue: boolean;
+  ageDays: number;
+  carriedOver: boolean;
+  assignees: RetroFollowThroughPerson[];
+};
+
+export type RetroFollowThrough = {
+  retros: RetroFollowThroughPoint[];
+  summary: { created: number; completed: number; open: number; carriedOver: number; overdue: number };
+  open: RetroFollowThroughAction[];
+  openTotal: number;
+  people: RetroFollowThroughPerson[];
+  openRetros: { id: string; name: string }[];
+};

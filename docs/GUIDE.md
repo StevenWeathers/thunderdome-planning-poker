@@ -721,6 +721,32 @@ Discuss phase. For each, **Done** completes it, **Keep** leaves it open so it is
 deletes it for good after a confirmation. Each can also be given assignees and commented on from the list, which shows
 more as you ask for it. Nothing is copied, an action item stays in the retro it was made in.
 
+#### Action follow through
+
+The facilitator of a team's retro sees a summary above that list on the first screen: how many action items from the
+team's earlier retros are still open and how many of them are overdue. It is left out when nothing is open.
+
+The team's page shows the **Action Follow Through** report under its retros, free like the other reports. It reads the
+team's action items as follows:
+
+- **Created** and **Completed** add up the action items of the latest 12 completed retros, with the share completed in
+  brackets. The table gives the same for each retro, with its completion rate, so that a trend can be seen over time.
+- **Open** is every open action item of the team's retros, whether or not the retro is completed.
+- **Carried over** counts the open action items whose retro the team has held another retro after, so the team has
+  had a chance to finish them and hasn't. For a retro the table counts those of its own.
+- **Overdue** counts the open action items whose due date has passed.
+- The list of open action items shows the oldest first, with the retro, how many days they have been open, the due date
+  and the assignees. It can be narrowed to one assignee and to one retro, whose choices are the people and retros that
+  have open items. It shows at most 200 items.
+- Where [Projects](#projects) are on, **Count actions as done when their work item is done** also counts an action
+  item as completed when the work item made from it is in a done status that was delivered. See
+  [Work Items from Retros and Storyboards](#work-items-from-retros-and-storyboards). The figures count the item whether
+  or not you can open its project, but nothing else about it is shown.
+
+The report is also available from the API as `GET /api/teams/{teamId}/retro-follow-through`, and by organization and
+department like the team's other retro routes. It takes `limit` (up to 50 retros), `assigneeId`, `retroId`,
+`excludeRetroId` and `workItems=true`.
+
 When a retro is completed, an overview of its items and action items is emailed to the registered attendees with an
 email address (guests have none), if the instance has SMTP enabled. On the **Notifications** tab of your
 [Profile](#profile), turn off the retro choice to stop receiving them. It is on until you turn it off.

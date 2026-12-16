@@ -22,6 +22,7 @@
   import ActionComments from '../../components/retro/ActionComments.svelte';
   import ItemComments from '../../components/retro/ItemComments.svelte';
   import CarryOverActions from '../../components/retro/CarryOverActions.svelte';
+  import RetroFollowThroughStart from '../../components/retro/RetroFollowThroughStart.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import BecomeFacilitator from '../../components/BecomeFacilitator.svelte';
@@ -1192,6 +1193,9 @@
           <div class="m-auto w-full md:w-3/4 lg:w-2/3 dark:text-white">
             {#if team}
               <div class="pt-10">
+                {#if isFacilitator}
+                  <RetroFollowThroughStart {team} {retroId} {xfetch} />
+                {/if}
                 <CarryOverActions {team} {retroId} {xfetch} {notifications} />
               </div>
             {/if}

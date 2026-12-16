@@ -6560,6 +6560,111 @@ definitions:
       user_id:
         type: string
     type: object
+  thunderdome.RetroFollowThrough:
+    properties:
+      open:
+        description: Open are the open actions, oldest first, narrowed by the query
+          and at most RetroFollowThroughMaxOpen
+        items:
+          $ref: '#/definitions/thunderdome.RetroFollowThroughAction'
+        type: array
+      openRetros:
+        items:
+          $ref: '#/definitions/thunderdome.RetroFollowThroughRetro'
+        type: array
+      openTotal:
+        type: integer
+      people:
+        description: People and OpenRetros are what Open can be narrowed to, whatever
+          the query narrowed it to
+        items:
+          $ref: '#/definitions/thunderdome.RetroFollowThroughPerson'
+        type: array
+      retros:
+        description: Retros are the latest completed retros, oldest first
+        items:
+          $ref: '#/definitions/thunderdome.RetroFollowThroughPoint'
+        type: array
+      summary:
+        $ref: '#/definitions/thunderdome.RetroFollowThroughSummary'
+    type: object
+  thunderdome.RetroFollowThroughAction:
+    properties:
+      ageDays:
+        description: AgeDays is the days since the action was made
+        type: integer
+      assignees:
+        items:
+          $ref: '#/definitions/thunderdome.RetroFollowThroughPerson'
+        type: array
+      carriedOver:
+        type: boolean
+      content:
+        type: string
+      dueDate:
+        description: DueDate is a YYYY-MM-DD date, empty when the action has none
+        type: string
+      id:
+        type: string
+      overdue:
+        type: boolean
+      retroId:
+        type: string
+      retroName:
+        type: string
+    type: object
+  thunderdome.RetroFollowThroughPerson:
+    properties:
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.RetroFollowThroughPoint:
+    properties:
+      carriedOver:
+        description: CarriedOver are the open actions of a retro the team has held
+          another after
+        type: integer
+      completed:
+        description: Completed are the actions that are done
+        type: integer
+      created:
+        type: integer
+      date:
+        type: string
+      name:
+        type: string
+      overdue:
+        description: Overdue are the open actions past their due date
+        type: integer
+      retroId:
+        type: string
+    type: object
+  thunderdome.RetroFollowThroughRetro:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.RetroFollowThroughSummary:
+    properties:
+      carriedOver:
+        type: integer
+      completed:
+        type: integer
+      created:
+        type: integer
+      open:
+        type: integer
+      overdue:
+        type: integer
+    type: object
   thunderdome.RetroGroup:
     properties:
       discussed:
@@ -59911,6 +60016,63 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Retro Actions
+      tags:
+      - team
+  /teams/{teamId}/retro-follow-through:
+    get:
+      description: The actions created, completed, carried over and overdue per completed
+        retro, and the actions still open across the team's retros with their age
+        and assignees
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: How many completed retros to cover, 12 by default, 50 at most
+        in: query
+        name: limit
+        type: integer
+      - description: Only the open actions given to this user
+        in: query
+        name: assigneeId
+        type: string
+      - description: Only the open actions of this retro
+        in: query
+        name: retroId
+        type: string
+      - description: Leave out the actions of this retro, such as the one being run
+        in: query
+        name: excludeRetroId
+        type: string
+      - description: Count an action as done when the work item made from it has a
+          done status
+        in: query
+        name: workItems
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RetroFollowThrough'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Retro Follow Through
       tags:
       - team
   /teams/{teamId}/retro-settings:
