@@ -3193,6 +3193,49 @@ organization's other premium features. Deleting and unlinking are always allowed
 
 ![An objective with its key results, linked work and check-ins](img/objectives-detail.png)
 
+### Initiatives and quarterly planning
+
+An **initiative** groups epics and work items from several projects into one effort of an organization, department or
+team, with an owner, dates and a status. It is under **Initiatives** in the navigation of an organization or team (for a
+department, on its page). Reading is free. Creating and changing initiatives, the work they group and where it is
+placed needs a subscription, where subscriptions are turned on, as for a team's or organization's other premium
+features. Deleting and removing work are always allowed.
+
+- An initiative belongs to one organization, department or team. Its admins create, change and delete initiatives, add
+  the work and place it on the planning board. Members read. The **owner**, who has to be a member of the scope, is the
+  person accountable.
+- An initiative has a title, description, owner, **Start date** and **End date**, and a **Status** of **Planned**,
+  **On track**, **At risk**, **Off track** or **Done**. You set the status yourself.
+- **Add work** finds epics and work items by their title or key in the projects of the scope, so an organization's
+  initiative can group work from its projects and its teams' projects, whatever project they are in. An initiative groups
+  up to 200 epics and work items, and you only find what you can open yourself.
+- **Progress** is the share of the grouped work that is done: an epic stands for the work under it, or for itself when it
+  has none. Archived items and those marked not delivered aren't counted.
+- Work in projects you can't open isn't listed. It is shown as a count, such as "Items in projects you can't open,
+  counted in the progress only: 2", but still counts in the progress, so that everyone sees the same number.
+- The page has three views: the **List**, which can be filtered by quarter, owner and status, the **Planning board**,
+  and the **Roadmap**.
+
+**Planning board.** Choose a quarter to see a column for each team of the scope that you can open. An initiative is in a
+team's column when you **Place in a team's column**, from the list of those **Not placed yet**, or when work of the
+initiative is placed in that column from the initiative's page, with the **Column** next to the work. Each column shows
+how many points are planned in it, which are the story points of the work placed there, against the team's **capacity**,
+which is the points entered for the sprints of that team that overlap the quarter (see
+[Sprint capacity](#sprint-capacity)), after each person's allocation. A column with more planned than its capacity says
+so. Teams without capacity entered show only what is planned. Taking an initiative out of a column also takes its work
+out of it.
+
+**Roadmap.** The initiatives of the list, with the filters set there, are drawn as bars by their dates on one timeline,
+shaded by progress and colored by status. A bar opens the initiative.
+
+![Initiatives with progress and status](img/initiatives-list.png)
+
+![Planning board with a column and capacity per team](img/initiatives-plan.png)
+
+![Roadmap by initiative](img/initiatives-roadmap.png)
+
+![An initiative with work from several projects, placed in team columns](img/initiatives-detail.png)
+
 ### Watching and Notifications
 
 Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see

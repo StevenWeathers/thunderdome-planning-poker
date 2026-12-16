@@ -21505,6 +21505,269 @@ type RootTranslation = {
 	 * N​o​ ​o​p​e​n​ ​w​o​r​k​ ​h​a​s​ ​a​ ​s​c​o​r​e​ ​y​e​t​.​ ​S​e​t​ ​t​h​e​ ​i​n​p​u​t​s​ ​o​f​ ​t​h​e​ ​m​o​d​e​l​ ​o​n​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
 	 */
 	scoringReportEmpty: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​s
+	 */
+	initiatives: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e
+	 */
+	initiative: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​i​n​i​t​i​a​t​i​v​e​s​.
+	 */
+	initiativesError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​.
+	 */
+	initiativeError: string
+	/**
+	 * N​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​y​e​t​.​ ​A​d​d​ ​o​n​e​ ​t​o​ ​g​r​o​u​p​ ​w​o​r​k​ ​f​r​o​m​ ​s​e​v​e​r​a​l​ ​p​r​o​j​e​c​t​s​ ​i​n​t​o​ ​o​n​e​ ​e​f​f​o​r​t​.
+	 */
+	initiativesNone: string
+	/**
+	 * N​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​m​a​t​c​h​ ​t​h​e​s​e​ ​f​i​l​t​e​r​s​.
+	 */
+	initiativesNoMatch: string
+	/**
+	 * C​r​e​a​t​e​ ​i​n​i​t​i​a​t​i​v​e
+	 */
+	initiativeCreate: string
+	/**
+	 * E​d​i​t​ ​i​n​i​t​i​a​t​i​v​e
+	 */
+	initiativeEdit: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​ ​s​a​v​e​d​.
+	 */
+	initiativeSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​.
+	 */
+	initiativeSaveError: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​ ​d​e​l​e​t​e​d​.
+	 */
+	initiativeDeleted: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​d​e​l​e​t​e​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​.
+	 */
+	initiativeDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​i​n​i​t​i​a​t​i​v​e​?​ ​T​h​e​ ​w​o​r​k​ ​i​t​ ​g​r​o​u​p​s​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​.
+	 */
+	initiativeDeleteConfirm: string
+	/**
+	 * T​h​e​ ​i​n​i​t​i​a​t​i​v​e​ ​h​a​s​ ​m​i​s​s​i​n​g​ ​o​r​ ​i​n​v​a​l​i​d​ ​v​a​l​u​e​s​,​ ​o​r​ ​t​h​e​ ​o​w​n​e​r​ ​i​s​ ​n​o​t​ ​i​n​ ​t​h​i​s​ ​t​e​a​m​,​ ​d​e​p​a​r​t​m​e​n​t​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​.
+	 */
+	initiativeInvalid: string
+	/**
+	 * A​ ​s​u​b​s​c​r​i​p​t​i​o​n​ ​i​s​ ​n​e​e​d​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​i​n​i​t​i​a​t​i​v​e​s​.
+	 */
+	initiativeSubscription: string
+	/**
+	 * T​h​e​ ​i​n​i​t​i​a​t​i​v​e​ ​g​r​o​u​p​s​ ​a​s​ ​m​u​c​h​ ​w​o​r​k​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	initiativeItemsFull: string
+	/**
+	 * T​h​a​t​ ​w​o​r​k​ ​c​a​n​’​t​ ​b​e​ ​a​d​d​e​d​:​ ​i​t​ ​i​s​n​’​t​ ​i​n​ ​t​h​i​s​ ​o​w​n​e​r​’​s​ ​p​r​o​j​e​c​t​s​ ​o​r​ ​y​o​u​ ​c​a​n​’​t​ ​o​p​e​n​ ​i​t​.
+	 */
+	initiativeItemInvalid: string
+	/**
+	 * T​h​a​t​ ​t​e​a​m​ ​c​a​n​’​t​ ​b​e​ ​u​s​e​d​:​ ​i​t​ ​i​s​n​’​t​ ​o​n​e​ ​o​f​ ​t​h​i​s​ ​o​w​n​e​r​’​s​ ​t​e​a​m​s​ ​t​h​a​t​ ​y​o​u​ ​c​a​n​ ​o​p​e​n​.
+	 */
+	initiativeTeamInvalid: string
+	/**
+	 * O​w​n​e​r
+	 */
+	initiativeOwner: string
+	/**
+	 * N​o​b​o​d​y
+	 */
+	initiativeNoOwner: string
+	/**
+	 * A​n​y​ ​o​w​n​e​r
+	 */
+	initiativeAnyOwner: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	initiativeStatus: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	initiativeAnyStatus: string
+	/**
+	 * P​e​r​i​o​d
+	 */
+	initiativePeriod: string
+	/**
+	 * A​n​y​ ​p​e​r​i​o​d
+	 */
+	initiativeAnyPeriod: string
+	/**
+	 * S​t​a​r​t​ ​d​a​t​e
+	 */
+	initiativeStartDate: string
+	/**
+	 * E​n​d​ ​d​a​t​e
+	 */
+	initiativeEndDate: string
+	/**
+	 * P​l​a​n​n​e​d
+	 */
+	initiativeStatusPlanned: string
+	/**
+	 * O​n​ ​t​r​a​c​k
+	 */
+	initiativeStatusOnTrack: string
+	/**
+	 * A​t​ ​r​i​s​k
+	 */
+	initiativeStatusAtRisk: string
+	/**
+	 * O​f​f​ ​t​r​a​c​k
+	 */
+	initiativeStatusOffTrack: string
+	/**
+	 * D​o​n​e
+	 */
+	initiativeStatusDone: string
+	/**
+	 * V​i​e​w​s
+	 */
+	initiativeViews: string
+	/**
+	 * L​i​s​t
+	 */
+	initiativeViewList: string
+	/**
+	 * P​l​a​n​n​i​n​g​ ​b​o​a​r​d
+	 */
+	initiativeViewPlan: string
+	/**
+	 * R​o​a​d​m​a​p
+	 */
+	initiativeViewRoadmap: string
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	initiativeWorkDone: RequiredParams<'done' | 'total'>
+	/**
+	 * W​o​r​k
+	 */
+	initiativeItems: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​g​r​o​u​p​e​d​ ​y​e​t​.​ ​A​d​d​ ​e​p​i​c​s​ ​o​r​ ​w​o​r​k​ ​i​t​e​m​s​ ​f​r​o​m​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​.
+	 */
+	initiativeItemsNone: string
+	/**
+	 * I​t​e​m​s​ ​i​n​ ​p​r​o​j​e​c​t​s​ ​y​o​u​ ​c​a​n​’​t​ ​o​p​e​n​,​ ​c​o​u​n​t​e​d​ ​i​n​ ​t​h​e​ ​p​r​o​g​r​e​s​s​ ​o​n​l​y​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	initiativeHidden: RequiredParams<'count'>
+	/**
+	 * A​d​d​ ​w​o​r​k
+	 */
+	initiativeItemAdd: string
+	/**
+	 * F​i​n​d​ ​e​p​i​c​s​ ​a​n​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	initiativeItemSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​h​a​t​ ​y​o​u​ ​c​a​n​ ​a​d​d​.
+	 */
+	initiativeCandidatesNone: string
+	/**
+	 * W​o​r​k​ ​a​d​d​e​d​ ​t​o​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​.
+	 */
+	initiativeItemAdded: string
+	/**
+	 * W​o​r​k​ ​r​e​m​o​v​e​d​ ​f​r​o​m​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​.
+	 */
+	initiativeItemRemoved: string
+	/**
+	 * W​o​r​k​ ​m​o​v​e​d​ ​t​o​ ​t​h​e​ ​c​o​l​u​m​n​.
+	 */
+	initiativeItemPlaced: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​w​o​r​k​ ​o​f​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​.
+	 */
+	initiativeItemError: string
+	/**
+	 * R​e​m​o​v​e
+	 */
+	initiativeItemRemove: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​i​s​ ​w​o​r​k​ ​f​r​o​m​ ​t​h​e​ ​i​n​i​t​i​a​t​i​v​e​?​ ​T​h​e​ ​w​o​r​k​ ​i​t​s​e​l​f​ ​s​t​a​y​s​ ​w​h​e​r​e​ ​i​t​ ​i​s​.
+	 */
+	initiativeItemRemoveConfirm: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	initiativeColumn: string
+	/**
+	 * N​o​ ​c​o​l​u​m​n
+	 */
+	initiativeNoColumn: string
+	/**
+	 * Q​u​a​r​t​e​r
+	 */
+	initiativePlanPeriod: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​l​a​n​n​i​n​g​ ​b​o​a​r​d​.
+	 */
+	initiativePlanError: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​t​e​a​m​s​ ​y​o​u​ ​c​a​n​ ​o​p​e​n​ ​t​o​ ​p​l​a​n​ ​f​o​r​.
+	 */
+	initiativePlanNoTeams: string
+	/**
+	 * {​p​l​a​n​n​e​d​}​ ​o​f​ ​{​c​a​p​a​c​i​t​y​}​ ​p​o​i​n​t​s​ ​p​l​a​n​n​e​d
+	 * @param {string} capacity
+	 * @param {string} planned
+	 */
+	initiativePlanLoad: RequiredParams<'capacity' | 'planned'>
+	/**
+	 * {​p​l​a​n​n​e​d​}​ ​p​o​i​n​t​s​ ​p​l​a​n​n​e​d​,​ ​n​o​ ​c​a​p​a​c​i​t​y​ ​e​n​t​e​r​e​d
+	 * @param {string} planned
+	 */
+	initiativePlanNoCapacity: RequiredParams<'planned'>
+	/**
+	 * M​o​r​e​ ​i​s​ ​p​l​a​n​n​e​d​ ​t​h​a​n​ ​t​h​e​ ​t​e​a​m​ ​c​a​n​ ​g​i​v​e​.
+	 */
+	initiativePlanOver: string
+	/**
+	 * N​o​t​h​i​n​g​ ​p​l​a​c​e​d​ ​y​e​t​.
+	 */
+	initiativePlanEmpty: string
+	/**
+	 * {​p​o​i​n​t​s​}​ ​p​o​i​n​t​s
+	 * @param {string} points
+	 */
+	initiativePlanPoints: RequiredParams<'points'>
+	/**
+	 * T​a​k​e​ ​o​u​t​ ​o​f​ ​t​h​i​s​ ​c​o​l​u​m​n​:
+	 */
+	initiativePlanRemove: string
+	/**
+	 * N​o​t​ ​p​l​a​c​e​d​ ​y​e​t
+	 */
+	initiativePlanUnplaced: string
+	/**
+	 * E​v​e​r​y​ ​i​n​i​t​i​a​t​i​v​e​ ​o​f​ ​t​h​e​ ​p​e​r​i​o​d​ ​i​s​ ​p​l​a​c​e​d​.
+	 */
+	initiativePlanAllPlaced: string
+	/**
+	 * P​l​a​c​e​ ​i​n​ ​a​ ​t​e​a​m​’​s​ ​c​o​l​u​m​n
+	 */
+	initiativePlanPlace: string
+	/**
+	 * N​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​t​o​ ​s​h​o​w​ ​o​n​ ​t​h​e​ ​r​o​a​d​m​a​p​.
+	 */
+	initiativeRoadmapEmpty: string
 }
 
 export type TranslationFunctions = {
@@ -42274,6 +42537,262 @@ export type TranslationFunctions = {
 	 * No open work has a score yet. Set the inputs of the model on the work items.
 	 */
 	scoringReportEmpty: () => LocalizedString
+	/**
+	 * Initiatives
+	 */
+	initiatives: () => LocalizedString
+	/**
+	 * Initiative
+	 */
+	initiative: () => LocalizedString
+	/**
+	 * Failed to load initiatives.
+	 */
+	initiativesError: () => LocalizedString
+	/**
+	 * Failed to load the initiative.
+	 */
+	initiativeError: () => LocalizedString
+	/**
+	 * No initiatives yet. Add one to group work from several projects into one effort.
+	 */
+	initiativesNone: () => LocalizedString
+	/**
+	 * No initiatives match these filters.
+	 */
+	initiativesNoMatch: () => LocalizedString
+	/**
+	 * Create initiative
+	 */
+	initiativeCreate: () => LocalizedString
+	/**
+	 * Edit initiative
+	 */
+	initiativeEdit: () => LocalizedString
+	/**
+	 * Initiative saved.
+	 */
+	initiativeSaved: () => LocalizedString
+	/**
+	 * Failed to save the initiative.
+	 */
+	initiativeSaveError: () => LocalizedString
+	/**
+	 * Initiative deleted.
+	 */
+	initiativeDeleted: () => LocalizedString
+	/**
+	 * Failed to delete the initiative.
+	 */
+	initiativeDeleteError: () => LocalizedString
+	/**
+	 * Delete this initiative? The work it groups stays where it is.
+	 */
+	initiativeDeleteConfirm: () => LocalizedString
+	/**
+	 * The initiative has missing or invalid values, or the owner is not in this team, department or organization.
+	 */
+	initiativeInvalid: () => LocalizedString
+	/**
+	 * A subscription is needed to change initiatives.
+	 */
+	initiativeSubscription: () => LocalizedString
+	/**
+	 * The initiative groups as much work as it can.
+	 */
+	initiativeItemsFull: () => LocalizedString
+	/**
+	 * That work can’t be added: it isn’t in this owner’s projects or you can’t open it.
+	 */
+	initiativeItemInvalid: () => LocalizedString
+	/**
+	 * That team can’t be used: it isn’t one of this owner’s teams that you can open.
+	 */
+	initiativeTeamInvalid: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	initiativeOwner: () => LocalizedString
+	/**
+	 * Nobody
+	 */
+	initiativeNoOwner: () => LocalizedString
+	/**
+	 * Any owner
+	 */
+	initiativeAnyOwner: () => LocalizedString
+	/**
+	 * Status
+	 */
+	initiativeStatus: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	initiativeAnyStatus: () => LocalizedString
+	/**
+	 * Period
+	 */
+	initiativePeriod: () => LocalizedString
+	/**
+	 * Any period
+	 */
+	initiativeAnyPeriod: () => LocalizedString
+	/**
+	 * Start date
+	 */
+	initiativeStartDate: () => LocalizedString
+	/**
+	 * End date
+	 */
+	initiativeEndDate: () => LocalizedString
+	/**
+	 * Planned
+	 */
+	initiativeStatusPlanned: () => LocalizedString
+	/**
+	 * On track
+	 */
+	initiativeStatusOnTrack: () => LocalizedString
+	/**
+	 * At risk
+	 */
+	initiativeStatusAtRisk: () => LocalizedString
+	/**
+	 * Off track
+	 */
+	initiativeStatusOffTrack: () => LocalizedString
+	/**
+	 * Done
+	 */
+	initiativeStatusDone: () => LocalizedString
+	/**
+	 * Views
+	 */
+	initiativeViews: () => LocalizedString
+	/**
+	 * List
+	 */
+	initiativeViewList: () => LocalizedString
+	/**
+	 * Planning board
+	 */
+	initiativeViewPlan: () => LocalizedString
+	/**
+	 * Roadmap
+	 */
+	initiativeViewRoadmap: () => LocalizedString
+	/**
+	 * {done} of {total} done
+	 */
+	initiativeWorkDone: (arg: { done: number, total: number }) => LocalizedString
+	/**
+	 * Work
+	 */
+	initiativeItems: () => LocalizedString
+	/**
+	 * No work grouped yet. Add epics or work items from your projects.
+	 */
+	initiativeItemsNone: () => LocalizedString
+	/**
+	 * Items in projects you can’t open, counted in the progress only: {count}
+	 */
+	initiativeHidden: (arg: { count: number }) => LocalizedString
+	/**
+	 * Add work
+	 */
+	initiativeItemAdd: () => LocalizedString
+	/**
+	 * Find epics and work items
+	 */
+	initiativeItemSearch: () => LocalizedString
+	/**
+	 * Nothing found that you can add.
+	 */
+	initiativeCandidatesNone: () => LocalizedString
+	/**
+	 * Work added to the initiative.
+	 */
+	initiativeItemAdded: () => LocalizedString
+	/**
+	 * Work removed from the initiative.
+	 */
+	initiativeItemRemoved: () => LocalizedString
+	/**
+	 * Work moved to the column.
+	 */
+	initiativeItemPlaced: () => LocalizedString
+	/**
+	 * Failed to change the work of the initiative.
+	 */
+	initiativeItemError: () => LocalizedString
+	/**
+	 * Remove
+	 */
+	initiativeItemRemove: () => LocalizedString
+	/**
+	 * Remove this work from the initiative? The work itself stays where it is.
+	 */
+	initiativeItemRemoveConfirm: () => LocalizedString
+	/**
+	 * Column
+	 */
+	initiativeColumn: () => LocalizedString
+	/**
+	 * No column
+	 */
+	initiativeNoColumn: () => LocalizedString
+	/**
+	 * Quarter
+	 */
+	initiativePlanPeriod: () => LocalizedString
+	/**
+	 * Failed to load or change the planning board.
+	 */
+	initiativePlanError: () => LocalizedString
+	/**
+	 * There are no teams you can open to plan for.
+	 */
+	initiativePlanNoTeams: () => LocalizedString
+	/**
+	 * {planned} of {capacity} points planned
+	 */
+	initiativePlanLoad: (arg: { capacity: string, planned: string }) => LocalizedString
+	/**
+	 * {planned} points planned, no capacity entered
+	 */
+	initiativePlanNoCapacity: (arg: { planned: string }) => LocalizedString
+	/**
+	 * More is planned than the team can give.
+	 */
+	initiativePlanOver: () => LocalizedString
+	/**
+	 * Nothing placed yet.
+	 */
+	initiativePlanEmpty: () => LocalizedString
+	/**
+	 * {points} points
+	 */
+	initiativePlanPoints: (arg: { points: string }) => LocalizedString
+	/**
+	 * Take out of this column:
+	 */
+	initiativePlanRemove: () => LocalizedString
+	/**
+	 * Not placed yet
+	 */
+	initiativePlanUnplaced: () => LocalizedString
+	/**
+	 * Every initiative of the period is placed.
+	 */
+	initiativePlanAllPlaced: () => LocalizedString
+	/**
+	 * Place in a team’s column
+	 */
+	initiativePlanPlace: () => LocalizedString
+	/**
+	 * No initiatives to show on the roadmap.
+	 */
+	initiativeRoadmapEmpty: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -280,6 +280,7 @@ type Service struct {
 	RoadmapDataSvc             RoadmapDataSvc
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
+	InitiativeDataSvc          InitiativeDataSvc
 	FeedbackDataSvc            FeedbackDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
 	EntityLogoDataSvc EntityLogoDataSvc
@@ -1702,4 +1703,21 @@ type FeedbackDataSvc interface {
 	RemoveFeedbackVote(ctx context.Context, projectID string, postID string, voterKey string) (*thunderdome.FeedbackPublicPost, error)
 	UnsubscribeFeedback(ctx context.Context, token string) error
 	RecordFeedbackBlocked(ctx context.Context, projectID string, reason string) error
+}
+
+// InitiativeDataSvc represents the interface for the initiatives and planning board of teams, departments and
+// organizations
+type InitiativeDataSvc interface {
+	ListInitiatives(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, filter thunderdome.InitiativeFilter) ([]*thunderdome.Initiative, error)
+	GetInitiative(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string) (*thunderdome.InitiativeDetail, error)
+	CreateInitiative(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, input thunderdome.InitiativeInput) (*thunderdome.Initiative, error)
+	UpdateInitiative(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, input thunderdome.InitiativeInput) (*thunderdome.Initiative, error)
+	DeleteInitiative(ctx context.Context, scope thunderdome.InitiativeScope, initiativeID string) error
+	ListInitiativeCandidates(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, text string) ([]thunderdome.InitiativeItem, error)
+	AddInitiativeItem(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, itemID string, teamID string) error
+	PlaceInitiativeItem(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, itemID string, teamID string) error
+	RemoveInitiativeItem(ctx context.Context, scope thunderdome.InitiativeScope, initiativeID string, itemID string) error
+	PlaceInitiativeTeam(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, teamID string) error
+	RemoveInitiativeTeam(ctx context.Context, scope thunderdome.InitiativeScope, initiativeID string, teamID string) error
+	GetInitiativePlan(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, periodFrom string, periodTo string) (*thunderdome.InitiativePlan, error)
 }

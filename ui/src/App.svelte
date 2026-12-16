@@ -655,6 +655,21 @@
         showPage(() => import('./pages/objective/Objectives.svelte'), params, 'objective');
       });
     }
+    // the initiatives of a team (on each of its paths), a department and an organization
+    for (const owner of [
+      `${appRoutes.team}/:teamId`,
+      `${appRoutes.organization}/:organizationId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId`,
+      `${appRoutes.organization}/:organizationId`,
+    ]) {
+      router.on(`${owner}/initiatives`, params => {
+        showPage(() => import('./pages/initiative/Initiatives.svelte'), params, 'initiatives');
+      });
+      router.on(`${owner}/initiatives/:initiativeId`, params => {
+        showPage(() => import('./pages/initiative/Initiatives.svelte'), params, 'initiative');
+      });
+    }
     router.on(`${appRoutes.projects}/:projectId/services`, params => {
       showPage(() => import('./pages/catalog/Services.svelte'), params, 'project-services');
     });

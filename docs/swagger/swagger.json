@@ -7774,6 +7774,813 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/initiative-plan": {
+            "get": {
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the first day of the period, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the last day of the period, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativePlan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/initiatives": {
+            "get": {
+                "description": "get the initiatives of a team, department or organization and of the teams and departments in it that\nthe person can open, with how far along each is and the teams it is placed in on the planning board.\nOrdered by start date, which is what the cross project roadmap by initiative is drawn from.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiatives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's initiatives",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's initiatives",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that end on or after the day, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that start on or before the day, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives of the person",
+                        "name": "ownerId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives with the status: planned, on_track, at_risk, off_track or done",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Initiative"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an initiative to a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Create Initiative",
+                "parameters": [
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}": {
+            "get": {
+                "description": "get an initiative with the work it groups that the person can open, and the number they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativeDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed\nowner. The work it groups and where it is placed stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Update Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an initiative, and not the work it grouped, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Delete Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/candidates": {
+            "get": {
+                "description": "find the epics and work items an initiative can group: those of the projects the owner has that the\nperson can open and it doesn't group yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.InitiativeItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/items": {
+            "post": {
+                "description": "makes an initiative group an epic or work item of the owner that the person can open, placing it in a\nteam's column of the planning board when a team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Add Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work to group",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeItemRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/items/{itemId}": {
+            "put": {
+                "description": "moves a work item of an initiative to a team's column of the planning board, or out of the columns\nwhen no team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the team",
+                        "name": "placement",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativePlacementRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "stops an initiative grouping an epic or work item, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Remove Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/teams/{planTeamId}": {
+            "put": {
+                "description": "places an initiative in a team's column of the planning board, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes an initiative, and its work placed there, out of a team's column of the planning board, for\nadmins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Unplace Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/invites": {
             "get": {
                 "description": "Get a list of user invites associated to the department",
@@ -13552,6 +14359,819 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiative-plan": {
+            "get": {
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the first day of the period, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the last day of the period, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativePlan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives": {
+            "get": {
+                "description": "get the initiatives of a team, department or organization and of the teams and departments in it that\nthe person can open, with how far along each is and the teams it is placed in on the planning board.\nOrdered by start date, which is what the cross project roadmap by initiative is drawn from.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiatives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's initiatives",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's initiatives",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's initiatives",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that end on or after the day, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that start on or before the day, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives of the person",
+                        "name": "ownerId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives with the status: planned, on_track, at_risk, off_track or done",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Initiative"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an initiative to a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Create Initiative",
+                "parameters": [
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}": {
+            "get": {
+                "description": "get an initiative with the work it groups that the person can open, and the number they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativeDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed\nowner. The work it groups and where it is placed stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Update Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an initiative, and not the work it grouped, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Delete Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/candidates": {
+            "get": {
+                "description": "find the epics and work items an initiative can group: those of the projects the owner has that the\nperson can open and it doesn't group yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.InitiativeItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/items": {
+            "post": {
+                "description": "makes an initiative group an epic or work item of the owner that the person can open, placing it in a\nteam's column of the planning board when a team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Add Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work to group",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeItemRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/items/{itemId}": {
+            "put": {
+                "description": "moves a work item of an initiative to a team's column of the planning board, or out of the columns\nwhen no team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the team",
+                        "name": "placement",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativePlacementRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "stops an initiative grouping an epic or work item, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Remove Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}": {
+            "put": {
+                "description": "places an initiative in a team's column of the planning board, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes an initiative, and its work placed there, out of a team's column of the planning board, for\nadmins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Unplace Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -34915,6 +36535,807 @@
                 ]
             }
         },
+        "/organizations/{orgId}/initiative-plan": {
+            "get": {
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the first day of the period, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the last day of the period, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativePlan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/initiatives": {
+            "get": {
+                "description": "get the initiatives of a team, department or organization and of the teams and departments in it that\nthe person can open, with how far along each is and the teams it is placed in on the planning board.\nOrdered by start date, which is what the cross project roadmap by initiative is drawn from.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiatives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's initiatives",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that end on or after the day, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that start on or before the day, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives of the person",
+                        "name": "ownerId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives with the status: planned, on_track, at_risk, off_track or done",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Initiative"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an initiative to a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Create Initiative",
+                "parameters": [
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/initiatives/{initiativeId}": {
+            "get": {
+                "description": "get an initiative with the work it groups that the person can open, and the number they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativeDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed\nowner. The work it groups and where it is placed stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Update Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an initiative, and not the work it grouped, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Delete Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/initiatives/{initiativeId}/candidates": {
+            "get": {
+                "description": "find the epics and work items an initiative can group: those of the projects the owner has that the\nperson can open and it doesn't group yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.InitiativeItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/initiatives/{initiativeId}/items": {
+            "post": {
+                "description": "makes an initiative group an epic or work item of the owner that the person can open, placing it in a\nteam's column of the planning board when a team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Add Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work to group",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeItemRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/initiatives/{initiativeId}/items/{itemId}": {
+            "put": {
+                "description": "moves a work item of an initiative to a team's column of the planning board, or out of the columns\nwhen no team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the team",
+                        "name": "placement",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativePlacementRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "stops an initiative grouping an epic or work item, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Remove Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/initiatives/{initiativeId}/teams/{planTeamId}": {
+            "put": {
+                "description": "places an initiative in a team's column of the planning board, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes an initiative, and its work placed there, out of a team's column of the planning board, for\nadmins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Unplace Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/invites": {
             "get": {
                 "description": "Get a list of user invites associated to the organization",
@@ -42530,6 +44951,813 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiative-plan": {
+            "get": {
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the first day of the period, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the last day of the period, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativePlan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiatives": {
+            "get": {
+                "description": "get the initiatives of a team, department or organization and of the teams and departments in it that\nthe person can open, with how far along each is and the teams it is placed in on the planning board.\nOrdered by start date, which is what the cross project roadmap by initiative is drawn from.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiatives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's initiatives",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's initiatives",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that end on or after the day, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that start on or before the day, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives of the person",
+                        "name": "ownerId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives with the status: planned, on_track, at_risk, off_track or done",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Initiative"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an initiative to a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Create Initiative",
+                "parameters": [
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}": {
+            "get": {
+                "description": "get an initiative with the work it groups that the person can open, and the number they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativeDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed\nowner. The work it groups and where it is placed stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Update Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an initiative, and not the work it grouped, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Delete Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/candidates": {
+            "get": {
+                "description": "find the epics and work items an initiative can group: those of the projects the owner has that the\nperson can open and it doesn't group yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.InitiativeItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items": {
+            "post": {
+                "description": "makes an initiative group an epic or work item of the owner that the person can open, placing it in a\nteam's column of the planning board when a team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Add Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work to group",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeItemRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/items/{itemId}": {
+            "put": {
+                "description": "moves a work item of an initiative to a team's column of the planning board, or out of the columns\nwhen no team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the team",
+                        "name": "placement",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativePlacementRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "stops an initiative grouping an epic or work item, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Remove Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}": {
+            "put": {
+                "description": "places an initiative in a team's column of the planning board, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes an initiative, and its work placed there, out of a team's column of the planning board, for\nadmins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Unplace Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -96756,6 +99984,807 @@
                 ]
             }
         },
+        "/teams/{teamId}/initiative-plan": {
+            "get": {
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Plan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the first day of the period, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the last day of the period, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativePlan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/initiatives": {
+            "get": {
+                "description": "get the initiatives of a team, department or organization and of the teams and departments in it that\nthe person can open, with how far along each is and the teams it is placed in on the planning board.\nOrdered by start date, which is what the cross project roadmap by initiative is drawn from.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiatives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's initiatives",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that end on or after the day, YYYY-MM-DD",
+                        "name": "periodFrom",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only initiatives that start on or before the day, YYYY-MM-DD",
+                        "name": "periodTo",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives of the person",
+                        "name": "ownerId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the initiatives with the status: planned, on_track, at_risk, off_track or done",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Initiative"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds an initiative to a team, department or organization, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Create Initiative",
+                "parameters": [
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/initiatives/{initiativeId}": {
+            "get": {
+                "description": "get an initiative with the work it groups that the person can open, and the number they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.InitiativeDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "replaces what an initiative says of itself, its owner, dates and status, for admins of a subscribed\nowner. The work it groups and where it is placed stay.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Update Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the initiative",
+                        "name": "initiative",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.Initiative"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "removes an initiative, and not the work it grouped, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Delete Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/initiatives/{initiativeId}/candidates": {
+            "get": {
+                "description": "find the epics and work items an initiative can group: those of the projects the owner has that the\nperson can open and it doesn't group yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Initiative Candidates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "text found in its title or key",
+                        "name": "q",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.InitiativeItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/initiatives/{initiativeId}/items": {
+            "post": {
+                "description": "makes an initiative group an epic or work item of the owner that the person can open, placing it in a\nteam's column of the planning board when a team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Add Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the work to group",
+                        "name": "item",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativeItemRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/initiatives/{initiativeId}/items/{itemId}": {
+            "put": {
+                "description": "moves a work item of an initiative to a team's column of the planning board, or out of the columns\nwhen no team is given, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the team",
+                        "name": "placement",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.initiativePlacementRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "stops an initiative grouping an epic or work item, for admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Remove Initiative Item",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}": {
+            "put": {
+                "description": "places an initiative in a team's column of the planning board, for admins of a subscribed owner",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Place Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes an initiative, and its work placed there, out of a team's column of the planning board, for\nadmins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Unplace Initiative",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the initiative ID",
+                        "name": "initiativeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the team ID of the column",
+                        "name": "planTeamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/invites": {
             "get": {
                 "description": "Get a list of user invites associated to the team",
@@ -119269,6 +123298,68 @@
                 }
             }
         },
+        "http.initiativeItemRequestBody": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "description": "ID is the epic or work item to group",
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "TeamID is the team whose column of the planning board it is placed in, empty for none",
+                    "type": "string"
+                }
+            }
+        },
+        "http.initiativePlacementRequestBody": {
+            "type": "object",
+            "properties": {
+                "teamId": {
+                    "description": "TeamID is the team whose column of the planning board to place in, empty to take out of the columns",
+                    "type": "string"
+                }
+            }
+        },
+        "http.initiativeRequestBody": {
+            "type": "object",
+            "required": [
+                "endDate",
+                "startDate",
+                "title"
+            ],
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "ownerId": {
+                    "description": "OwnerID is the person accountable, empty for nobody",
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is planned when empty",
+                    "type": "string",
+                    "enum": [
+                        "planned",
+                        "on_track",
+                        "at_risk",
+                        "off_track",
+                        "done"
+                    ]
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "http.issueSearchRequestBody": {
             "type": "object",
             "required": [
@@ -126202,6 +130293,282 @@
                     "type": "integer"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Initiative": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "departmentId": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemCount": {
+                    "description": "ItemCount counts the epics and work items grouped, whether or not the viewer can open them",
+                    "type": "integer"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "ownerId": {
+                    "description": "OwnerID and OwnerName are the person accountable for it, empty when nobody is",
+                    "type": "string"
+                },
+                "ownerName": {
+                    "type": "string"
+                },
+                "progress": {
+                    "description": "Progress is the share of that work that is done, 0 to 1",
+                    "type": "number"
+                },
+                "scopeName": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD",
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "the scope that owns it, only the one it has is set. A department's organization is given too, for its page.",
+                    "type": "string"
+                },
+                "teamIds": {
+                    "description": "TeamIDs are the teams it is placed in on the planning board",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "workDone": {
+                    "type": "integer"
+                },
+                "workTotal": {
+                    "description": "WorkTotal and WorkDone count the work it groups, all of it whether or not the viewer can open it, an epic\nstanding for the work under it",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.InitiativeDetail": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "departmentId": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "hiddenCount": {
+                    "description": "HiddenCount is how many items grouped the viewer can't open, which is given as a count only",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemCount": {
+                    "description": "ItemCount counts the epics and work items grouped, whether or not the viewer can open them",
+                    "type": "integer"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.InitiativeItem"
+                    }
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "ownerId": {
+                    "description": "OwnerID and OwnerName are the person accountable for it, empty when nobody is",
+                    "type": "string"
+                },
+                "ownerName": {
+                    "type": "string"
+                },
+                "progress": {
+                    "description": "Progress is the share of that work that is done, 0 to 1",
+                    "type": "number"
+                },
+                "scopeName": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "description": "StartDate and EndDate are YYYY-MM-DD",
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "the scope that owns it, only the one it has is set. A department's organization is given too, for its page.",
+                    "type": "string"
+                },
+                "teamIds": {
+                    "description": "TeamIDs are the teams it is placed in on the planning board",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "workDone": {
+                    "type": "integer"
+                },
+                "workTotal": {
+                    "description": "WorkTotal and WorkDone count the work it groups, all of it whether or not the viewer can open it, an epic\nstanding for the work under it",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.InitiativeItem": {
+            "type": "object",
+            "properties": {
+                "done": {
+                    "description": "Done and Total count the work behind it: the item itself, or the items under an epic",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "points": {
+                    "description": "Points is its story points when a number, 0 otherwise",
+                    "type": "number"
+                },
+                "project": {
+                    "description": "Project is the name of the project it belongs to",
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "TeamID is the team whose column of the planning board it is placed in, empty when in none",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.InitiativePlan": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.InitiativePlanColumn"
+                    }
+                },
+                "periodFrom": {
+                    "type": "string"
+                },
+                "periodTo": {
+                    "type": "string"
+                },
+                "unplaced": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.Initiative"
+                    }
+                }
+            }
+        },
+        "thunderdome.InitiativePlanCard": {
+            "type": "object",
+            "properties": {
+                "departmentId": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "itemCount": {
+                    "type": "integer"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "points": {
+                    "description": "Points are the story points of the work placed in this column, and ItemCount how many items that is",
+                    "type": "number"
+                },
+                "progress": {
+                    "type": "number"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "the scope that owns it, to link to it",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.InitiativePlanColumn": {
+            "type": "object",
+            "properties": {
+                "capacity": {
+                    "description": "Capacity is the points its sprints of the period give, once each person's allocation is taken from it",
+                    "type": "number"
+                },
+                "initiatives": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.InitiativePlanCard"
+                    }
+                },
+                "over": {
+                    "description": "Over says more is planned than the team can give, where it has capacity entered",
+                    "type": "boolean"
+                },
+                "planned": {
+                    "description": "Planned is the points of the work placed in the column",
+                    "type": "number"
+                },
+                "team": {
+                    "type": "string"
+                },
+                "teamId": {
                     "type": "string"
                 }
             }
