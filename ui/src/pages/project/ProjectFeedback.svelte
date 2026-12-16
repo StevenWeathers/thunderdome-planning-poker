@@ -4,7 +4,7 @@
   import FeedbackPortalSettings from '../../components/feedback/FeedbackPortalSettings.svelte';
   import FeedbackModeration from '../../components/feedback/FeedbackModeration.svelte';
   import FeatureSubscribeBanner from '../../components/global/FeatureSubscribeBanner.svelte';
-  import { loadProjectItemContext } from '../../components/workitem/projectItems';
+  import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { AppConfig, appRoutes } from '../../config';
@@ -13,6 +13,9 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
+  import type { ItemAssignee, ItemLookups } from '../../types/workitem';
+  import type { Release } from '../../types/release';
+  import type { Sprint } from '../../types/sprint';
   import type { FeedbackPortalSettings as Portal } from '../../types/feedback';
 
   interface Props {
@@ -28,6 +31,10 @@
 
   let projectName = $state('');
   let meta = $state<Partial<ProjectMeta>>({});
+  let lookups = $state<ItemLookups>(emptyLookups());
+  let users = $state<ItemAssignee[]>([]);
+  let releases = $state<Release[]>([]);
+  let sprints = $state<Sprint[]>([]);
   let portal = $state<Portal | null>(null);
 
   onMount(() => {
@@ -38,7 +45,7 @@
 
     loadProjectItemContext(xfetch, projectPrefix)
       .then(context => {
-        ({ projectName, meta } = context);
+        ({ projectName, meta, lookups, users, releases, sprints } = context);
         return xfetch(`${projectPrefix}/feedback/portal`);
       })
       .then(res => res.json())
@@ -81,7 +88,17 @@
         {portal}
         onChange={updated => (portal = updated)}
       />
-      <FeedbackModeration {xfetch} {notifications} {projectId} {projectPrefix} categories={portal.categories} />
+      <FeedbackModeration
+        {xfetch}
+        {notifications}
+        {projectId}
+        {projectPrefix}
+        categories={portal.categories}
+        {lookups}
+        {users}
+        {releases}
+        {sprints}
+      />
     {/if}
   </div>
 </ProjectPageLayout>

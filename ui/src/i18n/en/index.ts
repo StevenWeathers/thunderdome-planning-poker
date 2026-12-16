@@ -5168,6 +5168,9 @@ const en: BaseTranslation = {
   feedbackApprove: 'Approve',
   feedbackReopen: 'Reopen',
   feedbackLink: 'Link',
+  feedbackChangeLink: 'Change link',
+  feedbackCreateWorkItem: 'Create work item',
+  feedbackSubmittedBy: 'Submitted by {name}',
   feedbackUnlink: 'Remove link',
   feedbackLinkTitle: 'Link to work',
   feedbackLinkHelp:

@@ -2101,6 +2101,10 @@ What admins can do with a post, under **Waiting for approval**, **Open** and **C
 - Edit its title, details and category, and set its status: under review, planned, in progress, shipped or declined.
 - **Merge** a duplicate into another post. Its votes and the people who asked to be told move to that post, and nobody is
   counted twice.
+- **Create work item** from a post that is not linked yet. The work item form opens with the title and details of the
+  post, and its category and the name of who posted it added to the description. The email address is never copied.
+  Change any field before saving, such as the type, status and assignee. Saving creates the item in the project and
+  links the post to it in one step, so a failure leaves neither done. Project admins only, and free like Link.
 - **Link** a post to a work item or a release. A linked post takes its status from the work and its status can't be set
   by hand: a work item in progress makes it in progress, a work item that is done makes it shipped and one that was not
   delivered makes it declined. Any other work item makes it planned. A release is planned until it is released, then

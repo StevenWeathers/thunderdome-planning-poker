@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import { Check, Link2, Lock, LockOpen, Merge, Trash2 } from '@lucide/svelte';
+  import { Check, Link2, Lock, LockOpen, Merge, Plus, Trash2 } from '@lucide/svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -8,14 +8,19 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import Modal from '../global/Modal.svelte';
   import FeedbackLinkModal from './FeedbackLinkModal.svelte';
+  import ItemForm from '../workitem/ItemForm.svelte';
   import FeedbackStatusBadge from './FeedbackStatusBadge.svelte';
   import { appRoutes } from '../../config';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { feedbackStatuses } from '../../types/feedback';
+  import { postItemDescription } from './feedback';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { FeedbackCategory, FeedbackPost, FeedbackState } from '../../types/feedback';
+  import type { ItemAssignee, ItemLookups } from '../../types/workitem';
+  import type { Release } from '../../types/release';
+  import type { Sprint } from '../../types/sprint';
 
   interface Props {
     xfetch: ApiClient;
@@ -23,15 +28,22 @@
     projectId: string;
     projectPrefix: string;
     categories: FeedbackCategory[];
+    /** what the work item form offers */
+    lookups: ItemLookups;
+    users: ItemAssignee[];
+    releases?: Release[];
+    sprints?: Sprint[];
   }
 
-  let { xfetch, notifications, projectId, projectPrefix, categories }: Props = $props();
+  let { xfetch, notifications, projectId, projectPrefix, categories, lookups, users, releases = [], sprints = [] }: Props =
+    $props();
 
   let posts = $state<FeedbackPost[]>([]);
   let activeState = $state<'pending' | 'open' | 'closed'>('pending');
   let search = $state('');
   let loaded = $state(false);
   let linking = $state<FeedbackPost | null>(null);
+  let creating = $state<FeedbackPost | null>(null);
   let merging = $state<FeedbackPost | null>(null);
   let mergeInto = $state('');
   let deleting = $state<FeedbackPost | null>(null);
@@ -99,6 +111,12 @@
         linking = null;
       })
       .catch(() => notifications.danger($LL.feedbackLinkError()));
+  }
+
+  // the item and the post tied to it come back together
+  function created(response: { post: FeedbackPost }) {
+    replace(response.post);
+    creating = null;
   }
 
   function merge() {
@@ -248,9 +266,15 @@
                 {$LL.feedbackReopen()}
               </button>
             {/if}
+            {#if !post.link}
+              <button type="button" class={iconButton} data-testid="feedback-create-item" onclick={() => (creating = post)}>
+                <Plus class="h-4 w-4" aria-hidden="true" />
+                {$LL.feedbackCreateWorkItem()}
+              </button>
+            {/if}
             <button type="button" class={iconButton} data-testid="feedback-link-open" onclick={() => (linking = post)}>
               <Link2 class="h-4 w-4" aria-hidden="true" />
-              {$LL.feedbackLink()}
+              {post.link ? $LL.feedbackChangeLink() : $LL.feedbackLink()}
             </button>
             <button type="button" class={iconButton} data-testid="feedback-merge" onclick={() => openMerge(post)}>
               <Merge class="h-4 w-4" aria-hidden="true" />
@@ -349,5 +373,26 @@
     handleDelete={remove}
     confirmText={$LL.feedbackDeleteConfirm({ title: deleting.title })}
     confirmBtnText={$LL.delete()}
+  />
+{/if}
+
+{#if creating}
+  <ItemForm
+    {lookups}
+    {users}
+    {releases}
+    {sprints}
+    {projectPrefix}
+    {xfetch}
+    {notifications}
+    initialTitle={creating.title}
+    initialDescription={postItemDescription(creating, {
+      category: $LL.feedbackCategory(),
+      submittedBy: $LL.feedbackSubmittedBy({ name: creating.authorName }),
+    })}
+    submitPath="/feedback/posts/{creating.id}/work-item"
+    itemOf={data => data.item}
+    toggleClose={() => (creating = null)}
+    handleSaved={(_item, response) => created(response)}
   />
 {/if}

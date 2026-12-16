@@ -317,6 +317,39 @@ func TestFeedbackPortal(t *testing.T) {
 		assert.Nil(t, unlinked.Link)
 	})
 
+	t.Run("creates work for a post and ties it in one step", func(t *testing.T) {
+		setup(t, false)
+		lookups, err := items.GetProjectItemLookups(ctx, project)
+		require.NoError(t, err)
+		typeID := findLookup(lookups.Types, "task").ID
+		made := post(t, "Export to CSV", voter("a:csv-author-0001", "csv@example.com"))
+
+		in := thunderdome.ItemInput{Title: "Export to CSV", TypeID: typeID}
+		require.NoError(t, in.Normalize())
+
+		itemID, err := items.CreateItemForFeedbackPost(ctx, project, made.ID, userID, in)
+		require.NoError(t, err)
+		require.NoError(t, portals.SyncFeedbackStatuses(ctx))
+		got, err := portals.GetFeedbackPost(ctx, project, made.ID)
+		require.NoError(t, err)
+		require.NotNil(t, got.Link)
+		assert.Equal(t, itemID, got.Link.ItemID)
+		assert.Equal(t, "planned", got.Status)
+
+		_, err = items.CreateItemForFeedbackPost(ctx, project, made.ID, userID, in)
+		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPostLinked)
+		_, err = items.CreateItemForFeedbackPost(ctx, otherProject, made.ID, userID, in)
+		assert.ErrorIs(t, err, thunderdome.ErrFeedbackPostNotFound, "a post of another project")
+
+		other := post(t, "Import from CSV", voter("a:csv-author-0002", ""))
+		bad := thunderdome.ItemInput{Title: "Import", TypeID: "00000000-0000-0000-0000-000000000000"}
+		_, err = items.CreateItemForFeedbackPost(ctx, project, other.ID, userID, bad)
+		require.Error(t, err)
+		untouched, err := portals.GetFeedbackPost(ctx, project, other.ID)
+		require.NoError(t, err)
+		assert.Nil(t, untouched.Link, "a failed item leaves the post unlinked")
+	})
+
 	t.Run("an unsubscribe link stops the emails to that address in the portal", func(t *testing.T) {
 		setup(t, false)
 		first := post(t, "First ask", voter("a:unsub-author-0001", "stop@example.com"))
