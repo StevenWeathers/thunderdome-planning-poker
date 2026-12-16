@@ -148,6 +148,8 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.project_outbound_webhooks", false)
 	viper.SetDefault("feature.wiki", false) // work-in-progress
 	viper.SetDefault("feature.wiki_public_links", false)
+	viper.SetDefault("feature.wiki_embeds", true)
+	viper.SetDefault("feature.wiki_embed_services", []string{})
 	viper.SetDefault("feature.project_feedback_portal", true)
 	viper.SetDefault("feature.user_avatar_uploads", false)
 	viper.SetDefault("feature.logo_uploads", false)

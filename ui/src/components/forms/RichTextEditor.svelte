@@ -18,6 +18,7 @@
     Strikethrough,
     Subscript,
     Superscript,
+    SquarePlay,
     Table,
     TableProperties,
     Underline,
@@ -43,6 +44,7 @@
   import { itemColorName } from '../workitem/itemLookups';
   import LL from '../../i18n/i18n-svelte';
   import { linkTargetPath, linkTargetText, type LinkFinder, type LinkTarget } from './linkTargets';
+  import { embeddableLink } from '../wiki/embeds';
 
   interface Props {
     /** others writing the same page */
@@ -76,14 +78,20 @@
      * there isn't one, and what to call with the text the table is to have.
      */
     onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
+    /** Offers content of other services to be embedded, and what to call with the link to embed. A link pasted into an empty paragraph is embedded too. */
+    onEmbed?: (apply: (link: string) => void) => void;
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, labelNames = [], findLinks }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks }: Props = $props();
 
   function chooseWorkItems() {
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
+  }
+
+  function chooseEmbed() {
+    onEmbed?.(link => editor?.setCodeBlock('embed', link));
   }
 
   // a date or status is made in a dialog, which changes the one the cursor is in when there is one
@@ -188,6 +196,9 @@
             choose: chooseWorkItems,
           },
         ]
+      : []),
+    ...(fullPage && onEmbed && !current.inTable
+      ? [{ id: 'embed', keyword: 'embed', label: $LL.wikiEmbedInsert(), choose: chooseEmbed }]
       : []),
     // a page's own blocks, kept out of a table and of the small editors
     ...(fullPage && !current.inTable
@@ -546,6 +557,7 @@
       onChange: html => onChange(html),
       onState: state => (current = state),
       onFiles: takeFiles,
+      onPasteLink: link => !!onEmbed && !current.inTable && embeddableLink(link) !== null,
       onMention: query => (mention = track(query, mention)),
       onCommand: query => (command = track(query, command)),
       onPageLink: query => (pageQuery = track(query, pageQuery)),
@@ -836,6 +848,19 @@
           onclick={chooseWorkItems}
         >
           <TableProperties class="h-4 w-4" aria-hidden="true" />
+        </button>
+      {/if}
+      {#if onEmbed}
+        <button
+          type="button"
+          class="{buttonClass} disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label={$LL.wikiEmbedInsert()}
+          title={$LL.wikiEmbedInsert()}
+          disabled={current.inTable}
+          data-testid="rich-text-insert-embed"
+          onclick={chooseEmbed}
+        >
+          <SquarePlay class="h-4 w-4" aria-hidden="true" />
         </button>
       {/if}
     {/if}

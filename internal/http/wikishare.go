@@ -205,6 +205,7 @@ func (s *Service) sharedWikiPage(w http.ResponseWriter, r *http.Request) (
 		}
 	}
 	page.BodyHTML = sanitize.PublicPageIn(page.BodyHTML, fileURL, pageURL)
+	page.Embeds = s.wikiEmbeds(page.BodyHTML)
 	if !strings.HasPrefix(page.Cover, "color:") {
 		page.Cover = sanitize.PublicImage(page.Cover, fileURL)
 	}

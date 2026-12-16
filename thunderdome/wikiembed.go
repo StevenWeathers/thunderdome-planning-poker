@@ -80,3 +80,27 @@ type WikiEmbedOptions struct {
 	Labels    []string           `json:"labels"`
 	Assignees []string           `json:"assignees"`
 }
+
+// ErrWikiEmbedUnsupported is a link that isn't of a service the instance allows pages to embed
+var ErrWikiEmbedUnsupported = errors.New("WIKI_EMBED_UNSUPPORTED")
+
+// WikiEmbed is the link of a service a page embeds, along with the address it is shown from, which the server alone
+// works out from the allowlist
+type WikiEmbed struct {
+	// Service is the key of the service, such as youtube
+	Service string `json:"service"`
+	// Name is what the service is called
+	Name string `json:"name"`
+	// URL is the link as the page holds it
+	URL string `json:"url"`
+	// EmbedURL is the address the frame loads
+	EmbedURL string `json:"embedUrl"`
+}
+
+// WikiEmbedService is a service pages may embed, told to the app so that the editor knows a pasted link of it
+type WikiEmbedService struct {
+	Key  string
+	Name string
+	// Hosts are the names a link of the service has
+	Hosts []string
+}

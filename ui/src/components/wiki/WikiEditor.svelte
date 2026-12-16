@@ -2,6 +2,8 @@
   import { onDestroy, onMount, untrack } from 'svelte';
   import MarkdownEditor from './MarkdownEditor.svelte';
   import WikiItemsDialog from './WikiItemsDialog.svelte';
+  import WikiEmbedDialog from './WikiEmbedDialog.svelte';
+  import { embedServices } from './embeds';
   import RichText from '../workitem/RichText.svelte';
   import { linkFinder } from '../forms/linkTargets';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -56,6 +58,10 @@
   // a table of work items being built from choices, for either way of writing
   let picking = $state<{ existing: string | null; apply: (text: string) => void } | null>(null);
   const chooseWorkItems = (existing: string | null, apply: (text: string) => void) => (picking = { existing, apply });
+  // content of another service being embedded, for either way of writing, when the instance allows any
+  let embedding = $state<{ apply: (link: string) => void } | null>(null);
+  const chooseEmbed = (apply: (link: string) => void) => (embedding = { apply });
+  const canEmbed = embedServices().length > 0;
   // the preview of rich text, null while it isn't showing
   let shown = $state<string | null>(null);
 
@@ -314,6 +320,7 @@
         onBusy={setBusy}
         onChange={(next: string) => (source = next)}
         onWorkItems={chooseWorkItems}
+        onEmbed={canEmbed ? chooseEmbed : undefined}
         {pageLinks}
         {labelNames}
       />
@@ -339,6 +346,7 @@
               findLinks={linkFinder(xfetch)}
               onBusy={setBusy}
               onWorkItems={chooseWorkItems}
+              onEmbed={canEmbed ? chooseEmbed : undefined}
               {labelNames}
               onChange={(next: string) => (html = next)}
             />
@@ -369,6 +377,17 @@
       picking = null;
     }}
     onClose={() => (picking = null)}
+  />
+{/if}
+
+{#if embedding}
+  <WikiEmbedDialog
+    {xfetch}
+    onApply={link => {
+      embedding?.apply(link);
+      embedding = null;
+    }}
+    onClose={() => (embedding = null)}
   />
 {/if}
 

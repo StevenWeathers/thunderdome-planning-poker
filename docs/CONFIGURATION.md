@@ -689,6 +689,8 @@ needs.
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | false |
 | `feature.wiki`                          | FEATURE_WIKI                          | Give organizations, departments, teams and projects a wiki. A project's also needs `feature.project`. Work in progress | false |
 | `feature.wiki_public_links`             | FEATURE_WIKI_PUBLIC_LINKS             | Let admins of a wiki give a page a link that anyone who has it reads without signing in. Needs `feature.wiki`. Turning it off stops every link | false |
+| `feature.wiki_embeds`                   | FEATURE_WIKI_EMBEDS                   | Let wiki pages embed videos, designs and boards of the services below, see [Wiki embeds](#wiki-embeds). Needs `feature.wiki`. Turning it off shows every embed as a link and stops the app allowing any other origin to be framed | true |
+| `feature.wiki_embed_services`           | FEATURE_WIKI_EMBED_SERVICES           | The services pages may embed, comma separated in the environment variable: `youtube`, `vimeo`, `loom`, `figma`, `miro`, `google`, `lucid`, `codepen`, `spotify`. Empty allows all of them | all |
 | `feature.project_feedback_portal`       | FEATURE_PROJECT_FEEDBACK_PORTAL       | Let admins of a project give it a public portal where anyone posts ideas and votes, see [Feedback portal](GUIDE.md#feedback-portal). Needs `feature.project`. A paid feature when subscriptions are on. Turning it off closes every portal. Emails about status changes need `smtp.enabled` | true |
 | `feature.project_image_uploads`         | FEATURE_PROJECT_IMAGE_UPLOADS         | Allow images to be uploaded into work item descriptions and wiki pages. They are kept where [file storage](#file-storage) says. In work items it needs `feature.project`             | false                                                      |
 | `feature.user_avatar_uploads`           | FEATURE_USER_AVATAR_UPLOADS           | Allow people to upload a picture to be their avatar, in place of Gravatar or the generated avatars. See [Uploaded avatars](#uploaded-avatars)                  | false                                                       |
@@ -696,6 +698,26 @@ needs.
 
 Only admins can list pending invites. With `ldap` or `header` authentication users can list and reject their own pending
 invites without a verified account, as the directory or proxy already vouches for their email address.
+
+### Wiki embeds
+
+Pages can embed content of other services, see [Embeds](GUIDE.md#wiki). They are safe by default:
+
+- **Only the allowlist.** A page keeps the link, and the server turns it into the address the service shows it from, so
+  a page can't hold an arbitrary frame. Only `https` links of the service's own sites that name a video, file, board or
+  document are embedded, anything else is a link.
+- **The content security policy follows the setting.** `frame-src` allows the app and the origins of the services
+  allowed, which are `www.youtube-nocookie.com`, `player.vimeo.com`, `www.loom.com`, `www.figma.com`, `miro.com`,
+  `docs.google.com`, `lucid.app`, `codepen.io` and `open.spotify.com`, and never more. With `feature.wiki_embeds` off,
+  or a service left out of `feature.wiki_embed_services`, its origin is not allowed. An unknown service name stops the
+  app from starting.
+- **A sandboxed frame.** Frames are lazy loaded, sandboxed and given no more of the page than the address. YouTube is
+  loaded from its no-cookie domain and Vimeo is asked not to track, where the service allows it. Others may set their own
+  cookies once a reader uses them.
+- **Public links.** Where `feature.wiki_public_links` is on, a page's embeds are shown to those who read it by its link
+  the same as to signed in readers, so a reader's browser loads the service. Leave out the services, or turn embeds off,
+  to keep that from happening.
+- A Markdown download or export holds the link in place of an embed.
 
 ### Outbound webhooks
 

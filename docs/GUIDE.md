@@ -1839,6 +1839,28 @@ organization, department, team and project has one of its own. It is new and sti
   with no items. Printing or saving a page as PDF prints the cards and tables as they are shown, and **Print** waits
   until the tables have been read. The editors and the Markdown preview show the block as the code it is until the page
   is saved. It is free. Saved views aren't named in a table, as they belong to the person who made them.
+- **Embeds:** videos, designs and boards from other services show inside a page. Type `/embed` in rich text, or use
+  **Embed content** in the toolbar of either editor, and paste the link. In rich text, pasting a link of a supported
+  service into an empty paragraph embeds it, and anywhere else it stays a link. A page keeps the link, not a frame,
+  in a code block written as `embed` (a fenced block in a Markdown page), so it works the same as rich text,
+  Markdown and in history:
+
+  ````text
+  ```embed
+  https://www.youtube.com/watch?v=dQw4w9WgXcQ
+  ```
+  ````
+
+  Only an allowlist of services can be embedded: YouTube (the no-cookie player), Vimeo, Loom, Figma, Miro, Google
+  Docs, Sheets and Slides, Lucid, CodePen and Spotify. The server turns the link into the address the service shows
+  it from, and only `https` links of a service's own sites that look like a video, file, board or document are
+  embedded, so an arbitrary frame can't be saved in a page. Each embed is a sandboxed frame that loads when it comes
+  into view, with a link to open it in the service beneath it. A link that can't be embedded, because the instance
+  turned that service or embeds off, shows as a link. A Markdown download or export holds the link in place of the
+  embed, **Print** prints the link, and the editors show the block as the code it is until the page is saved. A frame
+  shows what the service shows to the reader, so a private document asks them to sign in to it. An included page
+  shows its embeds as the link in a code block. Instances choose the services, or turn embeds off, in
+  [configuration](CONFIGURATION.md#wiki-embeds). It is free.
 - **Page blocks:** type `/` in rich text, or use **Insert block** in a Markdown page, to add a block that is laid out
   when the page is shown. Each is kept in the page as plain text, so it is the same in rich text, Markdown, history and
   in a Markdown export, and a page keeps working without them:

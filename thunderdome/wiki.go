@@ -143,6 +143,8 @@ type WikiPage struct {
 	Backlinks []*WikiPageLink `json:"backlinks"`
 	// Items are the work items the page names by key, of those the reader can open
 	Items []*WikiLinkedItem `json:"items"`
+	// Embeds say where each embed of content from another service is shown from, those the instance allows
+	Embeds []*WikiEmbed `json:"embeds"`
 	// Links say how each link to a page, work item, retro, storyboard or poker game reads to the reader
 	Links []*WikiResolvedLink `json:"links"`
 	// Labels are the wiki labels the page has

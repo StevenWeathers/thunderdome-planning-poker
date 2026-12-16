@@ -1,10 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { ImagePlus, Paperclip, TableProperties } from '@lucide/svelte';
+  import { ImagePlus, Paperclip, SquarePlay, TableProperties } from '@lucide/svelte';
   import RichText from '../workitem/RichText.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { blockChoices, inlineAt, isParagraphDialog, paragraphPrefix, parseInline, type BlockChoice } from './wikiBlocks';
   import WikiBlockDialog from './WikiBlockDialog.svelte';
+  import { embedFence } from './embeds';
 
   // a page written as Markdown: its source, and what it will show once saved, which the server renders
   interface Props {
@@ -21,13 +22,15 @@
     onBusy?: (busy: boolean) => void;
     /** builds a table of work items from choices: given the text of the one at the cursor, if any, and what to call with the text it is to have */
     onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
+    /** offers content of other services to be embedded: what to call with the link to embed */
+    onEmbed?: (apply: (link: string) => void) => void;
     /** the other pages, which one can be included */
     pageLinks?: { id: string; title: string; url: string; linkOnly?: boolean }[];
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
   }
 
-  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, pageLinks = [], labelNames = [] }: Props = $props();
+  let { content = '', onChange, preview, uploadImage, uploadFile, onBusy = () => {}, onWorkItems, onEmbed, pageLinks = [], labelNames = [] }: Props = $props();
 
   type View = 'write' | 'preview' | 'split';
 
@@ -205,6 +208,12 @@
     });
   }
 
+  // an embed is the link in a fenced block on a line of its own
+  function chooseEmbed() {
+    const at = field?.selectionStart ?? source.length;
+    onEmbed?.(link => insert(`${at > 0 && source[at - 1] !== '\n' ? '\n' : ''}${embedFence(link)}`));
+  }
+
   // images go into the text where they can, anything else is linked to
   function addFiles(files: File[]) {
     const images = uploadImage ? files.filter(file => file.type.startsWith('image/')) : [];
@@ -287,6 +296,19 @@
         onclick={chooseWorkItems}
       >
         <TableProperties class="h-4 w-4" aria-hidden="true" />
+      </button>
+    {/if}
+    {#if onEmbed}
+      <button
+        type="button"
+        class="rounded p-1.5 hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-700"
+        aria-label={$LL.wikiEmbedInsert()}
+        title={$LL.wikiEmbedInsert()}
+        disabled={view === 'preview'}
+        data-testid="wiki-insert-embed"
+        onclick={chooseEmbed}
+      >
+        <SquarePlay class="h-4 w-4" aria-hidden="true" />
       </button>
     {/if}
     {#if uploadImage}

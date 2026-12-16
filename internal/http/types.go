@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
@@ -132,6 +133,8 @@ type Config struct {
 	FeatureWiki bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
 	FeatureWikiPublicLinks bool
+	// WikiEmbeds is what pages may embed, nothing when it is nil
+	WikiEmbeds *embed.Policy
 	// FeatureProjectFeedbackPortal lets project admins open a public feedback portal
 	FeatureProjectFeedbackPortal bool
 	// FeedbackPostLimit is how many posts one client address may send to portals in an hour, FeedbackVoteLimit how many

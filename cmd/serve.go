@@ -255,6 +255,10 @@ func serve(embedUseOS bool) {
 	} else {
 		warnOrgSSOUnavailable(c, logger)
 	}
+	wikiEmbeds, embedErr := c.WikiEmbedPolicy()
+	if embedErr != nil {
+		logger.Fatal("invalid feature.wiki_embed_services", zap.Error(embedErr))
+	}
 	orgSSOAllowedPrefixes, prefixErr := c.OrgSSOAllowedPrefixes()
 	if prefixErr != nil {
 		logger.Fatal("invalid auth.org_sso.allowed_private_networks", zap.Error(prefixErr))
@@ -414,6 +418,7 @@ func serve(embedUseOS bool) {
 			FeatureProjectWebhooks:       c.Feature.ProjectOutboundWebhooks,
 			FeatureWiki:                  c.Feature.Wiki,
 			FeatureWikiPublicLinks:       c.Feature.Wiki && c.Feature.WikiPublicLinks,
+			WikiEmbeds:                   wikiEmbeds,
 			FeatureProjectFeedbackPortal: c.Feature.Project && c.Feature.ProjectFeedbackPortal,
 			FeedbackPostLimit:            c.Config.FeedbackPostLimit,
 			FeedbackVoteLimit:            c.Config.FeedbackVoteLimit,
@@ -563,6 +568,8 @@ func serve(embedUseOS bool) {
 				FeatureProjectWebhooks:       c.Feature.ProjectOutboundWebhooks,
 				FeatureWiki:                  c.Feature.Wiki,
 				FeatureWikiPublicLinks:       c.Feature.Wiki && c.Feature.WikiPublicLinks,
+				FeatureWikiEmbeds:            wikiEmbeds.Enabled(),
+				WikiEmbedServices:            wikiEmbeds.Catalog(),
 				FeatureFeedbackPortal:        c.Feature.Project && c.Feature.ProjectFeedbackPortal,
 				AttachmentMaxBytes:           attachmentMaxBytes,
 				RequireTeams:                 c.Config.RequireTeams,

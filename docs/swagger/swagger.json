@@ -112488,6 +112488,58 @@
                 }
             }
         },
+        "/wiki-embeds/resolve": {
+            "get": {
+                "description": "says whether a link is one of a service the instance allows pages to embed, and the address of the\nservice it is shown from. Only plain https links of the allowlist are, so that an arbitrary frame can't\nbe saved. A link that isn't gets a 400.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "wiki"
+                ],
+                "summary": "Resolve a Wiki Embed",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the link to embed",
+                        "name": "url",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiEmbed"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/work-items/{itemId}/location": {
             "get": {
                 "description": "finds the project holding a work item, which links made before it was moved to another project name\nthe old one of. Only for items in projects the user can open.",
@@ -125290,6 +125342,13 @@
                     "description": "Cover is what is across the top of the page, as WikiPageLook has it",
                     "type": "string"
                 },
+                "embeds": {
+                    "description": "Embeds say where each embed of content from another service is shown from, those the instance allows",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiEmbed"
+                    }
+                },
                 "icon": {
                     "type": "string"
                 },
@@ -128170,6 +128229,27 @@
                 }
             }
         },
+        "thunderdome.WikiEmbed": {
+            "type": "object",
+            "properties": {
+                "embedUrl": {
+                    "description": "EmbedURL is the address the frame loads",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name is what the service is called",
+                    "type": "string"
+                },
+                "service": {
+                    "description": "Service is the key of the service, such as youtube",
+                    "type": "string"
+                },
+                "url": {
+                    "description": "URL is the link as the page holds it",
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.WikiEmbedLookup": {
             "type": "object",
             "properties": {
@@ -128518,6 +128598,13 @@
                             "$ref": "#/definitions/thunderdome.WikiDecision"
                         }
                     ]
+                },
+                "embeds": {
+                    "description": "Embeds say where each embed of content from another service is shown from, those the instance allows",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.WikiEmbed"
+                    }
                 },
                 "format": {
                     "description": "Format is rich or markdown",
