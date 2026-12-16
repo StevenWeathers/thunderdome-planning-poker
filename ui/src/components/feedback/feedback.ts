@@ -54,3 +54,29 @@ export function statusClasses(status: FeedbackStatus): string {
       return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
   }
 }
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * the description a work item made from a post starts with, as HTML: the text of the post, then its category and who
+ * wrote it. The author's email is left out on purpose.
+ */
+export function postItemDescription(
+  post: { body: string; categoryName: string; authorName: string },
+  labels: { category: string; submittedBy: string },
+): string {
+  const paragraphs = post.body
+    .split(/\n{2,}/)
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map(part => `<p>${escapeHtml(part).replace(/\n/g, '<br>')}</p>`);
+  if (post.categoryName) {
+    paragraphs.push(`<p>${escapeHtml(`${labels.category}: ${post.categoryName}`)}</p>`);
+  }
+  if (post.authorName) {
+    paragraphs.push(`<p>${escapeHtml(labels.submittedBy)}</p>`);
+  }
+
+  return paragraphs.join('');
+}

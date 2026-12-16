@@ -39,7 +39,13 @@ function setup(posts: any[] = [post('a')], settings = portal()) {
     const method = init?.method ?? 'GET';
     const responses: Record<string, any> = {
       '/api/projects/p1': { data: { name: 'App' }, meta: { canManage: true } },
-      '/api/projects/p1/item-options': { data: { types: [], statuses: [], priorities: [] } },
+      '/api/projects/p1/item-options': {
+        data: {
+          types: [{ id: 't1', name: 'Task', key: 'task', hierarchyLevel: 1, isGlobal: true, hidden: false }],
+          statuses: [{ id: 's1', name: 'To do', key: 'todo', isGlobal: true, hidden: false }],
+          priorities: [],
+        },
+      },
       '/api/projects/p1/assignable-users': { data: [] },
       '/api/projects/p1/item-labels': { data: [] },
       '/api/projects/p1/releases': { data: [] },
@@ -59,6 +65,18 @@ function setup(posts: any[] = [post('a')], settings = portal()) {
     }
     if (path === '/api/projects/p1/feedback/posts/a' && method === 'DELETE') {
       body = { data: {} };
+    }
+    if (path === '/api/projects/p1/feedback/posts/a/work-item') {
+      body = {
+        data: {
+          item: { id: 'i9', itemKey: 'APP-9', title: init.body.title },
+          post: post('a', {
+            state: 'pending',
+            status: 'planned',
+            link: { itemId: 'i9', itemKey: 'APP-9', itemTitle: init.body.title },
+          }),
+        },
+      };
     }
     if (path === '/api/projects/p1/feedback/posts/a/merge') {
       body = { data: post('b') };
@@ -212,5 +230,40 @@ describe('ProjectFeedback', () => {
         expect.objectContaining({ method: 'PUT', body: { status: 'planned' } }),
       ),
     );
+  });
+
+  it('creates a work item from a post, which then shows its linked item', async () => {
+    const { xfetch, notifications } = setup([post('a', { categoryName: 'Reports', body: 'Because <b>it</b> helps' })]);
+
+    await page.getByTestId('feedback-create-item').click();
+
+    // the form starts from the post
+    await expect.element(page.getByLabelText('Title', { exact: true })).toHaveValue('Idea a');
+    await page.getByLabelText('Title', { exact: true }).fill('Dark mode for reports');
+    await page.getByTestId('item-save').click();
+
+    await vi.waitFor(() => {
+      const call = xfetch.mock.calls.find(([url]) => url === '/api/projects/p1/feedback/posts/a/work-item');
+      expect(call).toBeTruthy();
+      const body = (call![1] as any).body;
+      expect(call![1]).toEqual(expect.objectContaining({ method: 'POST' }));
+      expect(body.title).toBe('Dark mode for reports');
+      expect(body.typeId).toBe('t1');
+      expect(body.description).toContain('&lt;b&gt;it&lt;/b&gt; helps');
+      expect(body.description).toContain('Category: Reports');
+      expect(body.description).toContain('Submitted by Ana');
+      expect(body.description).not.toContain('ana@example.com');
+    });
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalled());
+    await expect.element(page.getByTestId('feedback-linked-item')).toHaveTextContent('APP-9');
+    // a post that has work no longer offers to create it
+    expect(page.getByTestId('feedback-create-item').query()).toBeNull();
+  });
+
+  it('offers Change link, not Create, for a post that is linked', async () => {
+    setup([post('a', { link: { itemId: 'i1', itemKey: 'APP-1', itemTitle: 'Dark mode' } })]);
+
+    await expect.element(page.getByTestId('feedback-link-open')).toHaveTextContent('Change link');
+    expect(page.getByTestId('feedback-create-item').query()).toBeNull();
   });
 });

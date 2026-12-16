@@ -609,6 +609,13 @@ definitions:
     required:
     - token
     type: object
+  http.feedbackWorkItemResponse:
+    properties:
+      item:
+        $ref: '#/definitions/thunderdome.Item'
+      post:
+        $ref: '#/definitions/thunderdome.FeedbackPost'
+    type: object
   http.forgotPasswordRequestBody:
     properties:
       email:
@@ -51711,6 +51718,68 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Merge Feedback Posts
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}/work-item:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        creates a work item in the project and ties the post to it in one step, so that a failure leaves
+        neither done. Takes the same body as creating an item. The post then takes the status of the item.
+        A post that is already tied to work is refused. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: the new item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/http.itemRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.feedbackWorkItemResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Work Item From Feedback Post
       tags:
       - feedback
   /projects/{projectId}/forecast:

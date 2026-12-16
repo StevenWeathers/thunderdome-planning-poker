@@ -2051,7 +2051,7 @@ const de: Translation = {
   workItemsNone: 'Noch keine Arbeitselemente.',
   workItemsNoneMatch: 'Keine passenden Elemente.',
   workItemsError: 'Die Arbeitselemente konnten nicht geladen werden.',
-  workItemError: 'Das Arbeitselement konnte nicht geladen werden.',
+  workItemError: 'Das Element konnte nicht geladen werden.',
   workItemSaved: 'Gespeichert.',
   workItemSaveError: 'Das Element konnte nicht gespeichert werden.',
   workItemDatesInvalid: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
@@ -5260,6 +5260,9 @@ const de: Translation = {
   feedbackApprove: 'Freigeben',
   feedbackReopen: 'Wieder öffnen',
   feedbackLink: 'Verknüpfen',
+  feedbackChangeLink: 'Verknüpfung ändern',
+  feedbackCreateWorkItem: 'Element erstellen',
+  feedbackSubmittedBy: 'Eingereicht von {name}',
   feedbackUnlink: 'Verknüpfung entfernen',
   feedbackLinkTitle: 'Mit Arbeit verknüpfen',
   feedbackLinkHelp:

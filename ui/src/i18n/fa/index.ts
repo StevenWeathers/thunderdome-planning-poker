@@ -5146,6 +5146,9 @@ const fa: Translation = {
   feedbackApprove: 'تأیید',
   feedbackReopen: 'بازگشایی',
   feedbackLink: 'اتصال',
+  feedbackChangeLink: 'تغییر اتصال',
+  feedbackCreateWorkItem: 'ایجاد مورد کاری',
+  feedbackSubmittedBy: 'ارسال‌شده توسط {name}',
   feedbackUnlink: 'حذف اتصال',
   feedbackLinkTitle: 'اتصال به کار',
   feedbackLinkHelp:

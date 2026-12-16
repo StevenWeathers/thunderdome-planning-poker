@@ -98,6 +98,8 @@ var (
 	ErrFeedbackMergeInvalid = errors.New("FEEDBACK_MERGE_INVALID")
 	// ErrFeedbackLinkInvalid is returned when a post is linked to something that isn't in its project
 	ErrFeedbackLinkInvalid = errors.New("FEEDBACK_LINK_INVALID")
+	// ErrFeedbackPostLinked is returned when work is made for a post that is already tied to work
+	ErrFeedbackPostLinked = errors.New("FEEDBACK_POST_LINKED")
 	// ErrFeedbackRateLimited is returned when someone sends more than the portal takes
 	ErrFeedbackRateLimited = errors.New("FEEDBACK_RATE_LIMITED")
 	// ErrFeedbackUnsubscribeNotFound is returned when an unsubscribe link isn't one that was sent
