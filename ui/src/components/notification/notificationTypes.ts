@@ -1,6 +1,7 @@
 import { appRoutes } from '../../config';
 import { itemLookupName } from '../workitem/itemLookups';
 import { roadmapOwner } from '../roadmap/roadmapScope';
+import { agreementLocation } from '../team/agreement';
 import { wikiPagePath } from '../wiki/wikiPath';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { UserNotification } from '../../types/userNotification';
@@ -75,6 +76,12 @@ const retroComment = (message: (LL: TranslationFunctions, actor: string) => stri
   },
 });
 
+// about the working agreement of a team, whose name is shown below the message
+const teamAgreement = (message: (LL: TranslationFunctions) => string) => ({
+  message,
+  href: ({ data }: UserNotification) => agreementLocation(data).path,
+});
+
 // about a wiki page, whose title is shown below the message
 const wikiPage = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
@@ -134,6 +141,8 @@ export const notificationTypes: Record<string, NotificationType> = {
   CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),
   // a parking lot topic of a team's check-ins assigned to the person, which the team's check-in page shows
   CHECKIN_PARKING_ASSIGNED: checkinComment((LL, actor) => LL.notificationParkingLotAssigned({ actor })),
+  TEAM_AGREEMENT_ACKNOWLEDGE: teamAgreement(LL => LL.notificationAgreementAcknowledge()),
+  TEAM_AGREEMENT_REVIEW_DUE: teamAgreement(LL => LL.notificationAgreementReviewDue()),
   // about a comment in a retro, whose name is shown below the message
   RETRO_MENTIONED: retroComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   RETRO_REPLY: retroComment((LL, actor) => LL.notificationItemReply({ actor })),

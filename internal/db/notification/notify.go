@@ -114,7 +114,7 @@ func audienceOf(notificationType string) (audience, error) {
 		return retroAudience, nil
 	case slices.Contains(thunderdome.StoryboardNotificationTypes, notificationType):
 		return storyboardAudience, nil
-	case slices.Contains(thunderdome.CheckinNotificationTypes, notificationType):
+	case slices.Contains(thunderdome.TeamNotificationTypes, notificationType):
 		return checkinAudience, nil
 	case slices.Contains(thunderdome.ItemNotificationTypes, notificationType):
 		return itemAudience, nil

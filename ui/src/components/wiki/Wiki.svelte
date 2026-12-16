@@ -215,12 +215,22 @@
       ? wikiFileUploader(xfetch, notifications, imagePrefix ?? apiPrefix, files.maxFileBytes)
       : undefined,
   );
-  // the other pages, which a new one has no ID among
-  const pageLinks = $derived(
-    (pages ?? [])
+  // the other pages, which a new one has no ID among, and what a team's wiki can link to besides
+  const pageLinks = $derived([
+    ...(pages ?? [])
       .filter(other => !form?.version || other.id !== page?.id)
       .map(other => ({ id: other.id, title: other.title, url: `${basePath}/${other.id}` })),
-  );
+    ...(/\/team\/[^/]+\/wiki$/.test(basePath)
+      ? [
+          {
+            id: 'agreement',
+            title: $LL.workingAgreement(),
+            url: basePath.replace(/wiki$/, 'agreement'),
+            linkOnly: true,
+          },
+        ]
+      : []),
+  ]);
 
   // the work item keys of the page read become links once it is shown
   let shownBody = $state<HTMLDivElement>();

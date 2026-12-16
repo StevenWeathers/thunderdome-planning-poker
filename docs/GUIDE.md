@@ -55,6 +55,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
     - [Team digest](#team-digest)
     - [Parking Lot](#parking-lot)
     - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
+  - [Working agreement](#working-agreement)
   - [Settings](#settings)
 - [Projects](#projects)
   - [Create a Project](#create-a-project)
@@ -137,7 +138,7 @@ notification names the roadmap or project and leads to it, and lasts while you c
 A notification stays unread until you open it or mark it read. Select one or more to mark them read or unread, or to
 dismiss them.
 
-Work item notifications (assigned, mentioned, replies and changes to items you watch), parking lot topics assigned to you, mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
+Work item notifications (assigned, mentioned, replies and changes to items you watch), parking lot topics assigned to you, requests to acknowledge or review your team's [working agreement](#working-agreement), mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
 follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 kinds you want by email, among them changes to the [wiki](#wiki) pages you watch and the [team digests](#team-digest). They are all on until you turn them off. Only a verified email
@@ -1436,6 +1437,40 @@ Creating these sessions within a Team, Organization, or Department will pre-popu
 
 See each individual section for further details about creating games, retros, and storyboards.
 
+### Working agreement
+
+How a team agreed to work together: when it meets, how it reviews, what ready means, how it disagrees. Each team has one,
+under **Working Agreement** in the side navigation and on the team's page. It is free to use, in teams on their own and
+in those of an organization or department.
+
+![Working agreement](img/working-agreement.png)
+
+- Start from the **starter set**, six common agreements in your language to make your own, or from scratch. Nothing is
+  kept until you save.
+- Each agreement has a title, a text and a category: meetings, communication, how we work, quality, decisions or other.
+  There can be up to 50, in the order you put them.
+- Anyone on the team who isn't a viewer can change it. Each save that changes something is a new version, with who made
+  it, when, and a note on why if you give one. If someone else saved since you started, yours is refused rather than
+  replacing theirs.
+- **History** shows what each version added, changed and removed.
+- Members are asked to **acknowledge** the agreement, on its page, on the team's page and by a notification. A new version
+  asks everyone again, except the person who made it. Someone who joins the team is asked at once on those pages, and is
+  notified within an hour or so. Everyone on the team sees who has acknowledged it. Viewers aren't asked.
+- Team admins choose how often it is **reviewed**: every month, quarter, six months or year, or never, which is the
+  default. The members are notified when a review is due, and the agreement says so until one of them selects **Mark as
+  reviewed**, which starts the wait again. Changing the agreement doesn't count as a review by itself.
+- Team admins can also turn on **Prompt for a review at the start of a retro**, which is off by default. The first screen
+  of the team's retros then links to the agreement when a review is due, or at every retro when there are no planned
+  reviews.
+- In the team's [wiki](#wiki), type `[[` and choose **Working Agreement** to link to it. From anywhere else, link to its
+  address. Only people who can open the team can read it.
+- The notifications are emailed under **When I am assigned to a work item** when an admin has turned on emails.
+- API clients use `GET` and `PUT` on `.../teams/{teamId}/agreement`, `GET` on its `/versions`, `POST` on `/acknowledge`
+  and `/review`, and `PUT` on `/settings`. A `PUT` has all of the agreements and the `version` they were changed from,
+  and gives a 409 when that is no longer the one in force.
+
+![Working agreement history](img/working-agreement-history.png)
+
 ### Settings
 
 Each team, department and organization has a **Settings** page. For teams and organizations it is in the side
@@ -1845,7 +1880,7 @@ organization, department, team and project has one of its own. It is new and sti
 - A diagram is written as [Mermaid](https://mermaid.js.org/) and an equation as LaTeX, and both are drawn when the page is read, on shared pages and in the print view too. Type `/diagram` or `/math` in rich text to start one, with a preview of it beside the page as it is written. In Markdown a diagram is a fenced block of `mermaid` and an equation block one of `math`, and an equation among words is written between dollar signs, as `$x^2$`, which GitHub does too. A price such as `$5 and $6` is left as words. The source stays in the page as text, so it is saved, converted between rich text and Markdown, versioned, compared and searched like the rest. What can't be drawn is shown as its source, with the reason. Diagrams are drawn in strict mode, so a script, link or HTML in one does nothing, and the libraries are only downloaded by a page that has something to draw.
 - A page with three or more headings lists them under **On this page**, above its text.
 - Selecting text in rich text shows a small bar over it with bold, italic, underline, strikethrough and link.
-- Type `[[` in rich text to link to another page of the wiki by its title. In Markdown, a link to a page is an
+- Type `[[` in rich text to link to another page of the wiki by its title, or in a team's wiki to its [working agreement](#working-agreement). In Markdown, a link to a page is an
   ordinary link to its address. Each page lists the pages of its wiki that link to it.
 - Where Projects is on, the command palette (Ctrl+K, or Command+K) also searches the titles and text of the pages of
   every wiki you can read. Pages of archived projects, and of projects with the wiki turned off, are left out.

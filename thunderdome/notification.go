@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"slices"
 	"time"
 )
 
@@ -53,6 +54,10 @@ const (
 	// tells those who asked of a decision, which its data says
 	NotificationTypeWikiApprovalRequested = "WIKI_APPROVAL_REQUESTED"
 	NotificationTypeWikiApprovalDecided   = "WIKI_APPROVAL_DECIDED"
+	// NotificationTypeAgreementAcknowledge asks a member to acknowledge their team's working agreement, and
+	// NotificationTypeAgreementReviewDue tells them that it is due for review
+	NotificationTypeAgreementAcknowledge = "TEAM_AGREEMENT_ACKNOWLEDGE"
+	NotificationTypeAgreementReviewDue   = "TEAM_AGREEMENT_REVIEW_DUE"
 )
 
 // The notifications about a question asked in a wiki, which its ID is the reference of: a new answer, told to those
@@ -88,6 +93,12 @@ var CheckinNotificationTypes = []string{
 	NotificationTypeCheckinMentioned, NotificationTypeCheckinReply, NotificationTypeCheckinParkingAssigned,
 }
 
+// AgreementNotificationTypes are the notifications about a team's working agreement, whose reference ID names the team
+var AgreementNotificationTypes = []string{NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue}
+
+// TeamNotificationTypes are the notifications for the members of the team their reference ID names
+var TeamNotificationTypes = slices.Concat(CheckinNotificationTypes, AgreementNotificationTypes)
+
 // ItemNotificationTypes are the notifications about a work item, which their reference ID names
 var ItemNotificationTypes = []string{
 	NotificationTypeItemAssigned, NotificationTypeItemMentioned, NotificationTypeItemReply,
@@ -113,7 +124,8 @@ const (
 // Changes to watched items (status, comments, archiving and restoring) share one.
 func ItemEmailGroup(notificationType string) string {
 	switch notificationType {
-	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested:
+	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
+		NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
@@ -172,7 +184,7 @@ type QueuedItemEmail struct {
 	OwnerProjectID, OwnerTeamID, OwnerDepartmentID, OwnerOrgID string
 	// StoryboardID, StoryboardName, StoryID and StoryName are of a storyboard story comment, which has no item or project
 	StoryboardID, StoryboardName, StoryID, StoryName string
-	// CheckinTeamID and CheckinTeamName are of a team check-in comment, whose owner IDs say where the team is.
+	// CheckinTeamID and CheckinTeamName are of a team check-in comment or a working agreement, whose owner IDs say where the team is.
 	// CheckinID and CheckinDate are the check-in it is on and the day of it.
 	CheckinTeamID, CheckinTeamName, CheckinID, CheckinDate string
 	// RetroID and RetroName are of a retro comment. RetroItemID or RetroActionID is the feedback item or action item

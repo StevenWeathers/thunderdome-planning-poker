@@ -125,7 +125,7 @@ func (s *Service) ItemEmailClaim(
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
-			thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes),
+			thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
 			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
@@ -136,7 +136,7 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiQuestionAnswered, thunderdome.NotificationTypeWikiAnswerAccepted,
 			thunderdome.NotificationTypeWikiQuestionMentioned), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
-		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
+		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
 		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow, thunderdome.WikiQuestionNotificationTypes,
 	)

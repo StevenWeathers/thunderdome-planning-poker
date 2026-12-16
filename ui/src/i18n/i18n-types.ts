@@ -18625,6 +18625,356 @@ type RootTranslation = {
 	 * Y​o​u​ ​o​w​n​ ​t​h​i​s​ ​p​a​g​e​,​ ​s​o​ ​s​o​m​e​o​n​e​ ​e​l​s​e​ ​h​a​s​ ​t​o​ ​a​p​p​r​o​v​e​ ​i​t​.
 	 */
 	wikiApprovalOwnPage: string
+	/**
+	 * W​o​r​k​i​n​g​ ​A​g​r​e​e​m​e​n​t
+	 */
+	workingAgreement: string
+	/**
+	 * H​o​w​ ​t​h​e​ ​t​e​a​m​ ​a​g​r​e​e​d​ ​t​o​ ​w​o​r​k​ ​t​o​g​e​t​h​e​r​.​ ​E​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​t​e​a​m​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t​,​ ​a​n​d​ ​e​a​c​h​ ​c​h​a​n​g​e​ ​a​s​k​s​ ​t​h​e​ ​t​e​a​m​ ​t​o​ ​a​c​k​n​o​w​l​e​d​g​e​ ​i​t​ ​a​g​a​i​n​.
+	 */
+	agreementIntro: string
+	/**
+	 * W​h​a​t​ ​w​e​ ​a​g​r​e​e​d
+	 */
+	agreementHeading: string
+	/**
+	 * T​h​e​ ​t​e​a​m​ ​h​a​s​ ​n​o​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​ ​y​e​t​.
+	 */
+	agreementEmpty: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m​ ​a​ ​s​e​t​ ​o​f​ ​c​o​m​m​o​n​ ​a​g​r​e​e​m​e​n​t​s​ ​a​n​d​ ​m​a​k​e​ ​t​h​e​m​ ​y​o​u​r​ ​o​w​n​,​ ​o​r​ ​w​r​i​t​e​ ​y​o​u​r​ ​o​w​n​ ​f​r​o​m​ ​s​c​r​a​t​c​h​.
+	 */
+	agreementEmptyHelp: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​s​t​a​r​t​e​r​ ​s​e​t
+	 */
+	agreementStartSet: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m​ ​s​c​r​a​t​c​h
+	 */
+	agreementStartScratch: string
+	/**
+	 * E​d​i​t​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementEdit: string
+	/**
+	 * A​d​d​ ​a​n​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementAdd: string
+	/**
+	 * A​g​r​e​e​m​e​n​t​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	agreementNumber: RequiredParams<'number'>
+	/**
+	 * T​i​t​l​e
+	 */
+	agreementTitleLabel: string
+	/**
+	 * T​e​x​t
+	 */
+	agreementTextLabel: string
+	/**
+	 * C​a​t​e​g​o​r​y
+	 */
+	agreementCategoryLabel: string
+	/**
+	 * M​o​v​e​ ​a​g​r​e​e​m​e​n​t​ ​{​n​u​m​b​e​r​}​ ​u​p
+	 * @param {number} number
+	 */
+	agreementMoveUp: RequiredParams<'number'>
+	/**
+	 * M​o​v​e​ ​a​g​r​e​e​m​e​n​t​ ​{​n​u​m​b​e​r​}​ ​d​o​w​n
+	 * @param {number} number
+	 */
+	agreementMoveDown: RequiredParams<'number'>
+	/**
+	 * R​e​m​o​v​e​ ​a​g​r​e​e​m​e​n​t​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	agreementRemove: RequiredParams<'number'>
+	/**
+	 * W​h​a​t​ ​c​h​a​n​g​e​d​ ​a​n​d​ ​w​h​y​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	agreementNote: string
+	/**
+	 * S​a​v​i​n​g​ ​a​ ​c​h​a​n​g​e​ ​a​s​k​s​ ​e​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​t​e​a​m​ ​t​o​ ​a​c​k​n​o​w​l​e​d​g​e​ ​t​h​e​ ​a​g​r​e​e​m​e​n​t​.
+	 */
+	agreementSaveHelp: string
+	/**
+	 * S​a​v​e​d​ ​t​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​.
+	 */
+	agreementSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​.
+	 */
+	agreementSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​.
+	 */
+	agreementLoadError: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​c​h​a​n​g​e​d​ ​t​h​e​ ​a​g​r​e​e​m​e​n​t​ ​s​i​n​c​e​ ​y​o​u​ ​o​p​e​n​e​d​ ​i​t​.​ ​C​o​p​y​ ​w​h​a​t​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​k​e​e​p​,​ ​t​h​e​n​ ​c​a​n​c​e​l​ ​t​o​ ​s​e​e​ ​t​h​e​i​r​ ​v​e​r​s​i​o​n​.
+	 */
+	agreementConflict: string
+	/**
+	 * T​h​e​ ​a​g​r​e​e​m​e​n​t​ ​h​a​s​ ​c​h​a​n​g​e​d​.​ ​P​l​e​a​s​e​ ​r​e​a​d​ ​t​h​e​ ​n​e​w​ ​v​e​r​s​i​o​n​.
+	 */
+	agreementChanged: string
+	/**
+	 * M​e​e​t​i​n​g​s
+	 */
+	agreementCategoryMeetings: string
+	/**
+	 * C​o​m​m​u​n​i​c​a​t​i​o​n
+	 */
+	agreementCategoryCommunication: string
+	/**
+	 * H​o​w​ ​w​e​ ​w​o​r​k
+	 */
+	agreementCategoryWork: string
+	/**
+	 * Q​u​a​l​i​t​y
+	 */
+	agreementCategoryQuality: string
+	/**
+	 * D​e​c​i​s​i​o​n​s
+	 */
+	agreementCategoryDecisions: string
+	/**
+	 * O​t​h​e​r
+	 */
+	agreementCategoryOther: string
+	/**
+	 * V​e​r​s​i​o​n​ ​{​v​e​r​s​i​o​n​}​,​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 * @param {number} version
+	 */
+	agreementVersionBy: RequiredParams<'date' | 'name' | 'version'>
+	/**
+	 * A​c​k​n​o​w​l​e​d​g​e​m​e​n​t​s
+	 */
+	agreementAcknowledgements: string
+	/**
+	 * {​c​o​u​n​t​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​a​c​k​n​o​w​l​e​d​g​e​d
+	 * @param {number} count
+	 * @param {number} total
+	 */
+	agreementAcknowledgedCount: RequiredParams<'count' | 'total'>
+	/**
+	 * P​l​e​a​s​e​ ​r​e​a​d​ ​t​h​e​ ​a​g​r​e​e​m​e​n​t​ ​a​n​d​ ​a​c​k​n​o​w​l​e​d​g​e​ ​i​t​.
+	 */
+	agreementAsked: string
+	/**
+	 * T​h​e​ ​a​g​r​e​e​m​e​n​t​ ​c​h​a​n​g​e​d​ ​s​i​n​c​e​ ​y​o​u​ ​a​c​k​n​o​w​l​e​d​g​e​d​ ​i​t​.​ ​P​l​e​a​s​e​ ​r​e​a​d​ ​i​t​ ​a​g​a​i​n​.
+	 */
+	agreementAskedAgain: string
+	/**
+	 * I​ ​a​c​k​n​o​w​l​e​d​g​e​ ​t​h​i​s​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementAcknowledge: string
+	/**
+	 * Y​o​u​ ​a​c​k​n​o​w​l​e​d​g​e​d​ ​t​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​.
+	 */
+	agreementAcknowledged: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​c​k​n​o​w​l​e​d​g​e​ ​t​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​.
+	 */
+	agreementAcknowledgeError: string
+	/**
+	 * A​c​k​n​o​w​l​e​d​g​e​d​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	agreementAcknowledgedOn: RequiredParams<'date'>
+	/**
+	 * N​o​t​ ​y​e​t
+	 */
+	agreementWaiting: string
+	/**
+	 * R​e​v​i​e​w
+	 */
+	agreementReview: string
+	/**
+	 * R​e​v​i​e​w​ ​t​h​e​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementReviewCadence: string
+	/**
+	 * N​e​v​e​r
+	 */
+	agreementReviewNever: string
+	/**
+	 * E​v​e​r​y​ ​m​o​n​t​h
+	 */
+	agreementReviewMonthly: string
+	/**
+	 * E​v​e​r​y​ ​q​u​a​r​t​e​r
+	 */
+	agreementReviewQuarterly: string
+	/**
+	 * E​v​e​r​y​ ​s​i​x​ ​m​o​n​t​h​s
+	 */
+	agreementReviewHalfYearly: string
+	/**
+	 * E​v​e​r​y​ ​y​e​a​r
+	 */
+	agreementReviewYearly: string
+	/**
+	 * N​e​x​t​ ​r​e​v​i​e​w​:​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 */
+	agreementReviewNext: RequiredParams<'date'>
+	/**
+	 * L​a​s​t​ ​r​e​v​i​e​w​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	agreementReviewLast: RequiredParams<'date' | 'name'>
+	/**
+	 * T​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​ ​i​s​ ​d​u​e​ ​f​o​r​ ​r​e​v​i​e​w​.
+	 */
+	agreementReviewDue: string
+	/**
+	 * M​a​r​k​ ​a​s​ ​r​e​v​i​e​w​e​d
+	 */
+	agreementReviewDone: string
+	/**
+	 * M​a​r​k​e​d​ ​t​h​e​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​ ​a​s​ ​r​e​v​i​e​w​e​d​.
+	 */
+	agreementReviewed: string
+	/**
+	 * P​r​o​m​p​t​ ​f​o​r​ ​a​ ​r​e​v​i​e​w​ ​a​t​ ​t​h​e​ ​s​t​a​r​t​ ​o​f​ ​a​ ​r​e​t​r​o
+	 */
+	agreementRetroPrompt: string
+	/**
+	 * T​h​e​ ​t​e​a​m​'​s​ ​r​e​t​r​o​s​ ​l​i​n​k​ ​t​o​ ​t​h​e​ ​a​g​r​e​e​m​e​n​t​ ​o​n​c​e​ ​a​ ​r​e​v​i​e​w​ ​i​s​ ​d​u​e​,​ ​o​r​ ​e​v​e​r​y​ ​t​i​m​e​ ​w​h​e​n​ ​i​t​ ​i​s​ ​n​e​v​e​r​ ​d​u​e​.
+	 */
+	agreementRetroPromptHelp: string
+	/**
+	 * S​a​v​e​d​ ​t​h​e​ ​r​e​v​i​e​w​ ​s​e​t​t​i​n​g​s​.
+	 */
+	agreementSettingsSaved: string
+	/**
+	 * H​i​s​t​o​r​y
+	 */
+	agreementHistory: string
+	/**
+	 * S​h​o​w​ ​h​i​s​t​o​r​y
+	 */
+	agreementHistoryShow: string
+	/**
+	 * H​i​d​e​ ​h​i​s​t​o​r​y
+	 */
+	agreementHistoryHide: string
+	/**
+	 * S​h​o​w​ ​o​l​d​e​r​ ​v​e​r​s​i​o​n​s
+	 */
+	agreementHistoryMore: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​h​i​s​t​o​r​y​.
+	 */
+	agreementHistoryError: string
+	/**
+	 * A​d​d​e​d
+	 */
+	agreementAdded: string
+	/**
+	 * C​h​a​n​g​e​d
+	 */
+	agreementChangedLabel: string
+	/**
+	 * R​e​m​o​v​e​d
+	 */
+	agreementRemoved: string
+	/**
+	 * P​u​t​ ​i​n​ ​a​n​o​t​h​e​r​ ​o​r​d​e​r
+	 */
+	agreementReordered: string
+	/**
+	 * O​p​e​n​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementOpen: string
+	/**
+	 * R​e​a​d​ ​a​n​d​ ​a​c​k​n​o​w​l​e​d​g​e
+	 */
+	agreementReadAcknowledge: string
+	/**
+	 * C​r​e​a​t​e​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementCreate: string
+	/**
+	 * a​n​d​ ​{​c​o​u​n​t​}​ ​m​o​r​e
+	 * @param {number} count
+	 */
+	agreementMore: RequiredParams<'count'>
+	/**
+	 * R​e​v​i​e​w​ ​y​o​u​r​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t
+	 */
+	agreementRetroTitle: string
+	/**
+	 * D​o​e​s​ ​i​t​ ​s​t​i​l​l​ ​d​e​s​c​r​i​b​e​ ​h​o​w​ ​t​h​e​ ​t​e​a​m​ ​w​o​r​k​s​?
+	 */
+	agreementRetroText: string
+	/**
+	 * O​p​e​n​ ​t​h​e​ ​a​g​r​e​e​m​e​n​t​ ​i​n​ ​a​ ​n​e​w​ ​t​a​b
+	 */
+	agreementRetroOpen: string
+	/**
+	 * P​l​e​a​s​e​ ​r​e​a​d​ ​a​n​d​ ​a​c​k​n​o​w​l​e​d​g​e​ ​y​o​u​r​ ​t​e​a​m​'​s​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t
+	 */
+	notificationAgreementAcknowledge: string
+	/**
+	 * Y​o​u​r​ ​t​e​a​m​'​s​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​ ​i​s​ ​d​u​e​ ​f​o​r​ ​r​e​v​i​e​w
+	 */
+	notificationAgreementReviewDue: string
+	/**
+	 * M​e​e​t​i​n​g​s​ ​s​t​a​r​t​ ​a​n​d​ ​e​n​d​ ​o​n​ ​t​i​m​e
+	 */
+	agreementStarterMeetingsTitle: string
+	/**
+	 * E​v​e​r​y​ ​m​e​e​t​i​n​g​ ​h​a​s​ ​a​n​ ​a​g​e​n​d​a​.​ ​S​a​y​ ​s​o​ ​b​e​f​o​r​e​h​a​n​d​ ​i​f​ ​y​o​u​ ​w​i​l​l​ ​b​e​ ​l​a​t​e​ ​o​r​ ​c​a​n​n​o​t​ ​j​o​i​n​.
+	 */
+	agreementStarterMeetingsText: string
+	/**
+	 * W​e​ ​k​e​e​p​ ​c​o​r​e​ ​h​o​u​r​s
+	 */
+	agreementStarterHoursTitle: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​i​s​ ​r​e​a​c​h​a​b​l​e​ ​b​e​t​w​e​e​n​ ​1​0​:​0​0​ ​a​n​d​ ​1​5​:​0​0​.​ ​M​e​e​t​i​n​g​s​ ​a​r​e​ ​h​e​l​d​ ​t​h​e​n​,​ ​a​n​d​ ​t​h​e​ ​r​e​s​t​ ​o​f​ ​t​h​e​ ​d​a​y​ ​i​s​ ​f​o​r​ ​f​o​c​u​s​e​d​ ​w​o​r​k​.
+	 */
+	agreementStarterHoursText: string
+	/**
+	 * W​e​ ​t​a​l​k​ ​i​n​ ​t​h​e​ ​o​p​e​n
+	 */
+	agreementStarterMessagesTitle: string
+	/**
+	 * Q​u​e​s​t​i​o​n​s​ ​g​o​ ​t​o​ ​t​h​e​ ​t​e​a​m​ ​c​h​a​n​n​e​l​ ​r​a​t​h​e​r​ ​t​h​a​n​ ​p​r​i​v​a​t​e​ ​m​e​s​s​a​g​e​s​.​ ​W​e​ ​a​n​s​w​e​r​ ​w​i​t​h​i​n​ ​h​a​l​f​ ​a​ ​d​a​y​.
+	 */
+	agreementStarterMessagesText: string
+	/**
+	 * W​e​ ​r​e​v​i​e​w​ ​w​i​t​h​i​n​ ​o​n​e​ ​w​o​r​k​i​n​g​ ​d​a​y
+	 */
+	agreementStarterReviewsTitle: string
+	/**
+	 * R​e​v​i​e​w​i​n​g​ ​c​o​m​e​s​ ​b​e​f​o​r​e​ ​s​t​a​r​t​i​n​g​ ​s​o​m​e​t​h​i​n​g​ ​n​e​w​.​ ​W​e​ ​c​o​m​m​e​n​t​ ​o​n​ ​t​h​e​ ​w​o​r​k​,​ ​n​o​t​ ​t​h​e​ ​p​e​r​s​o​n​,​ ​a​n​d​ ​c​h​a​n​g​e​s​ ​a​r​e​ ​k​e​p​t​ ​s​m​a​l​l​.
+	 */
+	agreementStarterReviewsText: string
+	/**
+	 * W​e​ ​s​t​a​r​t​ ​o​n​l​y​ ​w​h​a​t​ ​i​s​ ​r​e​a​d​y
+	 */
+	agreementStarterReadyTitle: string
+	/**
+	 * A​ ​s​t​o​r​y​ ​i​s​ ​r​e​a​d​y​ ​w​h​e​n​ ​w​e​ ​k​n​o​w​ ​w​h​y​ ​i​t​ ​m​a​t​t​e​r​s​,​ ​h​o​w​ ​t​o​ ​t​e​l​l​ ​t​h​a​t​ ​i​t​ ​i​s​ ​d​o​n​e​,​ ​a​n​d​ ​t​h​e​ ​t​e​a​m​ ​h​a​s​ ​e​s​t​i​m​a​t​e​d​ ​i​t​.
+	 */
+	agreementStarterReadyText: string
+	/**
+	 * W​e​ ​d​i​s​a​g​r​e​e​ ​o​p​e​n​l​y​,​ ​t​h​e​n​ ​c​o​m​m​i​t
+	 */
+	agreementStarterDisagreeTitle: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​i​s​ ​h​e​a​r​d​ ​b​e​f​o​r​e​ ​w​e​ ​d​e​c​i​d​e​.​ ​O​n​c​e​ ​d​e​c​i​d​e​d​,​ ​w​e​ ​a​l​l​ ​s​u​p​p​o​r​t​ ​i​t​ ​a​n​d​ ​w​r​i​t​e​ ​d​o​w​n​ ​w​h​y​.​ ​N​e​w​ ​f​a​c​t​s​ ​c​a​n​ ​r​e​o​p​e​n​ ​i​t​.
+	 */
+	agreementStarterDisagreeText: string
 }
 
 export type TranslationFunctions = {
@@ -36602,6 +36952,342 @@ export type TranslationFunctions = {
 	 * You own this page, so someone else has to approve it.
 	 */
 	wikiApprovalOwnPage: () => LocalizedString
+	/**
+	 * Working Agreement
+	 */
+	workingAgreement: () => LocalizedString
+	/**
+	 * How the team agreed to work together. Everyone on the team can change it, and each change asks the team to acknowledge it again.
+	 */
+	agreementIntro: () => LocalizedString
+	/**
+	 * What we agreed
+	 */
+	agreementHeading: () => LocalizedString
+	/**
+	 * The team has no working agreement yet.
+	 */
+	agreementEmpty: () => LocalizedString
+	/**
+	 * Start from a set of common agreements and make them your own, or write your own from scratch.
+	 */
+	agreementEmptyHelp: () => LocalizedString
+	/**
+	 * Use the starter set
+	 */
+	agreementStartSet: () => LocalizedString
+	/**
+	 * Start from scratch
+	 */
+	agreementStartScratch: () => LocalizedString
+	/**
+	 * Edit agreement
+	 */
+	agreementEdit: () => LocalizedString
+	/**
+	 * Add an agreement
+	 */
+	agreementAdd: () => LocalizedString
+	/**
+	 * Agreement {number}
+	 */
+	agreementNumber: (arg: { number: number }) => LocalizedString
+	/**
+	 * Title
+	 */
+	agreementTitleLabel: () => LocalizedString
+	/**
+	 * Text
+	 */
+	agreementTextLabel: () => LocalizedString
+	/**
+	 * Category
+	 */
+	agreementCategoryLabel: () => LocalizedString
+	/**
+	 * Move agreement {number} up
+	 */
+	agreementMoveUp: (arg: { number: number }) => LocalizedString
+	/**
+	 * Move agreement {number} down
+	 */
+	agreementMoveDown: (arg: { number: number }) => LocalizedString
+	/**
+	 * Remove agreement {number}
+	 */
+	agreementRemove: (arg: { number: number }) => LocalizedString
+	/**
+	 * What changed and why (optional)
+	 */
+	agreementNote: () => LocalizedString
+	/**
+	 * Saving a change asks everyone on the team to acknowledge the agreement.
+	 */
+	agreementSaveHelp: () => LocalizedString
+	/**
+	 * Saved the working agreement.
+	 */
+	agreementSaved: () => LocalizedString
+	/**
+	 * Couldn't save the working agreement.
+	 */
+	agreementSaveError: () => LocalizedString
+	/**
+	 * Couldn't load the working agreement.
+	 */
+	agreementLoadError: () => LocalizedString
+	/**
+	 * Someone else changed the agreement since you opened it. Copy what you want to keep, then cancel to see their version.
+	 */
+	agreementConflict: () => LocalizedString
+	/**
+	 * The agreement has changed. Please read the new version.
+	 */
+	agreementChanged: () => LocalizedString
+	/**
+	 * Meetings
+	 */
+	agreementCategoryMeetings: () => LocalizedString
+	/**
+	 * Communication
+	 */
+	agreementCategoryCommunication: () => LocalizedString
+	/**
+	 * How we work
+	 */
+	agreementCategoryWork: () => LocalizedString
+	/**
+	 * Quality
+	 */
+	agreementCategoryQuality: () => LocalizedString
+	/**
+	 * Decisions
+	 */
+	agreementCategoryDecisions: () => LocalizedString
+	/**
+	 * Other
+	 */
+	agreementCategoryOther: () => LocalizedString
+	/**
+	 * Version {version}, by {name} on {date}
+	 */
+	agreementVersionBy: (arg: { date: unknown, name: unknown, version: number }) => LocalizedString
+	/**
+	 * Acknowledgements
+	 */
+	agreementAcknowledgements: () => LocalizedString
+	/**
+	 * {count} of {total} acknowledged
+	 */
+	agreementAcknowledgedCount: (arg: { count: number, total: number }) => LocalizedString
+	/**
+	 * Please read the agreement and acknowledge it.
+	 */
+	agreementAsked: () => LocalizedString
+	/**
+	 * The agreement changed since you acknowledged it. Please read it again.
+	 */
+	agreementAskedAgain: () => LocalizedString
+	/**
+	 * I acknowledge this agreement
+	 */
+	agreementAcknowledge: () => LocalizedString
+	/**
+	 * You acknowledged the working agreement.
+	 */
+	agreementAcknowledged: () => LocalizedString
+	/**
+	 * Couldn't acknowledge the working agreement.
+	 */
+	agreementAcknowledgeError: () => LocalizedString
+	/**
+	 * Acknowledged {date}
+	 */
+	agreementAcknowledgedOn: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Not yet
+	 */
+	agreementWaiting: () => LocalizedString
+	/**
+	 * Review
+	 */
+	agreementReview: () => LocalizedString
+	/**
+	 * Review the agreement
+	 */
+	agreementReviewCadence: () => LocalizedString
+	/**
+	 * Never
+	 */
+	agreementReviewNever: () => LocalizedString
+	/**
+	 * Every month
+	 */
+	agreementReviewMonthly: () => LocalizedString
+	/**
+	 * Every quarter
+	 */
+	agreementReviewQuarterly: () => LocalizedString
+	/**
+	 * Every six months
+	 */
+	agreementReviewHalfYearly: () => LocalizedString
+	/**
+	 * Every year
+	 */
+	agreementReviewYearly: () => LocalizedString
+	/**
+	 * Next review: {date}
+	 */
+	agreementReviewNext: (arg: { date: unknown }) => LocalizedString
+	/**
+	 * Last reviewed by {name} on {date}
+	 */
+	agreementReviewLast: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * The working agreement is due for review.
+	 */
+	agreementReviewDue: () => LocalizedString
+	/**
+	 * Mark as reviewed
+	 */
+	agreementReviewDone: () => LocalizedString
+	/**
+	 * Marked the working agreement as reviewed.
+	 */
+	agreementReviewed: () => LocalizedString
+	/**
+	 * Prompt for a review at the start of a retro
+	 */
+	agreementRetroPrompt: () => LocalizedString
+	/**
+	 * The team's retros link to the agreement once a review is due, or every time when it is never due.
+	 */
+	agreementRetroPromptHelp: () => LocalizedString
+	/**
+	 * Saved the review settings.
+	 */
+	agreementSettingsSaved: () => LocalizedString
+	/**
+	 * History
+	 */
+	agreementHistory: () => LocalizedString
+	/**
+	 * Show history
+	 */
+	agreementHistoryShow: () => LocalizedString
+	/**
+	 * Hide history
+	 */
+	agreementHistoryHide: () => LocalizedString
+	/**
+	 * Show older versions
+	 */
+	agreementHistoryMore: () => LocalizedString
+	/**
+	 * Couldn't load the history.
+	 */
+	agreementHistoryError: () => LocalizedString
+	/**
+	 * Added
+	 */
+	agreementAdded: () => LocalizedString
+	/**
+	 * Changed
+	 */
+	agreementChangedLabel: () => LocalizedString
+	/**
+	 * Removed
+	 */
+	agreementRemoved: () => LocalizedString
+	/**
+	 * Put in another order
+	 */
+	agreementReordered: () => LocalizedString
+	/**
+	 * Open agreement
+	 */
+	agreementOpen: () => LocalizedString
+	/**
+	 * Read and acknowledge
+	 */
+	agreementReadAcknowledge: () => LocalizedString
+	/**
+	 * Create agreement
+	 */
+	agreementCreate: () => LocalizedString
+	/**
+	 * and {count} more
+	 */
+	agreementMore: (arg: { count: number }) => LocalizedString
+	/**
+	 * Review your working agreement
+	 */
+	agreementRetroTitle: () => LocalizedString
+	/**
+	 * Does it still describe how the team works?
+	 */
+	agreementRetroText: () => LocalizedString
+	/**
+	 * Open the agreement in a new tab
+	 */
+	agreementRetroOpen: () => LocalizedString
+	/**
+	 * Please read and acknowledge your team's working agreement
+	 */
+	notificationAgreementAcknowledge: () => LocalizedString
+	/**
+	 * Your team's working agreement is due for review
+	 */
+	notificationAgreementReviewDue: () => LocalizedString
+	/**
+	 * Meetings start and end on time
+	 */
+	agreementStarterMeetingsTitle: () => LocalizedString
+	/**
+	 * Every meeting has an agenda. Say so beforehand if you will be late or cannot join.
+	 */
+	agreementStarterMeetingsText: () => LocalizedString
+	/**
+	 * We keep core hours
+	 */
+	agreementStarterHoursTitle: () => LocalizedString
+	/**
+	 * Everyone is reachable between 10:00 and 15:00. Meetings are held then, and the rest of the day is for focused work.
+	 */
+	agreementStarterHoursText: () => LocalizedString
+	/**
+	 * We talk in the open
+	 */
+	agreementStarterMessagesTitle: () => LocalizedString
+	/**
+	 * Questions go to the team channel rather than private messages. We answer within half a day.
+	 */
+	agreementStarterMessagesText: () => LocalizedString
+	/**
+	 * We review within one working day
+	 */
+	agreementStarterReviewsTitle: () => LocalizedString
+	/**
+	 * Reviewing comes before starting something new. We comment on the work, not the person, and changes are kept small.
+	 */
+	agreementStarterReviewsText: () => LocalizedString
+	/**
+	 * We start only what is ready
+	 */
+	agreementStarterReadyTitle: () => LocalizedString
+	/**
+	 * A story is ready when we know why it matters, how to tell that it is done, and the team has estimated it.
+	 */
+	agreementStarterReadyText: () => LocalizedString
+	/**
+	 * We disagree openly, then commit
+	 */
+	agreementStarterDisagreeTitle: () => LocalizedString
+	/**
+	 * Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.
+	 */
+	agreementStarterDisagreeText: () => LocalizedString
 }
 
 export type Formatters = {}

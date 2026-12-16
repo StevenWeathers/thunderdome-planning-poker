@@ -170,7 +170,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketNew,
 		thunderdome.NotificationTypeSupportTicketAssigned,
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
-		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
+		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
 		thunderdome.WikiNotificationTypes, thunderdome.WikiQuestionNotificationTypes,
 	)
 	if err != nil {

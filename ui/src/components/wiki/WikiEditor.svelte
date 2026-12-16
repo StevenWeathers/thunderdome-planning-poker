@@ -24,7 +24,7 @@
     /** who can be mentioned by typing @ in rich text */
     people?: { id: string; name: string }[];
     /** the pages that can be linked to by typing [[ in rich text */
-    pageLinks?: { id: string; title: string; url: string }[];
+    pageLinks?: { id: string; title: string; url: string; linkOnly?: boolean }[];
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
     onBusy?: (busy: boolean) => void;

@@ -265,6 +265,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if slices.Contains(thunderdome.CheckinNotificationTypes, n.Type) {
 		return s.sendCheckinNotification(n)
 	}
+	if slices.Contains(thunderdome.AgreementNotificationTypes, n.Type) {
+		return s.sendAgreementNotification(n)
+	}
 	if slices.Contains(thunderdome.RetroNotificationTypes, n.Type) {
 		return s.sendRetroNotification(n)
 	}
@@ -429,19 +432,22 @@ func checkinEmailSummary(n thunderdome.QueuedItemEmail) string {
 	return actor + " mentioned you in a team check-in comment."
 }
 
+// noticeTeamPath is where the team a notification is about is in the app, relative to its address
+func noticeTeamPath(n thunderdome.QueuedItemEmail) string {
+	switch {
+	case n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
+		return "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.CheckinTeamID
+	case n.OwnerOrgID != "":
+		return "organization/" + n.OwnerOrgID + "/team/" + n.CheckinTeamID
+	default:
+		return "team/" + n.CheckinTeamID
+	}
+}
+
 // checkinPath is where the team's check-ins are in the app, relative to its address, on the day of the check-in the
 // comment is on with its comments open when they are known
 func checkinPath(n thunderdome.QueuedItemEmail) string {
-	var path string
-	switch {
-	case n.OwnerOrgID != "" && n.OwnerDepartmentID != "":
-		path = "organization/" + n.OwnerOrgID + "/department/" + n.OwnerDepartmentID + "/team/" + n.CheckinTeamID +
-			"/checkin"
-	case n.OwnerOrgID != "":
-		path = "organization/" + n.OwnerOrgID + "/team/" + n.CheckinTeamID + "/checkin"
-	default:
-		path = "team/" + n.CheckinTeamID + "/checkin"
-	}
+	path := noticeTeamPath(n) + "/checkin"
 	if n.CheckinID == "" || n.CheckinDate == "" {
 		return path
 	}

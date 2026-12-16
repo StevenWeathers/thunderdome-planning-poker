@@ -28,6 +28,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/cookie"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/agreementreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/admin"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/alert"
@@ -488,6 +489,7 @@ func serve(embedUseOS bool) {
 		UserTitleDataSvc:           organizationService,
 		DirectoryDataSvc:           teamService,
 		DigestDataSvc:              teamService,
+		AgreementDataSvc:           teamService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},
@@ -616,6 +618,9 @@ func serve(embedUseOS bool) {
 	if c.Feature.Wiki {
 		go (&wikireview.Runner{Store: wikiService, Logger: logger}).Run(context.Background())
 	}
+
+	// asks team members to acknowledge their working agreement, and tells them when it is due for review
+	go (&agreementreminder.Runner{Store: teamService, Logger: logger}).Run(context.Background())
 
 	// archives the work of projects that asked for it once it has been done for a while
 	go (&itemautomation.Runner{Store: workItemDataSvc, Logger: logger}).Run(context.Background())

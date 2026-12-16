@@ -2570,6 +2570,73 @@ definitions:
     - fullName
     - inquiry
     type: object
+  http.teamAgreementAcknowledgeRequestBody:
+    properties:
+      version:
+        description: Version is the one that was read
+        minimum: 1
+        type: integer
+    required:
+    - version
+    type: object
+  http.teamAgreementItemRequest:
+    properties:
+      category:
+        enum:
+        - meetings
+        - communication
+        - work
+        - quality
+        - decisions
+        - other
+        type: string
+      id:
+        description: ID is that of an agreement already there, left out for a new
+          one
+        type: string
+      text:
+        maxLength: 2000
+        type: string
+      title:
+        maxLength: 200
+        type: string
+    required:
+    - title
+    type: object
+  http.teamAgreementRequestBody:
+    properties:
+      items:
+        description: Items are all the agreements, in order. Those left out are removed.
+        items:
+          $ref: '#/definitions/http.teamAgreementItemRequest'
+        maxItems: 50
+        type: array
+      note:
+        description: Note says why it was changed
+        maxLength: 500
+        type: string
+      version:
+        description: Version is the one that was changed, 0 for a team's first
+        minimum: 0
+        type: integer
+    type: object
+  http.teamAgreementSettingsRequestBody:
+    properties:
+      retroPrompt:
+        description: RetroPrompt is whether the team's retros open with a prompt to
+          review the agreement
+        type: boolean
+      reviewMonths:
+        description: ReviewMonths is how many months there are between reviews, 0
+          for none
+        enum:
+        - 0
+        - 1
+        - 3
+        - 6
+        - 12
+        type: integer
+    type: object
   http.teamCheckinTimezoneRequestBody:
     properties:
       timeZone:
@@ -3239,6 +3306,79 @@ definitions:
         type: string
       userId:
         type: string
+    type: object
+  thunderdome.AgreementChange:
+    properties:
+      before:
+        allOf:
+        - $ref: '#/definitions/thunderdome.AgreementItem'
+        description: Before is what it was, when it changed
+      item:
+        allOf:
+        - $ref: '#/definitions/thunderdome.AgreementItem'
+        description: Item is the agreement as the version has it, or as it was when
+          it was removed
+      kind:
+        type: string
+    type: object
+  thunderdome.AgreementItem:
+    properties:
+      category:
+        type: string
+      id:
+        description: ID stays the same from version to version, which tells what changed
+        type: string
+      text:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.AgreementMember:
+    properties:
+      acknowledged:
+        description: Acknowledged is whether they acknowledged the version in force,
+          AcknowledgedAt when they last did any
+        type: boolean
+      acknowledgedAt:
+        type: string
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
+    type: object
+  thunderdome.AgreementPerson:
+    properties:
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
+    type: object
+  thunderdome.AgreementVersion:
+    properties:
+      changes:
+        items:
+          $ref: '#/definitions/thunderdome.AgreementChange'
+        type: array
+      createdAt:
+        type: string
+      createdBy:
+        $ref: '#/definitions/thunderdome.AgreementPerson'
+      note:
+        type: string
+      version:
+        type: integer
     type: object
   thunderdome.Alert:
     properties:
@@ -8408,6 +8548,48 @@ definitions:
         type: boolean
       updatedDate:
         type: string
+    type: object
+  thunderdome.TeamAgreement:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.AgreementItem'
+        type: array
+      lastReviewedAt:
+        type: string
+      lastReviewedBy:
+        $ref: '#/definitions/thunderdome.AgreementPerson'
+      members:
+        description: Members are those asked to acknowledge it, which viewers aren't
+        items:
+          $ref: '#/definitions/thunderdome.AgreementMember'
+        type: array
+      nextReviewOn:
+        description: NextReviewOn is the day the next review is due, YYYY-MM-DD and
+          empty when none is
+        type: string
+      retroPrompt:
+        description: RetroPrompt is whether the team's retros open with a prompt to
+          review the agreement
+        type: boolean
+      reviewDue:
+        type: boolean
+      reviewMonths:
+        description: ReviewMonths is how many months there are between reviews, 0
+          for none
+        type: integer
+      teamId:
+        type: string
+      updatedAt:
+        type: string
+      updatedBy:
+        allOf:
+        - $ref: '#/definitions/thunderdome.AgreementPerson'
+        description: UpdatedBy made this version. It is empty when their account is
+          gone.
+      version:
+        description: Version is 0 until the team has an agreement
+        type: integer
     type: object
   thunderdome.TeamCheckin:
     properties:
@@ -61019,6 +61201,283 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Team
+      tags:
+      - team
+  /teams/{teamId}/agreement:
+    get:
+      description: Gets a team's working agreement, who acknowledged it and when it
+        is next reviewed. Its version is 0 when the team has none yet.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TeamAgreement'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Working Agreement
+      tags:
+      - team
+    put:
+      consumes:
+      - application/json
+      description: Makes a new version of a team's working agreement, which the members
+        are asked to acknowledge. Any member who isn't a viewer can. Saving what is
+        already there makes no version.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: all of the agreements, and the version they were changed from
+        in: body
+        name: agreement
+        required: true
+        schema:
+          $ref: '#/definitions/http.teamAgreementRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TeamAgreement'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: someone else changed it since
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Team Working Agreement
+      tags:
+      - team
+  /teams/{teamId}/agreement/acknowledge:
+    post:
+      consumes:
+      - application/json
+      description: Keeps that the current user acknowledged the version in force of
+        their team's working agreement
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the version that was read
+        in: body
+        name: version
+        required: true
+        schema:
+          $ref: '#/definitions/http.teamAgreementAcknowledgeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TeamAgreement'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: it changed since it was read
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Acknowledge Team Working Agreement
+      tags:
+      - team
+  /teams/{teamId}/agreement/review:
+    post:
+      description: Keeps that the team reviewed its working agreement today, which
+        sets when the next review is due
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TeamAgreement'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Review Team Working Agreement
+      tags:
+      - team
+  /teams/{teamId}/agreement/settings:
+    put:
+      consumes:
+      - application/json
+      description: Sets how often a team's working agreement is reviewed and whether
+        its retros prompt for it, for team admins
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.teamAgreementSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TeamAgreement'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Team Working Agreement Settings
+      tags:
+      - team
+  /teams/{teamId}/agreement/versions:
+    get:
+      description: Gets the versions of a team's working agreement, latest first,
+        with who made each and what it changed
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: Max number of results to return, up to 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from, should be multiplied by limit
+          or 0
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.AgreementVersion'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Working Agreement History
       tags:
       - team
   /teams/{teamId}/availability:
