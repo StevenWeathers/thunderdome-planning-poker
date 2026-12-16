@@ -7,8 +7,10 @@ import (
 	"regexp"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
 )
 
 const (
@@ -64,6 +66,46 @@ type Hub struct {
 	redactor                  func(roomID string, userID string, data []byte) []byte
 	eventGuard                func(ctx context.Context, roomID string, userID string, eventType string) error
 	claims                    *Claims
+	bus                       Bus
+	nodeID                    string
+	// unsubscribe by room, for the rooms with connections here. Only Run may use it.
+	unsubscribe map[string]func()
+}
+
+// SetBus makes the hub share its rooms with other nodes through the bus, in place of the in-process one it starts with.
+// Call it before connections are accepted.
+func (h *Hub) SetBus(bus Bus) {
+	h.bus = bus
+}
+
+// subscribeRoom starts passing the room's envelopes from other nodes to its connections. Only Run may call it.
+func (h *Hub) subscribeRoom(roomID string) {
+	if _, ok := h.unsubscribe[roomID]; ok {
+		return
+	}
+	unsubscribe, err := h.bus.Subscribe(h.config.Namespace, roomID, func(e Envelope) {
+		if e.Origin == h.nodeID || e.Kind != KindBroadcast {
+			return
+		}
+		h.broadcast <- Message{Data: e.Data, Room: roomID}
+	})
+	if err != nil {
+		h.logger.Error("subscribe room error", zap.Error(err), zap.String("room_id", roomID))
+		return
+	}
+	h.unsubscribe[roomID] = unsubscribe
+}
+
+// dropRoom removes the room once nobody is connected to it. Only Run may call it.
+func (h *Hub) dropRoom(roomID string) {
+	if len(h.rooms[roomID]) > 0 {
+		return
+	}
+	delete(h.rooms, roomID)
+	if unsubscribe, ok := h.unsubscribe[roomID]; ok {
+		unsubscribe()
+		delete(h.unsubscribe, roomID)
+	}
 }
 
 // RequireParticipant makes every event, from a socket or the API, depend on the user being allowed to take part in
@@ -119,6 +161,9 @@ func NewHub(
 		confirmFacilitator:        confirmFacilitator,
 		retreatUser:               retreatUser,
 		claims:                    NewClaims(),
+		bus:                       NewMemoryBus(),
+		nodeID:                    uuid.NewString(),
+		unsubscribe:               make(map[string]func()),
 	}
 }
 
@@ -137,6 +182,7 @@ func (h *Hub) Run() {
 				h.rooms[sub.RoomID] = make(map[Connection]string)
 			}
 			h.rooms[sub.RoomID][sub.Conn] = sub.UserID
+			h.subscribeRoom(sub.RoomID)
 
 			// queued here, so these follow what the connection is sent before its write pump starts
 			if sub.Watcher != nil {
@@ -153,9 +199,7 @@ func (h *Hub) Run() {
 				if _, ok := h.rooms[sub.RoomID][sub.Conn]; ok {
 					delete(h.rooms[sub.RoomID], sub.Conn)
 					sub.Conn.Close()
-					if len(h.rooms[sub.RoomID]) == 0 {
-						delete(h.rooms, sub.RoomID)
-					}
+					h.dropRoom(sub.RoomID)
 				}
 			}
 			// the connection may already be gone when it was disconnected or couldn't keep up
@@ -196,9 +240,7 @@ func (h *Hub) Run() {
 						delete(h.rooms[m.roomID], conn)
 					}
 				}
-				if len(h.rooms[m.roomID]) == 0 {
-					delete(h.rooms, m.roomID)
-				}
+				h.dropRoom(m.roomID)
 			}
 
 		case req := <-h.roomExists:
@@ -227,9 +269,7 @@ func (h *Hub) send(roomID string, data []byte) {
 		default:
 			close(conn.Send())
 			delete(connections, conn)
-			if len(connections) == 0 {
-				delete(h.rooms, roomID)
-			}
+			h.dropRoom(roomID)
 		}
 	}
 }
@@ -266,9 +306,20 @@ func (h *Hub) Unregister(sub Subscription) {
 	h.unregister <- sub
 }
 
-// Broadcast sends a message to all connections in the room.
+// Broadcast sends a message to all connections in the room, and through the bus to those on other nodes.
 func (h *Hub) Broadcast(msg Message) {
 	h.broadcast <- msg
+
+	err := h.bus.Publish(context.Background(), Envelope{
+		Kind:      KindBroadcast,
+		Namespace: h.config.Namespace,
+		Room:      msg.Room,
+		Origin:    h.nodeID,
+		Data:      msg.Data,
+	})
+	if err != nil {
+		h.logger.Error("publish room event error", zap.Error(err), zap.String("room_id", msg.Room))
+	}
 }
 
 // sendEventError tells the sender of an event the hub's handler refused it. The code is only passed on when it is
