@@ -23,6 +23,7 @@ import {
   UNDO_COMMAND,
   COMMAND_PRIORITY_HIGH,
   COMMAND_PRIORITY_LOW,
+  PASTE_COMMAND,
   KEY_ARROW_DOWN_COMMAND,
   KEY_ARROW_UP_COMMAND,
   KEY_ENTER_COMMAND,
@@ -182,6 +183,8 @@ interface Options {
   onState: (state: RichTextState) => void;
   /** offered the files pasted or dropped into the editor, returns whether it took any */
   onFiles?: (files: File[]) => boolean;
+  /** offered a link pasted into a paragraph of its own that is empty, returns whether to make it an embed */
+  onPasteLink?: (link: string) => boolean;
   /** receives what follows an @ at the cursor, null when there is none */
   onMention?: (query: string | null) => void;
   /** receives what follows a / at the cursor, null when there is none */
@@ -550,6 +553,7 @@ export function createRichTextEditor(
     onChange,
     onState,
     onFiles,
+    onPasteLink,
     onMention,
     onCommand,
     onPageLink,
@@ -616,6 +620,32 @@ export function createRichTextEditor(
   const unregisterFiles = editor.registerCommand(
     DRAG_DROP_PASTE,
     files => onFiles?.(files) ?? false,
+    COMMAND_PRIORITY_LOW,
+  );
+
+  // a link of a service that can be embedded, pasted where nothing else is written, is put in as the embed. Anywhere
+  // else it is pasted as the link it is.
+  const unregisterPasteLink = editor.registerCommand(
+    PASTE_COMMAND,
+    event => {
+      const link = (
+        typeof ClipboardEvent !== 'undefined' && event instanceof ClipboardEvent
+          ? (event.clipboardData?.getData('text/plain') ?? '')
+          : ''
+      ).trim();
+      const selection = $getSelection();
+      if (!link || !onPasteLink || !$isRangeSelection(selection) || !selection.isCollapsed()) {
+        return false;
+      }
+      const block = selection.anchor.getNode().getTopLevelElement();
+      if (!$isParagraphNode(block) || block.getTextContentSize() > 0 || !onPasteLink(link)) {
+        return false;
+      }
+      event.preventDefault();
+      $setCodeBlock('embed', link);
+
+      return true;
+    },
     COMMAND_PRIORITY_LOW,
   );
 
@@ -1015,6 +1045,7 @@ export function createRichTextEditor(
       unregister();
       unregisterShortcuts();
       unregisterFiles();
+      unregisterPasteLink();
       unregisterKeys.forEach(remove => remove());
       editor.dispose();
     },

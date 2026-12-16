@@ -65,15 +65,18 @@ type AppConfig struct {
 	FeatureProjectWebhooks       bool
 	FeatureWiki                  bool
 	FeatureWikiPublicLinks       bool
-	FeatureFeedbackPortal        bool
-	AttachmentMaxBytes           int64
-	RequireTeams                 bool
-	RepoURL                      string
-	SubscriptionsEnabled         bool
-	Subscription                 SubscriptionConfig
-	RetroDefaultTemplateID       string
-	WebsocketSubdomain           string
-	DefaultPointAverageRounding  string
+	// FeatureWikiEmbeds is whether pages may embed content of other services, WikiEmbedServices the ones allowed
+	FeatureWikiEmbeds           bool
+	WikiEmbedServices           []WikiEmbedService
+	FeatureFeedbackPortal       bool
+	AttachmentMaxBytes          int64
+	RequireTeams                bool
+	RepoURL                     string
+	SubscriptionsEnabled        bool
+	Subscription                SubscriptionConfig
+	RetroDefaultTemplateID      string
+	WebsocketSubdomain          string
+	DefaultPointAverageRounding string
 	// ItemEmailNotifications is whether work item notifications are emailed to those who want them
 	ItemEmailNotifications bool
 	// TeamDigests is whether teams can email digests of what happened in them, which needs email

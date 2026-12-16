@@ -3,6 +3,8 @@
   import RichText from '../../components/workitem/RichText.svelte';
   import PageContents from '../../components/wiki/PageContents.svelte';
   import { hasBlock, renderWikiBlocks } from '../../components/wiki/wikiBlocks';
+  import { embedFrames } from '../../components/wiki/embeds';
+  import type { WikiEmbed } from '../../types/wiki';
   import { COVER_COLORS } from '../../components/wiki/covers';
   import { appRoutes } from '../../config';
   import LL, { locale } from '../../i18n/i18n-svelte';
@@ -16,6 +18,8 @@
     icon: string;
     cover: string;
     bodyHtml: string;
+    /** where each embed of content from another service is shown from, those the instance allows */
+    embeds?: WikiEmbed[];
     updatedAt: string;
     /** the pages a link with sub pages covers, the page of the link first; empty for a link to one page */
     tree: { id: string; parentId: string | null; title: string; icon: string }[];
@@ -37,7 +41,13 @@
   // the blocks of the page laid out as it is shown, and put back with it
   $effect(() => {
     if (body && shared?.bodyHtml) {
-      return renderWikiBlocks(body);
+      const stopBlocks = renderWikiBlocks(body);
+      const stopFrames = embedFrames(body, shared.embeds ?? []);
+
+      return () => {
+        stopFrames();
+        stopBlocks();
+      };
     }
   });
 

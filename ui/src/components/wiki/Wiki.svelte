@@ -49,6 +49,7 @@
   import { linkItemKeys } from './itemLinks';
   import { showLinkStates } from './linkStates';
   import { embedWorkItems } from './workItemEmbeds';
+  import { embedFrames } from './embeds';
   import { blockReaders, hasBlock, renderWikiBlocks } from './wikiBlocks';
   import PageContents from './PageContents.svelte';
   import PageLook from './PageLook.svelte';
@@ -284,9 +285,11 @@
     // cards and tables of work items, read as the page is shown, and gone with it
     if (shownBody && page?.bodyHtml) {
       const stopEmbeds = embedWorkItems(shownBody, page.items ?? [], { apiPrefix, xfetch });
+      const stopFrames = embedFrames(shownBody, page.embeds ?? []);
 
       return () => {
         stopEmbeds();
+        stopFrames();
         stopBlocks?.();
       };
     }

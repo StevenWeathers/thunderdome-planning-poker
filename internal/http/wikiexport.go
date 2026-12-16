@@ -10,6 +10,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikiexport"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -23,12 +24,13 @@ func (s *Service) wikiExportMarkdown(ctx context.Context, wikiID string, pageID 
 	if err != nil {
 		return nil, "", err
 	}
+	// a frame isn't read in a file, so the link of an embed stands in its place
 	if page.Format == thunderdome.WikiFormatMarkdown {
-		return page, page.Markdown, nil
+		return page, embed.LinksInMarkdown(page.Markdown), nil
 	}
 	source, _, err := s.WikiDataSvc.ToMarkdown(page.BodyHTML)
 
-	return page, source, err
+	return page, embed.LinksInMarkdown(source), err
 }
 
 // handleWikiExport downloads a wiki, or a page and those below it, as a zip of Markdown files

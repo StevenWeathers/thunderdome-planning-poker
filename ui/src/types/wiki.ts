@@ -198,6 +198,8 @@ export type WikiPage = Omit<WikiPageSummary, 'verification'> & {
   items?: WikiLinkedItem[] | null;
   /** how each link to a page, work item, retro, storyboard or poker game reads to the reader */
   links?: WikiResolvedLink[] | null;
+  /** where each embed of content from another service is shown from, those the instance allows */
+  embeds?: WikiEmbed[] | null;
   /** set when the page is a decision record */
   decision?: WikiDecision | null;
   /** set when the page is a runbook */
@@ -480,3 +482,18 @@ export type WikiRunbookRow = {
   labels: string[];
   services: WikiRunbookService[];
 };
+
+/** a link of an allowed service a page embeds, with the address the server says it is shown from */
+export interface WikiEmbed {
+  service: string;
+  name: string;
+  url: string;
+  embedUrl: string;
+}
+
+/** a service the instance lets pages embed, with the names a link of it has */
+export interface WikiEmbedService {
+  Key: string;
+  Name: string;
+  Hosts: string[];
+}

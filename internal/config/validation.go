@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -57,6 +58,9 @@ func (c Config) Validate() []ValidationIssue {
 	}
 	if _, err := c.OrgSSOAllowedPrefixes(); err != nil {
 		issues = append(issues, ValidationIssue{Key: "auth.org_sso.allowed_private_networks", Message: err.Error()})
+	}
+	if _, err := c.WikiEmbedPolicy(); err != nil {
+		issues = append(issues, ValidationIssue{Key: "feature.wiki_embed_services", Message: err.Error()})
 	}
 
 	switch strings.ToLower(strings.TrimSpace(c.Auth.Method)) {
@@ -247,6 +251,16 @@ func (c Config) OrgSSOUnavailableReasons() []string {
 // the entries that parse, along with an error naming any that don't.
 func (c Config) OrgSSOAllowedPrefixes() ([]netip.Prefix, error) {
 	return parsePrefixes(c.Auth.OrgSSO.AllowedPrivateNetworks)
+}
+
+// WikiEmbedPolicy is what wiki pages may embed: nothing when wikis or embeds are off, otherwise the services
+// feature.wiki_embed_services names, or every known one when it names none
+func (c Config) WikiEmbedPolicy() (*embed.Policy, error) {
+	if !c.Feature.Wiki || !c.Feature.WikiEmbeds {
+		return &embed.Policy{}, nil
+	}
+
+	return embed.New(c.Feature.WikiEmbedServices)
 }
 
 // PasskeyEnabled reports whether login with a passkey is offered. It needs normal authentication, and is off when

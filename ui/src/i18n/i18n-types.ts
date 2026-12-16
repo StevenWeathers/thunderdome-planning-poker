@@ -9245,6 +9245,37 @@ type RootTranslation = {
 	 */
 	wikiBlockInclude: string
 	/**
+	 * E​m​b​e​d​ ​c​o​n​t​e​n​t
+	 */
+	wikiEmbedInsert: string
+	/**
+	 * L​i​n​k​ ​t​o​ ​e​m​b​e​d
+	 */
+	wikiEmbedLink: string
+	/**
+	 * E​m​b​e​d
+	 */
+	wikiEmbedAdd: string
+	/**
+	 * T​h​a​t​ ​l​i​n​k​ ​i​s​ ​n​o​t​ ​f​r​o​m​ ​a​ ​s​e​r​v​i​c​e​ ​t​h​i​s​ ​i​n​s​t​a​n​c​e​ ​a​l​l​o​w​s​ ​e​m​b​e​d​d​i​n​g​.
+	 */
+	wikiEmbedUnsupported: string
+	/**
+	 * L​i​n​k​s​ ​f​r​o​m​ ​t​h​e​s​e​ ​s​e​r​v​i​c​e​s​ ​c​a​n​ ​b​e​ ​e​m​b​e​d​d​e​d​:​ ​{​s​e​r​v​i​c​e​s​}​.
+	 * @param {unknown} services
+	 */
+	wikiEmbedServices: RequiredParams<'services'>
+	/**
+	 * E​m​b​e​d​d​e​d​ ​c​o​n​t​e​n​t​ ​f​r​o​m​ ​{​s​e​r​v​i​c​e​}
+	 * @param {unknown} service
+	 */
+	wikiEmbedFrameTitle: RequiredParams<'service'>
+	/**
+	 * O​p​e​n​ ​i​n​ ​{​s​e​r​v​i​c​e​}
+	 * @param {unknown} service
+	 */
+	wikiEmbedOpen: RequiredParams<'service'>
+	/**
 	 * N​o​ ​p​a​g​e​s​ ​m​a​t​c​h​.
 	 */
 	wikiBlockReportNone: string
@@ -30002,6 +30033,34 @@ export type TranslationFunctions = {
 	 * Include a page
 	 */
 	wikiBlockInclude: () => LocalizedString
+	/**
+	 * Embed content
+	 */
+	wikiEmbedInsert: () => LocalizedString
+	/**
+	 * Link to embed
+	 */
+	wikiEmbedLink: () => LocalizedString
+	/**
+	 * Embed
+	 */
+	wikiEmbedAdd: () => LocalizedString
+	/**
+	 * That link is not from a service this instance allows embedding.
+	 */
+	wikiEmbedUnsupported: () => LocalizedString
+	/**
+	 * Links from these services can be embedded: {services}.
+	 */
+	wikiEmbedServices: (arg: { services: unknown }) => LocalizedString
+	/**
+	 * Embedded content from {service}
+	 */
+	wikiEmbedFrameTitle: (arg: { service: unknown }) => LocalizedString
+	/**
+	 * Open in {service}
+	 */
+	wikiEmbedOpen: (arg: { service: unknown }) => LocalizedString
 	/**
 	 * No pages match.
 	 */

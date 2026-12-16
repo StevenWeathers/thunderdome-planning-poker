@@ -48,6 +48,8 @@ type SharedWikiPage struct {
 	// Tree is the page the link is to and the pages below it, in the order they are shown, for a link that covers sub
 	// pages. It is empty for one that doesn't.
 	Tree []*SharedWikiPageSummary `json:"tree"`
+	// Embeds say where each embed of content from another service is shown from, those the instance allows
+	Embeds []*WikiEmbed `json:"embeds"`
 	// RootID is the page the link is to
 	RootID string `json:"rootId"`
 	// WikiID and ProjectID say where the page's files are and what it belongs to, which readers aren't told

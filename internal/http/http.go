@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/unrolled/secure/cspbuilder"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/oauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 
@@ -75,23 +77,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		getWebsocketConnectSrc(a.Config.SecureProtocol, a.Config.WebsocketSubdomain, a.Config.AppDomain),
 	}
 
-	// Content Security Policy
-	cspBuilder := cspbuilder.Builder{
-		Directives: map[string][]string{
-			cspbuilder.DefaultSrc: {"'self'", fmt.Sprintf("*.%s", a.Config.AppDomain)},
-			//	@TODO	- remove inline styles in svelte components to improve security by using nonce
-			cspbuilder.StyleSrc:    {"'self'", "'unsafe-inline'", "https://fonts.googleapis.com"},
-			cspbuilder.ScriptSrc:   {"$NONCE"},
-			cspbuilder.FontSrc:     {"'self'", "https://fonts.gstatic.com"},
-			cspbuilder.ImgSrc:      {"data:", "*"},
-			cspbuilder.ConnectSrc:  connectSrcCsp,
-			cspbuilder.ManifestSrc: {"'self'"},
-			// the next three limit what injected HTML can do, default-src doesn't cover base-uri or form-action
-			cspbuilder.ObjectSrc:  {"'none'"},
-			cspbuilder.BaseURI:    {"'self'"},
-			cspbuilder.FormAction: {"'self'"},
-		},
-	}
+	policy := contentSecurityPolicy(a.Config.AppDomain, connectSrcCsp, a.Config.WikiEmbeds)
 
 	secureMiddleware := secure.New(secure.Options{
 		STSSeconds:            31536000,
@@ -101,7 +87,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		FrameDeny:             true,
 		ContentTypeNosniff:    true,
 		BrowserXssFilter:      true,
-		ContentSecurityPolicy: cspBuilder.MustBuild(),
+		ContentSecurityPolicy: policy,
 		ReferrerPolicy:        "strict-origin-when-cross-origin",
 	})
 
@@ -1010,6 +996,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// the wikis of organizations, departments and teams (on each of its paths), which don't need projects
 	if a.Config.FeatureWiki {
 		router.Handle("GET "+prefix+"/api/link-targets", a.userOnly(a.handleGetLinkTargets()))
+		router.Handle("GET "+prefix+"/api/wiki-embeds/resolve", a.userOnly(a.handleResolveWikiEmbed()))
 		router.Handle("GET "+prefix+"/api/users/{userId}/wiki-search",
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleSearchUserWikiPages()))))
 		// A shared page is read by anyone with its link, the token being the secret. Turning the setting off stops
@@ -1876,4 +1863,29 @@ func cspMiddleware(next http.Handler, secureMiddleware *secure.Secure, prefix st
 		// For all other requests, apply CSP
 		secureMiddleware.Handler(next).ServeHTTP(w, r)
 	})
+}
+
+// contentSecurityPolicy is what pages are served under. A frame loads only from the app or from the services the
+// instance lets pages embed, never from more.
+func contentSecurityPolicy(appDomain string, connectSrc []string, embeds *embed.Policy) string {
+	own := []string{"'self'", fmt.Sprintf("*.%s", appDomain)}
+	cspBuilder := cspbuilder.Builder{
+		Directives: map[string][]string{
+			cspbuilder.DefaultSrc: own,
+			cspbuilder.FrameSrc:   append(slices.Clone(own), embeds.FrameOrigins()...),
+			//	@TODO	- remove inline styles in svelte components to improve security by using nonce
+			cspbuilder.StyleSrc:    {"'self'", "'unsafe-inline'", "https://fonts.googleapis.com"},
+			cspbuilder.ScriptSrc:   {"$NONCE"},
+			cspbuilder.FontSrc:     {"'self'", "https://fonts.gstatic.com"},
+			cspbuilder.ImgSrc:      {"data:", "*"},
+			cspbuilder.ConnectSrc:  connectSrc,
+			cspbuilder.ManifestSrc: {"'self'"},
+			// the next three limit what injected HTML can do, default-src doesn't cover base-uri or form-action
+			cspbuilder.ObjectSrc:  {"'none'"},
+			cspbuilder.BaseURI:    {"'self'"},
+			cspbuilder.FormAction: {"'self'"},
+		},
+	}
+
+	return cspBuilder.MustBuild()
 }

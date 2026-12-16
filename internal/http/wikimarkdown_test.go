@@ -106,6 +106,10 @@ func TestWikiPageDownload(t *testing.T) {
 		{"a Markdown page is its source", thunderdome.WikiPage{
 			WikiPageSummary: thunderdome.WikiPageSummary{Title: "Plan"}, Format: "markdown", Markdown: "# as written\n"},
 			"Plan.md", "# as written\n"},
+		{"an embed is a link in the file", thunderdome.WikiPage{
+			WikiPageSummary: thunderdome.WikiPageSummary{Title: "Plan"}, Format: "markdown",
+			Markdown: "a\n\n```embed\nhttps://youtu.be/dQw4w9WgXcQ\n```\n"},
+			"Plan.md", "a\n\n[https://youtu.be/dQw4w9WgXcQ](https://youtu.be/dQw4w9WgXcQ)\n"},
 		{"a rich text page is converted", thunderdome.WikiPage{
 			WikiPageSummary: thunderdome.WikiPageSummary{Title: `A/B "test": résumé`}, Format: "rich"},
 			"A-B -test- résumé.md", "**converted**"},

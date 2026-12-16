@@ -165,6 +165,10 @@ type Feature struct {
 	Wiki bool `mapstructure:"wiki"`
 	// WikiPublicLinks lets admins give wiki pages links that anyone reads without signing in
 	WikiPublicLinks bool `mapstructure:"wiki_public_links"`
+	// WikiEmbeds lets wiki pages embed videos, designs and boards of the services WikiEmbedServices allows
+	WikiEmbeds bool `mapstructure:"wiki_embeds"`
+	// WikiEmbedServices are the services pages may embed, every one the app knows when none are named
+	WikiEmbedServices []string `mapstructure:"wiki_embed_services"`
 	// ProjectFeedbackPortal lets project admins open a public feedback portal, which anyone with its address uses
 	ProjectFeedbackPortal bool `mapstructure:"project_feedback_portal"`
 	// StoryImageImport allows the images of Jira descriptions to be copied into Poker Planning stories

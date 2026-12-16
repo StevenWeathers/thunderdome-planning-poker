@@ -15,6 +15,7 @@ import (
 
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -342,6 +343,7 @@ func (s *Service) sendWikiPage(w http.ResponseWriter, r *http.Request, page *thu
 		return
 	}
 	page.Links = links
+	page.Embeds = s.wikiEmbeds(page.BodyHTML)
 
 	s.Success(w, r, http.StatusOK, page, nil)
 }
@@ -1432,6 +1434,8 @@ func (s *Service) handleGetWikiPageMarkdown(pathName string) http.HandlerFunc {
 				return
 			}
 		}
+		// a frame isn't read in a file, so the link stands in its place
+		source = embed.LinksInMarkdown(source)
 
 		// named after the page, without what a file name can't hold
 		name := strings.TrimSpace(unsafeFileName.ReplaceAllString(page.Title, "-"))

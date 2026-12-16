@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { embedWorkItems } from './workItemEmbeds';
+  import { embedFrames } from './embeds';
   import { blockReaders, renderWikiBlocks } from './wikiBlocks';
   import { linkPrintedPages, openFolds, printAnchor, type PrintComment, type PrintPage } from './wikiPrint';
   import LL from '../../i18n/i18n-svelte';
@@ -49,6 +50,8 @@
           loaded.finally(() => (loadingItems -= 1));
         };
         stops.push(renderWikiBlocks(body, { pages: [], pageId: shown?.id, ...blockReaders(apiPrefix, xfetch), track }));
+        // a frame doesn't print, so an embed is its link
+        stops.push(embedFrames(body, [], { frames: false }));
         stops.push(
           embedWorkItems(body, shown?.items ?? [], {
             apiPrefix,
