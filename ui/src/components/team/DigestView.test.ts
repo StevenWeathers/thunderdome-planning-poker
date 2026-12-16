@@ -64,6 +64,21 @@ describe('DigestView', () => {
     expect(el.element().textContent).not.toContain('<p>');
   });
 
+  it('shows a mention as a highlighted name', async () => {
+    const rich = {
+      ...digest,
+      checkins: [{ ...digest.checkins[0], today: '<p>Pair with <span data-mention="u1">@Grace</span></p>' }],
+    };
+    const xfetch = vi.fn(() => respond(rich));
+    render(DigestView, { xfetch, notifications: { danger: vi.fn() }, apiPrefix: '/api/teams/t1' } as any);
+
+    const today = page.getByTestId('digest-checkin-today');
+    await expect.element(page.getByTestId('digest-checkin-today')).toBeVisible();
+    const span = today.element().querySelector('[data-mention="u1"]') as HTMLElement;
+    expect(span.textContent).toBe('@Grace');
+    expect(getComputedStyle(span).fontWeight).toBe('600');
+  });
+
   it('says so when nothing happened', async () => {
     const empty = { ...digest, checkins: [], checkinTotal: 0, itemsCompleted: none };
     render(DigestView, {

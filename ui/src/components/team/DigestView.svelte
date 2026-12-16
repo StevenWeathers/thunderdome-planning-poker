@@ -4,6 +4,7 @@
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import HollowButton from '../global/HollowButton.svelte';
+  import RichText from '../workitem/RichText.svelte';
   import SolidButton from '../global/SolidButton.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -93,15 +94,15 @@
             <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
               {#if checkin.yesterday}
                 <dt class="text-gray-500 dark:text-gray-400">{$LL.digestYesterday()}</dt>
-                <dd class="unreset" dir="auto" data-testid="digest-checkin-yesterday">{@html checkin.yesterday}</dd>
+                <dd dir="auto"><RichText html={checkin.yesterday} testid="digest-checkin-yesterday" /></dd>
               {/if}
               {#if checkin.today}
                 <dt class="text-gray-500 dark:text-gray-400">{$LL.digestToday()}</dt>
-                <dd class="unreset" dir="auto" data-testid="digest-checkin-today">{@html checkin.today}</dd>
+                <dd dir="auto"><RichText html={checkin.today} testid="digest-checkin-today" /></dd>
               {/if}
               {#if checkin.blockers}
                 <dt class="text-red-600 dark:text-red-400">{$LL.digestBlockers()}</dt>
-                <dd class="unreset" dir="auto" data-testid="digest-checkin-blockers">{@html checkin.blockers}</dd>
+                <dd dir="auto"><RichText html={checkin.blockers} testid="digest-checkin-blockers" /></dd>
               {/if}
             </dl>
           </li>

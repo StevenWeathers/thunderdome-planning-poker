@@ -1089,6 +1089,7 @@
     {#if selectedCheckin}
       <Checkin
         userId={$user.id}
+        people={[...userMap.values()].map(person => ({ id: person.id, name: person.name }))}
         checkinId={selectedCheckin.id}
         yesterday={selectedCheckin.yesterday}
         today={selectedCheckin.today}
@@ -1108,6 +1109,7 @@
     {:else}
       <Checkin
         userId={$user.id}
+        people={[...userMap.values()].map(person => ({ id: person.id, name: person.name }))}
         {toggleCheckin}
         {handleCheckin}
         {handleCheckinEdit}

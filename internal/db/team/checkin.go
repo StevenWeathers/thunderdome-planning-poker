@@ -6,9 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -23,6 +26,26 @@ type CheckinService struct {
 	DB                  *sql.DB
 	Logger              *otelzap.Logger
 	HTMLSanitizerPolicy *bluemonday.Policy
+}
+
+// fieldPolicy is what the fields of a check-in may contain, the same as the rich text editor writes anywhere else
+var fieldPolicy = sanitize.RichTextPolicy()
+
+// notifyMentioned tells the people a check-in's fields mention, and didn't before, of it. A failure is logged and not
+// returned, as the check-in is saved by then.
+func (d *CheckinService) notifyMentioned(ctx context.Context, teamID string, checkinID string, userID string, html string, before string) {
+	mentioned := notification.NewlyMentioned(html, before, thunderdome.CommentMaxMentions)
+	if len(mentioned) == 0 {
+		return
+	}
+	notice, err := d.commentNotice(ctx, teamID, checkinID)
+	if err == nil {
+		notice.Type, notice.ActorID = thunderdome.NotificationTypeCheckinMentioned, userID
+		err = notification.Notify(ctx, d.DB, notice, mentioned)
+	}
+	if err != nil {
+		d.Logger.Ctx(ctx).Error("notify of checkin mention error", zap.Error(err), zap.String("checkin_id", checkinID))
+	}
 }
 
 const errCheckinAlreadyExists = "CHECKIN_ALREADY_EXISTS"
@@ -190,10 +213,10 @@ func (d *CheckinService) CheckinCreate(
 		return errors.New("REQUIRES_TEAM_USER")
 	}
 
-	sanitizedYesterday := d.HTMLSanitizerPolicy.Sanitize(yesterday)
-	sanitizedToday := d.HTMLSanitizerPolicy.Sanitize(today)
-	sanitizedBlockers := d.HTMLSanitizerPolicy.Sanitize(blockers)
-	sanitizedDiscuss := d.HTMLSanitizerPolicy.Sanitize(discuss)
+	sanitizedYesterday := fieldPolicy.Sanitize(yesterday)
+	sanitizedToday := fieldPolicy.Sanitize(today)
+	sanitizedBlockers := fieldPolicy.Sanitize(blockers)
+	sanitizedDiscuss := fieldPolicy.Sanitize(discuss)
 
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -232,6 +255,8 @@ func (d *CheckinService) CheckinCreate(
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("checkin create commit error: %v", err)
 	}
+	d.notifyMentioned(ctx, teamID, checkinID, userID,
+		strings.Join([]string{sanitizedYesterday, sanitizedToday, sanitizedBlockers, sanitizedDiscuss}, " "), "")
 
 	return nil
 }
@@ -246,16 +271,25 @@ func (d *CheckinService) CheckinUpdate(
 	goalsMet bool,
 	workItems *thunderdome.CheckinWorkItemRefs,
 ) error {
-	sanitizedYesterday := d.HTMLSanitizerPolicy.Sanitize(yesterday)
-	sanitizedToday := d.HTMLSanitizerPolicy.Sanitize(today)
-	sanitizedBlockers := d.HTMLSanitizerPolicy.Sanitize(blockers)
-	sanitizedDiscuss := d.HTMLSanitizerPolicy.Sanitize(discuss)
+	sanitizedYesterday := fieldPolicy.Sanitize(yesterday)
+	sanitizedToday := fieldPolicy.Sanitize(today)
+	sanitizedBlockers := fieldPolicy.Sanitize(blockers)
+	sanitizedDiscuss := fieldPolicy.Sanitize(discuss)
 
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("checkin update begin error: %v", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	// who the fields mentioned before, so that only those they newly mention are told
+	var was [4]string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(yesterday, ''), COALESCE(today, ''), COALESCE(blockers, ''), COALESCE(discuss, '')
+		FROM thunderdome.team_checkin WHERE id = $1 AND team_id = $2`, checkinID, teamID,
+	).Scan(&was[0], &was[1], &was[2], &was[3]); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("checkin update before query error: %v", err)
+	}
 
 	result, err := tx.ExecContext(ctx, `
 		UPDATE thunderdome.team_checkin c
@@ -285,6 +319,9 @@ func (d *CheckinService) CheckinUpdate(
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("checkin update commit error: %v", err)
 	}
+	d.notifyMentioned(ctx, teamID, checkinID, userID,
+		strings.Join([]string{sanitizedYesterday, sanitizedToday, sanitizedBlockers, sanitizedDiscuss}, " "),
+		strings.Join(was[:], " "))
 
 	return nil
 }

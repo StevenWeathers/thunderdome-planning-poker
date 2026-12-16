@@ -4,6 +4,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
   import Comments from './Comments.svelte';
+  import RichText from '../workitem/RichText.svelte';
   import type { EmojiPickerItem } from '../global/emoji-picker';
   import CheckinWorkItemList from './CheckinWorkItemList.svelte';
   import { useViewOnly } from '../global/viewOnly';
@@ -235,12 +236,11 @@
                   <div class="h-2 w-2 rounded-full bg-blue-500"></div>
                   {$LL.yesterday()}
                 </h4>
-                <div
-                  class="unreset whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-200"
-                  data-testid="checkin-yesterday"
-                >
-                  {@html checkin.yesterday}
-                </div>
+                <RichText
+                  html={checkin.yesterday}
+                  class="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
+                  testid="checkin-yesterday"
+                />
                 <CheckinWorkItemList workItems={checkin.workItems} field="yesterday" />
               </section>
 
@@ -251,12 +251,11 @@
                   <div class="h-2 w-2 rounded-full bg-emerald-500"></div>
                   {$LL.today()}
                 </h4>
-                <div
-                  class="unreset whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-200"
-                  data-testid="checkin-today"
-                >
-                  {@html checkin.today}
-                </div>
+                <RichText
+                  html={checkin.today}
+                  class="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
+                  testid="checkin-today"
+                />
                 <CheckinWorkItemList workItems={checkin.workItems} field="today" />
               </section>
             </div>
@@ -282,12 +281,11 @@
                 </svg>
               </span>
             </h4>
-            <div
-              class="unreset whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-200"
-              data-testid="checkin-blockers"
-            >
-              {@html checkin.blockers}
-            </div>
+            <RichText
+                  html={checkin.blockers}
+                  class="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
+                  testid="checkin-blockers"
+                />
             <CheckinWorkItemList workItems={checkin.workItems} field="blockers" />
             {#if onPark && checkin.blockers !== ''}
               {@render parkButton('blockers')}
@@ -314,12 +312,11 @@
                 </svg>
               </span>
             </h4>
-            <div
-              class="unreset whitespace-pre-wrap text-sm leading-relaxed text-gray-800 dark:text-gray-200"
-              data-testid="checkin-discuss"
-            >
-              {@html checkin.discuss}
-            </div>
+            <RichText
+                  html={checkin.discuss}
+                  class="text-sm leading-relaxed text-gray-800 dark:text-gray-200"
+                  testid="checkin-discuss"
+                />
             {#if onPark}
               {@render parkButton('discuss')}
             {/if}
