@@ -1220,6 +1220,11 @@ type WorkItemDataSvc interface {
 	DeleteDefinitionCriterion(ctx context.Context, projectID string, criterionID string, userID string) error
 	SetDefinitionRules(ctx context.Context, projectID string, rules []*thunderdome.DefinitionRule) error
 
+	GetProjectScoring(ctx context.Context, projectID string) (*thunderdome.ScoringModel, error)
+	SetProjectScoring(ctx context.Context, projectID string, input thunderdome.ScoringModelInput) (*thunderdome.ScoringModel, error)
+	DeleteProjectScoring(ctx context.Context, projectID string) error
+	RankItemsByScore(ctx context.Context, projectID string) (int, error)
+
 	ListItemCodeLinks(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemCodeLink, error)
 	RecordCodeEvent(ctx context.Context, projectID string, event thunderdome.CodeEvent) (thunderdome.CodeEventResult, error)
 	GetCodeStatusRules(ctx context.Context, projectID string) (thunderdome.CodeStatusRules, error)

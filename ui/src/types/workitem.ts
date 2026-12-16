@@ -227,6 +227,8 @@ export type WorkItem = {
   techDebt?: boolean;
   debtImpact?: DebtRating;
   debtEffort?: DebtRating;
+  /** what the project's scoring model gives the item, empty when there is no model or an input is missing */
+  score?: number | null;
   /** when it was flagged as tech debt */
   techDebtAt?: string | null;
   rank: string;
@@ -602,6 +604,26 @@ export type DefinitionRule = {
   /** empty for a definition of ready */
   statusId: string;
   mode: DefinitionMode;
+};
+
+export type ScoringModelName = 'rice' | 'ice' | 'wsjf' | 'moscow' | 'custom';
+
+/** a field a scoring model reads, and what it counts for */
+export type ScoringInput = {
+  /** what the field is for in the model, 'weighted' for the fields of a custom model */
+  role: string;
+  fieldId: string;
+  name?: string;
+  /** what a custom model multiplies the field by */
+  weight: number;
+  /** the choices a MoSCoW model scores by their order */
+  options?: string[];
+};
+
+/** how a project scores its work items, the model empty when it doesn't */
+export type ScoringModel = {
+  model: ScoringModelName | '';
+  inputs: ScoringInput[];
 };
 
 export type ProjectDefinition = {

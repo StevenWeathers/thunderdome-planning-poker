@@ -10,7 +10,7 @@
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import CustomFieldForm from './CustomFieldForm.svelte';
   import { customFieldTypeName } from './customFields';
-  import { itemLookupName } from './itemLookups';
+  import { apiErrorCode, itemLookupName } from './itemLookups';
   import LL from '../../i18n/i18n-svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
@@ -71,8 +71,10 @@
         notifications.success($LL.customFieldRemoved());
         getFields();
       })
-      .catch(() => {
-        notifications.danger($LL.customFieldRemoveError());
+      .catch(async error => {
+        notifications.danger(
+          (await apiErrorCode(error)) === 'SCORING_FIELD_IN_USE' ? $LL.scoringFieldInUse() : $LL.customFieldRemoveError(),
+        );
       });
   }
 

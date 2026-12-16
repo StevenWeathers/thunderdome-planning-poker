@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"maps"
+	"math"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -538,7 +540,7 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			Archived: query.Get("archived") == "true", ReleaseID: query.Get("releaseId"),
 			SprintID: query.Get("sprintId"), Backlog: query.Get("backlog") == "true",
 			Level: query.Get("level"), Open: query.Get("open") == "true",
-			Flagged: query.Get("flagged") == "true", TechDebt: query.Get("techDebt") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
+			Flagged: query.Get("flagged") == "true", TechDebt: query.Get("techDebt") == "true", UnmetAcceptance: query.Get("unmetAcceptance") == "true", Approval: query.Get("approval"), Scored: query.Get("scored"), MinScore: strings.TrimSpace(query.Get("minScore")), Sort: query.Get("sort"), GroupBy: query.Get("groupBy"),
 			Descending: query.Get("order") == "desc", HideOldDone: query.Get("hideOldDone") == "true",
 			HideBacklog: query.Get("hideBacklog") == "true", Stage: query.Get("stage"),
 			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),
@@ -601,6 +603,14 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid scheduledFrom or scheduledTo"))
 				return
 			}
+		}
+		if err := validate.Var(filter.Scored, "omitempty,oneof=true false"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid scored"))
+			return
+		}
+		if minScore, err := strconv.ParseFloat(filter.MinScore, 64); filter.MinScore != "" && (err != nil || math.IsNaN(minScore) || math.IsInf(minScore, 0)) {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "invalid minScore"))
+			return
 		}
 		if err := validate.Var(filter.Label+filter.Search, "max=305"); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))

@@ -28,6 +28,9 @@ type ExportedItem struct {
 	DebtImpact  string `json:"debtImpact" xml:"debtImpact"`
 	DebtEffort  string `json:"debtEffort" xml:"debtEffort"`
 	StoryPoints string `json:"storyPoints" xml:"storyPoints"`
+	// Score is what the project's scoring model gives the item, left out when it has none. The inputs are among the
+	// custom fields.
+	Score *float64 `json:"score,omitempty" xml:"score,omitempty"`
 	// ParentKey may name an item that isn't in the export
 	ParentKey string   `json:"parentKey" xml:"parentKey"`
 	Assignees []string `json:"assignees" xml:"assignees>assignee"`

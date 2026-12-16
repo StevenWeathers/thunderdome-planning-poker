@@ -21116,6 +21116,213 @@ type RootTranslation = {
 	 * C​h​o​o​s​e​ ​r​u​n​b​o​o​k​s​ ​o​f​ ​t​h​e​ ​p​r​o​j​e​c​t​'​s​ ​w​i​k​i​ ​o​r​ ​f​o​r​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​w​o​r​k​s​ ​o​n​.
 	 */
 	incidentRunbookInvalid: string
+	/**
+	 * P​r​i​o​r​i​t​i​z​a​t​i​o​n​ ​s​c​o​r​i​n​g
+	 */
+	scoringTitle: string
+	/**
+	 * R​a​n​k​ ​t​h​e​ ​w​o​r​k​ ​b​y​ ​a​ ​s​c​o​r​i​n​g​ ​m​o​d​e​l​.​ ​I​t​s​ ​i​n​p​u​t​s​ ​a​r​e​ ​c​u​s​t​o​m​ ​f​i​e​l​d​s​ ​o​f​ ​t​h​e​ ​p​r​o​j​e​c​t​,​ ​a​n​d​ ​t​h​e​ ​s​c​o​r​e​ ​o​f​ ​e​a​c​h​ ​i​t​e​m​ ​i​s​ ​w​o​r​k​e​d​ ​o​u​t​ ​f​r​o​m​ ​t​h​e​m​.
+	 */
+	scoringDescription: string
+	/**
+	 * M​o​d​e​l
+	 */
+	scoringModel: string
+	/**
+	 * N​o​ ​s​c​o​r​i​n​g
+	 */
+	scoringModelNone: string
+	/**
+	 * R​I​C​E​:​ ​r​e​a​c​h​,​ ​i​m​p​a​c​t​,​ ​c​o​n​f​i​d​e​n​c​e​,​ ​e​f​f​o​r​t
+	 */
+	scoringModelRice: string
+	/**
+	 * I​C​E​:​ ​i​m​p​a​c​t​,​ ​c​o​n​f​i​d​e​n​c​e​,​ ​e​a​s​e
+	 */
+	scoringModelIce: string
+	/**
+	 * W​S​J​F​:​ ​w​e​i​g​h​t​e​d​ ​s​h​o​r​t​e​s​t​ ​j​o​b​ ​f​i​r​s​t
+	 */
+	scoringModelWsjf: string
+	/**
+	 * M​o​S​C​o​W​:​ ​m​u​s​t​,​ ​s​h​o​u​l​d​,​ ​c​o​u​l​d​,​ ​w​o​n​'​t
+	 */
+	scoringModelMoscow: string
+	/**
+	 * C​u​s​t​o​m​:​ ​w​e​i​g​h​t​e​d​ ​f​i​e​l​d​s
+	 */
+	scoringModelCustom: string
+	/**
+	 * S​c​o​r​e​ ​=​ ​r​e​a​c​h​ ​×​ ​i​m​p​a​c​t​ ​×​ ​c​o​n​f​i​d​e​n​c​e​ ​(​a​ ​p​e​r​c​e​n​t​a​g​e​)​ ​÷​ ​e​f​f​o​r​t​.​ ​E​f​f​o​r​t​ ​m​u​s​t​ ​b​e​ ​a​b​o​v​e​ ​z​e​r​o​.
+	 */
+	scoringHintRice: string
+	/**
+	 * S​c​o​r​e​ ​=​ ​i​m​p​a​c​t​ ​×​ ​c​o​n​f​i​d​e​n​c​e​ ​×​ ​e​a​s​e​.
+	 */
+	scoringHintIce: string
+	/**
+	 * S​c​o​r​e​ ​=​ ​(​b​u​s​i​n​e​s​s​ ​v​a​l​u​e​ ​+​ ​t​i​m​e​ ​c​r​i​t​i​c​a​l​i​t​y​ ​+​ ​r​i​s​k​ ​r​e​d​u​c​t​i​o​n​)​ ​÷​ ​j​o​b​ ​s​i​z​e​.​ ​J​o​b​ ​s​i​z​e​ ​m​u​s​t​ ​b​e​ ​a​b​o​v​e​ ​z​e​r​o​.
+	 */
+	scoringHintWsjf: string
+	/**
+	 * S​c​o​r​e​ ​f​o​l​l​o​w​s​ ​t​h​e​ ​o​r​d​e​r​ ​o​f​ ​t​h​e​ ​c​h​o​i​c​e​s​ ​o​f​ ​t​h​e​ ​f​i​e​l​d​:​ ​t​h​e​ ​f​i​r​s​t​ ​c​h​o​i​c​e​ ​s​c​o​r​e​s​ ​h​i​g​h​e​s​t​.​ ​C​h​a​n​g​e​ ​t​h​e​ ​c​h​o​i​c​e​s​ ​t​o​ ​c​h​a​n​g​e​ ​t​h​e​ ​s​c​o​r​e​s​.
+	 */
+	scoringHintMoscow: string
+	/**
+	 * S​c​o​r​e​ ​=​ ​t​h​e​ ​s​u​m​ ​o​f​ ​e​a​c​h​ ​n​u​m​b​e​r​ ​f​i​e​l​d​ ​t​i​m​e​s​ ​i​t​s​ ​w​e​i​g​h​t​.​ ​F​i​e​l​d​s​ ​l​e​f​t​ ​e​m​p​t​y​ ​c​o​u​n​t​ ​f​o​r​ ​n​o​t​h​i​n​g​,​ ​a​n​d​ ​a​ ​w​e​i​g​h​t​ ​c​a​n​ ​b​e​ ​n​e​g​a​t​i​v​e​.
+	 */
+	scoringHintCustom: string
+	/**
+	 * I​n​p​u​t​s
+	 */
+	scoringInputs: string
+	/**
+	 * R​e​a​c​h
+	 */
+	scoringInputReach: string
+	/**
+	 * I​m​p​a​c​t
+	 */
+	scoringInputImpact: string
+	/**
+	 * C​o​n​f​i​d​e​n​c​e
+	 */
+	scoringInputConfidence: string
+	/**
+	 * E​f​f​o​r​t
+	 */
+	scoringInputEffort: string
+	/**
+	 * E​a​s​e
+	 */
+	scoringInputEase: string
+	/**
+	 * B​u​s​i​n​e​s​s​ ​v​a​l​u​e
+	 */
+	scoringInputBusinessValue: string
+	/**
+	 * T​i​m​e​ ​c​r​i​t​i​c​a​l​i​t​y
+	 */
+	scoringInputTimeCriticality: string
+	/**
+	 * R​i​s​k​ ​r​e​d​u​c​t​i​o​n
+	 */
+	scoringInputRiskReduction: string
+	/**
+	 * J​o​b​ ​s​i​z​e
+	 */
+	scoringInputJobSize: string
+	/**
+	 * P​r​i​o​r​i​t​y
+	 */
+	scoringInputPriority: string
+	/**
+	 * M​u​s​t
+	 */
+	scoringChoiceMust: string
+	/**
+	 * S​h​o​u​l​d
+	 */
+	scoringChoiceShould: string
+	/**
+	 * C​o​u​l​d
+	 */
+	scoringChoiceCould: string
+	/**
+	 * W​o​n​'​t
+	 */
+	scoringChoiceWont: string
+	/**
+	 * M​a​k​e​ ​a​ ​f​i​e​l​d​ ​n​a​m​e​d​ ​"​{​n​a​m​e​}​"
+	 * @param {unknown} name
+	 */
+	scoringFieldMake: RequiredParams<'name'>
+	/**
+	 * F​i​e​l​d
+	 */
+	scoringField: string
+	/**
+	 * W​e​i​g​h​t
+	 */
+	scoringWeight: string
+	/**
+	 * A​d​d​ ​f​i​e​l​d
+	 */
+	scoringAddField: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {unknown} name
+	 */
+	scoringRemoveField: RequiredParams<'name'>
+	/**
+	 * S​t​o​p​ ​s​c​o​r​i​n​g
+	 */
+	scoringRemove: string
+	/**
+	 * S​c​o​r​i​n​g​ ​w​a​s​ ​s​t​o​p​p​e​d​,​ ​a​n​d​ ​t​h​e​ ​s​c​o​r​e​s​ ​a​r​e​ ​c​l​e​a​r​e​d​.
+	 */
+	scoringRemoved: string
+	/**
+	 * T​h​e​ ​s​c​o​r​i​n​g​ ​m​o​d​e​l​ ​w​a​s​ ​s​a​v​e​d​,​ ​a​n​d​ ​t​h​e​ ​i​t​e​m​s​ ​a​r​e​ ​s​c​o​r​e​d​.
+	 */
+	scoringSaved: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​s​a​v​e​ ​t​h​e​ ​s​c​o​r​i​n​g​ ​m​o​d​e​l​.
+	 */
+	scoringSaveError: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​t​h​e​ ​s​c​o​r​i​n​g​ ​m​o​d​e​l​.
+	 */
+	scoringLoadError: string
+	/**
+	 * A​ ​f​i​e​l​d​ ​o​f​ ​t​h​a​t​ ​n​a​m​e​ ​b​u​t​ ​a​n​o​t​h​e​r​ ​t​y​p​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.​ ​C​h​o​o​s​e​ ​i​t​,​ ​o​r​ ​r​e​n​a​m​e​ ​i​t​.
+	 */
+	scoringFieldExists: string
+	/**
+	 * A​ ​s​c​o​r​i​n​g​ ​m​o​d​e​l​ ​r​e​a​d​s​ ​t​h​i​s​ ​f​i​e​l​d​.​ ​C​h​a​n​g​e​ ​t​h​e​ ​m​o​d​e​l​ ​b​e​f​o​r​e​ ​r​e​m​o​v​i​n​g​ ​i​t​.
+	 */
+	scoringFieldInUse: string
+	/**
+	 * S​c​o​r​e
+	 */
+	scoringScore: string
+	/**
+	 * S​c​o​r​e​:​ ​a​n​y
+	 */
+	scoringFilterAny: string
+	/**
+	 * W​i​t​h​ ​a​ ​s​c​o​r​e
+	 */
+	scoringFilterScored: string
+	/**
+	 * W​i​t​h​o​u​t​ ​a​ ​s​c​o​r​e
+	 */
+	scoringFilterUnscored: string
+	/**
+	 * M​i​n​i​m​u​m​ ​s​c​o​r​e
+	 */
+	scoringMinScore: string
+	/**
+	 * R​a​n​k​ ​b​y​ ​s​c​o​r​e
+	 */
+	scoringRank: string
+	/**
+	 * {​c​o​u​n​t​}​ ​i​t​e​m​s​ ​w​e​r​e​ ​r​a​n​k​e​d​ ​b​y​ ​s​c​o​r​e​.
+	 * @param {number} count
+	 */
+	scoringRanked: RequiredParams<'count'>
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​r​a​n​k​ ​t​h​e​ ​b​a​c​k​l​o​g​.
+	 */
+	scoringRankError: string
+	/**
+	 * T​o​p​ ​s​c​o​r​e​d​ ​w​o​r​k
+	 */
+	scoringReportTitle: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​w​o​r​k​ ​h​a​s​ ​a​ ​s​c​o​r​e​ ​y​e​t​.​ ​S​e​t​ ​t​h​e​ ​i​n​p​u​t​s​ ​o​f​ ​t​h​e​ ​m​o​d​e​l​ ​o​n​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​.
+	 */
+	scoringReportEmpty: string
 }
 
 export type TranslationFunctions = {
@@ -41501,6 +41708,210 @@ export type TranslationFunctions = {
 	 * Choose runbooks of the project's wiki or for the services the project works on.
 	 */
 	incidentRunbookInvalid: () => LocalizedString
+	/**
+	 * Prioritization scoring
+	 */
+	scoringTitle: () => LocalizedString
+	/**
+	 * Rank the work by a scoring model. Its inputs are custom fields of the project, and the score of each item is worked out from them.
+	 */
+	scoringDescription: () => LocalizedString
+	/**
+	 * Model
+	 */
+	scoringModel: () => LocalizedString
+	/**
+	 * No scoring
+	 */
+	scoringModelNone: () => LocalizedString
+	/**
+	 * RICE: reach, impact, confidence, effort
+	 */
+	scoringModelRice: () => LocalizedString
+	/**
+	 * ICE: impact, confidence, ease
+	 */
+	scoringModelIce: () => LocalizedString
+	/**
+	 * WSJF: weighted shortest job first
+	 */
+	scoringModelWsjf: () => LocalizedString
+	/**
+	 * MoSCoW: must, should, could, won't
+	 */
+	scoringModelMoscow: () => LocalizedString
+	/**
+	 * Custom: weighted fields
+	 */
+	scoringModelCustom: () => LocalizedString
+	/**
+	 * Score = reach × impact × confidence (a percentage) ÷ effort. Effort must be above zero.
+	 */
+	scoringHintRice: () => LocalizedString
+	/**
+	 * Score = impact × confidence × ease.
+	 */
+	scoringHintIce: () => LocalizedString
+	/**
+	 * Score = (business value + time criticality + risk reduction) ÷ job size. Job size must be above zero.
+	 */
+	scoringHintWsjf: () => LocalizedString
+	/**
+	 * Score follows the order of the choices of the field: the first choice scores highest. Change the choices to change the scores.
+	 */
+	scoringHintMoscow: () => LocalizedString
+	/**
+	 * Score = the sum of each number field times its weight. Fields left empty count for nothing, and a weight can be negative.
+	 */
+	scoringHintCustom: () => LocalizedString
+	/**
+	 * Inputs
+	 */
+	scoringInputs: () => LocalizedString
+	/**
+	 * Reach
+	 */
+	scoringInputReach: () => LocalizedString
+	/**
+	 * Impact
+	 */
+	scoringInputImpact: () => LocalizedString
+	/**
+	 * Confidence
+	 */
+	scoringInputConfidence: () => LocalizedString
+	/**
+	 * Effort
+	 */
+	scoringInputEffort: () => LocalizedString
+	/**
+	 * Ease
+	 */
+	scoringInputEase: () => LocalizedString
+	/**
+	 * Business value
+	 */
+	scoringInputBusinessValue: () => LocalizedString
+	/**
+	 * Time criticality
+	 */
+	scoringInputTimeCriticality: () => LocalizedString
+	/**
+	 * Risk reduction
+	 */
+	scoringInputRiskReduction: () => LocalizedString
+	/**
+	 * Job size
+	 */
+	scoringInputJobSize: () => LocalizedString
+	/**
+	 * Priority
+	 */
+	scoringInputPriority: () => LocalizedString
+	/**
+	 * Must
+	 */
+	scoringChoiceMust: () => LocalizedString
+	/**
+	 * Should
+	 */
+	scoringChoiceShould: () => LocalizedString
+	/**
+	 * Could
+	 */
+	scoringChoiceCould: () => LocalizedString
+	/**
+	 * Won't
+	 */
+	scoringChoiceWont: () => LocalizedString
+	/**
+	 * Make a field named "{name}"
+	 */
+	scoringFieldMake: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Field
+	 */
+	scoringField: () => LocalizedString
+	/**
+	 * Weight
+	 */
+	scoringWeight: () => LocalizedString
+	/**
+	 * Add field
+	 */
+	scoringAddField: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	scoringRemoveField: (arg: { name: unknown }) => LocalizedString
+	/**
+	 * Stop scoring
+	 */
+	scoringRemove: () => LocalizedString
+	/**
+	 * Scoring was stopped, and the scores are cleared.
+	 */
+	scoringRemoved: () => LocalizedString
+	/**
+	 * The scoring model was saved, and the items are scored.
+	 */
+	scoringSaved: () => LocalizedString
+	/**
+	 * Failed to save the scoring model.
+	 */
+	scoringSaveError: () => LocalizedString
+	/**
+	 * Failed to load the scoring model.
+	 */
+	scoringLoadError: () => LocalizedString
+	/**
+	 * A field of that name but another type already exists. Choose it, or rename it.
+	 */
+	scoringFieldExists: () => LocalizedString
+	/**
+	 * A scoring model reads this field. Change the model before removing it.
+	 */
+	scoringFieldInUse: () => LocalizedString
+	/**
+	 * Score
+	 */
+	scoringScore: () => LocalizedString
+	/**
+	 * Score: any
+	 */
+	scoringFilterAny: () => LocalizedString
+	/**
+	 * With a score
+	 */
+	scoringFilterScored: () => LocalizedString
+	/**
+	 * Without a score
+	 */
+	scoringFilterUnscored: () => LocalizedString
+	/**
+	 * Minimum score
+	 */
+	scoringMinScore: () => LocalizedString
+	/**
+	 * Rank by score
+	 */
+	scoringRank: () => LocalizedString
+	/**
+	 * {count} items were ranked by score.
+	 */
+	scoringRanked: (arg: { count: number }) => LocalizedString
+	/**
+	 * Failed to rank the backlog.
+	 */
+	scoringRankError: () => LocalizedString
+	/**
+	 * Top scored work
+	 */
+	scoringReportTitle: () => LocalizedString
+	/**
+	 * No open work has a score yet. Set the inputs of the model on the work items.
+	 */
+	scoringReportEmpty: () => LocalizedString
 }
 
 export type Formatters = {}

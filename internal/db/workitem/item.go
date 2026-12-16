@@ -92,7 +92,7 @@ const itemColumns = `i.id, i.project_id, i.parent_id, COALESCE(parent.item_key, 
 	COALESCE(rel.name, ''), i.sprint_id, COALESCE(sprint.name, ''), COALESCE(parent.title, ''), i.imported_reporter,
 	i.imported_assignee, i.flag_reason, i.flagged_at, i.flagged_by, COALESCE(flagger.name, ''), i.custom_fields,
 	i.original_estimate_hours, i.checklist_total, i.checklist_done, i.approval_status, i.approval_changed,
-	i.acceptance_total, i.acceptance_met, i.tech_debt, i.tech_debt_at, i.debt_impact, i.debt_effort`
+	i.acceptance_total, i.acceptance_met, i.tech_debt, i.tech_debt_at, i.debt_impact, i.debt_effort, i.score`
 
 const itemTables = `FROM thunderdome.project_item i
 	LEFT JOIN thunderdome.project_item parent ON parent.id = i.parent_id
@@ -125,7 +125,7 @@ func scanItem(row interface{ Scan(dest ...any) error }, item *thunderdome.Item, 
 		&flagReason, &flaggedAt, &flaggedBy, &flaggedByName, &customFields, &item.OriginalEstimateHours,
 		&item.ChecklistTotal, &item.ChecklistDone, &item.ApprovalStatus, &item.ApprovalChanged,
 		&item.AcceptanceTotal, &item.AcceptanceMet,
-		&item.TechDebt, &item.TechDebtAt, &item.DebtImpact, &item.DebtEffort,
+		&item.TechDebt, &item.TechDebtAt, &item.DebtImpact, &item.DebtEffort, &item.Score,
 	}, extra...)...); err != nil {
 		return err
 	}
@@ -261,6 +261,7 @@ var itemOrderTerms = map[string][]string{
 	"endDate":   {"i.end_date"},
 	"created":   {"i.created_at"},
 	"updated":   {"i.updated_at"},
+	"score":     {"i.score"},
 }
 
 // itemGroupTerms are the expressions a group is ordered by
@@ -360,6 +361,13 @@ func itemConditions(projectID string, filter thunderdome.ItemFilter) ([]string, 
 	if filter.TechDebt {
 		conditions = append(conditions, "i.tech_debt")
 	}
+	switch filter.Scored {
+	case "true":
+		conditions = append(conditions, "i.score IS NOT NULL")
+	case "false":
+		conditions = append(conditions, "i.score IS NULL")
+	}
+	add("i.score >= ?::numeric", filter.MinScore)
 	if filter.UnmetAcceptance {
 		conditions = append(conditions, "i.acceptance_met < i.acceptance_total")
 	}

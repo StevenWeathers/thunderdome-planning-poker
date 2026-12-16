@@ -12,6 +12,7 @@
   import { canMoveStatus, itemColorClasses, itemLookupName } from './itemLookups';
   import { formatHours } from './worklogTime';
   import { debtRatingName, debtRatings } from './techDebt';
+  import { formatScore } from './scoring';
   import { offeredReleases } from '../release/releases';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
@@ -383,6 +384,13 @@
         </dd>
       </div>
 
+      {/if}
+
+      {#if item.score != null}
+        <div class={rowClass} data-testid="item-score">
+          <dt class={termClass}>{$LL.scoringScore()}</dt>
+          <dd class={plain} dir="ltr">{formatScore(item.score)}</dd>
+        </div>
       {/if}
 
       <div class={rowClass} data-testid="item-tech-debt">

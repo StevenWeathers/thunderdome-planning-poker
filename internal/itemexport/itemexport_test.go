@@ -17,10 +17,11 @@ import (
 
 func TestWrite(t *testing.T) {
 	created := time.Date(2026, 3, 4, 5, 6, 7, 0, time.UTC)
+	score := 12.5
 	items := []*thunderdome.ExportedItem{{
 		Key: "APP-1", Title: `=HYPERLINK("x")`, Description: "<p>One, \"two\"</p>\n<p>سلام</p>",
 		Assignees: []string{"Sam", "Alex"}, Labels: []string{"api"}, CreatedAt: created, UpdatedAt: created,
-		TechDebt: true, DebtImpact: "high",
+		TechDebt: true, DebtImpact: "high", Score: &score,
 		CustomFields: []thunderdome.ExportedCustomField{
 			{Name: "Customer", Type: thunderdome.CustomFieldText, Value: "=Acme"},
 			{Name: "Delta", Type: thunderdome.CustomFieldNumber, Value: "-5"},
@@ -57,6 +58,7 @@ func TestWrite(t *testing.T) {
 		assert.Equal(t, "yes", values["Tech Debt"])
 		assert.Equal(t, "high", values["Debt Impact"])
 		assert.Empty(t, values["Debt Effort"])
+		assert.Equal(t, "12.5", values["Score"])
 	})
 
 	t.Run("json", func(t *testing.T) {

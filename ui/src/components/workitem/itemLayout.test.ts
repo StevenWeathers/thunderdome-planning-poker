@@ -48,6 +48,12 @@ describe('table layout', () => {
     expect(tableColumns).toContain('reporter');
   });
 
+  it('offers the score as a column that sorts by it', () => {
+    expect(tableColumns).toContain('score');
+    expect(parseColumns('title,score')).toEqual(['title', 'score']);
+    expect(layoutFromAddress('?layout=table&sort=score&order=desc')).toMatchObject({ sort: 'score', order: 'desc' });
+  });
+
   it('is saved as only what differs from the list', () => {
     expect(layoutValues(defaultLayout())).toEqual({});
     expect(layoutValues({ ...defaultLayout(), layout: 'table' })).toEqual({ layout: 'table' });

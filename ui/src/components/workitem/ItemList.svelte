@@ -8,6 +8,7 @@
   import BlockedBadge from './BlockedBadge.svelte';
   import ItemFlagBadge from './ItemFlagBadge.svelte';
   import TechDebtBadge from './TechDebtBadge.svelte';
+  import ScoreBadge from './ScoreBadge.svelte';
   import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
   import AcceptanceBadge from './AcceptanceBadge.svelte';
   import ChecklistBadge from './ChecklistBadge.svelte';
@@ -138,6 +139,7 @@
           {#if item.techDebt}
             <TechDebtBadge impact={item.debtImpact} effort={item.debtEffort} />
           {/if}
+          <ScoreBadge score={item.score} />
           {#if item.flag}
             <ItemFlagBadge reason={item.flag.reason} />
           {/if}

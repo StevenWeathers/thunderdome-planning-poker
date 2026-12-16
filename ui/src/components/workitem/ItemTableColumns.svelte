@@ -43,6 +43,7 @@
       endDate: $LL.workItemEndDate(),
       created: $LL.workItemTableCreated(),
       updated: $LL.workItemTableUpdated(),
+      score: $LL.scoringScore(),
     })[column];
 
   function toggle(column: ItemTableColumn, checked: boolean) {

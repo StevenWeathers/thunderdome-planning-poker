@@ -90,7 +90,9 @@ type ProjectTemplateContent struct {
 	Hidden     TemplateHidden     `json:"hidden"`
 	Workflows  []TemplateWorkflow `json:"workflows"`
 	Definition TemplateDefinition `json:"definition"`
-	Items      []TemplateItem     `json:"items"`
+	// Scoring is how the project scored its items, left out when it did not
+	Scoring *TemplateScoring `json:"scoring,omitempty"`
+	Items   []TemplateItem   `json:"items"`
 }
 
 // TemplateBoard is how the project's board was set up. Limits are by category, or by status as "status:<key>".

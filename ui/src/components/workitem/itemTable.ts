@@ -22,7 +22,8 @@ export type BuiltInColumn =
   | 'startDate'
   | 'endDate'
   | 'created'
-  | 'updated';
+  | 'updated'
+  | 'score';
 
 /** a column is one of those, or a custom field by its name for lists: 'cf.' and the field's ID */
 export type ItemTableColumn = BuiltInColumn | `cf.${string}`;
@@ -57,6 +58,7 @@ export const tableColumns: BuiltInColumn[] = [
   'endDate',
   'created',
   'updated',
+  'score',
 ];
 
 export const defaultColumns: ItemTableColumn[] = [
@@ -86,6 +88,7 @@ export const columnSorts: Partial<Record<BuiltInColumn, string>> = {
   endDate: 'endDate',
   created: 'created',
   updated: 'updated',
+  score: 'score',
 };
 
 export const groupings = ['type', 'status', 'priority', 'assignee', 'sprint', 'release', 'parent'] as const;

@@ -31,7 +31,7 @@ var (
 // ItemViewFilters are the filters of a work item list by the names the list's address gives them
 var ItemViewFilters = []string{
 	"search", "typeId", "statusId", "priorityId", "assigneeId", "reporterId", "parentId", "label", "releaseId",
-	"sprintId", "archived", "flagged", "techDebt", "approval", "unmetAcceptance",
+	"sprintId", "archived", "flagged", "techDebt", "approval", "unmetAcceptance", "scored", "minScore",
 }
 
 // ItemViewLayout are how the list is shown, kept in a view beside its filters under these names. The values are
@@ -41,7 +41,7 @@ var ItemViewLayout = []string{"layout", "sort", "order", "groupBy", "columns"}
 // ItemTableColumns are the columns a table of work items can show, in the order they are shown
 var ItemTableColumns = []string{
 	"key", "title", "type", "status", "priority", "points", "estimate", "assignee", "reporter", "sprint", "release", "parent",
-	"labels", "startDate", "endDate", "created", "updated",
+	"labels", "startDate", "endDate", "created", "updated", "score",
 }
 
 // validItemViewLayout says whether a view's layout name has a value that makes sense

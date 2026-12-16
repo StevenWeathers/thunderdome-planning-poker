@@ -11,6 +11,7 @@
   import CreatedResolved from '../../components/report/CreatedResolved.svelte';
   import ReleaseBurnup from '../../components/report/ReleaseBurnup.svelte';
   import TechDebtReport from '../../components/report/TechDebtReport.svelte';
+  import ScoringReport from '../../components/report/ScoringReport.svelte';
   import Throughput from '../../components/report/Throughput.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
@@ -292,6 +293,8 @@
         <h2 id="report-tech-debt" class="mb-3 {headingClass}">{$LL.techDebtReport()}</h2>
         <TechDebtReport {xfetch} {notifications} {projectPrefix} {projectId} />
       </section>
+
+      <ScoringReport {xfetch} {notifications} {projectPrefix} {projectId} />
 
       <section class={sectionClass} aria-labelledby="report-burnup" data-testid="report-burnup">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
