@@ -497,6 +497,8 @@ func (s *Service) handleGetProjectAssignableUsers() http.HandlerFunc {
 //	@Param			boardId			query		string	false	"the board whose settings hideOldDone, hideBacklog and stage follow, the default board when not given. Its filters narrow the list over those asked for."
 //	@Param			stage			query		string	false	"backlog for the items in a backlog status, ready for the other To do ones"
 //	@Param			cf.{fieldId}	query		string	false	"only items whose custom field has this value: a word for text or a web address, a choice or one of several choices, a user ID for a person, true or false for a checkbox, and for a number or date one value or a range written 5..10, 5.. or ..10. Up to 10 fields at once"
+//	@Param			query			query		string	false	"a query for what the filters can't say, such as type in (Bug, Story) AND (assignee = me() OR reporter = me()) AND updated >= -7d ORDER BY priority DESC. It narrows the list beside the other parameters, and its ORDER BY replaces sort. At most 1000 characters. See the Projects guide."
+//	@Param			tz				query		string	false	"the IANA time zone, such as Europe/Paris, that the days of a query are in, UTC when not given"
 //	@Param			sort			query		string	false	"rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field"
 //	@Param			order			query		string	false	"asc or desc, for the sort"
 //	@Param			groupBy			query		string	false	"type, status, priority, assignee, sprint, release or parent, listed first, or cf.{fieldId} for a choice or checkbox custom field"
@@ -546,6 +548,9 @@ func (s *Service) handleGetProjectItems() http.HandlerFunc {
 			ScheduledFrom: query.Get("scheduledFrom"), ScheduledTo: query.Get("scheduledTo"),
 			Unscheduled: query.Get("unscheduled") == "true",
 		}
+		filter.Query = strings.TrimSpace(query.Get("query"))
+		filter.QueryTimeZone = query.Get("tz")
+		filter.QueryUserID, _ = r.Context().Value(contextKeyUserID).(string)
 		for name, values := range query {
 			if _, ok := thunderdome.ParseCustomFieldRef(name); ok && len(values) > 0 && strings.TrimSpace(values[0]) != "" {
 				if filter.CustomFields == nil {

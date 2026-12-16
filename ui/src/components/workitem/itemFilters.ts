@@ -8,6 +8,9 @@ export const fieldRef = (fieldId: string): `cf.${string}` => `cf.${fieldId}`;
 // as many as the server filters by at once
 const maxFieldFilters = 10;
 
+/** as long as the server reads a query */
+export const maxQueryLength = 1000;
+
 type FixedFilterValues = {
   search: string;
   typeId: string;
@@ -62,6 +65,7 @@ export const emptyItemFilters = (): ItemFilterValues => ({
   approval: '',
   scored: '',
   minScore: '',
+  query: '',
 });
 
 const filterNames = Object.keys(emptyItemFilters()) as ItemFilterName[];
@@ -75,7 +79,11 @@ export function filtersFromAddress(search: string, fields?: ItemFilterName[]): I
   const query = new URLSearchParams(search);
   const filters = emptyItemFilters();
   for (const name of fields ?? filterNames) {
-    filters[name] = query.get(name)?.trim().slice(0, 255) ?? '';
+    filters[name] =
+      query
+        .get(name)
+        ?.trim()
+        .slice(0, name === 'query' ? maxQueryLength : 255) ?? '';
   }
   for (const name of fieldRefsOf(Object.fromEntries(query), fields)) {
     const value = query.get(name)?.trim().slice(0, 255) ?? '';

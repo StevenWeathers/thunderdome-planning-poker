@@ -482,6 +482,12 @@ type ItemFilter struct {
 	Descending bool
 	// GroupBy is one of ItemGroups or the CustomFieldRef of a choice or checkbox field. The items are put in order by group first, then by Sort.
 	GroupBy string
+	// Query is the text query the items must meet, beside the other filters. Its ORDER BY takes the place of Sort.
+	Query string
+	// QueryUserID is who me() stands for in the query
+	QueryUserID string
+	// QueryTimeZone is the IANA zone the query's days are in, UTC when empty
+	QueryTimeZone string
 }
 
 // ItemSorts are the orders a list of items can be asked for

@@ -253,6 +253,14 @@ func TestWorkItemHandlers(t *testing.T) {
 			check: func(t *testing.T, s *workItemStub) { assert.Empty(t, s.filter.CustomFields) }},
 		{name: "a custom field the project lacks", handler: (*Service).handleGetProjectItems,
 			query: "cf.0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d=x", status: http.StatusBadRequest, err: thunderdome.ErrCustomFieldInvalid},
+		{name: "a query and the zone its days are in", handler: (*Service).handleGetProjectItems,
+			query: "query=%20type%20%3D%20Bug%20&tz=Europe%2FParis", status: http.StatusOK,
+			check: func(t *testing.T, s *workItemStub) {
+				assert.Equal(t, "type = Bug", s.filter.Query)
+				assert.Equal(t, "Europe/Paris", s.filter.QueryTimeZone)
+			}},
+		{name: "a query that went wrong", handler: (*Service).handleGetProjectItems, query: "query=type",
+			status: http.StatusBadRequest, err: &thunderdome.ItemQueryError{Message: "Expected an operator", Position: 4}},
 		{name: "unknown order", handler: (*Service).handleGetProjectItems, query: "sort=title&order=up",
 			status: http.StatusBadRequest},
 		{name: "unknown group", handler: (*Service).handleGetProjectItems, query: "groupBy=title",

@@ -92,4 +92,43 @@ describe('ItemFilters', () => {
     await userEvent.click(page.getByTestId('item-filters-clear'));
     expect(onChange).toHaveBeenCalledWith(emptyItemFilters());
   });
+
+  it('runs the query that was written, and completes names the project has', async () => {
+    const onChange = vi.fn();
+    render(ItemFilters, {
+      filters: emptyItemFilters(),
+      lookups: {
+        types: [{ id: 't1', name: 'Bug' }],
+        statuses: [{ id: 's1', name: 'In review' }],
+        priorities: [],
+      } as any,
+      users: [],
+      onChange,
+    });
+
+    const box = page.getByTestId('item-filter-query');
+    await userEvent.fill(box, 'status = In');
+    await userEvent.click(page.getByRole('option', { name: '"In review"' }));
+    await userEvent.click(page.getByTestId('item-filter-query-run'));
+
+    expect(onChange).toHaveBeenCalledWith({ ...emptyItemFilters(), query: 'status = "In review"' });
+  });
+
+  it('shows where the query went wrong', async () => {
+    render(ItemFilters, {
+      filters: { ...emptyItemFilters(), query: 'status Done' },
+      lookups,
+      users: [],
+      queryError: 'Expected an operator after status (at position 7)',
+      onChange: vi.fn(),
+    });
+
+    await expect.element(page.getByTestId('item-query-error')).toHaveTextContent('at position 7');
+  });
+
+  it('leaves the query box out of a page that does not offer it', async () => {
+    render(ItemFilters, { filters: emptyItemFilters(), lookups, users: [], fields: ['typeId'], onChange: vi.fn() });
+
+    expect(page.getByTestId('item-filter-query').query()).toBeNull();
+  });
 });

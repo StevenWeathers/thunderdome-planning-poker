@@ -123,6 +123,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrBoardColumnModeInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrBoardHideDoneInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrBoardBacklogStatusInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrItemQueryInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewNotFound, http.StatusNotFound, ENOTFOUND},
 	{thunderdome.ErrItemViewInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrItemViewExists, http.StatusConflict, ECONFLICT},
@@ -236,6 +237,12 @@ var workItemErrors = []struct {
 // workItemFailure writes the response matching a work item data service error, logging unexpected ones
 func (s *Service) workItemFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	// the message names the fields, for the person to fill in
+	// the message says where the query went wrong
+	var badQuery *thunderdome.ItemQueryError
+	if errors.As(err, &badQuery) {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, badQuery.Error()))
+		return
+	}
 	var required *thunderdome.ItemFieldsRequiredError
 	if errors.As(err, &required) {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, required.Error()))

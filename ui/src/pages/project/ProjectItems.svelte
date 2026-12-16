@@ -128,6 +128,8 @@
 
   // a slower, older response must not replace a newer one
   let request = 0;
+  // what the server found wrong with the query, shown beneath its box
+  let queryError = $state('');
   let blockedRequest = 0;
 
   // asked for along with the items, as moving one can unblock others
@@ -164,6 +166,11 @@
       }
     }
 
+    if (filters.query !== '') {
+      // a day in the query is the person's own
+      query.set('tz', Intl.DateTimeFormat().resolvedOptions().timeZone);
+    }
+
     if (scheduled) {
       query.set('open', 'true');
       for (const [key, value] of Object.entries(schedule)) {
@@ -187,9 +194,21 @@
         }
         items = result.data;
         itemCount = result.meta.count;
+        queryError = '';
         ready = true;
       })
-      .catch(() => {
+      .catch(async error => {
+        if (current !== request) {
+          return;
+        }
+        // a query that can't be run says where it went wrong, and lists nothing rather than the items of the last one
+        if (filters.query !== '' && error?.[1]?.status === 400) {
+          queryError = (await apiErrorCode(error)) || $LL.workItemsError();
+          items = [];
+          itemCount = 0;
+          ready = true;
+          return;
+        }
         notifications.danger($LL.workItemsError());
       });
   }
@@ -400,6 +419,7 @@
         canShare={meta.canManage}
         {layout}
         {customFields}
+        {queryError}
         onApplyLayout={applyLayout}
         onChange={handleFilter}
       />

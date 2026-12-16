@@ -279,6 +279,7 @@ var itemGroupTerms = map[string][]string{
 //
 // A custom field's order has parameters, which are added to args after those of the conditions.
 func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.CustomField, args []any,
+	fromQuery []queryOrderTerm,
 ) (string, []any, error) {
 	direction := "ASC"
 	if filter.Descending {
@@ -299,6 +300,10 @@ func itemOrder(filter thunderdome.ItemFilter, fields map[string]*thunderdome.Cus
 		terms = append(terms, expression+" ASC NULLS LAST")
 	}
 	switch {
+	case len(fromQuery) > 0:
+		var queryTerms []string
+		queryTerms, args = queryOrder(fromQuery, args)
+		terms = append(terms, queryTerms...)
 	case filter.Sort != "" && filter.Sort != "rank":
 		sortTerms := itemOrderTerms[filter.Sort]
 		if sortTerms == nil {
@@ -429,6 +434,21 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 	offset int,
 ) ([]*thunderdome.Item, int, error) {
 	conditions, args := itemConditions(projectID, filter)
+	var query *compiledQuery
+	if filter.Query != "" {
+		var err error
+		query, args, err = s.compileItemQuery(ctx, projectID, filter, args)
+		if err != nil {
+			return nil, 0, err
+		}
+		if query.archived {
+			// the query says which of the archived and active items it wants, conditions[1] being that default
+			conditions[1] = "TRUE"
+		}
+		if query.condition != "" {
+			conditions = append(conditions, query.condition)
+		}
+	}
 	var fields map[string]*thunderdome.CustomField
 	if needsCustomFields(filter) {
 		// only the fields a project has, which is none once its subscription has ended
@@ -454,7 +474,11 @@ func (s *Service) ListItems(ctx context.Context, projectID string, filter thunde
 		return nil, 0, fmt.Errorf("count items error: %w", err)
 	}
 
-	order, listArgs, err := itemOrder(filter, fields, args)
+	var queryTerms []queryOrderTerm
+	if query != nil {
+		queryTerms = query.order
+	}
+	order, listArgs, err := itemOrder(filter, fields, args, queryTerms)
 	if err != nil {
 		return nil, 0, err
 	}

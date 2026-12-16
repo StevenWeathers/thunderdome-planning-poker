@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -26,6 +27,8 @@ var (
 	ErrItemViewInvalid = errors.New("ITEM_VIEW_INVALID")
 	// ErrItemViewExists is returned when the person already saved a view of that name
 	ErrItemViewExists = errors.New("ITEM_VIEW_EXISTS")
+	// ErrItemQueryInvalid is returned when a query's time zone is unknown
+	ErrItemQueryInvalid = errors.New("ITEM_QUERY_INVALID")
 	// ErrItemViewLimitReached is returned when the person saved as many views in the project as they may
 	ErrItemViewLimitReached = errors.New("ITEM_VIEW_LIMIT_REACHED")
 	// ErrItemViewSharedLimitReached is returned when the project shares as many views as it may
@@ -37,8 +40,11 @@ var (
 // ItemViewFilters are the filters of a work item list by the names the list's address gives them
 var ItemViewFilters = []string{
 	"search", "typeId", "statusId", "priorityId", "assigneeId", "reporterId", "parentId", "label", "releaseId",
-	"sprintId", "archived", "flagged", "techDebt", "approval", "unmetAcceptance", "scored", "minScore",
+	"sprintId", "archived", "flagged", "techDebt", "approval", "unmetAcceptance", "scored", "minScore", "query",
 }
+
+// ItemViewQueryMaxLength is the longest a saved query is, in characters
+const ItemViewQueryMaxLength = 1000
 
 // ItemViewLayout are how the list is shown, kept in a view beside its filters under these names. The values are
 // layout list or table, sort, order asc or desc, groupBy, and columns, a comma separated list of ItemTableColumns.
@@ -129,7 +135,11 @@ func (i *ItemViewInput) Normalize() error {
 		if layout && value != "" && !validItemViewLayout(name, value) {
 			return ErrItemViewInvalid
 		}
-		if utf8.RuneCountInString(value) > ItemViewValueMaxLength {
+		limit := ItemViewValueMaxLength
+		if name == "query" {
+			limit = ItemViewQueryMaxLength
+		}
+		if utf8.RuneCountInString(value) > limit {
 			return ErrItemViewInvalid
 		}
 		if value != "" {
@@ -146,4 +156,14 @@ func (i *ItemViewInput) Normalize() error {
 	i.Filters = filters
 
 	return nil
+}
+
+// ItemQueryError is a query that can't be run, saying where it went wrong. Position counts characters from 0.
+type ItemQueryError struct {
+	Message  string
+	Position int
+}
+
+func (e *ItemQueryError) Error() string {
+	return fmt.Sprintf("%s (at position %d)", e.Message, e.Position)
 }

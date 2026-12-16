@@ -7990,6 +7990,26 @@ type RootTranslation = {
 	 */
 	workItemSearch: string
 	/**
+	 * Q​u​e​r​y
+	 */
+	workItemQuery: string
+	/**
+	 * t​y​p​e​ ​i​n​ ​(​B​u​g​,​ ​S​t​o​r​y​)​ ​A​N​D​ ​a​s​s​i​g​n​e​e​ ​=​ ​m​e​(​)​ ​O​R​D​E​R​ ​B​Y​ ​u​p​d​a​t​e​d​ ​D​E​S​C
+	 */
+	workItemQueryPlaceholder: string
+	/**
+	 * R​u​n​ ​q​u​e​r​y
+	 */
+	workItemQueryRun: string
+	/**
+	 * Q​u​e​r​y​ ​s​u​g​g​e​s​t​i​o​n​s
+	 */
+	workItemQuerySuggestions: string
+	/**
+	 * F​i​e​l​d​s​,​ ​=​ ​!​=​ ​i​n​ ​~​ ​i​s​ ​e​m​p​t​y​,​ ​A​N​D​ ​O​R​ ​N​O​T​,​ ​O​R​D​E​R​ ​B​Y​.​ ​P​r​e​s​s​ ​E​n​t​e​r​ ​t​o​ ​r​u​n​ ​i​t​.
+	 */
+	workItemQueryHelp: string
+	/**
 	 * A​l​l​ ​t​y​p​e​s
 	 */
 	workItemFilterType: string
@@ -29529,6 +29549,26 @@ export type TranslationFunctions = {
 	 * Search key, title, reference or text
 	 */
 	workItemSearch: () => LocalizedString
+	/**
+	 * Query
+	 */
+	workItemQuery: () => LocalizedString
+	/**
+	 * type in (Bug, Story) AND assignee = me() ORDER BY updated DESC
+	 */
+	workItemQueryPlaceholder: () => LocalizedString
+	/**
+	 * Run query
+	 */
+	workItemQueryRun: () => LocalizedString
+	/**
+	 * Query suggestions
+	 */
+	workItemQuerySuggestions: () => LocalizedString
+	/**
+	 * Fields, = != in ~ is empty, AND OR NOT, ORDER BY. Press Enter to run it.
+	 */
+	workItemQueryHelp: () => LocalizedString
 	/**
 	 * All types
 	 */

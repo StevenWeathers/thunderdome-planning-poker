@@ -72055,6 +72055,18 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "a query for what the filters can't say, such as type in (Bug, Story) AND (assignee = me() OR reporter = me()) AND updated \u003e= -7d ORDER BY priority DESC. It narrows the list beside the other parameters, and its ORDER BY replaces sort. At most 1000 characters. See the Projects guide.",
+                        "name": "query",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the IANA time zone, such as Europe/Paris, that the days of a query are in, UTC when not given",
+                        "name": "tz",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "rank, key, title, type, status, priority, points, assignee, sprint, release, startDate, endDate, created or updated, which alone lists the most recently changed first, or cf.{fieldId} for a custom field",
                         "name": "sort",
                         "in": "query"
