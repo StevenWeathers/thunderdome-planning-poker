@@ -181,6 +181,8 @@ func (d *Service) TeamAddUser(ctx context.Context, teamID string, userID string,
 		return "", fmt.Errorf("team add user query error: %v", err)
 	}
 
+	d.onboardingAutoStart(ctx, teamID, userID)
+
 	return teamID, nil
 }
 
@@ -208,6 +210,12 @@ func (d *Service) TeamUpdateUser(ctx context.Context, teamID string, userID stri
 func (d *Service) TeamRemoveUser(ctx context.Context, teamID string, userID string) error {
 	if err := revokeProjectAccess(ctx, d.DB, teamProjects, teamID, userID); err != nil {
 		return fmt.Errorf("team remove user: %w", err)
+	}
+
+	if _, err := d.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.onboarding WHERE team_id = $1 AND user_id = $2 AND completed_at IS NULL`,
+		teamID, userID); err != nil {
+		return fmt.Errorf("team remove user onboarding query error: %w", err)
 	}
 
 	_, err := d.DB.ExecContext(ctx,

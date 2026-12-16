@@ -322,6 +322,18 @@
       showPage(() => import('./pages/team/TeamAvailability.svelte'), params, 'team-availability');
     });
   }
+  // onboarding checklists of a team (on each of its paths), a department and an organization
+  for (const owner of [
+    `${appRoutes.team}/:teamId`,
+    `${appRoutes.organization}/:organizationId/team/:teamId`,
+    `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+    `${appRoutes.organization}/:organizationId/department/:departmentId`,
+    `${appRoutes.organization}/:organizationId`,
+  ]) {
+    router.on(`${owner}/onboarding`, params => {
+      showPage(() => import('./pages/onboarding/Onboarding.svelte'), params, 'onboarding');
+    });
+  }
   router.on(`${appRoutes.team}/:teamId/agreement`, params => {
     showPage(() => import('./pages/team/TeamAgreement.svelte'), params, 'team-agreement');
   });
