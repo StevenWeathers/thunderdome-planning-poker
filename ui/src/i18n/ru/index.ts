@@ -5510,6 +5510,12 @@ const ru: Translation = {
   keyResultSourceInitiatives: 'Инициативы выполнены',
   initiativeObjectives: 'Цели',
   initiativesOfItem: 'Инициативы',
+  initiativePlanCustom: 'Свой период',
+  initiativePlanFrom: 'С',
+  initiativePlanTo: 'По',
+  initiativePlanInvalidPeriod: 'Конец не может быть раньше начала.',
+  initiativePlanMove: 'Переместить в',
+  initiativePlanDragHint: 'Перетащите инициативу в колонку команды или воспользуйтесь её меню.',
 };
 
 export default ru;

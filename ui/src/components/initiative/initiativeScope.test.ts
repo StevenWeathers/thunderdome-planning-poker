@@ -3,6 +3,7 @@ import {
   initiativeHref,
   initiativeOwner,
   initiativePlanQuery,
+  validPeriod,
   initiativeQuery,
   initiativeRoadmapLayout,
   initiativeScopeOf,
@@ -52,6 +53,14 @@ describe('initiativeScope', () => {
     );
     expect(initiativePlanQuery('2027-Q4')).toBe('?periodFrom=2027-10-01&periodTo=2027-12-31');
     expect(initiativePlanQuery('')).toBe('');
+    expect(initiativePlanQuery('custom', { from: '2027-02-15', to: '2027-05-01' })).toBe(
+      '?periodFrom=2027-02-15&periodTo=2027-05-01',
+    );
+    expect(initiativePlanQuery('custom', { from: '2027-05-02', to: '2027-05-01' })).toBe('');
+    expect(initiativePlanQuery('custom', { from: '', to: '2027-05-01' })).toBe('');
+    expect(initiativePlanQuery('custom')).toBe('');
+    expect(validPeriod('2027-05-01', '2027-05-01')).toBe(true);
+    expect(validPeriod('2027-05-02', '2027-05-01')).toBe(false);
   });
 
   it('lays initiatives out on one axis cut into months', () => {

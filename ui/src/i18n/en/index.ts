@@ -5484,6 +5484,12 @@ const en: BaseTranslation = {
   keyResultSourceInitiatives: 'Initiatives done',
   initiativeObjectives: 'Objectives',
   initiativesOfItem: 'Initiatives',
+  initiativePlanCustom: 'Custom period',
+  initiativePlanFrom: 'From',
+  initiativePlanTo: 'To',
+  initiativePlanInvalidPeriod: 'The end can’t be before the start.',
+  initiativePlanMove: 'Move to',
+  initiativePlanDragHint: 'Drag an initiative to a team’s column, or use its menu.',
 };
 
 export default en;

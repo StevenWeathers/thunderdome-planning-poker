@@ -68,11 +68,20 @@ export function initiativeQuery(filter: InitiativeFilter): string {
   return query ? `?${query}` : '';
 }
 
-/** the query string of a planning board for a quarter */
-export function initiativePlanQuery(quarter: string): string {
-  const range = quarterRange(quarter);
+/** the period of a planning board that is two dates picked, not a quarter */
+export const CUSTOM_PERIOD = 'custom';
 
-  return range ? `?periodFrom=${range.from}&periodTo=${range.to}` : '';
+/** whether two picked dates are a period: both given, and the end not before the start */
+export function validPeriod(from: string, to: string): boolean {
+  return from !== '' && to !== '' && from <= to;
+}
+
+/** the query string of a planning board for a quarter, or for the dates picked when the period is a custom one */
+export function initiativePlanQuery(quarter: string, custom?: { from: string; to: string }): string {
+  const range = quarter === CUSTOM_PERIOD ? custom : quarterRange(quarter);
+  if (!range || !validPeriod(range.from, range.to)) return '';
+
+  return `?periodFrom=${range.from}&periodTo=${range.to}`;
 }
 
 const day = (value: string) =>

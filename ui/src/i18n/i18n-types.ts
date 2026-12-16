@@ -21744,6 +21744,30 @@ type RootTranslation = {
 	 * I​n​i​t​i​a​t​i​v​e​s
 	 */
 	initiativesOfItem: string
+	/**
+	 * C​u​s​t​o​m​ ​p​e​r​i​o​d
+	 */
+	initiativePlanCustom: string
+	/**
+	 * F​r​o​m
+	 */
+	initiativePlanFrom: string
+	/**
+	 * T​o
+	 */
+	initiativePlanTo: string
+	/**
+	 * T​h​e​ ​e​n​d​ ​c​a​n​’​t​ ​b​e​ ​b​e​f​o​r​e​ ​t​h​e​ ​s​t​a​r​t​.
+	 */
+	initiativePlanInvalidPeriod: string
+	/**
+	 * M​o​v​e​ ​t​o
+	 */
+	initiativePlanMove: string
+	/**
+	 * D​r​a​g​ ​a​n​ ​i​n​i​t​i​a​t​i​v​e​ ​t​o​ ​a​ ​t​e​a​m​’​s​ ​c​o​l​u​m​n​,​ ​o​r​ ​u​s​e​ ​i​t​s​ ​m​e​n​u​.
+	 */
+	initiativePlanDragHint: string
 }
 
 export type TranslationFunctions = {
@@ -42745,6 +42769,30 @@ export type TranslationFunctions = {
 	 * Initiatives
 	 */
 	initiativesOfItem: () => LocalizedString
+	/**
+	 * Custom period
+	 */
+	initiativePlanCustom: () => LocalizedString
+	/**
+	 * From
+	 */
+	initiativePlanFrom: () => LocalizedString
+	/**
+	 * To
+	 */
+	initiativePlanTo: () => LocalizedString
+	/**
+	 * The end can’t be before the start.
+	 */
+	initiativePlanInvalidPeriod: () => LocalizedString
+	/**
+	 * Move to
+	 */
+	initiativePlanMove: () => LocalizedString
+	/**
+	 * Drag an initiative to a team’s column, or use its menu.
+	 */
+	initiativePlanDragHint: () => LocalizedString
 }
 
 export type Formatters = {}

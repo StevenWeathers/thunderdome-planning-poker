@@ -206,6 +206,41 @@ func TestInitiatives(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrInitiativeInvalid)
 	})
 
+	t.Run("capacity is what the sprints give in the period, once availability is taken from it", func(t *testing.T) {
+		// a sprint of 10 working days, Monday 5 to Friday 16 April 2027, giving 10 points
+		sprint := insert(`INSERT INTO thunderdome.project_sprint (project_id, name, start_date, end_date, team_id)
+			VALUES ($1, 'S2', '2027-04-05', '2027-04-16', $2) RETURNING id`, f.teamProject, f.team)
+		exec(`INSERT INTO thunderdome.project_sprint_capacity (sprint_id, user_id, points, allocation_percent)
+			VALUES ($1, $2, 10, 100)`, sprint, teamMember)
+		capacity := func(from string, to string) float64 {
+			plan, err := svc.GetInitiativePlan(ctx, teamScope, view(teamAdmin), from, to)
+			require.NoError(t, err)
+			require.Len(t, plan.Columns, 1)
+
+			return plan.Columns[0].Capacity
+		}
+
+		assert.InDelta(t, 10.0, capacity("2027-04-01", "2027-04-30"), 1e-9, "all of the sprint")
+		assert.InDelta(t, 5.0, capacity("2027-04-12", "2027-04-30"), 1e-9, "the last week of it, half the days")
+		assert.InDelta(t, 10.0, capacity("2027-04-01", "2027-06-30"), 1e-9, "a sprint counts once")
+
+		// a holiday of the team in the days counted, and the person's time off, come out of what they give
+		exec(`INSERT INTO thunderdome.calendar_holiday (team_id, name, holiday_date) VALUES ($1, 'Founders', '2027-04-14')`,
+			f.team)
+		assert.InDelta(t, 4.0, capacity("2027-04-12", "2027-04-30"), 1e-9, "4 of the 5 days")
+		assert.InDelta(t, 9.0, capacity("2027-04-01", "2027-04-30"), 1e-9, "9 of the 10 days")
+		exec(`INSERT INTO thunderdome.user_time_off (user_id, start_date, end_date) VALUES ($1, '2027-04-15', '2027-04-15')`,
+			teamMember)
+		assert.InDelta(t, 3.0, capacity("2027-04-12", "2027-04-30"), 1e-9, "and a day of their own")
+
+		// as does the share of their time that goes to planned work, and the days they work
+		exec(`INSERT INTO thunderdome.user_availability (user_id, working_days, focus_percent) VALUES ($1, 62, 50)`,
+			teamMember)
+		assert.InDelta(t, 1.5, capacity("2027-04-12", "2027-04-30"), 1e-9)
+
+		assert.Zero(t, capacity("2027-05-01", "2027-05-31"), "no sprint in the period")
+	})
+
 	t.Run("placing initiatives and items", func(t *testing.T) {
 		orgPlan, err := svc.GetInitiativePlan(ctx, orgScope, view(orgAdmin), "2027-01-01", "2027-03-31")
 		require.NoError(t, err)
