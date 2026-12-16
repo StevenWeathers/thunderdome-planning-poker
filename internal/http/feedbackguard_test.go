@@ -241,6 +241,17 @@ func TestPublicFeedbackGuard(t *testing.T) {
 		assert.False(t, stub.input.Hold)
 	})
 
+	t.Run("a visitor who must sign in is told so rather than about the token", func(t *testing.T) {
+		stub := &feedbackStub{}
+		handler := feedbackHandler("anonymous", stub, true, Config{FeedbackGuard: cfg, FeedbackRequireLogin: true})
+
+		assert.Equal(t, http.StatusUnauthorized,
+			send(handler, http.MethodPost, base+"/posts", `{"title":"a","voterId":"browser-id-0001"}`).Code)
+		assert.Equal(t, http.StatusUnauthorized,
+			send(handler, http.MethodPut, base+"/posts/"+scopeItemID+"/vote", `{"voterId":"browser-id-0001"}`).Code)
+		assert.Empty(t, stub.blocked, "nothing was turned away by the checks against bots")
+	})
+
 	t.Run("the same text again from one client is turned away", func(t *testing.T) {
 		stub := &feedbackStub{}
 		c := cfg

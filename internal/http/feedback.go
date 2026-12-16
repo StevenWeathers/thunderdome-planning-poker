@@ -764,6 +764,14 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 			s.Success(w, r, http.StatusOK, &thunderdome.FeedbackSubmission{Pending: true}, nil)
 			return
 		}
+		// who is sending comes first, so a visitor who must sign in is told so rather than about the token
+		voter, ok := s.feedbackVoter(w, r, input.VoterID, input.AuthorEmail)
+		if !ok {
+			return
+		}
+		if !s.feedbackRequireAccount(w, r, projectID, voter) {
+			return
+		}
 		if guard.Token {
 			if err := guard.checkToken(input.Token, projectID, time.Now(), true); err != nil {
 				reason := thunderdome.FeedbackBlockToken
@@ -784,14 +792,6 @@ func (s *Service) handlePublicFeedbackPostCreate() http.HandlerFunc {
 				return
 			}
 		}
-		voter, ok := s.feedbackVoter(w, r, input.VoterID, input.AuthorEmail)
-		if !ok {
-			return
-		}
-		if !s.feedbackRequireAccount(w, r, projectID, voter) {
-			return
-		}
-		// a post turned away for want of an account isn't counted as sent, so signing in and sending it again works
 		texts := []string{input.Title, input.Body, input.AuthorName}
 		if reason := guard.checkContent(texts...); reason != "" {
 			s.feedbackTurnedAway(w, r, projectID, reason, nil)
@@ -861,18 +861,18 @@ func (s *Service) handlePublicFeedbackVote(add bool) http.HandlerFunc {
 			s.Success(w, r, http.StatusOK, nil, nil)
 			return
 		}
-		if guard.Token {
-			if err := guard.checkToken(input.Token, projectID, time.Now(), false); err != nil {
-				s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockToken, err)
-				return
-			}
-		}
 		voter, ok := s.feedbackVoter(w, r, input.VoterID, input.Email)
 		if !ok {
 			return
 		}
 		if !s.feedbackRequireAccount(w, r, projectID, voter) {
 			return
+		}
+		if guard.Token {
+			if err := guard.checkToken(input.Token, projectID, time.Now(), false); err != nil {
+				s.feedbackTurnedAway(w, r, projectID, thunderdome.FeedbackBlockToken, err)
+				return
+			}
 		}
 		if voter.Key == "" {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrFeedbackPostInvalid.Error()))
