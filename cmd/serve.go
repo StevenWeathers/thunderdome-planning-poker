@@ -58,6 +58,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
+	dbwikilive "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wikilive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
@@ -68,6 +69,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikireview"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/ui"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/config"
@@ -270,6 +272,11 @@ func serve(embedUseOS bool) {
 	}
 	logger.Info("websocket bus", zap.String("driver", c.Ws.Bus.Driver), zap.Bool("shared", wsCluster != nil))
 
+	var wikiLiveStore wikilive.Store
+	if wsCluster != nil {
+		wikiLiveStore = dbwikilive.New(context.Background(), d.DB, logger)
+	}
+
 	userService := &user.Service{DB: d.DB, Logger: logger, Storage: blobs}
 	orgSSOEnabled := c.OrgSSOEnabled()
 	apkService := &apikey.Service{DB: d.DB, Logger: logger, OrgSSOEnabled: orgSSOEnabled}
@@ -408,6 +415,7 @@ func serve(embedUseOS bool) {
 	}
 	h := http.New(http.Service{
 		WsCluster:          wsCluster,
+		WikiLiveStore:      wikiLiveStore,
 		WebAuthn:           passkeyAuth,
 		PasskeyLoginSealer: passkeyLoginSealer,
 		Config: &http.Config{

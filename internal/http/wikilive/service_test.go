@@ -100,7 +100,7 @@ func TestRoomLimit(t *testing.T) {
 }
 
 func TestRoomSentAway(t *testing.T) {
-	s := New(wshub.Config{}, otelzap.New(zap.NewNop()))
+	s := New(wshub.Config{}, otelzap.New(zap.NewNop()), nil)
 	first := s.enter(page, 1, "")
 	s.seed(context.Background(), page, "u1", "start")
 

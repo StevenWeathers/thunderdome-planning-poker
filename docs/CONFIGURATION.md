@@ -693,6 +693,10 @@ ws:
   The bus is for what is happening now and does not keep history.
 - **Claims are kept in PostgreSQL** whichever driver is used, in a table that is not logged to disk, so that two people
   on different instances can't change one thing at once. Only the `memory` driver keeps them in the instance.
+- **Wiki pages written together are kept in PostgreSQL** too, in tables that are not logged to disk. The changes of a
+  page are one list for every instance, so someone joining on any instance gets the document everyone else is writing,
+  and what is typed on one reaches the writers on the others through the bus. They are forgotten once nobody is writing
+  the page, and an instance that stops without leaving frees its writers after a minute.
 - **PgBouncer.** The `postgres` driver holds one connection open to listen, which can't go through PgBouncer in
   transaction pooling mode. Set `ws.bus.postgres.dsn` to reach PostgreSQL directly for that connection, or use another
   driver. Everything else the bus does uses the app's normal connections.
