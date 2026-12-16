@@ -16,6 +16,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/bustest"
 )
 
 func logger() *otelzap.Logger { return otelzap.New(zap.NewNop()) }
@@ -251,4 +252,21 @@ func TestNATSBusAfterAConnectionIsLost(t *testing.T) {
 	before := onB.count()
 	require.NoError(t, a.Publish(ctx, wshub.Envelope{Kind: "y", Namespace: "poker", Room: "room1"}))
 	require.Eventually(t, func() bool { return onB.count() == before+1 }, 5*time.Second, 10*time.Millisecond)
+}
+
+func TestNATSBusMeetsTheContract(t *testing.T) {
+	url := serverURL(t)
+	p := newProxy(t, strings.TrimPrefix(url, "nats://"))
+
+	bustest.Run(t, bustest.Harness{
+		New: func(t *testing.T) wshub.Bus {
+			// every node goes through the proxy, so cutting it is a lost connection for all of them
+			b, err := New(Config{URLs: p.url()}, logger())
+			require.NoError(t, err)
+
+			return b
+		},
+		Disrupt:    func(*testing.T) { p.cut() },
+		MaxPayload: 1 << 20,
+	})
 }
