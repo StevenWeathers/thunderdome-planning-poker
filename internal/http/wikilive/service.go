@@ -83,6 +83,7 @@ type Service struct {
 func New(config wshub.Config, logger *otelzap.Logger) *Service {
 	s := &Service{logger: logger, rooms: make(map[string]*room)}
 	config.MaxMessageBytes = maxMessageBytes
+	config.Namespace = "wikilive"
 	s.hub = wshub.NewHub(logger, config, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"update":    s.update,
 		"seed":      s.seed,
@@ -257,12 +258,12 @@ func (s *Service) disconnectAll() {
 		r.keepUntil = time.Now().Add(rejoinGrace)
 	}
 	s.mu.Unlock()
-	s.hub.DisconnectWhere(func(string, string) bool { return true })
+	s.hub.RevokeAll()
 }
 
 // DisconnectUser closes a user's connections, used once they may no longer sign in
 func (s *Service) DisconnectUser(userID string) {
-	s.hub.DisconnectWhere(func(_ string, connected string) bool { return connected == userID })
+	s.hub.RevokeUser(userID)
 }
 
 // DisconnectNonMembers makes everyone connect again, when who may write what has changed. Their documents are kept and

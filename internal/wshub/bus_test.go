@@ -133,17 +133,21 @@ func TestHubBus(t *testing.T) {
 		bus := NewMemoryBus()
 		a := newTestNode(t, bus, "room1")
 
-		bus.mu.RLock()
-		assert.Len(t, bus.rooms, 1)
-		bus.mu.RUnlock()
+		assert.Eventually(t, func() bool { return subscribed(bus, "poker", "room1") }, time.Second, 10*time.Millisecond)
 
 		a.hub.DisconnectWhere(func(string, string) bool { return true })
 
 		// the hub drops the room in its run loop, so wait for it
 		assert.Eventually(t, func() bool {
-			bus.mu.RLock()
-			defer bus.mu.RUnlock()
-			return len(bus.rooms) == 0
+			return !subscribed(bus, "poker", "room1")
 		}, time.Second, 10*time.Millisecond)
 	})
+}
+
+// subscribed reports whether anything follows the room on the bus
+func subscribed(bus *MemoryBus, namespace string, room string) bool {
+	bus.mu.RLock()
+	defer bus.mu.RUnlock()
+
+	return len(bus.rooms[[2]string{namespace, room}]) > 0
 }

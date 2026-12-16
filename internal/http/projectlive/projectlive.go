@@ -106,6 +106,7 @@ func New(
 		WriteWaitSec:       config.WriteWaitSec,
 		PongWaitSec:        config.PongWaitSec,
 		PingPeriodSec:      config.PingPeriodSec,
+		Namespace:          "projectlive",
 		// changes are written through the REST API, the socket tells what changed and who is dragging what
 		ReportEventErrors: true,
 	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
@@ -117,6 +118,11 @@ func New(
 	)
 
 	s.claims = s.hub.Claims()
+
+	s.hub.SetMembershipCheck(func(ctx context.Context, projectID string, userID string) bool {
+		member, _, err := s.projectService.IsUserProjectMember(ctx, userID, projectID)
+		return err == nil && member
+	})
 
 	go s.hub.Run()
 

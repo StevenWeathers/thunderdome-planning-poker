@@ -199,7 +199,5 @@ func (s *Service) APIEvent(ctx context.Context, retroID string, userID, eventTyp
 
 // DisconnectUser closes the user's open connections, used once the user may no longer sign in
 func (s *Service) DisconnectUser(userID string) {
-	s.hub.DisconnectWhere(func(_ string, connectedUserID string) bool {
-		return connectedUserID == userID
-	})
+	s.hub.RevokeUser(userID)
 }

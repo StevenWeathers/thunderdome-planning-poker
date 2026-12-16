@@ -98,9 +98,8 @@ func (h *Hub) ProcessAPIEventHandler(ctx context.Context, userID, roomID, eventT
 			return nil, eventErr
 		}
 
-		if h.RoomExists(roomID) {
-			h.Broadcast(Message{Data: msg, Room: roomID})
-		}
+		// the room's connections may all be on other nodes
+		h.Broadcast(Message{Data: msg, Room: roomID})
 
 		return result, nil
 	}

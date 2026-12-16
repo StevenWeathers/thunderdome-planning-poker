@@ -100,15 +100,10 @@ func (s *Service) APIEvent(ctx context.Context, teamID string, userID, eventType
 
 // DisconnectUser closes the user's open connections, used once the user may no longer sign in
 func (s *Service) DisconnectUser(userID string) {
-	s.hub.DisconnectWhere(func(_ string, connectedUserID string) bool {
-		return connectedUserID == userID
-	})
+	s.hub.RevokeUser(userID)
 }
 
 // DisconnectNonMembers closes connections of users who are no longer members of the team they are connected to
 func (s *Service) DisconnectNonMembers(ctx context.Context) {
-	s.hub.DisconnectWhere(func(teamID string, userID string) bool {
-		_, err := s.TeamService.TeamUserRoleByUserID(ctx, userID, teamID)
-		return err != nil
-	})
+	s.hub.RevokeNonMembers(ctx)
 }
