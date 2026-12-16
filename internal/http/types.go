@@ -237,6 +237,7 @@ type Service struct {
 	DirectoryDataSvc           DirectoryDataSvc
 	DigestDataSvc              DigestDataSvc
 	AgreementDataSvc           AgreementDataSvc
+	OnboardingDataSvc          OnboardingDataSvc
 	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
@@ -1571,4 +1572,20 @@ type AvailabilityDataSvc interface {
 	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
 	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
+}
+
+// OnboardingDataSvc represents the interface for the onboarding checklists of teams
+type OnboardingDataSvc interface {
+	OnboardingTemplateList(ctx context.Context, owner thunderdome.OnboardingOwner) ([]*thunderdome.OnboardingTemplate, error)
+	OnboardingTemplatesForTeam(ctx context.Context, teamID string) ([]*thunderdome.OnboardingTemplate, error)
+	OnboardingTemplateCreate(ctx context.Context, owner thunderdome.OnboardingOwner, input thunderdome.OnboardingTemplateInput) (*thunderdome.OnboardingTemplate, error)
+	OnboardingTemplateUpdate(ctx context.Context, owner thunderdome.OnboardingOwner, templateID string, input thunderdome.OnboardingTemplateInput) (*thunderdome.OnboardingTemplate, error)
+	OnboardingTemplateDelete(ctx context.Context, owner thunderdome.OnboardingOwner, templateID string) error
+	OnboardingList(ctx context.Context, teamID string, userID string, all bool) ([]*thunderdome.Onboarding, error)
+	OnboardingListForUser(ctx context.Context, userID string) ([]*thunderdome.Onboarding, error)
+	OnboardingGet(ctx context.Context, teamID string, onboardingID string) (*thunderdome.Onboarding, error)
+	OnboardingStart(ctx context.Context, teamID string, startedBy string, input thunderdome.OnboardingStartInput) (*thunderdome.Onboarding, error)
+	OnboardingSetStep(ctx context.Context, teamID string, onboardingID string, stepID string, done bool, userID string) (*thunderdome.Onboarding, error)
+	OnboardingSetStepWorkItem(ctx context.Context, onboardingID string, stepID string, projectID string, itemID string) error
+	OnboardingDelete(ctx context.Context, teamID string, onboardingID string) error
 }

@@ -56,6 +56,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
     - [Parking Lot](#parking-lot)
     - [Create Games, Retros, and Storyboards](#create-games-retros-and-storyboards)
   - [Working agreement](#working-agreement)
+  - [Onboarding checklists](#onboarding-checklists)
   - [Settings](#settings)
 - [Projects](#projects)
   - [Create a Project](#create-a-project)
@@ -1470,6 +1471,39 @@ in those of an organization or department.
   and gives a 409 when that is no longer the one in force.
 
 ![Working agreement history](img/working-agreement-history.png)
+
+### Onboarding checklists
+
+Reusable checklists that take a new team member through the same reading and setup every time, so that nobody has to
+remember to hand them over. They are free to use. Open **Onboarding** in the side navigation of a team or organization,
+or on a department's page.
+
+![Onboarding checklists](img/onboarding.png)
+
+- A **template** is a list of up to 50 steps. Each step has its text, an optional **link** and an optional number of
+  days after which it is due. A link is a web address, or a page of this app that starts with `/`, such as a wiki page,
+  so paste the address of the page you want read. Other kinds of address, such as `javascript:`, are refused.
+- Templates belong to a team, a department or an organization, and their admins make and change them. A team can start
+  its own templates and those of its department and organization, and its page tells which are which.
+- A team's admins **start a checklist** for a member of the team from a template, and can name a **buddy**, another
+  member who follows along. The steps are copied, and a due offset becomes a date counted from the day it starts, so
+  changing the template later leaves checklists in progress as they are. Starting the same template for the same member
+  twice isn't possible while the first is in progress.
+- Choose **Make work items in a project** to also make a work item for each step, assigned to the member, who must be a
+  member of the project, as must you be, and not a viewer of it.
+- Turn on **Start automatically when someone joins a team** on a template to start it, without a buddy, for each member
+  who joins a team it applies to, however they joined. A template of an organization applies to every team in it.
+- The new member and the buddy check steps off, and so do the team's admins. The member sees what is left in **My
+  Work**, whichever team it is from, and the buddy sees the checklists they follow there too. A checklist is complete
+  when every step is, and checking a step back reopens it.
+- Viewers of a team can read its checklists but not check steps off.
+- A team's page lists the checklists in progress with how many steps are done and how many are overdue. Admins see all of
+  them, and other members those they are the new member or buddy of.
+- Removing a member from a team removes their checklists in progress. Deleting a template keeps the checklists started
+  from it.
+- API clients use `GET`, `POST`, `PUT` and `DELETE` on `.../onboarding/templates` of an organization, department or
+  team, and on a team `GET` and `POST` on `.../teams/{teamId}/onboarding`, `PUT` on `/{onboardingId}/steps/{stepId}`
+  with `{"done": true}` and `DELETE` on `/{onboardingId}`. `GET /api/users/{userId}/onboarding` is the person's own.
 
 ### Settings
 

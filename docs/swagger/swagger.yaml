@@ -1334,6 +1334,68 @@ definitions:
     required:
     - ids
     type: object
+  http.onboardingStartRequestBody:
+    properties:
+      buddyId:
+        description: BuddyID is the team member who follows along, left out for no
+          one
+        type: string
+      projectId:
+        description: ProjectID is the project to make a work item in for each step,
+          left out to make none
+        type: string
+      templateId:
+        type: string
+      userId:
+        description: UserID is the team member the checklist is for
+        type: string
+    required:
+    - templateId
+    - userId
+    type: object
+  http.onboardingStepDoneRequestBody:
+    properties:
+      done:
+        type: boolean
+    type: object
+  http.onboardingStepRequestBody:
+    properties:
+      dueOffsetDays:
+        maximum: 365
+        minimum: 0
+        type: integer
+      id:
+        description: ID is that of a step already there, left out for a new one
+        type: string
+      link:
+        maxLength: 2048
+        type: string
+      text:
+        maxLength: 255
+        type: string
+    required:
+    - text
+    type: object
+  http.onboardingTemplateRequestBody:
+    properties:
+      autoStart:
+        description: AutoStart starts a checklist for each member who joins a team
+          the template applies to
+        type: boolean
+      description:
+        maxLength: 1000
+        type: string
+      name:
+        maxLength: 100
+        type: string
+      steps:
+        items:
+          $ref: '#/definitions/http.onboardingStepRequestBody'
+        maxItems: 50
+        type: array
+    required:
+    - name
+    type: object
   http.orgSSOAdminResponse:
     properties:
       organizations:
@@ -6052,6 +6114,128 @@ definitions:
           the invite or team. Not every type has one.
         type: string
       type:
+        type: string
+    type: object
+  thunderdome.Onboarding:
+    properties:
+      buddy:
+        $ref: '#/definitions/thunderdome.OnboardingPerson'
+      completedAt:
+        type: string
+      departmentId:
+        type: string
+      id:
+        type: string
+      member:
+        $ref: '#/definitions/thunderdome.OnboardingPerson'
+      organizationId:
+        description: OrganizationID and DepartmentID are the team's, empty for a team
+          of neither
+        type: string
+      startedAt:
+        type: string
+      startedBy:
+        $ref: '#/definitions/thunderdome.OnboardingPerson'
+      steps:
+        description: Steps are in order. The lists of checklists leave them out and
+          give the counts.
+        items:
+          $ref: '#/definitions/thunderdome.OnboardingStep'
+        type: array
+      stepsDone:
+        type: integer
+      stepsOverdue:
+        type: integer
+      stepsTotal:
+        type: integer
+      teamId:
+        type: string
+      teamName:
+        type: string
+      templateId:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.OnboardingPerson:
+    properties:
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
+    type: object
+  thunderdome.OnboardingStep:
+    properties:
+      done:
+        type: boolean
+      doneAt:
+        type: string
+      doneBy:
+        $ref: '#/definitions/thunderdome.OnboardingPerson'
+      dueOn:
+        description: DueOn is the day it is due, YYYY-MM-DD, empty for none
+        type: string
+      id:
+        type: string
+      link:
+        type: string
+      overdue:
+        description: Overdue is whether it is not done and its day has passed
+        type: boolean
+      position:
+        type: integer
+      projectId:
+        type: string
+      text:
+        type: string
+      workItemId:
+        description: WorkItemID and ProjectID are those of the work item made for
+          the step, empty when there is none
+        type: string
+    type: object
+  thunderdome.OnboardingTemplate:
+    properties:
+      autoStart:
+        description: AutoStart starts a checklist for each member who joins a team
+          the template applies to
+        type: boolean
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      scope:
+        description: Scope is whether a team, department or organization owns it
+        type: string
+      steps:
+        items:
+          $ref: '#/definitions/thunderdome.OnboardingTemplateStep'
+        type: array
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.OnboardingTemplateStep:
+    properties:
+      dueOffsetDays:
+        description: DueOffsetDays is how many days after the checklist starts the
+          step is due, 0 for no due date
+        type: integer
+      id:
+        type: string
+      link:
+        description: Link is a web address or a path of the app, such as a wiki page,
+          left empty for none
+        type: string
+      text:
         type: string
     type: object
   thunderdome.OrgSSOAuditEvent:
@@ -15964,6 +16148,190 @@ paths:
       summary: Save Department Item Workflow
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/onboarding/templates:
+    get:
+      description: Gets the onboarding checklist templates of an organization, department
+        or team, by name. A team's include those of its department and organization
+        it can start, told apart by their scope.
+      parameters:
+      - description: the organization ID, of an organization's templates
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, of a department's templates
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OnboardingTemplate'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Onboarding Templates
+      tags:
+      - onboarding
+    post:
+      consumes:
+      - application/json
+      description: Makes an onboarding checklist template for an organization, department
+        or team, which its admins may do. A template has at most 50 steps, each with
+        text, an optional link to a web address or a page of the app, and an optional
+        due date as days after the checklist starts.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OnboardingTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Onboarding Template
+      tags:
+      - onboarding
+  /organizations/{orgId}/departments/{departmentId}/onboarding/templates/{templateId}:
+    delete:
+      description: Removes a template of an organization, department or team. Checklists
+        already started are kept.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Onboarding Template
+      tags:
+      - onboarding
+    put:
+      consumes:
+      - application/json
+      description: Changes a template of an organization, department or team. Checklists
+        already started keep the steps they were started with.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OnboardingTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Onboarding Template
+      tags:
+      - onboarding
   /organizations/{orgId}/departments/{departmentId}/project-templates:
     get:
       description: gets the project templates available to a new project of the department,
@@ -30281,6 +30649,174 @@ paths:
       summary: Get Organization Metrics
       tags:
       - admin
+  /organizations/{orgId}/onboarding/templates:
+    get:
+      description: Gets the onboarding checklist templates of an organization, department
+        or team, by name. A team's include those of its department and organization
+        it can start, told apart by their scope.
+      parameters:
+      - description: the organization ID, of an organization's templates
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OnboardingTemplate'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Onboarding Templates
+      tags:
+      - onboarding
+    post:
+      consumes:
+      - application/json
+      description: Makes an onboarding checklist template for an organization, department
+        or team, which its admins may do. A template has at most 50 steps, each with
+        text, an optional link to a web address or a page of the app, and an optional
+        due date as days after the checklist starts.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OnboardingTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Onboarding Template
+      tags:
+      - onboarding
+  /organizations/{orgId}/onboarding/templates/{templateId}:
+    delete:
+      description: Removes a template of an organization, department or team. Checklists
+        already started are kept.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Onboarding Template
+      tags:
+      - onboarding
+    put:
+      consumes:
+      - application/json
+      description: Changes a template of an organization, department or team. Checklists
+        already started keep the steps they were started with.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OnboardingTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Onboarding Template
+      tags:
+      - onboarding
   /organizations/{orgId}/persona-templates:
     get:
       description: get list of persona templates for an organization
@@ -64937,6 +65473,354 @@ paths:
       summary: Upload Logo
       tags:
       - team
+  /teams/{teamId}/onboarding:
+    get:
+      description: Gets the onboarding checklists in progress of a team with their
+        steps, the longest running first, with how many steps are done and overdue.
+        Admins of the team see all of them, other members those they are the new member
+        or the buddy of.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Onboarding'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Onboarding Checklists
+      tags:
+      - onboarding
+    post:
+      consumes:
+      - application/json
+      description: Starts a checklist for a member of the team from a template the
+        team can use, which admins of the team may do. The steps are copied from the
+        template, a due offset becoming a due date from today. A buddy who follows
+        along can be named, and a project to make a work item in for each step, assigned
+        to the member.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: who it is for
+        in: body
+        name: onboarding
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingStartRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Onboarding'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Start Onboarding Checklist
+      tags:
+      - onboarding
+  /teams/{teamId}/onboarding/{onboardingId}:
+    delete:
+      description: Removes a checklist of a team, which admins of the team may do
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the checklist ID
+        in: path
+        name: onboardingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Onboarding Checklist
+      tags:
+      - onboarding
+  /teams/{teamId}/onboarding/{onboardingId}/steps/{stepId}:
+    put:
+      consumes:
+      - application/json
+      description: Checks a step of a checklist off or puts it back, which the new
+        member, the buddy and admins of the team may do. The checklist is complete
+        once every step is.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the checklist ID
+        in: path
+        name: onboardingId
+        required: true
+        type: string
+      - description: the step ID
+        in: path
+        name: stepId
+        required: true
+        type: string
+      - description: whether it is done
+        in: body
+        name: step
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingStepDoneRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.Onboarding'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Onboarding Step Done
+      tags:
+      - onboarding
+  /teams/{teamId}/onboarding/templates:
+    get:
+      description: Gets the onboarding checklist templates of an organization, department
+        or team, by name. A team's include those of its department and organization
+        it can start, told apart by their scope.
+      parameters:
+      - description: the team ID, of a team's templates
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OnboardingTemplate'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Onboarding Templates
+      tags:
+      - onboarding
+    post:
+      consumes:
+      - application/json
+      description: Makes an onboarding checklist template for an organization, department
+        or team, which its admins may do. A template has at most 50 steps, each with
+        text, an optional link to a web address or a page of the app, and an optional
+        due date as days after the checklist starts.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OnboardingTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Onboarding Template
+      tags:
+      - onboarding
+  /teams/{teamId}/onboarding/templates/{templateId}:
+    delete:
+      description: Removes a template of an organization, department or team. Checklists
+        already started are kept.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Onboarding Template
+      tags:
+      - onboarding
+    put:
+      consumes:
+      - application/json
+      description: Changes a template of an organization, department or team. Checklists
+        already started keep the steps they were started with.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/http.onboardingTemplateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OnboardingTemplate'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Onboarding Template
+      tags:
+      - onboarding
   /teams/{teamId}/parking-lot:
     get:
       description: Gets the open items of a team's parking lot, most severe then oldest
@@ -74647,6 +75531,39 @@ paths:
       summary: Mark User Notifications Unread
       tags:
       - user
+  /users/{userId}/onboarding:
+    get:
+      description: Gets the onboarding checklists in progress that a person is the
+        new member or the buddy of, in all their teams
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Onboarding'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Onboarding Checklists
+      tags:
+      - onboarding
   /users/{userId}/organizations:
     get:
       description: Get list of organizations for the authenticated user

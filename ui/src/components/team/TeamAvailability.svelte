@@ -157,7 +157,7 @@
             {@const draft = drafts[member.user.id]}
             <tr data-testid="availability-member-{member.user.id}">
               <td class="py-2 pe-3">
-                <span class="flex items-center gap-2">
+                <span class="flex items-center gap-2 text-gray-900 dark:text-white">
                   <UserAvatar
                     warriorId={member.user.id}
                     avatar={member.user.avatar}
@@ -237,7 +237,7 @@
       <ul class="divide-y divide-gray-200 dark:divide-gray-700">
         {#each timeOff as off (off.id)}
           <li class="flex items-center gap-3 py-2" data-testid="time-off-{off.id}">
-            <span class="flex w-48 shrink-0 items-center gap-2">
+            <span class="flex w-48 shrink-0 items-center gap-2 text-gray-900 dark:text-white">
               <UserAvatar
                 warriorId={off.user.id}
                 avatar={off.user.avatar}

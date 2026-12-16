@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import PageLayout from '../components/PageLayout.svelte';
   import MyWorkList from '../components/work/MyWork.svelte';
+  import MyOnboarding from '../components/onboarding/MyOnboarding.svelte';
   import { user } from '../stores';
   import { validateUserIsRegistered } from '../validationUtils';
   import { appRoutes } from '../config';
@@ -33,6 +34,7 @@
 
 <PageLayout>
   {#if registered}
+    <MyOnboarding {xfetch} {notifications} />
     <MyWorkList {xfetch} {notifications} fullPage={true} />
   {/if}
 </PageLayout>

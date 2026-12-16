@@ -567,6 +567,38 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("POST "+path+"/review", a.userOnly(a.teamUserOnly(a.handleTeamAgreementReview())))
 		router.Handle("PUT "+path+"/settings", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamAgreementSettings()))))
 	}
+	// onboarding checklists. Templates belong to an organization, department or team and their admins change them,
+	// those started for a member of a team are followed by the member, their buddy and the team's admins.
+	onboardingTemplateRoutes := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc,
+		write func(http.HandlerFunc) http.HandlerFunc,
+	) {
+		router.Handle("GET "+path, read(a.handleGetOnboardingTemplates(pathName)))
+		router.Handle("POST "+path, write(a.handleOnboardingTemplateCreate(pathName)))
+		router.Handle("PUT "+path+"/{templateId}", write(a.handleOnboardingTemplateUpdate(pathName)))
+		router.Handle("DELETE "+path+"/{templateId}", write(a.handleOnboardingTemplateDelete(pathName)))
+	}
+	onboardingTemplateRoutes(prefix+"/api/organizations/{orgId}/onboarding/templates", "orgId",
+		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
+		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })
+	onboardingTemplateRoutes(prefix+"/api/organizations/{orgId}/departments/{departmentId}/onboarding/templates",
+		"departmentId",
+		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentUserOnly(h)) },
+		func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		onboardingTemplateRoutes(prefix+teamPath+"/onboarding/templates", "teamId",
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(h)) },
+			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
+		path := prefix + teamPath + "/onboarding"
+		router.Handle("GET "+path, a.userOnly(a.teamUserOnly(a.handleGetOnboardings())))
+		router.Handle("POST "+path, a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleOnboardingStart()))))
+		router.Handle("PUT "+path+"/{onboardingId}/steps/{stepId}", a.userOnly(a.teamUserOnly(a.handleOnboardingStepDone())))
+		router.Handle("DELETE "+path+"/{onboardingId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleOnboardingDelete()))))
+	}
+	router.Handle("GET "+prefix+"/api/users/{userId}/onboarding", a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleGetUserOnboardings()))))
 	// admin
 	router.Handle("GET "+prefix+"/api/admin/stats", a.userOnly(a.adminOnly(a.handleAppStats())))
 	router.Handle("GET "+prefix+"/api/admin/admin-users", a.userOnly(a.adminOnly(a.handleListAdminUsers())))
