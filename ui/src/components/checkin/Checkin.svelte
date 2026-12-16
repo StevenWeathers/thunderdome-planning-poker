@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import LL from '../../i18n/i18n-svelte';
   import RichTextEditor from '../forms/RichTextEditor.svelte';
+  import RichText from '../workitem/RichText.svelte';
   import Toggle from '../forms/Toggle.svelte';
   import { AppConfig } from '../../config';
   import CheckinWorkItemPicker, { type ChosenItem } from './CheckinWorkItemPicker.svelte';
@@ -31,6 +32,8 @@
     timeZone?: string;
     /** the work items the check-in being edited names */
     workItems?: CheckinWorkItem[];
+    /** the team, who can be mentioned by typing @ */
+    people?: { id: string; name: string }[];
   }
 
   let {
@@ -48,6 +51,7 @@
     selectedDate = '',
     timeZone = '',
     workItems = [],
+    people = [],
   }: Props = $props();
 
   // the work items named under each field, of which only those the person can open are theirs to change
@@ -261,11 +265,10 @@
                 >
                   {$LL.yesterday()}
                 </div>
-                <div
+                <RichText
                   class="text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-700 rounded-lg p-4 prose prose-sm max-w-none"
-                >
-                  {@html lastCheckin.yesterday || '<span class="text-slate-400 italic">No content</span>'}
-                </div>
+                  html={lastCheckin.yesterday || '<span class="text-slate-400 italic">No content</span>'}
+                />
               </div>
               <div class="space-y-3">
                 <div
@@ -273,11 +276,10 @@
                 >
                   {$LL.today()}
                 </div>
-                <div
+                <RichText
                   class="text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-700 rounded-lg p-4 prose prose-sm max-w-none"
-                >
-                  {@html lastCheckin.today || '<span class="text-slate-400 italic">No content</span>'}
-                </div>
+                  html={lastCheckin.today || '<span class="text-slate-400 italic">No content</span>'}
+                />
               </div>
               <div class="space-y-3">
                 <div
@@ -293,11 +295,10 @@
                   </svg>
                   <span>{$LL.blockers()}</span>
                 </div>
-                <div
+                <RichText
                   class="text-slate-700 dark:text-slate-300 bg-red-50 dark:bg-red-900/20 rounded-lg p-4 prose prose-sm max-w-none border border-red-100 dark:border-red-800"
-                >
-                  {@html lastCheckin.blockers || '<span class="text-slate-400 italic">No blockers</span>'}
-                </div>
+                  html={lastCheckin.blockers || '<span class="text-slate-400 italic">No blockers</span>'}
+                />
               </div>
               <div class="space-y-3">
                 <div
@@ -313,11 +314,10 @@
                   </svg>
                   <span>{$LL.discuss()}</span>
                 </div>
-                <div
+                <RichText
                   class="text-slate-700 dark:text-slate-300 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-4 prose prose-sm max-w-none border border-emerald-100 dark:border-emerald-800"
-                >
-                  {@html lastCheckin.discuss || '<span class="text-slate-400 italic">Nothing to discuss</span>'}
-                </div>
+                  html={lastCheckin.discuss || '<span class="text-slate-400 italic">Nothing to discuss</span>'}
+                />
               </div>
             </div>
           </div>
@@ -359,6 +359,7 @@
             content={yesterday}
             label={$LL.yesterdayPlaceholder()}
             id="yesterday"
+            people={people.filter(person => person.id !== userId)}
             onChange={(c: string) => (yesterday = c)}
           />
           {#if AppConfig.FeatureProject}
@@ -422,6 +423,7 @@
           content={today}
           label={$LL.todayPlaceholder()}
           id="today"
+          people={people.filter(person => person.id !== userId)}
           onChange={(c: string) => (today = c)}
         />
         {#if AppConfig.FeatureProject}
@@ -461,6 +463,7 @@
           content={blockers}
           label={$LL.blockersPlaceholder()}
           id="blockers"
+          people={people.filter(person => person.id !== userId)}
           onChange={(c: string) => (blockers = c)}
         />
         {#if AppConfig.FeatureProject}
@@ -508,6 +511,7 @@
           content={discuss}
           label={$LL.discussPlaceholder()}
           id="discuss"
+          people={people.filter(person => person.id !== userId)}
           onChange={(c: string) => (discuss = c)}
         />
 

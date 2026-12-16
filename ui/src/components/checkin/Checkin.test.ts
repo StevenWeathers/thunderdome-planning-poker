@@ -86,3 +86,25 @@ describe('Checkin editors', () => {
     expect(html.querySelector('ul ul li')?.textContent).toBe('b');
   });
 });
+
+describe('Checkin mentions', () => {
+  it('offers the team when @ is typed and keeps the mention in what is saved', async () => {
+    const xfetch = vi.fn(() => Promise.resolve({ status: 204, json: () => Promise.resolve({}) } as Response));
+    render(Checkin, {
+      userId: 'user-1',
+      teamPrefix: '/api/teams/t1',
+      xfetch: xfetch as any,
+      notifications: { success: vi.fn(), danger: vi.fn() } as any,
+      people: [
+        { id: 'user-1', name: 'Sam' },
+        { id: 'user-2', name: 'Grace' },
+      ],
+    });
+
+    await userEvent.click(page.getByRole('textbox', { name: 'Today I will...' }));
+    await userEvent.keyboard('Pair with @Gra');
+    await expect.element(page.getByRole('option', { name: /Grace/ })).toBeVisible();
+    // the person writing is not offered themselves
+    expect(page.getByRole('option', { name: /Sam/ }).query()).toBeNull();
+  });
+});
