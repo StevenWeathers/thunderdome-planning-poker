@@ -422,11 +422,13 @@ export type ItemLocation = {
   itemKey: string;
 };
 
-/** a person's named filters for a project's work items */
+/** a named set of filters for a project's work items, a person's own or shared with the project */
 export type ItemView = {
   id: string;
   projectId: string;
   name: string;
+  /** everyone who can open the project sees it, and its admins change it */
+  shared: boolean;
   /** the values of the filters that are set, by the names of the list's address */
   filters: Record<string, string>;
   createdAt: string;

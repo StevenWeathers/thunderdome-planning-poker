@@ -397,6 +397,7 @@
         {projectPrefix}
         {xfetch}
         {notifications}
+        canShare={meta.canManage}
         {layout}
         {customFields}
         onApplyLayout={applyLayout}

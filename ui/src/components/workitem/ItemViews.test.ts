@@ -6,8 +6,8 @@ import { emptyItemFilters } from './itemFilters';
 import { defaultLayout, type ItemLayout } from './itemTable';
 
 const saved = [
-  { id: 'v1', projectId: 'p1', name: 'My bugs', filters: { assigneeId: 'u1', typeId: 'bug' } },
-  { id: 'v2', projectId: 'p1', name: 'Flagged', filters: { flagged: 'true' } },
+  { id: 'v1', projectId: 'p1', name: 'My bugs', shared: false, filters: { assigneeId: 'u1', typeId: 'bug' } },
+  { id: 'v2', projectId: 'p1', name: 'Flagged', shared: false, filters: { flagged: 'true' } },
 ];
 
 function setup({
@@ -15,6 +15,7 @@ function setup({
   views = saved as any[],
   failure = '',
   layout = undefined as ItemLayout | undefined,
+  canShare = false,
 } = {}) {
   const rejection = (code: string) =>
     Promise.reject([new Error(), { status: 409, json: () => Promise.resolve({ error: code }) }]);
@@ -35,6 +36,7 @@ function setup({
   const screen = render(ItemViews, {
     filters,
     layout,
+    canShare,
     onApplyLayout,
     projectPrefix: '/api/projects/p1',
     xfetch: xfetch as any,
@@ -73,7 +75,7 @@ describe('saved views', () => {
     await vi.waitFor(() =>
       expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views', {
         method: 'POST',
-        body: { name: 'Login work', filters: { search: 'login', label: 'api' } },
+        body: { name: 'Login work', shared: false, filters: { search: 'login', label: 'api' } },
       }),
     );
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('View saved.'));
@@ -111,7 +113,7 @@ describe('saved views', () => {
     await vi.waitFor(() =>
       expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views/v2', {
         method: 'PUT',
-        body: { name: 'Flagged', filters: { label: 'api', flagged: 'true' } },
+        body: { name: 'Flagged', shared: false, filters: { label: 'api', flagged: 'true' } },
       }),
     );
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('View updated.'));
@@ -154,7 +156,7 @@ describe('saved views with a layout', () => {
     await vi.waitFor(() =>
       expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views', {
         method: 'POST',
-        body: { name: 'Big first', filters: tableView.filters },
+        body: { name: 'Big first', shared: false, filters: tableView.filters },
       }),
     );
   });
@@ -190,5 +192,61 @@ describe('saved views with a layout', () => {
     await userEvent.selectOptions(page.getByTestId('item-views-select'), 'v9');
     // the chosen view is now the current one, and the page's layout differs from it
     await expect.element(page.getByTestId('item-view-update')).toBeVisible();
+  });
+
+  it('are shared by project admins', async () => {
+    const { xfetch } = setup({ canShare: true, filters: { ...emptyItemFilters(), label: 'api' } });
+
+    await userEvent.click(page.getByTestId('item-view-new'));
+    await userEvent.fill(page.getByTestId('item-view-name'), 'Release bugs');
+    await userEvent.click(page.getByLabelText('Share with the project'));
+    await userEvent.click(page.getByTestId('item-view-save'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views', {
+        method: 'POST',
+        body: { name: 'Release bugs', shared: true, filters: { label: 'api' } },
+      }),
+    );
+  });
+
+  it('are shared with the project only by admins', async () => {
+    setup({ filters: { ...emptyItemFilters(), label: 'api' } });
+
+    await userEvent.click(page.getByTestId('item-view-new'));
+    await expect.element(page.getByTestId('item-view-name')).toBeVisible();
+    expect(page.getByLabelText('Share with the project').query()).toBeNull();
+  });
+
+  it('list the shared ones under their own heading', async () => {
+    const team = { id: 'v7', projectId: 'p1', name: 'Release bugs', shared: true, filters: { label: 'bug' } };
+    setup({ views: [team, ...saved] });
+
+    await expect.element(page.getByTestId('item-views-select')).toBeVisible();
+    const groups = [...document.querySelectorAll('optgroup')].map(group => group.label);
+    expect(groups).toEqual(['Shared with the project', 'My views']);
+  });
+
+  it('are changed only by admins', async () => {
+    const team = { id: 'v7', projectId: 'p1', name: 'Release bugs', shared: true, filters: { label: 'bug' } };
+    const member = setup({ views: [team] });
+    await userEvent.selectOptions(page.getByTestId('item-views-select'), 'v7');
+    expect(page.getByTestId('item-view-delete').query()).toBeNull();
+    expect(page.getByTestId('item-view-share-toggle').query()).toBeNull();
+    expect(member.xfetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('can stop being shared', async () => {
+    const team = { id: 'v7', projectId: 'p1', name: 'Release bugs', shared: true, filters: { label: 'bug' } };
+    const { xfetch } = setup({ views: [team], canShare: true });
+    await userEvent.selectOptions(page.getByTestId('item-views-select'), 'v7');
+    await userEvent.click(page.getByTestId('item-view-share-toggle'));
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/item-views/v7', {
+        method: 'PUT',
+        body: { name: 'Release bugs', shared: false, filters: { label: 'bug' } },
+      }),
+    );
   });
 });

@@ -2363,7 +2363,12 @@ assign and reorder items. Deleting one is limited to project admins and the pers
   shares the view and reloading keeps it. **Save view** names the filters that are set, and the **Saved views** box
   applies one again, in any project page that has the filters. **Update view** replaces a saved view with the filters
   set now, and **Delete view** removes it. Saved views are your own, up to 50 in each project, and viewers of a
-  project have theirs too.
+  project have theirs too. A project admin ticks **Share with the project** when saving a view, or uses **Share with
+  the project** on a saved one, and everyone who can open the project then sees it under **Shared with the project** in
+  **Saved views**. Anyone can open a shared view and change the filters for themselves, and only project admins update,
+  stop sharing or delete it. A project shares up to 50 views, apart from each person's own. Shared views go into
+  project templates and the project export, with the filters that fit another project: those that name people,
+  sprints, releases, parent items or custom fields are left out. The API takes `shared` on the item view endpoints.
 - The work item list has two layouts, **List** and **Table**. The list is in rank order, and dragging an item
   changes its place. The table shows one row per item and a choice of columns: key, title, type, status, priority,
   story points, original estimate, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks

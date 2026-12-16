@@ -8071,6 +8071,42 @@ type RootTranslation = {
 	 */
 	workItemViewDeleteConfirm: RequiredParams<'name'>
 	/**
+	 * M​y​ ​v​i​e​w​s
+	 */
+	workItemViewsPersonal: string
+	/**
+	 * S​h​a​r​e​d​ ​w​i​t​h​ ​t​h​e​ ​p​r​o​j​e​c​t
+	 */
+	workItemViewsShared: string
+	/**
+	 * S​h​a​r​e​ ​w​i​t​h​ ​t​h​e​ ​p​r​o​j​e​c​t
+	 */
+	workItemViewShare: string
+	/**
+	 * S​t​o​p​ ​s​h​a​r​i​n​g
+	 */
+	workItemViewUnshare: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​o​p​e​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​s​e​e​s​ ​a​ ​s​h​a​r​e​d​ ​v​i​e​w​.​ ​O​n​l​y​ ​p​r​o​j​e​c​t​ ​a​d​m​i​n​s​ ​c​h​a​n​g​e​ ​i​t​.
+	 */
+	workItemViewShareHint: string
+	/**
+	 * V​i​e​w​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 */
+	workItemViewShareDone: string
+	/**
+	 * V​i​e​w​ ​i​s​ ​p​r​i​v​a​t​e​ ​a​g​a​i​n​.
+	 */
+	workItemViewUnshareDone: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​s​h​a​r​e​s​ ​a​ ​v​i​e​w​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	workItemViewSharedExists: string
+	/**
+	 * T​h​e​ ​p​r​o​j​e​c​t​ ​s​h​a​r​e​s​ ​a​s​ ​m​a​n​y​ ​v​i​e​w​s​ ​a​s​ ​i​t​ ​c​a​n​.​ ​D​e​l​e​t​e​ ​o​n​e​ ​f​i​r​s​t​.
+	 */
+	workItemViewSharedLimit: string
+	/**
 	 * C​l​e​a​r​ ​f​i​l​t​e​r​s
 	 */
 	workItemClearFilters: string
@@ -29282,6 +29318,42 @@ export type TranslationFunctions = {
 	 * Delete the view "{name}"? The items stay as they are.
 	 */
 	workItemViewDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * My views
+	 */
+	workItemViewsPersonal: () => LocalizedString
+	/**
+	 * Shared with the project
+	 */
+	workItemViewsShared: () => LocalizedString
+	/**
+	 * Share with the project
+	 */
+	workItemViewShare: () => LocalizedString
+	/**
+	 * Stop sharing
+	 */
+	workItemViewUnshare: () => LocalizedString
+	/**
+	 * Everyone who can open the project sees a shared view. Only project admins change it.
+	 */
+	workItemViewShareHint: () => LocalizedString
+	/**
+	 * View shared with the project.
+	 */
+	workItemViewShareDone: () => LocalizedString
+	/**
+	 * View is private again.
+	 */
+	workItemViewUnshareDone: () => LocalizedString
+	/**
+	 * The project already shares a view with that name.
+	 */
+	workItemViewSharedExists: () => LocalizedString
+	/**
+	 * The project shares as many views as it can. Delete one first.
+	 */
+	workItemViewSharedLimit: () => LocalizedString
 	/**
 	 * Clear filters
 	 */

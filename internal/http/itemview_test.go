@@ -29,17 +29,17 @@ func (s *viewStub) ListItemViews(_ context.Context, _ string, userID string) ([]
 	return []*thunderdome.ItemView{}, s.err
 }
 
-func (s *viewStub) CreateItemView(_ context.Context, _ string, userID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error) {
+func (s *viewStub) CreateItemView(_ context.Context, _ string, userID string, _ bool, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error) {
 	s.called, s.userID, s.input = true, userID, input
 	return &thunderdome.ItemView{ID: "view"}, s.err
 }
 
-func (s *viewStub) UpdateItemView(_ context.Context, _ string, userID string, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error) {
+func (s *viewStub) UpdateItemView(_ context.Context, _ string, userID string, _ bool, viewID string, input thunderdome.ItemViewInput) (*thunderdome.ItemView, error) {
 	s.called, s.userID, s.viewID, s.input = true, userID, viewID, input
 	return &thunderdome.ItemView{ID: viewID}, s.err
 }
 
-func (s *viewStub) DeleteItemView(_ context.Context, _ string, userID string, viewID string) error {
+func (s *viewStub) DeleteItemView(_ context.Context, _ string, userID string, _ bool, viewID string) error {
 	s.called, s.userID, s.viewID = true, userID, viewID
 	return s.err
 }
@@ -62,6 +62,9 @@ func TestItemViewHandlers(t *testing.T) {
 		{"not json", (*Service).handleItemViewCreate, `nope`, nil, http.StatusBadRequest, false},
 		{"the name is taken", (*Service).handleItemViewCreate, good, thunderdome.ErrItemViewExists, http.StatusConflict, true},
 		{"too many views", (*Service).handleItemViewCreate, good, thunderdome.ErrItemViewLimitReached, http.StatusConflict, true},
+		{"share a view", (*Service).handleItemViewCreate, `{"name":"a","shared":true,"filters":{"label":"x"}}`, nil, http.StatusOK, true},
+		{"sharing isn't allowed", (*Service).handleItemViewCreate, good, thunderdome.ErrItemViewForbidden, http.StatusForbidden, true},
+		{"too many shared views", (*Service).handleItemViewCreate, good, thunderdome.ErrItemViewSharedLimitReached, http.StatusConflict, true},
 		{"update a view", (*Service).handleItemViewUpdate, good, nil, http.StatusOK, true},
 		{"update one that isn't theirs", (*Service).handleItemViewUpdate, good, thunderdome.ErrItemViewNotFound, http.StatusNotFound, true},
 		{"delete a view", (*Service).handleItemViewDelete, "", nil, http.StatusOK, true},

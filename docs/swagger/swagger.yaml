@@ -6702,6 +6702,10 @@ definitions:
         type: string
       projectId:
         type: string
+      shared:
+        description: Shared says the project's members see the view, and not only
+          the person who saved it
+        type: boolean
       updatedAt:
         type: string
     type: object
@@ -6713,6 +6717,8 @@ definitions:
         type: object
       name:
         type: string
+      shared:
+        type: boolean
     type: object
   thunderdome.ItemWebLink:
     properties:
@@ -55917,8 +55923,8 @@ paths:
   /projects/{projectId}/item-views:
     get:
       description: |-
-        get the filters the user saved under a name for the project's work items, by name. Views are private to
-        the person who saved them, and viewers of the project can save their own.
+        get the views of the project's work items the user saved, and those the project shares, which are first. Viewers of the
+        project can save views of their own.
       parameters:
       - description: the project ID
         in: path
@@ -55955,7 +55961,8 @@ paths:
         saves the filters of the work item list under a name. The filters are search, typeId, statusId,
         priorityId, assigneeId, reporterId, parentId, label, releaseId, sprintId, archived, flagged and techDebt, and at
         least one has to be set. A person has at most 50 views in a project, with names of at most 60 characters,
-        never the same twice.
+        never the same twice. Set shared to share the view with everyone who can
+        open the project, which only project admins do, up to 50 of them.
       parameters:
       - description: the project ID
         in: path
@@ -55999,7 +56006,8 @@ paths:
       - workItem
   /projects/{projectId}/item-views/{viewId}:
     delete:
-      description: removes a view the user saved
+      description: removes a view the user saved, or a shared one when the user is
+        a project admin
       parameters:
       - description: the project ID
         in: path
@@ -56034,7 +56042,9 @@ paths:
     put:
       consumes:
       - application/json
-      description: replaces the name and filters of a view the user saved
+      description: |-
+        replaces the name, sharing and filters of a view the user saved, or of a shared view when the user is a project
+        admin. A shared view that stops being shared becomes the admin's own.
       parameters:
       - description: the project ID
         in: path

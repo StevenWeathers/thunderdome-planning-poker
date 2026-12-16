@@ -383,6 +383,12 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 		})
 	}
 
+	views, err := s.snapshotSharedViews(ctx, projectID, keys)
+	if err != nil {
+		return nil, 0, err
+	}
+	content.SharedViews = views
+
 	items, err := s.snapshotItems(ctx, projectID, itemIDs)
 	if err != nil {
 		return nil, 0, err
@@ -612,6 +618,9 @@ func (s *Service) applyTemplate(ctx context.Context, tx *sql.Tx, projectID strin
 		return err
 	}
 	if err := applyTemplateItemTemplates(ctx, tx, projectID, content, ids); err != nil {
+		return err
+	}
+	if err := applyTemplateSharedViews(ctx, tx, projectID, userID, content, ids); err != nil {
 		return err
 	}
 	if err := applyTemplateDefinition(ctx, tx, projectID, content, ids); err != nil {
@@ -1009,4 +1018,107 @@ func applyTemplateDefinition(ctx context.Context, tx *sql.Tx, projectID string, 
 	}
 
 	return setDefinitionRules(ctx, tx, projectID, rules)
+}
+
+// templateViewLookups are the filters of a view that hold the ID of a type, status or priority
+var templateViewLookups = []string{"typeId", "statusId", "priorityId"}
+
+// snapshotSharedViews reads the project's shared views for a template. Filters that name the people, sprints, releases,
+// parents or custom fields of this project are left out, and a view with nothing left is not kept.
+func (s *Service) snapshotSharedViews(ctx context.Context, projectID string, keys map[string]string,
+) ([]thunderdome.TemplateView, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT `+viewColumns+` FROM thunderdome.project_item_view WHERE project_id = $1 AND shared
+		ORDER BY lower(name), id`, projectID)
+	if err != nil {
+		return nil, fmt.Errorf("list shared item views error: %w", err)
+	}
+	defer rows.Close()
+
+	result := make([]thunderdome.TemplateView, 0)
+	for rows.Next() {
+		v, err := scanView(rows)
+		if err != nil {
+			return nil, fmt.Errorf("scan shared item view error: %w", err)
+		}
+		filters := make(map[string]string, len(v.Filters))
+		for name, value := range v.Filters {
+			switch {
+			case slices.Contains(templateViewLookups, name):
+				if key := keys[value]; key != "" {
+					filters[name] = key
+				}
+			case slices.Contains(thunderdome.ItemViewLayout, name):
+				filters[name] = value
+			case name == "assigneeId" || name == "reporterId" || name == "parentId" || name == "releaseId" ||
+				name == "sprintId":
+			default:
+				if _, custom := thunderdome.ParseCustomFieldRef(name); !custom {
+					filters[name] = value
+				}
+			}
+		}
+		// a layout alone is the list as it is
+		input := thunderdome.ItemViewInput{Name: v.Name, Filters: filters}
+		if input.Normalize() == nil && hasViewFilter(input.Filters) {
+			result = append(result, thunderdome.TemplateView{Name: input.Name, Filters: input.Filters})
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list shared item views error: %w", err)
+	}
+
+	return result, nil
+}
+
+// hasViewFilter says whether a view's values hold a filter and not only how the list is shown
+func hasViewFilter(values map[string]string) bool {
+	for name := range values {
+		if !slices.Contains(thunderdome.ItemViewLayout, name) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// applyTemplateSharedViews makes the shared views for the project, kept by the person who made the project. A filter
+// whose entry the project doesn't offer is left out, as is a view with nothing left.
+func applyTemplateSharedViews(ctx context.Context, tx *sql.Tx, projectID string, userID string,
+	content *thunderdome.ProjectTemplateContent, ids *templateIDs,
+) error {
+	made := 0
+	for _, saved := range content.SharedViews {
+		if made >= thunderdome.ItemViewMaxShared {
+			break
+		}
+		byName := map[string]map[string]string{"typeId": ids.types, "statusId": ids.statuses, "priorityId": ids.priorities}
+		filters := make(map[string]string, len(saved.Filters))
+		for name, value := range saved.Filters {
+			if lookup, ok := byName[name]; ok {
+				if id := lookup[value]; id != "" {
+					filters[name] = id
+				}
+				continue
+			}
+			filters[name] = value
+		}
+		input := thunderdome.ItemViewInput{Name: saved.Name, Filters: filters}
+		if input.Normalize() != nil || !hasViewFilter(input.Filters) {
+			continue
+		}
+		encoded, err := json.Marshal(input.Filters)
+		if err != nil {
+			return fmt.Errorf("encode template view error: %w", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_item_view (project_id, user_id, name, shared, filters)
+			VALUES ($1, $2, $3, true, $4::jsonb) ON CONFLICT DO NOTHING`,
+			projectID, userID, input.Name, string(encoded)); err != nil {
+			return fmt.Errorf("create template shared view error: %w", err)
+		}
+		made++
+	}
+
+	return nil
 }

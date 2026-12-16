@@ -669,6 +669,7 @@
         {projectPrefix}
         {xfetch}
         {notifications}
+        canShare={meta.canManage}
         onChange={handleFilter}
       />
     </div>
