@@ -99,7 +99,10 @@ func kindOf(name string, column string) (kind, error) {
 	return kind{}, thunderdome.ErrCatalogRelatedInvalid
 }
 
-// wikiOwner is the SQL for where a wiki page's wiki is, as the part of the address before /wiki
+// WikiOwnerPath is the SQL for where a wiki page's wiki is, as the part of the address before /wiki, for a wiki w
+const WikiOwnerPath = wikiOwner
+
+// wikiOwner is WikiOwnerPath
 const wikiOwner = `CASE
 		WHEN w.project_id IS NOT NULL THEN '/projects/' || w.project_id
 		WHEN w.team_id IS NOT NULL THEN '/team/' || w.team_id
@@ -135,6 +138,7 @@ func (s *Service) GetService(ctx context.Context, scope thunderdome.CatalogScope
 		Links:          make([]thunderdome.CatalogLink, 0),
 		Projects:       make([]thunderdome.CatalogRelated, 0),
 		WikiPages:      make([]thunderdome.CatalogRelated, 0),
+		Runbooks:       make([]thunderdome.CatalogRunbook, 0),
 		Items:          make([]thunderdome.CatalogRelated, 0),
 		Releases:       make([]thunderdome.CatalogRelated, 0),
 	}
@@ -176,7 +180,48 @@ func (s *Service) GetService(ctx context.Context, scope thunderdome.CatalogScope
 		*into = listed
 	}
 
+	runbooks, err := s.listRunbooks(ctx, serviceID, viewer)
+	if err != nil {
+		return nil, err
+	}
+	detail.Runbooks = runbooks
+
 	return detail, nil
+}
+
+// listRunbooks gets the linked wiki pages that are runbooks, which the viewer can read, the ones not tested the longest first
+func (s *Service) listRunbooks(ctx context.Context, serviceID string, viewer thunderdome.ItemViewer,
+) ([]thunderdome.CatalogRunbook, error) {
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT wp.id, wp.title, r.severity, COALESCE(to_char(r.last_tested_on, 'YYYY-MM-DD'), ''),
+			`+access.VerificationStatus("wp")+`, `+wikiOwner+`
+		FROM thunderdome.catalog_service_wiki_page l
+		JOIN thunderdome.wiki_runbook r ON r.page_id = l.page_id
+		JOIN thunderdome.wiki_page wp ON wp.id = l.page_id AND wp.deleted_at IS NULL
+		JOIN thunderdome.wiki w ON w.id = wp.wiki_id
+		LEFT JOIN thunderdome.project ON project.id = w.project_id
+		WHERE l.service_id = $1 AND (project.id IS NULL OR (`+project.VisibleTo("$2")+`))
+			AND `+access.Can("wp", false, viewerUser("$2"), "FALSE")+`
+		ORDER BY r.last_tested_on NULLS FIRST, LOWER(wp.title), wp.id`, serviceID, viewerParam(viewer))
+	if err != nil {
+		return nil, fmt.Errorf("list catalog service runbooks error: %w", err)
+	}
+	defer rows.Close()
+
+	runbooks := make([]thunderdome.CatalogRunbook, 0)
+	for rows.Next() {
+		var runbook thunderdome.CatalogRunbook
+		if err := rows.Scan(&runbook.ID, &runbook.Title, &runbook.Severity, &runbook.LastTestedOn, &runbook.Verification,
+			&runbook.WikiOwner); err != nil {
+			return nil, fmt.Errorf("scan catalog service runbook error: %w", err)
+		}
+		runbooks = append(runbooks, runbook)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list catalog service runbooks error: %w", err)
+	}
+
+	return runbooks, nil
 }
 
 func (s *Service) listRelated(ctx context.Context, column string, name string, serviceID string,

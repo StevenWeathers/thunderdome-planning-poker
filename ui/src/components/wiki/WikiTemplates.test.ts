@@ -27,6 +27,26 @@ function setup(isAdmin: boolean) {
 }
 
 describe('wiki page templates', () => {
+  it('start a decision record or a runbook from the templates every wiki has', async () => {
+    const onDecision = vi.fn();
+    const onRunbook = vi.fn();
+    render(WikiTemplates, {
+      path: '/api/teams/1/wiki/templates',
+      page: null,
+      isAdmin: false,
+      disabled: false,
+      xfetch: vi.fn(() => ok([])) as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      onUse: vi.fn(),
+      onDecision,
+      onRunbook,
+    });
+
+    await screen.getByTestId('wiki-template-select').selectOptions('Runbook');
+    expect(onRunbook).toHaveBeenCalled();
+    expect(onDecision).not.toHaveBeenCalled();
+  });
+
   it('start a new page, and are only for admins to manage', async () => {
     const { onUse } = setup(false);
 

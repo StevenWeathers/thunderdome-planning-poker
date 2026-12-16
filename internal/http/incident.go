@@ -18,6 +18,8 @@ type incidentUpdateRequestBody struct {
 	ServiceIDs      *[]string  `json:"serviceIds"`
 	// PostmortemPageID is the wiki page of the project the postmortem is written in, empty to unlink it
 	PostmortemPageID *string `json:"postmortemPageId"`
+	// RunbookIDs are the wiki pages of the runbooks that were used, which replace those listed
+	RunbookIDs *[]string `json:"runbookIds"`
 }
 
 type incidentEventAddRequestBody struct {
@@ -37,8 +39,8 @@ type incidentActionAddRequestBody struct {
 // handleGetItemIncident gets what an incident work item holds
 //
 //	@Summary		Get Item Incident
-//	@Description	gets the severity, the times it started, was detected and was resolved, the lead, the affected services and
-//	@Description	the postmortem page of an incident work item, with how long it took to detect and resolve. The item must be
+//	@Description	gets the severity, the times it started, was detected and was resolved, the lead, the affected services,
+//	@Description	the runbooks used and the postmortem page of an incident work item, with how long it took to detect and resolve. The item must be
 //	@Description	of the incident type.
 //	@Tags			workItem
 //	@Produce		json
@@ -72,9 +74,9 @@ func (s *Service) handleGetItemIncident() http.HandlerFunc {
 //	@Summary		Update Item Incident
 //	@Description	changes an incident's severity (sev1 is the worst to sev4), the times it started and was detected, which
 //	@Description	may not come after it was detected, who leads it, the services of the catalog it affects, or the wiki page of
-//	@Description	the project its postmortem is written in. It is resolved when its status is moved to one that is done, which
-//	@Description	sets the time, and reopened when moved back, but the time may be set or cleared here. What isn't sent stays as
-//	@Description	it is.
+//	@Description	the project its postmortem is written in, or the runbooks, wiki pages, that were used to respond to it. It is
+//	@Description	resolved when its status is moved to one that is done, which sets the time, and reopened when moved back, but
+//	@Description	the time may be set or cleared here. What isn't sent stays as it is.
 //	@Tags			workItem
 //	@Accept			json
 //	@Produce		json
@@ -101,7 +103,7 @@ func (s *Service) handleItemIncidentUpdate() http.HandlerFunc {
 		input := thunderdome.IncidentInput{
 			Severity: body.Severity, StartedAt: body.StartedAt, DetectedAt: body.DetectedAt, ResolvedAt: body.ResolvedAt,
 			ClearResolvedAt: body.ClearResolvedAt, LeadID: body.LeadID, ServiceIDs: body.ServiceIDs,
-			PostmortemPageID: body.PostmortemPageID,
+			PostmortemPageID: body.PostmortemPageID, RunbookIDs: body.RunbookIDs,
 		}
 		if err := input.Normalize(); err != nil {
 			s.workItemFailure(w, r, "update item incident", err)
@@ -118,6 +120,14 @@ func (s *Service) handleItemIncidentUpdate() http.HandlerFunc {
 		}
 		if body.ServiceIDs != nil {
 			for _, id := range *body.ServiceIDs {
+				if err := validate.Var(id, "uuid"); err != nil {
+					s.workItemFailure(w, r, "update item incident", thunderdome.ErrIncidentInvalid)
+					return
+				}
+			}
+		}
+		if body.RunbookIDs != nil {
+			for _, id := range *body.RunbookIDs {
 				if err := validate.Var(id, "uuid"); err != nil {
 					s.workItemFailure(w, r, "update item incident", thunderdome.ErrIncidentInvalid)
 					return
@@ -363,6 +373,38 @@ func (s *Service) handleIncidentActionAdd() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, action, nil)
+	}
+}
+
+// handleGetIncidentRunbooks gets the runbooks an incident can be said to have used
+//
+//	@Summary		Get Incident Runbooks
+//	@Description	gets the runbooks the user can read that the incident can be said to have used: those of the project's wiki
+//	@Description	and those for a service the project is linked to or the incident affects, the ones for the services it
+//	@Description	affects first. Each says its severity, when it was tested and whether its page is verified.
+//	@Tags			workItem
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.IncidentRunbook}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/incident/runbooks [get]
+func (s *Service) handleGetIncidentRunbooks() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+
+		runbooks, err := s.WorkItemDataSvc.ListIncidentRunbooks(r.Context(), ids[0], ids[1], itemViewer(r))
+		if err != nil {
+			s.workItemFailure(w, r, "list incident runbooks", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, runbooks, nil)
 	}
 }
 

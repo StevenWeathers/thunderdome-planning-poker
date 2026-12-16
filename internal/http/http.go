@@ -1499,6 +1499,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/blocked-items", projectUser(a.handleGetProjectBlockedItems()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/traceability", projectUser(a.handleGetProjectTraceability()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/incident-services", projectUser(a.handleGetIncidentServices()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/incident/runbooks", projectUser(a.handleGetIncidentRunbooks()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/incidents/report", projectUser(a.handleGetProjectIncidentReport()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/incident", projectUser(a.handleGetItemIncident()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/items/{itemId}/incident", projectUser(a.handleItemIncidentUpdate()))

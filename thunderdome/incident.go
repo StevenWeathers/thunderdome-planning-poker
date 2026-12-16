@@ -15,6 +15,8 @@ const (
 	IncidentEventNoteMaxLength = 1000
 	// IncidentMaxServices is the most services an incident affects
 	IncidentMaxServices = 20
+	// IncidentMaxRunbooks is the most runbooks an incident lists as used
+	IncidentMaxRunbooks = 20
 	// IncidentActionMaxPerItem is the most work items a postmortem makes for one incident
 	IncidentActionMaxPerItem = 50
 	// IncidentReportMaxDays is the longest stretch the incident report covers
@@ -53,6 +55,8 @@ var (
 	ErrIncidentEventInvalid = errors.New("INCIDENT_EVENT_INVALID")
 	// ErrIncidentLimitReached is returned when an incident has as many notes, services or action items as it may
 	ErrIncidentLimitReached = errors.New("INCIDENT_LIMIT_REACHED")
+	// ErrIncidentRunbookInvalid is returned when a page named as a runbook used isn't a runbook the viewer can read
+	ErrIncidentRunbookInvalid = errors.New("INCIDENT_RUNBOOK_INVALID")
 	// ErrIncidentPostmortemInvalid is returned when the page named as the postmortem isn't a page of the project's wiki
 	ErrIncidentPostmortemInvalid = errors.New("INCIDENT_POSTMORTEM_INVALID")
 )
@@ -70,6 +74,22 @@ type IncidentPostmortem struct {
 	Title string `json:"title"`
 }
 
+// IncidentRunbook is a runbook, a wiki page, that was used to respond to an incident
+type IncidentRunbook struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Severity is the worst incident the runbook is for, empty for any
+	Severity string `json:"severity"`
+	// LastTestedOn is the day it was last followed through, as YYYY-MM-DD, empty for never
+	LastTestedOn string `json:"lastTestedOn"`
+	// Verification is unverified, verified, expiring or expired, as the page's is, which says whether to trust it
+	Verification string `json:"verification"`
+	// WikiOwner is the address the page's wiki is at, such as /projects/{id} or /team/{id}
+	WikiOwner string `json:"wikiOwner"`
+	// ForServices is whether it is for a service the incident affects, which is how the runbooks offered are ordered
+	ForServices bool `json:"forServices"`
+}
+
 // Incident is what an incident work item holds besides the item itself
 type Incident struct {
 	ItemID string `json:"itemId"`
@@ -85,6 +105,8 @@ type Incident struct {
 	LeadName string  `json:"leadName"`
 	// Services are the services of the catalog the incident affects
 	Services []IncidentService `json:"services"`
+	// Runbooks are the runbooks used to respond to the incident, those the viewer can read
+	Runbooks []IncidentRunbook `json:"runbooks"`
 	// Postmortem is the page the postmortem is written in, nil before it is made
 	Postmortem *IncidentPostmortem `json:"postmortem"`
 	// TimeToDetect is the seconds from the start to the detection, and TimeToResolve those from the detection to the
@@ -107,6 +129,8 @@ type IncidentInput struct {
 	ServiceIDs *[]string `json:"serviceIds"`
 	// PostmortemPageID is the page of the project's wiki the postmortem is written in, an empty one unlinking it
 	PostmortemPageID *string `json:"postmortemPageId"`
+	// RunbookIDs replaces the runbooks, wiki pages, that were used when it is not nil
+	RunbookIDs *[]string `json:"runbookIds"`
 }
 
 // Normalize checks what the input holds that doesn't depend on the incident
@@ -120,6 +144,18 @@ func (i *IncidentInput) Normalize() error {
 		}
 		seen := make(map[string]bool, len(*i.ServiceIDs))
 		for _, id := range *i.ServiceIDs {
+			if seen[id] {
+				return ErrIncidentInvalid
+			}
+			seen[id] = true
+		}
+	}
+	if i.RunbookIDs != nil {
+		if len(*i.RunbookIDs) > IncidentMaxRunbooks {
+			return ErrIncidentLimitReached
+		}
+		seen := make(map[string]bool, len(*i.RunbookIDs))
+		for _, id := range *i.RunbookIDs {
 			if seen[id] {
 				return ErrIncidentInvalid
 			}

@@ -84,3 +84,22 @@ func TestIncidentEventInputNormalize(t *testing.T) {
 		assert.NoError(t, in.Normalize())
 	})
 }
+
+func TestIncidentInputRunbooks(t *testing.T) {
+	t.Run("fails with the same runbook twice", func(t *testing.T) {
+		in := IncidentInput{RunbookIDs: &[]string{"a", "a"}}
+		assert.ErrorIs(t, in.Normalize(), ErrIncidentInvalid)
+	})
+	t.Run("fails with more runbooks than may be used", func(t *testing.T) {
+		ids := make([]string, IncidentMaxRunbooks+1)
+		for i := range ids {
+			ids[i] = string(rune('a' + i))
+		}
+		in := IncidentInput{RunbookIDs: &ids}
+		assert.ErrorIs(t, in.Normalize(), ErrIncidentLimitReached)
+	})
+	t.Run("accepts none, which takes them all off", func(t *testing.T) {
+		in := IncidentInput{RunbookIDs: &[]string{}}
+		assert.NoError(t, in.Normalize())
+	})
+}
