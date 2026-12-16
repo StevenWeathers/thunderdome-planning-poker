@@ -134,6 +134,17 @@ type AppConfig struct {
 	// FeedbackVoteLimit how many votes in a minute
 	FeedbackPostLimit int `mapstructure:"feedback_post_limit"`
 	FeedbackVoteLimit int `mapstructure:"feedback_vote_limit"`
+
+	// How the public feedback portals turn bots away. The honeypot field and the signed form token can't cost a
+	// person anything and are on, the rest is off until set. See docs/CONFIGURATION.md.
+	FeedbackHoneypot               bool     `mapstructure:"feedback_honeypot"`
+	FeedbackFormToken              bool     `mapstructure:"feedback_form_token"`
+	FeedbackMinSeconds             int      `mapstructure:"feedback_min_seconds"`
+	FeedbackTokenMaxHours          int      `mapstructure:"feedback_token_max_hours"`
+	FeedbackMaxLinks               int      `mapstructure:"feedback_max_links"`
+	FeedbackBlockedTerms           []string `mapstructure:"feedback_blocked_terms"`
+	FeedbackContentAction          string   `mapstructure:"feedback_content_action"`
+	FeedbackDuplicateWindowMinutes int      `mapstructure:"feedback_duplicate_window_minutes"`
 }
 
 // Feature is the application feature enablement configuration

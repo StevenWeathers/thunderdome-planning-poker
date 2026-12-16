@@ -32,6 +32,18 @@
   let editing = $state('');
   let editName = $state('');
 
+  const blockedReasons = $derived(
+    [
+      ['honeypot', $LL.feedbackBlockHoneypot()],
+      ['token', $LL.feedbackBlockToken()],
+      ['too_fast', $LL.feedbackBlockTooFast()],
+      ['links', $LL.feedbackBlockLinks()],
+      ['blocked_terms', $LL.feedbackBlockTerms()],
+      ['duplicate', $LL.feedbackBlockDuplicate()],
+      ['voter_limit', $LL.feedbackBlockVoter()],
+    ].filter(([reason]) => (portal.blocked?.[reason] ?? 0) > 0),
+  );
+
   const link = $derived(portal.slug ? `${window.location.origin}${PathPrefix}/feedback/${portal.slug}` : '');
 
   function errorText(error: any, fallback: string) {
@@ -163,6 +175,18 @@
     <div class="mb-4">
       <Checkbox id="feedback-moderate" bind:checked={moderate} label={$LL.feedbackModerate()} />
     </div>
+
+    {#if blockedReasons.length}
+      <div class="mb-4 text-sm text-gray-700 dark:text-gray-300" data-testid="feedback-blocked">
+        <h4 class="font-bold">{$LL.feedbackBlockedTitle()}</h4>
+        <p class="text-gray-600 dark:text-gray-400">{$LL.feedbackBlockedHelp()}</p>
+        <ul class="mt-1">
+          {#each blockedReasons as [reason, label] (reason)}
+            <li>{label}: <span data-testid="feedback-blocked-{reason}">{portal.blocked?.[reason]}</span></li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       {#if link && portal.enabled}

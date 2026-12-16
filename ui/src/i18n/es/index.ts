@@ -5277,6 +5277,16 @@ const es: Translation = {
   feedbackVoteFor: 'Votar por {title}',
   feedbackVoteRemove: 'Quitar tu voto por {title}',
   feedbackVoteError: 'No se pudo guardar tu voto',
+  feedbackBlockedTitle: 'Rechazado como spam (últimos 30 días)',
+  feedbackBlockedHelp:
+    'Publicaciones y votos que rechazaron las comprobaciones contra bots. No se guarda nada de su contenido.',
+  feedbackBlockHoneypot: 'Campo oculto rellenado',
+  feedbackBlockToken: 'Token del formulario ausente o no válido',
+  feedbackBlockTooFast: 'Enviado demasiado rápido',
+  feedbackBlockLinks: 'Demasiados enlaces',
+  feedbackBlockTerms: 'Texto bloqueado',
+  feedbackBlockDuplicate: 'Mismo texto publicado de nuevo',
+  feedbackBlockVoter: 'Demasiados votos de un mismo votante',
   feedbackRateLimited: 'Lo estás haciendo con demasiada frecuencia. Inténtalo de nuevo en un rato.',
   feedbackUnsubscribeTitle: 'Darse de baja de los correos de comentarios',
   feedbackUnsubscribeText:

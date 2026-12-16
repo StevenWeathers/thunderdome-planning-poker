@@ -49,6 +49,9 @@
   let email = $state(savedEmail());
   // people never see this field, so whoever fills it in is a program
   let website = $state('');
+  // signed by the server when the portal loads, and sent back to show a post or vote came from this form
+  let formToken = '';
+  let tokenAt = 0;
   let submitting = $state(false);
   let submitted = $state<'' | 'posted' | 'pending'>('');
 
@@ -127,8 +130,26 @@
     posts = posts.map(post => (post.id === updated.id ? updated : post));
   }
 
-  function vote(post: FeedbackPublicPost) {
-    const body = { voterId: voterId(), email: email.trim(), website: '' };
+  function loadPortal() {
+    return xfetch(`${prefix}`)
+      .then(res => res.json())
+      .then(result => {
+        portal = result.data;
+        formToken = result.data.formToken ?? '';
+        tokenAt = Date.now();
+      });
+  }
+
+  // a token is good for a day, so a page left open that long gets a new one
+  async function freshToken() {
+    if (Date.now() - tokenAt > 12 * 60 * 60 * 1000) {
+      await loadPortal().catch(() => {});
+    }
+    return formToken;
+  }
+
+  async function vote(post: FeedbackPublicPost) {
+    const body = { voterId: voterId(), email: email.trim(), website: '', token: await freshToken() };
     saveEmail(body.email);
 
     xfetch(`${prefix}/posts/${post.id}/vote`, { method: post.voted ? 'DELETE' : 'PUT', body })
@@ -137,13 +158,19 @@
       .catch(error => failure(error, $LL.feedbackVoteError()));
   }
 
-  function submit(event: SubmitEvent) {
+  async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!title.trim() || submitting) {
       return;
     }
     submitting = true;
     saveEmail(email.trim());
+    const token = await freshToken();
+    // a post sent sooner than a person could write it is refused, so a fast one waits out the rest unseen
+    const wait = tokenAt + (portal?.formMinSeconds ?? 0) * 1000 + 250 - Date.now();
+    if (wait > 0) {
+      await new Promise(resolve => setTimeout(resolve, wait));
+    }
 
     xfetch(`${prefix}/posts`, {
       method: 'POST',
@@ -155,6 +182,7 @@
         authorEmail: email.trim(),
         voterId: voterId(),
         website,
+        token,
       },
     })
       .then(res => res.json())
@@ -175,12 +203,8 @@
   }
 
   onMount(() => {
-    xfetch(`${prefix}`)
-      .then(res => res.json())
-      .then(result => {
-        portal = result.data;
-        load();
-      })
+    loadPortal()
+      .then(() => load())
       .catch(() => {
         missing = true;
       });
@@ -285,7 +309,8 @@
           <p id="feedback-email-help" class="mt-1 text-sm text-gray-600 dark:text-gray-400">
             {$LL.feedbackEmailHelp()}
           </p>
-          <div class="absolute -start-[9999px]" aria-hidden="true">
+          <!-- inert keeps the field from keyboard, pointer and screen readers, a program still sees and fills it -->
+          <div class="absolute -start-[9999px]" aria-hidden="true" inert data-testid="feedback-honeypot">
             <label for="feedback-website">Website</label>
             <input id="feedback-website" type="text" tabindex="-1" autocomplete="off" bind:value={website} />
           </div>

@@ -19,6 +19,8 @@ export type FeedbackPortalSettings = {
   description: string;
   moderate: boolean;
   categories: FeedbackCategory[];
+  /** posts and votes the checks against bots turned away in the last 30 days, by reason */
+  blocked?: Record<string, number>;
 };
 
 export type FeedbackLink = {
@@ -55,6 +57,10 @@ export type FeedbackPublicPortal = {
   description: string;
   moderated: boolean;
   categories: FeedbackCategory[];
+  /** signed when the portal loaded, sent back with a post or vote */
+  formToken?: string;
+  /** how long after the portal loaded a post is taken */
+  formMinSeconds?: number;
 };
 
 /** what anyone sees of a post */

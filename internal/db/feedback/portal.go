@@ -86,8 +86,50 @@ func (s *Service) GetFeedbackPortal(ctx context.Context, projectID string) (*thu
 		return nil, err
 	}
 	portal.Categories = categories
+	if portal.Blocked, err = s.blockedCounts(ctx, projectID); err != nil {
+		return nil, err
+	}
 
 	return portal, nil
+}
+
+// RecordFeedbackBlocked counts a post or vote the checks against bots turned away
+func (s *Service) RecordFeedbackBlocked(ctx context.Context, projectID string, reason string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.feedback_blocked (project_id, reason, total) VALUES ($1, $2, 1)
+		ON CONFLICT (project_id, day, reason) DO UPDATE SET total = thunderdome.feedback_blocked.total + 1`,
+		projectID, reason); err != nil {
+		return fmt.Errorf("record feedback blocked error: %w", err)
+	}
+
+	return nil
+}
+
+// blockedCounts sums what was turned away lately, by reason
+func (s *Service) blockedCounts(ctx context.Context, projectID string) (thunderdome.FeedbackBlockedCounts, error) {
+	counts := thunderdome.FeedbackBlockedCounts{}
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT reason, SUM(total)::int FROM thunderdome.feedback_blocked
+		WHERE project_id = $1 AND day > CURRENT_DATE - $2::int GROUP BY reason`,
+		projectID, thunderdome.FeedbackBlockedDays)
+	if err != nil {
+		return nil, fmt.Errorf("get feedback blocked counts error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var reason string
+		var total int
+		if err := rows.Scan(&reason, &total); err != nil {
+			return nil, fmt.Errorf("scan feedback blocked count error: %w", err)
+		}
+		counts[reason] = total
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get feedback blocked counts error: %w", err)
+	}
+
+	return counts, nil
 }
 
 func (s *Service) listCategories(ctx context.Context, projectID string) ([]*thunderdome.FeedbackCategory, error) {

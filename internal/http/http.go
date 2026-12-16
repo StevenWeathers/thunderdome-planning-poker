@@ -60,6 +60,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.feedbackPostLimiter = newIPLimiter(max(a.Config.FeedbackPostLimit, 1), time.Hour)
 	a.feedbackVoteLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
 	a.feedbackReadLimiter = newIPLimiter(120, time.Minute)
+	a.feedbackVoterLimiter = newIPLimiter(max(a.Config.FeedbackVoteLimit, 1), time.Minute)
+	a.feedbackDuplicates = newDuplicateGuard(time.Duration(a.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if a.Config.OrgSSOEnabled && a.OrgSSOProviders == nil {
 		a.OrgSSOProviders = &orgsso.Providers{Client: orgsso.NewClient(a.Config.OrgSSOAllowedPrefixes, nil)}
 	}

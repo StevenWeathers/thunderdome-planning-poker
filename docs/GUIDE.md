@@ -2081,6 +2081,11 @@ Admins set it up under **Feedback** in the project's sidebar:
 - **Hold new posts until a moderator approves them** keeps new ideas out of the list until an admin approves them. It
   is on to begin with. Turn it off to show ideas as they come.
 - **Categories** group the ideas, up to 20. Posters choose one, and visitors can filter by them.
+- **Turned away as spam** appears once the portal has turned something away. The portal keeps out bots without asking
+  visitors to prove anything: a hidden field only programs fill in, and a signed token the form carries that shows how
+  long it was open. Whoever runs the instance can also limit links, block texts, hold what fails those checks for a
+  moderator, and turn away the same text sent again, see [CONFIGURATION](CONFIGURATION.md). Only counts by reason are
+  kept, never what was sent. Programs using the API fetch the portal first and send back its `formToken`.
 
 ![Setting up the portal and moderating its posts](img/feedback-settings.png)
 

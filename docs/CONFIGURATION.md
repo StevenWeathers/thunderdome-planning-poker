@@ -661,7 +661,15 @@ needs.
 | `config.attachment_max_mb` | CONFIG_ATTACHMENT_MAX_MB | The largest file that can be attached to a work item, from 1 to 100. Needs `storage.backend` to be `filesystem` or `s3`, see [Attachments](#attachments) | 10 |
 | `config.project_attachments_max_mb` | CONFIG_PROJECT_ATTACHMENTS_MAX_MB | The most a project's attachments may take up together | 500 |
 | `config.feedback_post_limit` | CONFIG_FEEDBACK_POST_LIMIT | How many ideas one address may post to feedback portals in an hour. Past it, posting is refused until the hour is over | 5 |
-| `config.feedback_vote_limit` | CONFIG_FEEDBACK_VOTE_LIMIT | How many votes, or votes taken back, one address may make on feedback portals in a minute | 30 |
+| `config.feedback_vote_limit` | CONFIG_FEEDBACK_VOTE_LIMIT | How many votes, or votes taken back, one address may make on feedback portals in a minute. Each voter is held to the same limit | 30 |
+| `config.feedback_honeypot` | CONFIG_FEEDBACK_HONEYPOT | Drop posts and votes that fill in the field people never see, answering as if they were taken. Cannot affect a person | true |
+| `config.feedback_form_token` | CONFIG_FEEDBACK_FORM_TOKEN | Ask posts and votes for the signed token the portal gives when it loads (`formToken` of `GET /api/shared/feedback/{slug}`), signed with `config.aes_hashkey` and not stored. Programs using the API fetch the portal first | true |
+| `config.feedback_min_seconds` | CONFIG_FEEDBACK_MIN_SECONDS | How many seconds after the portal loaded a post may be sent. Needs `config.feedback_form_token` | 3 |
+| `config.feedback_token_max_hours` | CONFIG_FEEDBACK_TOKEN_MAX_HOURS | How many hours a form token is good for. The portal gets a new one on every load | 24 |
+| `config.feedback_max_links` | CONFIG_FEEDBACK_MAX_LINKS | The most links (`http://`, `https://`, `www.`) a post may have, 0 for any number | 0 |
+| `config.feedback_blocked_terms` | CONFIG_FEEDBACK_BLOCKED_TERMS | Comma separated texts, in any case, that a post may not have | |
+| `config.feedback_content_action` | CONFIG_FEEDBACK_CONTENT_ACTION | What happens to a post with too many links or a blocked term: `reject` it, or `hold` it for a moderator, even on a portal that doesn't moderate. Held posts count toward the 200 that may wait | reject |
+| `config.feedback_duplicate_window_minutes` | CONFIG_FEEDBACK_DUPLICATE_WINDOW_MINUTES | Minutes in which one address may not post the same text again, 0 for no check. Kept in memory of each instance | 0 |
 | `config.invite_resend_max_attempts` | CONFIG_INVITE_RESEND_MAX_ATTEMPTS | How many times emailing an invite again is tried before giving up, from 1 to 20. Only invites that were pending when invite links became codes are emailed again this way, see [Notifications and Invites](GUIDE.md#notifications-and-invites) | 5 |
 | `config.invite_resend_retry_minutes` | CONFIG_INVITE_RESEND_RETRY_MINUTES | How many minutes a failed try waits, multiplied by the tries made so far, before the next, from 1 to 1440 | 15 |
 | `config.invite_resend_batch_size` | CONFIG_INVITE_RESEND_BATCH_SIZE | How many of those invites are emailed each minute, from 1 to 500. Lower it if your mail server limits how fast you can send | 10 |

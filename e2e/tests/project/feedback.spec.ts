@@ -135,4 +135,43 @@ test.describe("Project feedback portal", { tag: ["@project"] }, () => {
 
     await outsider.close();
   });
+
+  test("a person posts straight away and the checks against bots never get in their way", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `n${uniqueSuffix()}`;
+    const slug = `quick-${run}`;
+    const user = await seeder.createUser(`FB ${run}`, `feedback-quick-${run}@thunderdome.dev`);
+    const org = await seeder.createOrganization(`Quick Org ${run}`, user.id);
+    const team = await seeder.createOrgTeam(`Quick Team ${run}`, org.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('QCK', $1, $2) RETURNING id`,
+      [`Quick ${run}`, team.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.feedback_portal (project_id, enabled, slug, title, moderate)
+       VALUES ($1, true, $2, 'Quick ideas', false)`,
+      [rows[0].id, slug],
+    );
+
+    const portal = new FeedbackPortalPage(page);
+    await portal.goto(slug);
+    await expect(page.getByRole("heading", { name: "Quick ideas", level: 1 })).toBeVisible();
+
+    // the field only programs fill in is out of reach of the keyboard and of screen readers
+    await expect(page.getByRole("textbox", { name: "Website" })).toHaveCount(0);
+    await portal.title.focus();
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press("Tab");
+      await expect(page.locator("#feedback-website")).not.toBeFocused();
+    }
+
+    // sent the moment it is written, which the form holds back unseen until it is believable
+    await portal.title.fill("Keyboard shortcuts");
+    await portal.submit.click();
+    await expect(portal.submitted).toBeVisible();
+    await expect(portal.post("Keyboard shortcuts")).toBeVisible();
+  });
 });

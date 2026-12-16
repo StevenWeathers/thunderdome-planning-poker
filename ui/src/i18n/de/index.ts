@@ -5310,6 +5310,16 @@ const de: Translation = {
   feedbackVoteFor: 'Für {title} abstimmen',
   feedbackVoteRemove: 'Stimme für {title} zurücknehmen',
   feedbackVoteError: 'Deine Stimme konnte nicht gespeichert werden',
+  feedbackBlockedTitle: 'Als Spam abgewiesen (letzte 30 Tage)',
+  feedbackBlockedHelp:
+    'Beiträge und Stimmen, die die Bot-Prüfungen abgelehnt haben. Vom Inhalt wird nichts gespeichert.',
+  feedbackBlockHoneypot: 'Verstecktes Feld ausgefüllt',
+  feedbackBlockToken: 'Formular-Token fehlt oder ist ungültig',
+  feedbackBlockTooFast: 'Zu schnell gesendet',
+  feedbackBlockLinks: 'Zu viele Links',
+  feedbackBlockTerms: 'Gesperrter Text',
+  feedbackBlockDuplicate: 'Derselbe Text erneut gepostet',
+  feedbackBlockVoter: 'Zu viele Stimmen eines Abstimmenden',
   feedbackRateLimited: 'Du tust das zu oft. Versuche es in einer Weile erneut.',
   feedbackUnsubscribeTitle: 'Feedback-E-Mails abbestellen',
   feedbackUnsubscribeText:

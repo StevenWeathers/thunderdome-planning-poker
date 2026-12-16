@@ -119727,6 +119727,12 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.FeedbackBlockedCounts": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "integer"
+            }
+        },
         "thunderdome.FeedbackCategory": {
             "type": "object",
             "properties": {
@@ -119800,6 +119806,14 @@ const docTemplate = `{
         "thunderdome.FeedbackPortal": {
             "type": "object",
             "properties": {
+                "blocked": {
+                    "description": "Blocked is what the checks against bots turned away in the last 30 days",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.FeedbackBlockedCounts"
+                        }
+                    ]
+                },
                 "categories": {
                     "type": "array",
                     "items": {
@@ -119914,6 +119928,10 @@ const docTemplate = `{
                 "title": {
                     "type": "string"
                 },
+                "token": {
+                    "description": "Token is the FormToken the portal gave when it loaded",
+                    "type": "string"
+                },
                 "voterId": {
                     "description": "VoterID is the ID the browser made for itself, which counts the author's own vote when they have no account",
                     "type": "string"
@@ -119968,6 +119986,14 @@ const docTemplate = `{
                     }
                 },
                 "description": {
+                    "type": "string"
+                },
+                "formMinSeconds": {
+                    "description": "FormMinSeconds is how long after the portal loaded a post is taken, so the form waits it out instead of failing",
+                    "type": "integer"
+                },
+                "formToken": {
+                    "description": "FormToken is signed when the portal is loaded, and sent back with a post or vote to show it came from the form",
                     "type": "string"
                 },
                 "moderated": {
@@ -120037,6 +120063,10 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "email": {
+                    "type": "string"
+                },
+                "token": {
+                    "description": "Token is the FormToken the portal gave when it loaded",
                     "type": "string"
                 },
                 "voterId": {

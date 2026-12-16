@@ -148,6 +148,51 @@ describe('FeedbackPortal', () => {
     expect(field.tabIndex).toBe(-1);
   });
 
+  it('keeps the hidden field from the keyboard and from screen readers', async () => {
+    render(FeedbackPortal, {
+      xfetch: fetcher([]) as any,
+      notifications: notifications() as any,
+      slug: 'acme',
+    });
+
+    await expect.element(page.getByTestId('feedback-form')).toBeVisible();
+    const field = document.getElementById('feedback-website') as HTMLInputElement;
+    expect(field.matches(':focus-visible, :focus')).toBe(false);
+    expect(field.closest('[inert]')).not.toBeNull();
+    expect(field.autocomplete).toBe('off');
+
+    // tabbing through the whole form never lands on it
+    (document.activeElement as HTMLElement | null)?.blur();
+    const visited = new Set<Element | null>();
+    for (let i = 0; i < 30; i++) {
+      await userEvent.tab();
+      visited.add(document.activeElement);
+    }
+    expect(visited.has(field)).toBe(false);
+
+    // and it has no place in what assistive technology reads
+    expect(page.getByRole('textbox', { name: 'Website' }).query()).toBeNull();
+  });
+
+  it('sends the token the portal gave with a post and a vote', async () => {
+    const xfetch = fetcher([post('a')], { portal: portal({ formToken: '1700000000.signed' }) });
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    await page.getByTestId('feedback-vote').click();
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts/a/vote',
+      expect.objectContaining({ body: expect.objectContaining({ token: '1700000000.signed' }) }),
+    );
+
+    await page.getByTestId('feedback-title').fill('Dark mode');
+    await page.getByTestId('feedback-submit').click();
+    await expect.poll(() => xfetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true);
+    expect(xfetch).toHaveBeenCalledWith(
+      '/api/shared/feedback/acme/posts',
+      expect.objectContaining({ body: expect.objectContaining({ token: '1700000000.signed' }) }),
+    );
+  });
+
   it('searches and sorts on the server', async () => {
     const xfetch = fetcher([post('a')]);
     render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
