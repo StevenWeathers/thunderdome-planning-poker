@@ -1432,6 +1432,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/feedback/posts", a.userOnly(a.projectAdminOnly(a.handleGetFeedbackPosts())))
 			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}", projectAdmin(a.handleFeedbackPostUpdate()))
 			router.Handle("PUT "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/link", projectAdmin(a.handleFeedbackPostLink()))
+			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/work-item", projectAdmin(a.handleFeedbackPostWorkItem()))
 			router.Handle("POST "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}/merge", projectAdmin(a.handleFeedbackPostMerge()))
 			router.Handle("DELETE "+prefix+"/api/projects/{projectId}/feedback/posts/{postId}", projectAdmin(a.handleFeedbackPostDelete()))
 			router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/feedback", a.userOnly(a.projectReaderOnly(a.handleGetItemFeedback())))

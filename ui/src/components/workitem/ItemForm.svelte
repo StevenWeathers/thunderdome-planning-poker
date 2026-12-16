@@ -42,13 +42,20 @@
     initialSprintId?: string;
     /** the parent a new child starts under */
     initialParent?: WorkItem | null;
+    /** the title and description (HTML) a new item starts with */
+    initialTitle?: string;
+    initialDescription?: string;
+    /** where the item is created, the project's items by default */
+    submitPath?: string;
+    /** the item in what the server answers with, which is the item itself by default */
+    itemOf?: (data: any) => WorkItem;
     lookups: ItemLookups;
     users: ItemAssignee[];
     releases?: Release[];
     sprints?: Sprint[];
     projectPrefix: string;
     toggleClose: () => void;
-    handleSaved: (item: WorkItem) => void;
+    handleSaved: (item: WorkItem, response?: any) => void;
     /** after an item is saved with the form kept open for the next, which is offered when this is given */
     onAnother?: (item: WorkItem) => void;
     xfetch: ApiClient;
@@ -59,6 +66,10 @@
     initialStatusId = '',
     initialSprintId = '',
     initialParent = null,
+    initialTitle = '',
+    initialDescription = '',
+    submitPath = '/items',
+    itemOf = (data: any) => data,
     lookups,
     users,
     releases = [],
@@ -78,7 +89,7 @@
   const statuses = untrack(() => offered('statuses'));
   const priorities = untrack(() => offered('priorities'));
 
-  let title = $state('');
+  let title = $state(untrack(() => initialTitle));
   // a new item starts as a story, or the first standard type when stories aren't offered
   const startParent = untrack(() => initialParent);
   // a child starts one level under its parent
@@ -103,7 +114,7 @@
   let externalReferenceId = $state('');
   let externalReferenceLink = $state('');
   let assigneeIds = $state<string[]>([]);
-  let description = $state('');
+  let description = $state(untrack(() => initialDescription));
   let saving = $state(false);
   let createAnother = $state(false);
   // counts the items made here, so that the description editor can start over
@@ -135,7 +146,7 @@
   let templates = $state<ItemTemplate[]>([]);
   let templateId = $state('');
   // the editor starts again with the description a template gives
-  let startingDescription = $state('');
+  let startingDescription = $state(untrack(() => initialDescription));
   const template = $derived(templates.find(entry => entry.id === templateId));
 
   const levelOf = (id: string) => lookups.types.find(entry => entry.id === id)?.hierarchyLevel ?? 1;
@@ -301,15 +312,16 @@
       ...(chosenSprint === null ? {} : { sprintId: chosenSprint }),
     };
 
-    xfetch(`${projectPrefix}/items`, { method: 'POST', body })
+    xfetch(`${projectPrefix}${submitPath}`, { method: 'POST', body })
       .then(res => res.json())
       .then(result => {
+        const item = itemOf(result.data);
         notifications.success($LL.workItemSaved());
         if (onAnother && createAnother) {
-          onAnother(result.data);
+          onAnother(item);
           startAnother();
         } else {
-          handleSaved(result.data);
+          handleSaved(item, result.data);
         }
       })
       .catch(async error => {

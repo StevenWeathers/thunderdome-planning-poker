@@ -208,6 +208,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrFeedbackLimitReached, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrFeedbackMergeInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrFeedbackLinkInvalid, http.StatusBadRequest, EINVALID},
+	{thunderdome.ErrFeedbackPostLinked, http.StatusConflict, ECONFLICT},
 	{thunderdome.ErrFeedbackRateLimited, http.StatusTooManyRequests, EINVALID},
 	{thunderdome.ErrIncidentRunbookInvalid, http.StatusBadRequest, EINVALID},
 	{thunderdome.ErrCatalogServiceNotFound, http.StatusNotFound, ENOTFOUND},

@@ -4286,7 +4286,7 @@ const ru: Translation = {
   sessionWorkItemNotice: 'В проекте создаётся рабочий элемент с текстом этой записи и ссылкой на неё.',
   sessionWorkItemNoProjects: 'Вы пока не состоите ни в одном проекте.',
   sessionWorkItemCreated: 'Рабочий элемент {key:string} создан.',
-  sessionWorkItemCreateError: 'Не удалось создать рабочий элемент.',
+  sessionWorkItemCreateError: 'Не удалось создать элемент.',
   sessionWorkItemExists: 'Рабочий элемент из этого уже создан.',
   sessionWorkItemRecordGone: 'Этого больше нет.',
   sessionWorkItemNotMember: 'Рабочие элементы можно создавать только в проектах, в которых вы состоите.',
@@ -5193,6 +5193,9 @@ const ru: Translation = {
   feedbackApprove: 'Одобрить',
   feedbackReopen: 'Открыть снова',
   feedbackLink: 'Связать',
+  feedbackChangeLink: 'Изменить связь',
+  feedbackCreateWorkItem: 'Создать элемент',
+  feedbackSubmittedBy: 'Отправил(а): {name}',
   feedbackUnlink: 'Убрать связь',
   feedbackLinkTitle: 'Связать с работой',
   feedbackLinkHelp:
