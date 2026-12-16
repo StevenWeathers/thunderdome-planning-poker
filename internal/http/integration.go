@@ -51,6 +51,10 @@ type IntegrationSvc interface {
 	PublishPage(ctx context.Context, actor integration.Actor, connectionID string, page thunderdome.NewPage) (thunderdome.PublishedPage, error)
 	// ReadSpace reads the pages of a wiki space, to be imported
 	ReadSpace(ctx context.Context, actor integration.Actor, connectionID string, spaceKey string, max int) (wikiimport.Source, error)
+	// WikiPages lists the pages a connection can read, to choose which to import into a wiki
+	WikiPages(ctx context.Context, actor integration.Actor, connectionID string) ([]wikiimport.NotionPage, error)
+	// ReadWikiPages reads the pages chosen, and those under them, to be imported into a wiki
+	ReadWikiPages(ctx context.Context, actor integration.Actor, connectionID string, pageIDs []string) (wikiimport.Source, error)
 	SessionLinks(ctx context.Context, kind string, sessionID string) ([]*thunderdome.IssueLink, error)
 	DismissLink(ctx context.Context, kind string, sessionID string, linkID string) error
 	// WakeJobs has queued jobs run now, and SetStoriesNotifier gives what is told when a job changes a game's stories

@@ -41,6 +41,8 @@ type Page struct {
 	Body string
 	// Files are those attached to it
 	Files []File
+	// Editor is whether Body is already written as the rich text editor holds it, and only needs its links followed
+	Editor bool
 }
 
 // File is a file attached to a page

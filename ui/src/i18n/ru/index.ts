@@ -2101,6 +2101,28 @@ const ru: Translation = {
   wikiImportFull: 'В этой вики нет места для стольких страниц.',
   wikiImportSubscription: 'Для импорта из Confluence нужна подписка.',
   wikiImportFailed: 'Не удалось импортировать экспорт.',
+  wikiImportNotion: 'Импорт из Notion',
+  wikiNotionFromFile: 'Файл экспорта',
+  wikiNotionFromApi: 'Интеграция Notion',
+  wikiNotionFileHint:
+    'В Notion экспортируйте страницы как Markdown и CSV или HTML вместе с подстраницами и загрузите zip. Файл читает этот сервер, в Notion ничего не отправляется.',
+  wikiNotionApiHint:
+    'Требуется подключение Notion. В Notion создайте внутреннюю интеграцию, откройте ей доступ к страницам и подключите её в профиле. Здесь перечислены страницы, которые она может читать. Требуется подписка.',
+  wikiNotionNoConnection: 'У вас нет рабочего подключения Notion.',
+  wikiNotionParent: 'Импортировать в',
+  wikiNotionParentTop: 'Корень вики',
+  wikiNotionFind: 'Найти страницы',
+  wikiNotionFinding: 'Поиск…',
+  wikiNotionChoose: 'Страницы для импорта вместе с вложенными',
+  wikiNotionNoPages: 'У этой интеграции нет доступа ни к одной странице.',
+  wikiNotionDatabases: 'Пропущенные базы данных: {names}.',
+  wikiNotionBlocks: 'Части страниц, которые не удалось перенести: {count:number}.',
+  wikiNotionInvalid: 'Это не экспорт Notion в формате Markdown и CSV или HTML.',
+  wikiNotionPageMissing: 'Выбранная страница не открыта для интеграции.',
+  wikiNotionUnavailable: 'Сейчас не удалось связаться с Notion, поэтому ничего не импортировано. Повторите позже.',
+  wikiNotionParentInvalid: 'Страницы, в которую нужно импортировать, нет в этой вики.',
+  wikiNotionForbidden: 'Вы не можете изменять страницу, в которую нужно импортировать.',
+  wikiNotionSubscription: 'Импорт из Notion через интеграцию требует подписки. Импорт файла экспорта бесплатный.',
   wikiMoveError: 'Не удалось переместить страницу.',
   wikiMoveInvalid: 'Страницу нельзя переместить под саму себя или под одну из её подстраниц.',
   wikiMovedTo: 'Страница «{title}» перемещена на позицию {position} из {total} под «{parent}».',
@@ -3661,6 +3683,8 @@ const ru: Translation = {
   asanaSearchProjectSearch: 'Поиск проектов',
   connectionTokenHintAsana:
     'Персональный токен доступа, созданный в Asana в разделе «Мои приложения», «Консоль разработчика». Хранится в зашифрованном виде и больше не показывается',
+  connectionTokenHintNotion:
+    'Токен внутренней интеграции Notion: Настройки, Подключения, Разработка или управление интеграциями. Откройте ей доступ к страницам там же. Хранится в зашифрованном виде и больше не показывается',
   projectImportAsanaConnectionIntro:
     'Скопируйте задачи проекта Asana вместе с подзадачами, комментариями и файлами в этот проект в виде рабочих элементов. Это однократное копирование, а не синхронизация. Ранее импортированные задачи не трогаются, добавляются только новые. Никто не получает уведомлений.',
   connectionsLoginRequired: 'Войдите, чтобы подключить другие инструменты',

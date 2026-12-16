@@ -2100,6 +2100,29 @@ const en: BaseTranslation = {
   wikiImportFull: "This wiki doesn't have room for that many pages.",
   wikiImportSubscription: 'Importing from Confluence needs a subscription.',
   wikiImportFailed: 'The export could not be imported.',
+  wikiImportNotion: 'Import from Notion',
+  wikiNotionFromFile: 'Export file',
+  wikiNotionFromApi: 'Notion integration',
+  wikiNotionFileHint:
+    'In Notion, export the pages as Markdown & CSV or HTML, with subpages included, and upload the zip. The file is read by this server, and nothing is sent to Notion.',
+  wikiNotionApiHint:
+    'Needs a Notion connection. In Notion, make an internal integration, share the pages with it, and connect it under your profile. The pages it can read are listed here. Needs a subscription.',
+  wikiNotionNoConnection: 'You have no working Notion connection.',
+  wikiNotionParent: 'Import under',
+  wikiNotionParentTop: 'Top of the wiki',
+  wikiNotionFind: 'Find pages',
+  wikiNotionFinding: 'Finding…',
+  wikiNotionChoose: 'Pages to import, with the pages under them',
+  wikiNotionNoPages: "That integration hasn't been given access to any pages.",
+  wikiNotionDatabases: 'Databases left out: {names}.',
+  wikiNotionBlocks: 'Parts of pages that could not be brought across: {count:number}.',
+  wikiNotionInvalid: "That isn't a Notion export of Markdown & CSV or of HTML.",
+  wikiNotionPageMissing: "A chosen page hasn't been shared with the integration.",
+  wikiNotionUnavailable: 'Notion could not be reached just now, so nothing was imported. Try again later.',
+  wikiNotionParentInvalid: "The page to import under isn't in this wiki.",
+  wikiNotionForbidden: "You can't change the page to import under.",
+  wikiNotionSubscription:
+    'Importing from Notion with an integration needs a subscription. Importing an export is free.',
   wikiMoveError: 'The page could not be moved.',
   wikiMoveInvalid: 'A page cannot go under itself or one of its own subpages.',
   wikiMovedTo: 'Moved {title} to position {position} of {total}, under {parent}.',
@@ -3651,6 +3674,8 @@ const en: BaseTranslation = {
   asanaSearchProjectSearch: 'Search projects',
   connectionTokenHintAsana:
     'A personal access token, made in Asana under My apps, Developer console. Stored encrypted and never shown again',
+  connectionTokenHintNotion:
+    'A token made for an internal integration in Notion, under Settings, Connections, Develop or manage integrations. Share pages with it there. Stored encrypted and never shown again',
   projectImportAsanaConnectionIntro:
     'Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.',
   connectionsLoginRequired: 'Log in to connect other tools',

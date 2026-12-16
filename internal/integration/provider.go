@@ -88,6 +88,14 @@ type Fetcher interface {
 	IsTemporary(err error) bool
 }
 
+// WikiPagesReader is a Client whose pages can be read, to be imported into a wiki, from a tool that has no spaces
+type WikiPagesReader interface {
+	// WikiPages lists the pages that can be chosen to import
+	WikiPages(ctx context.Context) ([]wikiimport.NotionPage, error)
+	// ReadWikiPages reads the pages chosen, with those under them
+	ReadWikiPages(ctx context.Context, ids []string) (wikiimport.Source, error)
+}
+
 // SpaceReader is a Client whose wiki's spaces can be read, to be imported
 type SpaceReader interface {
 	// ReadSpace reads the pages of a space, no more than max of them

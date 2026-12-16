@@ -154,3 +154,53 @@ func checkPage(page thunderdome.NewPage) (thunderdome.NewPage, error) {
 
 	return page, nil
 }
+
+// WikiPages lists the pages that the actor's connection can read, to choose which to import into a wiki
+func (s *Service) WikiPages(ctx context.Context, actor Actor, connectionID string) ([]wikiimport.NotionPage, error) {
+	conn, client, err := s.openOwn(ctx, actor, connectionID)
+	if err != nil {
+		return nil, err
+	}
+	reader, ok := client.(WikiPagesReader)
+	if !ok {
+		return nil, thunderdome.ErrConnectionUnsupported
+	}
+	pages, err := reader.WikiPages(ctx)
+	if err != nil {
+		return nil, s.readPagesError(ctx, conn, err)
+	}
+	s.Used(ctx, conn.ID, UsedForSearch)
+
+	return pages, nil
+}
+
+// ReadWikiPages reads the pages chosen with the actor's connection, and those under them, to be imported into a wiki.
+// What is read is only asked of the tool as the import goes on.
+func (s *Service) ReadWikiPages(ctx context.Context, actor Actor, connectionID string, pageIDs []string,
+) (wikiimport.Source, error) {
+	conn, client, err := s.openOwn(ctx, actor, connectionID)
+	if err != nil {
+		return nil, err
+	}
+	reader, ok := client.(WikiPagesReader)
+	if !ok {
+		return nil, thunderdome.ErrConnectionUnsupported
+	}
+	source, err := reader.ReadWikiPages(ctx, pageIDs)
+	if err != nil {
+		return nil, s.readPagesError(ctx, conn, err)
+	}
+	s.Used(ctx, conn.ID, UsedForSearch)
+
+	return source, nil
+}
+
+// readPagesError is what a person is told of pages that couldn't be read, which keeps what the import says of the tool
+func (s *Service) readPagesError(ctx context.Context, conn thunderdome.Connection, err error) error {
+	if errors.Is(err, wikiimport.ErrTooLarge) || errors.Is(err, wikiimport.ErrUnavailable) ||
+		errors.Is(err, wikiimport.ErrNotionPage) {
+		return err
+	}
+
+	return s.writeError(ctx, conn, err)
+}

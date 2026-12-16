@@ -8388,6 +8388,88 @@ type RootTranslation = {
 	 */
 	wikiImportFailed: string
 	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​N​o​t​i​o​n
+	 */
+	wikiImportNotion: string
+	/**
+	 * E​x​p​o​r​t​ ​f​i​l​e
+	 */
+	wikiNotionFromFile: string
+	/**
+	 * N​o​t​i​o​n​ ​i​n​t​e​g​r​a​t​i​o​n
+	 */
+	wikiNotionFromApi: string
+	/**
+	 * I​n​ ​N​o​t​i​o​n​,​ ​e​x​p​o​r​t​ ​t​h​e​ ​p​a​g​e​s​ ​a​s​ ​M​a​r​k​d​o​w​n​ ​&​ ​C​S​V​ ​o​r​ ​H​T​M​L​,​ ​w​i​t​h​ ​s​u​b​p​a​g​e​s​ ​i​n​c​l​u​d​e​d​,​ ​a​n​d​ ​u​p​l​o​a​d​ ​t​h​e​ ​z​i​p​.​ ​T​h​e​ ​f​i​l​e​ ​i​s​ ​r​e​a​d​ ​b​y​ ​t​h​i​s​ ​s​e​r​v​e​r​,​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​i​s​ ​s​e​n​t​ ​t​o​ ​N​o​t​i​o​n​.
+	 */
+	wikiNotionFileHint: string
+	/**
+	 * N​e​e​d​s​ ​a​ ​N​o​t​i​o​n​ ​c​o​n​n​e​c​t​i​o​n​.​ ​I​n​ ​N​o​t​i​o​n​,​ ​m​a​k​e​ ​a​n​ ​i​n​t​e​r​n​a​l​ ​i​n​t​e​g​r​a​t​i​o​n​,​ ​s​h​a​r​e​ ​t​h​e​ ​p​a​g​e​s​ ​w​i​t​h​ ​i​t​,​ ​a​n​d​ ​c​o​n​n​e​c​t​ ​i​t​ ​u​n​d​e​r​ ​y​o​u​r​ ​p​r​o​f​i​l​e​.​ ​T​h​e​ ​p​a​g​e​s​ ​i​t​ ​c​a​n​ ​r​e​a​d​ ​a​r​e​ ​l​i​s​t​e​d​ ​h​e​r​e​.​ ​N​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiNotionApiHint: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​n​o​ ​w​o​r​k​i​n​g​ ​N​o​t​i​o​n​ ​c​o​n​n​e​c​t​i​o​n​.
+	 */
+	wikiNotionNoConnection: string
+	/**
+	 * I​m​p​o​r​t​ ​u​n​d​e​r
+	 */
+	wikiNotionParent: string
+	/**
+	 * T​o​p​ ​o​f​ ​t​h​e​ ​w​i​k​i
+	 */
+	wikiNotionParentTop: string
+	/**
+	 * F​i​n​d​ ​p​a​g​e​s
+	 */
+	wikiNotionFind: string
+	/**
+	 * F​i​n​d​i​n​g​…
+	 */
+	wikiNotionFinding: string
+	/**
+	 * P​a​g​e​s​ ​t​o​ ​i​m​p​o​r​t​,​ ​w​i​t​h​ ​t​h​e​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​t​h​e​m
+	 */
+	wikiNotionChoose: string
+	/**
+	 * T​h​a​t​ ​i​n​t​e​g​r​a​t​i​o​n​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​g​i​v​e​n​ ​a​c​c​e​s​s​ ​t​o​ ​a​n​y​ ​p​a​g​e​s​.
+	 */
+	wikiNotionNoPages: string
+	/**
+	 * D​a​t​a​b​a​s​e​s​ ​l​e​f​t​ ​o​u​t​:​ ​{​n​a​m​e​s​}​.
+	 * @param {unknown} names
+	 */
+	wikiNotionDatabases: RequiredParams<'names'>
+	/**
+	 * P​a​r​t​s​ ​o​f​ ​p​a​g​e​s​ ​t​h​a​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​b​r​o​u​g​h​t​ ​a​c​r​o​s​s​:​ ​{​c​o​u​n​t​}​.
+	 * @param {number} count
+	 */
+	wikiNotionBlocks: RequiredParams<'count'>
+	/**
+	 * T​h​a​t​ ​i​s​n​'​t​ ​a​ ​N​o​t​i​o​n​ ​e​x​p​o​r​t​ ​o​f​ ​M​a​r​k​d​o​w​n​ ​&​ ​C​S​V​ ​o​r​ ​o​f​ ​H​T​M​L​.
+	 */
+	wikiNotionInvalid: string
+	/**
+	 * A​ ​c​h​o​s​e​n​ ​p​a​g​e​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​t​h​e​ ​i​n​t​e​g​r​a​t​i​o​n​.
+	 */
+	wikiNotionPageMissing: string
+	/**
+	 * N​o​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​c​h​e​d​ ​j​u​s​t​ ​n​o​w​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​i​m​p​o​r​t​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+	 */
+	wikiNotionUnavailable: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​t​o​ ​i​m​p​o​r​t​ ​u​n​d​e​r​ ​i​s​n​'​t​ ​i​n​ ​t​h​i​s​ ​w​i​k​i​.
+	 */
+	wikiNotionParentInvalid: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​a​g​e​ ​t​o​ ​i​m​p​o​r​t​ ​u​n​d​e​r​.
+	 */
+	wikiNotionForbidden: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​ ​f​r​o​m​ ​N​o​t​i​o​n​ ​w​i​t​h​ ​a​n​ ​i​n​t​e​g​r​a​t​i​o​n​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.​ ​I​m​p​o​r​t​i​n​g​ ​a​n​ ​e​x​p​o​r​t​ ​i​s​ ​f​r​e​e​.
+	 */
+	wikiNotionSubscription: string
+	/**
 	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​o​v​e​d​.
 	 */
 	wikiMoveError: string
@@ -14579,6 +14661,10 @@ type RootTranslation = {
 	 * A​ ​p​e​r​s​o​n​a​l​ ​a​c​c​e​s​s​ ​t​o​k​e​n​,​ ​m​a​d​e​ ​i​n​ ​A​s​a​n​a​ ​u​n​d​e​r​ ​M​y​ ​a​p​p​s​,​ ​D​e​v​e​l​o​p​e​r​ ​c​o​n​s​o​l​e​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
 	 */
 	connectionTokenHintAsana: string
+	/**
+	 * A​ ​t​o​k​e​n​ ​m​a​d​e​ ​f​o​r​ ​a​n​ ​i​n​t​e​r​n​a​l​ ​i​n​t​e​g​r​a​t​i​o​n​ ​i​n​ ​N​o​t​i​o​n​,​ ​u​n​d​e​r​ ​S​e​t​t​i​n​g​s​,​ ​C​o​n​n​e​c​t​i​o​n​s​,​ ​D​e​v​e​l​o​p​ ​o​r​ ​m​a​n​a​g​e​ ​i​n​t​e​g​r​a​t​i​o​n​s​.​ ​S​h​a​r​e​ ​p​a​g​e​s​ ​w​i​t​h​ ​i​t​ ​t​h​e​r​e​.​ ​S​t​o​r​e​d​ ​e​n​c​r​y​p​t​e​d​ ​a​n​d​ ​n​e​v​e​r​ ​s​h​o​w​n​ ​a​g​a​i​n
+	 */
+	connectionTokenHintNotion: string
 	/**
 	 * C​o​p​y​ ​t​h​e​ ​t​a​s​k​s​ ​o​f​ ​a​n​ ​A​s​a​n​a​ ​p​r​o​j​e​c​t​ ​i​n​t​o​ ​t​h​i​s​ ​p​r​o​j​e​c​t​ ​a​s​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​s​u​b​t​a​s​k​s​,​ ​c​o​m​m​e​n​t​s​ ​a​n​d​ ​f​i​l​e​s​.​ ​T​h​i​s​ ​i​s​ ​a​ ​o​n​e​ ​t​i​m​e​ ​c​o​p​y​,​ ​n​o​t​ ​a​ ​s​y​n​c​.​ ​T​a​s​k​s​ ​i​m​p​o​r​t​e​d​ ​b​e​f​o​r​e​ ​a​r​e​ ​l​e​f​t​ ​a​l​o​n​e​ ​a​n​d​ ​o​n​l​y​ ​n​e​w​ ​o​n​e​s​ ​a​r​e​ ​a​d​d​e​d​.​ ​N​o​b​o​d​y​ ​i​s​ ​n​o​t​i​f​i​e​d​.
 	 */
@@ -29501,6 +29587,86 @@ export type TranslationFunctions = {
 	 */
 	wikiImportFailed: () => LocalizedString
 	/**
+	 * Import from Notion
+	 */
+	wikiImportNotion: () => LocalizedString
+	/**
+	 * Export file
+	 */
+	wikiNotionFromFile: () => LocalizedString
+	/**
+	 * Notion integration
+	 */
+	wikiNotionFromApi: () => LocalizedString
+	/**
+	 * In Notion, export the pages as Markdown & CSV or HTML, with subpages included, and upload the zip. The file is read by this server, and nothing is sent to Notion.
+	 */
+	wikiNotionFileHint: () => LocalizedString
+	/**
+	 * Needs a Notion connection. In Notion, make an internal integration, share the pages with it, and connect it under your profile. The pages it can read are listed here. Needs a subscription.
+	 */
+	wikiNotionApiHint: () => LocalizedString
+	/**
+	 * You have no working Notion connection.
+	 */
+	wikiNotionNoConnection: () => LocalizedString
+	/**
+	 * Import under
+	 */
+	wikiNotionParent: () => LocalizedString
+	/**
+	 * Top of the wiki
+	 */
+	wikiNotionParentTop: () => LocalizedString
+	/**
+	 * Find pages
+	 */
+	wikiNotionFind: () => LocalizedString
+	/**
+	 * Finding…
+	 */
+	wikiNotionFinding: () => LocalizedString
+	/**
+	 * Pages to import, with the pages under them
+	 */
+	wikiNotionChoose: () => LocalizedString
+	/**
+	 * That integration hasn't been given access to any pages.
+	 */
+	wikiNotionNoPages: () => LocalizedString
+	/**
+	 * Databases left out: {names}.
+	 */
+	wikiNotionDatabases: (arg: { names: unknown }) => LocalizedString
+	/**
+	 * Parts of pages that could not be brought across: {count}.
+	 */
+	wikiNotionBlocks: (arg: { count: number }) => LocalizedString
+	/**
+	 * That isn't a Notion export of Markdown & CSV or of HTML.
+	 */
+	wikiNotionInvalid: () => LocalizedString
+	/**
+	 * A chosen page hasn't been shared with the integration.
+	 */
+	wikiNotionPageMissing: () => LocalizedString
+	/**
+	 * Notion could not be reached just now, so nothing was imported. Try again later.
+	 */
+	wikiNotionUnavailable: () => LocalizedString
+	/**
+	 * The page to import under isn't in this wiki.
+	 */
+	wikiNotionParentInvalid: () => LocalizedString
+	/**
+	 * You can't change the page to import under.
+	 */
+	wikiNotionForbidden: () => LocalizedString
+	/**
+	 * Importing from Notion with an integration needs a subscription. Importing an export is free.
+	 */
+	wikiNotionSubscription: () => LocalizedString
+	/**
 	 * The page could not be moved.
 	 */
 	wikiMoveError: () => LocalizedString
@@ -35484,6 +35650,10 @@ export type TranslationFunctions = {
 	 * A personal access token, made in Asana under My apps, Developer console. Stored encrypted and never shown again
 	 */
 	connectionTokenHintAsana: () => LocalizedString
+	/**
+	 * A token made for an internal integration in Notion, under Settings, Connections, Develop or manage integrations. Share pages with it there. Stored encrypted and never shown again
+	 */
+	connectionTokenHintNotion: () => LocalizedString
 	/**
 	 * Copy the tasks of an Asana project into this project as work items, with their subtasks, comments and files. This is a one time copy, not a sync. Tasks imported before are left alone and only new ones are added. Nobody is notified.
 	 */

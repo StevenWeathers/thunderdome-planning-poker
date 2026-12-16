@@ -131,39 +131,13 @@ func (s *Service) handleWikiConfluenceImport(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		// other sites can't send either type without the browser asking first
-		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-		if err != nil || (mediaType != "application/zip" && mediaType != "application/octet-stream") {
-			s.wikiImportFailure(w, r, wikiimport.ErrNotExport)
+		export, cleanup, ok := readImportZip(s, w, r, wikiimport.ErrNotExport, wikiimport.OpenExport)
+		if !ok {
 			return
 		}
+		defer cleanup()
 
-		rc := http.NewResponseController(w)
-		_ = rc.SetReadDeadline(time.Now().Add(wikiImportTimeout))
-		_ = rc.SetWriteDeadline(time.Now().Add(wikiImportTimeout))
-
-		// kept on disk while it is read, not in memory
-		upload, err := os.CreateTemp("", "wiki-import-*.zip")
-		if err != nil {
-			s.wikiImportFailure(w, r, err)
-			return
-		}
-		defer func() {
-			_ = upload.Close()
-			_ = os.Remove(upload.Name())
-		}()
-		size, err := io.Copy(upload, http.MaxBytesReader(w, r.Body, wikiImportMaxBytes))
-		if err != nil {
-			s.wikiImportFailure(w, r, err)
-			return
-		}
-		export, err := wikiimport.OpenExport(upload, size)
-		if err != nil {
-			s.wikiImportFailure(w, r, err)
-			return
-		}
-
-		s.importWikiPages(w, r, access, export)
+		s.importWikiPages(w, r, access, nil, export)
 	}
 }
 
@@ -226,7 +200,7 @@ func (s *Service) handleWikiConnectionImport(pathName string) http.HandlerFunc {
 			return
 		}
 
-		s.importWikiPages(w, r, access, source)
+		s.importWikiPages(w, r, access, nil, source)
 	}
 }
 
@@ -255,7 +229,9 @@ func (s *Service) wikiImportRequest(w http.ResponseWriter, r *http.Request, path
 }
 
 // importWikiPages saves what a source holds to the wiki, and answers with what was brought across
-func (s *Service) importWikiPages(w http.ResponseWriter, r *http.Request, access wikiAccess, source wikiimport.Source) {
+func (s *Service) importWikiPages(w http.ResponseWriter, r *http.Request, access wikiAccess, under *string,
+	source wikiimport.Source,
+) {
 	ctx := r.Context()
 	userID, _ := ctx.Value(contextKeyUserID).(string)
 
@@ -286,7 +262,7 @@ func (s *Service) importWikiPages(w http.ResponseWriter, r *http.Request, access
 		PagePath:     func(pageID string) string { return s.Config.PathPrefix + app + "/" + pageID },
 	})
 	if err == nil {
-		err = s.WikiDataSvc.ImportPages(ctx, wikiID, userID, pages)
+		err = s.WikiDataSvc.ImportPages(ctx, wikiID, userID, under, pages)
 	}
 	if err != nil {
 		s.wikiImportFailure(w, r, err)
@@ -302,6 +278,12 @@ func (s *Service) wikiImportFailure(w http.ResponseWriter, r *http.Request, err 
 	switch {
 	case errors.Is(err, wikiimport.ErrNotExport):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotExport.Error()))
+	case errors.Is(err, wikiimport.ErrNotNotionExport):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotNotionExport.Error()))
+	case errors.Is(err, wikiimport.ErrNotionToken):
+		s.connectionFailure(w, r, "import wiki pages", thunderdome.ErrConnectionUnauthorized)
+	case errors.Is(err, wikiimport.ErrNotionPage):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, wikiimport.ErrNotionPage.Error()))
 	case errors.Is(err, wikiimport.ErrUnavailable):
 		s.Logger.Ctx(r.Context()).Info("wiki import source unavailable", zap.Error(err))
 		s.Failure(w, r, http.StatusServiceUnavailable, Errorf(EINVALID, wikiimport.ErrUnavailable.Error()))
@@ -314,4 +296,43 @@ func (s *Service) wikiImportFailure(w http.ResponseWriter, r *http.Request, err 
 	default:
 		s.wikiFailure(w, r, "import wiki pages", err)
 	}
+}
+
+// readImportZip receives the zip an import is made from, as the request body, and opens it. cleanup removes it from
+// disk, and is to be called when the import is done with. It answers for itself when the zip can't be read.
+func readImportZip[T any](s *Service, w http.ResponseWriter, r *http.Request, invalid error,
+	open func(io.ReaderAt, int64) (T, error),
+) (export T, cleanup func(), ok bool) {
+	// other sites can't send either type without the browser asking first
+	mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil || (mediaType != "application/zip" && mediaType != "application/octet-stream") {
+		s.wikiImportFailure(w, r, invalid)
+		return export, nil, false
+	}
+
+	rc := http.NewResponseController(w)
+	_ = rc.SetReadDeadline(time.Now().Add(wikiImportTimeout))
+	_ = rc.SetWriteDeadline(time.Now().Add(wikiImportTimeout))
+
+	// kept on disk while it is read, not in memory
+	upload, err := os.CreateTemp("", "wiki-import-*.zip")
+	if err != nil {
+		s.wikiImportFailure(w, r, err)
+		return export, nil, false
+	}
+	cleanup = func() {
+		_ = upload.Close()
+		_ = os.Remove(upload.Name())
+	}
+	size, err := io.Copy(upload, http.MaxBytesReader(w, r.Body, wikiImportMaxBytes))
+	if err == nil {
+		export, err = open(upload, size)
+	}
+	if err != nil {
+		cleanup()
+		s.wikiImportFailure(w, r, err)
+		return export, nil, false
+	}
+
+	return export, cleanup, true
 }

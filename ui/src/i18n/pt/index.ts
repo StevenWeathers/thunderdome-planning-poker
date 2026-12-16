@@ -2111,6 +2111,30 @@ const pt: Translation = {
   wikiImportFull: 'Este wiki não tem espaço para tantas páginas.',
   wikiImportSubscription: 'Importar do Confluence exige uma assinatura.',
   wikiImportFailed: 'Não foi possível importar a exportação.',
+  wikiImportNotion: 'Importar do Notion',
+  wikiNotionFromFile: 'Arquivo de exportação',
+  wikiNotionFromApi: 'Integração do Notion',
+  wikiNotionFileHint:
+    'No Notion, exporte as páginas como Markdown e CSV ou HTML, com as subpáginas incluídas, e envie o zip. O arquivo é lido por este servidor e nada é enviado ao Notion.',
+  wikiNotionApiHint:
+    'Requer uma conexão do Notion. No Notion, crie uma integração interna, compartilhe as páginas com ela e conecte-a no seu perfil. As páginas que ela pode ler são listadas aqui. Requer uma assinatura.',
+  wikiNotionNoConnection: 'Você não tem nenhuma conexão do Notion funcionando.',
+  wikiNotionParent: 'Importar sob',
+  wikiNotionParentTop: 'Topo da wiki',
+  wikiNotionFind: 'Encontrar páginas',
+  wikiNotionFinding: 'Procurando…',
+  wikiNotionChoose: 'Páginas a importar, com as páginas abaixo delas',
+  wikiNotionNoPages: 'Essa integração não tem acesso a nenhuma página.',
+  wikiNotionDatabases: 'Bancos de dados deixados de fora: {names}.',
+  wikiNotionBlocks: 'Partes de páginas que não puderam ser trazidas: {count:number}.',
+  wikiNotionInvalid: 'Isso não é uma exportação do Notion em Markdown e CSV nem em HTML.',
+  wikiNotionPageMissing: 'Uma página escolhida não foi compartilhada com a integração.',
+  wikiNotionUnavailable:
+    'Não foi possível acessar o Notion agora, então nada foi importado. Tente novamente mais tarde.',
+  wikiNotionParentInvalid: 'A página sob a qual importar não está nesta wiki.',
+  wikiNotionForbidden: 'Você não pode alterar a página sob a qual importar.',
+  wikiNotionSubscription:
+    'Importar do Notion com uma integração requer uma assinatura. Importar uma exportação é gratuito.',
   wikiMoveError: 'Não foi possível mover a página.',
   wikiMoveInvalid: 'Uma página não pode ficar abaixo de si mesma nem de uma das suas subpáginas.',
   wikiMovedTo: '{title} movida para a posição {position} de {total}, abaixo de {parent}.',
@@ -3670,6 +3694,8 @@ const pt: Translation = {
   asanaSearchProjectSearch: 'Pesquisar projetos',
   connectionTokenHintAsana:
     'Um token de acesso pessoal, criado no Asana em As minhas aplicações, Consola de programador. Guardado cifrado e nunca mais mostrado',
+  connectionTokenHintNotion:
+    'Um token de uma integração interna do Notion, em Configurações, Conexões, Desenvolver ou gerenciar integrações. Compartilhe as páginas com ela lá. Guardado criptografado e nunca mais mostrado',
   projectImportAsanaConnectionIntro:
     'Copie as tarefas de um projeto do Asana, com as suas subtarefas, comentários e ficheiros, para este projeto como itens de trabalho. É uma cópia única, não uma sincronização. As tarefas importadas antes ficam intactas e só as novas são adicionadas. Ninguém é notificado.',
   connectionsLoginRequired: 'Entre para conectar outras ferramentas',

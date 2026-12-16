@@ -2130,6 +2130,30 @@ const de: Translation = {
   wikiImportFull: 'In diesem Wiki ist kein Platz für so viele Seiten.',
   wikiImportSubscription: 'Der Import aus Confluence erfordert ein Abonnement.',
   wikiImportFailed: 'Der Export konnte nicht importiert werden.',
+  wikiImportNotion: 'Aus Notion importieren',
+  wikiNotionFromFile: 'Exportdatei',
+  wikiNotionFromApi: 'Notion-Integration',
+  wikiNotionFileHint:
+    'Exportiere die Seiten in Notion als Markdown & CSV oder HTML, mit Unterseiten, und lade die ZIP-Datei hoch. Die Datei wird von diesem Server gelesen, es wird nichts an Notion gesendet.',
+  wikiNotionApiHint:
+    'Erfordert eine Notion-Verbindung. Erstelle in Notion eine interne Integration, teile die Seiten mit ihr und verbinde sie in deinem Profil. Die Seiten, die sie lesen kann, werden hier aufgelistet. Erfordert ein Abonnement.',
+  wikiNotionNoConnection: 'Du hast keine funktionierende Notion-Verbindung.',
+  wikiNotionParent: 'Importieren unter',
+  wikiNotionParentTop: 'Oberste Ebene des Wikis',
+  wikiNotionFind: 'Seiten suchen',
+  wikiNotionFinding: 'Suche…',
+  wikiNotionChoose: 'Zu importierende Seiten, samt der Seiten darunter',
+  wikiNotionNoPages: 'Diese Integration hat auf keine Seiten Zugriff.',
+  wikiNotionDatabases: 'Ausgelassene Datenbanken: {names}.',
+  wikiNotionBlocks: 'Teile von Seiten, die nicht übernommen werden konnten: {count:number}.',
+  wikiNotionInvalid: 'Das ist kein Notion-Export als Markdown & CSV oder als HTML.',
+  wikiNotionPageMissing: 'Eine gewählte Seite wurde nicht mit der Integration geteilt.',
+  wikiNotionUnavailable:
+    'Notion war gerade nicht erreichbar, daher wurde nichts importiert. Versuche es später erneut.',
+  wikiNotionParentInvalid: 'Die Seite, unter der importiert werden soll, gehört nicht zu diesem Wiki.',
+  wikiNotionForbidden: 'Du darfst die Seite, unter der importiert werden soll, nicht ändern.',
+  wikiNotionSubscription:
+    'Der Import aus Notion mit einer Integration erfordert ein Abonnement. Der Import eines Exports ist kostenlos.',
   wikiMoveError: 'Die Seite konnte nicht verschoben werden.',
   wikiMoveInvalid: 'Eine Seite kann nicht unter sich selbst oder eine ihrer Unterseiten verschoben werden.',
   wikiMovedTo: '{title} auf Position {position} von {total} unter {parent} verschoben.',
@@ -3704,6 +3728,8 @@ const de: Translation = {
   asanaSearchProjectSearch: 'Projekte suchen',
   connectionTokenHintAsana:
     'Ein persönliches Zugriffstoken, erstellt in Asana unter Meine Apps, Entwicklerkonsole. Wird verschlüsselt gespeichert und nie wieder angezeigt',
+  connectionTokenHintNotion:
+    'Ein Token einer internen Notion-Integration, zu finden unter Einstellungen, Verbindungen, Integrationen entwickeln oder verwalten. Teile dort Seiten mit ihr. Verschlüsselt gespeichert und nie wieder angezeigt',
   projectImportAsanaConnectionIntro:
     'Kopiere die Aufgaben eines Asana-Projekts mit ihren Unteraufgaben, Kommentaren und Dateien als Arbeitselemente in dieses Projekt. Das ist eine einmalige Kopie, keine Synchronisierung. Früher importierte Aufgaben bleiben unberührt, nur neue werden hinzugefügt. Niemand wird benachrichtigt.',
   connectionsLoginRequired: 'Melde dich an, um andere Tools zu verbinden',

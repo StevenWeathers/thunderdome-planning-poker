@@ -2088,6 +2088,28 @@ const fa: Translation = {
   wikiImportFull: 'این ویکی برای این تعداد صفحه جا ندارد.',
   wikiImportSubscription: 'درون‌ریزی از Confluence به اشتراک نیاز دارد.',
   wikiImportFailed: 'درون‌ریزی برون‌بری ممکن نشد.',
+  wikiImportNotion: 'درون‌ریزی از Notion',
+  wikiNotionFromFile: 'فایل برون‌بری',
+  wikiNotionFromApi: 'یکپارچه‌سازی Notion',
+  wikiNotionFileHint:
+    'در Notion صفحه‌ها را با زیرصفحه‌ها به‌صورت Markdown و CSV یا HTML برون‌بری کنید و فایل zip را بارگذاری کنید. فایل را همین سرور می‌خواند و چیزی به Notion فرستاده نمی‌شود.',
+  wikiNotionApiHint:
+    'به اتصال Notion نیاز دارد. در Notion یک یکپارچه‌سازی داخلی بسازید، صفحه‌ها را با آن به اشتراک بگذارید و آن را در نمایه‌ی خود متصل کنید. صفحه‌هایی که می‌تواند بخواند اینجا فهرست می‌شوند. به اشتراک نیاز دارد.',
+  wikiNotionNoConnection: 'هیچ اتصال کارآمد Notion ندارید.',
+  wikiNotionParent: 'درون‌ریزی زیر',
+  wikiNotionParentTop: 'بالای ویکی',
+  wikiNotionFind: 'یافتن صفحه‌ها',
+  wikiNotionFinding: 'در حال یافتن…',
+  wikiNotionChoose: 'صفحه‌های درون‌ریزی، همراه با صفحه‌های زیر آن‌ها',
+  wikiNotionNoPages: 'این یکپارچه‌سازی به هیچ صفحه‌ای دسترسی ندارد.',
+  wikiNotionDatabases: 'پایگاه‌های داده‌ی کنارگذاشته‌شده: {names}.',
+  wikiNotionBlocks: 'بخش‌هایی از صفحه‌ها که منتقل نشدند: {count:number}.',
+  wikiNotionInvalid: 'این یک برون‌بری Notion به‌صورت Markdown و CSV یا HTML نیست.',
+  wikiNotionPageMissing: 'یکی از صفحه‌های انتخاب‌شده با یکپارچه‌سازی به اشتراک گذاشته نشده است.',
+  wikiNotionUnavailable: 'اکنون به Notion دسترسی ممکن نبود و چیزی درون‌ریزی نشد. بعداً دوباره تلاش کنید.',
+  wikiNotionParentInvalid: 'صفحه‌ای که قرار است زیر آن درون‌ریزی شود در این ویکی نیست.',
+  wikiNotionForbidden: 'شما نمی‌توانید صفحه‌ای را که قرار است زیر آن درون‌ریزی شود تغییر دهید.',
+  wikiNotionSubscription: 'درون‌ریزی از Notion با یکپارچه‌سازی به اشتراک نیاز دارد. درون‌ریزی یک برون‌بری رایگان است.',
   wikiMoveError: 'جابه‌جایی صفحه ممکن نشد.',
   wikiMoveInvalid: 'یک صفحه را نمی‌توان زیر خودش یا یکی از زیرصفحه‌هایش قرار داد.',
   wikiMovedTo: '{title} به جایگاه {position} از {total} زیر {parent} منتقل شد.',
@@ -3630,6 +3652,8 @@ const fa: Translation = {
   asanaSearchProjectSearch: 'جستجوی پروژه‌ها',
   connectionTokenHintAsana:
     'یک توکن دسترسی شخصی که در Asana از بخش My apps و Developer console ساخته می‌شود. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
+  connectionTokenHintNotion:
+    'توکن یک یکپارچه‌سازی داخلی Notion، در تنظیمات، اتصال‌ها، توسعه یا مدیریت یکپارچه‌سازی‌ها. صفحه‌ها را همان‌جا با آن به اشتراک بگذارید. رمزگذاری‌شده ذخیره می‌شود و دیگر نمایش داده نمی‌شود',
   projectImportAsanaConnectionIntro:
     'وظایف یک پروژه Asana را همراه با زیروظیفه‌ها، نظرها و فایل‌هایشان به‌عنوان آیتم‌های کاری در این پروژه کپی کنید. این یک کپی یک‌باره است، نه همگام‌سازی. وظایفی که قبلاً درون‌ریزی شده‌اند دست‌نخورده می‌مانند و فقط وظایف جدید اضافه می‌شوند. به هیچ‌کس اطلاع‌رسانی نمی‌شود.',
   connectionsLoginRequired: 'برای اتصال ابزارهای دیگر وارد شوید',
