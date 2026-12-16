@@ -12756,6 +12756,179 @@ type RootTranslation = {
 	 */
 	sprintCapacityWorkingDays: RequiredParams<'count'>
 	/**
+	 * A​v​a​i​l​a​b​i​l​i​t​y
+	 */
+	availability: string
+	/**
+	 * W​h​e​n​ ​p​e​o​p​l​e​ ​w​o​r​k​ ​a​n​d​ ​w​h​e​n​ ​t​h​e​y​ ​a​r​e​ ​a​w​a​y​.​ ​W​o​r​k​i​n​g​ ​d​a​y​s​,​ ​f​o​c​u​s​ ​f​a​c​t​o​r​,​ ​t​i​m​e​ ​o​f​f​ ​a​n​d​ ​h​o​l​i​d​a​y​s​ ​r​e​d​u​c​e​ ​t​h​e​ ​c​a​p​a​c​i​t​y​ ​o​f​ ​t​h​e​ ​s​p​r​i​n​t​s​ ​t​h​e​y​ ​f​a​l​l​ ​i​n​.
+	 */
+	availabilityDescription: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​a​v​a​i​l​a​b​i​l​i​t​y​.
+	 */
+	availabilityGetError: string
+	/**
+	 * A​v​a​i​l​a​b​i​l​i​t​y​ ​s​a​v​e​d​.
+	 */
+	availabilitySaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​a​v​a​i​l​a​b​i​l​i​t​y​.
+	 */
+	availabilitySaveError: string
+	/**
+	 * P​e​r​ ​p​e​r​s​o​n​ ​a​v​a​i​l​a​b​i​l​i​t​y​,​ ​t​i​m​e​ ​o​f​f​ ​a​n​d​ ​h​o​l​i​d​a​y​s​ ​t​h​a​t​ ​f​e​e​d​ ​s​p​r​i​n​t​ ​c​a​p​a​c​i​t​y​ ​a​r​e​ ​p​a​r​t​ ​o​f​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	availabilitySubscribe: string
+	/**
+	 * W​o​r​k​i​n​g​ ​d​a​y​s
+	 */
+	availabilityWorkingDays: string
+	/**
+	 * F​o​c​u​s​ ​%
+	 */
+	availabilityFocus: string
+	/**
+	 * T​h​e​ ​s​h​a​r​e​ ​o​f​ ​w​o​r​k​i​n​g​ ​t​i​m​e​ ​t​h​a​t​ ​g​o​e​s​ ​t​o​ ​p​l​a​n​n​e​d​ ​w​o​r​k​,​ ​t​h​e​ ​r​e​s​t​ ​g​o​e​s​ ​t​o​ ​m​e​e​t​i​n​g​s​ ​a​n​d​ ​i​n​t​e​r​r​u​p​t​i​o​n​s​.
+	 */
+	availabilityFocusHelp: string
+	/**
+	 * T​i​m​e​ ​o​f​f
+	 */
+	timeOff: string
+	/**
+	 * O​n​l​y​ ​d​a​t​e​s​ ​a​r​e​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​t​h​e​ ​t​e​a​m​,​ ​n​e​v​e​r​ ​r​e​a​s​o​n​s​.​ ​M​e​m​b​e​r​s​ ​c​h​a​n​g​e​ ​t​h​e​i​r​ ​o​w​n​ ​t​i​m​e​ ​o​f​f​,​ ​t​e​a​m​ ​a​d​m​i​n​s​ ​a​n​y​o​n​e​'​s​.
+	 */
+	timeOffDescription: string
+	/**
+	 * P​e​r​s​o​n
+	 */
+	timeOffPerson: string
+	/**
+	 * F​i​r​s​t​ ​d​a​y
+	 */
+	timeOffFirstDay: string
+	/**
+	 * L​a​s​t​ ​d​a​y
+	 */
+	timeOffLastDay: string
+	/**
+	 * A​d​d​ ​t​i​m​e​ ​o​f​f
+	 */
+	timeOffAdd: string
+	/**
+	 * N​o​ ​u​p​c​o​m​i​n​g​ ​t​i​m​e​ ​o​f​f​.
+	 */
+	timeOffNone: string
+	/**
+	 * T​i​m​e​ ​o​f​f​ ​a​d​d​e​d​.
+	 */
+	timeOffAdded: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​d​d​ ​t​i​m​e​ ​o​f​f​.
+	 */
+	timeOffAddError: string
+	/**
+	 * T​i​m​e​ ​o​f​f​ ​r​e​m​o​v​e​d​.
+	 */
+	timeOffRemoved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​i​m​e​ ​o​f​f​.
+	 */
+	timeOffRemoveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​i​m​e​ ​o​f​f​.
+	 */
+	timeOffGetError: string
+	/**
+	 * H​o​l​i​d​a​y​s
+	 */
+	holidays: string
+	/**
+	 * D​a​y​s​ ​o​f​f​ ​f​o​r​ ​e​v​e​r​y​o​n​e​,​ ​s​e​t​ ​f​o​r​ ​a​ ​t​e​a​m​,​ ​d​e​p​a​r​t​m​e​n​t​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​.​ ​T​h​e​y​ ​r​e​d​u​c​e​ ​t​h​e​ ​c​a​p​a​c​i​t​y​ ​o​f​ ​t​h​e​ ​s​p​r​i​n​t​s​ ​t​h​e​y​ ​f​a​l​l​ ​i​n​.
+	 */
+	holidaysDescription: string
+	/**
+	 * H​o​l​i​d​a​y​ ​n​a​m​e
+	 */
+	holidayName: string
+	/**
+	 * D​a​t​e
+	 */
+	holidayDate: string
+	/**
+	 * A​d​d​ ​h​o​l​i​d​a​y
+	 */
+	holidayAdd: string
+	/**
+	 * N​o​ ​h​o​l​i​d​a​y​s​ ​y​e​t​.
+	 */
+	holidayNone: string
+	/**
+	 * H​o​l​i​d​a​y​ ​a​d​d​e​d​.
+	 */
+	holidayAdded: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​d​d​ ​t​h​e​ ​h​o​l​i​d​a​y​.
+	 */
+	holidayAddError: string
+	/**
+	 * H​o​l​i​d​a​y​ ​r​e​m​o​v​e​d​.
+	 */
+	holidayRemoved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​h​o​l​i​d​a​y​.
+	 */
+	holidayRemoveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​h​o​l​i​d​a​y​s​.
+	 */
+	holidaysGetError: string
+	/**
+	 * T​e​a​m
+	 */
+	holidayScopeTeam: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t
+	 */
+	holidayScopeDepartment: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	holidayScopeOrganization: string
+	/**
+	 * P​l​a​n​n​e​d
+	 */
+	sprintCapacityPlannedWork: string
+	/**
+	 * {​p​o​i​n​t​s​}​ ​p​t​s​ ​/​ ​{​h​o​u​r​s​}​ ​h
+	 * @param {number} hours
+	 * @param {number} points
+	 */
+	sprintCapacityPlannedValue: RequiredParams<'hours' | 'points'>
+	/**
+	 * O​v​e​r​ ​c​a​p​a​c​i​t​y
+	 */
+	sprintCapacityMemberOver: string
+	/**
+	 * {​a​v​a​i​l​a​b​l​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​a​y​s
+	 * @param {number} available
+	 * @param {number} total
+	 */
+	sprintCapacityDaysAvailable: RequiredParams<'available' | 'total'>
+	/**
+	 * H​o​l​i​d​a​y​s​ ​i​n​ ​t​h​i​s​ ​s​p​r​i​n​t​:​ ​{​l​i​s​t​}
+	 * @param {unknown} list
+	 */
+	sprintCapacityHolidays: RequiredParams<'list'>
+	/**
+	 * W​o​r​k​i​n​g​ ​d​a​y​s​,​ ​f​o​c​u​s​ ​f​a​c​t​o​r​,​ ​t​i​m​e​ ​o​f​f​ ​a​n​d​ ​h​o​l​i​d​a​y​s​ ​c​o​m​e​ ​f​r​o​m​ ​e​a​c​h​ ​p​e​r​s​o​n​'​s​ ​a​v​a​i​l​a​b​i​l​i​t​y​.
+	 */
+	sprintCapacityAvailabilityNote: string
+	/**
+	 * M​a​n​a​g​e​ ​a​v​a​i​l​a​b​i​l​i​t​y
+	 */
+	sprintCapacityManageAvailability: string
+	/**
 	 * R​e​p​o​r​t​s
 	 */
 	reports: string
@@ -30234,6 +30407,174 @@ export type TranslationFunctions = {
 	 * {count} working days
 	 */
 	sprintCapacityWorkingDays: (arg: { count: number }) => LocalizedString
+	/**
+	 * Availability
+	 */
+	availability: () => LocalizedString
+	/**
+	 * When people work and when they are away. Working days, focus factor, time off and holidays reduce the capacity of the sprints they fall in.
+	 */
+	availabilityDescription: () => LocalizedString
+	/**
+	 * Couldn't load availability.
+	 */
+	availabilityGetError: () => LocalizedString
+	/**
+	 * Availability saved.
+	 */
+	availabilitySaved: () => LocalizedString
+	/**
+	 * Couldn't save availability.
+	 */
+	availabilitySaveError: () => LocalizedString
+	/**
+	 * Per person availability, time off and holidays that feed sprint capacity are part of a subscription.
+	 */
+	availabilitySubscribe: () => LocalizedString
+	/**
+	 * Working days
+	 */
+	availabilityWorkingDays: () => LocalizedString
+	/**
+	 * Focus %
+	 */
+	availabilityFocus: () => LocalizedString
+	/**
+	 * The share of working time that goes to planned work, the rest goes to meetings and interruptions.
+	 */
+	availabilityFocusHelp: () => LocalizedString
+	/**
+	 * Time off
+	 */
+	timeOff: () => LocalizedString
+	/**
+	 * Only dates are shared with the team, never reasons. Members change their own time off, team admins anyone's.
+	 */
+	timeOffDescription: () => LocalizedString
+	/**
+	 * Person
+	 */
+	timeOffPerson: () => LocalizedString
+	/**
+	 * First day
+	 */
+	timeOffFirstDay: () => LocalizedString
+	/**
+	 * Last day
+	 */
+	timeOffLastDay: () => LocalizedString
+	/**
+	 * Add time off
+	 */
+	timeOffAdd: () => LocalizedString
+	/**
+	 * No upcoming time off.
+	 */
+	timeOffNone: () => LocalizedString
+	/**
+	 * Time off added.
+	 */
+	timeOffAdded: () => LocalizedString
+	/**
+	 * Couldn't add time off.
+	 */
+	timeOffAddError: () => LocalizedString
+	/**
+	 * Time off removed.
+	 */
+	timeOffRemoved: () => LocalizedString
+	/**
+	 * Couldn't remove time off.
+	 */
+	timeOffRemoveError: () => LocalizedString
+	/**
+	 * Couldn't load time off.
+	 */
+	timeOffGetError: () => LocalizedString
+	/**
+	 * Holidays
+	 */
+	holidays: () => LocalizedString
+	/**
+	 * Days off for everyone, set for a team, department or organization. They reduce the capacity of the sprints they fall in.
+	 */
+	holidaysDescription: () => LocalizedString
+	/**
+	 * Holiday name
+	 */
+	holidayName: () => LocalizedString
+	/**
+	 * Date
+	 */
+	holidayDate: () => LocalizedString
+	/**
+	 * Add holiday
+	 */
+	holidayAdd: () => LocalizedString
+	/**
+	 * No holidays yet.
+	 */
+	holidayNone: () => LocalizedString
+	/**
+	 * Holiday added.
+	 */
+	holidayAdded: () => LocalizedString
+	/**
+	 * Couldn't add the holiday.
+	 */
+	holidayAddError: () => LocalizedString
+	/**
+	 * Holiday removed.
+	 */
+	holidayRemoved: () => LocalizedString
+	/**
+	 * Couldn't remove the holiday.
+	 */
+	holidayRemoveError: () => LocalizedString
+	/**
+	 * Couldn't load holidays.
+	 */
+	holidaysGetError: () => LocalizedString
+	/**
+	 * Team
+	 */
+	holidayScopeTeam: () => LocalizedString
+	/**
+	 * Department
+	 */
+	holidayScopeDepartment: () => LocalizedString
+	/**
+	 * Organization
+	 */
+	holidayScopeOrganization: () => LocalizedString
+	/**
+	 * Planned
+	 */
+	sprintCapacityPlannedWork: () => LocalizedString
+	/**
+	 * {points} pts / {hours} h
+	 */
+	sprintCapacityPlannedValue: (arg: { hours: number, points: number }) => LocalizedString
+	/**
+	 * Over capacity
+	 */
+	sprintCapacityMemberOver: () => LocalizedString
+	/**
+	 * {available} of {total} days
+	 */
+	sprintCapacityDaysAvailable: (arg: { available: number, total: number }) => LocalizedString
+	/**
+	 * Holidays in this sprint: {list}
+	 */
+	sprintCapacityHolidays: (arg: { list: unknown }) => LocalizedString
+	/**
+	 * Working days, focus factor, time off and holidays come from each person's availability.
+	 */
+	sprintCapacityAvailabilityNote: () => LocalizedString
+	/**
+	 * Manage availability
+	 */
+	sprintCapacityManageAvailability: () => LocalizedString
 	/**
 	 * Reports
 	 */

@@ -4,8 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"math"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -63,16 +65,15 @@ func (s *Service) GetSprintCapacity(ctx context.Context, projectID string, sprin
 		if err := scanAssignee(rows, &m.User, &m.Set, &m.Points, &m.Hours, &m.DaysOff, &m.AllocationPercent); err != nil {
 			return nil, fmt.Errorf("scan sprint capacity error: %w", err)
 		}
-		if m.Set {
-			m.EffectivePoints = thunderdome.Effective(m.Points, m.AllocationPercent, m.DaysOff, capacity.WorkingDays)
-			m.EffectiveHours = thunderdome.Effective(m.Hours, m.AllocationPercent, m.DaysOff, capacity.WorkingDays)
-			capacity.Points += m.EffectivePoints
-			capacity.Hours += m.EffectiveHours
-		}
 		capacity.Members = append(capacity.Members, m)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list sprint capacity error: %w", err)
+	}
+	_ = rows.Close()
+
+	if err := s.applyAvailability(ctx, sprint, capacity); err != nil {
+		return nil, err
 	}
 
 	velocityTeam := thunderdome.SprintFilterNoTeam
@@ -93,6 +94,101 @@ func (s *Service) GetSprintCapacity(ctx context.Context, projectID string, sprin
 	}
 
 	return capacity, nil
+}
+
+// applyAvailability works out what each member gives the sprint from their capacity, working days, focus factor, time
+// off and the holidays that apply, and sets it against the work assigned to them while the sprint is open
+func (s *Service) applyAvailability(ctx context.Context, sprint *thunderdome.Sprint,
+	capacity *thunderdome.SprintCapacity,
+) error {
+	userIDs := make([]string, 0, len(capacity.Members))
+	for _, m := range capacity.Members {
+		userIDs = append(userIDs, m.User.ID)
+	}
+	var windows []availability.SprintWindow
+	if capacity.WorkingDays > 0 {
+		windows = append(windows, availability.SprintWindow{ID: sprint.ID, Start: sprint.StartDate, End: sprint.EndDate})
+	}
+	avail, err := availability.LoadSprintAvailability(ctx, s.DB, windows, userIDs)
+	if err != nil {
+		return err
+	}
+	capacity.Holidays = avail.Holidays(sprint.ID)
+
+	open := sprint.State != thunderdome.SprintCompleted
+	plannedPoints, plannedHours := map[string]float64{}, map[string]float64{}
+	if open {
+		if plannedPoints, plannedHours, err = s.assigneeLoad(ctx, sprint.ID); err != nil {
+			return err
+		}
+	}
+
+	for _, m := range capacity.Members {
+		m.FocusPercent = avail.Profile(m.User.ID).FocusPercent
+		m.AvailableDays = avail.Days(sprint.ID, m.User.ID)
+		m.PlannedPoints = round2(plannedPoints[m.User.ID])
+		m.PlannedHours = round2(plannedHours[m.User.ID])
+		if m.Set {
+			m.EffectivePoints = thunderdome.EffectiveWith(m.Points, m.AllocationPercent, m.FocusPercent,
+				m.AvailableDays, m.DaysOff, capacity.WorkingDays)
+			m.EffectiveHours = thunderdome.EffectiveWith(m.Hours, m.AllocationPercent, m.FocusPercent,
+				m.AvailableDays, m.DaysOff, capacity.WorkingDays)
+			capacity.Points += m.EffectivePoints
+			capacity.Hours += m.EffectiveHours
+		}
+		m.Over = open && m.IsOver()
+	}
+
+	return nil
+}
+
+func round2(v float64) float64 { return math.Round(v*100) / 100 }
+
+// assigneeLoad adds up the points and hours of the sprint's work for each person assigned to it, sharing the work of
+// an item between those assigned. Dropped items are left out.
+func (s *Service) assigneeLoad(ctx context.Context, sprintID string) (points map[string]float64,
+	hours map[string]float64, err error,
+) {
+	points, hours = map[string]float64{}, map[string]float64{}
+	const shared = `JOIN thunderdome.project_item_assignee a ON a.item_id = %s
+		JOIN (SELECT item_id, COUNT(*)::numeric AS n FROM thunderdome.project_item_assignee GROUP BY item_id) ac
+			ON ac.item_id = a.item_id`
+
+	queries := []struct {
+		into  map[string]float64
+		query string
+	}{
+		{points, `SELECT a.user_id, SUM(m.points / ac.n)::float8 FROM (` + sprintMembers("$1") + `) m ` +
+			fmt.Sprintf(shared, "m.id") + ` WHERE NOT m.dropped GROUP BY a.user_id`},
+		{hours, `SELECT a.user_id, SUM(i.original_estimate_hours / ac.n)::float8 FROM thunderdome.project_item i
+			JOIN thunderdome.item_status s ON s.id = i.status_id ` + fmt.Sprintf(shared, "i.id") + `
+			WHERE i.sprint_id = $1 AND i.archived_at IS NULL AND NOT s.not_delivered
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.project_item c
+					WHERE c.parent_id = i.id AND c.sprint_id = $1 AND c.archived_at IS NULL)
+			GROUP BY a.user_id`},
+	}
+	for _, q := range queries {
+		rows, err := s.DB.QueryContext(ctx, q.query, sprintID)
+		if err != nil {
+			return nil, nil, fmt.Errorf("list sprint assignee load error: %w", err)
+		}
+		for rows.Next() {
+			var id string
+			var v sql.NullFloat64
+			if err := rows.Scan(&id, &v); err != nil {
+				_ = rows.Close()
+				return nil, nil, fmt.Errorf("scan sprint assignee load error: %w", err)
+			}
+			q.into[id] = v.Float64
+		}
+		err = rows.Err()
+		_ = rows.Close()
+		if err != nil {
+			return nil, nil, fmt.Errorf("list sprint assignee load error: %w", err)
+		}
+	}
+
+	return points, hours, nil
 }
 
 // SetSprintCapacity sets what one member can give a sprint that isn't completed. The input must be normalized.

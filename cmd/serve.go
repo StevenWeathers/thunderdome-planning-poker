@@ -33,6 +33,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/alert"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/apikey"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/auth"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/catalog"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/entitylogo"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
@@ -495,6 +496,7 @@ func serve(embedUseOS bool) {
 		NotificationDataSvc:        notificationDataSvc,
 		InviteCodeDataSvc:          inviteCodeDataSvc,
 		WorkItemDataSvc:            workItemDataSvc,
+		AvailabilityDataSvc:        &availability.Service{DB: d.DB},
 		RoadmapDataSvc:             roadmapDataSvc,
 		CatalogDataSvc:             catalogDataSvc,
 		UIConfig: thunderdome.UIConfig{

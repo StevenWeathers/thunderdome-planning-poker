@@ -112,6 +112,24 @@ func TestWorkitemWorkload(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, []float64{0, 0}, rowOf(w, f.teamProject).Capacity)
 
+		// a holiday and time off take days from what each gives
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.calendar_holiday (team_id, name, holiday_date)
+			VALUES ($1, 'Founders Day', '2027-03-02')`, f.team)
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.user_time_off (user_id, start_date, end_date)
+			VALUES ($1, '2027-03-08', '2027-03-09')`, author)
+		require.NoError(t, err)
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.user_availability (user_id, focus_percent) VALUES ($1, 50)`, other)
+		require.NoError(t, err)
+		w, err = items.GetWorkload(ctx, team, "", r)
+		require.NoError(t, err)
+		// author works 7 of 10 days, so 56 hours, and other 9 of 10 at half focus, less the 5 days off, so 8
+		total := 0.0
+		for _, c := range rowOf(w, f.teamProject).Capacity {
+			total += c
+		}
+		assert.InDelta(t, 64, total, 0.01)
+
 		// a project that turned sprints off has no capacity line
 		_, err = d.DB.Exec(`INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, 'sprints')`,
 			f.teamProject)

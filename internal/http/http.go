@@ -1007,6 +1007,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectDelete())))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/workload", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleGetOrganizationWorkload()))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/holidays", a.userOnly(a.orgUserOnly(a.handleGetOrganizationHolidays())))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/holidays", a.userOnly(a.subscribedOrgOnly(a.orgAdminOnly(a.handleOrganizationHolidayCreate()))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/holidays/{holidayId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationHolidayDelete())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectArchive())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/projects/{projectId}/archive", a.userOnly(a.orgAdminOnly(a.handleOrganizationProjectRestore())))
 
@@ -1016,6 +1019,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectUpdate())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectDelete())))
 		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/workload", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleGetDepartmentWorkload()))))
+		router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/holidays", a.userOnly(a.departmentUserOnly(a.handleGetDepartmentHolidays())))
+		router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/holidays", a.userOnly(a.subscribedOrgOnly(a.departmentAdminOnly(a.handleDepartmentHolidayCreate()))))
+		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/holidays/{holidayId}", a.userOnly(a.departmentAdminOnly(a.handleDepartmentHolidayDelete())))
 		router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectArchive())))
 		router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/projects/{projectId}/archive", a.userOnly(a.departmentAdminOnly(a.handleDepartmentProjectRestore())))
 
@@ -1031,6 +1037,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			router.Handle("PUT "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectUpdate()))))
 			router.Handle("DELETE "+path+"/{projectId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectDelete()))))
 			router.Handle("GET "+prefix+teamPath+"/workload", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleGetTeamWorkload())))))
+			// Availability and time off feed the capacity of sprints. Reading stays open to the team so that what a
+			// subscription made is still seen after it ends, changing is premium.
+			router.Handle("GET "+prefix+teamPath+"/availability", a.userOnly(a.teamUserOnly(a.handleGetTeamAvailability())))
+			router.Handle("PUT "+prefix+teamPath+"/users/{userId}/availability", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleTeamAvailabilitySet()))))
+			router.Handle("GET "+prefix+teamPath+"/time-off", a.userOnly(a.teamUserOnly(a.handleGetTeamTimeOff())))
+			router.Handle("POST "+prefix+teamPath+"/users/{userId}/time-off", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.handleTeamTimeOffCreate()))))
+			router.Handle("DELETE "+prefix+teamPath+"/time-off/{timeOffId}", a.userOnly(a.teamUserOnly(a.handleTeamTimeOffDelete())))
+			router.Handle("GET "+prefix+teamPath+"/holidays", a.userOnly(a.teamUserOnly(a.handleGetTeamHolidays())))
+			router.Handle("POST "+prefix+teamPath+"/holidays", a.userOnly(a.subscribedTeamOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamHolidayCreate())))))
+			router.Handle("DELETE "+prefix+teamPath+"/holidays/{holidayId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamHolidayDelete()))))
 			router.Handle("PUT "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectArchive()))))
 			router.Handle("DELETE "+path+"/{projectId}/archive", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamProjectRestore()))))
 			router.Handle("GET "+prefix+teamPath+"/project-templates", a.userOnly(a.teamUserOnly(a.handleGetTeamProjectTemplates())))

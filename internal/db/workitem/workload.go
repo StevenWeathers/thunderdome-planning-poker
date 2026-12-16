@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -122,14 +123,14 @@ func (s *Service) loadWorkloadItems(ctx context.Context, ids []string, r *thunde
 }
 
 // loadWorkloadSprints adds the sprints with dates that meet the range to their projects, with what their members can
-// give. A member who hasn't had capacity set gives nothing.
+// give once their availability is taken from it. A member who hasn't had capacity set gives nothing.
 func (s *Service) loadWorkloadSprints(ctx context.Context, ids []string, r *thunderdome.WorkloadRange,
 	projects []thunderdome.WorkloadProject, index map[string]int,
 ) error {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT sp.project_id, sp.id, to_char(sp.start_date, 'YYYY-MM-DD'), to_char(sp.end_date, 'YYYY-MM-DD'),
-			c.user_id IS NOT NULL, COALESCE(c.points, 0)::float8, COALESCE(c.hours, 0)::float8,
-			COALESCE(c.days_off, 0)::float8, COALESCE(c.allocation_percent, 100)
+			c.user_id IS NOT NULL, COALESCE(c.user_id::text, ''), COALESCE(c.points, 0)::float8,
+			COALESCE(c.hours, 0)::float8, COALESCE(c.days_off, 0)::float8, COALESCE(c.allocation_percent, 100)
 		FROM thunderdome.project_sprint sp
 		LEFT JOIN thunderdome.project_sprint_capacity c ON c.sprint_id = sp.id
 		WHERE sp.project_id = ANY($1::text[]::uuid[]) AND sp.start_date IS NOT NULL AND sp.end_date IS NOT NULL
@@ -143,33 +144,54 @@ func (s *Service) loadWorkloadSprints(ctx context.Context, ids []string, r *thun
 	defer rows.Close()
 
 	type position struct{ project, sprint int }
+	type given struct {
+		sprintID, userID       string
+		points, hours, daysOff float64
+		allocation             int
+	}
 	byID := make(map[string]position)
+	var windows []availability.SprintWindow
+	var userIDs []string
+	var members []given
 	for rows.Next() {
-		var projectID, sprintID string
+		var projectID string
+		var sprintID string
 		var sprint thunderdome.WorkloadSprint
 		var set bool
-		var points, hours, daysOff float64
-		var allocation int
-		if err := rows.Scan(&projectID, &sprintID, &sprint.StartDate, &sprint.EndDate, &set, &points, &hours, &daysOff,
-			&allocation); err != nil {
+		var g given
+		if err := rows.Scan(&projectID, &sprintID, &sprint.StartDate, &sprint.EndDate, &set, &g.userID, &g.points,
+			&g.hours, &g.daysOff, &g.allocation); err != nil {
 			return fmt.Errorf("scan workload sprint error: %w", err)
 		}
 		p := &projects[index[projectID]]
-		at, ok := byID[sprintID]
-		if !ok {
+		if _, ok := byID[sprintID]; !ok {
 			p.Sprints = append(p.Sprints, sprint)
-			at = position{index[projectID], len(p.Sprints) - 1}
-			byID[sprintID] = at
+			byID[sprintID] = position{index[projectID], len(p.Sprints) - 1}
+			windows = append(windows, availability.SprintWindow{ID: sprintID, Start: sprint.StartDate, End: sprint.EndDate})
 		}
-		current := &projects[at.project].Sprints[at.sprint]
 		if set {
-			days := thunderdome.WorkingDays(sprint.StartDate, sprint.EndDate)
-			current.Points += thunderdome.Effective(points, allocation, daysOff, days)
-			current.Hours += thunderdome.Effective(hours, allocation, daysOff, days)
+			g.sprintID = sprintID
+			members = append(members, g)
+			userIDs = append(userIDs, g.userID)
 		}
 	}
 	if err := rows.Err(); err != nil {
 		return fmt.Errorf("list workload sprints error: %w", err)
+	}
+	_ = rows.Close()
+
+	avail, err := availability.LoadSprintAvailability(ctx, s.DB, windows, userIDs)
+	if err != nil {
+		return err
+	}
+	for _, g := range members {
+		at := byID[g.sprintID]
+		current := &projects[at.project].Sprints[at.sprint]
+		days := thunderdome.WorkingDays(current.StartDate, current.EndDate)
+		focus := avail.Profile(g.userID).FocusPercent
+		available := avail.Days(g.sprintID, g.userID)
+		current.Points += thunderdome.EffectiveWith(g.points, g.allocation, focus, available, g.daysOff, days)
+		current.Hours += thunderdome.EffectiveWith(g.hours, g.allocation, focus, available, g.daysOff, days)
 	}
 
 	return nil

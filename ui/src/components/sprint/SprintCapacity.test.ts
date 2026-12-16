@@ -13,11 +13,17 @@ const member = (id: string, name: string, extra: Record<string, any> = {}) => ({
   allocationPercent: 100,
   effectivePoints: 0,
   effectiveHours: 0,
+  focusPercent: 100,
+  availableDays: 10,
+  plannedPoints: 0,
+  plannedHours: 0,
+  over: false,
   ...extra,
 });
 
 const capacity = (extra: Record<string, any> = {}) => ({
   workingDays: 10,
+  holidays: [],
   members: [
     member('u1', 'Sam', { set: true, points: 20, hours: 80, daysOff: 2, effectivePoints: 16, effectiveHours: 64 }),
     member('u2', 'Alex'),
@@ -63,6 +69,37 @@ describe('SprintCapacity', () => {
     setup(capacity({ plannedPoints: 20.5 }));
 
     await expect.element(page.getByTestId('capacity-over')).toHaveTextContent('Over capacity by 4.5 points');
+  });
+
+  it('shows what is planned for each person, and who is over', async () => {
+    setup(
+      capacity({
+        members: [
+          member('u1', 'Sam', {
+            set: true,
+            points: 20,
+            effectivePoints: 6,
+            availableDays: 5,
+            plannedPoints: 11,
+            plannedHours: 25.5,
+            over: true,
+          }),
+          member('u2', 'Alex', { set: true, points: 10, effectivePoints: 10, plannedPoints: 4 }),
+        ],
+      }),
+    );
+
+    await expect.element(page.getByTestId('capacity-planned-u1')).toHaveTextContent('11 pts / 25.5 h');
+    await expect.element(page.getByTestId('capacity-member-over-u1')).toBeVisible();
+    await expect.element(page.getByTestId('capacity-member-over-u2')).not.toBeInTheDocument();
+    await expect.element(page.getByTestId('capacity-members-over')).toHaveTextContent('Sam');
+    await expect.element(page.getByTestId('capacity-available-u1')).toHaveTextContent('5 of 10 days');
+  });
+
+  it('lists the holidays that fall in the sprint', async () => {
+    setup(capacity({ holidays: [{ id: 'h1', name: 'Founders Day', date: '2027-01-05', scope: 'team' }] }));
+
+    await expect.element(page.getByTestId('capacity-holidays')).toHaveTextContent('Founders Day (2027-01-05)');
   });
 
   it('lets a member change only their own', async () => {
