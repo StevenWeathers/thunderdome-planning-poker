@@ -27,7 +27,7 @@
     Boxes,
     ListOrdered,
     ChartLine,
-    Network,
+    Workflow,
     ClipboardClock,
     Vote,
     RefreshCcw,
@@ -138,7 +138,7 @@
             name: 'dependencies',
             label: $LL.dependencies(),
             path: `${appRoutes.projects}/${projectId}/dependencies`,
-            icon: Network,
+            icon: Workflow,
             enabled: true,
           },
           {
