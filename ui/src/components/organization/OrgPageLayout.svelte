@@ -2,7 +2,7 @@
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings } from '@lucide/svelte';
+  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, UserPlus } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -51,6 +51,13 @@
             label: $LL.directory(),
             path: `${appRoutes.organization}/${organizationId}/directory`,
             icon: Contact,
+            enabled: true,
+          },
+          {
+            name: 'Onboarding',
+            label: $LL.onboarding(),
+            path: `${appRoutes.organization}/${organizationId}/onboarding`,
+            icon: UserPlus,
             enabled: true,
           },
           {

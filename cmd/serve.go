@@ -490,6 +490,7 @@ func serve(embedUseOS bool) {
 		DirectoryDataSvc:           teamService,
 		DigestDataSvc:              teamService,
 		AgreementDataSvc:           teamService,
+		OnboardingDataSvc:          teamService,
 		SubscriptionSvc:            subscriptionService,
 		ProjectDataSvc:             projectDataSvc,
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},

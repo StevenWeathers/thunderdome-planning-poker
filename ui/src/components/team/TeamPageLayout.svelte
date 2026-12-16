@@ -14,6 +14,7 @@
     BookOpen,
     CalendarDays,
     Handshake,
+    UserPlus,
     Settings,
   } from '@lucide/svelte';
 
@@ -76,6 +77,13 @@
             label: $LL.workingAgreement(),
             path: `${routePrefix}/agreement`,
             icon: Handshake,
+            enabled: true,
+          },
+          {
+            name: 'Onboarding',
+            label: $LL.onboarding(),
+            path: `${routePrefix}/onboarding`,
+            icon: UserPlus,
             enabled: true,
           },
           {
