@@ -125,7 +125,7 @@ func TestClaims(t *testing.T) {
 }
 
 func TestHubReleasesClaimsWithTheLastConnection(t *testing.T) {
-	hub := NewHub(nil, Config{}, nil, nil, nil, nil)
+	hub := NewHub(nil, RoomType{Config: Config{}})
 	go hub.Run()
 	// a request is only answered once the hub has handled the one before it
 	leave := func(sub Subscription) {

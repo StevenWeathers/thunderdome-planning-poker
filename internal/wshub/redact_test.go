@@ -12,7 +12,7 @@ import (
 
 func TestRedactorChoosesWhatEachPersonIsSent(t *testing.T) {
 	hub, join := testRoom(t)
-	hub.SetRedactor(func(_ string, userID string, data []byte) []byte {
+	hub.redactor = (func(_ string, userID string, data []byte) []byte {
 		switch userID {
 		case "hidden-from":
 			return nil
@@ -40,7 +40,7 @@ func TestRedactorChoosesWhatEachPersonIsSent(t *testing.T) {
 
 func TestEventGuardRefusesEvents(t *testing.T) {
 	hub, join := testRoom(t)
-	hub.SetEventGuard(func(_ context.Context, _ string, userID string, eventType string) error {
+	hub.eventGuard = (func(_ context.Context, _ string, userID string, eventType string) error {
 		if userID == "paused" && eventType == "ping" {
 			return errors.New("paused")
 		}
@@ -61,7 +61,7 @@ func TestEventGuardRefusesEvents(t *testing.T) {
 
 func TestEventGuardRefusesAPIEvents(t *testing.T) {
 	hub, _ := testRoom(t)
-	hub.SetEventGuard(func(context.Context, string, string, string) error { return errors.New("paused") })
+	hub.eventGuard = (func(context.Context, string, string, string) error { return errors.New("paused") })
 
 	_, err := hub.ProcessAPIEventHandler(context.Background(), "user", "room", "ping", "")
 

@@ -21,12 +21,6 @@ type revocation struct {
 	UserID string `json:"userId,omitempty"`
 }
 
-// SetMembershipCheck sets how RevokeNonMembers tells who may stay connected to a room. Every node runs it for its own
-// connections. Call it before connections are accepted.
-func (h *Hub) SetMembershipCheck(check func(ctx context.Context, roomID string, userID string) bool) {
-	h.membershipCheck = check
-}
-
 // RevokeUser closes the user's connections on every node, used once the user may no longer sign in.
 func (h *Hub) RevokeUser(userID string) {
 	r := revocation{Scope: scopeUser, UserID: userID}

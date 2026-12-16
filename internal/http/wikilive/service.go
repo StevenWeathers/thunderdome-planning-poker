@@ -108,13 +108,13 @@ func New(config wshub.Config, logger *otelzap.Logger, store Store) *Service {
 	s := &Service{logger: logger, rooms: make(map[string]*room), store: store}
 	config.MaxMessageBytes = maxMessageBytes
 	config.Namespace = "wikilive"
-	s.hub = wshub.NewHub(logger, config, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
+	s.hub = wshub.NewHub(logger, wshub.RoomType{Config: config, Events: map[string]wshub.Handler{
 		"update":    s.update,
 		"seed":      s.seed,
 		"compact":   s.compact,
 		"awareness": s.awareness,
 		"saved":     s.saved,
-	}, map[string]struct{}{}, nil, nil)
+	}})
 	go s.hub.Run()
 	go func() {
 		for range time.Tick(rejoinEvery) {

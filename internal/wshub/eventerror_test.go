@@ -23,7 +23,7 @@ func TestSendEventError(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			hub := NewHub(nil, Config{ReportEventErrors: true}, nil, nil, nil, nil)
+			hub := NewHub(nil, RoomType{Config: Config{ReportEventErrors: true}})
 			go hub.Run()
 			conn := Connection{send: make(chan []byte, 1)}
 			sub := Subscription{Conn: conn, RoomID: "room", UserID: "user"}
@@ -47,7 +47,7 @@ func TestSendEventError(t *testing.T) {
 }
 
 func TestSendEventErrorOnlyReachesTheSender(t *testing.T) {
-	hub := NewHub(nil, Config{ReportEventErrors: true}, nil, nil, nil, nil)
+	hub := NewHub(nil, RoomType{Config: Config{ReportEventErrors: true}})
 	go hub.Run()
 	sender := Subscription{Conn: Connection{send: make(chan []byte, 1)}, RoomID: "room", UserID: "sender"}
 	other := Subscription{Conn: Connection{send: make(chan []byte, 1)}, RoomID: "room", UserID: "other"}

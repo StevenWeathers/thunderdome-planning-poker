@@ -39,7 +39,7 @@ func watching(t *testing.T, sub Subscription) []string {
 }
 
 func TestWatchersAreAnnounced(t *testing.T) {
-	hub := NewHub(nil, Config{}, nil, nil, nil, nil)
+	hub := NewHub(nil, RoomType{Config: Config{}})
 	go hub.Run()
 	// registering is handled before the next request to the hub is
 	settle := func() { hub.RoomExists("room") }

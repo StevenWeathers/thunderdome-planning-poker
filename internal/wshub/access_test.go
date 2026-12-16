@@ -19,12 +19,14 @@ import (
 func testRoom(t *testing.T) (*Hub, func(userID string) *websocket.Conn) {
 	t.Helper()
 
-	hub := NewHub(otelzap.New(zap.NewNop()), Config{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 54},
-		map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{
+		Config: Config{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 54},
+		Events: map[string]Handler{
 			"ping": func(_ context.Context, _ string, _ string, value string) (any, []byte, error, bool) {
 				return nil, []byte(`pong` + value), nil, false
 			},
-		}, nil, nil, nil)
+		},
+	})
 	go hub.Run()
 
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

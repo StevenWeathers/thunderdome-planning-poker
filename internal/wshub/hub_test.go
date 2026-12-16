@@ -2,6 +2,7 @@ package wshub
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -23,7 +24,10 @@ func TestNewHub(t *testing.T) {
 	confirmFacilitator := func(roomId string, userId string) error { return nil }
 	retreatUser := func(roomId string, userId string) string { return "" }
 
-	hub := NewHub(otelzap.New(zap.NewNop()), config, eventHandlers, facilitatorOnlyOperations, confirmFacilitator, retreatUser)
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{
+		Config: config, Events: eventHandlers, FacilitatorOnly: facilitatorOnlyOperations,
+		ConfirmFacilitator: confirmFacilitator, RetreatUser: retreatUser,
+	})
 
 	assert.NotNil(t, hub)
 	assert.Equal(t, &config, hub.config)
@@ -36,11 +40,34 @@ func TestNewHub(t *testing.T) {
 
 // TestCreateWebsocketUpgrader tests the creation of a websocket upgrader
 func TestCreateWebsocketUpgrader(t *testing.T) {
-	hub := NewHub(otelzap.New(zap.NewNop()), Config{AppDomain: "example.com", WebsocketSubdomain: "ws"}, nil, nil, nil, nil)
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{AppDomain: "example.com", WebsocketSubdomain: "ws"}})
 	upgrader := hub.CreateWebsocketUpgrader()
 
 	assert.NotNil(t, upgrader)
 	assert.Equal(t, 1024, upgrader.ReadBufferSize)
 	assert.Equal(t, 1024, upgrader.WriteBufferSize)
 	assert.NotNil(t, upgrader.CheckOrigin)
+}
+
+func TestNewHubTakesTheWholeDeclaration(t *testing.T) {
+	var invalidated string
+	hub := NewHub(nil, RoomType{
+		Events:             map[string]Handler{"vote": func(context.Context, string, string, string) (any, []byte, error, bool) { return nil, nil, nil, false }},
+		FacilitatorOnly:    map[string]struct{}{"end": {}},
+		RequireParticipant: func(context.Context, string, string) error { return errors.New("WATCHING") },
+		Redact:             func(string, string, []byte) []byte { return []byte("redacted") },
+		Guard:              func(context.Context, string, string, string) error { return errors.New("GUARDED") },
+		Membership:         func(context.Context, string, string) bool { return false },
+		Invalidated:        func(roomID string, _ string) { invalidated = roomID },
+	})
+
+	assert.Error(t, hub.ConfirmParticipant(context.Background(), "room", "user"))
+	_, err := hub.ProcessAPIEventHandler(context.Background(), "user", "room", "vote", "")
+	assert.ErrorContains(t, err, "WATCHING")
+	assert.Equal(t, []byte("redacted"), hub.redactor("room", "user", nil))
+	assert.False(t, hub.membershipCheck(context.Background(), "room", "user"))
+	hub.invalidated("room", "key")
+	assert.Equal(t, "room", invalidated)
+	assert.Contains(t, hub.facilitatorOnlyOperations, "end")
+	assert.Error(t, hub.eventGuard(context.Background(), "room", "user", "vote"))
 }

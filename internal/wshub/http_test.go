@@ -16,7 +16,7 @@ import (
 
 // TestHandleSocketClose tests the handling of socket closure
 func TestHandleSocketClose(t *testing.T) {
-	hub := NewHub(otelzap.New(zap.NewNop()), Config{}, nil, nil, nil, nil)
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{}})
 
 	// Create channels for synchronization
 	serverReady := make(chan struct{})
@@ -88,7 +88,7 @@ func TestHandleSocketClose(t *testing.T) {
 
 // TestWebSocketHandler tests the WebSocket handler
 func TestWebSocketHandler(t *testing.T) {
-	hub := NewHub(otelzap.New(zap.NewNop()), Config{}, nil, nil, nil, nil)
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{}})
 
 	authFunc := func(w http.ResponseWriter, r *http.Request, c *Connection, roomID string) *AuthError {
 		return nil

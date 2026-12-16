@@ -26,13 +26,15 @@ func TestRequireParticipant(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			handled := false
-			hub := NewHub(nil, Config{}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
-				"vote": func(context.Context, string, string, string) (any, []byte, error, bool) {
-					handled = true
-					return nil, nil, nil, false
+			hub := NewHub(nil, RoomType{
+				Events: map[string]Handler{
+					"vote": func(context.Context, string, string, string) (any, []byte, error, bool) {
+						handled = true
+						return nil, nil, nil, false
+					},
 				},
-			}, nil, nil, nil)
-			hub.RequireParticipant(func(context.Context, string, string) error { return tt.confirm })
+				RequireParticipant: func(context.Context, string, string) error { return tt.confirm },
+			})
 			go hub.Run()
 
 			watching, err := hub.IsWatching(context.Background(), "room", "user")

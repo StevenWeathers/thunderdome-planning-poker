@@ -95,12 +95,6 @@ type Hub struct {
 	now             func() time.Time
 }
 
-// SetBus makes the hub share its rooms with other nodes through the bus, in place of the in-process one it starts with.
-// Call it before connections are accepted.
-func (h *Hub) SetBus(bus Bus) {
-	h.bus = bus
-}
-
 // subscribeRoom starts passing the room's envelopes from other nodes to its connections. Only Run may call it.
 func (h *Hub) subscribeRoom(roomID string) {
 	if _, ok := h.unsubscribe[roomID]; ok {
@@ -171,24 +165,6 @@ func (h *Hub) logError(msg string, err error, roomID string) {
 	}
 }
 
-// RequireParticipant makes every event, from a socket or the API, depend on the user being allowed to take part in
-// the room and not just watch it. Call it before connections are accepted.
-func (h *Hub) RequireParticipant(confirm func(ctx context.Context, roomID string, userID string) error) {
-	h.confirmParticipant = confirm
-}
-
-// SetRedactor sets what is done to each message before it is queued for a person in a room: it returns what that
-// person may see of it, or nothing to leave it out. Call it before connections are accepted.
-func (h *Hub) SetRedactor(redactor func(roomID string, userID string, data []byte) []byte) {
-	h.redactor = redactor
-}
-
-// SetEventGuard makes every event, from a socket or the API, depend on the guard allowing it. Call it before
-// connections are accepted.
-func (h *Hub) SetEventGuard(guard func(ctx context.Context, roomID string, userID string, eventType string) error) {
-	h.eventGuard = guard
-}
-
 // ConfirmParticipant returns an error unless the user may take part in the room
 func (h *Hub) ConfirmParticipant(ctx context.Context, roomID string, userID string) error {
 	if h.confirmParticipant == nil {
@@ -198,15 +174,43 @@ func (h *Hub) ConfirmParticipant(ctx context.Context, roomID string, userID stri
 	return h.confirmParticipant(ctx, roomID, userID)
 }
 
-// NewHub creates a new websocket hub.
-func NewHub(
-	logger *otelzap.Logger,
-	config Config,
-	eventHandlers map[string]func(context.Context, string, string, string) (any, []byte, error, bool),
-	facilitatorOnlyOperations map[string]struct{},
-	confirmFacilitator func(roomID string, userID string) error,
-	retreatUser func(roomID string, userID string) string,
-) *Hub {
+// Handler handles an event a user sent to a room. It returns what an API caller is given, the message to broadcast to the
+// room, an error to refuse the event with, and whether to close the connection.
+type Handler = func(ctx context.Context, roomID string, userID string, value string) (any, []byte, error, bool)
+
+// RoomType declares a game's rooms: its events, who may send each, what is kept from whom and who may stay. A hub
+// takes all of it when made, so nothing is added to a hub afterwards.
+type RoomType struct {
+	Config Config
+	// Events are the events a client or the API may send, by name
+	Events map[string]Handler
+	// FacilitatorOnly names the events only a facilitator may send, as ConfirmFacilitator says
+	FacilitatorOnly map[string]struct{}
+	// ConfirmFacilitator returns an error unless the user is a facilitator of the room
+	ConfirmFacilitator func(roomID string, userID string) error
+	// RetreatUser marks a user who has left the room and returns what is told to the others, nothing when it is not
+	RetreatUser func(roomID string, userID string) string
+	// RequireParticipant makes every event, from a socket or the API, depend on the user being allowed to take part in
+	// the room and not just watch it
+	RequireParticipant func(ctx context.Context, roomID string, userID string) error
+	// Redact is done to each message before it is queued for a person in a room: it returns what that person may see of
+	// it, or nothing to leave it out
+	Redact func(roomID string, userID string, data []byte) []byte
+	// Guard makes every event, from a socket or the API, depend on it allowing it
+	Guard func(ctx context.Context, roomID string, userID string, eventType string) error
+	// Membership tells whether a user may stay connected to a room, for RevokeNonMembers. Every node runs it for its own
+	// connections.
+	Membership func(ctx context.Context, roomID string, userID string) bool
+	// Invalidated is what is done when another node reports a change to something it remembers of a room, such as a
+	// cached setting that decides what people may see. The key is the one the other node gave Invalidate. It is called
+	// from the bus's goroutines, so it must be safe to call concurrently.
+	Invalidated func(roomID string, key string)
+}
+
+// NewHub creates a websocket hub for the rooms the type declares.
+func NewHub(logger *otelzap.Logger, room RoomType) *Hub {
+	config := room.Config
+
 	return &Hub{
 		broadcast:                 make(chan Message),
 		unicast:                   make(chan unicastMessage),
@@ -219,10 +223,15 @@ func NewHub(
 		disconnect:                make(chan []member),
 		logger:                    logger,
 		config:                    &config,
-		eventHandlers:             eventHandlers,
-		facilitatorOnlyOperations: facilitatorOnlyOperations,
-		confirmFacilitator:        confirmFacilitator,
-		retreatUser:               retreatUser,
+		eventHandlers:             room.Events,
+		facilitatorOnlyOperations: room.FacilitatorOnly,
+		confirmFacilitator:        room.ConfirmFacilitator,
+		retreatUser:               room.RetreatUser,
+		confirmParticipant:        room.RequireParticipant,
+		redactor:                  room.Redact,
+		eventGuard:                room.Guard,
+		membershipCheck:           room.Membership,
+		invalidated:               room.Invalidated,
 		claims:                    newClaimStore(config),
 		bus:                       newBus(config),
 		nodeID:                    uuid.NewString(),
