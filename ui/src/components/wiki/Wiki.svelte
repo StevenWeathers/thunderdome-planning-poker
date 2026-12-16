@@ -39,6 +39,7 @@
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import WikiImport from './WikiImport.svelte';
+  import WikiNotionImport from './WikiNotionImport.svelte';
   import WikiHistory from './WikiHistory.svelte';
   import WikiTrash from './WikiTrash.svelte';
   import WikiChanges from './WikiChanges.svelte';
@@ -184,6 +185,7 @@
   let transferring = $state(false);
   let transferSaving = $state(false);
   let importing = $state(false);
+  let notionImporting = $state(false);
   // the pages this person marked, of every wiki, null until they are known
   let favorites = $state.raw<string[] | null>(null);
   const favoritesPath = $derived(`/api/users/${$user.id}/wiki-favorites`);
@@ -1145,6 +1147,16 @@
       disabled: form !== null,
       onclick: () => picker?.click(),
     },
+    ...(canWrite
+      ? [
+          {
+            label: $LL.wikiImportNotion(),
+            icon: Upload,
+            testId: 'wiki-import-notion',
+            onclick: () => (notionImporting = true),
+          },
+        ]
+      : []),
     ...(isAdmin
       ? [
           {
@@ -1365,6 +1377,17 @@
         aria-label={$LL.wikiMarkdownFile()}
         onchange={importFile}
       />
+      {#if notionImporting}
+        <WikiNotionImport
+          path="{apiPrefix}/wiki/import"
+          pages={pages ?? []}
+          pageId={page?.id}
+          {xfetch}
+          {notifications}
+          onImported={loadPages}
+          toggleClose={() => (notionImporting = false)}
+        />
+      {/if}
       {#if importing}
         <WikiImport
           path="{apiPrefix}/wiki/import"

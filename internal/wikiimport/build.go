@@ -36,6 +36,11 @@ type Source interface {
 	Err() error
 }
 
+// Skipper is a Source that can say what it had to leave out of its pages
+type Skipper interface {
+	Skipped() (databases []string, blocks int)
+}
+
 // Options are the limits of an import, and how its pages are addressed
 type Options struct {
 	MaxPages     int
@@ -63,6 +68,7 @@ func Build(ctx context.Context, source Source, store Store, options Options,
 ) ([]thunderdome.WikiImportPage, thunderdome.WikiImportResult, error) {
 	b := &builder{ctx: ctx, source: source, store: store, options: options,
 		images: make(map[string]string), files: make(map[string]string)}
+	b.result.SkippedDatabases = make([]string, 0)
 
 	found, err := source.Pages(options.MaxPages)
 	if err != nil {
@@ -98,6 +104,11 @@ func Build(ctx context.Context, source Source, store Store, options Options,
 		})
 	}
 	b.result.Pages = len(pages)
+	if skipper, ok := source.(Skipper); ok {
+		databases, blocks := skipper.Skipped()
+		b.result.SkippedDatabases = append(b.result.SkippedDatabases, databases...)
+		b.result.SkippedBlocks = blocks
+	}
 
 	return pages, b.result, nil
 }
@@ -110,7 +121,11 @@ func (b *builder) body(page Page, ids map[string]string) (string, error) {
 	}
 	shown := make(map[string]bool)
 
-	body, err := Convert(page.Body, Links{
+	convert := Convert
+	if page.Editor {
+		convert = Rewrite
+	}
+	body, err := convert(page.Body, Links{
 		Image: func(src string) (string, bool) {
 			if external(src) {
 				return src, true

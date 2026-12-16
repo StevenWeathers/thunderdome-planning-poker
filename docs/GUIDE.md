@@ -1661,7 +1661,7 @@ organization, department, team and project has one of its own. It is new and sti
   Cancelling leaves what you typed there while others are still writing. Changes nobody saved are forgotten once the
   last writer leaves (your browser keeps your draft). [Markdown pages](#markdown-pages), and new pages, are written by
   one person at a time. A server running several instances must send a page's writers to the same one.
-- The sidebar has **Add page** and an **Import & export** menu (Markdown import for writers, Confluence import and the
+- The sidebar has **Add page** and an **Import & export** menu (Markdown and Notion import for writers, Confluence import and the
   exports of the whole wiki for admins). Above a page, **Organize** holds moving and cloning it, **More actions** its icon
   and cover, public link, downloads and delete, and the page's favorite star, **Add subpage**, **History** and **Edit**
   stay in view.
@@ -2001,6 +2001,20 @@ organization, department, team and project has one of its own. It is new and sti
   or over the storage limit, are left out and counted. Importing needs a subscription where the instance requires one.
 - Admins with a [connection](#connections-premium-only) to Confluence can import a space through it instead of uploading
   an export.
+- Anyone who can change the wiki can **import from Notion**, with no subscription. In Notion, export the pages (Export,
+  with subpages included) as **Markdown & CSV** or **HTML**, and upload the zip, up to 200 MB. Notion's zip inside a
+  zip is read too. Choose a page to import **under**, or the top of the wiki; it starts as the page being read. Pages
+  keep their tree, the links between them, images and attached files, and a database's pages keep their properties as a
+  table at the top. Callouts, toggles, task lists, code and tables become their like. Databases (their CSV tables)
+  are left out, and listed by name along with a count of the parts of pages that couldn't be brought across, and of
+  images and files of a type or size the wiki does not take. Pages are only added, and nothing in the wiki is changed or
+  overwritten; text goes through the same cleaning as any page. The zip is read by this server, so it works without
+  outbound access.
+- **Import from Notion** also reads from Notion directly, which needs a subscription where the instance requires one,
+  and this server being able to reach `api.notion.com`. Make an internal integration in Notion, share the pages with
+  it, paste its token, **Find pages**, and tick the pages to import (their subpages come with them). The token is
+  sent with the request, used for it, and never stored or logged. Notion allows about three requests a second, so a
+  large import takes a while. Files Notion hosts are copied into the wiki, and links between the pages are kept.
 - Saving a page that shows an image from elsewhere in Thunderdome warns you, as some of its readers may not be able to see it.
 - A toggle is a section that folds away under its title. Add one with its button or by typing `/toggle`. It is open while being written, and closed to readers. In Markdown it is written as HTML, `<details>` with a `<summary>`.
 - A callout points something out as a note, tip, important, warning or caution. Choose one from the style list, or type `/` and its name. In Markdown it is written as GitHub writes it, a quote that opens with `> [!NOTE]`.

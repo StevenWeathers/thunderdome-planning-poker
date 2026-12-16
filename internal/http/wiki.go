@@ -1570,6 +1570,10 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 		router.Handle("GET "+pages+"/{pageId}/live", member(s.handleWikiLive(pathName)))
 	}
 	router.Handle("POST "+path+"/convert", member(s.handleWikiConvert(pathName)))
+	// for those who can change the wiki, and the API is for subscribers
+	router.Handle("POST "+path+"/import/notion", member(s.handleWikiNotionImport(pathName)))
+	router.Handle("POST "+path+"/import/notion/pages", member(s.handleWikiNotionPages(pathName)))
+	router.Handle("POST "+path+"/import/notion/api", member(s.handleWikiNotionAPIImport(pathName)))
 	router.Handle("POST "+path+"/import/confluence", admin(s.handleWikiConfluenceImport(pathName)))
 	// connections hold the person's tokens, so API keys can't reach them
 	router.Handle("POST "+path+"/import/connection",

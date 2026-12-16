@@ -25,7 +25,7 @@ func (s *wikiImportStub) ListPages(context.Context, string) ([]*thunderdome.Wiki
 	return []*thunderdome.WikiPageSummary{}, nil
 }
 
-func (s *wikiImportStub) ImportPages(_ context.Context, _ string, _ string, pages []thunderdome.WikiImportPage) error {
+func (s *wikiImportStub) ImportPages(_ context.Context, _ string, _ string, _ *string, pages []thunderdome.WikiImportPage) error {
 	s.imported = pages
 	return nil
 }

@@ -1649,6 +1649,61 @@ test.describe("Wiki Confluence import", { tag: ["@project"] }, () => {
   });
 });
 
+test.describe("Wiki Notion import", { tag: ["@project"] }, () => {
+  test("brings an export in under a page, with its links, and says what was left out", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `nt${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WN ${run}`, `wiki-notion-import-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Notion Import Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WNI', $1, $2) RETURNING id`,
+      [`Notion Import ${run}`, team.id],
+    );
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(rows[0].id);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+
+    await wiki.importExportMenu.click();
+    await page.getByRole("button", { name: "Import from Notion" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Import under").selectOption({ label: "Handbook" });
+    const id = "0123456789abcdef0123456789abcdef";
+    await dialog.getByLabel("Export zip").setInputFiles({
+      name: "Export.zip",
+      mimeType: "application/zip",
+      buffer: storedZip({
+        [`Roadmap ${id}.md`]: `# Roadmap\n\nSee [the plan](Roadmap%20${id}/Plan%20${id}.md)\n\n- [x] Ship\n`,
+        [`Roadmap ${id}/Plan ${id}.md`]: "# Plan\n\nBack to the start\n",
+        [`Tasks ${id}.csv`]: "Name\nOne\n",
+      }),
+    });
+    await dialog.getByRole("button", { name: "Import", exact: true }).click();
+    await expect(dialog.getByRole("status")).toContainText("Imported pages: 2");
+    await expect(dialog.getByRole("status")).toContainText("Databases left out: Tasks.");
+    await dialog.getByRole("button", { name: "Close", exact: true }).first().click();
+
+    // under the page chosen, which is left as it was
+    await expect(wiki.treeLinks).toHaveText(["Handbook", "Roadmap", "Plan"]);
+    await wiki.link("Roadmap").click();
+    await expect(wiki.body).toContainText("Ship");
+    await page.getByRole("link", { name: "the plan" }).click();
+    await expect(wiki.title).toContainText("Plan");
+    await wiki.link("Handbook").click();
+    await expect(wiki.body).toContainText("How we work");
+  });
+});
+
 test.describe("Project wiki recent changes", { tag: ["@project"] }, () => {
   test("lists what changed, links to the difference and can be the landing view", async ({
     page,

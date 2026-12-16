@@ -8388,6 +8388,92 @@ type RootTranslation = {
 	 */
 	wikiImportFailed: string
 	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​N​o​t​i​o​n
+	 */
+	wikiImportNotion: string
+	/**
+	 * E​x​p​o​r​t​ ​f​i​l​e
+	 */
+	wikiNotionFromFile: string
+	/**
+	 * N​o​t​i​o​n​ ​i​n​t​e​g​r​a​t​i​o​n
+	 */
+	wikiNotionFromApi: string
+	/**
+	 * I​n​ ​N​o​t​i​o​n​,​ ​e​x​p​o​r​t​ ​t​h​e​ ​p​a​g​e​s​ ​a​s​ ​M​a​r​k​d​o​w​n​ ​&​ ​C​S​V​ ​o​r​ ​H​T​M​L​,​ ​w​i​t​h​ ​s​u​b​p​a​g​e​s​ ​i​n​c​l​u​d​e​d​,​ ​a​n​d​ ​u​p​l​o​a​d​ ​t​h​e​ ​z​i​p​.​ ​T​h​e​ ​f​i​l​e​ ​i​s​ ​r​e​a​d​ ​b​y​ ​t​h​i​s​ ​s​e​r​v​e​r​,​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​i​s​ ​s​e​n​t​ ​t​o​ ​N​o​t​i​o​n​.
+	 */
+	wikiNotionFileHint: string
+	/**
+	 * P​a​s​t​e​ ​t​h​e​ ​t​o​k​e​n​ ​o​f​ ​a​ ​N​o​t​i​o​n​ ​i​n​t​e​g​r​a​t​i​o​n​ ​t​h​a​t​ ​h​a​s​ ​b​e​e​n​ ​g​i​v​e​n​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​p​a​g​e​s​.​ ​I​t​ ​i​s​ ​u​s​e​d​ ​f​o​r​ ​t​h​i​s​ ​i​m​p​o​r​t​ ​o​n​l​y​ ​a​n​d​ ​i​s​n​'​t​ ​s​t​o​r​e​d​.​ ​N​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	wikiNotionApiHint: string
+	/**
+	 * I​m​p​o​r​t​ ​u​n​d​e​r
+	 */
+	wikiNotionParent: string
+	/**
+	 * T​o​p​ ​o​f​ ​t​h​e​ ​w​i​k​i
+	 */
+	wikiNotionParentTop: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​ ​t​o​k​e​n
+	 */
+	wikiNotionToken: string
+	/**
+	 * F​i​n​d​ ​p​a​g​e​s
+	 */
+	wikiNotionFind: string
+	/**
+	 * F​i​n​d​i​n​g​…
+	 */
+	wikiNotionFinding: string
+	/**
+	 * P​a​g​e​s​ ​t​o​ ​i​m​p​o​r​t​,​ ​w​i​t​h​ ​t​h​e​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​t​h​e​m
+	 */
+	wikiNotionChoose: string
+	/**
+	 * T​h​a​t​ ​i​n​t​e​g​r​a​t​i​o​n​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​g​i​v​e​n​ ​a​c​c​e​s​s​ ​t​o​ ​a​n​y​ ​p​a​g​e​s​.
+	 */
+	wikiNotionNoPages: string
+	/**
+	 * D​a​t​a​b​a​s​e​s​ ​l​e​f​t​ ​o​u​t​:​ ​{​n​a​m​e​s​}​.
+	 * @param {unknown} names
+	 */
+	wikiNotionDatabases: RequiredParams<'names'>
+	/**
+	 * P​a​r​t​s​ ​o​f​ ​p​a​g​e​s​ ​t​h​a​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​b​r​o​u​g​h​t​ ​a​c​r​o​s​s​:​ ​{​c​o​u​n​t​}​.
+	 * @param {number} count
+	 */
+	wikiNotionBlocks: RequiredParams<'count'>
+	/**
+	 * T​h​a​t​ ​i​s​n​'​t​ ​a​ ​N​o​t​i​o​n​ ​e​x​p​o​r​t​ ​o​f​ ​M​a​r​k​d​o​w​n​ ​&​ ​C​S​V​ ​o​r​ ​o​f​ ​H​T​M​L​.
+	 */
+	wikiNotionInvalid: string
+	/**
+	 * N​o​t​i​o​n​ ​d​i​d​ ​n​o​t​ ​a​c​c​e​p​t​ ​t​h​a​t​ ​t​o​k​e​n​.
+	 */
+	wikiNotionTokenInvalid: string
+	/**
+	 * A​ ​c​h​o​s​e​n​ ​p​a​g​e​ ​h​a​s​n​'​t​ ​b​e​e​n​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​t​h​e​ ​i​n​t​e​g​r​a​t​i​o​n​.
+	 */
+	wikiNotionPageMissing: string
+	/**
+	 * N​o​t​i​o​n​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​r​e​a​c​h​e​d​ ​j​u​s​t​ ​n​o​w​,​ ​s​o​ ​n​o​t​h​i​n​g​ ​w​a​s​ ​i​m​p​o​r​t​e​d​.​ ​T​r​y​ ​a​g​a​i​n​ ​l​a​t​e​r​.
+	 */
+	wikiNotionUnavailable: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​t​o​ ​i​m​p​o​r​t​ ​u​n​d​e​r​ ​i​s​n​'​t​ ​i​n​ ​t​h​i​s​ ​w​i​k​i​.
+	 */
+	wikiNotionParentInvalid: string
+	/**
+	 * Y​o​u​ ​c​a​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​a​g​e​ ​t​o​ ​i​m​p​o​r​t​ ​u​n​d​e​r​.
+	 */
+	wikiNotionForbidden: string
+	/**
+	 * I​m​p​o​r​t​i​n​g​ ​f​r​o​m​ ​N​o​t​i​o​n​ ​w​i​t​h​ ​a​n​ ​i​n​t​e​g​r​a​t​i​o​n​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.​ ​I​m​p​o​r​t​i​n​g​ ​a​n​ ​e​x​p​o​r​t​ ​i​s​ ​f​r​e​e​.
+	 */
+	wikiNotionSubscription: string
+	/**
 	 * T​h​e​ ​p​a​g​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​o​v​e​d​.
 	 */
 	wikiMoveError: string
@@ -21339,7 +21425,7 @@ type RootTranslation = {
 	 */
 	scoringFilterUnscored: string
 	/**
-	 * M​i​n​i​m​u​m​ ​s​c​o​r​e
+	 * M​i​n​.​ ​s​c​o​r​e
 	 */
 	scoringMinScore: string
 	/**
@@ -29480,6 +29566,90 @@ export type TranslationFunctions = {
 	 * The export could not be imported.
 	 */
 	wikiImportFailed: () => LocalizedString
+	/**
+	 * Import from Notion
+	 */
+	wikiImportNotion: () => LocalizedString
+	/**
+	 * Export file
+	 */
+	wikiNotionFromFile: () => LocalizedString
+	/**
+	 * Notion integration
+	 */
+	wikiNotionFromApi: () => LocalizedString
+	/**
+	 * In Notion, export the pages as Markdown & CSV or HTML, with subpages included, and upload the zip. The file is read by this server, and nothing is sent to Notion.
+	 */
+	wikiNotionFileHint: () => LocalizedString
+	/**
+	 * Paste the token of a Notion integration that has been given access to the pages. It is used for this import only and isn't stored. Needs a subscription.
+	 */
+	wikiNotionApiHint: () => LocalizedString
+	/**
+	 * Import under
+	 */
+	wikiNotionParent: () => LocalizedString
+	/**
+	 * Top of the wiki
+	 */
+	wikiNotionParentTop: () => LocalizedString
+	/**
+	 * Integration token
+	 */
+	wikiNotionToken: () => LocalizedString
+	/**
+	 * Find pages
+	 */
+	wikiNotionFind: () => LocalizedString
+	/**
+	 * Finding…
+	 */
+	wikiNotionFinding: () => LocalizedString
+	/**
+	 * Pages to import, with the pages under them
+	 */
+	wikiNotionChoose: () => LocalizedString
+	/**
+	 * That integration hasn't been given access to any pages.
+	 */
+	wikiNotionNoPages: () => LocalizedString
+	/**
+	 * Databases left out: {names}.
+	 */
+	wikiNotionDatabases: (arg: { names: unknown }) => LocalizedString
+	/**
+	 * Parts of pages that could not be brought across: {count}.
+	 */
+	wikiNotionBlocks: (arg: { count: number }) => LocalizedString
+	/**
+	 * That isn't a Notion export of Markdown & CSV or of HTML.
+	 */
+	wikiNotionInvalid: () => LocalizedString
+	/**
+	 * Notion did not accept that token.
+	 */
+	wikiNotionTokenInvalid: () => LocalizedString
+	/**
+	 * A chosen page hasn't been shared with the integration.
+	 */
+	wikiNotionPageMissing: () => LocalizedString
+	/**
+	 * Notion could not be reached just now, so nothing was imported. Try again later.
+	 */
+	wikiNotionUnavailable: () => LocalizedString
+	/**
+	 * The page to import under isn't in this wiki.
+	 */
+	wikiNotionParentInvalid: () => LocalizedString
+	/**
+	 * You can't change the page to import under.
+	 */
+	wikiNotionForbidden: () => LocalizedString
+	/**
+	 * Importing from Notion with an integration needs a subscription. Importing an export is free.
+	 */
+	wikiNotionSubscription: () => LocalizedString
 	/**
 	 * The page could not be moved.
 	 */
@@ -41969,7 +42139,7 @@ export type TranslationFunctions = {
 	 */
 	scoringFilterUnscored: () => LocalizedString
 	/**
-	 * Minimum score
+	 * Min. score
 	 */
 	scoringMinScore: () => LocalizedString
 	/**

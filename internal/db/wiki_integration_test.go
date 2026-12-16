@@ -441,7 +441,7 @@ func TestWikiPageImport(t *testing.T) {
 	require.NoError(t, err)
 
 	home, child := uuid.NewString(), uuid.NewString()
-	require.NoError(t, svc.ImportPages(ctx, wikiID, author, []thunderdome.WikiImportPage{
+	require.NoError(t, svc.ImportPages(ctx, wikiID, author, nil, []thunderdome.WikiImportPage{
 		{ID: home, Title: "Home", BodyHTML: `<p>Hi<script>alert(1)</script></p>`},
 		{ID: child, ParentID: home, Title: "Child"},
 	}))
@@ -461,10 +461,24 @@ func TestWikiPageImport(t *testing.T) {
 
 	// all or none: the second page's parent isn't there
 	first := uuid.NewString()
-	err = svc.ImportPages(ctx, wikiID, author, []thunderdome.WikiImportPage{
+	err = svc.ImportPages(ctx, wikiID, author, nil, []thunderdome.WikiImportPage{
 		{ID: first, Title: "One"}, {ID: uuid.NewString(), ParentID: uuid.NewString(), Title: "Two"},
 	})
 	require.Error(t, err)
 	_, err = svc.GetPage(ctx, wikiID, first)
 	assert.ErrorIs(t, err, thunderdome.ErrWikiPageNotFound)
+
+	// under a page chosen, after what is already there, and only one that is in the wiki
+	landed := uuid.NewString()
+	require.NoError(t, svc.ImportPages(ctx, wikiID, author, &home, []thunderdome.WikiImportPage{
+		{ID: landed, Title: "Landed"},
+	}))
+	placed, err := svc.GetPage(ctx, wikiID, landed)
+	require.NoError(t, err)
+	require.NotNil(t, placed.ParentID)
+	assert.Equal(t, home, *placed.ParentID)
+	assert.Equal(t, 1, placed.Position, "after the child already there")
+	missing := uuid.NewString()
+	err = svc.ImportPages(ctx, wikiID, author, &missing, []thunderdome.WikiImportPage{{ID: uuid.NewString(), Title: "Lost"}})
+	assert.ErrorIs(t, err, thunderdome.ErrWikiParentInvalid)
 }

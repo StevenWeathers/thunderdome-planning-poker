@@ -3314,6 +3314,33 @@ definitions:
     required:
     - name
     type: object
+  http.wikiNotionImportBody:
+    properties:
+      pageIds:
+        items:
+          type: string
+        maxItems: 100
+        minItems: 1
+        type: array
+      parentId:
+        type: string
+      token:
+        maxLength: 500
+        minLength: 10
+        type: string
+    required:
+    - pageIds
+    - token
+    type: object
+  http.wikiNotionPagesBody:
+    properties:
+      token:
+        maxLength: 500
+        minLength: 10
+        type: string
+    required:
+    - token
+    type: object
   http.wikiPageCloneRequestBody:
     properties:
       includeChildren:
@@ -11021,6 +11048,16 @@ definitions:
         type: integer
       pages:
         type: integer
+      skippedBlocks:
+        description: SkippedBlocks counts the parts of pages, such as embeds and synced
+          content, that couldn't be brought across
+        type: integer
+      skippedDatabases:
+        description: SkippedDatabases are the names of the other tool's databases,
+          which a wiki has no place for
+        items:
+          type: string
+        type: array
       skippedFiles:
         type: integer
       skippedImages:
@@ -11865,6 +11902,17 @@ definitions:
         allOf:
         - $ref: '#/definitions/thunderdome.WorkloadCell'
         description: Unscheduled is the work with no dates, which belongs to no period
+    type: object
+  wikiimport.NotionPage:
+    properties:
+      id:
+        type: string
+      parentId:
+        description: ParentID is the page that it is under, empty for one at the top
+          or in a database
+        type: string
+      title:
+        type: string
     type: object
 info:
   contact:
@@ -24562,6 +24610,209 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/notion:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Notion export, of Markdown and CSV or of HTML, to the wiki, under the page chosen
+        or at its top. The page tree, images and files they hold, links between them and the properties of
+        database pages are kept. Databases and what can't be brought across are left out and counted. Pages are
+        only added, and nothing already in the wiki is changed. The zip is sent as the request body. For anyone who
+        can change the wiki, and not needing a subscription.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to import under, the top of the wiki when left out
+        in: query
+        name: parentId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Export
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/notion/api:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages chosen, and those under them, read from Notion with the token of the user's own
+        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
+        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
+        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
+        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the token, the pages and where they go
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/import/notion/pages:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        lists the pages that the Notion integration whose token is sent can read. The token is used for this
+        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
+        are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the integration's token
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionPagesBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/wikiimport.NotionPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Notion Pages
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/items:
     get:
       description: |-
@@ -28814,6 +29065,197 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Space
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/import/notion:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Notion export, of Markdown and CSV or of HTML, to the wiki, under the page chosen
+        or at its top. The page tree, images and files they hold, links between them and the properties of
+        database pages are kept. Databases and what can't be brought across are left out and counted. Pages are
+        only added, and nothing already in the wiki is changed. The zip is sent as the request body. For anyone who
+        can change the wiki, and not needing a subscription.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to import under, the top of the wiki when left out
+        in: query
+        name: parentId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Export
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/import/notion/api:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages chosen, and those under them, read from Notion with the token of the user's own
+        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
+        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
+        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
+        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the token, the pages and where they go
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/import/notion/pages:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        lists the pages that the Notion integration whose token is sent can read. The token is used for this
+        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
+        are on, only for subscribed owners.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the integration's token
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionPagesBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/wikiimport.NotionPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Notion Pages
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/items:
@@ -41875,6 +42317,197 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/import/notion:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Notion export, of Markdown and CSV or of HTML, to the wiki, under the page chosen
+        or at its top. The page tree, images and files they hold, links between them and the properties of
+        database pages are kept. Databases and what can't be brought across are left out and counted. Pages are
+        only added, and nothing already in the wiki is changed. The zip is sent as the request body. For anyone who
+        can change the wiki, and not needing a subscription.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to import under, the top of the wiki when left out
+        in: query
+        name: parentId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Export
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/import/notion/api:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages chosen, and those under them, read from Notion with the token of the user's own
+        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
+        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
+        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
+        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the token, the pages and where they go
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/import/notion/pages:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        lists the pages that the Notion integration whose token is sent can read. The token is used for this
+        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
+        are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the integration's token
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionPagesBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/wikiimport.NotionPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Notion Pages
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/items:
     get:
       description: |-
@@ -45975,6 +46608,185 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Space
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/import/notion:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Notion export, of Markdown and CSV or of HTML, to the wiki, under the page chosen
+        or at its top. The page tree, images and files they hold, links between them and the properties of
+        database pages are kept. Databases and what can't be brought across are left out and counted. Pages are
+        only added, and nothing already in the wiki is changed. The zip is sent as the request body. For anyone who
+        can change the wiki, and not needing a subscription.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page to import under, the top of the wiki when left out
+        in: query
+        name: parentId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Export
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/import/notion/api:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages chosen, and those under them, read from Notion with the token of the user's own
+        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
+        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
+        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
+        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the token, the pages and where they go
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Pages
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/import/notion/pages:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        lists the pages that the Notion integration whose token is sent can read. The token is used for this
+        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
+        are on, only for subscribed owners.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the integration's token
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionPagesBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/wikiimport.NotionPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Notion Pages
       tags:
       - wiki
   /organizations/{orgId}/wiki/items:
@@ -62265,6 +63077,185 @@ paths:
       summary: Import Confluence Space
       tags:
       - wiki
+  /projects/{projectId}/wiki/import/notion:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Notion export, of Markdown and CSV or of HTML, to the wiki, under the page chosen
+        or at its top. The page tree, images and files they hold, links between them and the properties of
+        database pages are kept. Databases and what can't be brought across are left out and counted. Pages are
+        only added, and nothing already in the wiki is changed. The zip is sent as the request body. For anyone who
+        can change the wiki, and not needing a subscription.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page to import under, the top of the wiki when left out
+        in: query
+        name: parentId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Export
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/import/notion/api:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages chosen, and those under them, read from Notion with the token of the user's own
+        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
+        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
+        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
+        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the token, the pages and where they go
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Pages
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/import/notion/pages:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        lists the pages that the Notion integration whose token is sent can read. The token is used for this
+        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
+        are on, only for subscribed owners.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the integration's token
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionPagesBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/wikiimport.NotionPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Notion Pages
+      tags:
+      - wiki
   /projects/{projectId}/wiki/items:
     get:
       description: |-
@@ -77493,6 +78484,185 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Import Confluence Space
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/import/notion:
+    post:
+      consumes:
+      - application/octet-stream
+      description: |-
+        adds the pages of a Notion export, of Markdown and CSV or of HTML, to the wiki, under the page chosen
+        or at its top. The page tree, images and files they hold, links between them and the properties of
+        database pages are kept. Databases and what can't be brought across are left out and counted. Pages are
+        only added, and nothing already in the wiki is changed. The zip is sent as the request body. For anyone who
+        can change the wiki, and not needing a subscription.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page to import under, the top of the wiki when left out
+        in: query
+        name: parentId
+        type: string
+      - description: the export's zip
+        in: body
+        name: export
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Export
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/import/notion/api:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds the pages chosen, and those under them, read from Notion with the token of the user's own
+        integration, to the wiki under the page chosen or at its top. The token is used for this request only,
+        and isn't stored or logged. Images and files Notion keeps are copied, links between the pages are
+        kept, and databases and what can't be brought across are left out and counted. Pages are only added,
+        and nothing already in the wiki is changed. Only for those who can change the wiki, and when
+        subscriptions are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the token, the pages and where they go
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionImportBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Notion Pages
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/import/notion/pages:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        lists the pages that the Notion integration whose token is sent can read. The token is used for this
+        request only, and isn't stored or logged. Only for those who can change the wiki, and when subscriptions
+        are on, only for subscribed owners.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the integration's token
+        in: body
+        name: notion
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiNotionPagesBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/wikiimport.NotionPage'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Notion Pages
       tags:
       - wiki
   /teams/{teamId}/wiki/items:

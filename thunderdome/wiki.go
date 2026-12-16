@@ -306,6 +306,10 @@ type WikiImportResult struct {
 	SkippedFiles  int `json:"skippedFiles"`
 	// EmptiedPages are those too large to save, which were made without their content
 	EmptiedPages int `json:"emptiedPages"`
+	// SkippedDatabases are the names of the other tool's databases, which a wiki has no place for
+	SkippedDatabases []string `json:"skippedDatabases"`
+	// SkippedBlocks counts the parts of pages, such as embeds and synced content, that couldn't be brought across
+	SkippedBlocks int `json:"skippedBlocks"`
 }
 
 // The kinds of owner a wiki has, from the narrowest to the widest, which is the order of its audience

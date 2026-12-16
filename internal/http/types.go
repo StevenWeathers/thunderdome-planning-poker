@@ -196,6 +196,8 @@ type Service struct {
 	projectDrags projectDragLocks
 	// wikiLive relays what people writing a wiki page together type, set by New when there are wikis
 	wikiLive wikiLiveSvc
+	// notionAPIURL is where Notion's API is read from, which is only changed by tests
+	notionAPIURL string
 	// outbound calls other tools, set by New
 	outbound *http.Client
 	// passkeyLoginLimiter bounds the public requests that start a passkey login, set by New
@@ -1537,8 +1539,9 @@ type WikiDataSvc interface {
 	ListPages(ctx context.Context, wikiID string) ([]*thunderdome.WikiPageSummary, error)
 	GetPage(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiPage, error)
 	CreatePage(ctx context.Context, wikiID string, userID string, parentID *string, input thunderdome.WikiPageInput) (string, error)
-	// ImportPages saves pages brought from another tool, each after the one it is under, all of them or none
-	ImportPages(ctx context.Context, wikiID string, userID string, pages []thunderdome.WikiImportPage) error
+	// ImportPages saves pages brought from another tool, each after the one it is under, all of them or none, under a
+	// page of the wiki or at its top when under is nil
+	ImportPages(ctx context.Context, wikiID string, userID string, under *string, pages []thunderdome.WikiImportPage) error
 	UpdatePage(ctx context.Context, wikiID string, pageID string, userID string, version int, input thunderdome.WikiPageInput) error
 	MovePage(ctx context.Context, wikiID string, pageID string, userID string, parentID *string, position int) error
 	// ListChanges gets the wiki's pages by their last change, newest first, and how many there are with the filter

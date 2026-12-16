@@ -38,7 +38,7 @@ var (
 		atom.Ul: true, atom.Ol: true, atom.Li: true, atom.Blockquote: true, atom.Br: true, atom.Hr: true,
 		atom.Table: true, atom.Thead: true, atom.Tbody: true, atom.Tr: true, atom.Th: true, atom.Td: true,
 		atom.Strong: true, atom.B: true, atom.Em: true, atom.I: true, atom.U: true, atom.S: true, atom.Del: true,
-		atom.Sub: true, atom.Sup: true, atom.Code: true,
+		atom.Sub: true, atom.Sup: true, atom.Code: true, atom.Details: true, atom.Summary: true,
 	}
 )
 
@@ -96,6 +96,12 @@ func convert(n *html.Node, links Links, depth int) []*html.Node {
 		return []*html.Node{callout(n, classes, children)}
 	case n.DataAtom == atom.Div && slices.Contains(classes, "expand-container"):
 		return []*html.Node{toggle(n, children)}
+	case n.DataAtom == atom.Aside || (n.DataAtom == atom.Figure && slices.Contains(classes, "callout")):
+		// Notion's callouts
+		quote := with(element(atom.Blockquote, html.Attribute{Key: "data-callout", Val: "note"}), children(n))
+		paragraphs(quote)
+		alone(quote)
+		return []*html.Node{quote}
 	case n.DataAtom == atom.Pre:
 		return []*html.Node{codeBlock(n)}
 	case n.DataAtom == atom.Img:
