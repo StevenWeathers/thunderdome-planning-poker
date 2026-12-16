@@ -16,6 +16,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/bustest"
 )
 
 func logger() *otelzap.Logger { return otelzap.New(zap.NewNop()) }
@@ -280,4 +281,22 @@ func TestRedisBusInACluster(t *testing.T) {
 	require.NoError(t, err)
 	unsubscribe()
 	assert.Len(t, b.rooms, 2)
+}
+
+func TestRedisBusMeetsTheContract(t *testing.T) {
+	for _, url := range servers(t) {
+		t.Run(url, func(t *testing.T) {
+			p := newProxy(t, strings.TrimPrefix(url, "redis://"))
+
+			bustest.Run(t, bustest.Harness{
+				New: func(t *testing.T) wshub.Bus {
+					b, err := New(context.Background(), Config{URL: p.url()}, logger())
+					require.NoError(t, err)
+
+					return b
+				},
+				Disrupt: func(*testing.T) { p.cut() },
+			})
+		})
+	}
 }

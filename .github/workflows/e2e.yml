@@ -206,3 +206,80 @@ jobs:
           name: playwright-report-verified-email
           path: e2e/playwright-report-verified-email/
           retention-days: 30
+
+  # Two instances on one database that share websocket rooms through a bus, once for each driver: people on different
+  # instances see each other, a user removed on one is disconnected on the other, and claims contend across them.
+  cluster:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        driver: [postgres, nats, redis]
+
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: "thunderdome"
+          POSTGRES_USER: "thor"
+          POSTGRES_PASSWORD: "odinson"
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      nats:
+        image: nats:2
+        ports:
+          - 4222:4222
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: ./.github/actions/setup-e2e
+
+      # one after the other, as each runs the migrations when it starts
+      - name: Run two instances of Thunderdome on the ${{ matrix.driver }} bus
+        run: |
+          for port in 8080 8081; do
+            PORT=$port "$RUNNER_TEMP/thunderdome-bin/thunderdome-planning-poker" serve &
+            for i in $(seq 1 60); do curl -sf "http://localhost:$port/readyz" > /dev/null && continue 2; sleep 1; done
+            echo "server on $port did not become ready" && exit 1
+          done
+        env:
+          DB_HOST: 127.0.0.1
+          APP_DOMAIN: ".127.0.0.1"
+          COOKIE_SECURE: "false"
+          SMTP_ENABLED: "false"
+          FEATURE_PROJECT: "true"
+          CONFIG_AES_HASHKEY: "e2e-only-aes-key-not-for-real-use"
+          WS_BUS_DRIVER: ${{ matrix.driver }}
+          WS_BUS_NATS_URLS: nats://127.0.0.1:4222
+          WS_BUS_REDIS_URL: redis://127.0.0.1:6379/0
+
+      - name: Run Playwright cluster tests
+        working-directory: ./e2e
+        run: npx playwright test -c playwright.cluster.config.ts
+        env:
+          DB_HOST: 127.0.0.1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: playwright-report-cluster-${{ matrix.driver }}
+          path: e2e/playwright-report-cluster/
+          retention-days: 30

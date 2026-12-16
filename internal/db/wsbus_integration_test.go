@@ -13,6 +13,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/bustest"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/pgbus"
 )
 
@@ -152,5 +153,25 @@ func TestPostgresWebsocketBus(t *testing.T) {
 
 		time.Sleep(300 * time.Millisecond)
 		assert.Equal(t, base, in.count())
+	})
+}
+
+func TestPostgresWebsocketBusMeetsTheContract(t *testing.T) {
+	d := testDB(t)
+
+	bustest.Run(t, bustest.Harness{
+		New: func(t *testing.T) wshub.Bus {
+			b, err := pgbus.New(context.Background(), dsnOf(d.Config), d.DB, d.Logger)
+			require.NoError(t, err)
+
+			return b
+		},
+		Disrupt: func(t *testing.T) {
+			var killed int
+			require.NoError(t, d.DB.QueryRow(`
+				SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
+				WHERE application_name = 'thunderdome_ws_bus' AND pid <> pg_backend_pid()`).Scan(&killed))
+			require.Positive(t, killed)
+		},
 	})
 }
