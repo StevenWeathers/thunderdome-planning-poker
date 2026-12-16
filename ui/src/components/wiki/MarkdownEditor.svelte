@@ -22,7 +22,7 @@
     /** builds a table of work items from choices: given the text of the one at the cursor, if any, and what to call with the text it is to have */
     onWorkItems?: (existing: string | null, apply: (text: string) => void) => void;
     /** the other pages, which one can be included */
-    pageLinks?: { id: string; title: string; url: string }[];
+    pageLinks?: { id: string; title: string; url: string; linkOnly?: boolean }[];
     /** the names of the wiki's labels, which a report of pages can be for */
     labelNames?: string[];
   }
@@ -369,7 +369,7 @@
     kind={blockDialog.kind}
     existing={blockDialog.existing?.token ?? null}
     labels={labelNames}
-    pages={pageLinks}
+    pages={pageLinks.filter(link => !link.linkOnly)}
     onApply={applyBlock}
     onClose={() => (blockDialog = null)}
   />

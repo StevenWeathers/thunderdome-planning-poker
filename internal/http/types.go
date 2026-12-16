@@ -236,6 +236,7 @@ type Service struct {
 	UserTitleDataSvc           UserTitleDataSvc
 	DirectoryDataSvc           DirectoryDataSvc
 	DigestDataSvc              DigestDataSvc
+	AgreementDataSvc           AgreementDataSvc
 	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
@@ -1541,6 +1542,16 @@ type CatalogDataSvc interface {
 	AddRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, userID string, viewer thunderdome.ItemViewer, kind string, targetID string) error
 	RemoveRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, kind string, targetID string) error
 	ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]*thunderdome.CatalogService, error)
+}
+
+// AgreementDataSvc represents the interface for the working agreements of teams
+type AgreementDataSvc interface {
+	AgreementGet(ctx context.Context, teamID string) (*thunderdome.TeamAgreement, error)
+	AgreementVersions(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.AgreementVersion, int, error)
+	AgreementSave(ctx context.Context, teamID string, userID string, in thunderdome.AgreementInput) (*thunderdome.TeamAgreement, error)
+	AgreementAcknowledge(ctx context.Context, teamID string, userID string, version int) error
+	AgreementSetSettings(ctx context.Context, teamID string, settings thunderdome.AgreementSettings) error
+	AgreementReview(ctx context.Context, teamID string, userID string) error
 }
 
 // AvailabilityDataSvc represents the interface for when people work, their time off and holidays

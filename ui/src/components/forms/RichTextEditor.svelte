@@ -65,7 +65,7 @@
     /** who can be mentioned by typing @ */
     people?: { id: string; name: string }[];
     /** what can be linked to by typing [[ */
-    pageLinks?: { id: string; title: string; url: string }[];
+    pageLinks?: { id: string; title: string; url: string; linkOnly?: boolean }[];
     /** grows with what is written instead of scrolling within itself, keeping the toolbar in view */
     fullPage?: boolean;
     /**
@@ -996,7 +996,7 @@
       kind={blockDialog.kind}
       existing={blockDialog.existing}
       labels={labelNames}
-      pages={pageLinks}
+      pages={pageLinks.filter(link => !link.linkOnly)}
       onApply={text => {
         if (isParagraphDialog(blockDialog!.kind)) {
           editor?.setParagraphBlock(paragraphPrefix(blockDialog!.kind as 'report' | 'include'), text);

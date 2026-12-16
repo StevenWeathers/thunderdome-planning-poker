@@ -75,4 +75,22 @@ describe('links between wiki pages', () => {
       expect(html.body.textContent).toBe('How we work see Release notes today');
     });
   });
+
+  it("links a team's wiki to its working agreement", async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByTestId('wiki-edit'));
+    await userEvent.click(page.getByRole('textbox', { name: 'Page content' }));
+    await userEvent.keyboard('{End} see [[[[working');
+    await expect
+      .element(page.getByRole('listbox', { name: 'Link to a page' }).getByRole('option'))
+      .toHaveTextContent('Working Agreement');
+    await userEvent.keyboard('{Enter}');
+    await userEvent.click(page.getByTestId('wiki-save'));
+
+    await vi.waitFor(() => {
+      const saved = xfetch.mock.calls.find(([, options]) => options?.method === 'PUT');
+      expect(saved?.[1].body.bodyHtml).toContain('href="/team/t/agreement"');
+    });
+  });
 });

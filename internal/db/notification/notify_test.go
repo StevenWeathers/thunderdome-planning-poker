@@ -41,7 +41,7 @@ func TestWithout(t *testing.T) {
 func TestAudienceOf(t *testing.T) {
 	for _, types := range [][]string{
 		thunderdome.RetroNotificationTypes, thunderdome.StoryboardNotificationTypes,
-		thunderdome.CheckinNotificationTypes, thunderdome.ItemNotificationTypes,
+		thunderdome.TeamNotificationTypes, thunderdome.ItemNotificationTypes,
 	} {
 		for _, notificationType := range types {
 			audience, err := audienceOf(notificationType)

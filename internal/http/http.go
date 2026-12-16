@@ -553,6 +553,20 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}/status", a.userOnly(a.teamUserOnly(a.handleParkingLotStatus(checkinSvc))))
 	router.Handle("DELETE "+prefix+"/api/teams/{teamId}/parking-lot/{itemId}", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleParkingLotDelete(checkinSvc)))))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/metrics", a.userOnly(a.teamUserOnly(a.handleTeamMetrics())))
+	// working agreements, which members write together and admins choose the review settings of
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		path := prefix + teamPath + "/agreement"
+		router.Handle("GET "+path, a.userOnly(a.teamUserOnly(a.handleGetTeamAgreement())))
+		router.Handle("PUT "+path, a.userOnly(a.teamUserOnly(a.handleTeamAgreementSave())))
+		router.Handle("GET "+path+"/versions", a.userOnly(a.teamUserOnly(a.handleGetTeamAgreementVersions())))
+		router.Handle("POST "+path+"/acknowledge", a.userOnly(a.teamUserOnly(a.handleTeamAgreementAcknowledge())))
+		router.Handle("POST "+path+"/review", a.userOnly(a.teamUserOnly(a.handleTeamAgreementReview())))
+		router.Handle("PUT "+path+"/settings", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleTeamAgreementSettings()))))
+	}
 	// admin
 	router.Handle("GET "+prefix+"/api/admin/stats", a.userOnly(a.adminOnly(a.handleAppStats())))
 	router.Handle("GET "+prefix+"/api/admin/admin-users", a.userOnly(a.adminOnly(a.handleListAdminUsers())))

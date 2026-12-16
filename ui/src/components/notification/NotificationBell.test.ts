@@ -353,6 +353,22 @@ describe('header notifications', () => {
     expect(page.getByRole('dialog').query()).toBeNull();
   });
 
+  it.each([
+    ['TEAM_AGREEMENT_ACKNOWLEDGE', /read and acknowledge your team's working agreement/, {}, '/team/t1/agreement'],
+    [
+      'TEAM_AGREEMENT_REVIEW_DUE',
+      /working agreement is due for review/,
+      { organizationId: 'o1', departmentId: 'd1' },
+      '/organization/o1/department/d1/team/t1/agreement',
+    ],
+  ])('leads to the working agreement of the team from %s', async (type, message, owner, href) => {
+    setup([{ ...invite, type, referenceId: 't1', data: { name: 'Apollo', teamId: 't1', ...owner } }]);
+    await expect.element(page.getByTestId('user-notifications-dot')).toBeInTheDocument();
+    await page.getByTestId('user-notifications').click();
+
+    await expect.element(page.getByRole('link', { name: message })).toHaveAttribute('href', href);
+  });
+
   it('ignores notification types it does not know', async () => {
     const { xfetch } = setup([{ ...invite, type: 'SOMETHING_ELSE' }]);
 

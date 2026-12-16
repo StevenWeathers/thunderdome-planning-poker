@@ -255,6 +255,9 @@
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId/users`, params => {
     showPage(() => import('./pages/team/TeamUsers.svelte'), params, 'team-users');
   });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/agreement`, params => {
+    showPage(() => import('./pages/team/TeamAgreement.svelte'), params, 'team-agreement');
+  });
   router.on(`${appRoutes.organization}/:organizationId/team/:teamId/checkin`, params => {
     showPage(() => import('./pages/team/TeamCheckin.svelte'), params, 'team-checkin');
   });
@@ -269,6 +272,9 @@
   });
   router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/users`, params => {
     showPage(() => import('./pages/team/TeamUsers.svelte'), params, 'team-users');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/agreement`, params => {
+    showPage(() => import('./pages/team/TeamAgreement.svelte'), params, 'team-agreement');
   });
   router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/checkin`, params => {
     showPage(() => import('./pages/team/TeamCheckin.svelte'), params, 'team-checkin');
@@ -316,6 +322,9 @@
       showPage(() => import('./pages/team/TeamAvailability.svelte'), params, 'team-availability');
     });
   }
+  router.on(`${appRoutes.team}/:teamId/agreement`, params => {
+    showPage(() => import('./pages/team/TeamAgreement.svelte'), params, 'team-agreement');
+  });
   router.on(`${appRoutes.team}/:teamId/checkin`, params => {
     showPage(() => import('./pages/team/TeamCheckin.svelte'), params, 'team-checkin');
   });

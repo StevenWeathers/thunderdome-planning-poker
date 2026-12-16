@@ -32,6 +32,8 @@
   import RetroFollowThrough from '../../components/retro/RetroFollowThrough.svelte';
   import type { RetroAction, RetroTrends } from '../../types/retro';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
+  import WorkingAgreementCard from '../../components/team/WorkingAgreementCard.svelte';
+  import { agreementLocation } from '../../components/team/agreement';
   import { severityClasses, severityLabel } from '../../components/checkin/parkingLotView';
   import type { ParkingLotSummary } from '../../types/parkinglot';
 
@@ -495,6 +497,11 @@
 
   {#if viewOnly}
     <ViewOnlyNotice />
+  {/if}
+
+  {#if teamRole !== '' || isAdmin}
+    {@const agreement = agreementLocation({ teamId, organizationId, departmentId })}
+    <WorkingAgreementCard {xfetch} api={agreement.api} path={agreement.path} canWrite={!viewOnly} />
   {/if}
 
   {#if FeatureRetro && retros.length}

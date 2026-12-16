@@ -13,6 +13,7 @@
     HeartPulse,
     BookOpen,
     CalendarDays,
+    Handshake,
     Settings,
   } from '@lucide/svelte';
 
@@ -68,6 +69,13 @@
             label: $LL.digest(),
             path: `${routePrefix}/digest`,
             icon: Newspaper,
+            enabled: true,
+          },
+          {
+            name: 'Agreement',
+            label: $LL.workingAgreement(),
+            path: `${routePrefix}/agreement`,
+            icon: Handshake,
             enabled: true,
           },
           {
