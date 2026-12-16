@@ -72,3 +72,42 @@ export type Timesheet = {
   members: TimesheetMember[];
   rows: TimesheetRow[];
 };
+
+/** how many work items were in each status category at the end of a day */
+export type FlowDay = {
+  /** YYYY-MM-DD */
+  date: string;
+  todo: number;
+  inProgress: number;
+  done: number;
+};
+
+export type CumulativeFlow = {
+  days: FlowDay[];
+};
+
+export type CreatedResolvedDay = {
+  /** YYYY-MM-DD */
+  date: string;
+  created: number;
+  resolved: number;
+};
+
+export type CreatedResolved = {
+  days: CreatedResolvedDay[];
+};
+
+export type ReleaseBurnupDay = {
+  /** YYYY-MM-DD */
+  date: string;
+  /** all the work in the release, null for days that haven't happened */
+  scope: Amount | null;
+  /** what of it is finished */
+  done: Amount | null;
+};
+
+export type ReleaseBurnup = {
+  /** YYYY-MM-DD, empty when the release has none */
+  targetDate: string;
+  days: ReleaseBurnupDay[];
+};

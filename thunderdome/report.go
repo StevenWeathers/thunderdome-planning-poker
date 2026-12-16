@@ -13,6 +13,8 @@ const (
 	CardAgeSlowPercent = 85
 	// CardAgeMinFinished is the fewest of them that can say what is slow
 	CardAgeMinFinished = 10
+	// ReleaseBurnupMaxDays is the most days a release burnup shows
+	ReleaseBurnupMaxDays = 366
 )
 
 // CycleTimePeriods are the numbers of days cycle time can look back over
@@ -71,4 +73,47 @@ type CardAges struct {
 	AgeDays map[string]float64 `json:"ageDays"`
 	// SlowAfterDays is the age past which an item is slow, nil until enough items have finished to say
 	SlowAfterDays *float64 `json:"slowAfterDays"`
+}
+
+// FlowDay is how many work items were in each status category at the end of a day
+type FlowDay struct {
+	// Date is YYYY-MM-DD in the viewer's time zone
+	Date       string `json:"date"`
+	ToDo       int    `json:"todo"`
+	InProgress int    `json:"inProgress"`
+	Done       int    `json:"done"`
+}
+
+// CumulativeFlow follows how the work of a project was spread over its statuses
+type CumulativeFlow struct {
+	Days []*FlowDay `json:"days"`
+}
+
+// CreatedResolvedDay is how many work items were created and how many were resolved on a day
+type CreatedResolvedDay struct {
+	// Date is YYYY-MM-DD in the viewer's time zone
+	Date     string `json:"date"`
+	Created  int    `json:"created"`
+	Resolved int    `json:"resolved"`
+}
+
+// CreatedResolved compares the work coming in to the work being finished
+type CreatedResolved struct {
+	Days []*CreatedResolvedDay `json:"days"`
+}
+
+// ReleaseBurnupDay is where a release stood at the end of a day
+type ReleaseBurnupDay struct {
+	// Date is YYYY-MM-DD in the viewer's time zone
+	Date string `json:"date"`
+	// Scope is all the work in the release and Done what of it is finished, nil for days that haven't happened
+	Scope *Amount `json:"scope"`
+	Done  *Amount `json:"done"`
+}
+
+// ReleaseBurnup follows the work of a release being finished against the work in it
+type ReleaseBurnup struct {
+	// TargetDate is YYYY-MM-DD, empty when the release has none
+	TargetDate string              `json:"targetDate"`
+	Days       []*ReleaseBurnupDay `json:"days"`
 }

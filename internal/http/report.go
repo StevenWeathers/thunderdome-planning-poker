@@ -221,3 +221,146 @@ func (s *Service) handleGetProjectTimesheet() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, timesheet, nil)
 	}
 }
+
+// reportPeriodAndType reads the days to look back over and the type to limit to, for the reports that follow the work
+func (s *Service) reportPeriodAndType(w http.ResponseWriter, r *http.Request) (days int, typeID string, ok bool) {
+	days, ok = s.queryNumber(w, r, "days", 90, func(value int) bool {
+		return slices.Contains(thunderdome.CycleTimePeriods, value)
+	})
+	if !ok {
+		return 0, "", false
+	}
+	typeID = r.URL.Query().Get("typeId")
+	if err := validate.Var(typeID, "omitempty,uuid"); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return 0, "", false
+	}
+
+	return days, typeID, true
+}
+
+// queryOffset reads the minutes the viewer's days are ahead of UTC
+func (s *Service) queryOffset(w http.ResponseWriter, r *http.Request) (int, bool) {
+	return s.queryNumber(w, r, "offset", 0, func(value int) bool {
+		return value >= -thunderdome.ReportMaxOffsetMinutes && value <= thunderdome.ReportMaxOffsetMinutes
+	})
+}
+
+// handleGetProjectCumulativeFlow follows how a project's work was spread over its statuses
+//
+//	@Summary		Get Project Cumulative Flow
+//	@Description	get how many work items were to do, in progress and done at the end of each of the last 30, 90 or 180
+//	@Description	days. Archived work and work closed without being delivered is not counted.
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
+//	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.CumulativeFlow}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/cumulative-flow [get]
+func (s *Service) handleGetProjectCumulativeFlow() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		days, typeID, ok := s.reportPeriodAndType(w, r)
+		if !ok {
+			return
+		}
+		offset, ok := s.queryOffset(w, r)
+		if !ok {
+			return
+		}
+
+		flow, err := s.WorkItemDataSvc.GetCumulativeFlow(r.Context(), ids[0], days, typeID, offset)
+		if err != nil {
+			s.workItemFailure(w, r, "get cumulative flow", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, flow, nil)
+	}
+}
+
+// handleGetProjectCreatedResolved compares the work created to the work resolved
+//
+//	@Summary		Get Project Created vs Resolved
+//	@Description	get how many work items were created, and how many were moved into a done status that delivers the
+//	@Description	work, on each of the last 30, 90 or 180 days
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			days		query		int		false	"how far back to look, 30, 90 (default) or 180"
+//	@Param			typeId		query		string	false	"only items of this type"
+//	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.CreatedResolved}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/created-resolved [get]
+func (s *Service) handleGetProjectCreatedResolved() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+		days, typeID, ok := s.reportPeriodAndType(w, r)
+		if !ok {
+			return
+		}
+		offset, ok := s.queryOffset(w, r)
+		if !ok {
+			return
+		}
+
+		report, err := s.WorkItemDataSvc.GetCreatedResolved(r.Context(), ids[0], days, typeID, offset)
+		if err != nil {
+			s.workItemFailure(w, r, "get created resolved", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, report, nil)
+	}
+}
+
+// handleGetProjectReleaseBurnup follows the work of a release being finished
+//
+//	@Summary		Get Release Burnup
+//	@Description	get the work in a release, and how much of it is finished, at the end of each day from when the release
+//	@Description	started until it was released or is due
+//	@Tags			report
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			releaseId	path		string	true	"the release ID"
+//	@Param			offset		query		int		false	"minutes the viewer's days are ahead of UTC"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ReleaseBurnup}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/releases/{releaseId}/burnup [get]
+func (s *Service) handleGetProjectReleaseBurnup() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "releaseId")
+		if !ok {
+			return
+		}
+		offset, ok := s.queryOffset(w, r)
+		if !ok {
+			return
+		}
+
+		report, err := s.WorkItemDataSvc.GetReleaseBurnup(r.Context(), ids[0], ids[1], offset)
+		if err != nil {
+			s.workItemFailure(w, r, "get release burnup", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, report, nil)
+	}
+}

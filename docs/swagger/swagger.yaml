@@ -3644,6 +3644,23 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.CreatedResolved:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/thunderdome.CreatedResolvedDay'
+        type: array
+    type: object
+  thunderdome.CreatedResolvedDay:
+    properties:
+      created:
+        type: integer
+      date:
+        description: Date is YYYY-MM-DD in the viewer's time zone
+        type: string
+      resolved:
+        type: integer
+    type: object
   thunderdome.Credential:
     properties:
       created_date:
@@ -3658,6 +3675,13 @@ definitions:
         type: string
       verified:
         type: boolean
+    type: object
+  thunderdome.CumulativeFlow:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/thunderdome.FlowDay'
+        type: array
     type: object
   thunderdome.CustomField:
     properties:
@@ -4158,6 +4182,18 @@ definitions:
         type: string
       url:
         type: string
+    type: object
+  thunderdome.FlowDay:
+    properties:
+      date:
+        description: Date is YYYY-MM-DD in the viewer's time zone
+        type: string
+      done:
+        type: integer
+      inProgress:
+        type: integer
+      todo:
+        type: integer
     type: object
   thunderdome.FoundItem:
     properties:
@@ -6343,6 +6379,29 @@ definitions:
         type: string
       updatedAt:
         type: string
+    type: object
+  thunderdome.ReleaseBurnup:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/thunderdome.ReleaseBurnupDay'
+        type: array
+      targetDate:
+        description: TargetDate is YYYY-MM-DD, empty when the release has none
+        type: string
+    type: object
+  thunderdome.ReleaseBurnupDay:
+    properties:
+      date:
+        description: Date is YYYY-MM-DD in the viewer's time zone
+        type: string
+      done:
+        $ref: '#/definitions/thunderdome.Amount'
+      scope:
+        allOf:
+        - $ref: '#/definitions/thunderdome.Amount'
+        description: Scope is all the work in the release and Done what of it is finished,
+          nil for days that haven't happened
     type: object
   thunderdome.Retro:
     properties:
@@ -38741,6 +38800,102 @@ paths:
       summary: Set Code Status Rules
       tags:
       - workItem
+  /projects/{projectId}/created-resolved:
+    get:
+      description: |-
+        get how many work items were created, and how many were moved into a done status that delivers the
+        work, on each of the last 30, 90 or 180 days
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: how far back to look, 30, 90 (default) or 180
+        in: query
+        name: days
+        type: integer
+      - description: only items of this type
+        in: query
+        name: typeId
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CreatedResolved'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Created vs Resolved
+      tags:
+      - report
+  /projects/{projectId}/cumulative-flow:
+    get:
+      description: |-
+        get how many work items were to do, in progress and done at the end of each of the last 30, 90 or 180
+        days. Archived work and work closed without being delivered is not counted.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: how far back to look, 30, 90 (default) or 180
+        in: query
+        name: days
+        type: integer
+      - description: only items of this type
+        in: query
+        name: typeId
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.CumulativeFlow'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Cumulative Flow
+      tags:
+      - report
   /projects/{projectId}/custom-fields:
     get:
       description: |-
@@ -44983,6 +45138,55 @@ paths:
       summary: Update Project Release
       tags:
       - release
+  /projects/{projectId}/releases/{releaseId}/burnup:
+    get:
+      description: |-
+        get the work in a release, and how much of it is finished, at the end of each day from when the release
+        started until it was released or is due
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release ID
+        in: path
+        name: releaseId
+        required: true
+        type: string
+      - description: minutes the viewer's days are ahead of UTC
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReleaseBurnup'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Release Burnup
+      tags:
+      - report
   /projects/{projectId}/releases/{releaseId}/release:
     post:
       description: |-

@@ -5,6 +5,9 @@
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import VelocityChart from '../../components/report/VelocityChart.svelte';
   import CycleTime from '../../components/report/CycleTime.svelte';
+  import CumulativeFlow from '../../components/report/CumulativeFlow.svelte';
+  import CreatedResolved from '../../components/report/CreatedResolved.svelte';
+  import ReleaseBurnup from '../../components/report/ReleaseBurnup.svelte';
   import Throughput from '../../components/report/Throughput.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { emptyLookups, loadProjectItemContext } from '../../components/workitem/projectItems';
@@ -17,7 +20,14 @@
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
   import type { ProjectMeta } from '../../types/project';
-  import type { CycleTimeItem, ReportUnit, SprintVelocity } from '../../types/report';
+  import type { Release } from '../../types/release';
+  import type {
+    CreatedResolved as CreatedResolvedReport,
+    CumulativeFlow as CumulativeFlowReport,
+    CycleTimeItem,
+    ReportUnit,
+    SprintVelocity,
+  } from '../../types/report';
   import type { Sprint } from '../../types/sprint';
   import type { ItemLookups } from '../../types/workitem';
 
@@ -42,6 +52,11 @@
   let finished = $state<CycleTimeItem[]>([]);
   // the period of those, which lags behind the one chosen while loading
   let shownDays = $state(90);
+  // how the work was spread over statuses and how much came in against went out, over the period chosen
+  let flow = $state<CumulativeFlowReport | null>(null);
+  let createdResolved = $state<CreatedResolvedReport | null>(null);
+  let releases = $state<Release[]>([]);
+  let releaseId = $state('');
   let sprintId = $state('');
   let unit = $state<ReportUnit>('points');
   let days = $state(90);
@@ -51,6 +66,7 @@
   // only a started sprint has anything to follow, the running one first
   const started = $derived(sprints.filter(sprint => sprint.state !== 'planned'));
   const sprint = $derived(started.find(entry => entry.id === sprintId));
+  const release = $derived(releases.find(entry => entry.id === releaseId));
 
   // a slower, older response must not replace a newer one
   let request = 0;
@@ -61,6 +77,25 @@
     const query = new URLSearchParams({ days: String(period) });
     if (typeId) {
       query.set('typeId', typeId);
+    }
+    // these count days, which are the viewer's own
+    const dayQuery = new URLSearchParams(query);
+    dayQuery.set('offset', String(-new Date().getTimezoneOffset()));
+
+    for (const [path, apply] of [
+      ['cumulative-flow', (data: CumulativeFlowReport) => (flow = data)],
+      ['created-resolved', (data: CreatedResolvedReport) => (createdResolved = data)],
+    ] as const) {
+      xfetch(`${projectPrefix}/${path}?${dayQuery}`)
+        .then(res => res.json())
+        .then(result => {
+          if (current === request) {
+            (apply as (data: unknown) => void)(result.data);
+          }
+        })
+        .catch(() => {
+          notifications.danger($LL.reportError());
+        });
     }
 
     xfetch(`${projectPrefix}/cycle-time?${query}`)
@@ -103,6 +138,9 @@
           // a team without sprints is less likely to estimate, and would see nothing in points
           unit = 'items';
         }
+        // upcoming ones first, as the list has them, the one next due being the one most followed
+        releases = (await xfetch(`${projectPrefix}/releases`).then(res => res.json())).data;
+        releaseId = releases[0]?.id ?? '';
         ready = true;
         getCycleTime();
       })
@@ -162,7 +200,7 @@
         </section>
       {/if}
 
-      <!-- these filter both of the reports below -->
+      <!-- these filter the reports below, other than the release burnup -->
       <div class="mb-3 flex flex-wrap justify-end gap-3">
         <div>
           <SelectInput value={String(days)} aria-label={$LL.reportPeriod()} onchange={handlePeriod}>
@@ -189,6 +227,44 @@
       <section class={sectionClass} aria-labelledby="report-cycle" data-testid="report-cycle">
         <h2 id="report-cycle" class="mb-3 {headingClass}">{$LL.reportCycleTime()}</h2>
         <CycleTime items={finished} days={shownDays} {projectId} />
+      </section>
+
+      <section class={sectionClass} aria-labelledby="report-flow" data-testid="report-flow">
+        <h2 id="report-flow" class="mb-3 {headingClass}">{$LL.reportCumulativeFlow()}</h2>
+        {#if flow}
+          <CumulativeFlow days={flow.days} />
+        {:else}
+          <div class="min-h-40"></div>
+        {/if}
+      </section>
+
+      <section class={sectionClass} aria-labelledby="report-created" data-testid="report-created">
+        <h2 id="report-created" class="mb-3 {headingClass}">{$LL.reportCreatedResolved()}</h2>
+        {#if createdResolved}
+          <CreatedResolved days={createdResolved.days} />
+        {:else}
+          <div class="min-h-40"></div>
+        {/if}
+      </section>
+
+      <section class={sectionClass} aria-labelledby="report-burnup" data-testid="report-burnup">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="report-burnup" class={headingClass}>{$LL.reportReleaseBurnup()}</h2>
+          {#if releases.length}
+            <div class="min-w-48">
+              <SelectInput bind:value={releaseId} aria-label={$LL.workItemRelease()}>
+                {#each releases as entry (entry.id)}
+                  <option value={entry.id}>{entry.name}</option>
+                {/each}
+              </SelectInput>
+            </div>
+          {/if}
+        </div>
+        {#if release}
+          <ReleaseBurnup {xfetch} {notifications} {projectPrefix} releaseId={release.id} releaseName={release.name} {unit} />
+        {:else}
+          <p class="py-4 text-gray-600 dark:text-gray-400">{$LL.reportNoReleases()}</p>
+        {/if}
       </section>
     {/if}
   </div>

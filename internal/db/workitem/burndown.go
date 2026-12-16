@@ -11,11 +11,12 @@ import (
 
 // replayState is what about a work item decides how it counts toward a sprint
 type replayState struct {
-	sprintID string
-	category string
-	parentID string
-	points   *float64
-	archived bool
+	sprintID  string
+	releaseID string
+	category  string
+	parentID  string
+	points    *float64
+	archived  bool
 	// dropped is set while it is closed without being delivered, which takes it out of the sprint's work
 	dropped bool
 }
@@ -78,6 +79,8 @@ func (item replayItem) stateAt(moment time.Time) (replayState, bool) {
 		switch change.field {
 		case thunderdome.ItemHistorySprint:
 			state.sprintID = firstValue(change.from).ID
+		case thunderdome.ItemHistoryRelease:
+			state.releaseID = firstValue(change.from).ID
 		case thunderdome.ItemHistoryStatus:
 			state.category = firstValue(change.from).Category
 			state.dropped = change.fromDropped
@@ -98,13 +101,19 @@ func (item replayItem) stateAt(moment time.Time) (replayState, bool) {
 // sprintWorkAt adds up a sprint as it was at a moment, counting points the way sprintMembers does: an item's own are
 // skipped when items under it in the sprint have some. Dropped work is no longer part of it, rather than burned down.
 func sprintWorkAt(items map[string]replayItem, sprintID string, moment time.Time) (total, remaining thunderdome.Amount) {
+	return workAt(items, func(state replayState) bool { return state.sprintID == sprintID }, moment)
+}
+
+// workAt adds up the work of those in a group, as it was at a moment. Archived and dropped work isn't part of it.
+func workAt(items map[string]replayItem, inGroup func(replayState) bool, moment time.Time,
+) (total, remaining thunderdome.Amount) {
 	states := make(map[string]replayState, len(items))
 	for id, item := range items {
 		if state, existed := item.stateAt(moment); existed {
 			states[id] = state
 		}
 	}
-	member := func(state replayState) bool { return state.sprintID == sprintID && !state.archived && !state.dropped }
+	member := func(state replayState) bool { return inGroup(state) && !state.archived && !state.dropped }
 
 	covered := make(map[string]bool)
 	for _, state := range states {

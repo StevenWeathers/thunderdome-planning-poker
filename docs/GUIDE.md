@@ -2505,11 +2505,20 @@ the top. Each chart's figures are also listed under **Show figures**.
 - **Throughput** shows how much was delivered each week over the last 30, 90 or 180 days, with the average a week.
   Its first and last weeks are usually only partly in the period. In points, an item's own are skipped when delivered
   work under it has some, so nothing counts twice. The period and type chosen apply to cycle and lead time too.
-- A project that has never started a sprint shows only throughput and cycle and lead time, counting items to begin
+- A project that has never started a sprint shows no burndown or velocity, and counts items to begin
   with.
 - **Cycle and lead time** cover the items that were delivered and finished in the last 30, 90 or 180 days. Cycle time
   runs from the first move into **In progress** to **Done**, lead time from creation. Items never in progress only
   have a lead time. An item reopened and finished again counts from its last finish. Times are in calendar days.
+- **Cumulative flow** stacks how many items were to do, in progress and done at the end of each day of the last 30, 90
+  or 180 days, from their history. A band that widens over time is work piling up in that status. Archived work and
+  work closed without being delivered is not counted. It counts items, whatever the switch says.
+- **Created vs. resolved** compares the items created with those moved into a done status that delivers the work, as
+  running totals over the same period, with the net change. An item reopened and finished again counts again. It
+  counts items too. The period and type chosen apply to it and to cumulative flow.
+- **Release burnup** follows one release chosen from the list, from its start date, or creation, until it was released
+  or is due, up to 366 days: the work in the release, so that added work shows, and how much of it is done, with the
+  target date marked. Work closed without being delivered leaves the scope. It follows the points or items switch.
 - Items deleted since drop out of the reports, and items finished before history was kept are left out.
 
 ### Releases
