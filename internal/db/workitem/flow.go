@@ -30,7 +30,7 @@ func lastMoment(day time.Time, now time.Time) time.Time {
 // flowDays is the days a period of days ends the day of now with, oldest first
 func flowDays(days int, now time.Time, zone *time.Location) []time.Time {
 	today := dayStart(now, zone)
-	result := make([]time.Time, 0, days)
+	result := make([]time.Time, 0)
 	for back := days - 1; back >= 0; back-- {
 		result = append(result, today.AddDate(0, 0, -back))
 	}
