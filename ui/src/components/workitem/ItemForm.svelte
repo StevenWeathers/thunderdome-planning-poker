@@ -236,7 +236,7 @@
 
   const errors: Record<string, () => string> = {
     ITEM_DATES_INVALID: () => $LL.workItemDatesInvalid(),
-    ITEM_LINK_INVALID: () => $LL.workItemLinkInvalid(),
+    ITEM_LINK_INVALID: () => $LL.workItemLinkUrlInvalid(),
     ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
     ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
     ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),

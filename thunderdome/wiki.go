@@ -156,6 +156,8 @@ type WikiPage struct {
 	Verification WikiVerification `json:"verification"`
 	// Decision is set when the page is a decision record
 	Decision *WikiDecision `json:"decision"`
+	// Runbook is set when the page is a runbook
+	Runbook *WikiRunbook `json:"runbook"`
 }
 
 // WikiPageLink names a page to link to

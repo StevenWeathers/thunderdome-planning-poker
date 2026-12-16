@@ -211,6 +211,10 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiVerifyInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiVerifyNeedsApproval):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiVerifyNeedsApproval.Error()))
+	case errors.Is(err, thunderdome.ErrWikiRunbookInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiRunbookInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiRunbookLimitReached):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiRunbookLimitReached.Error()))
 	case errors.Is(err, thunderdome.ErrWikiDecisionInvalid):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiDecisionInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiDecisionNeedsApproval):
@@ -1603,6 +1607,11 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+verification+"/settings", admin(s.handleWikiVerifySettingsUpdate(pathName)))
 	router.Handle("GET "+verification+"/report", member(s.handleGetWikiVerifyReport(pathName)))
 	router.Handle("GET "+path+"/links/broken", member(s.handleGetWikiBrokenLinks(pathName)))
+	runbooks := path + "/runbooks"
+	router.Handle("GET "+runbooks, member(s.handleGetWikiRunbooks(pathName)))
+	router.Handle("GET "+runbooks+"/services", member(s.handleGetWikiRunbookServices(pathName)))
+	router.Handle("PUT "+pages+"/{pageId}/runbook", member(s.handleWikiRunbookSet(pathName)))
+	router.Handle("DELETE "+pages+"/{pageId}/runbook", member(s.handleWikiRunbookRemove(pathName)))
 	decisions := path + "/decisions"
 	router.Handle("GET "+decisions, member(s.handleGetWikiDecisions(pathName)))
 	router.Handle("PUT "+pages+"/{pageId}/decision", member(s.handleWikiDecisionSet(pathName)))

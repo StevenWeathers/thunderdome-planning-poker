@@ -161,6 +161,7 @@
         kind="wiki-pages"
         heading={$LL.serviceRunbooks()}
         related={service.wikiPages}
+        runbooks={service.runbooks}
         {canManage}
         changed={load}
       />

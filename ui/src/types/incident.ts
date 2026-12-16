@@ -10,6 +10,21 @@ export type IncidentService = {
   lifecycle: string;
 };
 
+/** a runbook, a wiki page, that was used or can be used to respond to an incident */
+export type IncidentRunbook = {
+  id: string;
+  title: string;
+  /** the worst incident it is for, empty for any */
+  severity: IncidentSeverity | '';
+  /** the day it was last followed through, as YYYY-MM-DD, empty for never */
+  lastTestedOn: string;
+  verification: 'unverified' | 'verified' | 'expiring' | 'expired';
+  /** the path its wiki is at, such as /team/{id} or /projects/{id} */
+  wikiOwner: string;
+  /** whether it is for a service the incident affects */
+  forServices: boolean;
+};
+
 export type Incident = {
   itemId: string;
   severity: IncidentSeverity;
@@ -17,6 +32,8 @@ export type Incident = {
   detectedAt: string;
   /** empty while the incident is open */
   resolvedAt: string | null;
+  /** the runbooks used to respond to it, those the reader can open */
+  runbooks: IncidentRunbook[];
   leadId: string | null;
   leadName: string;
   services: IncidentService[];

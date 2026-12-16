@@ -79,6 +79,8 @@ const appRoutes = {
   invite: `${PathPrefix}/invite`,
   sharedRoadmap: `${PathPrefix}/shared/roadmaps`,
   sharedWikiPage: `${PathPrefix}/shared/wiki`,
+  feedbackPortal: `${PathPrefix}/feedback`,
+  feedbackUnsubscribe: `${PathPrefix}/feedback/unsubscribe`,
   projects: `${PathPrefix}/projects`,
 };
 

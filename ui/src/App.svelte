@@ -593,6 +593,18 @@
     router.on(`${appRoutes.sharedRoadmap}/:token`, params => {
       showPage(() => import('./pages/roadmap/SharedRoadmap.svelte'), params, 'shared-roadmap');
     });
+    // the public feedback portal of a project, and the link in its emails that stops them
+    if (AppConfig.FeatureFeedbackPortal) {
+      router.on(`${appRoutes.feedbackUnsubscribe}/:token`, params => {
+        showPage(() => import('./pages/feedback/FeedbackUnsubscribe.svelte'), params, 'feedback-unsubscribe');
+      });
+      router.on(`${appRoutes.feedbackPortal}/:slug`, params => {
+        showPage(() => import('./pages/feedback/FeedbackPortal.svelte'), params, 'feedback-portal');
+      });
+      router.on(`${appRoutes.projects}/:projectId/feedback`, params => {
+        showPage(() => import('./pages/project/ProjectFeedback.svelte'), params, 'project-feedback');
+      });
+    }
     // roadmaps of a project, a team (on each of its paths), a department and an organization, the list and one roadmap
     for (const owner of [
       `${appRoutes.projects}/:projectId`,

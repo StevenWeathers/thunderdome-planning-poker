@@ -594,6 +594,21 @@ definitions:
     - scaleType
     - values
     type: object
+  http.feedbackMergeRequestBody:
+    properties:
+      intoId:
+        type: string
+    required:
+    - intoId
+    type: object
+  http.feedbackUnsubscribeRequestBody:
+    properties:
+      token:
+        maxLength: 64
+        type: string
+    required:
+    - token
+    type: object
   http.forgotPasswordRequestBody:
     properties:
       email:
@@ -763,6 +778,12 @@ definitions:
         type: string
       resolvedAt:
         type: string
+      runbookIds:
+        description: RunbookIDs are the wiki pages of the runbooks that were used,
+          which replace those listed
+        items:
+          type: string
+        type: array
       serviceIds:
         items:
           type: string
@@ -3397,6 +3418,26 @@ definitions:
     required:
     - title
     type: object
+  http.wikiRunbookRequestBody:
+    properties:
+      lastTestedOn:
+        description: LastTestedOn is the day it was last followed through, as YYYY-MM-DD,
+          empty for never
+        maxLength: 10
+        type: string
+      serviceIds:
+        description: ServiceIDs are the services of the catalog it is for, which replace
+          those it is for when sent
+        items:
+          type: string
+        maxItems: 20
+        type: array
+      severity:
+        description: Severity is the worst incident it is for, sev1 to sev4, empty
+          for any
+        maxLength: 4
+        type: string
+    type: object
   http.wikiShareRequestBody:
     properties:
       subpages:
@@ -3868,6 +3909,28 @@ definitions:
           or projects/{id}
         type: string
     type: object
+  thunderdome.CatalogRunbook:
+    properties:
+      id:
+        type: string
+      lastTestedOn:
+        description: LastTestedOn is the day it was last followed through, as YYYY-MM-DD,
+          empty for never
+        type: string
+      severity:
+        description: Severity is the worst incident it is for, empty for any
+        type: string
+      title:
+        type: string
+      verification:
+        description: Verification is unverified, verified, expiring or expired, as
+          the page's is
+        type: string
+      wikiOwner:
+        description: WikiOwner is the path the page's wiki is at, such as /team/{id}
+          or /projects/{id}
+        type: string
+    type: object
   thunderdome.CatalogService:
     properties:
       createdAt:
@@ -3955,6 +4018,12 @@ definitions:
       releases:
         items:
           $ref: '#/definitions/thunderdome.CatalogRelated'
+        type: array
+      runbooks:
+        description: Runbooks are the linked wiki pages that are runbooks, which WikiPages
+          lists too
+        items:
+          $ref: '#/definitions/thunderdome.CatalogRunbook'
         type: array
       teamId:
         description: the owner of the entry, only the one it has is set. A department's
@@ -4673,6 +4742,222 @@ definitions:
       url:
         type: string
     type: object
+  thunderdome.FeedbackCategory:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      position:
+        type: integer
+    type: object
+  thunderdome.FeedbackCategoryInput:
+    properties:
+      name:
+        type: string
+    required:
+    - name
+    type: object
+  thunderdome.FeedbackItemSummary:
+    properties:
+      posts:
+        type: integer
+      requesters:
+        type: integer
+      votes:
+        type: integer
+    type: object
+  thunderdome.FeedbackLink:
+    properties:
+      itemId:
+        type: string
+      itemKey:
+        type: string
+      itemTitle:
+        type: string
+      releaseId:
+        type: string
+      releaseName:
+        type: string
+    type: object
+  thunderdome.FeedbackLinkInput:
+    properties:
+      itemId:
+        type: string
+      releaseId:
+        type: string
+    type: object
+  thunderdome.FeedbackPortal:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackCategory'
+        type: array
+      description:
+        type: string
+      enabled:
+        type: boolean
+      moderate:
+        description: Moderate holds new posts until a moderator approves them
+        type: boolean
+      projectId:
+        type: string
+      slug:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPortalInput:
+    properties:
+      description:
+        type: string
+      enabled:
+        type: boolean
+      moderate:
+        type: boolean
+      slug:
+        description: Slug is the public address, made up when it is left empty
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPost:
+    properties:
+      authorEmail:
+        type: string
+      authorName:
+        type: string
+      body:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      link:
+        $ref: '#/definitions/thunderdome.FeedbackLink'
+      mergedIntoId:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      subscribers:
+        type: integer
+      title:
+        type: string
+      voteCount:
+        type: integer
+    type: object
+  thunderdome.FeedbackPostInput:
+    properties:
+      authorEmail:
+        type: string
+      authorName:
+        description: |-
+          AuthorName and AuthorEmail are optional. The address is for being told what happens to the post, and is never
+          shown.
+        type: string
+      body:
+        type: string
+      categoryId:
+        type: string
+      title:
+        type: string
+      voterId:
+        description: VoterID is the ID the browser made for itself, which counts the
+          author's own vote when they have no account
+        type: string
+      website:
+        description: Website is a field people don't see. Whoever fills it in is a
+          program.
+        type: string
+    type: object
+  thunderdome.FeedbackPostPatch:
+    properties:
+      body:
+        type: string
+      categoryId:
+        type: string
+      state:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPublicPage:
+    properties:
+      posts:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+        type: array
+      total:
+        type: integer
+    type: object
+  thunderdome.FeedbackPublicPortal:
+    properties:
+      categories:
+        items:
+          $ref: '#/definitions/thunderdome.FeedbackCategory'
+        type: array
+      description:
+        type: string
+      moderated:
+        type: boolean
+      projectName:
+        type: string
+      slug:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.FeedbackPublicPost:
+    properties:
+      authorName:
+        type: string
+      body:
+        type: string
+      categoryId:
+        type: string
+      categoryName:
+        type: string
+      closed:
+        type: boolean
+      createdAt:
+        type: string
+      id:
+        type: string
+      status:
+        type: string
+      title:
+        type: string
+      voteCount:
+        type: integer
+      voted:
+        type: boolean
+    type: object
+  thunderdome.FeedbackSubmission:
+    properties:
+      pending:
+        type: boolean
+      post:
+        $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+    type: object
+  thunderdome.FeedbackVoteInput:
+    properties:
+      email:
+        type: string
+      voterId:
+        type: string
+      website:
+        description: Website is a field people don't see. Whoever fills it in is a
+          program.
+        type: string
+    type: object
   thunderdome.FlowDay:
     properties:
       date:
@@ -5169,6 +5454,12 @@ definitions:
         description: ResolvedAt is empty while the incident is open. It is set when
           the item moves to a status that is done.
         type: string
+      runbooks:
+        description: Runbooks are the runbooks used to respond to the incident, those
+          the viewer can read
+        items:
+          $ref: '#/definitions/thunderdome.IncidentRunbook'
+        type: array
       services:
         description: Services are the services of the catalog the incident affects
         items:
@@ -5283,6 +5574,33 @@ definitions:
         description: MeanTimeToResolveSeconds is nil when none of them is resolved
         type: integer
       severity:
+        type: string
+    type: object
+  thunderdome.IncidentRunbook:
+    properties:
+      forServices:
+        description: ForServices is whether it is for a service the incident affects,
+          which is how the runbooks offered are ordered
+        type: boolean
+      id:
+        type: string
+      lastTestedOn:
+        description: LastTestedOn is the day it was last followed through, as YYYY-MM-DD,
+          empty for never
+        type: string
+      severity:
+        description: Severity is the worst incident the runbook is for, empty for
+          any
+        type: string
+      title:
+        type: string
+      verification:
+        description: Verification is unverified, verified, expiring or expired, as
+          the page's is, which says whether to trust it
+        type: string
+      wikiOwner:
+        description: WikiOwner is the address the page's wiki is at, such as /projects/{id}
+          or /team/{id}
         type: string
     type: object
   thunderdome.IncidentService:
@@ -10602,6 +10920,10 @@ definitions:
         description: ReviewOverdue is whether the date the page is to be reviewed
           by has passed
         type: boolean
+      runbook:
+        allOf:
+        - $ref: '#/definitions/thunderdome.WikiRunbook'
+        description: Runbook is set when the page is a runbook
       shared:
         description: Shared is whether the page has a public link, which whoever writes
           it needs to know
@@ -10945,6 +11267,90 @@ definitions:
         type: string
     required:
     - userId
+    type: object
+  thunderdome.WikiRunbook:
+    properties:
+      incidents:
+        description: Incidents are those that used it, the latest first, of the projects
+          the reader can open
+        items:
+          $ref: '#/definitions/thunderdome.WikiRunbookIncident'
+        type: array
+      lastTestedOn:
+        description: LastTestedOn is the day someone last followed it through, as
+          YYYY-MM-DD, empty for never
+        type: string
+      services:
+        description: Services are the services of the catalog it is for, those the
+          reader can see
+        items:
+          $ref: '#/definitions/thunderdome.WikiRunbookService'
+        type: array
+      severity:
+        description: Severity is the worst incident it is meant for, sev1 to sev4,
+          or empty for any
+        type: string
+    type: object
+  thunderdome.WikiRunbookIncident:
+    properties:
+      itemId:
+        type: string
+      key:
+        type: string
+      projectId:
+        type: string
+      severity:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.WikiRunbookRow:
+    properties:
+      icon:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      lastTestedOn:
+        description: LastTestedOn is YYYY-MM-DD, empty for never
+        type: string
+      ownerName:
+        description: OwnerName is empty when the page's owner has no account
+        type: string
+      pageId:
+        type: string
+      services:
+        items:
+          $ref: '#/definitions/thunderdome.WikiRunbookService'
+        type: array
+      severity:
+        description: Severity is empty for a runbook that is for any
+        type: string
+      testedDays:
+        description: TestedDays is how many days ago it was tested, -1 for never
+        type: integer
+      title:
+        type: string
+      verification:
+        description: Verification is unverified, verified, expiring or expired, as
+          the page's is
+        type: string
+      verifiedUntil:
+        type: string
+    type: object
+  thunderdome.WikiRunbookService:
+    properties:
+      id:
+        type: string
+      lifecycle:
+        type: string
+      name:
+        type: string
+      path:
+        description: Path is the address of the service in the app, which depends
+          on whose catalog it is in
+        type: string
     type: object
   thunderdome.WikiSearchResult:
     properties:
@@ -25043,6 +25449,122 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/runbook:
+    delete:
+      description: |-
+        makes a runbook a plain page again. The services it was linked to stay linked, as any page's are. Viewers
+        can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Runbook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a runbook, or changes the runbook it is: the worst severity of incident it is for, the day
+        it was last tested and the services of the catalog it is for, which are those the wiki's owner has, or for
+        a project's wiki those the project is linked to. The services show the runbook on their side. When the
+        service IDs are left out the services stay as they are. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the runbook
+        in: body
+        name: runbook
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiRunbookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRunbook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Runbook
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/transfer:
     post:
       consumes:
@@ -26199,6 +26721,111 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/runbooks:
+    get:
+      description: |-
+        lists the wiki's runbooks, those not tested the longest first, each with its severity, the day it was last
+        tested, whether its page is verified, its owner, labels and the services of the catalog it is for. Only the
+        pages the reader can open are listed. Asking for those not tested in a number of days is the report of
+        untested runbooks, which includes those never tested.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: only runbooks for this service ID, or none for those that are
+          for no service
+        in: query
+        name: service
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      - description: 'only runbooks of this severity: sev1, sev2, sev3 or sev4'
+        in: query
+        name: severity
+        type: string
+      - description: only runbooks not tested in this many days, or never, up to 3650
+        in: query
+        name: untestedDays
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbooks
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/runbooks/services:
+    get:
+      description: |-
+        lists the services of the catalog that runbooks of the wiki can be for, which the reader can see: those of
+        the wiki's team, department or organization, or for a project's wiki those the project is linked to.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookService'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbook Services
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/search:
@@ -29558,6 +30185,114 @@ paths:
       summary: Set Wiki Page Review Date
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/runbook:
+    delete:
+      description: |-
+        makes a runbook a plain page again. The services it was linked to stay linked, as any page's are. Viewers
+        can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Runbook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a runbook, or changes the runbook it is: the worst severity of incident it is for, the day
+        it was last tested and the services of the catalog it is for, which are those the wiki's owner has, or for
+        a project's wiki those the project is linked to. The services show the runbook on their side. When the
+        service IDs are left out the services stay as they are. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the runbook
+        in: body
+        name: runbook
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiRunbookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRunbook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Runbook
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/share:
     delete:
       description: takes a page's public link away, so that it no longer works. Admins
@@ -30774,6 +31509,103 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/runbooks:
+    get:
+      description: |-
+        lists the wiki's runbooks, those not tested the longest first, each with its severity, the day it was last
+        tested, whether its page is verified, its owner, labels and the services of the catalog it is for. Only the
+        pages the reader can open are listed. Asking for those not tested in a number of days is the report of
+        untested runbooks, which includes those never tested.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: only runbooks for this service ID, or none for those that are
+          for no service
+        in: query
+        name: service
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      - description: 'only runbooks of this severity: sev1, sev2, sev3 or sev4'
+        in: query
+        name: severity
+        type: string
+      - description: only runbooks not tested in this many days, or never, up to 3650
+        in: query
+        name: untestedDays
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbooks
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/runbooks/services:
+    get:
+      description: |-
+        lists the services of the catalog that runbooks of the wiki can be for, which the reader can see: those of
+        the wiki's team, department or organization, or for a project's wiki those the project is linked to.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookService'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbook Services
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/search:
@@ -41838,6 +42670,114 @@ paths:
       summary: Move Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/runbook:
+    delete:
+      description: |-
+        makes a runbook a plain page again. The services it was linked to stay linked, as any page's are. Viewers
+        can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Runbook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a runbook, or changes the runbook it is: the worst severity of incident it is for, the day
+        it was last tested and the services of the catalog it is for, which are those the wiki's owner has, or for
+        a project's wiki those the project is linked to. The services show the runbook on their side. When the
+        service IDs are left out the services stay as they are. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the runbook
+        in: body
+        name: runbook
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiRunbookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRunbook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Runbook
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/transfer:
     post:
       consumes:
@@ -42918,6 +43858,103 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/runbooks:
+    get:
+      description: |-
+        lists the wiki's runbooks, those not tested the longest first, each with its severity, the day it was last
+        tested, whether its page is verified, its owner, labels and the services of the catalog it is for. Only the
+        pages the reader can open are listed. Asking for those not tested in a number of days is the report of
+        untested runbooks, which includes those never tested.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: only runbooks for this service ID, or none for those that are
+          for no service
+        in: query
+        name: service
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      - description: 'only runbooks of this severity: sev1, sev2, sev3 or sev4'
+        in: query
+        name: severity
+        type: string
+      - description: only runbooks not tested in this many days, or never, up to 3650
+        in: query
+        name: untestedDays
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbooks
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/runbooks/services:
+    get:
+      description: |-
+        lists the services of the catalog that runbooks of the wiki can be for, which the reader can see: those of
+        the wiki's team, department or organization, or for a project's wiki those the project is linked to.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookService'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbook Services
       tags:
       - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/search:
@@ -46173,6 +47210,106 @@ paths:
       summary: Set Wiki Page Review Date
       tags:
       - wiki
+  /organizations/{orgId}/wiki/pages/{pageId}/runbook:
+    delete:
+      description: |-
+        makes a runbook a plain page again. The services it was linked to stay linked, as any page's are. Viewers
+        can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Runbook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a runbook, or changes the runbook it is: the worst severity of incident it is for, the day
+        it was last tested and the services of the catalog it is for, which are those the wiki's owner has, or for
+        a project's wiki those the project is linked to. The services show the runbook on their side. When the
+        service IDs are left out the services stay as they are. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the runbook
+        in: body
+        name: runbook
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiRunbookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRunbook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Runbook
+      tags:
+      - wiki
   /organizations/{orgId}/wiki/pages/{pageId}/share:
     delete:
       description: takes a page's public link away, so that it no longer works. Admins
@@ -47301,6 +48438,95 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/runbooks:
+    get:
+      description: |-
+        lists the wiki's runbooks, those not tested the longest first, each with its severity, the day it was last
+        tested, whether its page is verified, its owner, labels and the services of the catalog it is for. Only the
+        pages the reader can open are listed. Asking for those not tested in a number of days is the report of
+        untested runbooks, which includes those never tested.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: only runbooks for this service ID, or none for those that are
+          for no service
+        in: query
+        name: service
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      - description: 'only runbooks of this severity: sev1, sev2, sev3 or sev4'
+        in: query
+        name: severity
+        type: string
+      - description: only runbooks not tested in this many days, or never, up to 3650
+        in: query
+        name: untestedDays
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbooks
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/runbooks/services:
+    get:
+      description: |-
+        lists the services of the catalog that runbooks of the wiki can be for, which the reader can see: those of
+        the wiki's team, department or organization, or for a project's wiki those the project is linked to.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookService'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbook Services
       tags:
       - wiki
   /organizations/{orgId}/wiki/search:
@@ -49840,6 +51066,513 @@ paths:
       summary: Set Project Features
       tags:
       - project
+  /projects/{projectId}/feedback/categories:
+    post:
+      consumes:
+      - application/json
+      description: adds a category people sort their posts into. A portal has at most
+        20. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackCategoryInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackCategory'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Feedback Category
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/categories/{categoryId}:
+    delete:
+      description: removes a category of the portal, leaving its posts without one.
+        Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Feedback Category
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: renames a category of the portal. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the category ID
+        in: path
+        name: categoryId
+        required: true
+        type: string
+      - description: the category
+        in: body
+        name: category
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackCategoryInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackCategory'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Feedback Category
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/portal:
+    get:
+      description: gets whether the project's public feedback portal is on, its address,
+        text and categories. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPortal'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Feedback Portal Settings
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: |-
+        turns the project's public feedback portal on or off and sets its address, text and whether new posts
+        wait for approval. It is off until turned on, and the project must be subscribed when subscriptions are
+        on. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the portal
+        in: body
+        name: portal
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackPortalInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPortal'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Project Feedback Portal
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts:
+    get:
+      description: |-
+        lists the posts of the project's portal, those waiting for approval first and then the most voted. Merged
+        posts are left out. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: pending, open, closed or merged
+        in: query
+        name: state
+        type: string
+      - description: text in the title or body
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.FeedbackPost'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Feedback Posts
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}:
+    delete:
+      description: removes a post of the portal, with its votes and followers. Project
+        admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Feedback Post
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: |-
+        edits a post of the portal, approves it, closes it or sets its status. Only what is sent changes. A
+        post tied to work has the status of that work. Those who follow the post are emailed when its status
+        changes. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: what to change
+        in: body
+        name: post
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackPostPatch'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Feedback Post
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}/link:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        ties a post to a work item or a release of the project, so that its status follows the work, or to
+        neither to untie it. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: the work item or release
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackLinkInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Feedback Post
+      tags:
+      - feedback
+  /projects/{projectId}/feedback/posts/{postId}/merge:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        folds a post into another that asks for the same. The other takes its votes and followers, and the
+        merged post is no longer shown. Project admins only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the post to fold in
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: the post to merge into
+        in: body
+        name: merge
+        required: true
+        schema:
+          $ref: '#/definitions/http.feedbackMergeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Merge Feedback Posts
+      tags:
+      - feedback
   /projects/{projectId}/forecast:
     get:
       description: |-
@@ -53407,6 +55140,51 @@ paths:
       summary: Set Item Custom Fields
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/feedback:
+    get:
+      description: |-
+        counts the posts of the project's feedback portal that are tied to the work item, their votes and the
+        people who asked for it. Nothing of the posts themselves is given.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackItemSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Feedback
+      tags:
+      - feedback
   /projects/{projectId}/items/{itemId}/flag:
     delete:
       consumes:
@@ -53567,8 +55345,8 @@ paths:
   /projects/{projectId}/items/{itemId}/incident:
     get:
       description: |-
-        gets the severity, the times it started, was detected and was resolved, the lead, the affected services and
-        the postmortem page of an incident work item, with how long it took to detect and resolve. The item must be
+        gets the severity, the times it started, was detected and was resolved, the lead, the affected services,
+        the runbooks used and the postmortem page of an incident work item, with how long it took to detect and resolve. The item must be
         of the incident type.
       parameters:
       - description: the project ID
@@ -53616,9 +55394,9 @@ paths:
       description: |-
         changes an incident's severity (sev1 is the worst to sev4), the times it started and was detected, which
         may not come after it was detected, who leads it, the services of the catalog it affects, or the wiki page of
-        the project its postmortem is written in. It is resolved when its status is moved to one that is done, which
-        sets the time, and reopened when moved back, but the time may be set or cleared here. What isn't sent stays as
-        it is.
+        the project its postmortem is written in, or the runbooks, wiki pages, that were used to respond to it. It is
+        resolved when its status is moved to one that is done, which sets the time, and reopened when moved back, but
+        the time may be set or cleared here. What isn't sent stays as it is.
       parameters:
       - description: the project ID
         in: path
@@ -53967,6 +55745,50 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Incident Timeline Note
+      tags:
+      - workItem
+  /projects/{projectId}/items/{itemId}/incident/runbooks:
+    get:
+      description: |-
+        gets the runbooks the user can read that the incident can be said to have used: those of the project's wiki
+        and those for a service the project is linked to or the incident affects, the ones for the services it
+        affects first. Each says its severity, when it was tested and whether its page is verified.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.IncidentRunbook'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Incident Runbooks
       tags:
       - workItem
   /projects/{projectId}/items/{itemId}/link-candidates:
@@ -61427,6 +63249,106 @@ paths:
       summary: Set Wiki Page Review Date
       tags:
       - wiki
+  /projects/{projectId}/wiki/pages/{pageId}/runbook:
+    delete:
+      description: |-
+        makes a runbook a plain page again. The services it was linked to stay linked, as any page's are. Viewers
+        can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Runbook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a runbook, or changes the runbook it is: the worst severity of incident it is for, the day
+        it was last tested and the services of the catalog it is for, which are those the wiki's owner has, or for
+        a project's wiki those the project is linked to. The services show the runbook on their side. When the
+        service IDs are left out the services stay as they are. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the runbook
+        in: body
+        name: runbook
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiRunbookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRunbook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Runbook
+      tags:
+      - wiki
   /projects/{projectId}/wiki/pages/{pageId}/share:
     delete:
       description: takes a page's public link away, so that it no longer works. Admins
@@ -62560,6 +64482,95 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/runbooks:
+    get:
+      description: |-
+        lists the wiki's runbooks, those not tested the longest first, each with its severity, the day it was last
+        tested, whether its page is verified, its owner, labels and the services of the catalog it is for. Only the
+        pages the reader can open are listed. Asking for those not tested in a number of days is the report of
+        untested runbooks, which includes those never tested.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: only runbooks for this service ID, or none for those that are
+          for no service
+        in: query
+        name: service
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      - description: 'only runbooks of this severity: sev1, sev2, sev3 or sev4'
+        in: query
+        name: severity
+        type: string
+      - description: only runbooks not tested in this many days, or never, up to 3650
+        in: query
+        name: untestedDays
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbooks
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/runbooks/services:
+    get:
+      description: |-
+        lists the services of the catalog that runbooks of the wiki can be for, which the reader can see: those of
+        the wiki's team, department or organization, or for a project's wiki those the project is linked to.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookService'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbook Services
       tags:
       - wiki
   /projects/{projectId}/wiki/search:
@@ -64152,6 +66163,323 @@ paths:
       summary: Get Session Work Items
       tags:
       - workItem
+  /shared/feedback-unsubscribe:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        stops the emails about the status of posts of a feedback portal to the address the unsubscribe link in
+        one of them was sent to. Anyone who has the link may use it.
+      parameters:
+      - description: the token of the link
+        in: body
+        name: unsubscribe
+        required: true
+        schema:
+          $ref: '#/definitions/http.feedbackUnsubscribeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Unsubscribe From Feedback Emails
+      tags:
+      - feedback
+  /shared/feedback/{slug}:
+    get:
+      description: |-
+        gets the title, text and categories of a project's public feedback portal. Nothing of the project is
+        given beyond its name.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPortal'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Public Feedback Portal
+      tags:
+      - feedback
+  /shared/feedback/{slug}/posts:
+    get:
+      description: |-
+        lists the posts of a public feedback portal that were approved, with their votes and status. Posts
+        waiting for approval and merged ones are left out, and so are the addresses of those who posted.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: votes (the default) or recent
+        in: query
+        name: sort
+        type: string
+      - description: text in the title or body
+        in: query
+        name: search
+        type: string
+      - description: only this category
+        in: query
+        name: categoryId
+        type: string
+      - description: only this status
+        in: query
+        name: status
+        type: string
+      - description: how many, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: how many to skip
+        in: query
+        name: offset
+        type: integer
+      - description: the ID the browser made for itself, to mark what it voted for
+        in: query
+        name: voterId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPage'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: List Public Feedback Posts
+      tags:
+      - feedback
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a post to a public feedback portal, which waits for approval when the portal asks for it. The one
+        who posts votes for it, and is emailed when it changes status when they gave an address, which is never
+        shown. The number of posts one client may send is limited.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the post
+        in: body
+        name: post
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackPostInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackSubmission'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Create Public Feedback Post
+      tags:
+      - feedback
+  /shared/feedback/{slug}/posts/{postId}/vote:
+    delete:
+      consumes:
+      - application/json
+      description: |-
+        counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
+        browser. An address is for being emailed when the post changes status, and is never shown. A closed post
+        takes no more votes.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: who votes
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackVoteInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Vote For Public Feedback Post
+      tags:
+      - feedback
+    put:
+      consumes:
+      - application/json
+      description: |-
+        counts a vote for a post of a public feedback portal, once per voter, which is a signed in user or the
+        browser. An address is for being emailed when the post changes status, and is never shown. A closed post
+        takes no more votes.
+      parameters:
+      - description: the portal's address
+        in: path
+        name: slug
+        required: true
+        type: string
+      - description: the post ID
+        in: path
+        name: postId
+        required: true
+        type: string
+      - description: who votes
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.FeedbackVoteInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.FeedbackPublicPost'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Vote For Public Feedback Post
+      tags:
+      - feedback
   /shared/roadmaps/{token}:
     get:
       description: gets a roadmap by the token of its share link, for anyone who has
@@ -76099,6 +78427,106 @@ paths:
       summary: Set Wiki Page Review Date
       tags:
       - wiki
+  /teams/{teamId}/wiki/pages/{pageId}/runbook:
+    delete:
+      description: |-
+        makes a runbook a plain page again. The services it was linked to stay linked, as any page's are. Viewers
+        can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Wiki Runbook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        makes a page a runbook, or changes the runbook it is: the worst severity of incident it is for, the day
+        it was last tested and the services of the catalog it is for, which are those the wiki's owner has, or for
+        a project's wiki those the project is linked to. The services show the runbook on their side. When the
+        service IDs are left out the services stay as they are. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the page ID
+        in: path
+        name: pageId
+        required: true
+        type: string
+      - description: the runbook
+        in: body
+        name: runbook
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiRunbookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiRunbook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Wiki Runbook
+      tags:
+      - wiki
   /teams/{teamId}/wiki/pages/{pageId}/share:
     delete:
       description: takes a page's public link away, so that it no longer works. Admins
@@ -77227,6 +79655,95 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get a Properties Report for a Wiki
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/runbooks:
+    get:
+      description: |-
+        lists the wiki's runbooks, those not tested the longest first, each with its severity, the day it was last
+        tested, whether its page is verified, its owner, labels and the services of the catalog it is for. Only the
+        pages the reader can open are listed. Asking for those not tested in a number of days is the report of
+        untested runbooks, which includes those never tested.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: only runbooks for this service ID, or none for those that are
+          for no service
+        in: query
+        name: service
+        type: string
+      - description: only the pages with the label of this name
+        in: query
+        name: label
+        type: string
+      - description: 'only runbooks of this severity: sev1, sev2, sev3 or sev4'
+        in: query
+        name: severity
+        type: string
+      - description: only runbooks not tested in this many days, or never, up to 3650
+        in: query
+        name: untestedDays
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookRow'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbooks
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/runbooks/services:
+    get:
+      description: |-
+        lists the services of the catalog that runbooks of the wiki can be for, which the reader can see: those of
+        the wiki's team, department or organization, or for a project's wiki those the project is linked to.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiRunbookService'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Runbook Services
       tags:
       - wiki
   /teams/{teamId}/wiki/search:

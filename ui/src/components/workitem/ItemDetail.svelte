@@ -32,6 +32,7 @@
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
   import ItemObjectives from '../objective/ItemObjectives.svelte';
+  import ItemFeedback from '../feedback/ItemFeedback.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
   import ItemWorklogActivity from './ItemWorklogActivity.svelte';
@@ -415,7 +416,7 @@
 
   const saveErrors: Record<string, () => string> = {
     ITEM_DATES_INVALID: () => $LL.workItemDatesInvalid(),
-    ITEM_LINK_INVALID: () => $LL.workItemLinkInvalid(),
+    ITEM_LINK_INVALID: () => $LL.workItemLinkUrlInvalid(),
     ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
     ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
     ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
@@ -805,6 +806,10 @@
         <ItemCodeLinks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         <ItemObjectives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+
+        {#if AppConfig.FeatureFeedbackPortal}
+          <ItemFeedback {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+        {/if}
 
         {#if AppConfig.FeatureWiki && featureOn('wiki')}
           <ItemWikiPages {xfetch} {notifications} {projectPrefix} itemId={item.id} />

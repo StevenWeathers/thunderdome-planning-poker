@@ -13,6 +13,7 @@ const incident = (extra: Record<string, unknown> = {}) => ({
   leadName: 'Ada',
   services: [{ id: 's1', name: 'Checkout', lifecycle: 'production' }],
   postmortem: null,
+  runbooks: [],
   timeToDetectSeconds: 600,
   timeToResolveSeconds: 7200,
   ...extra,
@@ -52,6 +53,17 @@ function setup({ data = incident(), readOnly = false, wikiEnabled = true, failur
       [base]: data,
       [`${base}/events`]: events,
       [`${base}/actions`]: [action],
+      [`${base}/runbooks`]: [
+        {
+          id: 'r1',
+          title: 'Restart checkout',
+          severity: 'sev2',
+          lastTestedOn: '2026-12-01',
+          verification: 'verified',
+          wikiOwner: '/team/t1',
+          forServices: true,
+        },
+      ],
       '/api/projects/p1/incident-services': [
         { id: 's1', name: 'Checkout', lifecycle: 'production' },
         { id: 's2', name: 'Payments', lifecycle: 'production' },
@@ -91,6 +103,31 @@ describe('ItemIncident', () => {
     await expect.element(page.getByRole('checkbox', { name: 'Payments' })).not.toBeChecked();
     await expect.element(page.getByTestId('incident-event')).toHaveTextContent('Paged the on call');
     await expect.element(page.getByTestId('incident-action')).toHaveTextContent('APP-9 Add a canary');
+  });
+
+  it('lists the runbooks used, and saves the one chosen with the rest', async () => {
+    const { xfetch } = setup({
+      data: incident({
+        runbooks: [
+          {
+            id: 'r0',
+            title: 'Flush the cache',
+            severity: '',
+            lastTestedOn: '',
+            verification: 'unverified',
+            wikiOwner: '/projects/p1',
+            forServices: false,
+          },
+        ],
+      }),
+    });
+
+    await expect.element(page.getByTestId('incident-runbook')).toHaveTextContent('Flush the cache');
+    await userEvent.selectOptions(page.getByTestId('incident-runbook-select'), 'r1');
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith(base, { method: 'PUT', body: { runbookIds: ['r0', 'r1'] } }),
+    );
   });
 
   it('says an unresolved incident is open', async () => {

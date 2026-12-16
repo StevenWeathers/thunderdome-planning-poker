@@ -55,7 +55,7 @@
       .catch(async error => {
         const messages: Record<string, () => string> = {
           CONFLUENCE_EXPORT_INVALID: $LL.wikiImportInvalid,
-          CONFLUENCE_EXPORT_TOO_LARGE: $LL.wikiImportTooLarge,
+          CONFLUENCE_EXPORT_TOO_LARGE: $LL.wikiImportExportTooLarge,
           WIKI_FULL: $LL.wikiImportFull,
           IMPORT_SOURCE_UNAVAILABLE: $LL.wikiImportUnavailable,
           ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED: $LL.wikiImportSubscription,

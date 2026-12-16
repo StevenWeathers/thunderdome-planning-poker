@@ -71,6 +71,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Definition of done and ready](#definition-of-done-and-ready)
   - [Requirements and traceability](#requirements-and-traceability)
   - [Incidents and postmortems](#incidents-and-postmortems)
+  - [Feedback portal](#feedback-portal)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -1729,6 +1730,37 @@ organization, department, team and project has one of its own. It is new and sti
   block (`/decisions`), optionally `{{decisions:status=accepted;label=infra}}`. Changing a record needs the right to edit
   its page, and viewers can read but not change it. Decision records are free, and a page that is sent to another wiki
   is not a record there.
+- **Runbooks** are the steps to follow for a known problem, on top of the wiki like decision records. Choose
+  **Runbook** in **New page from template** (in every wiki, with nothing to set up) or **New runbook** in the
+  **Runbooks** list to start a page with the sections *When to use*, *Impact*, *Checks*, *Steps*, *Rollback*,
+  *Escalation* and *Contacts*. Any page can become one with **Make this a runbook**, and stop being one with **Remove
+  runbook**, which keeps the page. A runbook has a **severity** (SEV1 to SEV4, the one of the incidents it is for), the
+  day it was **last tested**, and the **services** it is for. **Tested today** records a test in one click.
+
+  ![A runbook with its severity, services, tested date and steps being ticked off](img/runbooks-page.png)
+
+  - The services are the [service catalog](#service-catalog) entries of the wiki's team, department or organization,
+    and for a project's wiki those linked to the project, that you can see. A runbook can be for up to 20 services. It
+    shows on the service as well, with its severity and when it was tested, so it is found from either side.
+  - The steps are a checklist that you **tick off while following the runbook**. Ticks stay in your browser, for that
+    version of the page, and never change the page, so the next person starts with every step open. **Start over**
+    clears them, and saving a new version of the page does too, as its steps may differ.
+  - A runbook can be **verified** like any page, so it shows whether it can still be trusted, and is flagged when its
+    verification has expired or the page has not been checked.
+  - **Runbooks** (under the page tree) lists the wiki's runbooks by when they were tested, those never tested first,
+    with severity, verification, services, owner and labels, narrowed by service (or the runbooks for no service),
+    label and severity, and only the pages you can read. **Not tested in 90 days** is the report of the runbooks to
+    test again, up to 500 runbooks.
+
+    ![The runbooks of a wiki](img/runbooks-list.png)
+
+    ![The runbooks that were never tested, or not in 90 days](img/runbooks-untested.png)
+
+  - An [incident](#incidents-and-postmortems) links the runbooks that were used, and a runbook lists the incidents it
+    was used in. Through the API, `GET {wiki}/runbooks` (with `service`, `label`, `severity` and `untestedDays`),
+    `GET {wiki}/runbooks/services`, and `PUT` and `DELETE {wiki}/pages/{pageId}/runbook`, where `{wiki}` is the wiki's
+    path such as `/api/teams/{teamId}/wiki`. Changing a runbook needs the right to edit its page, and viewers can read
+    but not change it. Runbooks are free, and a page that is sent to another wiki is not a runbook there.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
   in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
   ones added later. Only people who can still read the page are told, and never the one who made the change. A run of
@@ -2030,6 +2062,58 @@ Choose **Rich text** or **Markdown** above the body while writing a page.
 - The download button on a page gives you it as a `.md` file, converted first if it is rich text. Anyone who can read the
   page can download it. Images stay addresses in your Thunderdome, which only those with access can open.
 - History keeps each save as it was written, so restoring a Markdown version brings its source back.
+
+### Feedback portal
+
+A project can have a public page where anyone, signed in or not, suggests ideas and votes for the ones they want most.
+It is off until the project's admins turn it on. When subscriptions are enabled the project needs a subscription, and
+without one its portal is not found. The instance needs `feature.project_feedback_portal`, which is on to begin with, see
+[Configuration](CONFIGURATION.md).
+
+![The public feedback portal](img/feedback-portal.png)
+
+Admins set it up under **Feedback** in the project's sidebar:
+
+- **Address** is the end of the public link, `/feedback/<address>`. Leave it empty to have one made up. Two portals
+  can't share an address.
+- **Portal title** and **Introduction** are shown at the top of the page.
+- **Hold new posts until a moderator approves them** keeps new ideas out of the list until an admin approves them. It
+  is on to begin with. Turn it off to show ideas as they come.
+- **Categories** group the ideas, up to 20. Posters choose one, and visitors can filter by them.
+
+![Setting up the portal and moderating its posts](img/feedback-settings.png)
+
+What visitors can do:
+
+- Post an idea with a title, details, a category and an optional name. Posts are plain text, so markup is removed, and
+  they are limited in size.
+- Vote for an idea once. The browser remembers the vote, and a signed in person's vote follows their account. A vote can
+  be taken back.
+- Give an email address to be told when an idea changes status. The address is never shown to other visitors. Every
+  email has an unsubscribe link, which asks for a click before it removes the address from every idea of the project.
+- Search, filter by category or status, and sort by votes or by newest.
+
+What admins can do with a post, under **Waiting for approval**, **Open** and **Closed**:
+
+- **Approve** a post, or **Delete** it.
+- **Close** a post so it takes no more votes, or open it again.
+- Edit its title, details and category, and set its status: under review, planned, in progress, shipped or declined.
+- **Merge** a duplicate into another post. Its votes and the people who asked to be told move to that post, and nobody is
+  counted twice.
+- **Link** a post to a work item or a release. A linked post takes its status from the work and its status can't be set
+  by hand: a work item in progress makes it in progress, a work item that is done makes it shipped and one that was not
+  delivered makes it declined. Any other work item makes it planned. A release is planned until it is released, then
+  shipped.
+
+Everyone who voted or asked to be told is emailed when the status of a post changes, including when it follows its
+work. Emails need `smtp.enabled`. Without it nothing is queued.
+
+A work item that posts are linked to shows how many posts, votes and people asked for it, under **Feedback** on the
+item. Only what is public is shown on the portal: nothing else of the project, such as work items, comments or people, is
+visible to visitors.
+
+To keep bots out, posting and voting are limited for each address, a hidden field turns away simple scripts, and no more
+than 200 posts wait for approval at a time. The limits can be changed, see [Configuration](CONFIGURATION.md).
 
 ### Turn off features a Project doesn't use
 
@@ -2944,7 +3028,7 @@ organization's other premium features. Deleting and unlinking are always allowed
 - **Depends on** and **Used by** are set on the service that depends on another, among the owner's services, up to 50
   of them. A service can't depend on itself. The service's page lists both sides and draws a graph, with the services
   that use it on the left and those it depends on on the right. Selecting a service in the graph opens it.
-- **Projects**, **Runbooks and wiki pages**, **Work items** and **Releases** link a service to what concerns it. Choose
+- **Projects**, **Runbooks and wiki pages**, **Work items** and **Releases** link a service to what concerns it. A wiki page that is a [runbook](#wiki) shows its severity and when it was tested. Choose
   **Link**, search, and pick one. The choices are those within the owner that you can open, so a wiki page you can't
   read, or a project you aren't in, isn't offered and isn't shown to others who can't open it either. A service can be
   linked to 200 of each. Unlinking, or deleting the service, doesn't change what was linked.
@@ -3259,6 +3343,12 @@ postmortem. Incidents are free. Make one like any work item, choosing the type *
 - **Create postmortem** makes a wiki page in the project's wiki from a blameless template, with the incident's
   details and timeline filled in, in your language, and links it to the incident. The page names the incident, so the
   incident also lists it under its wiki pages. Wiki must be on for the project.
+- **Runbooks used** lists the runbooks that were followed to respond, chosen from the project's wiki and from the
+  wiki of the teams that own the affected services, those for the affected services first, up to 20. Each shows its
+  severity, when it was tested and whether it is verified, and the runbook lists the incidents it was used in.
+
+  ![The runbooks used in an incident](img/runbooks-incident.png)
+
 - **Action items** are work items made from the incident, in the same project, for the follow-up the postmortem
   agrees on. They are ordinary work items, so they are planned, assigned and done like any other.
 
@@ -3280,7 +3370,7 @@ years:
   `PUT` and `DELETE .../incident/events/{eventId}`, `GET` and `POST .../incident/actions`,
   `GET /api/projects/{projectId}/incident-services` and `GET /api/projects/{projectId}/incidents/report` with the
   optional `days`.
-- Runbooks used during an incident are not linked yet, as runbooks themselves are still to come. On-call schedules,
+- The runbooks of an incident are set with `runbookIds` on the incident, and `GET /api/projects/{projectId}/items/{itemId}/incident/runbooks` lists the ones to choose from. On-call schedules,
   paging and a public status page are not part of this.
 
 ### Web links

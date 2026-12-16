@@ -44,12 +44,23 @@ export type CatalogRelated = {
   wikiOwner?: string;
 };
 
+/** a linked wiki page that is a runbook */
+export type CatalogRunbook = {
+  id: string;
+  title: string;
+  severity: string;
+  lastTestedOn: string;
+  verification: string;
+  wikiOwner: string;
+};
+
 export type CatalogServiceDetail = CatalogService & {
   links: CatalogLink[];
   dependsOn: CatalogServiceRef[];
   usedBy: CatalogServiceRef[];
   projects: CatalogRelated[];
   wikiPages: CatalogRelated[];
+  runbooks?: CatalogRunbook[];
   items: CatalogRelated[];
   releases: CatalogRelated[];
 };

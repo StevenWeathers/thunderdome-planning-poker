@@ -4,7 +4,7 @@
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
     Lock,
-    Star, BadgeCheck, CircleHelp, Link2Off, Scale, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
+    Star, BadgeCheck, CircleHelp, Link2Off, Scale, BookOpenCheck, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
   import WikiSearch from './WikiSearch.svelte';
@@ -25,6 +25,10 @@
   import WikiDecisionLog from './WikiDecisionLog.svelte';
   import WikiDecisionPanel from './WikiDecisionPanel.svelte';
   import { decisionTemplate } from './decisionTemplate';
+  import WikiRunbookList from './WikiRunbookList.svelte';
+  import WikiRunbookPanel from './WikiRunbookPanel.svelte';
+  import { runbookTemplate } from './runbookTemplate';
+  import { followRunbookSteps, type StepsFollower } from './runbookSteps';
   import WikiQuestions from './WikiQuestions.svelte';
   import WikiPageQuestions from './WikiPageQuestions.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
@@ -112,6 +116,8 @@
   const atDecisions = $derived(pageId === 'decisions');
   // and the broken links report
   const atLinks = $derived(pageId === 'links');
+  // and the runbooks
+  const atRunbooks = $derived(pageId === 'runbooks');
   // kept for this browser, by wiki however its API is reached
   const landingKey = $derived(`wikiShowChanges:${$user.id}:${imagePrefix ?? apiPrefix}`);
   let landing = $state(false);
@@ -142,8 +148,15 @@
   let missing = $state(false);
 
   // what is being written: a page as it was opened, or a new one when there is no version
-  // decision is whether the page it makes is to be a decision record
-  type Form = { parentId: string | null; version: number; title: string; content: WikiContent; decision?: boolean };
+  // decision and runbook are whether the page it makes is to be a decision record, or a runbook
+  type Form = {
+    parentId: string | null;
+    version: number;
+    title: string;
+    content: WikiContent;
+    decision?: boolean;
+    runbook?: boolean;
+  };
   // as it was opened, with where its draft is kept and, when it starts from one, what that holds
   // asked is what was asked to be written, whatever draft was found instead
   type Writing = Form & { key: string; start: WikiContent; restored: WikiDraft | null; asked: Form };
@@ -275,6 +288,27 @@
       return () => {
         stopEmbeds();
         stopBlocks?.();
+      };
+    }
+  });
+
+  // the steps of a runbook can be ticked off while it is followed, which is kept in this browser and not in the page
+  let runbookProgress = $state<{ done: number; total: number } | null>(null);
+  let runbookSteps = $state.raw<StepsFollower>();
+  $effect(() => {
+    page?.bodyHtml;
+    if (shownBody && page?.runbook && page.bodyHtml) {
+      const follower = followRunbookSteps(
+        shownBody,
+        `wikiRunbookSteps:${$user.id}:${imagePrefix ?? apiPrefix}:${page.id}`,
+        page.version,
+        (done, total) => (runbookProgress = total ? { done, total } : null),
+      );
+      runbookSteps = follower;
+
+      return () => {
+        follower.stop();
+        runbookSteps = undefined;
       };
     }
   });
@@ -462,7 +496,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions' || id === 'decisions' || id === 'links') {
+    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions' || id === 'decisions' || id === 'runbooks' || id === 'links') {
       return;
     }
     // opening a page is what puts it among the recent ones
@@ -515,6 +549,19 @@
         title: '',
         content: { format: 'rich', bodyHtml: decisionTemplate($LL), markdown: '' },
         decision: true,
+      },
+      null,
+    );
+
+  // a new runbook starts from the sections of a runbook, with its steps as a checklist
+  const addRunbook = () =>
+    write(
+      {
+        parentId: null,
+        version: 0,
+        title: '',
+        content: { format: 'rich', bodyHtml: runbookTemplate($LL), markdown: '' },
+        runbook: true,
       },
       null,
     );
@@ -641,6 +688,7 @@
     const creating = form.version === 0;
     const written = form.key;
     const decision = creating && form.decision;
+    const runbook = creating && form.runbook;
     try {
       const saved: WikiPage = creating
         ? await data(pagesPath, { body: { parentId: form.parentId, title, ...content } })
@@ -660,6 +708,12 @@
         // the page is saved whether or not this works, and the record can be made from the page
         await data(`${pagesPath}/${saved.id}/decision`, { method: 'PUT', body: { status: 'proposed' } }).catch(() =>
           notifications.danger($LL.wikiDecisionError()),
+        );
+      }
+      if (runbook) {
+        // the page is saved whether or not this works, and the runbook can be made from the page
+        await data(`${pagesPath}/${saved.id}/runbook`, { method: 'PUT', body: {} }).catch(() =>
+          notifications.danger($LL.wikiRunbookError()),
         );
       }
       loadPages();
@@ -1295,6 +1349,7 @@
       {/if}
       <WikiTemplates
         onDecision={addDecision}
+        onRunbook={addRunbook}
         path="{apiPrefix}/wiki/templates"
         page={page && !form && page.id === pageId ? page : null}
         {isAdmin}
@@ -1434,6 +1489,17 @@
     >
       <Link2Off class="h-4 w-4" aria-hidden="true" />
       {$LL.wikiBrokenLinks()}
+    </a>
+    <a
+      class="flex items-center gap-1 rounded px-2 py-1 {atRunbooks
+        ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+        : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+      href="{basePath}/runbooks"
+      aria-current={atRunbooks ? 'page' : undefined}
+      data-testid="wiki-runbooks-link"
+    >
+      <BookOpenCheck class="h-4 w-4" aria-hidden="true" />
+      {$LL.wikiRunbooks()}
     </a>
     <a
       class="flex items-center gap-1 rounded px-2 py-1 {atQuestions
@@ -1591,6 +1657,17 @@
       {#key apiPrefix}
         <WikiBrokenLinks wikiPath="{apiPrefix}/wiki" {basePath} {xfetch} {notifications} />
       {/key}
+    {:else if atRunbooks && !form}
+      {#key apiPrefix}
+        <WikiRunbookList
+          wikiPath="{apiPrefix}/wiki"
+          {basePath}
+          {canWrite}
+          {xfetch}
+          {notifications}
+          onNew={addRunbook}
+        />
+      {/key}
     {:else if atVerify && !form}
       {#key apiPrefix}
         <WikiVerifyReport wikiPath="{apiPrefix}/wiki" {basePath} {isAdmin} {xfetch} {notifications} />
@@ -1734,6 +1811,22 @@
           pageId={page.id}
           decision={page.decision}
           canManage={writable}
+          {xfetch}
+          {notifications}
+          onChange={() => {
+            loadPage(pageId);
+            loadPages();
+          }}
+        />
+      {/key}
+      {#key page.id}
+        <WikiRunbookPanel
+          path="{pagesPath}/{page.id}/runbook"
+          servicesPath="{apiPrefix}/wiki/runbooks/services"
+          runbook={page.runbook}
+          canManage={writable}
+          progress={runbookProgress}
+          onReset={() => runbookSteps?.reset()}
           {xfetch}
           {notifications}
           onChange={() => {
