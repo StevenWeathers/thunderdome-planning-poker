@@ -4906,7 +4906,6 @@ const fr: Translation = {
   agreementStarterDisagreeTitle: 'Nous exprimons nos désaccords, puis nous nous engageons',
   agreementStarterDisagreeText:
     'Chacun est entendu avant de décider. Une fois la décision prise, nous la soutenons tous et notons pourquoi. De nouveaux faits peuvent la rouvrir.',
-  wikiDecisions: 'Décisions',
   wikiDecisionLog: 'Journal des décisions',
   wikiDecisionLogHint: 'Les décisions que ce wiki a consignées, et si elles tiennent toujours.',
   wikiDecisionNew: 'Nouvelle décision',

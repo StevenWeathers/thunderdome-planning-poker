@@ -4875,7 +4875,6 @@ const es: Translation = {
   agreementStarterDisagreeTitle: 'Discrepamos abiertamente y luego nos comprometemos',
   agreementStarterDisagreeText:
     'Se escucha a todos antes de decidir. Una vez decidido, todos lo apoyamos y anotamos el porqué. Nuevos datos pueden reabrirlo.',
-  wikiDecisions: 'Decisiones',
   wikiDecisionLog: 'Registro de decisiones',
   wikiDecisionLogHint: 'Las decisiones que ha registrado esta wiki y si siguen vigentes.',
   wikiDecisionNew: 'Nuevo registro de decisión',

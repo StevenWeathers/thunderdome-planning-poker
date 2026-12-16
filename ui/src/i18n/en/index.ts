@@ -4818,7 +4818,6 @@ const en: BaseTranslation = {
   agreementStarterDisagreeTitle: 'We disagree openly, then commit',
   agreementStarterDisagreeText:
     'Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.',
-  wikiDecisions: 'Decisions',
   wikiDecisionLog: 'Decision log',
   wikiDecisionLogHint: 'The decisions this wiki has recorded, and whether they still stand.',
   wikiDecisionNew: 'New decision record',

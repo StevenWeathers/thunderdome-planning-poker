@@ -1415,7 +1415,7 @@
       data-testid="wiki-decisions-link"
     >
       <Scale class="h-4 w-4" aria-hidden="true" />
-      {$LL.wikiDecisions()}
+      {$LL.wikiDecisionLog()}
     </a>
     <a
       class="flex items-center gap-1 rounded px-2 py-1 {atQuestions

@@ -4904,7 +4904,6 @@ const de: Translation = {
   agreementStarterDisagreeTitle: 'Wir widersprechen offen und ziehen dann mit',
   agreementStarterDisagreeText:
     'Alle werden gehört, bevor wir entscheiden. Danach tragen wir die Entscheidung gemeinsam und halten die Gründe fest. Neue Fakten können sie wieder öffnen.',
-  wikiDecisions: 'Entscheidungen',
   wikiDecisionLog: 'Entscheidungsprotokoll',
   wikiDecisionLogHint: 'Die Entscheidungen, die dieses Wiki festgehalten hat, und ob sie noch gelten.',
   wikiDecisionNew: 'Neue Entscheidung',

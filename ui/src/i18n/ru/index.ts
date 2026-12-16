@@ -4841,7 +4841,6 @@ const ru: Translation = {
   agreementStarterDisagreeTitle: 'Мы спорим открыто, а затем следуем решению',
   agreementStarterDisagreeText:
     'Перед решением мы выслушиваем каждого. После этого все его поддерживают, а причины записываем. Новые факты могут вернуть вопрос к обсуждению.',
-  wikiDecisions: 'Решения',
   wikiDecisionLog: 'Журнал решений',
   wikiDecisionLogHint: 'Решения, записанные в этой вики, и действуют ли они ещё.',
   wikiDecisionNew: 'Новая запись о решении',

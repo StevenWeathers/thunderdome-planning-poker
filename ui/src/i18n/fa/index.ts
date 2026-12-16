@@ -4798,7 +4798,6 @@ const fa: Translation = {
   agreementStarterDisagreeTitle: 'آشکارا مخالفت می‌کنیم، سپس پایبند می‌مانیم',
   agreementStarterDisagreeText:
     'پیش از تصمیم‌گیری نظر همه شنیده می‌شود. پس از تصمیم، همه از آن پشتیبانی می‌کنیم و دلیلش را می‌نویسیم. واقعیت‌های جدید می‌توانند آن را دوباره مطرح کنند.',
-  wikiDecisions: 'تصمیم‌ها',
   wikiDecisionLog: 'دفتر تصمیم‌ها',
   wikiDecisionLogHint: 'تصمیم‌هایی که این ویکی ثبت کرده است و اینکه هنوز معتبرند یا نه.',
   wikiDecisionNew: 'سند تصمیم جدید',

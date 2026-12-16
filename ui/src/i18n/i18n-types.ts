@@ -19116,10 +19116,6 @@ type RootTranslation = {
 	 */
 	agreementStarterDisagreeText: string
 	/**
-	 * D​e​c​i​s​i​o​n​s
-	 */
-	wikiDecisions: string
-	/**
 	 * D​e​c​i​s​i​o​n​ ​l​o​g
 	 */
 	wikiDecisionLog: string
@@ -37736,10 +37732,6 @@ export type TranslationFunctions = {
 	 * Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.
 	 */
 	agreementStarterDisagreeText: () => LocalizedString
-	/**
-	 * Decisions
-	 */
-	wikiDecisions: () => LocalizedString
 	/**
 	 * Decision log
 	 */
