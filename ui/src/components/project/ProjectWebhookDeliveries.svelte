@@ -11,14 +11,16 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    projectId?: string;
+    /** the API path of the owner when it isn't a project */
+    apiPrefix?: string;
     webhook: ProjectWebhook;
     /** whether sending again is allowed, which a project without a subscription isn't */
     canRedeliver: boolean;
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, webhook, canRedeliver, onClose }: Props = $props();
+  let { xfetch, notifications, projectId, apiPrefix, webhook, canRedeliver, onClose }: Props = $props();
 
   const pageSize = 20;
 
@@ -26,7 +28,7 @@
   let count = $state(0);
   let loaded = $state(false);
 
-  const base = $derived(`/api/projects/${projectId}/outbound-webhooks/${webhook.id}`);
+  const base = $derived(`${apiPrefix ?? `/api/projects/${projectId}`}/outbound-webhooks/${webhook.id}`);
 
   function load(offset = 0) {
     xfetch(`${base}/deliveries?limit=${pageSize}&offset=${offset}`)

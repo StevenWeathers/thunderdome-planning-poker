@@ -374,6 +374,7 @@ func serve(embedUseOS bool) {
 	uiHTTPFilesystem, uiFilesystem := ui.New(embedUseOS)
 	wikiService := &wiki.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy, Storage: blobs, AppURL: appURL,
+		AESHashKey: d.Config.AESHashkey,
 	}
 	h := http.New(http.Service{
 		WebAuthn:           passkeyAuth,

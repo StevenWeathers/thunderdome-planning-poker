@@ -3638,13 +3638,21 @@ enters the address (http or https) and ticks the events to send. The signing sec
 
 Importing work items sends nothing.
 
-**Wiki events.** Wiki events are sent only for a project's own wiki, and only to webhooks that chose them. They have a
-`wiki` (`owner` is `project`, with the `id` and a `url`) and a `page` (`id`, `title`, `parentId`, `version` and `url`).
+**Wiki events.** Wiki events are sent only to webhooks that chose them, for the wiki the webhook belongs to. They have a
+`wiki` (`owner` is `project`, `team`, `department` or `organization`, with the `id` and a `url`) and a `page` (`id`, `title`, `parentId`, `version` and `url`).
 The page body is never sent; fetch it with the API if you need it. Drafts and live editing states send nothing.
 Saves of the same page that come in a quick run, within 30 seconds, are joined into one `wiki.page_updated` with the
-latest values, and it is sent after that wait. Importing a wiki sends nothing. Team, department and organization wikis
-send nothing yet; they would reuse these events with `wiki.owner` set to `team`, `department` or `organization`, once
-those scopes have outbound webhooks of their own.
+latest values, and it is sent after that wait. Importing a wiki sends nothing. Pages that only some people can read, because the page or one above it is
+restricted or private, send nothing.
+
+**Team, department and organization wikis.** An admin of a team, department or organization can add webhooks for its
+wiki too: open the wiki and choose **Webhooks**. They are the same webhooks as a project's, with the same signing,
+retries, limits (10 for each owner), secret handling and delivery log, and they send the wiki events above. Work
+item, sprint and release events are for projects only. The payload has the owner under `team`, `department` (with its
+`organizationId`) or `organization` in place of `project`. They need a subscription of the team, department or
+organization when subscriptions are on, as a project's do, and `feature.wiki` and `feature.project_outbound_webhooks`
+on. The API is under the wiki's path, for example `/api/organizations/{orgId}/wiki/outbound-webhooks`, and the same
+routes under a department or a team.
 
 **What is sent.** The body is JSON with the event, when it happened (`createdAt`), the `project`, the `actor` (null when
 it isn't known or no one did it) and, for work items, the `item` (its `key`, `title`, `type`, `status`,

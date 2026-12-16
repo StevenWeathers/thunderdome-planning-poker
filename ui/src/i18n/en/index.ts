@@ -4158,6 +4158,12 @@ const en: BaseTranslation = {
   projectWebhooksDescription:
     'Tell another tool when work items are created, changed or deleted, or when a sprint or release starts or ends. Each event is sent as a signed JSON request, and tried again when it fails.',
   projectWebhooksSubscribe: 'Outbound webhooks are for subscribed projects.',
+  wikiWebhooks: 'Webhooks',
+  wikiWebhooksTitle: 'Wiki webhooks',
+  wikiWebhooksDescription:
+    'Tell another tool when a page of this wiki is created, changed, moved, deleted, restored or signed off. Each event is sent as a signed JSON request, and tried again when it fails. Pages that only some people can read are never sent, and nor is what a page says.',
+  wikiWebhooksSubscribe: 'Wiki webhooks are for subscribed teams and organizations.',
+  wikiWebhooksNone: 'This wiki has no outbound webhooks yet.',
   projectWebhooksNone: 'This project has no outbound webhooks yet.',
   projectWebhooksAdd: 'Add webhook',
   projectWebhooksEdit: 'Edit webhook',

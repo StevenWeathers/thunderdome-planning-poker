@@ -16511,6 +16511,26 @@ type RootTranslation = {
 	 */
 	projectWebhooksSubscribe: string
 	/**
+	 * W​e​b​h​o​o​k​s
+	 */
+	wikiWebhooks: string
+	/**
+	 * W​i​k​i​ ​w​e​b​h​o​o​k​s
+	 */
+	wikiWebhooksTitle: string
+	/**
+	 * T​e​l​l​ ​a​n​o​t​h​e​r​ ​t​o​o​l​ ​w​h​e​n​ ​a​ ​p​a​g​e​ ​o​f​ ​t​h​i​s​ ​w​i​k​i​ ​i​s​ ​c​r​e​a​t​e​d​,​ ​c​h​a​n​g​e​d​,​ ​m​o​v​e​d​,​ ​d​e​l​e​t​e​d​,​ ​r​e​s​t​o​r​e​d​ ​o​r​ ​s​i​g​n​e​d​ ​o​f​f​.​ ​E​a​c​h​ ​e​v​e​n​t​ ​i​s​ ​s​e​n​t​ ​a​s​ ​a​ ​s​i​g​n​e​d​ ​J​S​O​N​ ​r​e​q​u​e​s​t​,​ ​a​n​d​ ​t​r​i​e​d​ ​a​g​a​i​n​ ​w​h​e​n​ ​i​t​ ​f​a​i​l​s​.​ ​P​a​g​e​s​ ​t​h​a​t​ ​o​n​l​y​ ​s​o​m​e​ ​p​e​o​p​l​e​ ​c​a​n​ ​r​e​a​d​ ​a​r​e​ ​n​e​v​e​r​ ​s​e​n​t​,​ ​a​n​d​ ​n​o​r​ ​i​s​ ​w​h​a​t​ ​a​ ​p​a​g​e​ ​s​a​y​s​.
+	 */
+	wikiWebhooksDescription: string
+	/**
+	 * W​i​k​i​ ​w​e​b​h​o​o​k​s​ ​a​r​e​ ​f​o​r​ ​s​u​b​s​c​r​i​b​e​d​ ​t​e​a​m​s​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​.
+	 */
+	wikiWebhooksSubscribe: string
+	/**
+	 * T​h​i​s​ ​w​i​k​i​ ​h​a​s​ ​n​o​ ​o​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​y​e​t​.
+	 */
+	wikiWebhooksNone: string
+	/**
 	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​n​o​ ​o​u​t​b​o​u​n​d​ ​w​e​b​h​o​o​k​s​ ​y​e​t​.
 	 */
 	projectWebhooksNone: string
@@ -21339,7 +21359,7 @@ type RootTranslation = {
 	 */
 	scoringFilterUnscored: string
 	/**
-	 * M​i​n​i​m​u​m​ ​s​c​o​r​e
+	 * M​i​n​.​ ​s​c​o​r​e
 	 */
 	scoringMinScore: string
 	/**
@@ -37281,6 +37301,26 @@ export type TranslationFunctions = {
 	 */
 	projectWebhooksSubscribe: () => LocalizedString
 	/**
+	 * Webhooks
+	 */
+	wikiWebhooks: () => LocalizedString
+	/**
+	 * Wiki webhooks
+	 */
+	wikiWebhooksTitle: () => LocalizedString
+	/**
+	 * Tell another tool when a page of this wiki is created, changed, moved, deleted, restored or signed off. Each event is sent as a signed JSON request, and tried again when it fails. Pages that only some people can read are never sent, and nor is what a page says.
+	 */
+	wikiWebhooksDescription: () => LocalizedString
+	/**
+	 * Wiki webhooks are for subscribed teams and organizations.
+	 */
+	wikiWebhooksSubscribe: () => LocalizedString
+	/**
+	 * This wiki has no outbound webhooks yet.
+	 */
+	wikiWebhooksNone: () => LocalizedString
+	/**
 	 * This project has no outbound webhooks yet.
 	 */
 	projectWebhooksNone: () => LocalizedString
@@ -41969,7 +42009,7 @@ export type TranslationFunctions = {
 	 */
 	scoringFilterUnscored: () => LocalizedString
 	/**
-	 * Minimum score
+	 * Min. score
 	 */
 	scoringMinScore: () => LocalizedString
 	/**

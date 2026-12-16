@@ -7941,6 +7941,8 @@ definitions:
         type: boolean
       createdAt:
         type: string
+      departmentId:
+        type: string
       disabledReason:
         description: DisabledReason is why the sender turned it off, when it did
         type: string
@@ -7954,11 +7956,15 @@ definitions:
         type: string
       id:
         type: string
+      organizationId:
+        type: string
       projectId:
         type: string
       secret:
         description: Secret signs what is sent, it is in the response to making or
           rotating only
+        type: string
+      teamId:
         type: string
       updatedAt:
         type: string
@@ -24779,6 +24785,427 @@ paths:
       summary: Get Wiki Mentionable People
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses a team, department or organization tells of what happens in its wiki, never their
+        secrets. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhooks
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that a team, department or organization tells of what happens in its wiki, signing
+        what it sends with a secret that is in the response only and can't be read again. Events are
+        wiki.page_created, wiki.page_updated, wiki.page_moved, wiki.page_deleted, wiki.page_restored,
+        wiki.approval_requested and wiki.approval_decided. Pages that only some can read are never told of.
+        An owner has at most 10. Admins of the owner only, and the owner must be subscribed when
+        subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Outbound Webhook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhook Deliveries
+      tags:
+      - wiki
+  ? /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver
+  : post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Wiki Outbound Webhook Delivery
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Admins of the owner only,
+        and the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Wiki Outbound Webhook Secret
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages:
     get:
       description: get where each page of a wiki is in its tree, for everyone who
@@ -29200,6 +29627,395 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Mentionable People
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses a team, department or organization tells of what happens in its wiki, never their
+        secrets. Admins of the owner only.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhooks
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that a team, department or organization tells of what happens in its wiki, signing
+        what it sends with a secret that is in the response only and can't be read again. Events are
+        wiki.page_created, wiki.page_updated, wiki.page_moved, wiki.page_deleted, wiki.page_restored,
+        wiki.approval_requested and wiki.approval_decided. Pages that only some can read are never told of.
+        An owner has at most 10. Admins of the owner only, and the owner must be subscribed when
+        subscriptions are on.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Admins of the owner only.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Outbound Webhook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Admins of the owner only.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhook Deliveries
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Wiki Outbound Webhook Delivery
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Admins of the owner only,
+        and the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Admins of the owner only.
+      parameters:
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Wiki Outbound Webhook Secret
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/pages:
@@ -42076,6 +42892,395 @@ paths:
       summary: Get Wiki Mentionable People
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses a team, department or organization tells of what happens in its wiki, never their
+        secrets. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhooks
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that a team, department or organization tells of what happens in its wiki, signing
+        what it sends with a secret that is in the response only and can't be read again. Events are
+        wiki.page_created, wiki.page_updated, wiki.page_moved, wiki.page_deleted, wiki.page_restored,
+        wiki.approval_requested and wiki.approval_decided. Pages that only some can read are never told of.
+        An owner has at most 10. Admins of the owner only, and the owner must be subscribed when
+        subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Outbound Webhook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhook Deliveries
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Wiki Outbound Webhook Delivery
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Admins of the owner only,
+        and the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Wiki Outbound Webhook Secret
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/pages:
     get:
       description: get where each page of a wiki is in its tree, for everyone who
@@ -46329,6 +47534,363 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Mentionable People
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses a team, department or organization tells of what happens in its wiki, never their
+        secrets. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhooks
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that a team, department or organization tells of what happens in its wiki, signing
+        what it sends with a secret that is in the response only and can't be read again. Events are
+        wiki.page_created, wiki.page_updated, wiki.page_moved, wiki.page_deleted, wiki.page_restored,
+        wiki.approval_requested and wiki.approval_decided. Pages that only some can read are never told of.
+        An owner has at most 10. Admins of the owner only, and the owner must be subscribed when
+        subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Outbound Webhook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhook Deliveries
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Wiki Outbound Webhook Delivery
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Admins of the owner only,
+        and the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Wiki Outbound Webhook
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Admins of the owner only.
+      parameters:
+      - description: the organization ID, for an organization's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Wiki Outbound Webhook Secret
       tags:
       - wiki
   /organizations/{orgId}/wiki/pages:
@@ -77847,6 +79409,363 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Wiki Mentionable People
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/outbound-webhooks:
+    get:
+      description: |-
+        gets the addresses a team, department or organization tells of what happens in its wiki, never their
+        secrets. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ProjectWebhook'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhooks
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds an address that a team, department or organization tells of what happens in its wiki, signing
+        what it sends with a secret that is in the response only and can't be read again. Events are
+        wiki.page_created, wiki.page_updated, wiki.page_moved, wiki.page_deleted, wiki.page_restored,
+        wiki.approval_requested and wiki.approval_decided. Pages that only some can read are never told of.
+        An owner has at most 10. Admins of the owner only, and the owner must be subscribed when
+        subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the address and events
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Wiki Outbound Webhook
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/outbound-webhooks/{webhookId}:
+    delete:
+      description: removes an outbound webhook and what was waiting to be sent to
+        it. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Outbound Webhook
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes where an outbound webhook is sent, what, and whether it is on. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on to turn one on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the address, events and whether it is on
+        in: body
+        name: webhook
+        required: true
+        schema:
+          $ref: '#/definitions/http.projectWebhookRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Outbound Webhook
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/outbound-webhooks/{webhookId}/deliveries:
+    get:
+      description: |-
+        gets the events sent to an outbound webhook and how each ended, newest first. They are kept for 30
+        days. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: Max number of results to return, at most 50
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WebhookDelivery'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Outbound Webhook Deliveries
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/outbound-webhooks/{webhookId}/deliveries/{deliveryId}/redeliver:
+    post:
+      description: |-
+        queues what was sent in a delivery to be sent again, as a new delivery. Admins of the owner only, and
+        the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      - description: the delivery ID
+        in: path
+        name: deliveryId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Redeliver Wiki Outbound Webhook Delivery
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/outbound-webhooks/{webhookId}/ping:
+    post:
+      description: |-
+        queues a ping event for an outbound webhook, to try its address and secret. Admins of the owner only,
+        and the owner must be subscribed when subscriptions are on.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Test Wiki Outbound Webhook
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/outbound-webhooks/{webhookId}/secret:
+    post:
+      description: |-
+        replaces the secret an outbound webhook is signed with, so that the old one stops working. The new
+        secret is in the response only. Admins of the owner only.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the webhook ID
+        in: path
+        name: webhookId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProjectWebhook'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Rotate Wiki Outbound Webhook Secret
       tags:
       - wiki
   /teams/{teamId}/wiki/pages:

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OwnerWiki from './OwnerWiki.svelte';
 import { loadWikiOwner, wikiOwner } from '../../components/wiki/wikiOwner';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 
 const ok = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
 
@@ -61,6 +62,21 @@ describe('loadWikiOwner', () => {
     expect(info).toMatchObject({ canWrite, isAdmin });
   });
 
+  it.each([
+    ["a team's own subscription", { teamId: 't' }, { team: { name: 'Core', subscribed: true }, teamRole: 'ADMIN' }],
+    ['the organization of a team', { teamId: 't' }, { team: { name: 'Core' }, organization: { subscribed: true } }],
+    [
+      'the organization of a department',
+      { departmentId: 'd' },
+      { department: { name: 'Design' }, organization: { subscribed: true } },
+    ],
+    ['an organization', { organizationId: 'o' }, { organization: { name: 'Acme', subscribed: true }, role: 'ADMIN' }],
+  ])('knows %s covers the wiki', async (_who, ids, data) => {
+    const info = await loadWikiOwner((() => ok(data)) as any, wikiOwner(ids), false);
+
+    expect(info.subscribed).toBe(true);
+  });
+
   it('lets a global admin do anything', async () => {
     const info = await loadWikiOwner(
       (() => ok(organization('VIEWER'))) as any,
@@ -68,13 +84,59 @@ describe('loadWikiOwner', () => {
       true,
     );
 
-    expect(info).toEqual({ name: 'Acme', canWrite: true, isAdmin: true });
+    expect(info).toEqual({ name: 'Acme', canWrite: true, isAdmin: true, subscribed: false });
   });
 });
 
 describe('OwnerWiki', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
+  });
+
+  const wikiXfetch = (owner: object) =>
+    vi.fn((path: string) =>
+      path.endsWith('/wiki-favorites') || path.endsWith('/wiki/recent')
+        ? ok([])
+        : path.endsWith('/wiki/home')
+          ? ok({ homePageId: '', pinnedIds: [] })
+          : path === '/api/teams/t1'
+            ? ok(owner)
+            : path.endsWith('/outbound-webhooks')
+              ? ok([])
+              : ok([{ id: 'a', parentId: null, title: 'Handbook', position: 0 }]),
+    );
+
+  it("lets an admin of the owner look after the wiki's outbound webhooks", async () => {
+    AppConfig.FeatureProjectWebhooks = true;
+    const xfetch = wikiXfetch({ team: { name: 'Core', subscribed: true }, teamRole: 'ADMIN' });
+    render(OwnerWiki, {
+      xfetch: xfetch as any,
+      router: { route: vi.fn() },
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+    });
+
+    await page.getByTestId('wiki-webhooks-toggle').click();
+
+    await expect.element(page.getByTestId('project-webhooks')).toBeVisible();
+    await expect.element(page.getByText('This wiki has no outbound webhooks yet.')).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/wiki/outbound-webhooks');
+  });
+
+  it.each([
+    ['a member', { team: { name: 'Core' }, teamRole: 'MEMBER' }, true],
+    ['an admin without the feature', { team: { name: 'Core' }, teamRole: 'ADMIN' }, false],
+  ])('gives %s no webhooks', async (_who, owner, enabled) => {
+    AppConfig.FeatureProjectWebhooks = enabled;
+    render(OwnerWiki, {
+      xfetch: wikiXfetch(owner) as any,
+      router: { route: vi.fn() },
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+    });
+
+    await expect.element(page.getByTestId('wiki-add-page')).toBeVisible();
+    expect(page.getByTestId('wiki-webhooks-toggle').elements()).toHaveLength(0);
   });
 
   it("shows the team's wiki under its name", async () => {

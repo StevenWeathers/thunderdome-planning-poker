@@ -1414,6 +1414,15 @@ type RoadmapDataSvc interface {
 }
 
 type WikiDataSvc interface {
+	// the outbound webhooks of a team, department or organization, which tell of what happens in its wiki
+	ListWikiWebhooks(ctx context.Context, scope thunderdome.WikiScope) ([]*thunderdome.ProjectWebhook, error)
+	CreateWikiWebhook(ctx context.Context, scope thunderdome.WikiScope, userID string, url string, events []string) (*thunderdome.ProjectWebhook, error)
+	UpdateWikiWebhook(ctx context.Context, scope thunderdome.WikiScope, webhookID string, url string, events []string, active bool) (*thunderdome.ProjectWebhook, error)
+	DeleteWikiWebhook(ctx context.Context, scope thunderdome.WikiScope, webhookID string) error
+	RotateWikiWebhookSecret(ctx context.Context, scope thunderdome.WikiScope, webhookID string) (*thunderdome.ProjectWebhook, error)
+	PingWikiWebhook(ctx context.Context, scope thunderdome.WikiScope, webhookID string) error
+	ListWikiWebhookDeliveries(ctx context.Context, scope thunderdome.WikiScope, webhookID string, limit int, offset int) ([]*thunderdome.WebhookDelivery, int, error)
+	RedeliverWikiWebhook(ctx context.Context, scope thunderdome.WikiScope, webhookID string, deliveryID string) error
 	// WikiID gets the ID of the owner's wiki, empty when nothing has been written in it yet
 	WikiID(ctx context.Context, scope thunderdome.WikiScope) (string, error)
 	// EnsureWiki gets the ID of the owner's wiki, making it if there is none

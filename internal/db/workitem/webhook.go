@@ -293,14 +293,16 @@ func (s *Service) WebhookDeliveryClaim(ctx context.Context, retryDelay time.Dura
 ) ([]thunderdome.QueuedWebhookDelivery, error) {
 	subscribed := ""
 	if s.SubscriptionsEnabled {
-		// a project without a subscription keeps what was queued, which is dropped when it is old
+		// an owner without a subscription keeps what was queued, which is dropped when it is old
 		subscribed = ` AND EXISTS (
-			SELECT 1 FROM thunderdome.project p
-			LEFT JOIN thunderdome.team t ON t.id = p.team_id
-			LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
-			JOIN thunderdome.subscription sub ON sub.team_id = p.team_id
-				OR sub.organization_id = COALESCE(p.organization_id, t.organization_id, od.organization_id)
-			WHERE p.id = w2.project_id AND sub.active = TRUE AND sub.expires > CURRENT_TIMESTAMP)`
+			SELECT 1 FROM thunderdome.subscription sub
+			LEFT JOIN thunderdome.project p ON p.id = w2.project_id
+			LEFT JOIN thunderdome.team t ON t.id = COALESCE(w2.team_id, p.team_id)
+			LEFT JOIN thunderdome.organization_department od
+				ON od.id = COALESCE(w2.department_id, p.department_id, t.department_id)
+			WHERE sub.active = TRUE AND sub.expires > CURRENT_TIMESTAMP
+				AND (sub.team_id = COALESCE(w2.team_id, p.team_id) OR sub.organization_id = COALESCE(
+					w2.organization_id, p.organization_id, t.organization_id, od.organization_id)))`
 	}
 
 	rows, err := s.DB.QueryContext(ctx,

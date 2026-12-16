@@ -33,6 +33,8 @@ export type WikiOwnerInfo = {
   canWrite: boolean;
   /** admins may delete pages others made */
   isAdmin: boolean;
+  /** whether the owner has a subscription, which its paid features need */
+  subscribed: boolean;
 };
 
 /** the name of a team, department or organization, and what the signed in user may do with its wiki */
@@ -42,17 +44,21 @@ export async function loadWikiOwner(xfetch: ApiClient, owner: WikiOwner, globalA
   // admins of what the owner is in are its admins too, otherwise the nearest of the user's roles applies
   let name: string;
   let roles: (string | undefined)[];
+  let subscribed: boolean;
   if (owner.kind === 'team') {
     name = data.team.name;
+    subscribed = !!(data.team.subscribed || data.organization?.subscribed);
     roles = [data.teamRole, data.departmentRole, data.organizationRole];
   } else if (owner.kind === 'department') {
     name = data.department.name;
+    subscribed = !!data.organization?.subscribed;
     roles = [data.departmentRole, data.organizationRole];
   } else {
     name = data.organization.name;
+    subscribed = !!data.organization.subscribed;
     roles = [data.role];
   }
   const isAdmin = globalAdmin || roles.includes('ADMIN');
 
-  return { name, isAdmin, canWrite: isAdmin || roles.find(Boolean) !== 'VIEWER' };
+  return { name, isAdmin, subscribed, canWrite: isAdmin || roles.find(Boolean) !== 'VIEWER' };
 }

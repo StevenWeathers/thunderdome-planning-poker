@@ -1029,6 +1029,21 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiQuestionWatch(true)))))
 		router.Handle("DELETE "+questionWatches,
 			a.userOnly(a.entityUserOnly(a.registeredUserOnly(a.handleUserWikiQuestionWatch(false)))))
+		// outbound webhooks for the wikis, which are paid features as a project's are
+		if a.Config.FeatureProjectWebhooks {
+			orgAdmin := func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) }
+			a.wikiWebhookRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId", orgAdmin)
+			a.wikiWebhookRoutes(router, prefix+"/api/organizations/{orgId}/departments/{departmentId}/wiki", "departmentId",
+				func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.departmentAdminOnly(h)) })
+			for _, teamPath := range []string{
+				"/api/teams/{teamId}",
+				"/api/organizations/{orgId}/teams/{teamId}",
+				"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+			} {
+				a.wikiWebhookRoutes(router, prefix+teamPath+"/wiki", "teamId",
+					func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.teamUserOnly(a.teamAdminOnly(h))) })
+			}
+		}
 		a.wikiRoutes(router, prefix+"/api/organizations/{orgId}/wiki", "orgId",
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgUserOnly(h)) },
 			func(h http.HandlerFunc) http.HandlerFunc { return a.userOnly(a.orgAdminOnly(h)) })

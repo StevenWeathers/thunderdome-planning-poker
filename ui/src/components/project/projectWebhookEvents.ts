@@ -20,3 +20,6 @@ export const webhookEvents = [
 ] as const;
 
 export type WebhookEvent = (typeof webhookEvents)[number];
+
+/** the events the webhooks of a team, department or organization can choose, which are those of its wiki */
+export const wikiWebhookEvents = webhookEvents.filter(event => event.startsWith('wiki.'));

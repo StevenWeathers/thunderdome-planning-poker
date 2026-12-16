@@ -15,12 +15,35 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    projectId?: string;
+    /** the API path of the owner when it isn't a project, such as a team or an organization */
+    apiPrefix?: string;
+    /** the events that can be chosen, those of a project when left out */
+    eventChoices?: readonly string[];
+    /** the events a new webhook starts with */
+    defaultEvents?: string[];
+    /** what it says, those of a project when left out */
+    title?: string;
+    description?: string;
+    subscribe?: string;
+    none?: string;
     /** false for a project without a subscription, which can look after its webhooks but not add or send */
     paid?: boolean;
   }
 
-  let { xfetch, notifications, projectId, paid = true }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    projectId,
+    apiPrefix,
+    eventChoices,
+    defaultEvents,
+    title,
+    description,
+    subscribe,
+    none,
+    paid = true,
+  }: Props = $props();
 
   let webhooks = $state<ProjectWebhook[]>([]);
   let loaded = $state(false);
@@ -31,7 +54,7 @@
   // only known right after it is made, the server can't give it again
   let shownSecret = $state<{ id: string; secret: string } | undefined>();
 
-  const base = $derived(`/api/projects/${projectId}/outbound-webhooks`);
+  const base = $derived(`${apiPrefix ?? `/api/projects/${projectId}`}/outbound-webhooks`);
 
   function load() {
     xfetch(base)
@@ -94,16 +117,16 @@
 </script>
 
 <div class="mb-8 rounded-lg bg-white dark:bg-gray-800 shadow p-4 md:p-6" data-testid="project-webhooks">
-  <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{$LL.projectWebhooksTitle()}</h2>
-  <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectWebhooksDescription()}</p>
+  <h2 class="mb-2 text-xl font-semibold font-rajdhani uppercase dark:text-white">{title ?? $LL.projectWebhooksTitle()}</h2>
+  <p class="mb-4 text-gray-700 dark:text-gray-300">{description ?? $LL.projectWebhooksDescription()}</p>
 
   {#if !paid}
-    <FeatureSubscribeBanner salesPitch={$LL.projectWebhooksSubscribe()} />
+    <FeatureSubscribeBanner salesPitch={subscribe ?? $LL.projectWebhooksSubscribe()} />
   {/if}
 
   {#if loaded}
     {#if webhooks.length === 0}
-      <p class="mb-4 text-gray-700 dark:text-gray-300">{$LL.projectWebhooksNone()}</p>
+      <p class="mb-4 text-gray-700 dark:text-gray-300">{none ?? $LL.projectWebhooksNone()}</p>
     {/if}
 
     <ul class="mb-4 divide-y divide-gray-200 dark:divide-gray-700">
@@ -180,6 +203,9 @@
     {xfetch}
     {notifications}
     {projectId}
+    {apiPrefix}
+    {eventChoices}
+    {defaultEvents}
     webhook={editing}
     onSaved={saved}
     onClose={() => {
@@ -194,6 +220,7 @@
     {xfetch}
     {notifications}
     {projectId}
+    {apiPrefix}
     webhook={viewing}
     canRedeliver={paid}
     onClose={() => (viewing = undefined)}

@@ -5,10 +5,13 @@
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import Wiki from '../../components/wiki/Wiki.svelte';
+  import ProjectWebhooks from '../../components/project/ProjectWebhooks.svelte';
+  import { wikiWebhookEvents } from '../../components/project/projectWebhookEvents';
+  import HollowButton from '../../components/global/HollowButton.svelte';
   import { loadWikiOwner, wikiOwner, type WikiOwnerInfo } from '../../components/wiki/wikiOwner';
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { appRoutes, AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -30,6 +33,11 @@
   const owner = $derived(wikiOwner({ teamId, departmentId, organizationId }));
 
   let info = $state<WikiOwnerInfo | null>(null);
+  let showWebhooks = $state(false);
+
+  // outbound webhooks tell addresses outside the app of what happens in the wiki, which is a paid feature
+  const canManageWebhooks = $derived(AppConfig.FeatureProjectWebhooks && !!info?.isAdmin);
+  const paid = $derived(!AppConfig.SubscriptionsEnabled || !!info?.subscribed || validateUserIsAdmin($user));
 
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
@@ -58,6 +66,27 @@
       <ChevronRight class="inline-block h-8 w-8" />
       <span class="text-gray-500 dark:text-gray-400">{$LL.wiki()}</span>
     </h1>
+    {#if canManageWebhooks}
+      <div class="mb-4">
+        <HollowButton onClick={() => (showWebhooks = !showWebhooks)} testid="wiki-webhooks-toggle">
+          {$LL.wikiWebhooks()}
+        </HollowButton>
+      </div>
+      {#if showWebhooks}
+        <ProjectWebhooks
+          {xfetch}
+          {notifications}
+          apiPrefix="{owner.apiPrefix}/wiki"
+          eventChoices={wikiWebhookEvents}
+          defaultEvents={['wiki.page_created', 'wiki.page_updated']}
+          title={$LL.wikiWebhooksTitle()}
+          description={$LL.wikiWebhooksDescription()}
+          subscribe={$LL.wikiWebhooksSubscribe()}
+          none={$LL.wikiWebhooksNone()}
+          {paid}
+        />
+      {/if}
+    {/if}
     {#if info}
       <Wiki
         apiPrefix={owner.apiPrefix}

@@ -4225,6 +4225,12 @@ const de: Translation = {
   projectWebhooksDescription:
     'Informiere ein anderes Tool, wenn Arbeitselemente erstellt, geändert oder gelöscht werden oder ein Sprint oder Release beginnt oder endet. Jedes Ereignis wird als signierte JSON-Anfrage gesendet und bei einem Fehler erneut versucht.',
   projectWebhooksSubscribe: 'Ausgehende Webhooks sind für Projekte mit Abonnement.',
+  wikiWebhooks: 'Webhooks',
+  wikiWebhooksTitle: 'Wiki-Webhooks',
+  wikiWebhooksDescription:
+    'Benachrichtige ein anderes Tool, wenn eine Seite dieses Wikis erstellt, geändert, verschoben, gelöscht, wiederhergestellt oder freigegeben wird. Jedes Ereignis wird als signierte JSON-Anfrage gesendet und bei einem Fehler erneut versucht. Seiten, die nur einige lesen dürfen, werden nie gesendet, und der Inhalt einer Seite auch nicht.',
+  wikiWebhooksSubscribe: 'Wiki-Webhooks sind für Teams und Organisationen mit Abonnement.',
+  wikiWebhooksNone: 'Dieses Wiki hat noch keine ausgehenden Webhooks.',
   projectWebhooksNone: 'Dieses Projekt hat noch keine ausgehenden Webhooks.',
   projectWebhooksAdd: 'Webhook hinzufügen',
   projectWebhooksEdit: 'Webhook bearbeiten',
