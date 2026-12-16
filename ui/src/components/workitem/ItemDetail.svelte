@@ -30,6 +30,7 @@
   import ItemChecklist from './ItemChecklist.svelte';
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
+  import ItemObjectives from '../objective/ItemObjectives.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
   import ItemWorklogActivity from './ItemWorklogActivity.svelte';
@@ -785,6 +786,8 @@
         />
 
         <ItemCodeLinks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+
+        <ItemObjectives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         {#if AppConfig.FeatureWiki && featureOn('wiki')}
           <ItemWikiPages {xfetch} {notifications} {projectPrefix} itemId={item.id} />
