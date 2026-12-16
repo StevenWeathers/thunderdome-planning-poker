@@ -259,6 +259,7 @@ func TestNATSBusMeetsTheContract(t *testing.T) {
 	p := newProxy(t, strings.TrimPrefix(url, "nats://"))
 
 	bustest.Run(t, bustest.Harness{
+		Pings: true,
 		New: func(t *testing.T) wshub.Bus {
 			// every node goes through the proxy, so cutting it is a lost connection for all of them
 			b, err := New(Config{URLs: p.url()}, logger())
