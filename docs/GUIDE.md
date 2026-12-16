@@ -1607,7 +1607,8 @@ organization, department, team and project has one of its own. It is new and sti
   who can write the wiki; viewers see them and change none. A wiki has up to 100 labels of up to 30 characters, any
   writer can add one, and admins can rename or remove them, which takes them off the pages that have them. A page has up
   to 10. Choose a label above the page tree to list just the pages that have it, or type `#label-name` in the search.
-  The **owner** is whoever created the page until another person who can read the wiki is chosen. Give a page a
+  The **owner** is whoever created the page until another person who can read the wiki is chosen, by the page's owner
+  or an admin of the wiki's owner only, as the owner can always read and change the page. Give a page a
   **Review by** date and it shows as overdue once the day has passed; on the day the owner gets the page in their
   notifications, and by email where it is on, once for that date. Clearing or changing the date starts over.
 - **Verify page** (under a page's title, for everyone who can write the page) says it was checked and found right. Choose how
@@ -1622,7 +1623,8 @@ organization, department, team and project has one of its own. It is new and sti
   first, each with its owner, how long since it was verified or last changed, and its labels, and links to the page.
   Narrow it by status or label. Only pages you can read are listed. Admins of the wiki's owner also choose, under the
   list, whether an edit that changes a verified page by more than a number of characters (0 for any save) takes its
-  verification away, measured from when it was verified, and whether a page must be approved (sign-off) before it can be
+  verification away, measured against the text that was verified (text that is replaced counts, even when the page stays
+  the same length), and whether a page must be approved (sign-off) before it can be
   verified. With that on, a verified page that loses its approval is no longer verified. Both are off until chosen, and
   apply from then on.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
@@ -1759,6 +1761,10 @@ organization, department, team and project has one of its own. It is new and sti
   pages** and visitors also get the tree below the page, to move between its pages, and nothing above or outside it:
   pages added under it later are included, pages moved out or deleted stop being served, and links in them to other
   pages of the wiki show as plain text. **Stop sharing** ends all of it, and a new link keeps no earlier choice.
+  As anyone who can write the wiki can add or move a page under such a page, which makes it public, the dialog warns of
+  it and offers **Only admins can add pages under a publicly shared page**. It is off until an admin turns it on, and
+  applies to the whole wiki: others can then still edit the pages that are already public, but can't create, move, clone
+  or send a page into a shared tree.
 - Limit who can read or change a page with **Restrictions** in its **More actions** menu, for the page's owner and the
   admins of the wiki's owner. Choose to let only the people you pick read it, and separately only the people you pick
   change it (**Edit** beside a name lets that person change the page, not only read it). The pages below it are held to
@@ -1771,23 +1777,28 @@ organization, department, team and project has one of its own. It is new and sti
   who can read a page ends its public link and those of the pages below it, and such a page can't be given one, saved
   as a template, or have webhook events sent about it. Copying a restricted page, with **Clone** or **Send to**, keeps
   its restriction and lets in the person who copied it; a page restricted by one above it can't be sent to another wiki,
-  and a copy of a page leaves out the restricted pages below it that its copier can't read. Deleting a page, or moving it to another wiki,
+  and a copy of a page leaves out the restricted pages below it that its copier can't read. Moving a page out from
+  under the page that restricts it opens it to everyone its new place allows, so the wiki asks first. A page that
+  leaves the trash without the restricted page above it, because that one is still deleted or is deleted forever, keeps
+  that restriction as its own. Deleting a page, or moving it to another wiki,
   needs the right to change every page below it. Setting a restriction needs a subscription where the instance requires
   one, lifting one doesn't. Images and files are kept per wiki and are served by their unguessable address to anyone who
   can open the wiki, whichever page shows them.
 - **Sign-off** (premium) asks named people to approve a page before it is relied on, such as a runbook or a decision
-  record. Anyone who can change the page opens **Ask for sign-off** under its title, picks up to 20 **reviewers** from the
+  record. The page's owner, or an admin of the wiki's owner, opens **Ask for sign-off** under its title, picks up to 20 **reviewers** from the
   people who can open the wiki, and chooses whether **every reviewer** or **at least a number of them** must approve.
   The page is a **Draft** until **Ask for review** is chosen, which notifies the reviewers (and emails them where it is
   on) and makes it **In review**; **Ask again** nudges those who haven't decided on the version as it is now. A reviewer
   who reads the page chooses **Approve**, or **Request changes** with a comment saying what is needed, on the version they
   read: if it was saved since, the decision is refused and they read it again. The page is **Approved** once enough
-  reviewers approved, and **Changes requested** while any reviewer's request stands. The page's owner and creator, and
+  reviewers approved, and **Changes requested** while any reviewer's request stands. An owner who is not an admin can't
+  approve their own page, though they can request changes. The page's owner and creator, and
   those watching it, are notified of each decision. The status shows on the page, in the page tree, and can be searched
   from the wiki search **Filters**. Each decision is kept in the **Sign-off history** with who, when and which version.
   A later edit takes decisions back, so a page that was approved is **In review** again and shows **Changed since
   approval**; the **Edits that leave decisions standing** setting lets a save that changes the text by no more than that
-  many characters keep them, measured against the version each was made on (0 is any edit). Removing every reviewer ends
+  many characters keep them, measured against the text of the version each was made on, so replaced text counts even
+  when the length is the same (0 is any edit). Removing every reviewer ends
   the sign-off but keeps its history. Setting reviewers, asking and deciding need a subscription where the instance
   requires one, and reviewers who only have viewer access to the wiki can't decide. A project's webhooks can choose
   `wiki.approval_requested` and `wiki.approval_decided`.

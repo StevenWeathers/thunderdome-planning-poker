@@ -1,6 +1,9 @@
 package thunderdome
 
-import "time"
+import (
+	"errors"
+	"time"
+)
 
 // WikiShareTokenLength is the length of the token of a public wiki link
 const WikiShareTokenLength = 43
@@ -11,6 +14,17 @@ type WikiShare struct {
 	Token string `json:"token"`
 	// Subpages is whether the link covers the pages below the page too
 	Subpages bool `json:"subpages"`
+}
+
+// ErrWikiSharedAdminOnly is returned when someone who isn't an admin adds a page under one whose public link covers
+// its sub pages, in a wiki that leaves that to admins
+var ErrWikiSharedAdminOnly = errors.New("WIKI_SHARED_ADMIN_ONLY")
+
+// WikiShareSettings are the settings of a wiki that decide how its public links work
+type WikiShareSettings struct {
+	// AdminOnly has only admins add pages under a page whose public link covers its sub pages, by making, moving or
+	// copying them there, as such a page is public at once
+	AdminOnly bool `json:"adminOnly"`
 }
 
 // SharedWikiPageSummary is a page's place in the pages a public link covers

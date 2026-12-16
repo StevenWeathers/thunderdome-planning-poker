@@ -634,7 +634,9 @@
       if (latest && latest.version !== version) {
         theirs = latest;
       } else {
-        notifications.danger($LL.wikiSaveError());
+        notifications.danger(
+          (await apiErrorCode(error)) === 'WIKI_SHARED_ADMIN_ONLY' ? $LL.wikiSharedAdminOnly() : $LL.wikiSaveError(),
+        );
       }
     }
     saving = false;
@@ -684,8 +686,46 @@
     router.route(`${basePath}/${id}`);
   }
 
+  // the nearest page above a page that restricts it and wouldn't be above it under the new parent, when there is one
+  function restrictionLeft(id: string | undefined, parentId: string | null) {
+    const byId = new Map((pages ?? []).map(other => [other.id, other]));
+    const above = (from: string | null | undefined) => {
+      const found: WikiPageSummary[] = [];
+      for (let at = from ? byId.get(from) : undefined; at && !found.includes(at); at = at.parentId ? byId.get(at.parentId) : undefined) {
+        found.push(at);
+      }
+      return found;
+    };
+    const kept = above(parentId);
+
+    return above(id ? byId.get(id)?.parentId : null).find(other => other.restrictedHere && !kept.includes(other));
+  }
+
+  // a move that takes a page out from under one restricting it, until that is confirmed
+  let unrestricting = $state<{ parentId: string | null; position: number; id?: string; title: string } | null>(null);
+
+  function moveConfirmed() {
+    const pending = unrestricting;
+    unrestricting = null;
+    if (!pending) {
+      return;
+    }
+    move(pending.parentId, pending.position, pending.id, true).then(moved => {
+      if (moved) {
+        choosingPlace = false;
+        notifications.success($LL.wikiMoved());
+      }
+    });
+  }
+
   // moves the page open, or another that is dragged in the tree
-  function move(parentId: string | null, position: number, id = page?.id) {
+  function move(parentId: string | null, position: number, id = page?.id, confirmed = false) {
+    const left = confirmed ? undefined : restrictionLeft(id, parentId);
+    if (left) {
+      unrestricting = { parentId, position, id, title: left.title };
+      return Promise.resolve(false);
+    }
+
     return xfetch(`${pagesPath}/${id}/position`, { method: 'PUT', body: { parentId, position } })
       .then(() => {
         if (page && page.id === id) {
@@ -697,7 +737,13 @@
       .catch(async error => {
         // the tree changes only once the move has, so a refused one leaves the page where it was
         const code = await apiErrorCode(error);
-        notifications.danger(code === 'WIKI_PARENT_INVALID' ? $LL.wikiMoveInvalid() : $LL.wikiMoveError());
+        notifications.danger(
+          code === 'WIKI_PARENT_INVALID'
+            ? $LL.wikiMoveInvalid()
+            : code === 'WIKI_SHARED_ADMIN_ONLY'
+              ? $LL.wikiSharedAdminOnly()
+              : $LL.wikiMoveError(),
+        );
         return false;
       });
   }
@@ -723,9 +769,16 @@
         loadPages();
         router.route(`${basePath}/${copy.id}`);
       })
-      .catch((error: any) =>
-        notifications.danger(error?.[1]?.status === 409 ? $LL.wikiCloneFull() : $LL.wikiCloneError()),
-      )
+      .catch(async (error: any) => {
+        const code = await apiErrorCode(error);
+        notifications.danger(
+          code === 'WIKI_SHARED_ADMIN_ONLY'
+            ? $LL.wikiSharedAdminOnly()
+            : error?.[1]?.status === 409
+              ? $LL.wikiCloneFull()
+              : $LL.wikiCloneError(),
+        );
+      })
       .finally(() => (cloneSaving = false));
   }
 
@@ -1582,6 +1635,8 @@
           version={page.version}
           userId={$user.id ?? ''}
           canManage={writable}
+          canSetup={canRestrict}
+          canApprove={isAdmin || page.ownerId !== $user.id}
           {xfetch}
           {notifications}
           onChange={loadPages}
@@ -1631,6 +1686,7 @@
           {page}
           {labels}
           {isAdmin}
+          canSetOwner={canRestrict}
           {xfetch}
           {notifications}
           onSaved={(saved, all) => {
@@ -1657,6 +1713,7 @@
       {#if sharing}
         <WikiShare
           path="{pagesPath}/{page.id}/share"
+          settingsPath="{apiPrefix}/wiki/share/settings"
           {xfetch}
           {notifications}
           onChange={shared => page && (page = { ...page, shared })}
@@ -1741,6 +1798,17 @@
         forget(key);
       }
     }}
+  />
+{/if}
+
+{#if unrestricting}
+  <DeleteConfirmation
+    toggleDelete={() => (unrestricting = null)}
+    handleDelete={moveConfirmed}
+    confirmText={$LL.wikiMoveUnrestrictConfirm({ title: unrestricting.title })}
+    confirmBtnText={$LL.wikiMoveAnyway()}
+    ariaLabel={$LL.wikiMoveUnrestrictTitle()}
+    permanent={false}
   />
 {/if}
 

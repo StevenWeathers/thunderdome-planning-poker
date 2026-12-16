@@ -184,3 +184,33 @@ func (s *Service) sharedTree(ctx context.Context, wikiID string, rootID string) 
 
 	return tree, nil
 }
+
+// GetShareSettings gets the settings of a wiki's public links, which are the defaults for a wiki not made yet
+func (s *Service) GetShareSettings(ctx context.Context, wikiID string) (*thunderdome.WikiShareSettings, error) {
+	settings := &thunderdome.WikiShareSettings{}
+	if wikiID == "" {
+		return settings, nil
+	}
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT share_admin_only FROM thunderdome.wiki WHERE id = $1`, wikiID,
+	).Scan(&settings.AdminOnly)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("get wiki share settings error: %w", err)
+	}
+
+	return settings, nil
+}
+
+// SetShareSettings changes the settings of a wiki's public links, which apply to pages added from then on
+func (s *Service) SetShareSettings(ctx context.Context, wikiID string, settings thunderdome.WikiShareSettings) error {
+	result, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.wiki SET share_admin_only = $2 WHERE id = $1`, wikiID, settings.AdminOnly)
+	if err != nil {
+		return fmt.Errorf("set wiki share settings error: %w", err)
+	}
+	if count, err := result.RowsAffected(); err != nil || count == 0 {
+		return errors.Join(thunderdome.ErrWikiPageNotFound, err)
+	}
+
+	return nil
+}

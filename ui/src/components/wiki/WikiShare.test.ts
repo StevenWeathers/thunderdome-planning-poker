@@ -11,6 +11,7 @@ describe('sharing a wiki page', () => {
     const onChange = vi.fn();
     render(WikiShare, {
       path: '/api/teams/1/wiki/pages/p/share',
+      settingsPath: '/api/teams/1/wiki/share/settings',
       xfetch: xfetch as any,
       notifications: { danger: vi.fn(), success: vi.fn() } as any,
       onChange,
@@ -30,12 +31,16 @@ describe('sharing a wiki page', () => {
 });
 
 describe('sharing a wiki page with its sub pages', () => {
-  function setup(share: object = { token: '', subpages: false }) {
-    const xfetch = vi.fn((_: string, options?: any) =>
-      ok(options?.method === 'POST' ? { token: 'abc', subpages: options.body.subpages } : share),
-    );
+  function setup(share: object = { token: '', subpages: false }, adminOnly = false) {
+    const xfetch = vi.fn((path: string, options?: any) => {
+      if (path.endsWith('/share/settings')) {
+        return ok({ adminOnly });
+      }
+      return ok(options?.method === 'POST' ? { token: 'abc', subpages: options.body.subpages } : share);
+    });
     render(WikiShare, {
       path: '/api/teams/1/wiki/pages/p/share',
+      settingsPath: '/api/teams/1/wiki/share/settings',
       xfetch: xfetch as any,
       notifications: { danger: vi.fn(), success: vi.fn() } as any,
       onChange: vi.fn(),
@@ -67,6 +72,26 @@ describe('sharing a wiki page with its sub pages', () => {
       method: 'POST',
       body: { subpages: true },
     });
+  });
+
+  it('warns that anyone who can edit can add to what the link shows, until that is left to admins', async () => {
+    const xfetch = setup({ token: 'abc', subpages: true });
+
+    await expect.element(page.getByTestId('wiki-share-subpages-warning')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Only admins can add pages under publicly shared pages' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/1/wiki/share/settings', {
+      method: 'PUT',
+      body: { adminOnly: true },
+    });
+    await expect.element(page.getByTestId('wiki-share-subpages-warning')).not.toBeInTheDocument();
+  });
+
+  it('shows a wiki that leaves it to admins, without the warning', async () => {
+    setup({ token: 'abc', subpages: true }, true);
+
+    await expect.element(page.getByTestId('wiki-share-admin-only')).toBeChecked();
+    expect(page.getByTestId('wiki-share-subpages-warning').query()).toBeNull();
   });
 
   it('shows what a link already shares, and keeps the choice for a new one', async () => {

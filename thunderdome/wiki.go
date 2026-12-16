@@ -109,6 +109,9 @@ type WikiPageSummary struct {
 	ShowChildren bool   `json:"showChildren"`
 	// Restricted is whether the page limits who can read it or change it, by itself or by a page above it
 	Restricted bool `json:"restricted"`
+	// RestrictedHere is whether the page has a restriction of its own, which the pages under it are held to while they
+	// are under it
+	RestrictedHere bool `json:"restrictedHere"`
 	// ReadOnly is whether the reader may read the page but not change it, as it is restricted
 	ReadOnly bool `json:"readOnly"`
 	// ApprovalStatus is where the page is in being signed off, empty when it has no reviewers, and ApprovalChanged

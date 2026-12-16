@@ -44,8 +44,8 @@ type WikiVerification struct {
 
 // WikiVerifySettings are the settings of a wiki that decide how its verifications work
 type WikiVerifySettings struct {
-	// ClearChars is how far an edit may change a verified page, in characters, before it is no longer verified. Nil
-	// leaves a page verified whatever is done to it.
+	// ClearChars is how many characters of a verified page may be changed, since the version verified, before it is no
+	// longer verified. Nil leaves a page verified whatever is done to it.
 	ClearChars *int `json:"clearChars"`
 	// RequiresApproval has a page count as verified only while its sign off is approved
 	RequiresApproval bool `json:"requiresApproval"`

@@ -37,7 +37,10 @@ const approval = (overrides: Partial<Approval> = {}): Approval => ({
   ...overrides,
 });
 
-function setup(current: Approval, options: { userId?: string; canManage?: boolean; fail?: number } = {}) {
+function setup(
+  current: Approval,
+  options: { userId?: string; canManage?: boolean; canSetup?: boolean; canApprove?: boolean; fail?: number } = {},
+) {
   const xfetch = vi.fn((url: string, init?: any) => {
     if (url === `${wiki}/mentionable`) {
       return ok([
@@ -63,6 +66,8 @@ function setup(current: Approval, options: { userId?: string; canManage?: boolea
     version: 3,
     userId: options.userId ?? 'u1',
     canManage: options.canManage ?? true,
+    canSetup: options.canSetup,
+    canApprove: options.canApprove,
     xfetch: xfetch as any,
     notifications: notifications as any,
     onChange,
@@ -186,6 +191,21 @@ describe('signing off a wiki page', () => {
 
     await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('The reviewers have been asked.'));
     expect(xfetch).toHaveBeenCalledWith(`${path}/request`, { method: 'POST' });
+  });
+
+  it('leaves approving a page to someone other than its owner', async () => {
+    setup(approval(), { canApprove: false });
+
+    await expect.element(page.getByTestId('wiki-approval-changes')).toBeVisible();
+    await expect.element(page.getByText('You own this page, so someone else has to approve it.')).toBeVisible();
+    expect(page.getByTestId('wiki-approval-approve').query()).toBeNull();
+  });
+
+  it('leaves who signs off to those who may choose, while others can still ask', async () => {
+    setup(approval(), { canSetup: false });
+
+    await expect.element(page.getByTestId('wiki-approval-request')).toBeVisible();
+    expect(page.getByTestId('wiki-approval-manage').query()).toBeNull();
   });
 
   it('leaves the page alone when it has no sign-off and the person cannot start one', async () => {

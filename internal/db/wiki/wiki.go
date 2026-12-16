@@ -76,7 +76,8 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 	editable, _ := accessOf(ctx).can("wp", true, 2)
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT wp.id, wp.parent_id, wp.title, wp.position, wp.icon, COALESCE(wp.review_by < CURRENT_DATE, false), `+verificationStatus("wp")+`,
-			wp.updated_at, wp.children_sort, wp.show_children, `+restrictedPage("wp")+`, NOT `+editable+`, wp.approval_status, wp.approval_changed
+			wp.updated_at, wp.children_sort, wp.show_children, `+restrictedPage("wp")+`, NOT `+editable+`, wp.approval_status, wp.approval_changed,
+			EXISTS (SELECT 1 FROM thunderdome.wiki_page_restriction own WHERE own.page_id = wp.id)
 		FROM thunderdome.wiki_page wp
 		WHERE wp.wiki_id = $1 AND wp.deleted_at IS NULL AND `+visible+`
 		ORDER BY wp.position, wp.created_at, wp.id`, append([]any{wikiID}, visibleArgs...)...)
@@ -90,7 +91,7 @@ func (s *Service) ListPages(ctx context.Context, wikiID string) ([]*thunderdome.
 		page := &thunderdome.WikiPageSummary{}
 		if err := rows.Scan(&page.ID, &page.ParentID, &page.Title, &page.Position, &page.Icon,
 			&page.ReviewOverdue, &page.Verification, &page.UpdatedAt, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
-			&page.ReadOnly, &page.ApprovalStatus, &page.ApprovalChanged); err != nil {
+			&page.ReadOnly, &page.ApprovalStatus, &page.ApprovalChanged, &page.RestrictedHere); err != nil {
 			return nil, fmt.Errorf("scan wiki page error: %w", err)
 		}
 		page.LabelIDs = make([]string, 0)
@@ -129,7 +130,8 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 			`+verificationStatus("p")+`, COALESCE(p.verified_by::text, ''), COALESCE(vu.name, ''),
 			COALESCE(to_char(p.verified_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), ''),
 			COALESCE(to_char(p.verified_until, 'YYYY-MM-DD'), ''),
-			p.children_sort, p.show_children, `+restrictedPage("p")+`, NOT `+editable+`, p.approval_status, p.approval_changed
+			p.children_sort, p.show_children, `+restrictedPage("p")+`, NOT `+editable+`, p.approval_status, p.approval_changed,
+			EXISTS (SELECT 1 FROM thunderdome.wiki_page_restriction own WHERE own.page_id = p.id)
 		FROM thunderdome.wiki_page p
 		LEFT JOIN thunderdome.users u ON u.id = p.updated_by
 		LEFT JOIN thunderdome.users ou ON ou.id = COALESCE(p.owner_id, p.created_by)
@@ -140,7 +142,7 @@ func (s *Service) GetPage(ctx context.Context, wikiID string, pageID string) (*t
 		&page.UpdatedByName, &page.UpdatedAt, &page.Icon, &page.Cover, &page.Shared, &owner, &page.OwnerName,
 		&page.ReviewBy, &page.ReviewOverdue, &page.Verification.Status, &page.Verification.VerifiedByID,
 		&page.Verification.VerifiedByName, &page.Verification.VerifiedAt, &page.Verification.VerifiedUntil, &page.ChildrenSort, &page.ShowChildren, &page.Restricted,
-		&page.ReadOnly, &page.ApprovalStatus, &page.ApprovalChanged)
+		&page.ReadOnly, &page.ApprovalStatus, &page.ApprovalChanged, &page.RestrictedHere)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrWikiPageNotFound
 	}
@@ -285,6 +287,9 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 				return err
 			}
 		}
+		if err := requireShareWritable(ctx, tx, wikiID, parentID, nil); err != nil {
+			return err
+		}
 
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.wiki_page
@@ -412,6 +417,9 @@ func (s *Service) MovePage(ctx context.Context, wikiID string, pageID string, us
 		}
 		if err != nil {
 			return fmt.Errorf("get wiki page error: %w", err)
+		}
+		if err := requireShareWritable(ctx, tx, wikiID, parentID, &pageID); err != nil {
+			return err
 		}
 		before, err := siblings(ctx, tx, wikiID, from)
 		if err != nil {
@@ -643,13 +651,24 @@ func (s *Service) RestorePage(ctx context.Context, wikiID string, pageID string,
 			return thunderdome.ErrWikiPageForbidden
 		}
 
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.wiki_page p SET parent_id = NULL
-			WHERE p.wiki_id = $1 AND p.id = $2 AND EXISTS (
-				SELECT 1 FROM thunderdome.wiki_page parent WHERE parent.id = p.parent_id AND parent.deleted_at IS NOT NULL
-			)`, wikiID, pageID,
-		); err != nil {
-			return fmt.Errorf("move restored wiki page error: %w", err)
+		var orphan bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.wiki_page p
+				JOIN thunderdome.wiki_page parent ON parent.id = p.parent_id AND parent.deleted_at IS NOT NULL
+				WHERE p.wiki_id = $1 AND p.id = $2)`, wikiID, pageID,
+		).Scan(&orphan); err != nil {
+			return fmt.Errorf("get restored wiki page parent error: %w", err)
+		}
+		if orphan {
+			// what the pages it was under restricted it to goes with it to the top
+			if err := keepInheritedRestriction(ctx, tx, wikiID, pageID); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.wiki_page SET parent_id = NULL WHERE wiki_id = $1 AND id = $2`, wikiID, pageID,
+			); err != nil {
+				return fmt.Errorf("move restored wiki page error: %w", err)
+			}
 		}
 		if _, err := tx.ExecContext(ctx,
 			deleted+`UPDATE thunderdome.wiki_page SET deleted_at = NULL, deleted_by = NULL
@@ -681,7 +700,34 @@ func (s *Service) PurgePage(ctx context.Context, wikiID string, pageID string) e
 		if err := requirePageOn(ctx, tx, wikiID, pageID, true); err != nil {
 			return err
 		}
-		// pages under these that were deleted at another time are in the trash by themselves, and stay there
+		// pages under these that were deleted at another time are in the trash by themselves, and stay there, held to
+		// what the pages going restricted them to
+		rows, err := tx.QueryContext(ctx,
+			deleted+`SELECT id FROM thunderdome.wiki_page
+			WHERE wiki_id = $1 AND parent_id IN (SELECT id FROM deleted) AND id NOT IN (SELECT id FROM deleted)`,
+			wikiID, pageID)
+		if err != nil {
+			return fmt.Errorf("list kept wiki trash error: %w", err)
+		}
+		var kept []string
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				_ = rows.Close()
+				return fmt.Errorf("scan kept wiki trash error: %w", err)
+			}
+			kept = append(kept, id)
+		}
+		err = rows.Err()
+		_ = rows.Close()
+		if err != nil {
+			return fmt.Errorf("list kept wiki trash error: %w", err)
+		}
+		for _, id := range kept {
+			if err := keepInheritedRestriction(ctx, tx, wikiID, id); err != nil {
+				return err
+			}
+		}
 		if _, err := tx.ExecContext(ctx,
 			deleted+`UPDATE thunderdome.wiki_page SET parent_id = NULL
 			WHERE wiki_id = $1 AND parent_id IN (SELECT id FROM deleted) AND id NOT IN (SELECT id FROM deleted)`,

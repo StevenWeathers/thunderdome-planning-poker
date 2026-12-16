@@ -4708,6 +4708,20 @@ const fr: Translation = {
   dependencyLegendBlocking: 'Retardé par du travail inachevé',
   dependencyRestricted: 'Élément restreint',
   workItemBlockedBy: 'Bloqué par {keys}',
+  wikiShareSubpagesWarning:
+    'Toute personne pouvant modifier ce wiki peut rendre une page publique en l’ajoutant ou en la déplaçant sous celle-ci.',
+  wikiShareAdminOnly: 'Seuls les administrateurs peuvent ajouter des pages sous les pages partagées publiquement',
+  wikiShareAdminOnlyHint:
+    'S’applique à tous les liens publics de ce wiki qui incluent des sous-pages. Les autres peuvent toujours modifier les pages déjà publiques.',
+  wikiShareAdminOnlyError: 'Impossible de modifier le réglage des liens publics.',
+  wikiSharedAdminOnly:
+    'Dans ce wiki, seuls les administrateurs peuvent ajouter des pages sous une page partagée publiquement.',
+  wikiMoveUnrestrictTitle: 'Déplacer hors d’une page restreinte',
+  wikiMoveUnrestrictConfirm:
+    '{title} restreint qui peut lire ou modifier cette page. Une fois déplacée, la page n’est plus soumise à cette restriction.',
+  wikiMoveAnyway: 'Déplacer quand même',
+  wikiOwnerLocked: 'Seul le propriétaire ou un administrateur peut changer le propriétaire.',
+  wikiApprovalOwnPage: 'Cette page vous appartient, quelqu’un d’autre doit donc l’approuver.',
 };
 
 export default fr;

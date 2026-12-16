@@ -25,6 +25,10 @@
     userId: string;
     /** those who can change the page choose reviewers and ask them */
     canManage: boolean;
+    /** those who choose the reviewers and the rule, which for a page is its owner and admins. As canManage when left out. */
+    canSetup?: boolean;
+    /** false for one who may ask for changes but not approve, as the owner of a page who isn't an admin */
+    canApprove?: boolean;
     xfetch: ApiClient;
     notifications: NotificationService;
     /** called when the status of the sign-off may have changed */
@@ -33,7 +37,7 @@
     onStale: () => void;
   }
 
-  let { path, peoplePath, version, refreshOn, kind = 'page', userId, canManage, xfetch, notifications, onChange, onStale }: Props = $props();
+  let { path, peoplePath, version, refreshOn, kind = 'page', userId, canManage, canSetup, canApprove = true, xfetch, notifications, onChange, onStale }: Props = $props();
 
   let approval = $state<WikiApproval | null>(null);
   let managing = $state(false);
@@ -41,6 +45,7 @@
   let comment = $state('');
   let busy = $state(false);
 
+  const settable = $derived(canSetup ?? canManage);
   const readVersion = $derived(version ?? approval?.version ?? 1);
   const me = $derived(approval?.reviewers.find(reviewer => reviewer.userId === userId));
   // asked, and not decided on this version of the page yet
@@ -116,7 +121,7 @@
   });
 </script>
 
-{#if approval && approval.enabled !== false && (approval.status || canManage)}
+{#if approval && approval.enabled !== false && (approval.status || settable)}
   <section class="mb-4 rounded border border-gray-300 p-3 text-sm dark:border-gray-600" data-testid="wiki-approval">
     <div class="flex flex-wrap items-center gap-2">
       <h3 class="font-semibold dark:text-white">{$LL.wikiApproval()}</h3>
@@ -127,7 +132,7 @@
             {approval.requested ? $LL.wikiApprovalRequestAgain() : $LL.wikiApprovalRequest()}
           </HollowButton>
         {/if}
-        {#if canManage}
+        {#if settable}
           <HollowButton onClick={() => (managing = true)} testid="wiki-approval-manage">
             {approval.status ? $LL.wikiApprovalManage() : $LL.wikiApprovalSetup()}
           </HollowButton>
@@ -152,13 +157,20 @@
       </ul>
 
       {#if canDecide && !deciding}
-        <div class="mt-3 flex flex-wrap gap-2">
-          <SolidButton onClick={() => (deciding = 'approved')} testid="wiki-approval-approve">
-            {$LL.wikiApprovalApprove()}
-          </SolidButton>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          {#if canApprove}
+            <SolidButton onClick={() => (deciding = 'approved')} testid="wiki-approval-approve">
+              {$LL.wikiApprovalApprove()}
+            </SolidButton>
+          {/if}
           <HollowButton onClick={() => (deciding = 'changes_requested')} testid="wiki-approval-changes">
             {$LL.wikiApprovalRequestChanges()}
           </HollowButton>
+          {#if !canApprove}
+            <span class="text-gray-600 dark:text-gray-400" data-testid="wiki-approval-own-page">
+              {$LL.wikiApprovalOwnPage()}
+            </span>
+          {/if}
         </div>
       {/if}
       {#if deciding}

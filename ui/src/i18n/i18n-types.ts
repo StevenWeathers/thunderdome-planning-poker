@@ -18369,6 +18369,47 @@ type RootTranslation = {
 	 * @param {unknown} keys
 	 */
 	workItemBlockedBy: RequiredParams<'keys'>
+	/**
+	 * A​n​y​o​n​e​ ​w​h​o​ ​c​a​n​ ​e​d​i​t​ ​t​h​i​s​ ​w​i​k​i​ ​c​a​n​ ​m​a​k​e​ ​a​ ​p​a​g​e​ ​p​u​b​l​i​c​ ​b​y​ ​a​d​d​i​n​g​ ​o​r​ ​m​o​v​i​n​g​ ​i​t​ ​u​n​d​e​r​ ​t​h​i​s​ ​o​n​e​.
+	 */
+	wikiShareSubpagesWarning: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​a​d​d​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​p​u​b​l​i​c​l​y​ ​s​h​a​r​e​d​ ​p​a​g​e​s
+	 */
+	wikiShareAdminOnly: string
+	/**
+	 * A​p​p​l​i​e​s​ ​t​o​ ​e​v​e​r​y​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​i​n​ ​t​h​i​s​ ​w​i​k​i​ ​t​h​a​t​ ​i​n​c​l​u​d​e​s​ ​s​u​b​ ​p​a​g​e​s​.​ ​O​t​h​e​r​s​ ​c​a​n​ ​s​t​i​l​l​ ​e​d​i​t​ ​p​a​g​e​s​ ​t​h​a​t​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​p​u​b​l​i​c​.
+	 */
+	wikiShareAdminOnlyHint: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​s​e​t​t​i​n​g​.
+	 */
+	wikiShareAdminOnlyError: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​a​d​d​ ​p​a​g​e​s​ ​u​n​d​e​r​ ​a​ ​p​u​b​l​i​c​l​y​ ​s​h​a​r​e​d​ ​p​a​g​e​ ​i​n​ ​t​h​i​s​ ​w​i​k​i​.
+	 */
+	wikiSharedAdminOnly: string
+	/**
+	 * M​o​v​e​ ​o​u​t​ ​o​f​ ​a​ ​r​e​s​t​r​i​c​t​e​d​ ​p​a​g​e
+	 */
+	wikiMoveUnrestrictTitle: string
+	/**
+	 * {​t​i​t​l​e​}​ ​r​e​s​t​r​i​c​t​s​ ​w​h​o​ ​c​a​n​ ​r​e​a​d​ ​o​r​ ​c​h​a​n​g​e​ ​t​h​i​s​ ​p​a​g​e​.​ ​O​n​c​e​ ​m​o​v​e​d​,​ ​t​h​e​ ​p​a​g​e​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​h​e​l​d​ ​t​o​ ​t​h​a​t​ ​r​e​s​t​r​i​c​t​i​o​n​.
+	 * @param {string} title
+	 */
+	wikiMoveUnrestrictConfirm: RequiredParams<'title'>
+	/**
+	 * M​o​v​e​ ​a​n​y​w​a​y
+	 */
+	wikiMoveAnyway: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​o​w​n​e​r​ ​o​r​ ​a​n​ ​a​d​m​i​n​ ​c​a​n​ ​c​h​a​n​g​e​ ​t​h​e​ ​o​w​n​e​r​.
+	 */
+	wikiOwnerLocked: string
+	/**
+	 * Y​o​u​ ​o​w​n​ ​t​h​i​s​ ​p​a​g​e​,​ ​s​o​ ​s​o​m​e​o​n​e​ ​e​l​s​e​ ​h​a​s​ ​t​o​ ​a​p​p​r​o​v​e​ ​i​t​.
+	 */
+	wikiApprovalOwnPage: string
 }
 
 export type TranslationFunctions = {
@@ -36098,6 +36139,46 @@ export type TranslationFunctions = {
 	 * Blocked by {keys}
 	 */
 	workItemBlockedBy: (arg: { keys: unknown }) => LocalizedString
+	/**
+	 * Anyone who can edit this wiki can make a page public by adding or moving it under this one.
+	 */
+	wikiShareSubpagesWarning: () => LocalizedString
+	/**
+	 * Only admins can add pages under publicly shared pages
+	 */
+	wikiShareAdminOnly: () => LocalizedString
+	/**
+	 * Applies to every public link in this wiki that includes sub pages. Others can still edit pages that are already public.
+	 */
+	wikiShareAdminOnlyHint: () => LocalizedString
+	/**
+	 * Couldn't change the public link setting.
+	 */
+	wikiShareAdminOnlyError: () => LocalizedString
+	/**
+	 * Only admins can add pages under a publicly shared page in this wiki.
+	 */
+	wikiSharedAdminOnly: () => LocalizedString
+	/**
+	 * Move out of a restricted page
+	 */
+	wikiMoveUnrestrictTitle: () => LocalizedString
+	/**
+	 * {title} restricts who can read or change this page. Once moved, the page is no longer held to that restriction.
+	 */
+	wikiMoveUnrestrictConfirm: (arg: { title: string }) => LocalizedString
+	/**
+	 * Move anyway
+	 */
+	wikiMoveAnyway: () => LocalizedString
+	/**
+	 * Only the owner or an admin can change the owner.
+	 */
+	wikiOwnerLocked: () => LocalizedString
+	/**
+	 * You own this page, so someone else has to approve it.
+	 */
+	wikiApprovalOwnPage: () => LocalizedString
 }
 
 export type Formatters = {}

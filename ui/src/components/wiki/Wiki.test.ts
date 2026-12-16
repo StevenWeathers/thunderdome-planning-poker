@@ -33,6 +33,7 @@ function setup({
   start = {},
   home = '',
   pinned = [],
+  tree = pages,
 }: {
   pageId?: string;
   canWrite?: boolean;
@@ -43,6 +44,8 @@ function setup({
   /** the page the wiki opens on, if one was chosen */
   home?: string;
   pinned?: string[];
+  /** the pages of the wiki, over the usual */
+  tree?: Record<string, unknown>[];
 } = {}) {
   user.create({ id: 'me', name: 'Me', rank: 'REGISTERED' });
   let current = { ...handbook, ...start };
@@ -51,7 +54,7 @@ function setup({
       return save ? save() : ok({ ...current, ...options.body, version: current.version + 1 });
     }
     if (path.endsWith('/pages')) {
-      return ok(pages);
+      return ok(tree);
     }
     if (path.endsWith('/wiki/home')) {
       return ok({ homePageId: home, pinnedIds: pinned });
@@ -271,6 +274,50 @@ describe('Wiki', () => {
         method: 'PUT',
         body: { parentId: null, position: 2 },
       }),
+    );
+  });
+
+  it('asks before a move takes a page out from under one that restricts it', async () => {
+    const { xfetch, notifications } = setup({
+      pageId: 'b',
+      start: { id: 'b', parentId: 'a', title: 'Onboarding' },
+      tree: [{ ...pages[0], restricted: true, restrictedHere: true }, { ...pages[1], restricted: true }, pages[2]],
+    });
+    const moved = () => xfetch.mock.calls.filter(([path]) => path.endsWith('/position'));
+
+    await choose('wiki-organize', 'wiki-move-to');
+    await userEvent.click(page.getByTestId('wiki-move-top'));
+    await expect.element(page.getByText(/Handbook restricts who can read or change this page/)).toBeVisible();
+    expect(moved()).toHaveLength(0);
+
+    await userEvent.click(page.getByTestId('confirm-cancel'));
+    expect(moved()).toHaveLength(0);
+    await expect.element(page.getByTestId('wiki-move-places')).toBeVisible();
+
+    await userEvent.click(page.getByTestId('wiki-move-top'));
+    await userEvent.click(page.getByRole('button', { name: 'Move anyway' }));
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Page moved.'));
+    expect(moved()).toHaveLength(1);
+  });
+
+  it('says when only admins may put a page under a public link', async () => {
+    const { notifications } = setup({
+      pageId: 'b',
+      start: { id: 'b', parentId: 'a', title: 'Onboarding' },
+      save: () =>
+        Promise.reject([
+          new Error('no'),
+          { status: 403, json: () => Promise.resolve({ error: 'WIKI_SHARED_ADMIN_ONLY' }) },
+        ]),
+    });
+
+    await choose('wiki-organize', 'wiki-move-to');
+    await userEvent.click(page.getByTestId('wiki-move-top'));
+
+    await vi.waitFor(() =>
+      expect(notifications.danger).toHaveBeenCalledWith(
+        'Only admins can add pages under a publicly shared page in this wiki.',
+      ),
     );
   });
 

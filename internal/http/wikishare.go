@@ -275,3 +275,92 @@ func (s *Service) handleGetSharedWikiFile() http.HandlerFunc {
 		_, _ = w.Write(image.Data)
 	}
 }
+
+type wikiShareSettingsRequestBody struct {
+	// AdminOnly has only admins add pages under a page whose public link covers its sub pages
+	AdminOnly bool `json:"adminOnly"`
+}
+
+// handleGetWikiShareSettings gets the settings of a wiki's public links
+//
+//	@Summary		Get Wiki Public Link Settings
+//	@Description	gets whether only admins of the owner may add pages under a page whose public link covers its sub
+//	@Description	pages
+//	@Tags			wiki
+//	@Produce		json
+//	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string	false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's wiki"
+//	@Success		200				{object}	standardJsonResponse{data=thunderdome.WikiShareSettings}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/share/settings [get]
+//	@Router			/teams/{teamId}/wiki/share/settings [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/share/settings [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/share/settings [get]
+//	@Router			/organizations/{orgId}/wiki/share/settings [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/share/settings [get]
+func (s *Service) handleGetWikiShareSettings(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, ok := s.wikiLabelsRequest(w, r, pathName, false)
+		if !ok {
+			return
+		}
+		settings, err := s.WikiDataSvc.GetShareSettings(r.Context(), wikiID)
+		if err != nil {
+			s.wikiFailure(w, r, "get wiki share settings", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, settings, nil)
+	}
+}
+
+// handleWikiShareSettingsUpdate changes the settings of a wiki's public links
+//
+//	@Summary		Update Wiki Public Link Settings
+//	@Description	sets whether only admins of the owner may add pages under a page whose public link covers its sub
+//	@Description	pages, by making, moving or copying them there. Others are then refused with WIKI_SHARED_ADMIN_ONLY.
+//	@Description	Admins of the owner only.
+//	@Tags			wiki
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId		path		string							false	"the project ID, for a project's wiki"
+//	@Param			teamId			path		string							false	"the team ID, for a team's wiki"
+//	@Param			orgId			path		string							false	"the organization ID, for an organization's or department's wiki"
+//	@Param			departmentId	path		string							false	"the department ID, for a department's wiki"
+//	@Param			settings		body		wikiShareSettingsRequestBody	true	"the settings"
+//	@Success		200				{object}	standardJsonResponse{}
+//	@Failure		400				{object}	standardJsonResponse{}
+//	@Failure		403				{object}	standardJsonResponse{}
+//	@Failure		500				{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/wiki/share/settings [put]
+//	@Router			/teams/{teamId}/wiki/share/settings [put]
+//	@Router			/organizations/{orgId}/teams/{teamId}/wiki/share/settings [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/share/settings [put]
+//	@Router			/organizations/{orgId}/wiki/share/settings [put]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/wiki/share/settings [put]
+func (s *Service) handleWikiShareSettingsUpdate(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		_, wikiID, ok := s.wikiLabelsRequest(w, r, pathName, true)
+		if !ok {
+			return
+		}
+		var body wikiShareSettingsRequestBody
+		if !s.wikiBody(w, r, &body) {
+			return
+		}
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		if err := s.WikiDataSvc.SetShareSettings(r.Context(), wikiID,
+			thunderdome.WikiShareSettings{AdminOnly: body.AdminOnly}); err != nil {
+			s.wikiFailure(w, r, "update wiki share settings", err)
+			return
+		}
+		s.Logger.Ctx(r.Context()).Info("wiki public link settings updated", zap.String("wiki_id", wikiID),
+			zap.Bool("admin_only", body.AdminOnly), zap.String("session_user_id", userID))
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

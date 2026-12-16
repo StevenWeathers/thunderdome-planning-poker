@@ -215,6 +215,10 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiApprovalInvalid.Error()))
 	case errors.Is(err, thunderdome.ErrWikiApprovalNotReviewer):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiApprovalNotReviewer.Error()))
+	case errors.Is(err, thunderdome.ErrWikiApprovalOwnPage):
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiApprovalOwnPage.Error()))
+	case errors.Is(err, thunderdome.ErrWikiSharedAdminOnly):
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiSharedAdminOnly.Error()))
 	case errors.Is(err, thunderdome.ErrWikiApprovalNotRequested):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiApprovalNotRequested.Error()))
 	case errors.Is(err, thunderdome.ErrWikiApprovalVersionChanged):
@@ -1574,6 +1578,8 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 		router.Handle("GET "+share, admin(s.handleGetWikiShare(pathName)))
 		router.Handle("POST "+share, admin(s.handleWikiShareCreate(pathName)))
 		router.Handle("DELETE "+share, admin(s.handleWikiShareDelete(pathName)))
+		router.Handle("GET "+path+"/share/settings", member(s.handleGetWikiShareSettings(pathName)))
+		router.Handle("PUT "+path+"/share/settings", admin(s.handleWikiShareSettingsUpdate(pathName)))
 	}
 	templates := path + "/templates"
 	router.Handle("GET "+templates, member(s.handleGetWikiTemplates(pathName)))
