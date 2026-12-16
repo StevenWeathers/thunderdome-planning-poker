@@ -82,6 +82,13 @@ const wikiPage = (message: (LL: TranslationFunctions, actor: string) => string) 
   href: ({ referenceId, data }: UserNotification) => wikiPagePath(data, referenceId!),
 });
 
+// about a question asked in a wiki, which is the reference and is opened in the wiki's questions
+const wikiQuestion = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId, data }: UserNotification) => `${wikiPagePath(data, 'questions')}?question=${referenceId}`,
+});
+
 const statusName = (LL: TranslationFunctions, data: Record<string, string>) =>
   itemLookupName(
     { name: data.status, key: data.statusKey, isGlobal: data.statusGlobal === 'true' } as any,
@@ -142,6 +149,10 @@ export const notificationTypes: Record<string, NotificationType> = {
   WIKI_PAGE_REVIEW_DUE: wikiPage(LL => LL.notificationWikiPageReviewDue()),
   WIKI_PAGE_VERIFY_EXPIRING: wikiPage(LL => LL.notificationWikiPageVerifyExpiring()),
   WIKI_PAGE_VERIFY_EXPIRED: wikiPage(LL => LL.notificationWikiPageVerifyExpired()),
+  // answers to a question the person asked or follows, the answer they wrote being chosen, and a mention in one
+  WIKI_QUESTION_ANSWERED: wikiQuestion((LL, actor) => LL.notificationWikiQuestionAnswered({ actor })),
+  WIKI_ANSWER_ACCEPTED: wikiQuestion((LL, actor) => LL.notificationWikiAnswerAccepted({ actor })),
+  WIKI_QUESTION_MENTIONED: wikiQuestion((LL, actor) => LL.notificationItemMentioned({ actor })),
   // a reviewer asked to sign a page off, and the answer to those who asked
   WIKI_APPROVAL_REQUESTED: wikiPage((LL, actor) => LL.notificationWikiApprovalRequested({ actor })),
   WIKI_APPROVAL_DECIDED: wikiPage((LL, actor, data) =>

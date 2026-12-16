@@ -55,6 +55,19 @@ const (
 	NotificationTypeWikiApprovalDecided   = "WIKI_APPROVAL_DECIDED"
 )
 
+// The notifications about a question asked in a wiki, which its ID is the reference of: a new answer, told to those
+// who watch the question, an answer chosen as the one, told to who wrote it, and a mention in a question or answer
+const (
+	NotificationTypeWikiQuestionAnswered  = "WIKI_QUESTION_ANSWERED"
+	NotificationTypeWikiAnswerAccepted    = "WIKI_ANSWER_ACCEPTED"
+	NotificationTypeWikiQuestionMentioned = "WIKI_QUESTION_MENTIONED"
+)
+
+// WikiQuestionNotificationTypes are the notifications about a wiki question, which their reference ID names
+var WikiQuestionNotificationTypes = []string{
+	NotificationTypeWikiQuestionAnswered, NotificationTypeWikiAnswerAccepted, NotificationTypeWikiQuestionMentioned,
+}
+
 // WikiNotificationTypes are the notifications about a wiki page, which their reference ID names
 var WikiNotificationTypes = []string{
 	NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned, NotificationTypeWikiCommentReply,
@@ -103,7 +116,8 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
-		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned:
+		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
+		NotificationTypeWikiQuestionMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply,
 		NotificationTypeRetroReply, NotificationTypeWikiCommentReply:
@@ -112,7 +126,8 @@ func ItemEmailGroup(notificationType string) string {
 		return ItemEmailRoadmaps
 	case NotificationTypeWikiPageUpdated, NotificationTypeWikiPageCommented, NotificationTypeWikiPageMoved,
 		NotificationTypeWikiPageDeleted, NotificationTypeWikiPageReviewDue, NotificationTypeWikiPageVerifyExpiring,
-		NotificationTypeWikiPageVerifyExpired, NotificationTypeWikiApprovalRequested, NotificationTypeWikiApprovalDecided:
+		NotificationTypeWikiPageVerifyExpired, NotificationTypeWikiApprovalRequested, NotificationTypeWikiApprovalDecided,
+		NotificationTypeWikiQuestionAnswered, NotificationTypeWikiAnswerAccepted:
 		return ItemEmailWiki
 	default:
 		return ItemEmailWatched

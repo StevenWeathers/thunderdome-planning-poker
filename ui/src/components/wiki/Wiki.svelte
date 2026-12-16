@@ -4,7 +4,7 @@
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
     Lock,
-    Star, BadgeCheck, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
+    Star, BadgeCheck, CircleHelp, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
   import WikiSearch from './WikiSearch.svelte';
@@ -21,6 +21,8 @@
   import WikiApproval from './WikiApproval.svelte';
   import WikiVerification from './WikiVerification.svelte';
   import WikiVerifyReport from './WikiVerifyReport.svelte';
+  import WikiQuestions from './WikiQuestions.svelte';
+  import WikiPageQuestions from './WikiPageQuestions.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
   import { neighbour, treeOrder } from './treeOrder';
   import WikiMoveTo from './WikiMoveTo.svelte';
@@ -99,6 +101,8 @@
   const atChanges = $derived(pageId === 'changes');
   // and the stale content report
   const atVerify = $derived(pageId === 'verification');
+  // and the questions asked in the wiki
+  const atQuestions = $derived(pageId === 'questions');
   // kept for this browser, by wiki however its API is reached
   const landingKey = $derived(`wikiShowChanges:${$user.id}:${imagePrefix ?? apiPrefix}`);
   let landing = $state(false);
@@ -257,7 +261,7 @@
   let asked = '';
   $effect(() => {
     const prefix = apiPrefix;
-    if (!form || asked === prefix) {
+    if ((!form && !(atQuestions && canWrite)) || asked === prefix) {
       return;
     }
     asked = prefix;
@@ -435,7 +439,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash' || id === 'changes' || id === 'verification') {
+    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions') {
       return;
     }
     // opening a page is what puts it among the recent ones
@@ -1365,6 +1369,17 @@
       <BadgeCheck class="h-4 w-4" aria-hidden="true" />
       {$LL.wikiVerifyReport()}
     </a>
+    <a
+      class="flex items-center gap-1 rounded px-2 py-1 {atQuestions
+        ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+        : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+      href="{basePath}/questions"
+      aria-current={atQuestions ? 'page' : undefined}
+      data-testid="wiki-questions-link"
+    >
+      <CircleHelp class="h-4 w-4" aria-hidden="true" />
+      {$LL.wikiQuestions()}
+    </a>
     {#if canWrite}
       <a
         class="flex items-center gap-1 rounded px-2 py-1 {inTrash
@@ -1480,6 +1495,21 @@
           {/if}
         </div>
       </form>
+    {:else if atQuestions && !form}
+      {#key apiPrefix}
+        <WikiQuestions
+          wikiPath="{apiPrefix}/wiki"
+          {basePath}
+          {canWrite}
+          {isAdmin}
+          {pages}
+          {labels}
+          {people}
+          {uploadImage}
+          {xfetch}
+          {notifications}
+        />
+      {/key}
     {:else if atVerify && !form}
       {#key apiPrefix}
         <WikiVerifyReport wikiPath="{apiPrefix}/wiki" {basePath} {isAdmin} {xfetch} {notifications} />
@@ -1763,6 +1793,7 @@
         />
       {/if}
       {#key page.id}
+        <WikiPageQuestions wikiPath="{apiPrefix}/wiki" {basePath} pageId={page.id} {canWrite} {xfetch} />
         <WikiComments
           path="{apiPrefix}/wiki"
           pageId={page.id}

@@ -7,7 +7,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { WikiSearchResult } from '../../types/wiki';
+  import type { WikiQuestionSummary, WikiSearchResult } from '../../types/wiki';
 
   // Searches the pages of one wiki. What it finds takes the place of the page tree while there is something searched
   // for. Words that start with # are labels.
@@ -37,6 +37,8 @@
   let filtering = $state(false);
   let results = $state.raw<WikiSearchResult[] | null>(null);
   let count = $state(0);
+  // the questions with the words too, which the other things searched by don't apply to
+  let questions = $state.raw<WikiQuestionSummary[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;
   // answers come back in any order, and only the last one asked for is shown
   let asked = 0;
@@ -62,6 +64,20 @@
     if (approval) {
       params.set('approval', approval);
     }
+    const words = query.trim();
+    if (words && !narrowed) {
+      xfetch(`${apiPrefix}/wiki/questions?${new URLSearchParams({ q: words, limit: '5' })}`)
+        .then(res => res.json())
+        .then(result => {
+          if (ask === asked) {
+            questions = result.data ?? [];
+          }
+        })
+        // pages are still found
+        .catch(() => (questions = []));
+    } else {
+      questions = [];
+    }
     xfetch(`${apiPrefix}/wiki/search?${params}`)
       .then(res => res.json())
       .then(result => {
@@ -84,6 +100,7 @@
     if (!wanted) {
       asked++;
       results = null;
+      questions = [];
       onSearching(false);
       return;
     }
@@ -200,8 +217,27 @@
           </li>
         {/each}
       </ul>
-    {:else if results}
+    {:else if results && !questions.length}
       <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiSearchNone()}</p>
+    {/if}
+    {#if questions.length}
+      <h3 class="mt-2 px-2 text-sm font-semibold text-gray-600 dark:text-gray-400">{$LL.wikiQuestions()}</h3>
+      <ul>
+        {#each questions as found (found.id)}
+          <li>
+            <a
+              class="block break-words rounded px-2 py-1 hover:bg-gray-200 dark:hover:bg-gray-700"
+              href="{basePath}/questions?question={found.id}"
+              data-testid="wiki-search-question"
+            >
+              <span class="block font-medium">{found.title}</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">
+                {$LL.wikiQuestionAnswerCount({ count: found.answerCount })}
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
     {/if}
   </section>
 {/if}

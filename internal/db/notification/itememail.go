@@ -98,7 +98,7 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, ''),
 			COALESCE(c.data->>'checkinId', ''), COALESCE(c.data->>'checkinDate', ''),
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
-			COALESCE(wp.id::text, ''), COALESCE(wp.title, '')
+			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, '')
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
 		LEFT JOIN thunderdome.project_item i ON i.id = c.reference_id AND c.type = ANY($10::text[])
@@ -110,12 +110,14 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.retro rt ON rt.id = c.reference_id AND c.type = ANY($9::text[])
 		LEFT JOIN thunderdome.project hp ON hp.id = c.reference_id AND c.type = ANY($11::text[])
 		LEFT JOIN thunderdome.wiki_page wp ON wp.id = c.reference_id AND c.type = ANY($12::text[])
+		LEFT JOIN thunderdome.wiki_question wq ON wq.id = c.reference_id AND c.type = ANY($15::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		WHERE u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (r.id IS NOT NULL AND (u.type = 'ADMIN' OR c.user_id IN (`+roadmapAdmins+`)
 					OR `+OwnerReader("c.user_id")+`))
 				OR (wp.id IS NOT NULL AND `+wikiNoticeAudience("c.type", "u", "c.user_id", "c.reference_id")+`)
+				OR (wq.id IS NOT NULL AND `+wikiQuestionAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (hp.id IS NOT NULL AND `+projectAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (sb.id IS NOT NULL AND `+storyboardAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
@@ -130,11 +132,13 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiPageCommented, thunderdome.NotificationTypeWikiPageMoved,
 			thunderdome.NotificationTypeWikiPageDeleted, thunderdome.NotificationTypeWikiPageReviewDue,
 			thunderdome.NotificationTypeWikiPageVerifyExpiring, thunderdome.NotificationTypeWikiPageVerifyExpired,
-			thunderdome.NotificationTypeWikiApprovalRequested, thunderdome.NotificationTypeWikiApprovalDecided), itemEmailMaxAge,
+			thunderdome.NotificationTypeWikiApprovalRequested, thunderdome.NotificationTypeWikiApprovalDecided,
+			thunderdome.NotificationTypeWikiQuestionAnswered, thunderdome.NotificationTypeWikiAnswerAccepted,
+			thunderdome.NotificationTypeWikiQuestionMentioned), itemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
-		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow,
+		thunderdome.NotificationTypeWikiPageUpdated, wikiSaveQuietWindow, thunderdome.WikiQuestionNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
