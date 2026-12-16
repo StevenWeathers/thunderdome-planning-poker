@@ -1,5 +1,10 @@
 app:
   name: thunderdome
+  # more than one instance needs a websocket bus, see WS_BUS_DRIVER below and docs/INSTALLATION.md
+  replicaCount: 1
+  probes:
+    enabled: true
+    pathPrefix: ""
   ports:
     - name: default
       port: 8080
@@ -43,6 +48,9 @@ app:
         value: 8080
       - key: PATH_PREFIX
         value:
+      # memory for one instance, postgres needs nothing more, nats or redis need their server and settings too
+      - key: WS_BUS_DRIVER
+        value: memory
       - key: COOKIE_SECURE
         value: true
       - key: BACKEND_COOKIE_NAME

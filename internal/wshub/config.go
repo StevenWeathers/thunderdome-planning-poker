@@ -26,6 +26,8 @@ type Config struct {
 	// Claims keeps the claims of the hub's rooms. Nodes sharing a bus need a store they share, as in-process claims let
 	// two people change one thing; it is in process when nil.
 	Claims ClaimStore
+	// Cluster shares the bus and the claims with other nodes, the hub keeps its own in process when nil
+	Cluster *Cluster
 }
 
 // WriteWait returns the write wait duration.

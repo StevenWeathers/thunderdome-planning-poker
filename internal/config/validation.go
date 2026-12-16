@@ -121,6 +121,9 @@ func (c Config) CheckStartup() error {
 	if err := c.checkStorage(); err != nil {
 		return err
 	}
+	if err := c.checkWsBus(); err != nil {
+		return err
+	}
 	if err := c.checkInviteResend(); err != nil {
 		return err
 	}

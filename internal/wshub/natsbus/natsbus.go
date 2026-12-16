@@ -156,6 +156,7 @@ func New(config Config, logger *otelzap.Logger) (*Bus, error) {
 		}),
 		nats.ReconnectHandler(func(c *nats.Conn) {
 			logger.Info("websocket bus reconnected to NATS", zap.String("server", redact(c.ConnectedUrl())))
+			wshub.RecordReconnect()
 			b.resync()
 		}),
 	)
@@ -309,4 +310,13 @@ func (b *Bus) Close() error {
 	}
 
 	return err
+}
+
+// Ping reports whether the connection to NATS is up
+func (b *Bus) Ping(_ context.Context) error {
+	if status := b.nc.Status(); status != nats.CONNECTED {
+		return fmt.Errorf("the websocket bus is %s to NATS", strings.ToLower(status.String()))
+	}
+
+	return nil
 }

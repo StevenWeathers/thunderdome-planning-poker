@@ -3,6 +3,7 @@ package http
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"net"
@@ -32,6 +33,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/go-playground/validator/v10"
 	httpSwagger "github.com/swaggo/http-swagger/v2"
+	"go.uber.org/zap"
 )
 
 // New initializes the http handlers
@@ -94,6 +96,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	})
 
 	pokerSvc := poker.New(poker.Config{
+		Cluster:            a.WsCluster,
 		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
 		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
@@ -104,6 +107,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		pokerSvc.EnableWorkItems(a.WorkItemDataSvc, a.workItemURL)
 	}
 	retroSvc := retro.New(retro.Config{
+		Cluster:              a.WsCluster,
 		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:          a.Config.WebsocketConfig.PongWaitSec,
 		PingPeriodSec:        a.Config.WebsocketConfig.PingPeriodSec,
@@ -113,6 +117,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc,
 		a.RetroDataSvc, a.RetroTemplateDataSvc, a.Email)
 	storyboardSvc := storyboard.New(storyboard.Config{
+		Cluster:              a.WsCluster,
 		SubscriptionsEnabled: a.Config.SubscriptionsEnabled,
 		HistoryDays:          a.Config.StoryboardHistoryDays,
 		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
@@ -122,6 +127,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		WebsocketSubdomain:   a.Config.WebsocketConfig.WebsocketSubdomain,
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.StoryboardDataSvc)
 	checkinSvc := checkin.New(checkin.Config{
+		Cluster:            a.WsCluster,
 		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
 		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
@@ -130,6 +136,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
 
 	projectLiveSvc := projectlive.New(projectlive.Config{
+		Cluster:            a.WsCluster,
 		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
 		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
@@ -155,6 +162,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	a.projectDrags = projectLiveSvc
 	if a.Config.FeatureWiki {
 		wikiLive := wikilive.New(wshub.Config{
+			Cluster:            a.WsCluster,
 			WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
 			PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
 			PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
@@ -1665,6 +1673,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 
 	// health check for load balancers, k8s, etc...
 	router.Handle(prefix+"/healthz", a.handleHealthCheck())
+	router.Handle(prefix+"/readyz", a.handleReadyCheck())
 	router.Handle("GET "+prefix+"/api/{$}", a.handleApiIndex())
 	router.Handle("GET "+prefix+"/api/version", a.handleGetAppVersion())
 
@@ -1675,7 +1684,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 			strings.HasPrefix(r.URL.Path, prefix+"/img") ||
 			strings.HasPrefix(r.URL.Path, prefix+"/swagger") ||
 			strings.HasPrefix(r.URL.Path, prefix+"/avatar") ||
-			r.URL.Path == prefix+"/healthz" {
+			r.URL.Path == prefix+"/healthz" ||
+			r.URL.Path == prefix+"/readyz" {
 			http.NotFound(w, r)
 			return
 		}
@@ -1894,4 +1904,39 @@ func contentSecurityPolicy(appDomain string, connectSrc []string, embeds *embed.
 	}
 
 	return cspBuilder.MustBuild()
+}
+
+// readyTimeout is how long the readiness check waits for the websocket bus
+const readyTimeout = 2 * time.Second
+
+// handleReadyCheck tells load balancers and orchestrators whether this node can take traffic, which it can't while the
+// websocket bus is down: its rooms would be cut off from those of the other nodes. Unlike the health check it is not
+// for restarting the node, which doesn't fix the bus.
+func (s *Service) handleReadyCheck() http.HandlerFunc {
+	type response struct {
+		Status string       `json:"status"`
+		Bus    string       `json:"bus,omitempty"`
+		Stats  *wshub.Stats `json:"websocket,omitempty"`
+	}
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if s.WsCluster == nil {
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{"status": "ok"}`))
+			return
+		}
+
+		ctx, cancel := context.WithTimeout(r.Context(), readyTimeout)
+		defer cancel()
+		stats := wshub.ReadStats()
+		out := response{Status: "ok", Bus: "ok", Stats: &stats}
+		code := http.StatusOK
+		if err := s.WsCluster.Ping(ctx); err != nil {
+			s.Logger.Ctx(r.Context()).Warn("websocket bus is not ready", zap.Error(err))
+			out.Status, out.Bus, code = "unavailable", "unavailable", http.StatusServiceUnavailable
+		}
+		w.WriteHeader(code)
+		_ = json.NewEncoder(w).Encode(out)
+	}
 }

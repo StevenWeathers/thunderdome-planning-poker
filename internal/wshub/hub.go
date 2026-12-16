@@ -224,7 +224,7 @@ func NewHub(
 		confirmFacilitator:        confirmFacilitator,
 		retreatUser:               retreatUser,
 		claims:                    newClaimStore(config),
-		bus:                       NewMemoryBus(),
+		bus:                       newBus(config),
 		nodeID:                    uuid.NewString(),
 		unsubscribe:               make(map[string]func()),
 		remote:                    make(map[string]map[string]remotePresence),
@@ -363,6 +363,7 @@ func (h *Hub) send(roomID string, data []byte) {
 		select {
 		case conn.Send() <- out:
 		default:
+			droppedConnections.Add(1)
 			close(conn.Send())
 			delete(connections, conn)
 			h.dirty[roomID] = struct{}{}
@@ -404,6 +405,7 @@ func (h *Hub) Broadcast(msg Message) {
 		Data:      msg.Data,
 	})
 	if err != nil {
+		publishErrors.Add(1)
 		h.logger.Error("publish room event error", zap.Error(err), zap.String("room_id", msg.Room))
 	}
 }

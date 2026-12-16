@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -41,6 +42,8 @@ const (
 	statementTimeout = 5 * time.Second
 	minBackoff       = 100 * time.Millisecond
 	maxBackoff       = 5 * time.Second
+	// startTimeout is how long New waits for the listening connection
+	startTimeout = 10 * time.Second
 )
 
 // notification is what is sent through NOTIFY. Either the envelope is inline, or Ref names the row holding it.
@@ -66,12 +69,14 @@ type Bus struct {
 
 	cancel context.CancelFunc
 	wg     sync.WaitGroup
+	// listening is whether the listening connection is up
+	listening atomic.Bool
 }
 
 var _ wshub.Bus = (*Bus)(nil)
 
 // New starts a bus that listens through a connection of its own made from dsn, and publishes through db. It returns
-// once the bus is running, which is before its connection is up; until then it publishes and receives locally only.
+// once it listens, and fails if it can't within a few seconds.
 func New(ctx context.Context, dsn string, db *sql.DB, logger *otelzap.Logger) (*Bus, error) {
 	config, err := pgx.ParseConfig(dsn)
 	if err != nil {
@@ -91,6 +96,21 @@ func New(ctx context.Context, dsn string, db *sql.DB, logger *otelzap.Logger) (*
 	b.wg.Add(2)
 	go b.listen(ctx)
 	go b.purge(ctx)
+
+	// a bus that can't listen is a bad configuration, which is better known at startup than found out by the first room
+	started := time.NewTimer(startTimeout)
+	defer started.Stop()
+	for !b.listening.Load() {
+		select {
+		case <-started.C:
+			_ = b.Close()
+			return nil, errors.New("could not listen to PostgreSQL, check the DSN and that the connection is not through PgBouncer in transaction pooling mode")
+		case <-ctx.Done():
+			_ = b.Close()
+			return nil, ctx.Err()
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
 
 	return b, nil
 }
@@ -147,8 +167,9 @@ func (b *Bus) listen(ctx context.Context) {
 	defer b.wg.Done()
 
 	backoff := minBackoff
+	lost := false
 	for ctx.Err() == nil {
-		connected, err := b.listenOnce(ctx)
+		connected, err := b.listenOnce(ctx, &lost)
 		if ctx.Err() != nil {
 			return
 		}
@@ -167,7 +188,7 @@ func (b *Bus) listen(ctx context.Context) {
 }
 
 // listenOnce connects and passes on notifications until the connection fails. connected is whether it got to listen.
-func (b *Bus) listenOnce(ctx context.Context) (connected bool, err error) {
+func (b *Bus) listenOnce(ctx context.Context, lost *bool) (connected bool, err error) {
 	conn, err := pgx.ConnectConfig(ctx, b.config)
 	if err != nil {
 		return false, err
@@ -177,10 +198,17 @@ func (b *Bus) listenOnce(ctx context.Context) (connected bool, err error) {
 	if _, err = conn.Exec(ctx, "LISTEN "+channel); err != nil {
 		return false, err
 	}
+	if *lost {
+		wshub.RecordReconnect()
+		*lost = false
+	}
+	b.listening.Store(true)
+	defer b.listening.Store(false)
 
 	for {
 		n, err := conn.WaitForNotification(ctx)
 		if err != nil {
+			*lost = true
 			return true, err
 		}
 		b.receive(ctx, n.Payload)
@@ -241,4 +269,13 @@ func (b *Bus) purge(ctx context.Context) {
 			}
 		}
 	}
+}
+
+// Ping reports whether the database and the listening connection are up
+func (b *Bus) Ping(ctx context.Context) error {
+	if !b.listening.Load() {
+		return errors.New("the websocket bus is not listening to PostgreSQL")
+	}
+
+	return b.db.PingContext(ctx)
 }

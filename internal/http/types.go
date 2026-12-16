@@ -7,6 +7,8 @@ import (
 	"net/netip"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
@@ -187,6 +189,8 @@ type Config struct {
 }
 
 type Service struct {
+	// WsCluster shares websocket rooms and claims with the other nodes, none when this is the only one
+	WsCluster *wshub.Cluster
 	// userSockets and teamSockets revoke websocket access, set by New
 	userSockets []socketRevoker
 	teamSockets []membershipRevoker
