@@ -112,8 +112,9 @@ that doesn't need to know which game anyone is in.
   `redis` when many instances make every one hearing every room wasteful.
 - **Switching drivers is a restart.** Nothing is stored on the bus, so change the setting on every instance and restart
   them together. Open games reconnect by themselves.
-- **Start instances one at a time when upgrading.** Each instance runs the database migrations when it starts, and
-  two doing it together can collide. Start one, wait for `/readyz`, then the rest, which a rolling update does.
+- **Instances can start together.** Each takes a lock on the database while it runs the migrations, so one that starts
+  while another is migrating waits for it and then has nothing left to apply. Wait for `/readyz` before sending it
+  traffic.
 - **Keep the instances on one version while they run together.** During a rolling update, instances of two versions share
   rooms for a short time, so avoid updates that change what the live events carry without reading the release notes.
 - **Check readiness at `/readyz`,** which answers 503 while the bus can't be reached, and liveness at `/healthz`.
