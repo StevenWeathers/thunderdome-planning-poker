@@ -246,6 +246,7 @@ func serve(embedUseOS bool) {
 		MaxIdleConns:           c.Db.MaxIdleConns,
 		MaxOpenConns:           c.Db.MaxOpenConns,
 		ConnMaxLifetime:        c.Db.ConnMaxLifetime,
+		SharedInstances:        c.WsBusShared(),
 		DefaultEstimationScale: c.Config.AllowedPointValues,
 	}, logger, true)
 
