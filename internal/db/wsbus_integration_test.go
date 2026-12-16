@@ -160,6 +160,7 @@ func TestPostgresWebsocketBusMeetsTheContract(t *testing.T) {
 	d := testDB(t)
 
 	bustest.Run(t, bustest.Harness{
+		Pings: true,
 		New: func(t *testing.T) wshub.Bus {
 			b, err := pgbus.New(context.Background(), dsnOf(d.Config), d.DB, d.Logger)
 			require.NoError(t, err)

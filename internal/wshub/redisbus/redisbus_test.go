@@ -289,6 +289,7 @@ func TestRedisBusMeetsTheContract(t *testing.T) {
 			p := newProxy(t, strings.TrimPrefix(url, "redis://"))
 
 			bustest.Run(t, bustest.Harness{
+				Pings: true,
 				New: func(t *testing.T) wshub.Bus {
 					b, err := New(context.Background(), Config{URL: p.url()}, logger())
 					require.NoError(t, err)
