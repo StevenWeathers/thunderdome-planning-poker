@@ -70,6 +70,8 @@ func TestWikiPagePath(t *testing.T) {
 		{"department", thunderdome.QueuedItemEmail{PageID: "g", OwnerDepartmentID: "d", OwnerOrgID: "o"},
 			"organization/o/department/d/wiki/g"},
 		{"organization", thunderdome.QueuedItemEmail{PageID: "g", OwnerOrgID: "o"}, "organization/o/wiki/g"},
+		{"a question", thunderdome.QueuedItemEmail{Type: thunderdome.NotificationTypeWikiQuestionAnswered, PageID: "q",
+			OwnerTeamID: "t"}, "team/t/wiki/questions?question=q"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

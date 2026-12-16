@@ -1432,6 +1432,26 @@ type WikiDataSvc interface {
 	RequestApproval(ctx context.Context, wikiID string, pageID string, userID string) error
 	DecideApproval(ctx context.Context, wikiID string, pageID string, userID string, input thunderdome.WikiApprovalDecisionInput) error
 	SetPageWatch(ctx context.Context, userID string, viewerID string, pageID string, watch thunderdome.WikiPageWatch) error
+	// ListQuestions and GetQuestion read the questions asked in a wiki that the person can read, and CreateQuestion,
+	// UpdateQuestion, DeleteQuestion and SetQuestionClosed ask and change them. The answers are added, changed and
+	// removed, voted for, chosen as the answer, and made a wiki page. SetQuestionWatch is whether a person is told of the
+	// answers to a question.
+	ListQuestions(ctx context.Context, wikiID string, userID string, params thunderdome.WikiQuestionParams,
+	) ([]*thunderdome.WikiQuestionSummary, int, error)
+	GetQuestion(ctx context.Context, wikiID string, questionID string, userID string) (*thunderdome.WikiQuestion, error)
+	CreateQuestion(ctx context.Context, wikiID string, userID string, input thunderdome.WikiQuestionInput) (string, error)
+	UpdateQuestion(ctx context.Context, wikiID string, questionID string, userID string, admin bool,
+		input thunderdome.WikiQuestionInput) error
+	DeleteQuestion(ctx context.Context, wikiID string, questionID string, userID string, admin bool) error
+	SetQuestionClosed(ctx context.Context, wikiID string, questionID string, userID string, admin bool, closed bool) error
+	AddAnswer(ctx context.Context, wikiID string, questionID string, userID string, html string) (string, error)
+	EditAnswer(ctx context.Context, wikiID string, answerID string, userID string, admin bool, html string) error
+	DeleteAnswer(ctx context.Context, wikiID string, answerID string, userID string, admin bool) error
+	VoteAnswer(ctx context.Context, wikiID string, answerID string, userID string, vote bool) error
+	AcceptAnswer(ctx context.Context, wikiID string, questionID string, answerID string, userID string, admin bool) error
+	PromoteAnswer(ctx context.Context, wikiID string, questionID string, answerID string, userID string,
+		target thunderdome.WikiPromoteTarget) (string, error)
+	SetQuestionWatch(ctx context.Context, userID string, viewerID string, questionID string, watching bool) error
 	ListFavoritePages(ctx context.Context, userID string, viewerID string) ([]*thunderdome.WikiPageLink, error)
 	SetPageFavorite(ctx context.Context, userID string, viewerID string, pageID string, favorite bool) error
 	SearchPages(ctx context.Context, viewerID string, params thunderdome.WikiSearchParams) (

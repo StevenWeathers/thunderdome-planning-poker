@@ -9731,6 +9731,221 @@ type RootTranslation = {
 	 */
 	notificationWikiPageVerifyExpired: string
 	/**
+	 * Q​u​e​s​t​i​o​n​s
+	 */
+	wikiQuestions: string
+	/**
+	 * A​s​k​ ​w​h​a​t​ ​i​s​n​'​t​ ​a​ ​p​a​g​e​ ​y​e​t​,​ ​a​n​d​ ​a​n​s​w​e​r​ ​w​h​a​t​ ​o​t​h​e​r​s​ ​a​s​k​.
+	 */
+	wikiQuestionsHint: string
+	/**
+	 * A​s​k​ ​a​ ​q​u​e​s​t​i​o​n
+	 */
+	wikiQuestionAsk: string
+	/**
+	 * T​i​t​l​e
+	 */
+	wikiQuestionTitle: string
+	/**
+	 * W​h​a​t​ ​d​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​k​n​o​w​?
+	 */
+	wikiQuestionTitlePlaceholder: string
+	/**
+	 * D​e​t​a​i​l​s
+	 */
+	wikiQuestionDetails: string
+	/**
+	 * A​b​o​u​t​ ​t​h​e​ ​p​a​g​e
+	 */
+	wikiQuestionPage: string
+	/**
+	 * N​o​ ​p​a​g​e
+	 */
+	wikiQuestionNoPage: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	wikiQuestionLabels: string
+	/**
+	 * P​o​s​t​ ​q​u​e​s​t​i​o​n
+	 */
+	wikiQuestionPost: string
+	/**
+	 * A​l​l
+	 */
+	wikiQuestionFilterAll: string
+	/**
+	 * U​n​a​n​s​w​e​r​e​d
+	 */
+	wikiQuestionFilterUnanswered: string
+	/**
+	 * A​n​s​w​e​r​e​d
+	 */
+	wikiQuestionFilterAnswered: string
+	/**
+	 * M​i​n​e
+	 */
+	wikiQuestionFilterMine: string
+	/**
+	 * S​e​a​r​c​h​ ​q​u​e​s​t​i​o​n​s
+	 */
+	wikiQuestionSearch: string
+	/**
+	 * A​n​y​ ​l​a​b​e​l
+	 */
+	wikiQuestionAnyLabel: string
+	/**
+	 * N​o​ ​q​u​e​s​t​i​o​n​s​ ​h​a​v​e​ ​b​e​e​n​ ​a​s​k​e​d​ ​y​e​t​.
+	 */
+	wikiQuestionNone: string
+	/**
+	 * N​o​ ​q​u​e​s​t​i​o​n​s​ ​m​a​t​c​h​.
+	 */
+	wikiQuestionNoneFound: string
+	/**
+	 * A​n​s​w​e​r​s​:​ ​{​c​o​u​n​t​}
+	 * @param {unknown} count
+	 */
+	wikiQuestionAnswerCount: RequiredParams<'count'>
+	/**
+	 * A​c​c​e​p​t​e​d​ ​a​n​s​w​e​r
+	 */
+	wikiQuestionAccepted: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	wikiQuestionClosed: string
+	/**
+	 * A​s​k​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	wikiQuestionAskedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * A​l​l​ ​q​u​e​s​t​i​o​n​s
+	 */
+	wikiQuestionBack: string
+	/**
+	 * C​l​o​s​e​ ​q​u​e​s​t​i​o​n
+	 */
+	wikiQuestionClose: string
+	/**
+	 * R​e​o​p​e​n​ ​q​u​e​s​t​i​o​n
+	 */
+	wikiQuestionReopen: string
+	/**
+	 * T​h​i​s​ ​q​u​e​s​t​i​o​n​ ​i​s​ ​c​l​o​s​e​d​ ​t​o​ ​n​e​w​ ​a​n​s​w​e​r​s​.
+	 */
+	wikiQuestionClosedNotice: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​q​u​e​s​t​i​o​n​ ​a​n​d​ ​i​t​s​ ​a​n​s​w​e​r​s​?
+	 */
+	wikiQuestionDeleteConfirm: string
+	/**
+	 * F​o​l​l​o​w​ ​a​n​s​w​e​r​s
+	 */
+	wikiQuestionFollow: string
+	/**
+	 * S​t​o​p​ ​f​o​l​l​o​w​i​n​g
+	 */
+	wikiQuestionUnfollow: string
+	/**
+	 * Y​o​u​r​ ​a​n​s​w​e​r
+	 */
+	wikiAnswerYours: string
+	/**
+	 * P​o​s​t​ ​a​n​s​w​e​r
+	 */
+	wikiAnswerPost: string
+	/**
+	 * V​o​t​e​ ​t​h​i​s​ ​a​n​s​w​e​r​ ​u​p
+	 */
+	wikiAnswerVote: string
+	/**
+	 * V​o​t​e​s​:​ ​{​c​o​u​n​t​}
+	 * @param {unknown} count
+	 */
+	wikiAnswerVotes: RequiredParams<'count'>
+	/**
+	 * A​c​c​e​p​t​ ​a​n​s​w​e​r
+	 */
+	wikiAnswerAccept: string
+	/**
+	 * R​e​m​o​v​e​ ​a​c​c​e​p​t​a​n​c​e
+	 */
+	wikiAnswerUnaccept: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​a​n​s​w​e​r​?
+	 */
+	wikiAnswerDeleteConfirm: string
+	/**
+	 * A​d​d​ ​t​o​ ​t​h​e​ ​w​i​k​i
+	 */
+	wikiAnswerPromote: string
+	/**
+	 * M​a​k​e​ ​t​h​i​s​ ​a​n​s​w​e​r​ ​a​ ​p​a​g​e​,​ ​o​r​ ​a​d​d​ ​i​t​ ​t​o​ ​t​h​e​ ​e​n​d​ ​o​f​ ​o​n​e​.
+	 */
+	wikiAnswerPromoteHint: string
+	/**
+	 * A​ ​n​e​w​ ​p​a​g​e
+	 */
+	wikiAnswerPromoteNew: string
+	/**
+	 * T​h​e​ ​e​n​d​ ​o​f​ ​a​n​ ​e​x​i​s​t​i​n​g​ ​p​a​g​e
+	 */
+	wikiAnswerPromoteExisting: string
+	/**
+	 * U​n​d​e​r​ ​t​h​e​ ​p​a​g​e
+	 */
+	wikiAnswerPromoteUnder: string
+	/**
+	 * A​t​ ​t​h​e​ ​t​o​p
+	 */
+	wikiAnswerPromoteTop: string
+	/**
+	 * P​a​g​e​ ​t​i​t​l​e
+	 */
+	wikiAnswerPromoteTitle: string
+	/**
+	 * T​h​e​ ​a​n​s​w​e​r​ ​i​s​ ​i​n​ ​t​h​e​ ​w​i​k​i​.
+	 */
+	wikiAnswerPromoteDone: string
+	/**
+	 * A​d​d​e​d​ ​t​o​ ​{​p​a​g​e​}
+	 * @param {unknown} page
+	 */
+	wikiAnswerPromotedTo: RequiredParams<'page'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​q​u​e​s​t​i​o​n​s​.
+	 */
+	wikiQuestionLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​q​u​e​s​t​i​o​n​.
+	 */
+	wikiQuestionError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​a​n​s​w​e​r​.
+	 */
+	wikiAnswerError: string
+	/**
+	 * Q​u​e​s​t​i​o​n​s​ ​a​b​o​u​t​ ​t​h​i​s​ ​p​a​g​e
+	 */
+	wikiPageQuestions: string
+	/**
+	 * A​s​k​ ​a​b​o​u​t​ ​t​h​i​s​ ​p​a​g​e
+	 */
+	wikiPageQuestionAsk: string
+	/**
+	 * {​a​c​t​o​r​}​ ​a​n​s​w​e​r​e​d​ ​a​ ​q​u​e​s​t​i​o​n​ ​y​o​u​ ​f​o​l​l​o​w
+	 * @param {unknown} actor
+	 */
+	notificationWikiQuestionAnswered: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​c​c​e​p​t​e​d​ ​y​o​u​r​ ​a​n​s​w​e​r
+	 * @param {unknown} actor
+	 */
+	notificationWikiAnswerAccepted: RequiredParams<'actor'>
+	/**
 	 * N​e​x​t​ ​p​a​g​e​ ​i​n​ ​t​h​e​ ​t​r​e​e
 	 */
 	wikiShortcutNext: string
@@ -27831,6 +28046,214 @@ export type TranslationFunctions = {
 	 * The verification of a wiki page you own has ended
 	 */
 	notificationWikiPageVerifyExpired: () => LocalizedString
+	/**
+	 * Questions
+	 */
+	wikiQuestions: () => LocalizedString
+	/**
+	 * Ask what isn't a page yet, and answer what others ask.
+	 */
+	wikiQuestionsHint: () => LocalizedString
+	/**
+	 * Ask a question
+	 */
+	wikiQuestionAsk: () => LocalizedString
+	/**
+	 * Title
+	 */
+	wikiQuestionTitle: () => LocalizedString
+	/**
+	 * What do you want to know?
+	 */
+	wikiQuestionTitlePlaceholder: () => LocalizedString
+	/**
+	 * Details
+	 */
+	wikiQuestionDetails: () => LocalizedString
+	/**
+	 * About the page
+	 */
+	wikiQuestionPage: () => LocalizedString
+	/**
+	 * No page
+	 */
+	wikiQuestionNoPage: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	wikiQuestionLabels: () => LocalizedString
+	/**
+	 * Post question
+	 */
+	wikiQuestionPost: () => LocalizedString
+	/**
+	 * All
+	 */
+	wikiQuestionFilterAll: () => LocalizedString
+	/**
+	 * Unanswered
+	 */
+	wikiQuestionFilterUnanswered: () => LocalizedString
+	/**
+	 * Answered
+	 */
+	wikiQuestionFilterAnswered: () => LocalizedString
+	/**
+	 * Mine
+	 */
+	wikiQuestionFilterMine: () => LocalizedString
+	/**
+	 * Search questions
+	 */
+	wikiQuestionSearch: () => LocalizedString
+	/**
+	 * Any label
+	 */
+	wikiQuestionAnyLabel: () => LocalizedString
+	/**
+	 * No questions have been asked yet.
+	 */
+	wikiQuestionNone: () => LocalizedString
+	/**
+	 * No questions match.
+	 */
+	wikiQuestionNoneFound: () => LocalizedString
+	/**
+	 * Answers: {count}
+	 */
+	wikiQuestionAnswerCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Accepted answer
+	 */
+	wikiQuestionAccepted: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	wikiQuestionClosed: () => LocalizedString
+	/**
+	 * Asked by {name} on {date}
+	 */
+	wikiQuestionAskedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * All questions
+	 */
+	wikiQuestionBack: () => LocalizedString
+	/**
+	 * Close question
+	 */
+	wikiQuestionClose: () => LocalizedString
+	/**
+	 * Reopen question
+	 */
+	wikiQuestionReopen: () => LocalizedString
+	/**
+	 * This question is closed to new answers.
+	 */
+	wikiQuestionClosedNotice: () => LocalizedString
+	/**
+	 * Delete this question and its answers?
+	 */
+	wikiQuestionDeleteConfirm: () => LocalizedString
+	/**
+	 * Follow answers
+	 */
+	wikiQuestionFollow: () => LocalizedString
+	/**
+	 * Stop following
+	 */
+	wikiQuestionUnfollow: () => LocalizedString
+	/**
+	 * Your answer
+	 */
+	wikiAnswerYours: () => LocalizedString
+	/**
+	 * Post answer
+	 */
+	wikiAnswerPost: () => LocalizedString
+	/**
+	 * Vote this answer up
+	 */
+	wikiAnswerVote: () => LocalizedString
+	/**
+	 * Votes: {count}
+	 */
+	wikiAnswerVotes: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Accept answer
+	 */
+	wikiAnswerAccept: () => LocalizedString
+	/**
+	 * Remove acceptance
+	 */
+	wikiAnswerUnaccept: () => LocalizedString
+	/**
+	 * Delete this answer?
+	 */
+	wikiAnswerDeleteConfirm: () => LocalizedString
+	/**
+	 * Add to the wiki
+	 */
+	wikiAnswerPromote: () => LocalizedString
+	/**
+	 * Make this answer a page, or add it to the end of one.
+	 */
+	wikiAnswerPromoteHint: () => LocalizedString
+	/**
+	 * A new page
+	 */
+	wikiAnswerPromoteNew: () => LocalizedString
+	/**
+	 * The end of an existing page
+	 */
+	wikiAnswerPromoteExisting: () => LocalizedString
+	/**
+	 * Under the page
+	 */
+	wikiAnswerPromoteUnder: () => LocalizedString
+	/**
+	 * At the top
+	 */
+	wikiAnswerPromoteTop: () => LocalizedString
+	/**
+	 * Page title
+	 */
+	wikiAnswerPromoteTitle: () => LocalizedString
+	/**
+	 * The answer is in the wiki.
+	 */
+	wikiAnswerPromoteDone: () => LocalizedString
+	/**
+	 * Added to {page}
+	 */
+	wikiAnswerPromotedTo: (arg: { page: unknown }) => LocalizedString
+	/**
+	 * Couldn't load the questions.
+	 */
+	wikiQuestionLoadError: () => LocalizedString
+	/**
+	 * Couldn't save the question.
+	 */
+	wikiQuestionError: () => LocalizedString
+	/**
+	 * Couldn't save the answer.
+	 */
+	wikiAnswerError: () => LocalizedString
+	/**
+	 * Questions about this page
+	 */
+	wikiPageQuestions: () => LocalizedString
+	/**
+	 * Ask about this page
+	 */
+	wikiPageQuestionAsk: () => LocalizedString
+	/**
+	 * {actor} answered a question you follow
+	 */
+	notificationWikiQuestionAnswered: (arg: { actor: unknown }) => LocalizedString
+	/**
+	 * {actor} accepted your answer
+	 */
+	notificationWikiAnswerAccepted: (arg: { actor: unknown }) => LocalizedString
 	/**
 	 * Next page in the tree
 	 */

@@ -231,6 +231,20 @@ func (s *Service) wikiFailure(w http.ResponseWriter, r *http.Request, action str
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiPinnedFull.Error()))
 	case errors.Is(err, thunderdome.ErrWikiLabelsFull):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiLabelsFull.Error()))
+	case errors.Is(err, thunderdome.ErrWikiQuestionNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiQuestionNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrWikiAnswerNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, thunderdome.ErrWikiAnswerNotFound.Error()))
+	case errors.Is(err, thunderdome.ErrWikiQuestionInvalid):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiQuestionInvalid.Error()))
+	case errors.Is(err, thunderdome.ErrWikiAnswerOwnVote):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrWikiAnswerOwnVote.Error()))
+	case errors.Is(err, thunderdome.ErrWikiQuestionClosed):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiQuestionClosed.Error()))
+	case errors.Is(err, thunderdome.ErrWikiQuestionFull):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, thunderdome.ErrWikiQuestionFull.Error()))
+	case errors.Is(err, thunderdome.ErrWikiQuestionForbidden):
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, thunderdome.ErrWikiQuestionForbidden.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
 			zap.String("path", sanitizeUserInputForLogs(r.URL.Path)))
@@ -1550,6 +1564,20 @@ func (s *Service) wikiRoutes(router *http.ServeMux, path string, pathName string
 	router.Handle("PUT "+comments, member(s.handleWikiCommentUpdate(pathName)))
 	router.Handle("DELETE "+comments, member(s.handleWikiCommentDelete(pathName)))
 	router.Handle("PUT "+comments+"/resolved", member(s.handleWikiCommentResolve(pathName)))
+	questions := path + "/questions"
+	router.Handle("GET "+questions, member(s.handleGetWikiQuestions(pathName)))
+	router.Handle("POST "+questions, member(s.handleWikiQuestionCreate(pathName)))
+	router.Handle("GET "+questions+"/{questionId}", member(s.handleGetWikiQuestion(pathName)))
+	router.Handle("PUT "+questions+"/{questionId}", member(s.handleWikiQuestionUpdate(pathName)))
+	router.Handle("DELETE "+questions+"/{questionId}", member(s.handleWikiQuestionDelete(pathName)))
+	router.Handle("PUT "+questions+"/{questionId}/closed", member(s.handleWikiQuestionClosed(pathName)))
+	router.Handle("PUT "+questions+"/{questionId}/accepted", member(s.handleWikiQuestionAccept(pathName)))
+	answers := questions + "/{questionId}/answers"
+	router.Handle("POST "+answers, member(s.handleWikiAnswerCreate(pathName)))
+	router.Handle("PUT "+answers+"/{answerId}", member(s.handleWikiAnswerUpdate(pathName)))
+	router.Handle("DELETE "+answers+"/{answerId}", member(s.handleWikiAnswerDelete(pathName)))
+	router.Handle("PUT "+answers+"/{answerId}/vote", member(s.handleWikiAnswerVote(pathName)))
+	router.Handle("POST "+answers+"/{answerId}/promote", member(s.handleWikiAnswerPromote(pathName)))
 	labels := path + "/labels"
 	router.Handle("GET "+labels, member(s.handleGetWikiLabels(pathName)))
 	router.Handle("POST "+labels, member(s.handleWikiLabelCreate(pathName)))

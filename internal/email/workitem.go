@@ -162,6 +162,10 @@ func (s *Service) sendProjectNotification(n thunderdome.QueuedItemEmail) error {
 // wikiPagePath is where a wiki page is in the app, relative to its address, by the wiki's owner
 func wikiPagePath(n thunderdome.QueuedItemEmail) string {
 	page := "/wiki/" + n.PageID
+	// a question is opened in the wiki's list of them
+	if slices.Contains(thunderdome.WikiQuestionNotificationTypes, n.Type) {
+		page = "/wiki/questions?question=" + n.PageID
+	}
 	switch {
 	case n.OwnerProjectID != "":
 		return "projects/" + n.OwnerProjectID + page
@@ -205,6 +209,12 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 		summary = "The verification of the wiki page %[2]s, which you own, is about to end."
 	case thunderdome.NotificationTypeWikiPageVerifyExpired:
 		summary = "The verification of the wiki page %[2]s, which you own, has ended."
+	case thunderdome.NotificationTypeWikiQuestionMentioned:
+		summary = "%s mentioned you in the wiki question %s."
+	case thunderdome.NotificationTypeWikiQuestionAnswered:
+		summary = "%s answered the wiki question %s, which you follow."
+	case thunderdome.NotificationTypeWikiAnswerAccepted:
+		summary = "%s accepted your answer to the wiki question %s."
 	case thunderdome.NotificationTypeWikiApprovalRequested:
 		summary = "%s asked you to sign off the wiki page %s."
 	case thunderdome.NotificationTypeWikiApprovalDecided:
@@ -240,7 +250,7 @@ func (s *Service) sendWikiNotification(n thunderdome.QueuedItemEmail) error {
 // SendItemNotification emails a person about something that happened to a work item, with links to the item and to
 // where they choose what they are emailed about
 func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
-	if slices.Contains(thunderdome.WikiNotificationTypes, n.Type) {
+	if slices.Contains(thunderdome.WikiNotificationTypes, n.Type) || slices.Contains(thunderdome.WikiQuestionNotificationTypes, n.Type) {
 		return s.sendWikiNotification(n)
 	}
 	if n.Type == thunderdome.NotificationTypeRoadmapHealth {

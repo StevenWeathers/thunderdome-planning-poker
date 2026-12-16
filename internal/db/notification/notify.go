@@ -80,6 +80,17 @@ func wikiAudience(users string, userID string, ref string) string {
 		AND (` + users + `.type = 'ADMIN' OR ` + access.Can("wp", false, userID, "FALSE") + `))`
 }
 
+// wikiQuestionAudience is everyone who can read the question's wiki, and admins, unless its project is archived, and who
+// can read the page it is about, which may be restricted. A page in the trash is no longer what it is about.
+func wikiQuestionAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.wiki_question wq JOIN thunderdome.wiki r ON r.id = wq.wiki_id
+		LEFT JOIN thunderdome.wiki_page wp ON wp.id = wq.page_id AND wp.deleted_at IS NULL
+		WHERE wq.id = ` + ref + `
+		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `)
+		AND (wp.id IS NULL OR ` + users + `.type = 'ADMIN' OR ` + access.Can("wp", false, userID, "FALSE") + `))`
+}
+
 // wikiTrashAudience is wikiAudience for a page that was deleted: those who could read it, as it is in the trash
 func wikiTrashAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki r ON r.id = wp.wiki_id
@@ -113,6 +124,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return wikiTrashAudience, nil
 	case slices.Contains(thunderdome.WikiNotificationTypes, notificationType):
 		return wikiAudience, nil
+	case slices.Contains(thunderdome.WikiQuestionNotificationTypes, notificationType):
+		return wikiQuestionAudience, nil
 	default:
 		return nil, fmt.Errorf("no audience for notification type %q", notificationType)
 	}

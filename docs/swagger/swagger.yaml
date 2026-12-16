@@ -2782,6 +2782,43 @@ definitions:
     required:
     - email
     type: object
+  http.wikiAnswerCreated:
+    properties:
+      id:
+        type: string
+    type: object
+  http.wikiAnswerPromoteRequestBody:
+    properties:
+      pageId:
+        description: PageID is a page to add the answer to the end of, left out to
+          make a new page
+        type: string
+      parentId:
+        description: ParentID is the page a new page goes under, left out for the
+          top
+        type: string
+      title:
+        description: Title is a new page's, the question's when left out
+        maxLength: 200
+        type: string
+    type: object
+  http.wikiAnswerPromoted:
+    properties:
+      pageId:
+        type: string
+    type: object
+  http.wikiAnswerRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+    required:
+    - bodyHtml
+    type: object
+  http.wikiAnswerVoteRequestBody:
+    properties:
+      voted:
+        type: boolean
+    type: object
   http.wikiApprovalDecisionRequestBody:
     properties:
       comment:
@@ -3052,6 +3089,39 @@ definitions:
         type: string
       markdown:
         type: string
+    type: object
+  http.wikiQuestionAcceptRequestBody:
+    properties:
+      answerId:
+        description: AnswerID is the answer chosen, left out to take the choice back
+        type: string
+    type: object
+  http.wikiQuestionClosedRequestBody:
+    properties:
+      closed:
+        type: boolean
+    type: object
+  http.wikiQuestionCreated:
+    properties:
+      id:
+        type: string
+    type: object
+  http.wikiQuestionRequestBody:
+    properties:
+      bodyHtml:
+        type: string
+      labelIds:
+        items:
+          type: string
+        maxItems: 10
+        type: array
+      pageId:
+        description: PageID is the page the question is about, left out for none
+        type: string
+      title:
+        type: string
+    required:
+    - title
     type: object
   http.wikiShareRequestBody:
     properties:
@@ -8936,6 +9006,44 @@ definitions:
       webhookId:
         type: string
     type: object
+  thunderdome.WikiAnswer:
+    properties:
+      accepted:
+        type: boolean
+      avatar:
+        type: string
+      bodyHtml:
+        description: BodyHTML is sanitized HTML
+        type: string
+      createdDate:
+        type: string
+      gravatarHash:
+        description: GravatarHash stands in for the email, which isn't shared
+        type: string
+      id:
+        type: string
+      pictureUrl:
+        type: string
+      promotedPageId:
+        description: PromotedPageID and PromotedPageTitle are of the wiki page it
+          was made into or added to, empty for none
+        type: string
+      promotedPageTitle:
+        type: string
+      updatedDate:
+        type: string
+      userId:
+        type: string
+      userName:
+        description: UserName is empty when the account is gone
+        type: string
+      voted:
+        type: boolean
+      votes:
+        description: Votes is how many people voted it up, and Voted whether the person
+          did
+        type: integer
+    type: object
   thunderdome.WikiApproval:
     properties:
       changed:
@@ -9539,6 +9647,98 @@ definitions:
   thunderdome.WikiPinInput:
     properties:
       pinned:
+        type: boolean
+    type: object
+  thunderdome.WikiQuestion:
+    properties:
+      accepted:
+        type: boolean
+      acceptedAnswerId:
+        description: AcceptedAnswerID is the answer chosen, empty for none
+        type: string
+      answerCount:
+        description: AnswerCount is how many answers there are, and Accepted whether
+          one was chosen as the answer
+        type: integer
+      answers:
+        description: Answers are those chosen first, then the most voted, then the
+          oldest
+        items:
+          $ref: '#/definitions/thunderdome.WikiAnswer'
+        type: array
+      askerId:
+        description: AskerID and AskerName are empty when their account is gone
+        type: string
+      askerName:
+        type: string
+      bodyHtml:
+        description: BodyHTML is sanitized HTML
+        type: string
+      closed:
+        type: boolean
+      closedByName:
+        description: ClosedByName is who closed it, empty when no one did or their
+          account is gone
+        type: string
+      createdDate:
+        type: string
+      id:
+        type: string
+      labelIds:
+        items:
+          type: string
+        type: array
+      pageId:
+        description: |-
+          PageID and PageTitle are of the page it is about, which are empty for none, and when the person can't read it
+          the question isn't listed either
+        type: string
+      pageTitle:
+        type: string
+      title:
+        type: string
+      updatedDate:
+        type: string
+      watching:
+        description: Watching is whether the person is told of the answers
+        type: boolean
+    type: object
+  thunderdome.WikiQuestionSummary:
+    properties:
+      accepted:
+        type: boolean
+      answerCount:
+        description: AnswerCount is how many answers there are, and Accepted whether
+          one was chosen as the answer
+        type: integer
+      askerId:
+        description: AskerID and AskerName are empty when their account is gone
+        type: string
+      askerName:
+        type: string
+      closed:
+        type: boolean
+      createdDate:
+        type: string
+      id:
+        type: string
+      labelIds:
+        items:
+          type: string
+        type: array
+      pageId:
+        description: |-
+          PageID and PageTitle are of the page it is about, which are empty for none, and when the person can't read it
+          the question isn't listed either
+        type: string
+      pageTitle:
+        type: string
+      title:
+        type: string
+      updatedDate:
+        type: string
+      watching:
+        description: Watching is whether the person is told of the answers
         type: boolean
     type: object
   thunderdome.WikiRecentPage:
@@ -22425,6 +22625,722 @@ paths:
       summary: Preview Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions:
+    get:
+      description: |-
+        gets a page of the questions asked in a wiki that the person can read, those with something new first.
+        Those about a page they can't read are left out. filter narrows them to those without answers, with
+        answers or asked by the person, and q to those holding all the words, where a word that starts with # is a
+        label.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: all, unanswered, answered or mine
+        in: query
+        name: filter
+        type: string
+      - description: the words to search the titles and text for
+        in: query
+        name: q
+        type: string
+      - description: only the questions about this page
+        in: query
+        name: pageId
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiQuestionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Questions
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks a question with a title, rich text and labels of the wiki, which may name the page it is about.
+        The asker is told of the answers, and those mentioned of the question. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiQuestionCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}:
+    delete:
+      description: removes a question and its answers, for its asker or an admin of
+        the wiki's owner. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Question
+      tags:
+      - wiki
+    get:
+      description: gets a question with its answers, the one accepted first and then
+        the most voted
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiQuestion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Question
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a question's title, text, page and labels, for its asker, an admin of the wiki's owner or one who
+        can change the page it is about. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}/accepted:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the answer to a question, or with no answerId takes the choice back, for its asker, an admin of
+        the wiki's owner or one who can change the page it is about. Who wrote the answer is told. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: accepted
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionAcceptRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Accept Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}/answers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        answers a question that isn't closed with rich text. The asker, those who answered and watch, and those
+        mentioned are told. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Answer Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}:
+    delete:
+      description: removes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Answer
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}/promote:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes the accepted answer of a question a new wiki page, under a page or at the top, or adds it to the end
+        of a page with the question as its heading. The person must be able to change the page it goes in.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerPromoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerPromoted'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Promote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}/vote:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        votes an answer up for the person, or takes their vote back. An answer can't be voted up by who wrote it.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: whether it is voted up
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerVoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Vote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/questions/{questionId}/closed:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        closes a question to more answers, or opens it again, for its asker, an admin of the wiki's owner or one
+        who can change the page it is about. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: whether it is closed
+        in: body
+        name: closed
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionClosedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Wiki Question
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/recent:
     get:
       description: |-
@@ -26140,6 +27056,674 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions:
+    get:
+      description: |-
+        gets a page of the questions asked in a wiki that the person can read, those with something new first.
+        Those about a page they can't read are left out. filter narrows them to those without answers, with
+        answers or asked by the person, and q to those holding all the words, where a word that starts with # is a
+        label.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: all, unanswered, answered or mine
+        in: query
+        name: filter
+        type: string
+      - description: the words to search the titles and text for
+        in: query
+        name: q
+        type: string
+      - description: only the questions about this page
+        in: query
+        name: pageId
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiQuestionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Questions
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks a question with a title, rich text and labels of the wiki, which may name the page it is about.
+        The asker is told of the answers, and those mentioned of the question. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiQuestionCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}:
+    delete:
+      description: removes a question and its answers, for its asker or an admin of
+        the wiki's owner. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Question
+      tags:
+      - wiki
+    get:
+      description: gets a question with its answers, the one accepted first and then
+        the most voted
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiQuestion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Question
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a question's title, text, page and labels, for its asker, an admin of the wiki's owner or one who
+        can change the page it is about. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}/accepted:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the answer to a question, or with no answerId takes the choice back, for its asker, an admin of
+        the wiki's owner or one who can change the page it is about. Who wrote the answer is told. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: accepted
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionAcceptRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Accept Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}/answers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        answers a question that isn't closed with rich text. The asker, those who answered and watch, and those
+        mentioned are told. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Answer Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}/answers/{answerId}:
+    delete:
+      description: removes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Answer
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}/answers/{answerId}/promote:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes the accepted answer of a question a new wiki page, under a page or at the top, or adds it to the end
+        of a page with the question as its heading. The person must be able to change the page it goes in.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerPromoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerPromoted'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Promote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}/answers/{answerId}/vote:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        votes an answer up for the person, or takes their vote back. An answer can't be voted up by who wrote it.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: whether it is voted up
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerVoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Vote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/questions/{questionId}/closed:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        closes a question to more answers, or opens it again, for its asker, an admin of the wiki's owner or one
+        who can change the page it is about. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: whether it is closed
+        in: body
+        name: closed
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionClosedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Wiki Question
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/recent:
@@ -36058,6 +37642,674 @@ paths:
       summary: Preview Wiki Page
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions:
+    get:
+      description: |-
+        gets a page of the questions asked in a wiki that the person can read, those with something new first.
+        Those about a page they can't read are left out. filter narrows them to those without answers, with
+        answers or asked by the person, and q to those holding all the words, where a word that starts with # is a
+        label.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: all, unanswered, answered or mine
+        in: query
+        name: filter
+        type: string
+      - description: the words to search the titles and text for
+        in: query
+        name: q
+        type: string
+      - description: only the questions about this page
+        in: query
+        name: pageId
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiQuestionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Questions
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks a question with a title, rich text and labels of the wiki, which may name the page it is about.
+        The asker is told of the answers, and those mentioned of the question. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiQuestionCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}:
+    delete:
+      description: removes a question and its answers, for its asker or an admin of
+        the wiki's owner. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Question
+      tags:
+      - wiki
+    get:
+      description: gets a question with its answers, the one accepted first and then
+        the most voted
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiQuestion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Question
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a question's title, text, page and labels, for its asker, an admin of the wiki's owner or one who
+        can change the page it is about. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}/accepted:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the answer to a question, or with no answerId takes the choice back, for its asker, an admin of
+        the wiki's owner or one who can change the page it is about. Who wrote the answer is told. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: accepted
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionAcceptRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Accept Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}/answers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        answers a question that isn't closed with rich text. The asker, those who answered and watch, and those
+        mentioned are told. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Answer Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}:
+    delete:
+      description: removes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Answer
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}/promote:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes the accepted answer of a question a new wiki page, under a page or at the top, or adds it to the end
+        of a page with the question as its heading. The person must be able to change the page it goes in.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerPromoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerPromoted'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Promote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}/vote:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        votes an answer up for the person, or takes their vote back. An answer can't be voted up by who wrote it.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: whether it is voted up
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerVoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Vote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/questions/{questionId}/closed:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        closes a question to more answers, or opens it again, for its asker, an admin of the wiki's owner or one
+        who can change the page it is about. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: whether it is closed
+        in: body
+        name: closed
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionClosedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Wiki Question
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/recent:
     get:
       description: |-
@@ -39645,6 +41897,626 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Preview Wiki Page
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions:
+    get:
+      description: |-
+        gets a page of the questions asked in a wiki that the person can read, those with something new first.
+        Those about a page they can't read are left out. filter narrows them to those without answers, with
+        answers or asked by the person, and q to those holding all the words, where a word that starts with # is a
+        label.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: all, unanswered, answered or mine
+        in: query
+        name: filter
+        type: string
+      - description: the words to search the titles and text for
+        in: query
+        name: q
+        type: string
+      - description: only the questions about this page
+        in: query
+        name: pageId
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiQuestionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Questions
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks a question with a title, rich text and labels of the wiki, which may name the page it is about.
+        The asker is told of the answers, and those mentioned of the question. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiQuestionCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}:
+    delete:
+      description: removes a question and its answers, for its asker or an admin of
+        the wiki's owner. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Question
+      tags:
+      - wiki
+    get:
+      description: gets a question with its answers, the one accepted first and then
+        the most voted
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiQuestion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Question
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a question's title, text, page and labels, for its asker, an admin of the wiki's owner or one who
+        can change the page it is about. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}/accepted:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the answer to a question, or with no answerId takes the choice back, for its asker, an admin of
+        the wiki's owner or one who can change the page it is about. Who wrote the answer is told. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: accepted
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionAcceptRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Accept Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}/answers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        answers a question that isn't closed with rich text. The asker, those who answered and watch, and those
+        mentioned are told. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Answer Wiki Question
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}/answers/{answerId}:
+    delete:
+      description: removes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Answer
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}/answers/{answerId}/promote:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes the accepted answer of a question a new wiki page, under a page or at the top, or adds it to the end
+        of a page with the question as its heading. The person must be able to change the page it goes in.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerPromoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerPromoted'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Promote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}/answers/{answerId}/vote:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        votes an answer up for the person, or takes their vote back. An answer can't be voted up by who wrote it.
+        Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: whether it is voted up
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerVoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Vote Wiki Answer
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/questions/{questionId}/closed:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        closes a question to more answers, or opens it again, for its asker, an admin of the wiki's owner or one
+        who can change the page it is about. Viewers can't.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: whether it is closed
+        in: body
+        name: closed
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionClosedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Wiki Question
       tags:
       - wiki
   /organizations/{orgId}/wiki/recent:
@@ -53488,6 +56360,626 @@ paths:
       summary: Preview Wiki Page
       tags:
       - wiki
+  /projects/{projectId}/wiki/questions:
+    get:
+      description: |-
+        gets a page of the questions asked in a wiki that the person can read, those with something new first.
+        Those about a page they can't read are left out. filter narrows them to those without answers, with
+        answers or asked by the person, and q to those holding all the words, where a word that starts with # is a
+        label.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: all, unanswered, answered or mine
+        in: query
+        name: filter
+        type: string
+      - description: the words to search the titles and text for
+        in: query
+        name: q
+        type: string
+      - description: only the questions about this page
+        in: query
+        name: pageId
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiQuestionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Questions
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks a question with a title, rich text and labels of the wiki, which may name the page it is about.
+        The asker is told of the answers, and those mentioned of the question. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiQuestionCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask Wiki Question
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}:
+    delete:
+      description: removes a question and its answers, for its asker or an admin of
+        the wiki's owner. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Question
+      tags:
+      - wiki
+    get:
+      description: gets a question with its answers, the one accepted first and then
+        the most voted
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiQuestion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Question
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a question's title, text, page and labels, for its asker, an admin of the wiki's owner or one who
+        can change the page it is about. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Question
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}/accepted:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the answer to a question, or with no answerId takes the choice back, for its asker, an admin of
+        the wiki's owner or one who can change the page it is about. Who wrote the answer is told. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: accepted
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionAcceptRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Accept Wiki Answer
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}/answers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        answers a question that isn't closed with rich text. The asker, those who answered and watch, and those
+        mentioned are told. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Answer Wiki Question
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}/answers/{answerId}:
+    delete:
+      description: removes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Answer
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Answer
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}/answers/{answerId}/promote:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes the accepted answer of a question a new wiki page, under a page or at the top, or adds it to the end
+        of a page with the question as its heading. The person must be able to change the page it goes in.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerPromoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerPromoted'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Promote Wiki Answer
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}/answers/{answerId}/vote:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        votes an answer up for the person, or takes their vote back. An answer can't be voted up by who wrote it.
+        Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: whether it is voted up
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerVoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Vote Wiki Answer
+      tags:
+      - wiki
+  /projects/{projectId}/wiki/questions/{questionId}/closed:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        closes a question to more answers, or opens it again, for its asker, an admin of the wiki's owner or one
+        who can change the page it is about. Viewers can't.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: whether it is closed
+        in: body
+        name: closed
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionClosedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Wiki Question
+      tags:
+      - wiki
   /projects/{projectId}/wiki/recent:
     get:
       description: |-
@@ -66133,6 +69625,626 @@ paths:
       summary: Preview Wiki Page
       tags:
       - wiki
+  /teams/{teamId}/wiki/questions:
+    get:
+      description: |-
+        gets a page of the questions asked in a wiki that the person can read, those with something new first.
+        Those about a page they can't read are left out. filter narrows them to those without answers, with
+        answers or asked by the person, and q to those holding all the words, where a word that starts with # is a
+        label.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: all, unanswered, answered or mine
+        in: query
+        name: filter
+        type: string
+      - description: the words to search the titles and text for
+        in: query
+        name: q
+        type: string
+      - description: only the questions about this page
+        in: query
+        name: pageId
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiQuestionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Questions
+      tags:
+      - wiki
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks a question with a title, rich text and labels of the wiki, which may name the page it is about.
+        The asker is told of the answers, and those mentioned of the question. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiQuestionCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask Wiki Question
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}:
+    delete:
+      description: removes a question and its answers, for its asker or an admin of
+        the wiki's owner. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Question
+      tags:
+      - wiki
+    get:
+      description: gets a question with its answers, the one accepted first and then
+        the most voted
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiQuestion'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Question
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: |-
+        changes a question's title, text, page and labels, for its asker, an admin of the wiki's owner or one who
+        can change the page it is about. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the question
+        in: body
+        name: question
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Question
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}/accepted:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        chooses the answer to a question, or with no answerId takes the choice back, for its asker, an admin of
+        the wiki's owner or one who can change the page it is about. Who wrote the answer is told. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: accepted
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionAcceptRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Accept Wiki Answer
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}/answers:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        answers a question that isn't closed with rich text. The asker, those who answered and watch, and those
+        mentioned are told. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerCreated'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Answer Wiki Question
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}:
+    delete:
+      description: removes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Wiki Answer
+      tags:
+      - wiki
+    put:
+      consumes:
+      - application/json
+      description: changes an answer, for who wrote it or an admin of the wiki's owner.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: the answer
+        in: body
+        name: answer
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Wiki Answer
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}/promote:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes the accepted answer of a question a new wiki page, under a page or at the top, or adds it to the end
+        of a page with the question as its heading. The person must be able to change the page it goes in.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: where it goes
+        in: body
+        name: target
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerPromoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.wikiAnswerPromoted'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Promote Wiki Answer
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}/answers/{answerId}/vote:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        votes an answer up for the person, or takes their vote back. An answer can't be voted up by who wrote it.
+        Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: the answer ID
+        in: path
+        name: answerId
+        required: true
+        type: string
+      - description: whether it is voted up
+        in: body
+        name: vote
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiAnswerVoteRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Vote Wiki Answer
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/questions/{questionId}/closed:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        closes a question to more answers, or opens it again, for its asker, an admin of the wiki's owner or one
+        who can change the page it is about. Viewers can't.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      - description: whether it is closed
+        in: body
+        name: closed
+        required: true
+        schema:
+          $ref: '#/definitions/http.wikiQuestionClosedRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Wiki Question
+      tags:
+      - wiki
   /teams/{teamId}/wiki/recent:
     get:
       description: |-
@@ -69780,6 +73892,87 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Favorite Wiki Page
+      tags:
+      - wiki
+  /users/{userId}/wiki-question-watches/{questionId}:
+    delete:
+      description: |-
+        starts the user being told of the answers to a question, which they can read. DELETE stops it. Those who
+        ask or answer a question start watching it, unless they turned that off in their notification settings.
+        Viewers can.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Wiki Question
+      tags:
+      - wiki
+    put:
+      description: |-
+        starts the user being told of the answers to a question, which they can read. DELETE stops it. Those who
+        ask or answer a question start watching it, unless they turned that off in their notification settings.
+        Viewers can.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the question ID
+        in: path
+        name: questionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Watch Wiki Question
       tags:
       - wiki
   /users/{userId}/wiki-search:

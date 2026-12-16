@@ -1627,6 +1627,21 @@ organization, department, team and project has one of its own. It is new and sti
   the same length), and whether a page must be approved (sign-off) before it can be
   verified. With that on, a verified page that loses its approval is no longer verified. Both are off until chosen, and
   apply from then on.
+- **Questions** (under the page tree) is where anyone who can write in the wiki asks what isn't a page yet. A question has
+  a title, details written in the same editor as comments, labels, and optionally the page it is about, which is then
+  linked from the question and lists it under the page (**Ask about this page**). The list is filtered by **All**,
+  **Unanswered** (no answers yet), **Answered** (at least one answer) and **Mine** (asked by you), by label and by words;
+  the wiki's search shows matching questions too. Others answer, and can vote an answer up (not their own). The asker, or
+  anyone who can write, **accepts** one answer, which can be taken back. An accepted answer can be **added to the wiki**,
+  as a new page under a page of your choice or at the top, or at the end of an existing page; the answer then links to
+  that page. Anyone who can write can edit or close a question (a closed one takes no new answers, and can be reopened),
+  and a question about a page can only be changed by someone who can edit that page. The asker or an admin of the wiki's
+  owner deletes a question; the writer of an answer or an admin edits or deletes it. Questions follow who can read the
+  wiki, including a page's restrictions: a question about a page you can't read isn't listed or found. Viewers can read
+  questions but not ask, answer or vote. You are told, in the app and by email where it is on, when someone answers a
+  question you asked or follow, accepts your answer, or mentions you in one. **Follow answers** on a question starts or
+  stops that; you follow what you ask, and what you answer or are mentioned in under the same choice as watching pages.
+  Questions are free in every plan, and are not carried along when a wiki is transferred.
 - **Watch page** (in **More actions**, for viewers too) tells you when the page is saved, commented on, moved or deleted,
   in the app and, where emailing is on, by email. **Watch page and sub pages** also covers the pages under it, including
   ones added later. Only people who can still read the page are told, and never the one who made the change. A run of

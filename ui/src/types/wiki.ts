@@ -309,3 +309,56 @@ export type WikiEmbedOptions = {
   labels: string[];
   assignees: string[];
 };
+
+/** a question asked in a wiki, as a list of them shows it */
+export type WikiQuestionSummary = {
+  id: string;
+  title: string;
+  /** empty when the account is gone */
+  askerId: string;
+  askerName: string;
+  /** the page it is about, empty for none */
+  pageId: string;
+  pageTitle: string;
+  labelIds: string[];
+  answerCount: number;
+  /** whether an answer was chosen */
+  accepted: boolean;
+  closed: boolean;
+  /** whether the person is told of the answers */
+  watching: boolean;
+  createdDate: string;
+  updatedDate: string;
+};
+
+export type WikiAnswer = {
+  id: string;
+  userId: string;
+  userName: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+  /** HTML the server has sanitized */
+  bodyHtml: string;
+  votes: number;
+  /** whether the person voted it up */
+  voted: boolean;
+  accepted: boolean;
+  /** the page it was made into or added to, empty for none */
+  promotedPageId: string;
+  promotedPageTitle: string;
+  createdDate: string;
+  updatedDate: string;
+};
+
+export type WikiQuestion = WikiQuestionSummary & {
+  bodyHtml: string;
+  acceptedAnswerId: string;
+  closedByName: string;
+  answers: WikiAnswer[];
+};
+
+export type WikiQuestionFilter = 'all' | 'unanswered' | 'answered' | 'mine';
+
+/** what asking or changing a question holds */
+export type WikiQuestionInput = { title: string; bodyHtml: string; pageId: string; labelIds: string[] };

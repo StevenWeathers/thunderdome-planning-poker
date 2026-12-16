@@ -106,6 +106,11 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.wiki_page wp
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE wp.id = n.reference_id AND n.type = ANY($18::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', wq.title, 'actor', actor.name))
+				FROM thunderdome.wiki_question wq
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE wq.id = n.reference_id AND n.type = ANY($19::text[])
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -121,6 +126,10 @@ func (s *Service) GetUserNotifications(
 					SELECT 1 FROM thunderdome.wiki_page wp JOIN thunderdome.wiki w ON w.id = wp.wiki_id
 					WHERE wp.id = n.reference_id AND w.project_id IS NOT NULL))
 				AND `+wikiNoticeAudience("n.type", "u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($19::text[]) THEN ($3::boolean OR NOT EXISTS (
+					SELECT 1 FROM thunderdome.wiki_question wq JOIN thunderdome.wiki w ON w.id = wq.wiki_id
+					WHERE wq.id = n.reference_id AND w.project_id IS NOT NULL))
+				AND `+wikiQuestionAudience("u", "n.user_id", "n.reference_id")+`
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -162,7 +171,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketAssigned,
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.CheckinNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
-		thunderdome.WikiNotificationTypes,
+		thunderdome.WikiNotificationTypes, thunderdome.WikiQuestionNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)
