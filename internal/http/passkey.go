@@ -51,7 +51,7 @@ func newPasskeyUser(userID string, name string, passkeys []*thunderdome.Passkey)
 
 type passkeyBeginResponse struct {
 	ChallengeID string          `json:"challengeId"`
-	Options     json.RawMessage `json:"options"`
+	Options     json.RawMessage `json:"options" swaggertype:"object"`
 }
 
 // handlePasskeyLoginBegin starts a login with a passkey
@@ -167,7 +167,7 @@ func (s *Service) takePasskeyRegistration(r *http.Request, token string, userID 
 type passkeyLoginFinishRequestBody struct {
 	// ChallengeID is the signed token from the login's start, which holds its state
 	ChallengeID string          `json:"challengeId" validate:"required,max=4096"`
-	Credential  json.RawMessage `json:"credential" validate:"required"`
+	Credential  json.RawMessage `json:"credential" validate:"required" swaggertype:"object"`
 }
 
 // handlePasskeyLoginFinish logs the user in with the passkey's signed challenge
@@ -418,7 +418,7 @@ func (s *Service) handlePasskeyRegisterBegin() http.HandlerFunc {
 type passkeyRegisterFinishRequestBody struct {
 	ChallengeID string          `json:"challengeId" validate:"required,max=128"`
 	Name        string          `json:"name" validate:"required,max=64"`
-	Credential  json.RawMessage `json:"credential" validate:"required"`
+	Credential  json.RawMessage `json:"credential" validate:"required" swaggertype:"object"`
 }
 
 // handlePasskeyRegisterFinish saves the passkey the authenticator created
