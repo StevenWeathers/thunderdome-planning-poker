@@ -520,7 +520,7 @@ func NormalizeItemLookup(entry *ItemLookup) error {
 }
 
 // notDeliveredNames are the parts of a status name that say work was closed without being done
-var notDeliveredNames = []string{"cancel", "won't do", "wont do", "won’t do", "duplicate", "not planned", "reject"}
+var notDeliveredNames = []string{"cancel", "won't do", "wont do", "won’t do", "duplicate", "not planned", "reject", "removed"}
 
 // StatusNameNotDelivered guesses from its name whether a done status of another tool closes work without delivering it
 func StatusNameNotDelivered(name string) bool {

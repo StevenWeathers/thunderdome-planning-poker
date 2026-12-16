@@ -3723,6 +3723,17 @@ const it: Translation = {
     "Un token di un'integrazione interna di Notion, in Impostazioni, Connessioni, Sviluppa o gestisci integrazioni. Condividi lì le pagine con essa. Salvato cifrato e mai più mostrato",
   projectImportAsanaConnectionIntro:
     'Copia le attività di un progetto Asana, con le loro sottoattività, commenti e file, in questo progetto come elementi di lavoro. È una copia una tantum, non una sincronizzazione. Le attività importate in precedenza restano intatte e vengono aggiunte solo quelle nuove. Nessuno viene notificato.',
+  projectImportSourceAzureDevOpsConnection: 'Connessione Azure DevOps',
+  projectImportAzureDevOpsProject: 'Progetto o area di Azure DevOps',
+  projectImportNoAzureDevOpsConnection:
+    'Non hai nessuna connessione Azure DevOps funzionante. Aggiungine o ricollegane una prima dal tuo profilo.',
+  azureDevOpsSearchProjectSearch: 'Cerca progetti',
+  connectionTokenHintAzureDevOps:
+    'Un token di accesso personale con accesso in lettura agli elementi di lavoro, creato in Azure DevOps in Impostazioni utente, Token di accesso personali. Conservato cifrato e mai più mostrato',
+  connectionAddressHintAzureDevOps:
+    'L’indirizzo della tua organizzazione, come https://dev.azure.com/tuaorganizzazione, o quello della tua raccolta di Azure DevOps Server',
+  projectImportAzureDevOpsConnectionIntro:
+    'Copia gli elementi di lavoro di un progetto Azure DevOps, o di una sua area, in questo progetto, con i loro commenti, collegamenti, sprint e file. È una copia una tantum, non una sincronizzazione. Gli elementi importati in precedenza restano intatti e vengono aggiunti solo quelli nuovi. Nessuno viene notificato.',
   connectionsLoginRequired: 'Accedi per collegare altri strumenti',
   connectionName: 'Nome',
   connectionNameHint: 'Facoltativo, se vuoto viene usato l’indirizzo',
