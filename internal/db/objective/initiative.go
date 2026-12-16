@@ -175,6 +175,28 @@ func (s *Service) ListInitiatives(ctx context.Context, scope thunderdome.Initiat
 	return initiatives, nil
 }
 
+// ListItemInitiatives gets the initiatives the viewer can open that group a work item of a project: itself or the epic
+// it is under
+func (s *Service) ListItemInitiatives(ctx context.Context, projectID string, itemID string,
+	viewer thunderdome.ItemViewer,
+) ([]*thunderdome.Initiative, error) {
+	initiatives, err := queryInitiatives(ctx, s.DB, "list item initiatives", selectInitiatives(
+		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
+				WHERE it.id = $2 AND it.project_id = $3)
+			AND EXISTS (SELECT 1 FROM thunderdome.initiative_item l WHERE l.initiative_id = o.id
+				AND l.item_id IN (SELECT id FROM thunderdome.project_item WHERE id = $2
+					UNION SELECT parent_id FROM thunderdome.project_item WHERE id = $2 AND parent_id IS NOT NULL))`,
+		`ORDER BY o.start_date, LOWER(o.title), o.id`), viewerParam(viewer), itemID, projectID)
+	if err != nil {
+		return nil, err
+	}
+	if err := fillTeams(ctx, s.DB, initiatives); err != nil {
+		return nil, err
+	}
+
+	return initiatives, nil
+}
+
 // getInitiative gets one of an owner's initiatives without its items
 func getInitiative(ctx context.Context, q queryer, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer,
 	initiativeID string,

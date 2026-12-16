@@ -5584,6 +5584,7 @@ const fr: Translation = {
   initiativeRoadmapEmpty: 'Aucune initiative à afficher sur la feuille de route.',
   keyResultSourceInitiatives: 'Initiatives terminées',
   initiativeObjectives: 'Objectifs',
+  initiativesOfItem: 'Initiatives',
 };
 
 export default fr;

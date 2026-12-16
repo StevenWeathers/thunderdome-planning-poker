@@ -3211,6 +3211,8 @@ features. Deleting and removing work are always allowed.
   has none. Archived items and those marked not delivered aren't counted.
 - Work in projects you can't open isn't listed. It is shown as a count, such as "Items in projects you can't open,
   counted in the progress only: 2", but still counts in the progress, so that everyone sees the same number.
+- A work item lists the initiatives that group it, or the epic it is under, under **Initiatives** on its page. It only
+  lists those you can open.
 - The page has three views: the **List**, which can be filtered by quarter, owner and status, the **Planning board**,
   and the **Roadmap**.
 

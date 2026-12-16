@@ -146,7 +146,7 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     await expect(page.getByTestId("initiatives-none")).toBeVisible();
   });
 
-  test("an objective's key result counts the work of an initiative, which lists the objective", async ({
+  test("an objective's key result counts the work of an initiative, which the objective and the work item list", async ({
     page,
     testDatabase,
   }) => {
@@ -204,5 +204,11 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     // the initiative lists the objective
     await page.getByRole("link", { name: title }).click();
     await expect(page.getByTestId("initiative-objectives")).toContainText(`Ship ${run}`);
+
+    // and the work item lists the initiative
+    await page.goto(`/projects/${apps.id}/items/${todo.rows[0].id}`);
+    await expect(page.getByTestId("item-initiatives")).toContainText(title);
+    await page.getByTestId("item-initiatives").getByRole("link", { name: title }).click();
+    await expect(page).toHaveURL(new RegExp(`/organization/${org.id}/initiatives/`));
   });
 });

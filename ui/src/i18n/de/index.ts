@@ -5588,6 +5588,7 @@ const de: Translation = {
   initiativeRoadmapEmpty: 'Keine Initiativen für die Roadmap.',
   keyResultSourceInitiatives: 'Initiativen erledigt',
   initiativeObjectives: 'Ziele',
+  initiativesOfItem: 'Initiativen',
 };
 
 export default de;

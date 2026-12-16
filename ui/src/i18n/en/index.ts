@@ -5483,6 +5483,7 @@ const en: BaseTranslation = {
   initiativeRoadmapEmpty: 'No initiatives to show on the roadmap.',
   keyResultSourceInitiatives: 'Initiatives done',
   initiativeObjectives: 'Objectives',
+  initiativesOfItem: 'Initiatives',
 };
 
 export default en;

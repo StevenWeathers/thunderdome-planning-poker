@@ -5509,6 +5509,7 @@ const ru: Translation = {
   initiativeRoadmapEmpty: 'Нет инициатив для дорожной карты.',
   keyResultSourceInitiatives: 'Инициативы выполнены',
   initiativeObjectives: 'Цели',
+  initiativesOfItem: 'Инициативы',
 };
 
 export default ru;

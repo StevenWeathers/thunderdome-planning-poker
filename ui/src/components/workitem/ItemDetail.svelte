@@ -32,6 +32,7 @@
   import ItemWebLinks from './ItemWebLinks.svelte';
   import ItemCodeLinks from './ItemCodeLinks.svelte';
   import ItemObjectives from '../objective/ItemObjectives.svelte';
+  import ItemInitiatives from '../initiative/ItemInitiatives.svelte';
   import ItemFeedback from '../feedback/ItemFeedback.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
   import ItemWorklog from './ItemWorklog.svelte';
@@ -806,6 +807,8 @@
         <ItemCodeLinks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         <ItemObjectives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+
+        <ItemInitiatives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         {#if AppConfig.FeatureFeedbackPortal}
           <ItemFeedback {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />

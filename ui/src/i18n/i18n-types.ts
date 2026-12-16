@@ -21740,6 +21740,10 @@ type RootTranslation = {
 	 * O​b​j​e​c​t​i​v​e​s
 	 */
 	initiativeObjectives: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​s
+	 */
+	initiativesOfItem: string
 }
 
 export type TranslationFunctions = {
@@ -42737,6 +42741,10 @@ export type TranslationFunctions = {
 	 * Objectives
 	 */
 	initiativeObjectives: () => LocalizedString
+	/**
+	 * Initiatives
+	 */
+	initiativesOfItem: () => LocalizedString
 }
 
 export type Formatters = {}

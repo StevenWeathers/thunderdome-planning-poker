@@ -33,6 +33,36 @@ type initiativePlacementRequestBody struct {
 	TeamID string `json:"teamId" validate:"omitempty,uuid"`
 }
 
+// handleGetProjectItemInitiatives gets the initiatives that group a work item
+//
+//	@Summary		Get Project Item Initiatives
+//	@Description	get the initiatives that group a work item or its epic, those the person can open
+//	@Tags			initiative
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Param			itemId		path		string	true	"the item ID"
+//	@Success		200			{object}	standardJsonResponse{data=[]thunderdome.Initiative}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/items/{itemId}/initiatives [get]
+func (s *Service) handleGetProjectItemInitiatives() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId", "itemId")
+		if !ok {
+			return
+		}
+
+		initiatives, err := s.InitiativeDataSvc.ListItemInitiatives(r.Context(), ids[0], ids[1], itemViewer(r))
+		if err != nil {
+			s.initiativeFailure(w, r, "list item initiatives", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, initiatives, nil)
+	}
+}
+
 // initiativeScope reads the owner of the initiatives from the route
 func (s *Service) initiativeScope(w http.ResponseWriter, r *http.Request, pathName string) (thunderdome.InitiativeScope, bool) {
 	return s.objectiveScope(w, r, pathName)

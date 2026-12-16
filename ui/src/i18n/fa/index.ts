@@ -5457,6 +5457,7 @@ const fa: Translation = {
   initiativeRoadmapEmpty: 'ابتکاری برای نمایش در نقشه راه نیست.',
   keyResultSourceInitiatives: 'ابتکارات انجام‌شده',
   initiativeObjectives: 'اهداف',
+  initiativesOfItem: 'ابتکارات',
 };
 
 export default fa;

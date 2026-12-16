@@ -5549,6 +5549,7 @@ const es: Translation = {
   initiativeRoadmapEmpty: 'No hay iniciativas que mostrar en la hoja de ruta.',
   keyResultSourceInitiatives: 'Iniciativas hechas',
   initiativeObjectives: 'Objetivos',
+  initiativesOfItem: 'Iniciativas',
 };
 
 export default es;
