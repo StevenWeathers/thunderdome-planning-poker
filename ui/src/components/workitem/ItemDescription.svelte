@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
+  import { linkFinder } from '../forms/linkTargets';
   import HollowButton from '../global/HollowButton.svelte';
   import RichText from './RichText.svelte';
   import { projectImageUploader } from './uploadImage';
@@ -101,6 +102,7 @@
           autofocus={true}
           onChange={(value: string) => (draft = value)}
           {uploadImage}
+          findLinks={linkFinder(xfetch)}
           onBusy={(busy: boolean) => (uploading = busy)}
         />
       {/await}

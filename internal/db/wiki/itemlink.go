@@ -1,8 +1,11 @@
 package wiki
 
 import (
+	"cmp"
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -120,6 +123,21 @@ func (s *Service) ItemPages(ctx context.Context, projectID string, itemID string
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("get item wiki pages rows error: %w", err)
 	}
+
+	// pages that link to it with an address, which the picker writes, name it as well as those with its key
+	linking, err := s.pagesLinking(ctx, `('href="[^"]*/projects/' || $3::text || '/items/' || $1::uuid::text || '["#?/]')`,
+		itemID, viewerID, projectID)
+	if err != nil {
+		return nil, err
+	}
+	for _, page := range linking {
+		if !slices.ContainsFunc(pages, func(other *thunderdome.WikiItemPage) bool { return other.ID == page.ID }) {
+			pages = append(pages, page)
+		}
+	}
+	slices.SortFunc(pages, func(a, b *thunderdome.WikiItemPage) int {
+		return cmp.Or(strings.Compare(a.Title, b.Title), strings.Compare(a.ID, b.ID))
+	})
 
 	return pages, nil
 }

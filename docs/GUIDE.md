@@ -1940,6 +1940,19 @@ organization, department, team and project has one of its own. It is new and sti
 - A work item's key written in a page, such as `TD-12`, links to the item for readers who can open it, and the item
   lists the pages that name it. Only the keys of the wiki owner's projects are read, in capitals, and a key two of them
   share is left as text. Items created after a page was saved are linked at its next save.
+- **Links between things.** Type `[[` in rich text to link to a page, and the same list also offers the work items,
+  retros, storyboards and poker games you can open, found by their title (or a work item's key). Type `#` and the
+  start of a work item's key or title to link to a work item. The same pickers work in work item descriptions and
+  comments. Links go by ID, so a page that is moved or renamed is still found, and **Pages linking here** on a page, and
+  **Wiki pages** on a work item, list the pages you can read that link to it, by address or by key.
+- A link to something that was deleted is shown struck through, and one to something you can't open is shown dotted with
+  "You do not have access to this link", without saying what it is called. Which links you see follows what you can open:
+  a retro or storyboard you have not joined, a work item of a project you can't open, or a page restricted to others.
+- **Broken links**, below the page list, lists the links in the wiki's pages whose page, work item, retro, storyboard or
+  poker game has been deleted, with the page they are in and what the page calls them. Links to something that exists
+  but that you can't open are not listed. Searching a wiki also lists the work items, retros, storyboards and poker games
+  you can open that have the words, under **Linked items**. Markdown pages link with the address of the target; the
+  pickers are for rich text.
 - If someone else saves a page while you are editing it, saving tells you so and shows their version. Your text stays in
   the editor, to save over theirs or to copy what you need before cancelling.
 - **History** lists every save of a page, with who and when. Choose one to see what that save changed, how it differs

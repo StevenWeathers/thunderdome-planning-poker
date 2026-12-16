@@ -232,3 +232,7 @@ func TestSearchWikiPagesStaysInTheWiki(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, run(&wikiHomeStub{wikiID: "wiki"}, "q=a&changedTo=soon"))
 	})
 }
+
+func (s *wikiHomeStub) ResolveLinks(context.Context, []thunderdome.WikiLinkRef, string) ([]*thunderdome.WikiResolvedLink, error) {
+	return []*thunderdome.WikiResolvedLink{}, nil
+}

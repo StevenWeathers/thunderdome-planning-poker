@@ -4,6 +4,8 @@
   import HollowButton from '../global/HollowButton.svelte';
   import LL from '../../i18n/i18n-svelte';
 
+  import type { LinkFinder } from '../forms/linkTargets';
+
   interface Props {
     /** the comment being edited, empty for a new one */
     content?: string;
@@ -16,11 +18,13 @@
     uploadImage?: (file: File) => Promise<string>;
     /** who can be mentioned */
     people?: { id: string; name: string }[];
+    /** finds the work items, retros, storyboards and poker games to link to */
+    findLinks?: LinkFinder;
     /** whether there is typing that isn't saved */
     onDirty?: (dirty: boolean) => void;
   }
 
-  let { content = '', label, submitLabel, onSubmit, onCancel, uploadImage, people = [], onDirty }: Props = $props();
+  let { content = '', label, submitLabel, onSubmit, onCancel, uploadImage, people = [], findLinks, onDirty }: Props = $props();
 
   // loaded when first needed, so that reading comments doesn't download the editor
   const editorModule = import('../forms/RichTextEditor.svelte');
@@ -53,6 +57,7 @@
       onChange={(value: string) => (html = value)}
       {uploadImage}
       {people}
+      {findLinks}
       onBusy={(busy: boolean) => (uploading = busy)}
     />
   {/await}

@@ -3,6 +3,7 @@
   import { Search, SlidersHorizontal, X } from '@lucide/svelte';
   import SnippetText from './SnippetText.svelte';
   import WikiVerifyBadge from './WikiVerifyBadge.svelte';
+  import { linkFinder, linkTargetPath, linkTargetText, type LinkTarget } from '../forms/linkTargets';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -39,6 +40,8 @@
   let count = $state(0);
   // the questions with the words too, which the other things searched by don't apply to
   let questions = $state.raw<WikiQuestionSummary[]>([]);
+  // the work items, retros, storyboards and poker games with the words, which can be opened from the wiki's links
+  let linked = $state.raw<LinkTarget[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;
   // answers come back in any order, and only the last one asked for is shown
   let asked = 0;
@@ -75,8 +78,17 @@
         })
         // pages are still found
         .catch(() => (questions = []));
+      linkFinder(xfetch)(words)
+        .then(targets => {
+          if (ask === asked) {
+            linked = targets;
+          }
+        })
+        // pages are still found
+        .catch(() => (linked = []));
     } else {
       questions = [];
+      linked = [];
     }
     xfetch(`${apiPrefix}/wiki/search?${params}`)
       .then(res => res.json())
@@ -101,6 +113,7 @@
       asked++;
       results = null;
       questions = [];
+      linked = [];
       onSearching(false);
       return;
     }
@@ -217,8 +230,33 @@
           </li>
         {/each}
       </ul>
-    {:else if results && !questions.length}
+    {:else if results && !questions.length && !linked.length}
       <p class="px-2 text-gray-500 dark:text-gray-400">{$LL.wikiSearchNone()}</p>
+    {/if}
+    {#if linked.length}
+      <h3 class="mt-2 px-2 text-sm font-semibold text-gray-600 dark:text-gray-400">{$LL.wikiSearchLinked()}</h3>
+      <ul>
+        {#each linked as found (`${found.kind}-${found.id}`)}
+          <li>
+            <a
+              class="block break-words rounded px-2 py-1 hover:bg-gray-200 dark:hover:bg-gray-700"
+              href={linkTargetPath(found)}
+              data-testid="wiki-search-linked"
+            >
+              <span class="block font-medium">{linkTargetText(found)}</span>
+              <span class="block text-sm text-gray-600 dark:text-gray-400">
+                {found.kind === 'item'
+                  ? $LL.linkKindItem()
+                  : found.kind === 'retro'
+                    ? $LL.linkKindRetro()
+                    : found.kind === 'storyboard'
+                      ? $LL.linkKindStoryboard()
+                      : $LL.linkKindGame()}
+              </span>
+            </a>
+          </li>
+        {/each}
+      </ul>
     {/if}
     {#if questions.length}
       <h3 class="mt-2 px-2 text-sm font-semibold text-gray-600 dark:text-gray-400">{$LL.wikiQuestions()}</h3>

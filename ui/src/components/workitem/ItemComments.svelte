@@ -7,6 +7,7 @@
   import EmojiPicker from '../global/EmojiPicker.svelte';
   import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem } from '../global/emoji-picker';
   import { projectImageUploader } from './uploadImage';
+  import { linkFinder } from '../forms/linkTargets';
   import { apiErrorCode } from './itemLookups';
   import { formatAge } from '../../dateUtils';
   import { user } from '../../stores';
@@ -50,6 +51,7 @@
 
   const commentsPrefix = $derived(`${projectPrefix}/items/${itemId}/comments`);
   const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
+  const findLinks = $derived(linkFinder(xfetch));
 
   // mentioning yourself notifies no one, so it isn't offered
   const mentionable = $derived(people.filter(person => person.id !== $user.id));
@@ -218,6 +220,7 @@
           onDirty={dirty => setDirty(`edit:${comment.id}`, dirty)}
           {uploadImage}
           people={mentionable}
+          {findLinks}
         />
       </div>
     {:else if !comment.isDeleted}
@@ -289,6 +292,7 @@
                   onDirty={dirty => setDirty(`reply:${comment.id}`, dirty)}
                   {uploadImage}
                   people={mentionable}
+                  {findLinks}
                 />
               </li>
             {/if}
@@ -309,6 +313,7 @@
           onDirty={dirty => setDirty('new', dirty)}
           {uploadImage}
           people={mentionable}
+          {findLinks}
         />
       {:else}
         <button

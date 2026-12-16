@@ -311,3 +311,7 @@ func TestSearchUserWikiPages(t *testing.T) {
 		})
 	}
 }
+
+func (s *wikiStub) ResolveLinks(context.Context, []thunderdome.WikiLinkRef, string) ([]*thunderdome.WikiResolvedLink, error) {
+	return []*thunderdome.WikiResolvedLink{}, nil
+}

@@ -10125,6 +10125,20 @@ definitions:
       size:
         type: integer
     type: object
+  thunderdome.WikiBrokenLink:
+    properties:
+      id:
+        type: string
+      kind:
+        type: string
+      pageId:
+        type: string
+      pageTitle:
+        type: string
+      text:
+        description: Text is what the page calls the link
+        type: string
+    type: object
   thunderdome.WikiChange:
     properties:
       changedAt:
@@ -10432,6 +10446,20 @@ definitions:
           for a page
         type: integer
     type: object
+  thunderdome.WikiLinkTarget:
+    properties:
+      id:
+        type: string
+      key:
+        description: Key is a work item's key
+        type: string
+      kind:
+        type: string
+      projectId:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.WikiLinkedItem:
     properties:
       assignees:
@@ -10531,6 +10559,12 @@ definitions:
         description: Labels are the wiki labels the page has
         items:
           $ref: '#/definitions/thunderdome.WikiLabel'
+        type: array
+      links:
+        description: Links say how each link to a page, work item, retro, storyboard
+          or poker game reads to the reader
+        items:
+          $ref: '#/definitions/thunderdome.WikiResolvedLink'
         type: array
       markdown:
         description: Markdown is the source of a Markdown page, empty for a rich text
@@ -10839,6 +10873,25 @@ definitions:
       reviewOverdue:
         type: boolean
       title:
+        type: string
+    type: object
+  thunderdome.WikiResolvedLink:
+    properties:
+      id:
+        type: string
+      kind:
+        type: string
+      projectId:
+        description: ProjectID is that of a work item, which its address holds
+        type: string
+      state:
+        type: string
+      text:
+        description: Text is what the page calls the link, which is the writer's own
+          and not the target's title
+        type: string
+      title:
+        description: Title is empty unless the link can be opened
         type: string
     type: object
   thunderdome.WikiRestriction:
@@ -15199,6 +15252,48 @@ paths:
       summary: Get Integration Providers
       tags:
       - integration
+  /link-targets:
+    get:
+      description: |-
+        finds the work items, retros, storyboards and poker games the user can open that have the words searched
+        for in their title, or in a work item's key, for the picker that links to them from rich text
+      parameters:
+      - description: the words to search for
+        in: query
+        name: q
+        required: true
+        type: string
+      - description: 'only this kind: item, retro, storyboard or game'
+        in: query
+        name: kind
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiLinkTarget'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Link Targets
+      tags:
+      - wiki
   /maintenance/clean-battles:
     delete:
       description: Deletes battles older than {config.cleanup_battles_days_old} based
@@ -23874,6 +23969,52 @@ paths:
       summary: Get Work Item Table Options for a Wiki
       tags:
       - wiki
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/links/broken:
+    get:
+      description: |-
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
+        something that is there but that the reader can't open is not reported.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiBrokenLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Broken Links Report
+      tags:
+      - wiki
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -28024,6 +28165,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Label
+      tags:
+      - wiki
+  /organizations/{orgId}/departments/{departmentId}/wiki/links/broken:
+    get:
+      description: |-
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
+        something that is there but that the reader can't open is not reported.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID, for a department's wiki
+        in: path
+        name: departmentId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiBrokenLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Broken Links Report
       tags:
       - wiki
   /organizations/{orgId}/departments/{departmentId}/wiki/mentionable:
@@ -40641,6 +40824,48 @@ paths:
       summary: Get Work Item Table Options for a Wiki
       tags:
       - wiki
+  /organizations/{orgId}/teams/{teamId}/wiki/links/broken:
+    get:
+      description: |-
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
+        something that is there but that the reader can't open is not reported.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiBrokenLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Broken Links Report
+      tags:
+      - wiki
   /organizations/{orgId}/teams/{teamId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -44643,6 +44868,44 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Label
+      tags:
+      - wiki
+  /organizations/{orgId}/wiki/links/broken:
+    get:
+      description: |-
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
+        something that is there but that the reader can't open is not reported.
+      parameters:
+      - description: the organization ID, for an organization's or department's wiki
+        in: path
+        name: orgId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiBrokenLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Broken Links Report
       tags:
       - wiki
   /organizations/{orgId}/wiki/mentionable:
@@ -59836,6 +60099,44 @@ paths:
       summary: Update Wiki Label
       tags:
       - wiki
+  /projects/{projectId}/wiki/links/broken:
+    get:
+      description: |-
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
+        something that is there but that the reader can't open is not reported.
+      parameters:
+      - description: the project ID, for a project's wiki
+        in: path
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiBrokenLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Broken Links Report
+      tags:
+      - wiki
   /projects/{projectId}/wiki/mentionable:
     get:
       description: get those who can be mentioned in the pages of a wiki, which are
@@ -74493,6 +74794,44 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Wiki Label
+      tags:
+      - wiki
+  /teams/{teamId}/wiki/links/broken:
+    get:
+      description: |-
+        lists the links in the wiki's pages whose page, work item, retro, storyboard or poker game has been
+        deleted, with what each page calls the link. Only the pages the reader can see are listed, and a link to
+        something that is there but that the reader can't open is not reported.
+      parameters:
+      - description: the team ID, for a team's wiki
+        in: path
+        name: teamId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.WikiBrokenLink'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Wiki Broken Links Report
       tags:
       - wiki
   /teams/{teamId}/wiki/mentionable:
