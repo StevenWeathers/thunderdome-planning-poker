@@ -13236,6 +13236,63 @@ type RootTranslation = {
 	 */
 	reportError: string
 	/**
+	 * C​u​m​u​l​a​t​i​v​e​ ​f​l​o​w
+	 */
+	reportCumulativeFlow: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​y​e​t​.
+	 */
+	reportNoFlow: string
+	/**
+	 * T​o​ ​d​o
+	 */
+	reportToDo: string
+	/**
+	 * I​n​ ​p​r​o​g​r​e​s​s
+	 */
+	reportInProgress: string
+	/**
+	 * D​o​n​e
+	 */
+	reportDone: string
+	/**
+	 * C​r​e​a​t​e​d​ ​v​s​.​ ​r​e​s​o​l​v​e​d
+	 */
+	reportCreatedResolved: string
+	/**
+	 * C​r​e​a​t​e​d
+	 */
+	reportCreated: string
+	/**
+	 * R​e​s​o​l​v​e​d
+	 */
+	reportResolved: string
+	/**
+	 * N​e​t​ ​c​h​a​n​g​e
+	 */
+	reportNetChange: string
+	/**
+	 * R​e​l​e​a​s​e​ ​b​u​r​n​u​p
+	 */
+	reportReleaseBurnup: string
+	/**
+	 * B​u​r​n​u​p​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reportReleaseBurnupOf: RequiredParams<'name'>
+	/**
+	 * S​c​o​p​e
+	 */
+	reportScope: string
+	/**
+	 * T​a​r​g​e​t​ ​d​a​t​e
+	 */
+	reportTargetDate: string
+	/**
+	 * A​d​d​ ​a​ ​r​e​l​e​a​s​e​ ​t​o​ ​s​e​e​ ​i​t​s​ ​b​u​r​n​u​p​.
+	 */
+	reportNoReleases: string
+	/**
 	 * T​i​m​e​s​h​e​e​t
 	 */
 	timesheet: string
@@ -30980,6 +31037,62 @@ export type TranslationFunctions = {
 	 * Failed to load the report.
 	 */
 	reportError: () => LocalizedString
+	/**
+	 * Cumulative flow
+	 */
+	reportCumulativeFlow: () => LocalizedString
+	/**
+	 * No work items yet.
+	 */
+	reportNoFlow: () => LocalizedString
+	/**
+	 * To do
+	 */
+	reportToDo: () => LocalizedString
+	/**
+	 * In progress
+	 */
+	reportInProgress: () => LocalizedString
+	/**
+	 * Done
+	 */
+	reportDone: () => LocalizedString
+	/**
+	 * Created vs. resolved
+	 */
+	reportCreatedResolved: () => LocalizedString
+	/**
+	 * Created
+	 */
+	reportCreated: () => LocalizedString
+	/**
+	 * Resolved
+	 */
+	reportResolved: () => LocalizedString
+	/**
+	 * Net change
+	 */
+	reportNetChange: () => LocalizedString
+	/**
+	 * Release burnup
+	 */
+	reportReleaseBurnup: () => LocalizedString
+	/**
+	 * Burnup of {name}
+	 */
+	reportReleaseBurnupOf: (arg: { name: string }) => LocalizedString
+	/**
+	 * Scope
+	 */
+	reportScope: () => LocalizedString
+	/**
+	 * Target date
+	 */
+	reportTargetDate: () => LocalizedString
+	/**
+	 * Add a release to see its burnup.
+	 */
+	reportNoReleases: () => LocalizedString
 	/**
 	 * Timesheet
 	 */

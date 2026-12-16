@@ -33,8 +33,30 @@ const finished = (id: string, leadDays: number, cycleDays: number | null) => ({
   points: leadDays,
 });
 
+const flow = {
+  days: [
+    { date: '2027-03-01', todo: 4, inProgress: 1, done: 0 },
+    { date: '2027-03-02', todo: 3, inProgress: 1, done: 1 },
+  ],
+};
+const createdResolved = {
+  days: [
+    { date: '2027-03-01', created: 3, resolved: 0 },
+    { date: '2027-03-02', created: 1, resolved: 2 },
+  ],
+};
+const release = (id: string, name: string) => ({ id, name });
+const burnup = {
+  targetDate: '2027-03-02',
+  days: [
+    { date: '2027-03-01', scope: amount(2, 8), done: amount(0, 0) },
+    { date: '2027-03-02', scope: amount(3, 10), done: amount(1, 3) },
+  ],
+};
+
 function setup({
   sprints = [sprint('s2', 'Sprint 2', 'active'), sprint('s1', 'Sprint 1', 'completed')] as any[],
+  releases = [] as any[],
 } = {}) {
   const xfetch = vi.fn((url: string) => {
     const responses: Record<string, any> = {
@@ -44,13 +66,19 @@ function setup({
       },
       '/api/projects/p1/assignable-users': { data: [] },
       '/api/projects/p1/item-labels': { data: [] },
-      '/api/projects/p1/releases': { data: [] },
+      '/api/projects/p1/releases': { data: releases },
       '/api/projects/p1/sprints': { data: sprints },
       '/api/projects/p1/velocity': { data: sprints.length ? velocity : [] },
     };
     let body = responses[url];
     if (url.includes('/burndown?')) {
       body = { data: burndown };
+    } else if (url.includes('/cumulative-flow?')) {
+      body = { data: flow };
+    } else if (url.includes('/created-resolved?')) {
+      body = { data: createdResolved };
+    } else if (url.includes('/burnup?')) {
+      body = { data: burnup };
     } else if (url.includes('/cycle-time?')) {
       body = { data: sprints.length ? [finished('1', 4, 2), finished('2', 6, null), finished('3', 10, 8)] : [] };
     }
@@ -60,7 +88,7 @@ function setup({
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   render(ProjectReports, { xfetch, notifications, router: { route: vi.fn() }, projectId: 'p1' });
 
-  return { xfetch };
+  return { xfetch, notifications };
 }
 
 describe('ProjectReports', () => {
@@ -126,6 +154,44 @@ describe('ProjectReports', () => {
     expect(xfetch).not.toHaveBeenCalledWith('/api/projects/p1/velocity');
     // without sprints there are usually no estimates to count
     await expect.element(page.getByRole('radio', { name: 'Items' })).toBeChecked();
+  });
+
+  it('shows the cumulative flow and what was created against resolved', async () => {
+    const { xfetch, notifications } = setup();
+
+    await expect.element(page.getByRole('img', { name: 'Cumulative flow' })).toBeVisible();
+    await expect.element(page.getByTestId('flow-table')).toHaveTextContent('Mar 2311');
+    await expect.element(page.getByTestId('created-total')).toHaveTextContent('4');
+    await expect.element(page.getByTestId('resolved-total')).toHaveTextContent('2');
+    await expect.element(page.getByTestId('net-total')).toHaveTextContent('+2');
+    const offset = -new Date().getTimezoneOffset();
+    expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/cumulative-flow?days=90&offset=${offset}`);
+    expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/created-resolved?days=90&offset=${offset}`);
+    expect(notifications.danger).not.toHaveBeenCalled();
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Period' }), '30');
+    expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/cumulative-flow?days=30&offset=${offset}`);
+  });
+
+  it('follows the work of a release, in points or items', async () => {
+    const { xfetch } = setup({ releases: [release('r1', '1.0'), release('r2', '2.0')] });
+    const offset = -new Date().getTimezoneOffset();
+
+    await expect.element(page.getByRole('img', { name: 'Burnup of 1.0' })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/releases/r1/burnup?offset=${offset}`);
+    await expect.element(page.getByTestId('burnup-table')).toHaveTextContent('Mar 2310');
+    await userEvent.click(page.getByRole('radio', { name: 'Items' }));
+    await expect.element(page.getByTestId('burnup-table')).toHaveTextContent('Mar 213');
+
+    await userEvent.selectOptions(page.getByRole('combobox', { name: 'Release' }), 'r2');
+    await expect.element(page.getByRole('img', { name: 'Burnup of 2.0' })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith(`/api/projects/p1/releases/r2/burnup?offset=${offset}`);
+  });
+
+  it('says when there is no release to follow', async () => {
+    setup();
+
+    await expect.element(page.getByTestId('report-burnup').getByText('Add a release to see its burnup.')).toBeVisible();
   });
 
   it('says when nothing was finished in the period', async () => {

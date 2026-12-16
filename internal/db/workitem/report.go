@@ -23,7 +23,7 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 	items := make(map[string]replayItem, len(ids))
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT i.id, i.created_at, COALESCE(i.sprint_id::text, ''), st.category, COALESCE(i.parent_id::text, ''),
+		`SELECT i.id, i.created_at, COALESCE(i.sprint_id::text, ''), COALESCE(i.release_id::text, ''), st.category, COALESCE(i.parent_id::text, ''),
 			COALESCE(i.story_points, ''), i.archived_at IS NOT NULL, st.not_delivered
 		FROM thunderdome.project_item i
 		JOIN thunderdome.item_status st ON st.id = i.status_id
@@ -38,7 +38,7 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 	for rows.Next() {
 		var id, storyPoints string
 		var item replayItem
-		if err := rows.Scan(&id, &item.createdAt, &item.now.sprintID, &item.now.category, &item.now.parentID,
+		if err := rows.Scan(&id, &item.createdAt, &item.now.sprintID, &item.now.releaseID, &item.now.category, &item.now.parentID,
 			&storyPoints, &item.now.archived, &item.now.dropped); err != nil {
 			return nil, fmt.Errorf("scan report item error: %w", err)
 		}
@@ -59,7 +59,8 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 		`SELECT id, item_id, field, old_value, created_at FROM thunderdome.project_item_history
 		WHERE item_id = ANY($1::text[]::uuid[]) AND field = ANY($2::text[])`,
 		ids, []string{
-			thunderdome.ItemHistorySprint, thunderdome.ItemHistoryStatus, thunderdome.ItemHistoryParent,
+			thunderdome.ItemHistorySprint, thunderdome.ItemHistoryRelease, thunderdome.ItemHistoryStatus,
+			thunderdome.ItemHistoryParent,
 			thunderdome.ItemHistoryStoryPoints, thunderdome.ItemHistoryArchived, thunderdome.ItemHistoryRestored,
 		},
 	)
@@ -95,6 +96,13 @@ func (s *Service) replayItems(ctx context.Context, projectID string, ids []strin
 // sprintCandidates gets the items that are or ever were in a sprint, along with everything above them, now or before,
 // which decides how their points count
 func (s *Service) sprintCandidates(ctx context.Context, projectID string, sprintID string) ([]string, error) {
+	return s.groupCandidates(ctx, projectID, "sprint_id", thunderdome.ItemHistorySprint, sprintID)
+}
+
+// groupCandidates is sprintCandidates for a group an item is in by the column and history field given, which are the
+// code's own, never input
+func (s *Service) groupCandidates(ctx context.Context, projectID string, column string, field string, groupID string,
+) ([]string, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`WITH RECURSIVE above AS (
 			-- what each item of the project has been under
@@ -105,7 +113,7 @@ func (s *Service) sprintCandidates(ctx context.Context, projectID string, sprint
 			JOIN thunderdome.project_item i ON i.id = h.item_id
 			WHERE i.project_id = $1 AND h.field = $4 AND h.old_value->0->>'id' IS NOT NULL
 		), members AS (
-			SELECT id FROM thunderdome.project_item WHERE project_id = $1 AND sprint_id = $2
+			SELECT id FROM thunderdome.project_item WHERE project_id = $1 AND `+column+` = $2
 			UNION
 			SELECT h.item_id FROM thunderdome.project_item_history h
 			JOIN thunderdome.project_item i ON i.id = h.item_id
@@ -116,7 +124,7 @@ func (s *Service) sprintCandidates(ctx context.Context, projectID string, sprint
 			UNION SELECT above.parent_id FROM above JOIN tree ON above.item_id = tree.id
 		)
 		SELECT id FROM tree`,
-		projectID, sprintID, thunderdome.ItemHistorySprint, thunderdome.ItemHistoryParent,
+		projectID, groupID, field, thunderdome.ItemHistoryParent,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("list sprint candidates error: %w", err)

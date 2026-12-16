@@ -48628,6 +48628,158 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/created-resolved": {
+            "get": {
+                "description": "get how many work items were created, and how many were moved into a done status that delivers the\nwork, on each of the last 30, 90 or 180 days",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Created vs Resolved",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how far back to look, 30, 90 (default) or 180",
+                        "name": "days",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items of this type",
+                        "name": "typeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's days are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CreatedResolved"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/cumulative-flow": {
+            "get": {
+                "description": "get how many work items were to do, in progress and done at the end of each of the last 30, 90 or 180\ndays. Archived work and work closed without being delivered is not counted.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Project Cumulative Flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how far back to look, 30, 90 (default) or 180",
+                        "name": "days",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only items of this type",
+                        "name": "typeId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's days are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.CumulativeFlow"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/custom-fields": {
             "get": {
                 "description": "lists the custom fields of the organization a project belongs to, none when it belongs to none or,\nwhere subscriptions are required, has no subscription",
@@ -58254,6 +58406,83 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/releases/{releaseId}/burnup": {
+            "get": {
+                "description": "get the work in a release, and how much of it is finished, at the end of each day from when the release\nstarted until it was released or is due",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Get Release Burnup",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "minutes the viewer's days are ahead of UTC",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReleaseBurnup"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -98460,6 +98689,32 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.CreatedResolved": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.CreatedResolvedDay"
+                    }
+                }
+            }
+        },
+        "thunderdome.CreatedResolvedDay": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer"
+                },
+                "date": {
+                    "description": "Date is YYYY-MM-DD in the viewer's time zone",
+                    "type": "string"
+                },
+                "resolved": {
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.Credential": {
             "type": "object",
             "properties": {
@@ -98480,6 +98735,17 @@ const docTemplate = `{
                 },
                 "verified": {
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.CumulativeFlow": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.FlowDay"
+                    }
                 }
             }
         },
@@ -99183,6 +99449,24 @@ const docTemplate = `{
                 },
                 "url": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.FlowDay": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "description": "Date is YYYY-MM-DD in the viewer's time zone",
+                    "type": "string"
+                },
+                "done": {
+                    "type": "integer"
+                },
+                "inProgress": {
+                    "type": "integer"
+                },
+                "todo": {
+                    "type": "integer"
                 }
             }
         },
@@ -102282,6 +102566,41 @@ const docTemplate = `{
                 },
                 "updatedAt": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReleaseBurnup": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReleaseBurnupDay"
+                    }
+                },
+                "targetDate": {
+                    "description": "TargetDate is YYYY-MM-DD, empty when the release has none",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReleaseBurnupDay": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "description": "Date is YYYY-MM-DD in the viewer's time zone",
+                    "type": "string"
+                },
+                "done": {
+                    "$ref": "#/definitions/thunderdome.Amount"
+                },
+                "scope": {
+                    "description": "Scope is all the work in the release and Done what of it is finished, nil for days that haven't happened",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.Amount"
+                        }
+                    ]
                 }
             }
         },

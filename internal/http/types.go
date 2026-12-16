@@ -1086,6 +1086,9 @@ type WorkItemDataSvc interface {
 	ListVelocity(ctx context.Context, projectID string, teamID string) ([]*thunderdome.SprintVelocity, error)
 	ListCycleTimes(ctx context.Context, projectID string, days int, typeID string) ([]*thunderdome.CycleTimeItem, error)
 	GetCardAges(ctx context.Context, projectID string) (*thunderdome.CardAges, error)
+	GetCumulativeFlow(ctx context.Context, projectID string, days int, typeID string, offsetMinutes int) (*thunderdome.CumulativeFlow, error)
+	GetCreatedResolved(ctx context.Context, projectID string, days int, typeID string, offsetMinutes int) (*thunderdome.CreatedResolved, error)
+	GetReleaseBurnup(ctx context.Context, projectID string, releaseID string, offsetMinutes int) (*thunderdome.ReleaseBurnup, error)
 	ListTimesheet(ctx context.Context, projectID string, from time.Time, to time.Time, offsetMinutes int, userID string) (*thunderdome.Timesheet, error)
 
 	ListWork(ctx context.Context, viewer thunderdome.ItemViewer, view string, includeDone bool, limit int, offset int) ([]*thunderdome.FoundItem, int, error)
