@@ -15,6 +15,7 @@ import (
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -46,7 +47,7 @@ func (p projectStub) IsUserProjectMember(_ context.Context, userID string, _ str
 }
 
 func newService(members map[string]bool) *Service {
-	return New(Config{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 30}, otelzap.New(zap.NewNop()),
+	return New(Config{Transport: wshub.Transport{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 30}}, otelzap.New(zap.NewNop()),
 		func(_ http.ResponseWriter, r *http.Request) (string, error) {
 			cookie, err := r.Cookie("session")
 			if err != nil {
@@ -151,7 +152,7 @@ func TestProjectLive(t *testing.T) {
 		require.NoError(t, err)
 
 		s.projectService = projectStub{members: map[string]bool{}}
-		s.DisconnectNonMembers(context.Background())
+		s.hub.DisconnectNonMembers(context.Background())
 
 		// presence events from the earlier connections closing can arrive before the disconnect
 		for err == nil {

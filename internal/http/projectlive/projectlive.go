@@ -25,22 +25,7 @@ const EventDragging = "item_dragging"
 
 // Config holds the websocket settings
 type Config struct {
-	// Cluster shares rooms and claims with other nodes, none keeps them in this process
-	Cluster *wshub.Cluster
-	// Time allowed to write a message to the peer.
-	WriteWaitSec int
-
-	// Time allowed to read the next pong message from the peer.
-	PongWaitSec int
-
-	// Send pings to peer with this period. Must be less than pongWait.
-	PingPeriodSec int
-
-	// App Domain (for Websocket origin check)
-	AppDomain string
-
-	// Websocket Subdomain (for Websocket origin check)
-	WebsocketSubdomain string
+	wshub.Transport
 }
 
 // AuthDataSvc reads who a session belongs to
@@ -102,17 +87,8 @@ func New(
 		projectService:        projectService,
 	}
 
-	s.hub = wshub.NewHub(logger, wshub.Config{
-		Cluster:            config.Cluster,
-		AppDomain:          config.AppDomain,
-		WebsocketSubdomain: config.WebsocketSubdomain,
-		WriteWaitSec:       config.WriteWaitSec,
-		PongWaitSec:        config.PongWaitSec,
-		PingPeriodSec:      config.PingPeriodSec,
-		Namespace:          "projectlive",
-		// changes are written through the REST API, the socket tells what changed and who is dragging what
-		ReportEventErrors: true,
-	}, map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
+	// changes are written through the REST API, the socket tells what changed and who is dragging what
+	s.hub = wshub.NewHub(logger, config.Room("projectlive").ReportingEventErrors(), map[string]func(context.Context, string, string, string) (any, []byte, error, bool){
 		"dragging_item": s.DraggingItem,
 	},
 		map[string]struct{}{},
@@ -225,4 +201,17 @@ func (s *Service) ReleaseItems(projectID string, userID string, itemIDs ...strin
 			s.hub.Broadcast(wshub.Message{Room: projectID, Data: dragEvent(userID, "", id, false)})
 		}
 	}
+}
+
+// identity says who is connecting
+func (s *Service) identity() wshub.Identity {
+	return wshub.Identity{
+		SessionCookie: s.validateSessionCookie, UserCookie: s.validateUserCookie,
+		Sessions: s.authService, Guests: s.userService,
+	}
+}
+
+// Hub is the room hub, which closes the connections of users who may no longer be there
+func (s *Service) Hub() *wshub.Hub {
+	return s.hub
 }

@@ -56,3 +56,46 @@ func (c *Config) PongWait() time.Duration {
 	}
 	return time.Duration(waitSec) * time.Second
 }
+
+// Transport is what every game's hub is told of how its connections are made, the same for all of them
+type Transport struct {
+	// Cluster shares rooms and claims with other nodes, none keeps them in this process
+	Cluster *Cluster
+	// Time allowed to write a message to the peer.
+	WriteWaitSec int
+	// Time allowed to read the next pong message from the peer.
+	PongWaitSec int
+	// Send pings to peer with this period. Must be less than pongWait.
+	PingPeriodSec int
+	// App Domain (for Websocket origin check)
+	AppDomain string
+	// Websocket Subdomain (for Websocket origin check)
+	WebsocketSubdomain string
+}
+
+// Room is the hub configuration of the game with the namespace, which the game adds its own settings to
+func (t Transport) Room(namespace string) Config {
+	return Config{
+		Cluster:            t.Cluster,
+		WriteWaitSec:       t.WriteWaitSec,
+		PongWaitSec:        t.PongWaitSec,
+		PingPeriodSec:      t.PingPeriodSec,
+		AppDomain:          t.AppDomain,
+		WebsocketSubdomain: t.WebsocketSubdomain,
+		Namespace:          namespace,
+	}
+}
+
+// ReportingEventErrors tells a client of an event a handler refused, see ReportEventErrors
+func (c Config) ReportingEventErrors() Config {
+	c.ReportEventErrors = true
+
+	return c
+}
+
+// IgnoringClientEvents drops every client frame, see IgnoreClientEvents
+func (c Config) IgnoringClientEvents() Config {
+	c.IgnoreClientEvents = true
+
+	return c
+}

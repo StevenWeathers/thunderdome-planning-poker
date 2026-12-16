@@ -95,81 +95,48 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		ReferrerPolicy:        "strict-origin-when-cross-origin",
 	})
 
-	pokerSvc := poker.New(poker.Config{
+	transport := wshub.Transport{
 		Cluster:            a.WsCluster,
 		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
 		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
 		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
 		AppDomain:          a.Config.AppDomain,
 		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
-	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.PokerDataSvc)
+	}
+
+	pokerSvc := poker.New(poker.Config{Transport: transport}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.PokerDataSvc)
 	if a.Config.FeatureProject {
 		pokerSvc.EnableWorkItems(a.WorkItemDataSvc, a.workItemURL)
 	}
-	retroSvc := retro.New(retro.Config{
-		Cluster:              a.WsCluster,
-		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
-		PongWaitSec:          a.Config.WebsocketConfig.PongWaitSec,
-		PingPeriodSec:        a.Config.WebsocketConfig.PingPeriodSec,
-		AppDomain:            a.Config.AppDomain,
-		WebsocketSubdomain:   a.Config.WebsocketConfig.WebsocketSubdomain,
-		SubscriptionsEnabled: a.Config.SubscriptionsEnabled,
-	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc,
+	retroSvc := retro.New(retro.Config{Transport: transport, SubscriptionsEnabled: a.Config.SubscriptionsEnabled}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc,
 		a.RetroDataSvc, a.RetroTemplateDataSvc, a.Email)
 	storyboardSvc := storyboard.New(storyboard.Config{
-		Cluster:              a.WsCluster,
+		Transport:            transport,
 		SubscriptionsEnabled: a.Config.SubscriptionsEnabled,
 		HistoryDays:          a.Config.StoryboardHistoryDays,
-		WriteWaitSec:         a.Config.WebsocketConfig.WriteWaitSec,
-		PongWaitSec:          a.Config.WebsocketConfig.PongWaitSec,
-		PingPeriodSec:        a.Config.WebsocketConfig.PingPeriodSec,
-		AppDomain:            a.Config.AppDomain,
-		WebsocketSubdomain:   a.Config.WebsocketConfig.WebsocketSubdomain,
 	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.StoryboardDataSvc)
-	checkinSvc := checkin.New(checkin.Config{
-		Cluster:            a.WsCluster,
-		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
-		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
-		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
-		AppDomain:          a.Config.AppDomain,
-		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
-	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
+	checkinSvc := checkin.New(checkin.Config{Transport: transport}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.CheckinDataSvc, a.TeamDataSvc)
 
-	projectLiveSvc := projectlive.New(projectlive.Config{
-		Cluster:            a.WsCluster,
-		WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
-		PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
-		PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
-		AppDomain:          a.Config.AppDomain,
-		WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
-	}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.ProjectDataSvc)
+	projectLiveSvc := projectlive.New(projectlive.Config{Transport: transport}, a.Logger, a.Cookie.ValidateSessionCookie, a.Cookie.ValidateUserCookie, a.UserDataSvc, a.AuthDataSvc, a.ProjectDataSvc)
 
-	pokerSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
+	pokerSvc.Hub().RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypePoker))
 	if a.IntegrationSvc != nil {
 		pokerSvc.EnableEstimatePush(a.IntegrationSvc)
 		// jobs that copy images change stories in the background
 		a.IntegrationSvc.SetStoriesNotifier(pokerSvc.BroadcastStories)
 	}
-	retroSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
-	storyboardSvc.RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
+	retroSvc.Hub().RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeRetro))
+	storyboardSvc.Hub().RequireParticipant(a.sessionParticipantCheck(thunderdome.SessionTypeStoryboard))
 	if a.Config.FeatureStoryboard {
 		pokerSvc.EnableStoryboardEstimates(a.StoryboardDataSvc, storyboardSvc.StoryPointsChanged)
 	}
 
-	a.userSockets = []socketRevoker{pokerSvc, retroSvc, storyboardSvc, checkinSvc, projectLiveSvc}
-	a.teamSockets = []membershipRevoker{checkinSvc, projectLiveSvc}
+	a.userSockets = []socketRevoker{pokerSvc.Hub(), retroSvc.Hub(), storyboardSvc.Hub(), checkinSvc.Hub(), projectLiveSvc.Hub()}
+	a.teamSockets = []membershipRevoker{checkinSvc.Hub(), projectLiveSvc.Hub()}
 	a.projectLive = projectLiveSvc
 	a.projectDrags = projectLiveSvc
 	if a.Config.FeatureWiki {
-		wikiLive := wikilive.New(wshub.Config{
-			Cluster:            a.WsCluster,
-			WriteWaitSec:       a.Config.WebsocketConfig.WriteWaitSec,
-			PongWaitSec:        a.Config.WebsocketConfig.PongWaitSec,
-			PingPeriodSec:      a.Config.WebsocketConfig.PingPeriodSec,
-			AppDomain:          a.Config.AppDomain,
-			WebsocketSubdomain: a.Config.WebsocketConfig.WebsocketSubdomain,
-			ReportEventErrors:  true,
-		}, a.Logger, a.WikiLiveStore)
+		wikiLive := wikilive.New(transport.Room("").ReportingEventErrors(), a.Logger, a.WikiLiveStore)
 		a.userSockets = append(a.userSockets, wikiLive)
 		a.teamSockets = append(a.teamSockets, wikiLive)
 		a.wikiLive = wikiLive
