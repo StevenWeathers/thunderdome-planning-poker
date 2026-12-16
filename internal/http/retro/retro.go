@@ -103,7 +103,7 @@ type Service struct {
 	TemplateService       RetroTemplateDataSvc
 	EmailService          EmailService
 	hub                   *wshub.Hub
-	claims                wshub.ClaimStore
+	claims                *wshub.Claimer
 	views                 views
 }
 
@@ -180,7 +180,7 @@ func New(
 		s.RetreatUser,
 	)
 
-	s.claims = s.hub.Claims()
+	s.claims = s.hub.Claimer(retroLocked, retroLockedKinds)
 	s.hub.SetRedactor(s.redact)
 	// another node changed what the retro is shown as, so what is remembered of it is read again when next needed
 	s.hub.OnInvalidate(func(roomID string, _ string) { s.views.forget(roomID) })
@@ -223,3 +223,15 @@ func (s *Service) identity() wshub.Identity {
 func (s *Service) Hub() *wshub.Hub {
 	return s.hub
 }
+
+// a retro claims both cards, while they are dragged, and groups, while they are renamed
+const (
+	claimItem  = "item"
+	claimGroup = "group"
+)
+
+// a refused claim is told as the card or group being held
+var (
+	retroLocked      = thunderdome.ErrRetroItemLocked
+	retroLockedKinds = map[string]error{claimGroup: thunderdome.ErrRetroGroupLocked}
+)

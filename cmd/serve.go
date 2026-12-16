@@ -27,6 +27,7 @@ import (
 	trelloProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/trello"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/natsbus"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/redisbus"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/wsbus"
@@ -61,6 +62,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	dbwikilive "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wikilive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wsclaim"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
@@ -265,6 +267,10 @@ func serve(embedUseOS bool) {
 			ClusterAddrs: c.Ws.Bus.Redis.ClusterAddrs, Prefix: c.Ws.Bus.Redis.Prefix, Username: c.Ws.Bus.Redis.Username,
 			Password: c.Ws.Bus.Redis.Password, DB: c.Ws.Bus.Redis.Db, TLS: c.Ws.Bus.Redis.Tls, CAFile: c.Ws.Bus.Redis.CaFile,
 			CertFile: c.Ws.Bus.Redis.CertFile, KeyFile: c.Ws.Bus.Redis.KeyFile,
+		},
+		// claims have to be seen by every node, whichever the bus, so they are kept in the database they share
+		Claims: func(namespace string) wshub.ClaimStore {
+			return &wsclaim.Service{DB: d.DB, Logger: logger, Namespace: namespace}
 		},
 	}, d.DB, fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
 		c.Db.Host, c.Db.Port, c.Db.User, c.Db.Pass, c.Db.Name, c.Db.Sslmode), logger)

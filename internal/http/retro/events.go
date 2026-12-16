@@ -287,7 +287,7 @@ func (s *Service) GroupItem(ctx context.Context, RetroID string, UserID string, 
 	}
 
 	// someone else is mid drag with this card, their drop would be overwritten
-	if err := s.checkClaim(RetroID, claimItem, rs.ItemID, UserID); err != nil {
+	if err := s.claims.Check(RetroID, claimItem, rs.ItemID, UserID); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -295,7 +295,7 @@ func (s *Service) GroupItem(ctx context.Context, RetroID string, UserID string, 
 	if err != nil {
 		return nil, nil, err, false
 	}
-	s.releaseClaim(RetroID, claimItem, rs.ItemID, UserID)
+	s.claims.Release(RetroID, claimItem, rs.ItemID, UserID)
 
 	// a group made or removed by the move goes along with the card
 	if move.GroupsChanged {
@@ -337,7 +337,7 @@ func (s *Service) MergeGroups(ctx context.Context, RetroID string, UserID string
 		return nil, nil, err, false
 	}
 	for _, id := range []string{rs.FromGroupID, rs.IntoGroupID} {
-		if err := s.checkClaim(RetroID, claimGroup, id, UserID); err != nil {
+		if err := s.claims.Check(RetroID, claimGroup, id, UserID); err != nil {
 			return nil, nil, err, false
 		}
 	}
@@ -362,7 +362,7 @@ func (s *Service) Ungroup(ctx context.Context, RetroID string, UserID string, Ev
 	if err := s.requirePhase(ctx, RetroID, UserID, "group"); err != nil {
 		return nil, nil, err, false
 	}
-	if err := s.checkClaim(RetroID, claimGroup, rs.GroupID, UserID); err != nil {
+	if err := s.claims.Check(RetroID, claimGroup, rs.GroupID, UserID); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -485,7 +485,7 @@ func (s *Service) GroupNameChange(ctx context.Context, RetroID string, UserID st
 		return nil, nil, err, false
 	}
 
-	if err := s.checkClaim(RetroID, claimGroup, rs.GroupID, UserID); err != nil {
+	if err := s.claims.Check(RetroID, claimGroup, rs.GroupID, UserID); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -493,7 +493,7 @@ func (s *Service) GroupNameChange(ctx context.Context, RetroID string, UserID st
 	if err != nil {
 		return nil, nil, err, false
 	}
-	s.releaseClaim(RetroID, claimGroup, rs.GroupID, UserID)
+	s.claims.Release(RetroID, claimGroup, rs.GroupID, UserID)
 
 	updatedGroup, _ := json.Marshal(group)
 	msg := wshub.CreateSocketEvent("group_name_updated", string(updatedGroup), "")
@@ -956,7 +956,7 @@ func (s *Service) claimStarted(
 	if err != nil {
 		return nil, nil, err, false
 	}
-	if err := s.claim(RetroID, kind, id, UserID); err != nil {
+	if err := s.claims.Claim(RetroID, kind, id, UserID); err != nil {
 		return nil, nil, err, false
 	}
 
@@ -974,7 +974,7 @@ func (s *Service) claimEnded(
 	if err != nil {
 		return nil, nil, err, false
 	}
-	if !s.releaseClaim(RetroID, kind, id, UserID) {
+	if !s.claims.Release(RetroID, kind, id, UserID) {
 		// nothing was held, there is nothing to tell
 		return nil, nil, nil, false
 	}

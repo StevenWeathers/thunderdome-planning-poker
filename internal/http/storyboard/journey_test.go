@@ -46,7 +46,7 @@ func TestJourneyEvents(t *testing.T) {
 	newService := func() (*Service, *journeyStub) {
 		stub := &journeyStub{journey: thunderdome.NewStoryboardJourney()}
 
-		return &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}, stub
+		return &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaimer(wshub.NewClaims(), thunderdome.ErrStoryboardStoryLocked, nil)}, stub
 	}
 
 	t.Run("showing the journey tells everyone", func(t *testing.T) {

@@ -4,12 +4,12 @@ package wsbus
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wsclaim"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/natsbus"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub/pgbus"
@@ -35,12 +35,19 @@ type Config struct {
 	PostgresDSN string
 	NATS        natsbus.Config
 	Redis       redisbus.Config
+	// Claims makes the claim store of a game. Required for every driver but memory, as claims have to be seen by every
+	// node whichever the bus, and where they are kept is not the bus's to decide.
+	Claims func(namespace string) wshub.ClaimStore
 }
 
 // New connects the bus the configuration names, and returns the cluster the hubs share. It returns none for the memory
-// driver. db is where the claims of every driver but memory are kept, and dsn is how to reach it directly.
+// driver. db and dsn are how the postgres driver reaches the database.
 func New(ctx context.Context, config Config, db *sql.DB, dsn string, logger *otelzap.Logger) (*wshub.Cluster, error) {
 	driver := strings.ToLower(strings.TrimSpace(config.Driver))
+
+	if driver != "" && driver != DriverMemory && config.Claims == nil {
+		return nil, errors.New("websocket bus needs a claim store, which every node must share")
+	}
 
 	var bus wshub.Bus
 	var err error
@@ -63,11 +70,5 @@ func New(ctx context.Context, config Config, db *sql.DB, dsn string, logger *ote
 		return nil, fmt.Errorf("websocket bus %s: %w", driver, err)
 	}
 
-	return &wshub.Cluster{
-		Bus: bus,
-		// claims have to be seen by every node, whichever the bus
-		Claims: func(namespace string) wshub.ClaimStore {
-			return &wsclaim.Service{DB: db, Logger: logger, Namespace: namespace}
-		},
-	}, nil
+	return &wshub.Cluster{Bus: bus, Claims: config.Claims}, nil
 }
