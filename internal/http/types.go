@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/webhook/subscription"
@@ -245,6 +246,7 @@ type Service struct {
 	NotificationDataSvc        NotificationDataSvc
 	InviteCodeDataSvc          InviteCodeDataSvc
 	WorkItemDataSvc            WorkItemDataSvc
+	AvailabilityDataSvc        AvailabilityDataSvc
 	RoadmapDataSvc             RoadmapDataSvc
 	CatalogDataSvc             CatalogDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
@@ -1500,4 +1502,17 @@ type CatalogDataSvc interface {
 	AddRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, userID string, viewer thunderdome.ItemViewer, kind string, targetID string) error
 	RemoveRelated(ctx context.Context, scope thunderdome.CatalogScope, serviceID string, kind string, targetID string) error
 	ListProjectServices(ctx context.Context, projectID string, viewer thunderdome.ItemViewer) ([]*thunderdome.CatalogService, error)
+}
+
+// AvailabilityDataSvc represents the interface for when people work, their time off and holidays
+type AvailabilityDataSvc interface {
+	ListTeamAvailability(ctx context.Context, teamID string) ([]*thunderdome.TeamMemberAvailability, error)
+	SetTeamMemberAvailability(ctx context.Context, teamID string, userID string, input thunderdome.Availability) error
+	ListTeamTimeOff(ctx context.Context, teamID string, from string, to string) ([]*thunderdome.TimeOff, error)
+	CreateTeamTimeOff(ctx context.Context, teamID string, userID string, input thunderdome.TimeOffInput) (string, error)
+	TeamTimeOffUser(ctx context.Context, teamID string, timeOffID string) (string, error)
+	DeleteTeamTimeOff(ctx context.Context, teamID string, timeOffID string) error
+	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
+	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
+	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
 }

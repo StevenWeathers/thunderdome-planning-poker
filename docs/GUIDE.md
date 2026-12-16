@@ -1471,6 +1471,7 @@ owns the project, an individual subscription doesn't count. Without subscription
 | Inviting people from outside the owning organization or team | No | Yes |
 | [Importing a Jira project](#import-a-jira-project-into-a-project) | No | Yes |
 | [Workload across projects](#workload-across-projects) | No | Yes |
+| [Availability, time off and holidays](#availability-time-off-and-holidays) | No | Yes |
 
 A team's subscription covers its own projects. An organization's covers its projects and those of its departments and
 teams.
@@ -2116,12 +2117,50 @@ sprint's capacity is fixed.
 - For each person, they enter the **points** and **hours** they have when fully available, their **days
   off** in the sprint (half days count) and their **allocation %**, how much of their time goes to this project.
   Points and hours are optional and can be used together or alone. Someone with nothing entered gives no capacity.
-- What a person gives is their points or hours, times their allocation, times the share of the sprint's working days
-  they are in. Working days are the Monday to Friday days from the sprint's start to its end date; without dates, days
-  off are not taken from capacity.
+- What a person gives is their points or hours, times their allocation, times their [focus
+  factor](#availability-time-off-and-holidays), times the share of the sprint's working days they are in. Working days
+  are the Monday to Friday days from the sprint's start to its end date. A person's working days, time off and the
+  holidays that apply take days from what they are in, and the days off entered for the sprint come on top. Without
+  dates, days off, time off and holidays are not taken from capacity.
+- Each person's row shows the points and hours **planned** for them: the work assigned to them in the sprint, shared
+  equally when several people are assigned, leaving out archived and dropped items. A person is marked **over
+  capacity** when that is more than they can give, in points or in hours, or when work is planned for someone who has
+  no capacity set. A unit is only compared where capacity was entered in it. The sprint lists who is over, and the
+  holidays that fall in it.
 - The summary adds up the team's capacity and shows the points planned in the sprint against it, warning when it's
   over. It also shows the average points finished by the project's latest completed sprints (up to 10), as a guide to
   what the team has managed. Work items have no hours estimate, so hours are shown as capacity only.
+
+#### Availability, time off and holidays
+
+A team's **Availability** page says when its people work and when they are away, so sprint capacity can be planned for
+who is actually there. It is a subscribed feature for changing things; the team can always read what was set.
+
+- **Working days and focus factor.** Each person sets the weekdays they work, Monday to Friday by default, and their
+  **focus %**, the share of their working time that goes to planned work rather than meetings and interruptions. Both
+  are the person's own and apply to every team and project they are in. Members change their own, team admins
+  anyone's in the team.
+- **Time off** is a first and last day, a single day when no last day is given. Only dates are kept, never a reason, and
+  every member of the team can see them. A person's time off is changed only by that person and the admins of the team
+  (or its department or organization). Past time off isn't listed but still counts for sprints in the past.
+- **Holidays** are days off for everyone, with a name and a date. Team admins set a team's, department admins a
+  department's and organization admins an organization's, from the team's **Availability** page, the department's
+  **Holidays** link and the organization's **Holidays** page. A team lists the holidays set for it and those it
+  inherits from its department and organization, and removes only its own.
+- **How they reduce capacity.** For each sprint with dates, a person's available days are the sprint's days that fall on
+  one of their working days, aren't a holiday that applies to the sprint, and aren't in their time off. A sprint of a
+  team uses the holidays of that team, its department and organization. A sprint of the whole project uses those of the
+  teams the project belongs to or is shared with, and of the department or organization that owns it. Their capacity
+  is what they entered, times their allocation, times their focus %, times their available days over the sprint's
+  Monday to Friday days. Someone who works fewer days gives less, and working weekends adds nothing beyond what they
+  entered.
+- The [workload view](#workload-across-projects) takes the same availability into account in the capacity of its
+  sprints.
+- Through the API, `GET /api/teams/{teamId}/availability`, `PUT /api/teams/{teamId}/users/{userId}/availability`,
+  `GET /api/teams/{teamId}/time-off`, `POST /api/teams/{teamId}/users/{userId}/time-off` and
+  `DELETE /api/teams/{teamId}/time-off/{timeOffId}` work with people, and `/holidays` of a team, of
+  `/api/organizations/{orgId}/departments/{departmentId}` and of `/api/organizations/{orgId}` with holidays. The team
+  endpoints are also served under its organization and department paths.
 
 ### Exporting Work Items
 

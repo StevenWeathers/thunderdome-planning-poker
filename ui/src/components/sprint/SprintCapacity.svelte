@@ -4,6 +4,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { user } from '../../stores';
+  import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -92,6 +93,7 @@
       .finally(() => (saving = ''));
   }
 
+  const overMembers = $derived(capacity ? capacity.members.filter(m => m.over) : []);
   const over = $derived(capacity ? round(capacity.plannedPoints - capacity.points) : 0);
   const fill = $derived(
     capacity && capacity.points > 0
@@ -142,6 +144,27 @@
           {$LL.sprintCapacityOver({ count: over })}
         </p>
       {/if}
+      {#if capacity.holidays.length > 0}
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400" data-testid="capacity-holidays">
+          {$LL.sprintCapacityHolidays({ list: capacity.holidays.map(h => `${h.name} (${h.date})`).join(', ') })}
+        </p>
+      {/if}
+      {#if overMembers.length > 0}
+        <p class="mt-1 font-semibold text-red-600 dark:text-red-400" role="status" data-testid="capacity-members-over">
+          {$LL.sprintCapacityMemberOver()}: {overMembers.map(m => m.user.name).join(', ')}
+        </p>
+      {/if}
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+        {$LL.sprintCapacityAvailabilityNote()}
+        {#if sprint.teamId}
+          <a
+            class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+            href="{appRoutes.team}/{sprint.teamId}/availability"
+          >
+            {$LL.sprintCapacityManageAvailability()}
+          </a>
+        {/if}
+      </p>
       {#if capacity.workingDays === 0}
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.sprintCapacityNoDates()}</p>
       {/if}
@@ -160,6 +183,7 @@
               <th class="px-2 text-start font-semibold">{$LL.sprintCapacityDaysOff()}</th>
               <th class="px-2 text-start font-semibold">{$LL.sprintCapacityAllocation()}</th>
               <th class="px-2 text-start font-semibold">{$LL.sprintCapacityAvailable()}</th>
+              <th class="px-2 text-start font-semibold">{$LL.sprintCapacityPlannedWork()}</th>
               {#if anyEditable}<th class="ps-2"><span class="sr-only">{$LL.actions()}</span></th>{/if}
             </tr>
           </thead>
@@ -236,8 +260,32 @@
                       points: round(member.effectivePoints),
                       hours: round(member.effectiveHours),
                     })}
+                    {#if capacity.workingDays > 0}
+                      <span class="block text-xs text-gray-500 dark:text-gray-400">
+                        {$LL.sprintCapacityDaysAvailable({
+                          available: member.availableDays,
+                          total: capacity.workingDays,
+                        })}
+                      </span>
+                    {/if}
                   {:else}
                     <span class="text-gray-500 dark:text-gray-400">{$LL.sprintCapacityNotSet()}</span>
+                  {/if}
+                </td>
+                <td class="px-2 text-sm" data-testid="capacity-planned-{member.user.id}">
+                  <span class={member.over ? 'font-semibold text-red-600 dark:text-red-400' : ''}>
+                    {$LL.sprintCapacityPlannedValue({
+                      points: round(member.plannedPoints),
+                      hours: round(member.plannedHours),
+                    })}
+                  </span>
+                  {#if member.over}
+                    <span
+                      class="ms-1 rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold uppercase text-red-700 dark:bg-red-900 dark:text-red-200"
+                      data-testid="capacity-member-over-{member.user.id}"
+                    >
+                      {$LL.sprintCapacityMemberOver()}
+                    </span>
                   {/if}
                 </td>
                 {#if canEdit(member)}

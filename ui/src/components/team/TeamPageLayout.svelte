@@ -12,6 +12,7 @@
     Boxes,
     HeartPulse,
     BookOpen,
+    CalendarDays,
     Settings,
   } from '@lucide/svelte';
 
@@ -88,6 +89,13 @@
             label: $LL.services(),
             path: `${routePrefix}/services`,
             icon: Boxes,
+            enabled: FeatureProject,
+          },
+          {
+            name: 'Availability',
+            label: $LL.availability(),
+            path: `${routePrefix}/availability`,
+            icon: CalendarDays,
             enabled: FeatureProject,
           },
           {

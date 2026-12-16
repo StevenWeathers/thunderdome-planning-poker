@@ -52,11 +52,21 @@ export type SprintCapacityMember = SprintCapacityValues & {
   /** what is left after time off and allocation */
   effectivePoints: number;
   effectiveHours: number;
+  /** how much of their working time goes to planned work */
+  focusPercent: number;
+  /** how many of the sprint's weekdays they work, after working days, time off and holidays */
+  availableDays: number;
+  /** the work assigned to them in the sprint, shared with the others assigned */
+  plannedPoints: number;
+  plannedHours: number;
+  over: boolean;
 };
 
 export type SprintCapacity = {
   /** weekdays in the sprint, 0 when it has no dates */
   workingDays: number;
+  /** days off in the sprint that apply to its members */
+  holidays: { id: string; name: string; date: string; scope: string }[];
   members: SprintCapacityMember[];
   points: number;
   hours: number;

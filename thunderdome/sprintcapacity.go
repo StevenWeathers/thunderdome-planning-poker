@@ -56,6 +56,28 @@ type SprintCapacityMember struct {
 	SprintCapacityInput
 	EffectivePoints float64 `json:"effectivePoints"`
 	EffectiveHours  float64 `json:"effectiveHours"`
+	// FocusPercent is how much of their working time goes to planned work, from their availability
+	FocusPercent int `json:"focusPercent"`
+	// AvailableDays is how many of the sprint weekdays they work, once their working days, time off and holidays are
+	// taken from them. Days off entered for the sprint come on top.
+	AvailableDays int `json:"availableDays"`
+	// PlannedPoints and PlannedHours are the work assigned to them in the sprint, shared with the others assigned
+	PlannedPoints float64 `json:"plannedPoints"`
+	PlannedHours  float64 `json:"plannedHours"`
+	// Over is whether what is planned for them is more than they can give
+	Over bool `json:"over"`
+}
+
+// IsOver tells whether the work planned for a member is more than they can give. Points and hours are each compared
+// only where capacity was entered in them, and anything planned for someone with none set is over.
+func (m *SprintCapacityMember) IsOver() bool {
+	const margin = 0.005
+	if !m.Set {
+		return m.PlannedPoints > margin || m.PlannedHours > margin
+	}
+
+	return m.Points > 0 && m.PlannedPoints > m.EffectivePoints+margin ||
+		m.Hours > 0 && m.PlannedHours > m.EffectiveHours+margin
 }
 
 // SprintCapacity is what a sprint's team can take on, set against the work planned in it
@@ -63,6 +85,8 @@ type SprintCapacity struct {
 	// WorkingDays counts the weekdays from the sprint's start to its end, 0 when it has no dates
 	WorkingDays int                     `json:"workingDays"`
 	Members     []*SprintCapacityMember `json:"members"`
+	// Holidays are the days off in the sprint that apply to its members
+	Holidays []Holiday `json:"holidays"`
 	// Points and Hours add up what the members can effectively give
 	Points float64 `json:"points"`
 	Hours  float64 `json:"hours"`
@@ -97,10 +121,18 @@ func WorkingDays(start string, end string) int {
 // Effective is what a person gives of an amount once their allocation and days off are taken from it. Days off only
 // count when the sprint's working days are known.
 func Effective(amount float64, allocationPercent int, daysOff float64, workingDays int) float64 {
+	return EffectiveWith(amount, allocationPercent, 100, workingDays, daysOff, workingDays)
+}
+
+// EffectiveWith is what a person gives of an amount once their allocation, focus factor, availability and days off are
+// taken from it. availableDays is how many of the sprint workingDays they work, and is only used when those are known.
+func EffectiveWith(amount float64, allocationPercent int, focusPercent int, availableDays int, daysOff float64,
+	workingDays int,
+) float64 {
 	available := 1.0
 	if workingDays > 0 {
-		available = math.Max(0, float64(workingDays)-daysOff) / float64(workingDays)
+		available = math.Max(0, math.Min(float64(availableDays), float64(workingDays))-daysOff) / float64(workingDays)
 	}
 
-	return round2(amount * float64(allocationPercent) / 100 * available)
+	return round2(amount * float64(allocationPercent) / 100 * float64(focusPercent) / 100 * available)
 }
