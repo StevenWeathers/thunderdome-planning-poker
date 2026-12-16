@@ -18,6 +18,8 @@ func monthStart(moment time.Time, zone *time.Location) time.Time {
 
 // techDebtMonths gets the months the report covers, oldest first, ending with the one now is in
 func techDebtMonths(months int, now time.Time, zone *time.Location) []time.Time {
+	// the handler only allows the periods offered, this keeps the allocation bounded whatever calls it
+	months = min(max(months, 1), thunderdome.TechDebtMaxMonths)
 	current := monthStart(now, zone)
 	result := make([]time.Time, 0, months)
 	for back := months - 1; back >= 0; back-- {
