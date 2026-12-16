@@ -45,7 +45,7 @@ func TestStoryDragClaims(t *testing.T) {
 	end := func(story string) string { return `{"storyId":"` + story + `","dragging":false}` }
 
 	t.Run("a second person can't drag a story that is held", func(t *testing.T) {
-		s := &Service{StoryboardService: &moveStub{}, states: newRoomStates(), claims: wshub.NewClaims()}
+		s := &Service{StoryboardService: &moveStub{}, states: newRoomStates(), claims: wshub.NewClaimer(wshub.NewClaims(), thunderdome.ErrStoryboardStoryLocked, nil)}
 
 		_, msg, err, _ := s.DraggingStory(ctx, boardA, "alice", start(storyA))
 		require.NoError(t, err)
@@ -57,7 +57,7 @@ func TestStoryDragClaims(t *testing.T) {
 	})
 
 	t.Run("letting go tells the room only when there was a claim", func(t *testing.T) {
-		s := &Service{StoryboardService: &moveStub{}, states: newRoomStates(), claims: wshub.NewClaims()}
+		s := &Service{StoryboardService: &moveStub{}, states: newRoomStates(), claims: wshub.NewClaimer(wshub.NewClaims(), thunderdome.ErrStoryboardStoryLocked, nil)}
 
 		_, msg, err, _ := s.DraggingStory(ctx, boardA, "alice", end(storyA))
 		require.NoError(t, err)
@@ -76,7 +76,7 @@ func TestStoryDragClaims(t *testing.T) {
 
 	t.Run("a move under someone else's claim is refused and saves nothing", func(t *testing.T) {
 		stub := &moveStub{}
-		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaims()}
+		s := &Service{StoryboardService: stub, states: newRoomStates(), claims: wshub.NewClaimer(wshub.NewClaims(), thunderdome.ErrStoryboardStoryLocked, nil)}
 		_, _, _, _ = s.DraggingStory(ctx, boardA, "alice", start(storyA))
 
 		move := `{"storyId":"` + storyA + `","goalId":"g","columnId":"c","placeBefore":""}`
@@ -89,7 +89,7 @@ func TestStoryDragClaims(t *testing.T) {
 		_, _, err, _ = s.MoveStory(ctx, boardA, "alice", move)
 		require.NoError(t, err)
 		assert.Equal(t, 1, stub.moved)
-		assert.NoError(t, s.checkStoryClaim(boardA, storyA, "bob"), "the drop lets go of the claim")
+		assert.NoError(t, s.claims.Check(boardA, "", storyA, "bob"), "the drop lets go of the claim")
 	})
 
 }
