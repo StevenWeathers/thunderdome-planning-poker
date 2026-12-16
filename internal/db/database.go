@@ -83,7 +83,7 @@ func New(adminEmail string, config *Config, logger *otelzap.Logger, instantiate 
 }
 
 func (s *Service) Instantiate(ctx context.Context, adminEmail string) {
-	if err := goose.Up(s.DB, migrationsDir, goose.WithAllowMissing()); err != nil {
+	if err := s.MigrateUp(); err != nil {
 		s.Logger.Ctx(ctx).Error("migrations error", zap.Error(err))
 	}
 

@@ -252,11 +252,13 @@ jobs:
 
       - uses: ./.github/actions/setup-e2e
 
-      # one after the other, as each runs the migrations when it starts
+      # together, as instances do when an orchestrator starts several: they take turns migrating the database
       - name: Run two instances of Thunderdome on the ${{ matrix.driver }} bus
         run: |
           for port in 8080 8081; do
             PORT=$port "$RUNNER_TEMP/thunderdome-bin/thunderdome-planning-poker" serve &
+          done
+          for port in 8080 8081; do
             for i in $(seq 1 60); do curl -sf "http://localhost:$port/readyz" > /dev/null && continue 2; sleep 1; done
             echo "server on $port did not become ready" && exit 1
           done
