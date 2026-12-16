@@ -26,16 +26,27 @@ func TestEstimateFields(t *testing.T) {
 			c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: reply(body)})
 			fields, err := c.EstimateFields(ctx, linked)
 			require.NoError(t, err)
-			assert.Equal(t, []thunderdome.EstimateField{{ID: "weight", Name: "Weight", Recommended: true}}, fields)
+			require.Len(t, fields, 2)
+			assert.Equal(t, thunderdome.EstimateField{ID: "weight", Name: "Weight", Recommended: true}, fields[0])
 		}
 	})
 
-	t.Run("refuses an issue that has no weight, with the reason", func(t *testing.T) {
+	t.Run("offers only the label where the issue has no weight", func(t *testing.T) {
 		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: reply(`{"iid":7}`)})
-		_, err := c.EstimateFields(ctx, linked)
-		var refused *thunderdome.WriteRefusedError
-		require.ErrorAs(t, err, &refused)
-		assert.NotEmpty(t, refused.Message)
+		fields, err := c.EstimateFields(ctx, linked)
+		require.NoError(t, err)
+		assert.Equal(t, []thunderdome.EstimateField{{ID: "label", Name: "Label (points:5)"}}, fields)
+	})
+
+	t.Run("offers the label after the weight, which alone is recommended", func(t *testing.T) {
+		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: reply(`{"iid":7,"weight":null}`)})
+		fields, err := c.EstimateFields(ctx, linked)
+		require.NoError(t, err)
+		require.Len(t, fields, 2)
+		assert.Equal(t, "weight", fields[0].ID)
+		assert.True(t, fields[0].Recommended)
+		assert.Equal(t, "label", fields[1].ID)
+		assert.False(t, fields[1].Recommended)
 	})
 
 	t.Run("refuses an issue it can't see", func(t *testing.T) {
@@ -141,5 +152,76 @@ func TestSetEstimate(t *testing.T) {
 		c, _ := serve(t, nil)
 		assert.Error(t, c.SetEstimate(ctx, linked, "title", "5"))
 		assert.Error(t, c.SetEstimate(ctx, thunderdome.ExternalRef{ExternalKey: "../x/y#1"}, "weight", "5"))
+	})
+}
+
+func TestSetEstimateLabel(t *testing.T) {
+	ctx := context.Background()
+
+	// issue answers as an issue with labels does, remembering what is put to it
+	issue := func(labels string, answer string, put *string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodPut {
+				raw, _ := io.ReadAll(r.Body)
+				*put = string(raw)
+				_, _ = w.Write([]byte(answer))
+				return
+			}
+			_, _ = w.Write([]byte(`{"iid":7,"labels":` + labels + `}`))
+		}
+	}
+
+	t.Run("adds the label of the points", func(t *testing.T) {
+		var put string
+		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: issue(`["bug"]`, `{"labels":["bug","points:5"]}`, &put)})
+		require.NoError(t, c.SetEstimate(ctx, linked, "label", "5"))
+		assert.JSONEq(t, `{"add_labels":"points:5"}`, put)
+	})
+
+	t.Run("takes off the label of other points, and keeps other labels", func(t *testing.T) {
+		var put string
+		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: issue(`["bug","points:3","Points:8"]`,
+			`{"labels":["bug","points:5"]}`, &put)})
+		require.NoError(t, c.SetEstimate(ctx, linked, "label", "5"))
+		assert.JSONEq(t, `{"add_labels":"points:5","remove_labels":"points:3,Points:8"}`, put)
+	})
+
+	t.Run("holds what a weight can't", func(t *testing.T) {
+		tests := map[string]string{"1/2": "points:0.5", "2.50": "points:2.5", " 13 ": "points:13", "xl": "points:XL", "M": "points:M"}
+		for value, label := range tests {
+			var put string
+			c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: issue(`[]`, `{"labels":["`+label+`"]}`, &put)})
+			require.NoError(t, c.SetEstimate(ctx, linked, "label", value), value)
+			assert.JSONEq(t, `{"add_labels":"`+label+`"}`, put, value)
+		}
+	})
+
+	t.Run("doesn't send what a label can't be", func(t *testing.T) {
+		var put string
+		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: issue(`[]`, `{}`, &put)})
+		for _, value := range []string{"?", "coffee", "", "-1", "NaN", "Inf", "5,6", "5\nx", "2000000"} {
+			assert.ErrorIs(t, c.SetEstimate(ctx, linked, "label", value), thunderdome.ErrEstimateValueUnsupported, value)
+		}
+		assert.Empty(t, put)
+	})
+
+	t.Run("refuses a label GitLab didn't add", func(t *testing.T) {
+		var put string
+		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: issue(`[]`, `{"labels":[]}`, &put)})
+		var refused *thunderdome.WriteRefusedError
+		assert.ErrorAs(t, c.SetEstimate(ctx, linked, "label", "5"), &refused)
+	})
+
+	t.Run("says why GitLab turned the change down", func(t *testing.T) {
+		c, _ := serve(t, map[string]http.HandlerFunc{issueRoute: func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				_, _ = w.Write([]byte(`{"labels":[]}`))
+				return
+			}
+			http.Error(w, `{"message":"403 Forbidden"}`, http.StatusForbidden)
+		}})
+		var refused *thunderdome.WriteRefusedError
+		require.ErrorAs(t, c.SetEstimate(ctx, linked, "label", "5"), &refused)
+		assert.NotEmpty(t, refused.Message)
 	})
 }

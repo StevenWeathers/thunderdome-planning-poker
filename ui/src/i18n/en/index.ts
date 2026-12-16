@@ -3368,6 +3368,8 @@ const en: BaseTranslation = {
     'A personal, project or group access token with the read_api scope. Stored encrypted and never shown again',
   connectionTokenHintGitLabWiki:
     'To publish retros to a project wiki or send estimates to issues, the token needs the api scope instead of read_api, and its user needs the Developer role or higher in the project.',
+  connectionGitLabWeightHint:
+    'Sending estimates to the weight of an issue needs GitLab Premium or Ultimate. On other plans, choose the label option when sending estimates from a game.',
   gitlabImportTitle: 'Import from GitLab',
   gitlabImportSelect: 'Select a GitLab connection',
   gitlabImportNoConnection: 'Add a GitLab connection to import stories.',

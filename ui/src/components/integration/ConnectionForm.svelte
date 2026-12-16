@@ -171,6 +171,7 @@
             : $LL.connectionTokenHint()}
         <!-- adding one shows this beside the write option -->
         {#if connection?.provider === 'gitlab' && connection.access === 'write'}
+          {$LL.connectionGitLabWeightHint()}
           {$LL.connectionTokenHintGitLabWiki()}
         {/if}
       </span>
@@ -200,7 +201,7 @@
         />
         <span class="text-sm dark:text-gray-400">
           {isConfluence || isGitLab ? $LL.connectionAllowWriteHintConfluence() : $LL.connectionAllowWriteHint()}
-          {#if isGitLab}{$LL.connectionTokenHintGitLabWiki()}{/if}
+          {#if isGitLab}{$LL.connectionTokenHintGitLabWiki()} {$LL.connectionGitLabWeightHint()}{/if}
         </span>
       </div>
     {/if}

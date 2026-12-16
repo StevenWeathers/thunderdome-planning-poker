@@ -577,8 +577,12 @@ points and fractions aren't sent either.
 For **GitLab** the points go to the issue's Weight, with the token of the connection's owner. The token needs the `api`
 scope, and its user the Developer role or higher in the project. Weights are whole numbers, so only whole points are
 sent: half points, fractions and sizes such as XL aren't, and the story says so. Nothing is rounded. Weight is a GitLab
-Premium and Ultimate feature, so an issue on a Free plan, or of a type GitLab gives no weight, isn't sent to, and the
-story says why.
+Premium and Ultimate feature, so an issue on a Free plan, or of a type GitLab gives no weight, has no Weight to send to.
+
+Choose **Label** as the field instead to send to any plan, and to send what a weight can't hold. The issue gets a label
+such as `points:5`, `points:0.5` (for a half) or `points:XL`, made in the project if it isn't there, and the label of
+any points it had before is taken off. Other labels are left alone. Nothing is written to a label until it is chosen,
+which is the only way to send from a Free plan, as Thunderdome picks the Weight on its own where there is one.
 
 #### Import stories from Jira XML
 

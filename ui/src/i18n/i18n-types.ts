@@ -13484,9 +13484,13 @@ type RootTranslation = {
 	 */
 	connectionTokenHintGitLab: string
 	/**
-	 * T​o​ ​p​u​b​l​i​s​h​ ​r​e​t​r​o​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​ ​w​i​k​i​,​ ​t​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​ ​i​n​s​t​e​a​d​ ​o​f​ ​r​e​a​d​_​a​p​i​,​ ​a​n​d​ ​i​t​s​ ​u​s​e​r​ ​n​e​e​d​s​ ​t​h​e​ ​D​e​v​e​l​o​p​e​r​ ​r​o​l​e​ ​o​r​ ​h​i​g​h​e​r​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​.
+	 * T​o​ ​p​u​b​l​i​s​h​ ​r​e​t​r​o​s​ ​t​o​ ​a​ ​p​r​o​j​e​c​t​ ​w​i​k​i​ ​o​r​ ​s​e​n​d​ ​e​s​t​i​m​a​t​e​s​ ​t​o​ ​i​s​s​u​e​s​,​ ​t​h​e​ ​t​o​k​e​n​ ​n​e​e​d​s​ ​t​h​e​ ​a​p​i​ ​s​c​o​p​e​ ​i​n​s​t​e​a​d​ ​o​f​ ​r​e​a​d​_​a​p​i​,​ ​a​n​d​ ​i​t​s​ ​u​s​e​r​ ​n​e​e​d​s​ ​t​h​e​ ​D​e​v​e​l​o​p​e​r​ ​r​o​l​e​ ​o​r​ ​h​i​g​h​e​r​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​.
 	 */
 	connectionTokenHintGitLabWiki: string
+	/**
+	 * S​e​n​d​i​n​g​ ​e​s​t​i​m​a​t​e​s​ ​t​o​ ​t​h​e​ ​w​e​i​g​h​t​ ​o​f​ ​a​n​ ​i​s​s​u​e​ ​n​e​e​d​s​ ​G​i​t​L​a​b​ ​P​r​e​m​i​u​m​ ​o​r​ ​U​l​t​i​m​a​t​e​.​ ​O​n​ ​o​t​h​e​r​ ​p​l​a​n​s​,​ ​c​h​o​o​s​e​ ​t​h​e​ ​l​a​b​e​l​ ​o​p​t​i​o​n​ ​w​h​e​n​ ​s​e​n​d​i​n​g​ ​e​s​t​i​m​a​t​e​s​ ​f​r​o​m​ ​a​ ​g​a​m​e​.
+	 */
+	connectionGitLabWeightHint: string
 	/**
 	 * I​m​p​o​r​t​ ​f​r​o​m​ ​G​i​t​L​a​b
 	 */
@@ -30767,9 +30771,13 @@ export type TranslationFunctions = {
 	 */
 	connectionTokenHintGitLab: () => LocalizedString
 	/**
-	 * To publish retros to a project wiki, the token needs the api scope instead of read_api, and its user needs the Developer role or higher in the project.
+	 * To publish retros to a project wiki or send estimates to issues, the token needs the api scope instead of read_api, and its user needs the Developer role or higher in the project.
 	 */
 	connectionTokenHintGitLabWiki: () => LocalizedString
+	/**
+	 * Sending estimates to the weight of an issue needs GitLab Premium or Ultimate. On other plans, choose the label option when sending estimates from a game.
+	 */
+	connectionGitLabWeightHint: () => LocalizedString
 	/**
 	 * Import from GitLab
 	 */
