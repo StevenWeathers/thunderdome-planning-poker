@@ -8103,9 +8103,9 @@ type RootTranslation = {
 	 */
 	workItemDatesInvalid: string
 	/**
-	 * W​o​r​k​ ​s​a​t​i​s​f​i​e​s​ ​o​r​ ​v​e​r​i​f​i​e​s​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​,​ ​a​n​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​ ​d​e​r​i​v​e​s​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​r​e​q​u​i​r​e​m​e​n​t​.​ ​T​h​e​s​e​ ​i​t​e​m​s​ ​c​a​n​'​t​ ​b​e​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​w​a​y​.
+	 * T​h​e​ ​l​i​n​k​ ​m​u​s​t​ ​b​e​ ​a​ ​w​e​b​ ​a​d​d​r​e​s​s​.
 	 */
-	workItemLinkInvalid: string
+	workItemLinkUrlInvalid: string
 	/**
 	 * T​h​a​t​ ​i​t​e​m​ ​c​a​n​'​t​ ​b​e​ ​t​h​e​ ​p​a​r​e​n​t​.
 	 */
@@ -8372,9 +8372,9 @@ type RootTranslation = {
 	 */
 	wikiImportInvalid: string
 	/**
-	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
+	 * T​h​e​ ​e​x​p​o​r​t​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​i​m​p​o​r​t​.
 	 */
-	wikiImportTooLarge: string
+	wikiImportExportTooLarge: string
 	/**
 	 * T​h​i​s​ ​w​i​k​i​ ​d​o​e​s​n​'​t​ ​h​a​v​e​ ​r​o​o​m​ ​f​o​r​ ​t​h​a​t​ ​m​a​n​y​ ​p​a​g​e​s​.
 	 */
@@ -9089,6 +9089,10 @@ type RootTranslation = {
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	wikiImportError: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​A​ ​p​a​g​e​ ​h​o​l​d​s​ ​u​p​ ​t​o​ ​1​ ​M​B​.
+	 */
+	wikiImportTooLarge: string
 	/**
 	 * D​o​w​n​l​o​a​d​ ​M​a​r​k​d​o​w​n
 	 */
@@ -11094,6 +11098,10 @@ type RootTranslation = {
 	 * P​a​r​e​n​t​ ​o​f
 	 */
 	workItemLinkParentOf: string
+	/**
+	 * W​o​r​k​ ​s​a​t​i​s​f​i​e​s​ ​o​r​ ​v​e​r​i​f​i​e​s​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​,​ ​a​n​d​ ​a​ ​r​e​q​u​i​r​e​m​e​n​t​ ​d​e​r​i​v​e​s​ ​f​r​o​m​ ​a​n​o​t​h​e​r​ ​r​e​q​u​i​r​e​m​e​n​t​.​ ​T​h​e​s​e​ ​i​t​e​m​s​ ​c​a​n​'​t​ ​b​e​ ​l​i​n​k​e​d​ ​t​h​a​t​ ​w​a​y​.
+	 */
+	workItemLinkInvalid: string
 	/**
 	 * R​e​q​u​i​r​e​m​e​n​t
 	 */
@@ -28279,9 +28287,9 @@ export type TranslationFunctions = {
 	 */
 	workItemDatesInvalid: () => LocalizedString
 	/**
-	 * Work satisfies or verifies a requirement, and a requirement derives from another requirement. These items can't be linked that way.
+	 * The link must be a web address.
 	 */
-	workItemLinkInvalid: () => LocalizedString
+	workItemLinkUrlInvalid: () => LocalizedString
 	/**
 	 * That item can't be the parent.
 	 */
@@ -28535,9 +28543,9 @@ export type TranslationFunctions = {
 	 */
 	wikiImportInvalid: () => LocalizedString
 	/**
-	 * The file is too large. A page holds up to 1 MB.
+	 * The export is too large to import.
 	 */
-	wikiImportTooLarge: () => LocalizedString
+	wikiImportExportTooLarge: () => LocalizedString
 	/**
 	 * This wiki doesn't have room for that many pages.
 	 */
@@ -29234,6 +29242,10 @@ export type TranslationFunctions = {
 	 * The file could not be imported.
 	 */
 	wikiImportError: () => LocalizedString
+	/**
+	 * The file is too large. A page holds up to 1 MB.
+	 */
+	wikiImportTooLarge: () => LocalizedString
 	/**
 	 * Download Markdown
 	 */
@@ -31178,6 +31190,10 @@ export type TranslationFunctions = {
 	 * Parent of
 	 */
 	workItemLinkParentOf: () => LocalizedString
+	/**
+	 * Work satisfies or verifies a requirement, and a requirement derives from another requirement. These items can't be linked that way.
+	 */
+	workItemLinkInvalid: () => LocalizedString
 	/**
 	 * Requirement
 	 */
