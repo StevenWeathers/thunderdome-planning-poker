@@ -495,6 +495,34 @@ describe('Wiki and Markdown', () => {
     expect(found).toEqual(['/api/projects/p/wiki/export?pageId=a']);
   });
 
+  it('exports a page for Notion or Confluence, to readers too, with or without subpages', async () => {
+    const found = downloads();
+    setup({ pageId: 'a', canWrite: false });
+
+    await choose('wiki-more', 'wiki-export-page-notion');
+    await choose('wiki-more', 'wiki-export-page-confluence');
+
+    expect(found).toEqual([
+      '/api/projects/p/wiki/export?pageId=a&format=notion',
+      '/api/projects/p/wiki/export?pageId=a&format=confluence',
+    ]);
+  });
+
+  it('exports the whole wiki for Notion or Confluence for admins', async () => {
+    const found = downloads();
+    setup({ isAdmin: true });
+
+    await userEvent.click(page.getByTestId('wiki-import-export'));
+    await userEvent.click(page.getByTestId('wiki-export-notion'));
+    await userEvent.click(page.getByTestId('wiki-import-export'));
+    await userEvent.click(page.getByTestId('wiki-export-confluence'));
+
+    expect(found).toEqual([
+      '/api/projects/p/wiki/export?format=notion',
+      '/api/projects/p/wiki/export?format=confluence',
+    ]);
+  });
+
   it('puts the import and the export of the whole wiki in one menu, the export and the import of Confluence for admins', async () => {
     const found = downloads();
     setup({ isAdmin: true });
@@ -513,6 +541,8 @@ describe('Wiki and Markdown', () => {
     await userEvent.click(page.getByTestId('wiki-import-export'));
     await expect.element(page.getByTestId('wiki-import')).toBeVisible();
     expect(page.getByTestId('wiki-export').query()).toBeNull();
+    expect(page.getByTestId('wiki-export-notion').query()).toBeNull();
+    expect(page.getByTestId('wiki-export-confluence').query()).toBeNull();
     expect(page.getByTestId('wiki-import-confluence').query()).toBeNull();
   });
 });

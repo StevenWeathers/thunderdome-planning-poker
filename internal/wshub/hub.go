@@ -66,9 +66,11 @@ type Hub struct {
 	confirmParticipant        func(ctx context.Context, roomID string, userID string) error
 	redactor                  func(roomID string, userID string, data []byte) []byte
 	eventGuard                func(ctx context.Context, roomID string, userID string, eventType string) error
-	claims                    *Claims
-	bus                       Bus
-	nodeID                    string
+	claims                    ClaimStore
+	// invalidated is told of what other nodes changed in a room, from the bus's goroutines
+	invalidated func(roomID string, key string)
+	bus         Bus
+	nodeID      string
 	// membershipCheck tells whether a user may still be connected to a room, for RevokeNonMembers
 	membershipCheck func(ctx context.Context, roomID string, userID string) bool
 
@@ -118,6 +120,10 @@ func (h *Hub) subscribeRoom(roomID string) {
 				return
 			}
 			h.inbox <- func() { h.applyRemote(roomID, e.Origin, p) }
+		case KindInvalidate:
+			if h.invalidated != nil {
+				h.invalidated(roomID, string(e.Data))
+			}
 		case KindPresenceSync:
 			h.inbox <- func() {
 				if len(h.rooms[roomID]) > 0 {
@@ -217,7 +223,7 @@ func NewHub(
 		facilitatorOnlyOperations: facilitatorOnlyOperations,
 		confirmFacilitator:        confirmFacilitator,
 		retreatUser:               retreatUser,
-		claims:                    NewClaims(),
+		claims:                    newClaimStore(config),
 		bus:                       NewMemoryBus(),
 		nodeID:                    uuid.NewString(),
 		unsubscribe:               make(map[string]func()),
@@ -234,7 +240,7 @@ func NewHub(
 
 // Claims returns the claims of the hub's rooms. A user's claims in a room are released when their last connection to
 // it closes.
-func (h *Hub) Claims() *Claims {
+func (h *Hub) Claims() ClaimStore {
 	return h.claims
 }
 
@@ -268,6 +274,8 @@ func (h *Hub) Run() {
 			h.dirty[sub.RoomID] = struct{}{}
 			_, wasWatching := h.watchers[sub.Conn]
 			delete(h.watchers, sub.Conn)
+			// asked before the room is dropped, as dropping it forgets what other nodes said
+			connectedElsewhere := h.remoteHas(sub.RoomID, sub.UserID)
 			if _, ok := h.rooms[sub.RoomID]; ok {
 				if _, ok := h.rooms[sub.RoomID][sub.Conn]; ok {
 					delete(h.rooms[sub.RoomID], sub.Conn)
@@ -278,8 +286,8 @@ func (h *Hub) Run() {
 			// a user left to other nodes may have only been waiting on this connection to close
 			h.resolvePending(sub.RoomID)
 			// the connection may already be gone when it was disconnected or couldn't keep up
-			if !h.isConnected(sub.RoomID, sub.UserID) {
-				h.claims.ReleaseUser(sub.RoomID, sub.UserID)
+			if !h.isConnected(sub.RoomID, sub.UserID) && !connectedElsewhere {
+				h.releaseClaims(sub.RoomID, sub.UserID)
 			}
 			if wasWatching {
 				h.send(sub.RoomID, h.watchersEvent(sub.RoomID))

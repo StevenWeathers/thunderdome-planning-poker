@@ -16,15 +16,16 @@ var (
 	_ integration.Exporter           = (*client)(nil)
 	_ integration.Fetcher            = (*client)(nil)
 	_ integration.ContainerValidator = (*client)(nil)
+	_ integration.EstimateWriter     = (*client)(nil)
 )
 
 // Provider provides GitHub
 type Provider struct{}
 
-// Descriptor describes GitHub, which is only read from for now. HTTPS isn't required because Enterprise Server may be served over HTTP inside a private
+// Descriptor describes GitHub, whose issues are read from and given an estimate. HTTPS isn't required because Enterprise Server may be served over HTTP inside a private
 // network, but github.com and ghe.com are always called over HTTPS.
 func (Provider) Descriptor() integration.Descriptor {
-	return integration.Descriptor{ID: thunderdome.ProviderGitHub, Name: "GitHub", ReadOnly: true}
+	return integration.Descriptor{ID: thunderdome.ProviderGitHub, Name: "GitHub"}
 }
 
 // Open returns a client for the connection

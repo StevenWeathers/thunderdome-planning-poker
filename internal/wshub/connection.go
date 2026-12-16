@@ -21,7 +21,11 @@ type Connection struct {
 func (c *Connection) Send() chan<- []byte { return c.send }
 
 // Close closes the websocket client connection.
-func (c *Connection) Close() { c.Ws.Close() }
+func (c *Connection) Close() {
+	if c.Ws != nil {
+		_ = c.Ws.Close()
+	}
+}
 
 // Write a message with the given message type and payload.
 func (c *Connection) Write(mt int, payload []byte) error {

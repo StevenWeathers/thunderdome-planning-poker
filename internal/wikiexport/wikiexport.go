@@ -66,6 +66,11 @@ func name(title string) string {
 // with subpages has a folder named like it beside its file. Pages given in order among their siblings stay so, and
 // the second of two sharing a name is numbered.
 func Layout(pages []*thunderdome.WikiPageSummary, rootID string) []Entry {
+	return LayoutAs(pages, rootID, ".md")
+}
+
+// LayoutAs is Layout with the files named with the extension, which is .md or .html
+func LayoutAs(pages []*thunderdome.WikiPageSummary, rootID string, ext string) []Entry {
 	children := make(map[string][]*thunderdome.WikiPageSummary)
 	byID := make(map[string]*thunderdome.WikiPageSummary, len(pages))
 	var tops []*thunderdome.WikiPageSummary
@@ -95,14 +100,14 @@ func Layout(pages []*thunderdome.WikiPageSummary, rootID string) []Entry {
 				unique = base + " (" + itoa(number) + ")"
 			}
 			taken[strings.ToLower(unique)] = true
-			entries = append(entries, Entry{Page: page, Path: dir + unique + ".md"})
+			entries = append(entries, Entry{Page: page, Path: dir + unique + ext})
 			if below := children[page.ID]; len(below) > 0 {
 				place(below, dir+unique+"/", map[string]bool{})
 			}
 		}
 	}
-	// the images and files have the folder the top pages would otherwise be able to take
-	place(tops, "", map[string]bool{strings.ToLower(AssetsDir): true})
+	// the images and files have the folder the top pages would otherwise be able to take, and the summary its file
+	place(tops, "", map[string]bool{strings.ToLower(AssetsDir): true, summaryName: true})
 
 	return entries
 }

@@ -12,7 +12,7 @@ const failure = (error: string) => Promise.reject([new Error(), { json: () => Pr
 const providers = [
   { id: 'jira_cloud', name: 'Jira Cloud', requiresHttps: true, accountRequired: true },
   { id: 'jira_data_center', name: 'Jira Data Center', requiresHttps: false, accountRequired: false },
-  { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: true },
+  { id: 'github', name: 'GitHub', requiresHttps: false, accountRequired: false, readOnly: false },
   { id: 'gitlab', name: 'GitLab', requiresHttps: false, accountRequired: false },
   { id: 'forgejo', name: 'Forgejo / Gitea', requiresHttps: false, accountRequired: false, readOnly: true },
   { id: 'linear', name: 'Linear', requiresHttps: true, accountRequired: false },
@@ -257,11 +257,12 @@ describe('Connections component', () => {
 
     await expect.element(page.getByLabelText('Allow Thunderdome to update issues')).toBeInTheDocument();
     await userEvent.click(page.getByLabelText('Allow Thunderdome to update issues'));
-    await userEvent.selectOptions(page.getByLabelText('Tool'), 'github');
+    await userEvent.selectOptions(page.getByLabelText('Tool'), 'forgejo');
     expect(page.getByLabelText('Allow Thunderdome to update issues').query()).toBeNull();
 
     // what was ticked for another tool isn't sent along
-    await userEvent.fill(page.getByLabelText('Access token'), 'ghp_secret');
+    await userEvent.fill(page.getByLabelText('Address'), 'https://git.example.com');
+    await userEvent.fill(page.getByLabelText('Access token'), 'fj_secret');
     await userEvent.click(page.getByTestId('connection-save'));
     await vi.waitFor(() =>
       expect(sent(xfetch, '/api/users/user-1/connections')?.body).toMatchObject({ allowWrite: false }),
@@ -269,7 +270,7 @@ describe('Connections component', () => {
   });
 
   it('shows no way to allow updates on a connection to a tool that is only read from', async () => {
-    show([connection({ id: 'g1', provider: 'github', name: 'Hub' }), connection({ id: 'j1', name: 'Tracker' })]);
+    show([connection({ id: 'g1', provider: 'forgejo', name: 'Hub' }), connection({ id: 'j1', name: 'Tracker' })]);
 
     await expect
       .element(page.getByTestId('connection').filter({ hasText: 'Tracker' }).getByTestId('connection-write'))

@@ -3,6 +3,7 @@ import { expect, test } from "@fixtures/integration-setup";
 import type { Member } from "@fixtures/integration-setup";
 import { fakeRepository } from "@fixtures/fake-github";
 import { PokerGitHubPage } from "@fixtures/pages/poker-github-page";
+import { PokerIntegrationPage } from "@fixtures/pages/poker-integration-page";
 import { LoginPage } from "@fixtures/pages/login-page";
 
 const pokerGame = (name: string) => ({
@@ -205,5 +206,58 @@ test.describe("GitHub in Poker Planning", { tag: ["@integration", "@poker"] }, (
         { timeout: 20000 },
       )
       .toBe(1);
+  });
+
+  test("sends estimates back to a label or a comment of the issue", async ({
+    page,
+    member,
+    fakeGitHub,
+  }) => {
+    const connected = await page.request.post(`/api/users/${member.id}/connections`, {
+      data: {
+        provider: "github",
+        name: "Writes",
+        address: fakeGitHub.address,
+        token: fakeGitHub.token,
+        allowWrite: true,
+      },
+    });
+    const connectionId = (await connected.json()).data.id;
+    const game = await openGame(page, member, "GitHub estimates");
+    await new PokerGitHubPage(page).importAll(connectionId);
+    const poker = new PokerIntegrationPage(page);
+    await poker.estimatePanel.waitFor();
+    await (await poker.sendEstimatesToggle()).check();
+
+    // GitHub has no field of its own for estimates, so which one is chosen
+    await poker.point("Fix the login page", "5");
+    const story = poker.estimate(`${fakeRepository}#1`);
+    await expect(story.getByTestId("estimate-state")).toContainText("Choose which field");
+    await story.getByTestId("estimate-field").click();
+    await page.getByLabel("Story points field").selectOption("label");
+    await story.getByTestId("estimate-use-field").click();
+    await expect(story.getByTestId("estimate-state")).toContainText("Sent 5");
+    expect(fakeGitHub.written.get(1)?.labels).toEqual(["points:5"]);
+
+    // pointing it again moves the label rather than adding one
+    await poker.point("Fix the login page", "8");
+    await expect(story.getByTestId("estimate-state")).toContainText("Sent 8");
+    expect(fakeGitHub.written.get(1)?.labels).toEqual(["points:8"]);
+
+    // the comment is kept up to date, not added to. The choice is the one the panel makes, applying to the repository.
+    const stories = (await (await page.request.get(`/api/battles/${game.id}`)).json()).data
+      .plans as { id: string; referenceId: string }[];
+    const chosen = await page.request.put(
+      `/api/battles/${game.id}/estimate-sync/stories/${stories.find((s) => s.referenceId === `${fakeRepository}#1`)!.id}/field`,
+      {
+        data: { fieldId: "comment" },
+      },
+    );
+    expect(chosen.ok()).toBeTruthy();
+    await poker.point("Fix the login page", "13");
+    await expect(story.getByTestId("estimate-state")).toContainText("Sent 13");
+    const comments = fakeGitHub.written.get(1)?.comments ?? [];
+    expect(comments).toHaveLength(1);
+    expect(comments[0].body).toContain("**13**");
   });
 });

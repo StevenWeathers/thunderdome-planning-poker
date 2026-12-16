@@ -266,7 +266,7 @@ still delete your connections after a subscription ends.
   `https://git.example.com`, or `https://yourname.ghe.com` for Enterprise Cloud with data residency), and a personal
   access token. A fine-grained token needs read access to the **Issues** and **Metadata** of the repositories you
   import from. A classic token needs `repo`, or `public_repo` where the repositories are public. If your organization
-  uses SAML single sign-on, authorize the token for it on GitHub. GitHub connections only read.
+  uses SAML single sign-on, authorize the token for it on GitHub. A GitHub connection only reads unless you allow updates, which sending estimates needs: the token must be allowed to write issues (read and write access to **Issues** for a fine-grained token, or the `repo` scope of a classic one).
 - **GitLab:** `https://gitlab.com`, which is filled in, or the address of your self-managed GitLab (such as
   `https://gitlab.example.com`), and a personal, project or group access token with the `read_api` scope. Issues are
   only read. To publish retros to a project's wiki, the token needs the `api` scope and at least the Developer role in
@@ -290,8 +290,8 @@ still delete your connections after a subscription ends.
   access token that can create pages in the spaces you publish to. It also needs updates allowed.
 
 A new connection only reads. Tick **Allow Thunderdome to update issues**, or choose **Allow updates** later, to let
-a Jira, Linear or GitLab connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
-to Jira, Linear and GitLab, and not to GitHub, Forgejo, Trello or Asana.
+a Jira, Linear, GitHub or GitLab connection send estimates, or a Confluence or GitLab connection publish pages. Estimates can be sent
+to Jira, Linear, GitHub and GitLab, and not to Forgejo, Trello or Asana.
 
 A connection is yours alone: other people can't use it. A global admin can see that it exists and delete it. The token
 is stored encrypted and is never shown again, and API keys can't be used to manage connections.
@@ -559,7 +559,7 @@ and images become links to GitHub.
 **Include images** works as it does for Jira, for the images GitHub holds itself, those uploaded to the issue. An image
 of another site, or one GitHub won't give to your token, such as in some private repositories, stays a link.
 
-#### Send estimates back to Jira, Linear and GitLab
+#### Send estimates back to Jira, Linear, GitHub and GitLab
 
 A facilitator of a game with imported stories can turn on **Send estimates back when a story is pointed**. It is off
 for every new game.
@@ -591,6 +591,8 @@ Choose **Label** as the field instead to send to any plan, and to send what a we
 such as `points:5`, `points:0.5` (for a half) or `points:XL`, made in the project if it isn't there, and the label of
 any points it had before is taken off. Other labels are left alone. Nothing is written to a label until it is chosen,
 which is the only way to send from a Free plan, as Thunderdome picks the Weight on its own where there is one.
+
+For **GitHub** there is no field for estimates, so choose where the points go. The token needs write access to the repository's issues, and its user triage access or higher. Choose **Label** and the issue gets a label such as `points:5`, `points:0.5` (for a half) or `points:XL`, made in the repository if it isn't there, and the label of any points it had before is taken off. Other labels are left alone. Choose **Comment** and the issue gets a comment saying how many points it was estimated at, which is changed, rather than added to, when the story is pointed again. Only numbers, halves and sizes such as XL are sent.
 
 #### Import stories from Jira XML
 
@@ -1659,7 +1661,7 @@ organization, department, team and project has one of its own. It is new and sti
   last writer leaves (your browser keeps your draft). [Markdown pages](#markdown-pages), and new pages, are written by
   one person at a time. A server running several instances must send a page's writers to the same one.
 - The sidebar has **Add page** and an **Import & export** menu (Markdown import for writers, Confluence import and the
-  export of the whole wiki for admins). Above a page, **Organize** holds moving and cloning it, **More actions** its icon
+  exports of the whole wiki for admins). Above a page, **Organize** holds moving and cloning it, **More actions** its icon
   and cover, public link, downloads and delete, and the page's favorite star, **Add subpage**, **History** and **Edit**
   stay in view.
 - Arrange pages with the **Organize** menu above a page, which has: up and down among its neighbors, in under the one above, or out a level.
@@ -1896,6 +1898,19 @@ organization, department, team and project has one of its own. It is new and sti
   be opened as it is by tools that read Markdown. Links to pages that aren't in the zip are left as their text. The zip
   is sent as it is made, and an export of more than 1 GiB is refused before anything is sent. Importing a Markdown file
   takes its title and icon from the front matter.
+- **Export wiki for Notion** and **Export wiki for Confluence** (admins) and **Export page for Notion** and **Export
+  page for Confluence** (anyone who can read the wiki, on any page) download a zip shaped for the tool, with the same
+  limits and rate limits as the Markdown export. Each reader gets only the pages they may read, so restricted pages
+  they can't open are left out. For **Notion**, the zip has the same folders, images and files as the Markdown export,
+  each page's first heading is its title (with its icon), and its owner, labels, review date and verification follow
+  as a list; use Notion's Import, choose Text & Markdown, and pick the zip. For **Confluence**, the zip is what its
+  HTML importer reads (Spaces, Import from other tools, HTML): one folder, which becomes the space, with a file for
+  each page named by its title, and the images of each page in a folder named like it. The importer has no way to read
+  a page tree, so every page is at the top of the space, and links between pages and to files are left as their text.
+  Task lists and toggles become text, and files are left out, as the importer ignores them. Both zips say what was left
+  out (`_export-summary.md` for Notion, an Export summary page for Confluence), by page where it differs: comments,
+  history, watchers, public links, covers, decision record and runbook fields, and formatting the tool can't say.
+  Pushing pages straight to either tool is not part of this. Exports are free.
 - Who reads and writes depends on whose wiki it is. Viewers only ever read.
 
   | Wiki of | Who reads | Who writes |
