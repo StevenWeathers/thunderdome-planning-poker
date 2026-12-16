@@ -152,6 +152,8 @@ type WikiPage struct {
 	ReviewBy string `json:"reviewBy"`
 	// Verification says whether, by whom and until when the page was checked and found right
 	Verification WikiVerification `json:"verification"`
+	// Decision is set when the page is a decision record
+	Decision *WikiDecision `json:"decision"`
 }
 
 // WikiPageLink names a page to link to

@@ -2,7 +2,7 @@ import { get } from 'svelte/store';
 import { LL, locale } from '../../i18n/i18n-svelte';
 import { sortedChildren } from './treeOrder';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { WikiPageSummary } from '../../types/wiki';
+import type { WikiDecisionRow, WikiPageSummary } from '../../types/wiki';
 
 // Blocks a page can hold beyond its text. Each is written as plain text, a paragraph of its own or, for the inline
 // ones, a word among others, so that it is the same in the rich text editor, in Markdown and in history, and is laid
@@ -12,6 +12,7 @@ import type { WikiPageSummary } from '../../types/wiki';
 //   {{columns}} … {{column}} … {{/columns}}   what lies between is set side by side
 //   {{date:2026-12-15}}          a date, shown in the reader's language
 //   {{status:green:Done}}        a coloured label
+//   {{decisions}}                the wiki's decision records, which status= and label= can narrow
 
 export const STATUS_COLORS = ['gray', 'blue', 'green', 'yellow', 'red', 'purple'] as const;
 export type StatusColor = (typeof STATUS_COLORS)[number];
@@ -61,6 +62,8 @@ export interface BlockContext {
   properties?: PageProperties;
   /** reads the pages a properties report asks for; without it the report shows nothing */
   report?: (query: Record<string, string>) => Promise<WikiReportRow[]>;
+  /** reads the decision records a decision log asks for; without it the log shows nothing */
+  decisions?: (query: Record<string, string>) => Promise<WikiDecisionRow[]>;
   /** reads a page to be shown in another, none when it can't be read; without it an included page shows nothing */
   include?: (pageId: string) => Promise<{ title: string; bodyHtml: string } | null>;
   /** is given what a block is still reading, which print waits for */
@@ -95,6 +98,23 @@ export function parseReport(text: string): Record<string, string> {
     const name = pair.slice(0, split).trim().toLowerCase();
     const value = pair.slice(split + 1).trim();
     if (split > 0 && value && (REPORT_FIELDS as readonly string[]).includes(name)) {
+      query[name] = value;
+    }
+  }
+
+  return query;
+}
+
+/** what a decision log is asked for, written as name=value pairs between semicolons */
+export const DECISION_FIELDS = ['status', 'label'] as const;
+
+export function parseDecisions(text: string): Record<string, string> {
+  const query: Record<string, string> = {};
+  for (const pair of text.split(';')) {
+    const split = pair.indexOf('=');
+    const name = pair.slice(0, split).trim().toLowerCase();
+    const value = pair.slice(split + 1).trim();
+    if (split > 0 && value && (DECISION_FIELDS as readonly string[]).includes(name)) {
       query[name] = value;
     }
   }
@@ -357,6 +377,83 @@ function reportBlock(query: Record<string, string>, context: BlockContext, stopp
   return box;
 }
 
+function decisionsBlock(query: Record<string, string>, context: BlockContext, stopped: () => boolean): HTMLElement {
+  const text = get(LL);
+  const box = textElement('div', 'not-prose my-3 overflow-x-auto text-sm', '', 'wiki-decisions-block');
+  if (!context.decisions) {
+    box.hidden = true;
+
+    return box;
+  }
+  box.append(textElement('p', muted, text.wikiBlockLoading()));
+  const statusName: Record<string, string> = {
+    proposed: text.wikiDecisionStatusProposed(),
+    accepted: text.wikiDecisionStatusAccepted(),
+    rejected: text.wikiDecisionStatusRejected(),
+    deprecated: text.wikiDecisionStatusDeprecated(),
+    superseded: text.wikiDecisionStatusSuperseded(),
+  };
+  const reading = context
+    .decisions(query)
+    .then(rows => {
+      if (stopped()) {
+        return;
+      }
+      box.replaceChildren();
+      if (!rows.length) {
+        box.append(textElement('p', muted, text.wikiDecisionNone()));
+        return;
+      }
+      const table = textElement('table', 'w-full border-collapse text-start', '');
+      const head = document.createElement('tr');
+      head.className = 'border-b border-gray-300 dark:border-gray-600';
+      for (const name of [
+        text.wikiDecisionColNumber(),
+        text.wikiDecisionColTitle(),
+        text.wikiDecisionColStatus(),
+        text.wikiDecisionColDate(),
+        text.wikiDecisionColOwner(),
+        text.wikiDecisionColLabels(),
+      ]) {
+        head.append(textElement('th', 'px-2 py-1 text-start font-semibold', name));
+      }
+      table.append(head);
+      for (const found of rows) {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-gray-200 dark:border-gray-700';
+        tr.dataset.testid = 'wiki-decisions-row';
+        const cell = (...nodes: Node[]) => {
+          const td = document.createElement('td');
+          td.className = 'px-2 py-1 align-top';
+          td.append(...nodes);
+          tr.append(td);
+        };
+        const link = textElement(
+          'a',
+          'break-words text-blue-600 hover:underline dark:text-sky-400',
+          `${found.icon ? `${found.icon} ` : ''}${found.title}`,
+        ) as HTMLAnchorElement;
+        link.href = `${context.basePath ?? ''}/${found.pageId}`;
+        cell(document.createTextNode(`ADR-${found.number}`));
+        cell(link);
+        cell(document.createTextNode(statusName[found.status] ?? found.status));
+        cell(document.createTextNode(formatDate(found.date) ?? found.date));
+        cell(document.createTextNode(found.ownerName || '—'));
+        cell(document.createTextNode(found.labels.join(', ')));
+        table.append(tr);
+      }
+      box.append(table);
+    })
+    .catch(() => {
+      if (!stopped()) {
+        box.replaceChildren(textElement('p', muted, text.wikiBlockUnavailable()));
+      }
+    });
+  context.track?.(reading);
+
+  return box;
+}
+
 function includeBlock(
   pageId: string,
   context: BlockContext,
@@ -472,6 +569,9 @@ export function renderWikiBlocks(root: HTMLElement, context: BlockContext = {}):
     } else if (text?.startsWith('{{report:') && text.endsWith('}}')) {
       const query = parseReport(text.slice('{{report:'.length, -2));
       swap([paragraph], [reportBlock(query, context, () => stopped)]);
+    } else if (text === '{{decisions}}' || (text?.startsWith('{{decisions:') && text.endsWith('}}'))) {
+      const query = parseDecisions(text === '{{decisions}}' ? '' : text.slice('{{decisions:'.length, -2));
+      swap([paragraph], [decisionsBlock(query, context, () => stopped)]);
     } else if (text?.startsWith('{{include:') && text.endsWith('}}')) {
       const id = text.slice('{{include:'.length, -2).trim();
       swap(
@@ -555,6 +655,7 @@ export function blockChoices(text: TranslationFunctions): BlockChoice[] {
     { id: 'status', keyword: 'status', label: text.workItemStatus(), dialog: 'status' },
     { id: 'properties', keyword: 'properties', label: text.wikiBlockProperties(), lines: () => ['{{properties}}'] },
     { id: 'report', keyword: 'report', label: text.wikiBlockReport(), dialog: 'report' },
+    { id: 'decisions', keyword: 'decisions', label: text.wikiBlockDecisions(), lines: () => ['{{decisions}}'] },
     { id: 'include', keyword: 'include', label: text.wikiBlockInclude(), dialog: 'include' },
   ];
 }
@@ -599,8 +700,12 @@ export const paragraphPrefix = (dialog: 'report' | 'include') => (dialog === 're
 export function blockReaders(
   apiPrefix: string,
   xfetch: (path: string, options?: any) => Promise<any>,
-): Pick<BlockContext, 'report' | 'include'> {
+): Pick<BlockContext, 'report' | 'decisions' | 'include'> {
   return {
+    decisions: query =>
+      xfetch(`${apiPrefix}/wiki/decisions?${new URLSearchParams(query)}`)
+        .then((response: Response) => response.json())
+        .then((result: { data: WikiDecisionRow[] }) => (Array.isArray(result?.data) ? result.data : [])),
     report: query =>
       xfetch(`${apiPrefix}/wiki/report?${new URLSearchParams(query)}`)
         .then((response: Response) => response.json())

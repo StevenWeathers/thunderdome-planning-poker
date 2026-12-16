@@ -4,7 +4,7 @@
     Copy, FolderInput, ArrowRightLeft, ArrowUpDown,
     Globe, Bell, BellOff, BellPlus,
     Lock,
-    Star, BadgeCheck, CircleHelp, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
+    Star, BadgeCheck, CircleHelp, Scale, FileArchive, History, IndentDecrease, IndentIncrease, Plus, Printer, Trash2, Upload, Download, House, Pin, PinOff } from '@lucide/svelte';
   import WikiTree from './WikiTree.svelte';
   import PrintView from './PrintView.svelte';
   import WikiSearch from './WikiSearch.svelte';
@@ -21,6 +21,9 @@
   import WikiApproval from './WikiApproval.svelte';
   import WikiVerification from './WikiVerification.svelte';
   import WikiVerifyReport from './WikiVerifyReport.svelte';
+  import WikiDecisionLog from './WikiDecisionLog.svelte';
+  import WikiDecisionPanel from './WikiDecisionPanel.svelte';
+  import { decisionTemplate } from './decisionTemplate';
   import WikiQuestions from './WikiQuestions.svelte';
   import WikiPageQuestions from './WikiPageQuestions.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
@@ -103,6 +106,8 @@
   const atVerify = $derived(pageId === 'verification');
   // and the questions asked in the wiki
   const atQuestions = $derived(pageId === 'questions');
+  // and the decision log
+  const atDecisions = $derived(pageId === 'decisions');
   // kept for this browser, by wiki however its API is reached
   const landingKey = $derived(`wikiShowChanges:${$user.id}:${imagePrefix ?? apiPrefix}`);
   let landing = $state(false);
@@ -133,7 +138,8 @@
   let missing = $state(false);
 
   // what is being written: a page as it was opened, or a new one when there is no version
-  type Form = { parentId: string | null; version: number; title: string; content: WikiContent };
+  // decision is whether the page it makes is to be a decision record
+  type Form = { parentId: string | null; version: number; title: string; content: WikiContent; decision?: boolean };
   // as it was opened, with where its draft is kept and, when it starts from one, what that holds
   // asked is what was asked to be written, whatever draft was found instead
   type Writing = Form & { key: string; start: WikiContent; restored: WikiDraft | null; asked: Form };
@@ -449,7 +455,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions') {
+    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions' || id === 'decisions') {
       return;
     }
     // opening a page is what puts it among the recent ones
@@ -492,6 +498,19 @@
 
   const addPage = (parentId: string | null) =>
     write({ parentId, version: 0, title: '', content: { format: 'rich', bodyHtml: '', markdown: '' } }, null);
+
+  // a new decision record starts from the sections of an architecture decision record
+  const addDecision = () =>
+    write(
+      {
+        parentId: null,
+        version: 0,
+        title: '',
+        content: { format: 'rich', bodyHtml: decisionTemplate($LL), markdown: '' },
+        decision: true,
+      },
+      null,
+    );
 
   const fromTemplate = (template: { format: string; markdown: string; bodyHtml: string }) =>
     write(
@@ -614,6 +633,7 @@
     saving = true;
     const creating = form.version === 0;
     const written = form.key;
+    const decision = creating && form.decision;
     try {
       const saved: WikiPage = creating
         ? await data(pagesPath, { body: { parentId: form.parentId, title, ...content } })
@@ -628,6 +648,12 @@
       } else {
         removeDraft(written);
         draftsChanged += 1;
+      }
+      if (decision) {
+        // the page is saved whether or not this works, and the record can be made from the page
+        await data(`${pagesPath}/${saved.id}/decision`, { method: 'PUT', body: { status: 'proposed' } }).catch(() =>
+          notifications.danger($LL.wikiDecisionError()),
+        );
       }
       loadPages();
       if (hasImagesFromElsewhere(saved.bodyHtml, imagePrefix ?? apiPrefix)) {
@@ -1261,6 +1287,7 @@
         />
       {/if}
       <WikiTemplates
+        onDecision={addDecision}
         path="{apiPrefix}/wiki/templates"
         page={page && !form && page.id === pageId ? page : null}
         {isAdmin}
@@ -1378,6 +1405,17 @@
     >
       <BadgeCheck class="h-4 w-4" aria-hidden="true" />
       {$LL.wikiVerifyReport()}
+    </a>
+    <a
+      class="flex items-center gap-1 rounded px-2 py-1 {atDecisions
+        ? 'bg-indigo-100 font-semibold dark:bg-indigo-900'
+        : 'hover:bg-gray-200 dark:hover:bg-gray-700'}"
+      href="{basePath}/decisions"
+      aria-current={atDecisions ? 'page' : undefined}
+      data-testid="wiki-decisions-link"
+    >
+      <Scale class="h-4 w-4" aria-hidden="true" />
+      {$LL.wikiDecisionLog()}
     </a>
     <a
       class="flex items-center gap-1 rounded px-2 py-1 {atQuestions
@@ -1520,6 +1558,17 @@
           {notifications}
         />
       {/key}
+    {:else if atDecisions && !form}
+      {#key apiPrefix}
+        <WikiDecisionLog
+          wikiPath="{apiPrefix}/wiki"
+          {basePath}
+          {canWrite}
+          {xfetch}
+          {notifications}
+          onNew={addDecision}
+        />
+      {/key}
     {:else if atVerify && !form}
       {#key apiPrefix}
         <WikiVerifyReport wikiPath="{apiPrefix}/wiki" {basePath} {isAdmin} {xfetch} {notifications} />
@@ -1655,6 +1704,22 @@
           </button>
         {/if}
       </div>
+      {#key page.id}
+        <WikiDecisionPanel
+          path="{pagesPath}/{page.id}/decision"
+          logPath="{apiPrefix}/wiki/decisions"
+          {basePath}
+          pageId={page.id}
+          decision={page.decision}
+          canManage={writable}
+          {xfetch}
+          {notifications}
+          onChange={() => {
+            loadPage(pageId);
+            loadPages();
+          }}
+        />
+      {/key}
       {#key page.id}
         <WikiVerification
           path="{pagesPath}/{page.id}/verification"

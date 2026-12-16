@@ -19116,6 +19116,182 @@ type RootTranslation = {
 	 */
 	agreementStarterDisagreeText: string
 	/**
+	 * D​e​c​i​s​i​o​n​ ​l​o​g
+	 */
+	wikiDecisionLog: string
+	/**
+	 * T​h​e​ ​d​e​c​i​s​i​o​n​s​ ​t​h​i​s​ ​w​i​k​i​ ​h​a​s​ ​r​e​c​o​r​d​e​d​,​ ​a​n​d​ ​w​h​e​t​h​e​r​ ​t​h​e​y​ ​s​t​i​l​l​ ​s​t​a​n​d​.
+	 */
+	wikiDecisionLogHint: string
+	/**
+	 * N​e​w​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d
+	 */
+	wikiDecisionNew: string
+	/**
+	 * N​o​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d​s​ ​y​e​t​.
+	 */
+	wikiDecisionNone: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	wikiDecisionFilterStatus: string
+	/**
+	 * A​n​y​ ​s​t​a​t​u​s
+	 */
+	wikiDecisionAnyStatus: string
+	/**
+	 * L​a​b​e​l
+	 */
+	wikiDecisionFilterLabel: string
+	/**
+	 * A​n​y​ ​l​a​b​e​l
+	 */
+	wikiDecisionAnyLabel: string
+	/**
+	 * N​o​.
+	 */
+	wikiDecisionColNumber: string
+	/**
+	 * D​e​c​i​s​i​o​n
+	 */
+	wikiDecisionColTitle: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	wikiDecisionColStatus: string
+	/**
+	 * D​a​t​e
+	 */
+	wikiDecisionColDate: string
+	/**
+	 * O​w​n​e​r
+	 */
+	wikiDecisionColOwner: string
+	/**
+	 * L​a​b​e​l​s
+	 */
+	wikiDecisionColLabels: string
+	/**
+	 * P​r​o​p​o​s​e​d
+	 */
+	wikiDecisionStatusProposed: string
+	/**
+	 * A​c​c​e​p​t​e​d
+	 */
+	wikiDecisionStatusAccepted: string
+	/**
+	 * R​e​j​e​c​t​e​d
+	 */
+	wikiDecisionStatusRejected: string
+	/**
+	 * D​e​p​r​e​c​a​t​e​d
+	 */
+	wikiDecisionStatusDeprecated: string
+	/**
+	 * S​u​p​e​r​s​e​d​e​d
+	 */
+	wikiDecisionStatusSuperseded: string
+	/**
+	 * S​u​p​e​r​s​e​d​e​d​ ​b​y
+	 */
+	wikiDecisionSupersededBy: string
+	/**
+	 * S​u​p​e​r​s​e​d​e​s
+	 */
+	wikiDecisionSupersedes: string
+	/**
+	 * M​a​k​e​ ​t​h​i​s​ ​a​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d
+	 */
+	wikiDecisionMake: string
+	/**
+	 * D​e​c​i​s​i​o​n​ ​r​e​c​o​r​d
+	 */
+	wikiDecisionPanel: string
+	/**
+	 * S​t​a​t​u​s
+	 */
+	wikiDecisionStatus: string
+	/**
+	 * D​a​t​e​ ​d​e​c​i​d​e​d
+	 */
+	wikiDecisionDate: string
+	/**
+	 * N​o​n​e
+	 */
+	wikiDecisionNoSupersedes: string
+	/**
+	 * S​t​o​p​ ​b​e​i​n​g​ ​a​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d
+	 */
+	wikiDecisionRemove: string
+	/**
+	 * D​e​c​i​s​i​o​n​ ​r​e​c​o​r​d​ ​s​a​v​e​d
+	 */
+	wikiDecisionSaved: string
+	/**
+	 * T​h​e​ ​p​a​g​e​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​a​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d
+	 */
+	wikiDecisionRemoved: string
+	/**
+	 * T​h​e​ ​d​e​c​i​s​i​o​n​ ​r​e​c​o​r​d​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	wikiDecisionError: string
+	/**
+	 * T​h​i​s​ ​r​e​c​o​r​d​ ​h​a​s​ ​r​e​v​i​e​w​e​r​s​.​ ​I​t​ ​c​a​n​ ​o​n​l​y​ ​b​e​ ​a​c​c​e​p​t​e​d​ ​o​n​c​e​ ​t​h​e​y​ ​h​a​v​e​ ​a​p​p​r​o​v​e​d​ ​i​t​.
+	 */
+	wikiDecisionNeedsApproval: string
+	/**
+	 * T​h​e​ ​d​e​c​i​s​i​o​n​ ​l​o​g​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	wikiDecisionLoadError: string
+	/**
+	 * D​e​c​i​s​i​o​n​ ​l​o​g
+	 */
+	wikiBlockDecisions: string
+	/**
+	 * D​e​c​i​s​i​o​n​ ​r​e​c​o​r​d​ ​(​A​D​R​)
+	 */
+	wikiDecisionTemplate: string
+	/**
+	 * C​o​n​t​e​x​t
+	 */
+	wikiDecisionContext: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​t​h​e​ ​p​r​o​b​l​e​m​,​ ​a​n​d​ ​w​h​a​t​ ​f​o​r​c​e​s​ ​a​r​e​ ​a​t​ ​p​l​a​y​?
+	 */
+	wikiDecisionContextHint: string
+	/**
+	 * D​e​c​i​s​i​o​n
+	 */
+	wikiDecisionDecision: string
+	/**
+	 * W​h​a​t​ ​w​a​s​ ​d​e​c​i​d​e​d​,​ ​a​n​d​ ​w​h​y​?
+	 */
+	wikiDecisionDecisionHint: string
+	/**
+	 * O​p​t​i​o​n​s​ ​c​o​n​s​i​d​e​r​e​d
+	 */
+	wikiDecisionOptions: string
+	/**
+	 * W​h​a​t​ ​e​l​s​e​ ​w​a​s​ ​w​e​i​g​h​e​d​,​ ​a​n​d​ ​w​h​y​ ​i​t​ ​w​a​s​ ​n​o​t​ ​c​h​o​s​e​n​?
+	 */
+	wikiDecisionOptionsHint: string
+	/**
+	 * C​o​n​s​e​q​u​e​n​c​e​s
+	 */
+	wikiDecisionConsequences: string
+	/**
+	 * W​h​a​t​ ​b​e​c​o​m​e​s​ ​e​a​s​i​e​r​ ​o​r​ ​h​a​r​d​e​r​ ​b​e​c​a​u​s​e​ ​o​f​ ​t​h​i​s​ ​d​e​c​i​s​i​o​n​?
+	 */
+	wikiDecisionConsequencesHint: string
+	/**
+	 * R​e​l​a​t​e​d​ ​w​o​r​k
+	 */
+	wikiDecisionRelated: string
+	/**
+	 * W​r​i​t​e​ ​t​h​e​ ​k​e​y​s​ ​o​f​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​q​u​i​r​e​m​e​n​t​s​ ​t​h​i​s​ ​d​e​c​i​s​i​o​n​ ​i​s​ ​a​b​o​u​t​,​ ​s​u​c​h​ ​a​s​ ​P​R​O​J​-​1​2​.​ ​T​h​e​y​ ​a​r​e​ ​l​i​n​k​e​d​ ​o​n​ ​b​o​t​h​ ​s​i​d​e​s​.
+	 */
+	wikiDecisionRelatedHint: string
+	/**
 	 * I​n​c​i​d​e​n​t
 	 */
 	workItemTypeIncident: string
@@ -38450,6 +38626,182 @@ export type TranslationFunctions = {
 	 * Everyone is heard before we decide. Once decided, we all support it and write down why. New facts can reopen it.
 	 */
 	agreementStarterDisagreeText: () => LocalizedString
+	/**
+	 * Decision log
+	 */
+	wikiDecisionLog: () => LocalizedString
+	/**
+	 * The decisions this wiki has recorded, and whether they still stand.
+	 */
+	wikiDecisionLogHint: () => LocalizedString
+	/**
+	 * New decision record
+	 */
+	wikiDecisionNew: () => LocalizedString
+	/**
+	 * No decision records yet.
+	 */
+	wikiDecisionNone: () => LocalizedString
+	/**
+	 * Status
+	 */
+	wikiDecisionFilterStatus: () => LocalizedString
+	/**
+	 * Any status
+	 */
+	wikiDecisionAnyStatus: () => LocalizedString
+	/**
+	 * Label
+	 */
+	wikiDecisionFilterLabel: () => LocalizedString
+	/**
+	 * Any label
+	 */
+	wikiDecisionAnyLabel: () => LocalizedString
+	/**
+	 * No.
+	 */
+	wikiDecisionColNumber: () => LocalizedString
+	/**
+	 * Decision
+	 */
+	wikiDecisionColTitle: () => LocalizedString
+	/**
+	 * Status
+	 */
+	wikiDecisionColStatus: () => LocalizedString
+	/**
+	 * Date
+	 */
+	wikiDecisionColDate: () => LocalizedString
+	/**
+	 * Owner
+	 */
+	wikiDecisionColOwner: () => LocalizedString
+	/**
+	 * Labels
+	 */
+	wikiDecisionColLabels: () => LocalizedString
+	/**
+	 * Proposed
+	 */
+	wikiDecisionStatusProposed: () => LocalizedString
+	/**
+	 * Accepted
+	 */
+	wikiDecisionStatusAccepted: () => LocalizedString
+	/**
+	 * Rejected
+	 */
+	wikiDecisionStatusRejected: () => LocalizedString
+	/**
+	 * Deprecated
+	 */
+	wikiDecisionStatusDeprecated: () => LocalizedString
+	/**
+	 * Superseded
+	 */
+	wikiDecisionStatusSuperseded: () => LocalizedString
+	/**
+	 * Superseded by
+	 */
+	wikiDecisionSupersededBy: () => LocalizedString
+	/**
+	 * Supersedes
+	 */
+	wikiDecisionSupersedes: () => LocalizedString
+	/**
+	 * Make this a decision record
+	 */
+	wikiDecisionMake: () => LocalizedString
+	/**
+	 * Decision record
+	 */
+	wikiDecisionPanel: () => LocalizedString
+	/**
+	 * Status
+	 */
+	wikiDecisionStatus: () => LocalizedString
+	/**
+	 * Date decided
+	 */
+	wikiDecisionDate: () => LocalizedString
+	/**
+	 * None
+	 */
+	wikiDecisionNoSupersedes: () => LocalizedString
+	/**
+	 * Stop being a decision record
+	 */
+	wikiDecisionRemove: () => LocalizedString
+	/**
+	 * Decision record saved
+	 */
+	wikiDecisionSaved: () => LocalizedString
+	/**
+	 * The page is no longer a decision record
+	 */
+	wikiDecisionRemoved: () => LocalizedString
+	/**
+	 * The decision record could not be saved.
+	 */
+	wikiDecisionError: () => LocalizedString
+	/**
+	 * This record has reviewers. It can only be accepted once they have approved it.
+	 */
+	wikiDecisionNeedsApproval: () => LocalizedString
+	/**
+	 * The decision log could not be loaded.
+	 */
+	wikiDecisionLoadError: () => LocalizedString
+	/**
+	 * Decision log
+	 */
+	wikiBlockDecisions: () => LocalizedString
+	/**
+	 * Decision record (ADR)
+	 */
+	wikiDecisionTemplate: () => LocalizedString
+	/**
+	 * Context
+	 */
+	wikiDecisionContext: () => LocalizedString
+	/**
+	 * What is the problem, and what forces are at play?
+	 */
+	wikiDecisionContextHint: () => LocalizedString
+	/**
+	 * Decision
+	 */
+	wikiDecisionDecision: () => LocalizedString
+	/**
+	 * What was decided, and why?
+	 */
+	wikiDecisionDecisionHint: () => LocalizedString
+	/**
+	 * Options considered
+	 */
+	wikiDecisionOptions: () => LocalizedString
+	/**
+	 * What else was weighed, and why it was not chosen?
+	 */
+	wikiDecisionOptionsHint: () => LocalizedString
+	/**
+	 * Consequences
+	 */
+	wikiDecisionConsequences: () => LocalizedString
+	/**
+	 * What becomes easier or harder because of this decision?
+	 */
+	wikiDecisionConsequencesHint: () => LocalizedString
+	/**
+	 * Related work
+	 */
+	wikiDecisionRelated: () => LocalizedString
+	/**
+	 * Write the keys of the work items and requirements this decision is about, such as PROJ-12. They are linked on both sides.
+	 */
+	wikiDecisionRelatedHint: () => LocalizedString
 	/**
 	 * Incident
 	 */

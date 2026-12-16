@@ -119,4 +119,22 @@ describe('wiki page templates', () => {
       await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith("Couldn't save the template."));
     });
   });
+
+  it('offer a decision record in every wiki, whatever templates it has', async () => {
+    const onDecision = vi.fn();
+    render(WikiTemplates, {
+      path: '/api/teams/1/wiki/templates',
+      page: null,
+      isAdmin: false,
+      disabled: false,
+      xfetch: vi.fn(() => ok([])) as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      onUse: vi.fn(),
+      onDecision,
+    });
+
+    await screen.getByRole('combobox', { name: 'New page from template' }).selectOptions('Decision record (ADR)');
+
+    expect(onDecision).toHaveBeenCalledTimes(1);
+  });
 });

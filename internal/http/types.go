@@ -1439,6 +1439,11 @@ type WikiDataSvc interface {
 	GetVerifySettings(ctx context.Context, wikiID string) (*thunderdome.WikiVerifySettings, error)
 	SetVerifySettings(ctx context.Context, wikiID string, settings thunderdome.WikiVerifySettings) error
 	VerifyReport(ctx context.Context, wikiID string, status string, label string) ([]*thunderdome.WikiVerifyReportRow, error)
+	// GetDecision, SetDecision and RemoveDecision are what makes a page a decision record, and DecisionLog lists them
+	GetDecision(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiDecision, error)
+	SetDecision(ctx context.Context, wikiID string, pageID string, input thunderdome.WikiDecisionInput) error
+	RemoveDecision(ctx context.Context, wikiID string, pageID string) error
+	DecisionLog(ctx context.Context, wikiID string, query thunderdome.WikiDecisionQuery) ([]*thunderdome.WikiDecisionRow, error)
 	// GetApproval gets who signs a page off and what they decided, SetApproval chooses them and the rule, RequestApproval
 	// asks them and DecideApproval is a reviewer's answer on the version of the page they read
 	GetApproval(ctx context.Context, wikiID string, pageID string) (*thunderdome.WikiApproval, error)

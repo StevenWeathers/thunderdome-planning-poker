@@ -25,14 +25,30 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     onUse: (template: any) => void;
+    /** starts a decision record, which every wiki offers as a template */
+    onDecision?: () => void;
     /** what editing a template needs, which is what writing a page does */
     apiPrefix?: string;
     uploadImage?: (file: File) => Promise<string>;
     uploadFile?: (file: File) => Promise<UploadedFile>;
   }
 
-  let { path, page, isAdmin, disabled, xfetch, notifications, onUse, apiPrefix = '', uploadImage, uploadFile }: Props =
-    $props();
+  let {
+    path,
+    page,
+    isAdmin,
+    disabled,
+    xfetch,
+    notifications,
+    onUse,
+    onDecision,
+    apiPrefix = '',
+    uploadImage,
+    uploadFile,
+  }: Props = $props();
+
+  // the template every wiki has, which isn't one of its own
+  const DECISION = 'decision-record';
 
   let templates = $state.raw<Template[]>([]);
   let name = $state('');
@@ -74,6 +90,10 @@
     const select = event.currentTarget as HTMLSelectElement;
     const id = select.value;
     select.value = '';
+    if (id === DECISION) {
+      onDecision?.();
+      return;
+    }
     data(`${path}/${id}`)
       .then(onUse)
       .catch(() => notifications.danger($LL.wikiTemplateLoadError()));
@@ -113,9 +133,18 @@
   const fieldClass = 'w-full rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-800';
 </script>
 
-{#if templates.length}
-  <select class="{fieldClass} mb-2" aria-label={$LL.wikiTemplateNewPage()} {disabled} onchange={use}>
+{#if templates.length || onDecision}
+  <select
+    class="{fieldClass} mb-2"
+    aria-label={$LL.wikiTemplateNewPage()}
+    {disabled}
+    onchange={use}
+    data-testid="wiki-template-select"
+  >
     <option value="">{$LL.wikiTemplateNewPage()}</option>
+    {#if onDecision}
+      <option value={DECISION}>{$LL.wikiDecisionTemplate()}</option>
+    {/if}
     {#each templates as template (template.id)}
       <option value={template.id}>{template.name}</option>
     {/each}
