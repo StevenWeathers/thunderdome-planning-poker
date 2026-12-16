@@ -24078,8 +24078,12 @@ paths:
         a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
         and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
         images and files the pages use are in the _assets folder, and links in the pages are pointed at them
-        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
-        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+        and at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each
+        page's title as its first heading, confluence is a file of Confluence storage format for each page, with
+        macros for its tables, task lists, code and callouts. Either has an _export-summary.md of what was left
+        out. Pages the person can't read are left out. The zip is written as it is made, and what would take
+        up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
+        whole wiki.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -24096,6 +24100,13 @@ paths:
       - description: the page to export with those below it, the whole wiki without
         in: query
         name: pageId
+        type: string
+      - description: the tool to shape the zip for, plain Markdown without
+        enum:
+        - notion
+        - confluence
+        in: query
+        name: format
         type: string
       produces:
       - application/zip
@@ -28348,8 +28359,12 @@ paths:
         a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
         and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
         images and files the pages use are in the _assets folder, and links in the pages are pointed at them
-        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
-        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+        and at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each
+        page's title as its first heading, confluence is a file of Confluence storage format for each page, with
+        macros for its tables, task lists, code and callouts. Either has an _export-summary.md of what was left
+        out. Pages the person can't read are left out. The zip is written as it is made, and what would take
+        up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
+        whole wiki.
       parameters:
       - description: the department ID, for a department's wiki
         in: path
@@ -28362,6 +28377,13 @@ paths:
       - description: the page to export with those below it, the whole wiki without
         in: query
         name: pageId
+        type: string
+      - description: the tool to shape the zip for, plain Markdown without
+        enum:
+        - notion
+        - confluence
+        in: query
+        name: format
         type: string
       produces:
       - application/zip
@@ -41395,8 +41417,12 @@ paths:
         a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
         and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
         images and files the pages use are in the _assets folder, and links in the pages are pointed at them
-        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
-        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+        and at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each
+        page's title as its first heading, confluence is a file of Confluence storage format for each page, with
+        macros for its tables, task lists, code and callouts. Either has an _export-summary.md of what was left
+        out. Pages the person can't read are left out. The zip is written as it is made, and what would take
+        up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
+        whole wiki.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -41409,6 +41435,13 @@ paths:
       - description: the page to export with those below it, the whole wiki without
         in: query
         name: pageId
+        type: string
+      - description: the tool to shape the zip for, plain Markdown without
+        enum:
+        - notion
+        - confluence
+        in: query
+        name: format
         type: string
       produces:
       - application/zip
@@ -45513,8 +45546,12 @@ paths:
         a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
         and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
         images and files the pages use are in the _assets folder, and links in the pages are pointed at them
-        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
-        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+        and at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each
+        page's title as its first heading, confluence is a file of Confluence storage format for each page, with
+        macros for its tables, task lists, code and callouts. Either has an _export-summary.md of what was left
+        out. Pages the person can't read are left out. The zip is written as it is made, and what would take
+        up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
+        whole wiki.
       parameters:
       - description: the organization ID, for an organization's wiki
         in: path
@@ -45523,6 +45560,13 @@ paths:
       - description: the page to export with those below it, the whole wiki without
         in: query
         name: pageId
+        type: string
+      - description: the tool to shape the zip for, plain Markdown without
+        enum:
+        - notion
+        - confluence
+        in: query
+        name: format
         type: string
       produces:
       - application/zip
@@ -61639,8 +61683,12 @@ paths:
         a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
         and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
         images and files the pages use are in the _assets folder, and links in the pages are pointed at them
-        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
-        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+        and at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each
+        page's title as its first heading, confluence is a file of Confluence storage format for each page, with
+        macros for its tables, task lists, code and callouts. Either has an _export-summary.md of what was left
+        out. Pages the person can't read are left out. The zip is written as it is made, and what would take
+        up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
+        whole wiki.
       parameters:
       - description: the project ID, for a project's wiki
         in: path
@@ -61649,6 +61697,13 @@ paths:
       - description: the page to export with those below it, the whole wiki without
         in: query
         name: pageId
+        type: string
+      - description: the tool to shape the zip for, plain Markdown without
+        enum:
+        - notion
+        - confluence
+        in: query
+        name: format
         type: string
       produces:
       - application/zip
@@ -76857,8 +76912,12 @@ paths:
         a Markdown file for each page, in folders that follow the tree. Each file begins with the page's title
         and icon as front matter. Rich text pages are converted to Markdown as their own download is, the
         images and files the pages use are in the _assets folder, and links in the pages are pointed at them
-        and at each other. The zip is written as it is made, and what would take up more than 1 GiB is refused.
-        Anyone who can read the wiki can export a page, only its admins the whole wiki.
+        and at each other. The format query parameter shapes the zip for a tool: notion is Markdown with each
+        page's title as its first heading, confluence is a file of Confluence storage format for each page, with
+        macros for its tables, task lists, code and callouts. Either has an _export-summary.md of what was left
+        out. Pages the person can't read are left out. The zip is written as it is made, and what would take
+        up more than 1 GiB is refused. Anyone who can read the wiki can export a page, only its admins the
+        whole wiki.
       parameters:
       - description: the team ID, for a team's wiki
         in: path
@@ -76867,6 +76926,13 @@ paths:
       - description: the page to export with those below it, the whole wiki without
         in: query
         name: pageId
+        type: string
+      - description: the tool to shape the zip for, plain Markdown without
+        enum:
+        - notion
+        - confluence
+        in: query
+        name: format
         type: string
       produces:
       - application/zip

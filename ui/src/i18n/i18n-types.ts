@@ -8836,6 +8836,22 @@ type RootTranslation = {
 	 */
 	wikiExportPage: string
 	/**
+	 * E​x​p​o​r​t​ ​w​i​k​i​ ​f​o​r​ ​N​o​t​i​o​n
+	 */
+	wikiExportNotion: string
+	/**
+	 * E​x​p​o​r​t​ ​w​i​k​i​ ​f​o​r​ ​C​o​n​f​l​u​e​n​c​e
+	 */
+	wikiExportConfluence: string
+	/**
+	 * E​x​p​o​r​t​ ​p​a​g​e​ ​f​o​r​ ​N​o​t​i​o​n
+	 */
+	wikiExportPageNotion: string
+	/**
+	 * E​x​p​o​r​t​ ​p​a​g​e​ ​f​o​r​ ​C​o​n​f​l​u​e​n​c​e
+	 */
+	wikiExportPageConfluence: string
+	/**
 	 * O​r​g​a​n​i​z​e
 	 */
 	wikiOrganize: string
@@ -29669,6 +29685,22 @@ export type TranslationFunctions = {
 	 * Export page and subpages as zip
 	 */
 	wikiExportPage: () => LocalizedString
+	/**
+	 * Export wiki for Notion
+	 */
+	wikiExportNotion: () => LocalizedString
+	/**
+	 * Export wiki for Confluence
+	 */
+	wikiExportConfluence: () => LocalizedString
+	/**
+	 * Export page for Notion
+	 */
+	wikiExportPageNotion: () => LocalizedString
+	/**
+	 * Export page for Confluence
+	 */
+	wikiExportPageConfluence: () => LocalizedString
 	/**
 	 * Organize
 	 */

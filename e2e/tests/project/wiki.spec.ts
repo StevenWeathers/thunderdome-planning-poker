@@ -143,6 +143,66 @@ test.describe("Project wiki", { tag: ["@project"] }, () => {
     expect(savedNames).not.toContain("Decisions.md");
   });
 
+  test("the wiki is exported as a zip for Notion or Confluence, with a summary of what is left out", async ({
+    page,
+    testDatabase,
+  }) => {
+    const { seeder, pool } = testDatabase;
+    const run = `n${uniqueSuffix()}`;
+    const user = await seeder.createUser(`WN ${run}`, `wiki-notion-${run}@thunderdome.dev`);
+    await pool.query("UPDATE thunderdome.users SET verified = true WHERE id = $1", [user.id]);
+    const team = await seeder.createUserTeam(`Wiki Notion Team ${run}`, user.id);
+    const { rows } = await pool.query(
+      `INSERT INTO thunderdome.project (project_key, name, team_id) VALUES ('WNC', $1, $2) RETURNING id`,
+      [`Wiki Notion ${run}`, team.id],
+    );
+    const projectId = rows[0].id;
+
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(user.email, password);
+    await expect(page.locator("h1")).toContainText("Welcome back");
+
+    const wiki = new ProjectWikiPage(page);
+    await wiki.goto(projectId);
+    await wiki.addPageButton.click();
+    await wiki.write("Handbook", "How we work");
+    await wiki.addSubpageButton.click();
+    await wiki.write("Onboarding", "Your first day");
+
+    // the names of the files are in the zip as they are, whatever is done to what is in them
+    const names = (zip: Buffer, ext: string) =>
+      Array.from(
+        zip.toString("latin1").matchAll(new RegExp(`[\\w -]+(?:/[\\w ]+)?\\.${ext}`, "g")),
+      ).map((found) => found[0]);
+
+    const notion = await page.request.get(`/api/projects/${projectId}/wiki/export?format=notion`);
+    expect(notion.status()).toBe(200);
+    expect(notion.headers()["content-disposition"]).toContain("wiki-notion.zip");
+    const notionNames = names(await notion.body(), "md");
+    expect(notionNames).toContain("Handbook.md");
+    expect(notionNames).toContain("Handbook/Onboarding.md");
+    expect(notionNames).toContain("_export-summary.md");
+
+    const confluence = await page.request.get(
+      `/api/projects/${projectId}/wiki/export?format=confluence`,
+    );
+    expect(confluence.status()).toBe(200);
+    const confluenceNames = names(await confluence.body(), "(?:html|md)");
+    expect(confluenceNames).toContain("Handbook.html");
+    expect(confluenceNames).toContain("Handbook/Onboarding.html");
+    expect(confluenceNames).toContain("_export-summary.md");
+
+    const unknown = await page.request.get(`/api/projects/${projectId}/wiki/export?format=onenote`);
+    expect(unknown.status()).toBe(400);
+
+    await wiki.link("Handbook").click();
+    await wiki.moreMenu.click();
+    const download = page.waitForEvent("download");
+    await wiki.exportPageConfluenceLink.click();
+    expect((await download).suggestedFilename()).toBe("Handbook-confluence.zip");
+  });
+
   test("a page is cloned to the wiki of its team, then moved there", async ({
     page,
     testDatabase,

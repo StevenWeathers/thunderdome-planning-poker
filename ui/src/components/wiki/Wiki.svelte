@@ -1159,6 +1159,18 @@
             testId: 'wiki-export',
             onclick: () => download(`${apiPrefix}/wiki/export`),
           },
+          {
+            label: $LL.wikiExportNotion(),
+            icon: Download,
+            testId: 'wiki-export-notion',
+            onclick: () => download(`${apiPrefix}/wiki/export?format=notion`),
+          },
+          {
+            label: $LL.wikiExportConfluence(),
+            icon: Download,
+            testId: 'wiki-export-confluence',
+            onclick: () => download(`${apiPrefix}/wiki/export?format=confluence`),
+          },
         ]
       : []),
   ]);
@@ -1281,6 +1293,18 @@
           },
         ]
       : []),
+    {
+      label: $LL.wikiExportPageNotion(),
+      icon: FileArchive,
+      testId: 'wiki-export-page-notion',
+      onclick: () => download(`${apiPrefix}/wiki/export?pageId=${page?.id}&format=notion`),
+    },
+    {
+      label: $LL.wikiExportPageConfluence(),
+      icon: FileArchive,
+      testId: 'wiki-export-page-confluence',
+      onclick: () => download(`${apiPrefix}/wiki/export?pageId=${page?.id}&format=confluence`),
+    },
     ...(canDelete
       ? [
           {
