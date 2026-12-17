@@ -57,9 +57,14 @@ func (c *queryCompiler) personCond(cond itemquery.Cond, table string, alias stri
 func (c *queryCompiler) crossCond(cond itemquery.Cond) (string, bool, error) {
 	field := strings.ToLower(cond.Field)
 	switch field {
-	case "type", "status", "priority":
-		table, key, column := "item_"+field, field+"_key", "i."+field+"_id"
-		sql, err := c.crossLookup(cond, table, key, column)
+	case "type":
+		sql, err := c.crossLookup(cond, "item_type", "type_key", "i.type_id")
+		return sql, true, err
+	case "status":
+		sql, err := c.crossLookup(cond, "item_status", "status_key", "i.status_id")
+		return sql, true, err
+	case "priority":
+		sql, err := c.crossLookup(cond, "item_priority", "priority_key", "i.priority_id")
 		return sql, true, err
 	case "assignee":
 		sql, err := c.personCond(cond, "project_item_assignee", "a", "")
