@@ -1,0 +1,245 @@
+package http
+
+import (
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+	"go.uber.org/zap"
+)
+
+type organizationRoleRequestBody struct {
+	Name               string `json:"name" validate:"required,max=128"`
+	Group              string `json:"group" validate:"max=64"`
+	Kind               string `json:"kind" validate:"required,oneof=reporting support"`
+	CanRequestFeedback bool   `json:"canRequestFeedback"`
+	CanWriteReviews    bool   `json:"canWriteReviews"`
+	ReviewAccess       string `json:"reviewAccess" validate:"required,oneof=none direct all"`
+}
+
+type organizationRoleOrderRequestBody struct {
+	RoleIDs []string `json:"roleIds" validate:"required,min=1,max=200,unique,dive,uuid"`
+}
+
+func (s *Service) organizationRoleFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
+	switch {
+	case errors.Is(err, thunderdome.ErrDuplicateOrganizationRole), errors.Is(err, thunderdome.ErrOrganizationRoleLimit):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+	case errors.Is(err, thunderdome.ErrOrganizationRoleNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+	default:
+		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
+			zap.String("organization_id", r.PathValue("orgId")),
+			zap.String("role_id", r.PathValue("roleId")))
+		s.Failure(w, r, http.StatusInternalServerError, err)
+	}
+}
+
+// organizationRoleRequest reads and validates a request body, responding with the failure when it can't be used
+func (s *Service) organizationRoleRequest(w http.ResponseWriter, r *http.Request, request any) bool {
+	body, err := io.ReadAll(r.Body)
+	if err == nil {
+		err = json.Unmarshal(body, request)
+	}
+	if err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return false
+	}
+
+	return true
+}
+
+// handleGetOrganizationRoles gets the roles of an organization
+//
+//	@Summary		Get Organization Roles
+//	@Description	get the positions the organization describes its members with
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Success		200		object	standardJsonResponse{data=[]thunderdome.OrganizationRole}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/roles [get]
+func (s *Service) handleGetOrganizationRoles() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		orgID := r.PathValue("orgId")
+		if err := validate.Var(orgID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		roles, err := s.OrganizationRoleDataSvc.OrganizationRoleList(r.Context(), orgID)
+		if err != nil {
+			s.organizationRoleFailure(w, r, "handleGetOrganizationRoles", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, roles, nil)
+	}
+}
+
+// saveOrganizationRole creates a role, or changes it when the route includes a role ID
+func (s *Service) saveOrganizationRole(update bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		role := &thunderdome.OrganizationRole{OrganizationID: r.PathValue("orgId")}
+		if err := validate.Var(role.OrganizationID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		if update {
+			role.ID = r.PathValue("roleId")
+			if err := validate.Var(role.ID, "required,uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
+		}
+
+		request := organizationRoleRequestBody{}
+		if !s.organizationRoleRequest(w, r, &request) {
+			return
+		}
+		request.Name = strings.TrimSpace(request.Name)
+		request.Group = strings.TrimSpace(request.Group)
+		if err := validate.Struct(request); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		role.Name = request.Name
+		role.Group = request.Group
+		role.Kind = request.Kind
+		role.CanRequestFeedback = request.CanRequestFeedback
+		role.CanWriteReviews = request.CanWriteReviews
+		role.ReviewAccess = request.ReviewAccess
+		if err := role.Validate(); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		var err error
+		if update {
+			err = s.OrganizationRoleDataSvc.OrganizationRoleUpdate(r.Context(), role)
+		} else {
+			err = s.OrganizationRoleDataSvc.OrganizationRoleCreate(r.Context(), role)
+		}
+		if err != nil {
+			s.organizationRoleFailure(w, r, "saveOrganizationRole", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, role, nil)
+	}
+}
+
+// handleOrganizationRoleCreate adds a role to an organization
+//
+//	@Summary		Create Organization Role
+//	@Description	Adds a role to the organization
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string						true	"the organization ID"
+//	@Param			role	body	organizationRoleRequestBody	true	"new role object"
+//	@Success		200		object	standardJsonResponse{data=thunderdome.OrganizationRole}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		409		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/roles [post]
+func (s *Service) handleOrganizationRoleCreate() http.HandlerFunc {
+	return s.saveOrganizationRole(false)
+}
+
+// handleOrganizationRoleUpdate changes an organization role
+//
+//	@Summary		Update Organization Role
+//	@Description	Changes a role of the organization
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string						true	"the organization ID"
+//	@Param			roleId	path	string						true	"the role ID"
+//	@Param			role	body	organizationRoleRequestBody	true	"updated role object"
+//	@Success		200		object	standardJsonResponse{data=thunderdome.OrganizationRole}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		404		object	standardJsonResponse{}
+//	@Failure		409		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/roles/{roleId} [put]
+func (s *Service) handleOrganizationRoleUpdate() http.HandlerFunc {
+	return s.saveOrganizationRole(true)
+}
+
+// handleOrganizationRoleDelete removes an organization role
+//
+//	@Summary		Delete Organization Role
+//	@Description	Removes a role from the organization
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Param			roleId	path	string	true	"the role ID"
+//	@Success		200		object	standardJsonResponse{}
+//	@Failure		404		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/roles/{roleId} [delete]
+func (s *Service) handleOrganizationRoleDelete() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		orgID := r.PathValue("orgId")
+		roleID := r.PathValue("roleId")
+		for _, id := range []string{orgID, roleID} {
+			if err := validate.Var(id, "required,uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
+		}
+
+		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), orgID, roleID); err != nil {
+			s.organizationRoleFailure(w, r, "handleOrganizationRoleDelete", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleOrganizationRoleReorder changes the order of an organization's roles
+//
+//	@Summary		Reorder Organization Roles
+//	@Description	Puts the organization's roles in the order given
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string								true	"the organization ID"
+//	@Param			order	body	organizationRoleOrderRequestBody	true	"every role ID in order"
+//	@Success		200		object	standardJsonResponse{}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/roles/order [put]
+func (s *Service) handleOrganizationRoleReorder() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		orgID := r.PathValue("orgId")
+		if err := validate.Var(orgID, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		request := organizationRoleOrderRequestBody{}
+		if !s.organizationRoleRequest(w, r, &request) {
+			return
+		}
+		if err := validate.Struct(request); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		if err := s.OrganizationRoleDataSvc.OrganizationRoleReorder(r.Context(), orgID, request.RoleIDs); err != nil {
+			s.organizationRoleFailure(w, r, "handleOrganizationRoleReorder", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

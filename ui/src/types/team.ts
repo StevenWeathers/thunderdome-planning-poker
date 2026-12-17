@@ -154,3 +154,19 @@ export type TeamDigest = {
   itemsBlocked: DigestItems;
   itemsAdded: DigestItems;
 };
+
+export type OrganizationRoleKind = 'reporting' | 'support';
+
+export type OrganizationRoleReviewAccess = 'none' | 'direct' | 'all';
+
+export type OrganizationRole = {
+  id: string;
+  organizationId: string;
+  name: string;
+  group: string;
+  kind: OrganizationRoleKind;
+  position: number;
+  canRequestFeedback: boolean;
+  canWriteReviews: boolean;
+  reviewAccess: OrganizationRoleReviewAccess;
+};

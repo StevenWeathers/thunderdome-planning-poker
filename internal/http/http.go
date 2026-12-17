@@ -462,6 +462,13 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 
+	// organization roles
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgUserOnly(a.handleGetOrganizationRoles())))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgAdminOnly(a.handleOrganizationRoleCreate())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/order", a.userOnly(a.orgAdminOnly(a.handleOrganizationRoleReorder())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationRoleUpdate())))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationRoleDelete())))
+
 	// people directory
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))

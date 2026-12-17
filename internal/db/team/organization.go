@@ -164,9 +164,11 @@ func (d *OrganizationService) OrganizationCreate(ctx context.Context, userID str
 		}
 
 		o.Color = thunderdome.EntityColorOrDefault(color)
-		_, err := tx.ExecContext(ctx, `UPDATE thunderdome.organization SET color = $2 WHERE id = $1;`, o.ID, o.Color)
+		if _, err := tx.ExecContext(ctx, `UPDATE thunderdome.organization SET color = $2 WHERE id = $1;`, o.ID, o.Color); err != nil {
+			return err
+		}
 
-		return err
+		return seedOrganizationRoles(ctx, tx, o.ID)
 	})
 
 	if err != nil {

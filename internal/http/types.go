@@ -274,6 +274,7 @@ type Service struct {
 	RetroTemplateDataSvc       RetroTemplateDataSvc
 	RetroTagDataSvc            RetroTagDataSvc
 	UserTitleDataSvc           UserTitleDataSvc
+	OrganizationRoleDataSvc    OrganizationRoleDataSvc
 	DirectoryDataSvc           DirectoryDataSvc
 	DigestDataSvc              DigestDataSvc
 	AgreementDataSvc           AgreementDataSvc
@@ -1402,6 +1403,14 @@ type NotificationDataSvc interface {
 	NotifyProjectUpdate(ctx context.Context, projectID string, actorID string, health string, userIDs []string) error
 	GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error)
 	SetItemEmailPreferences(ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences) error
+}
+
+type OrganizationRoleDataSvc interface {
+	OrganizationRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationRole, error)
+	OrganizationRoleCreate(ctx context.Context, role *thunderdome.OrganizationRole) error
+	OrganizationRoleUpdate(ctx context.Context, role *thunderdome.OrganizationRole) error
+	OrganizationRoleDelete(ctx context.Context, organizationID string, roleID string) error
+	OrganizationRoleReorder(ctx context.Context, organizationID string, roleIDs []string) error
 }
 
 type UserTitleDataSvc interface {

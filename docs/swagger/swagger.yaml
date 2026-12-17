@@ -1831,6 +1831,46 @@ definitions:
       role:
         type: string
     type: object
+  http.organizationRoleOrderRequestBody:
+    properties:
+      roleIds:
+        items:
+          type: string
+        maxItems: 200
+        minItems: 1
+        type: array
+        uniqueItems: true
+    required:
+    - roleIds
+    type: object
+  http.organizationRoleRequestBody:
+    properties:
+      canRequestFeedback:
+        type: boolean
+      canWriteReviews:
+        type: boolean
+      group:
+        maxLength: 64
+        type: string
+      kind:
+        enum:
+        - reporting
+        - support
+        type: string
+      name:
+        maxLength: 128
+        type: string
+      reviewAccess:
+        enum:
+        - none
+        - direct
+        - all
+        type: string
+    required:
+    - kind
+    - name
+    - reviewAccess
+    type: object
   http.pagination:
     properties:
       count:
@@ -7960,6 +8000,31 @@ definitions:
         type: integer
       user_count:
         type: integer
+    type: object
+  thunderdome.OrganizationRole:
+    properties:
+      canRequestFeedback:
+        type: boolean
+      canWriteReviews:
+        type: boolean
+      createdAt:
+        type: string
+      group:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      name:
+        type: string
+      organizationId:
+        type: string
+      position:
+        type: integer
+      reviewAccess:
+        type: string
+      updatedAt:
+        type: string
     type: object
   thunderdome.OrganizationUserInvite:
     properties:
@@ -40113,6 +40178,206 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/roles:
+    get:
+      description: get the positions the organization describes its members with
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationRole'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Roles
+      tags:
+      - organization
+    post:
+      description: Adds a role to the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: new role object
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRole'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization Role
+      tags:
+      - organization
+  /organizations/{orgId}/roles/{roleId}:
+    delete:
+      description: Removes a role from the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Role
+      tags:
+      - organization
+    put:
+      description: Changes a role of the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: updated role object
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRole'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Organization Role
+      tags:
+      - organization
+  /organizations/{orgId}/roles/order:
+    put:
+      description: Puts the organization's roles in the order given
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: every role ID in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Organization Roles
+      tags:
+      - organization
   /organizations/{orgId}/services:
     get:
       description: get the services of a team, department or organization by name,

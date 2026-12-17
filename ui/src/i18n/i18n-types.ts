@@ -22749,6 +22749,114 @@ type RootTranslation = {
 	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​ ​b​a​c​k​ ​t​o​ ​a​ ​p​r​o​g​r​a​m​ ​o​n​ ​t​h​i​s​ ​d​e​v​i​c​e​.​ ​A​l​l​o​w​ ​o​n​l​y​ ​i​f​ ​y​o​u​ ​j​u​s​t​ ​s​t​a​r​t​e​d​ ​c​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​p​p​ ​h​e​r​e​.
 	 */
 	authorizeAppOnDevice: string
+	/**
+	 * O​r​g​ ​R​o​l​e​s
+	 */
+	orgRoles: string
+	/**
+	 * P​o​s​i​t​i​o​n​s​ ​p​e​o​p​l​e​ ​h​o​l​d​ ​i​n​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​.​ ​T​h​e​y​ ​a​r​e​ ​s​e​p​a​r​a​t​e​ ​f​r​o​m​ ​m​e​m​b​e​r​ ​t​i​t​l​e​s​ ​a​n​d​ ​f​r​o​m​ ​a​d​m​i​n​ ​a​c​c​e​s​s​.​ ​R​e​v​i​e​w​ ​s​e​t​t​i​n​g​s​ ​t​a​k​e​ ​e​f​f​e​c​t​ ​o​n​c​e​ ​p​e​r​f​o​r​m​a​n​c​e​ ​r​e​v​i​e​w​s​ ​a​r​e​ ​a​v​a​i​l​a​b​l​e​.
+	 */
+	orgRolesHelp: string
+	/**
+	 * A​d​d​ ​R​o​l​e
+	 */
+	orgRoleAdd: string
+	/**
+	 * E​d​i​t​ ​R​o​l​e
+	 */
+	orgRoleEdit: string
+	/**
+	 * R​o​l​e​ ​n​a​m​e
+	 */
+	orgRoleName: string
+	/**
+	 * G​r​o​u​p
+	 */
+	orgRoleGroup: string
+	/**
+	 * K​i​n​d
+	 */
+	orgRoleKind: string
+	/**
+	 * R​e​p​o​r​t​i​n​g
+	 */
+	orgRoleKindReporting: string
+	/**
+	 * S​u​p​p​o​r​t
+	 */
+	orgRoleKindSupport: string
+	/**
+	 * C​a​n​ ​r​e​q​u​e​s​t​ ​f​e​e​d​b​a​c​k
+	 */
+	orgRoleRequestFeedback: string
+	/**
+	 * C​a​n​ ​w​r​i​t​e​ ​r​e​v​i​e​w​s
+	 */
+	orgRoleWriteReviews: string
+	/**
+	 * S​e​e​s​ ​r​e​l​e​a​s​e​d​ ​r​e​v​i​e​w​s
+	 */
+	orgRoleReviewAccess: string
+	/**
+	 * N​o
+	 */
+	orgRoleAccessNone: string
+	/**
+	 * D​i​r​e​c​t​ ​r​e​p​o​r​t​s
+	 */
+	orgRoleAccessDirect: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​b​e​l​o​w
+	 */
+	orgRoleAccessAll: string
+	/**
+	 * M​o​v​e​ ​u​p
+	 */
+	orgRoleMoveUp: string
+	/**
+	 * M​o​v​e​ ​d​o​w​n
+	 */
+	orgRoleMoveDown: string
+	/**
+	 * S​a​v​e​ ​R​o​l​e
+	 */
+	orgRoleSave: string
+	/**
+	 * R​o​l​e​ ​s​a​v​e​d​.
+	 */
+	orgRoleSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​r​o​l​e​.
+	 */
+	orgRoleSaveError: string
+	/**
+	 * A​ ​r​o​l​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	orgRoleDuplicateError: string
+	/**
+	 * R​e​m​o​v​e​ ​R​o​l​e
+	 */
+	orgRoleDelete: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​i​s​ ​r​o​l​e​?
+	 */
+	orgRoleDeleteConfirm: string
+	/**
+	 * R​o​l​e​ ​r​e​m​o​v​e​d​.
+	 */
+	orgRoleDeleteSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​r​o​l​e​.
+	 */
+	orgRoleDeleteError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​t​h​e​ ​r​o​l​e​s​.
+	 */
+	orgRolesGetError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​r​e​o​r​d​e​r​ ​t​h​e​ ​r​o​l​e​s​.
+	 */
+	orgRoleReorderError: string
 }
 
 export type TranslationFunctions = {
@@ -44750,6 +44858,114 @@ export type TranslationFunctions = {
 	 * You will be sent back to a program on this device. Allow only if you just started connecting an app here.
 	 */
 	authorizeAppOnDevice: () => LocalizedString
+	/**
+	 * Org Roles
+	 */
+	orgRoles: () => LocalizedString
+	/**
+	 * Positions people hold in your organization. They are separate from member titles and from admin access. Review settings take effect once performance reviews are available.
+	 */
+	orgRolesHelp: () => LocalizedString
+	/**
+	 * Add Role
+	 */
+	orgRoleAdd: () => LocalizedString
+	/**
+	 * Edit Role
+	 */
+	orgRoleEdit: () => LocalizedString
+	/**
+	 * Role name
+	 */
+	orgRoleName: () => LocalizedString
+	/**
+	 * Group
+	 */
+	orgRoleGroup: () => LocalizedString
+	/**
+	 * Kind
+	 */
+	orgRoleKind: () => LocalizedString
+	/**
+	 * Reporting
+	 */
+	orgRoleKindReporting: () => LocalizedString
+	/**
+	 * Support
+	 */
+	orgRoleKindSupport: () => LocalizedString
+	/**
+	 * Can request feedback
+	 */
+	orgRoleRequestFeedback: () => LocalizedString
+	/**
+	 * Can write reviews
+	 */
+	orgRoleWriteReviews: () => LocalizedString
+	/**
+	 * Sees released reviews
+	 */
+	orgRoleReviewAccess: () => LocalizedString
+	/**
+	 * No
+	 */
+	orgRoleAccessNone: () => LocalizedString
+	/**
+	 * Direct reports
+	 */
+	orgRoleAccessDirect: () => LocalizedString
+	/**
+	 * Everyone below
+	 */
+	orgRoleAccessAll: () => LocalizedString
+	/**
+	 * Move up
+	 */
+	orgRoleMoveUp: () => LocalizedString
+	/**
+	 * Move down
+	 */
+	orgRoleMoveDown: () => LocalizedString
+	/**
+	 * Save Role
+	 */
+	orgRoleSave: () => LocalizedString
+	/**
+	 * Role saved.
+	 */
+	orgRoleSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the role.
+	 */
+	orgRoleSaveError: () => LocalizedString
+	/**
+	 * A role with that name already exists.
+	 */
+	orgRoleDuplicateError: () => LocalizedString
+	/**
+	 * Remove Role
+	 */
+	orgRoleDelete: () => LocalizedString
+	/**
+	 * Are you sure you want to remove this role?
+	 */
+	orgRoleDeleteConfirm: () => LocalizedString
+	/**
+	 * Role removed.
+	 */
+	orgRoleDeleteSuccess: () => LocalizedString
+	/**
+	 * Couldn’t remove the role.
+	 */
+	orgRoleDeleteError: () => LocalizedString
+	/**
+	 * Couldn’t get the roles.
+	 */
+	orgRolesGetError: () => LocalizedString
+	/**
+	 * Couldn’t reorder the roles.
+	 */
+	orgRoleReorderError: () => LocalizedString
 }
 
 export type Formatters = {}

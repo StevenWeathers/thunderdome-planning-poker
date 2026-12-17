@@ -4,7 +4,7 @@
   import FeatureHiddenNotice from '../settings/FeatureHiddenNotice.svelte';
   import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers } from '@lucide/svelte';
+  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -76,6 +76,14 @@
             path: `${appRoutes.organization}/${organizationId}/directory`,
             icon: Contact,
             enabled: visible('directory'),
+          },
+          {
+            name: 'Roles',
+            section: 'people',
+            label: $LL.orgRoles(),
+            path: `${appRoutes.organization}/${organizationId}/roles`,
+            icon: BadgeCheck,
+            enabled: true,
           },
           {
             name: 'Onboarding',

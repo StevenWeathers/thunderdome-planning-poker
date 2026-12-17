@@ -1330,6 +1330,24 @@ as `admin_action`.
 
 ![Department](img/department.png)
 
+#### Org Roles
+
+![Org roles](img/org-roles.png)
+
+An organization's **Org Roles** page lists the positions its members can hold, such as CTO, Engineering Manager or
+Mentor. Roles are separate from member titles and from admin access. Members can see the list; organization admins add,
+edit, reorder and remove roles. Every organization starts with a default set that it can change freely.
+
+Each role has:
+
+- Name, shown as typed, and an optional group
+- Kind: **Reporting** roles form the organization's reporting lines, **Support** roles (such as Mentor) are
+  relationships outside them
+- Whether it can request feedback, can write reviews, and which released reviews it sees: none, those of direct
+  reports, or of everyone below (not available to support roles)
+
+The review settings take effect once performance reviews are available.
+
 #### Create Department
 
 - Name
