@@ -20,6 +20,8 @@ const (
 	ImportSelf            = "SELF"
 	ImportLoop            = "LOOP"
 	ImportSecondPrimary   = "SECOND_PRIMARY"
+	ImportNotInDepartment = "NOT_IN_DEPARTMENT"
+	ImportAmbiguousRole   = "AMBIGUOUS_ROLE"
 )
 
 var (

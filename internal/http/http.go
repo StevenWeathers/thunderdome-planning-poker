@@ -484,6 +484,19 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links/export", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingExport()))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links/suggestions", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleGetOrganizationReportingSuggestions()))))
 
+	// department roles
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetDepartmentRoles()))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentRoleCreate()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles/{roleId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentRoleUpdate()))))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/roles/{roleId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentRoleDelete()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/user-roles", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetDepartmentUserRoles()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/users/{userId}/roles", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentUserRolesSet()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetDepartmentReporting()))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingAdd()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}/primary", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingPrimary()))))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingEnd()))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles/merge", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleMerge()))))
+
 	// org chart
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree/path", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))

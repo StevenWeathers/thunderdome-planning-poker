@@ -5905,6 +5905,22 @@ const en: BaseTranslation = {
   orgSuggestionsAccept: 'Accept',
   orgSuggestionsGivesRole: 'Accepting also gives them this role.',
   orgImportConfirm: 'Import',
+  orgDepartmentRolesHelp: 'Organization roles apply here too. Add roles only this department uses.',
+  orgDepartmentMemberRoles: 'Member Roles',
+  orgDepartmentAssignRoles: 'Assign roles',
+  orgDepartmentReportingHelp: 'Reporting lines under this department’s own roles.',
+  orgRoleReviewsLocked: 'Only organization admins can give review permissions.',
+  orgRoleUsedByDepartment: 'A department already has a role with that name.',
+  orgRoleMergeSummary:
+    'Departments with this role: {departments:string}. Members who will get the organization role: {members:number}.',
+  orgRoleMergeGains: 'These people would gain review access:',
+  orgRoleMergeNoGains: 'Nobody would gain review access.',
+  orgRoleMerge: 'Merge',
+  orgRoleMergeKind: 'The department roles can’t be merged: lines are under one of a different kind.',
+  orgReportingPrimaryOutside:
+    'Their primary lead was set outside this department, so only an organization admin can change it.',
+  orgImportNotInDepartment: 'Not in the department of that role',
+  orgImportAmbiguousRole: 'Several departments have a role by that name',
 };
 
 export default en;

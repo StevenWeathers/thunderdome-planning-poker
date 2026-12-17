@@ -1379,6 +1379,23 @@ they report to and which of that person's org roles applies. Lines can cross dep
 Ended lines are kept as history. In the organization's **Settings**, admins can switch **Org Structure** off, which
 hides roles and reporting lines and keeps what was recorded.
 
+#### Department Roles
+
+![Department roles](img/department-roles.png)
+
+Every department uses all of the organization's roles, including later additions and changes. A department can add roles
+of its own on top, from **Org Roles** on the department's page.
+
+Department admins add, change and remove their department's roles, give them to its members and set reporting lines
+under them. They can't change organization roles or reuse their names, and only organization admins can let a department
+role write or read reviews. A department role's lines only reach people in that department, and a primary lead set
+outside the department stays.
+
+Someone leaving a department loses its roles and the lines under them. Adding an organization role whose name a
+department already uses offers to merge them, first showing who would gain review access.
+
+In a CSV file a department role is named like any other; the people in the row must be in that department.
+
 #### Importing Reporting Lines
 
 Organization admins can set up roles and reporting lines from the **Reporting Lines** page.

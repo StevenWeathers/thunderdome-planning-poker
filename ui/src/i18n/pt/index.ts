@@ -5964,6 +5964,23 @@ const pt: Translation = {
   orgSuggestionsAccept: 'Aceitar',
   orgSuggestionsGivesRole: 'Aceitar também atribui esta função.',
   orgImportConfirm: 'Importar',
+  orgDepartmentRolesHelp:
+    'As funções da organização também valem aqui. Adicione funções usadas só por este departamento.',
+  orgDepartmentMemberRoles: 'Funções dos membros',
+  orgDepartmentAssignRoles: 'Atribuir funções',
+  orgDepartmentReportingHelp: 'Linhas de reporte sob as funções próprias deste departamento.',
+  orgRoleReviewsLocked: 'Apenas administradores da organização podem dar permissões de avaliação.',
+  orgRoleUsedByDepartment: 'Um departamento já tem uma função com esse nome.',
+  orgRoleMergeSummary:
+    'Departamentos com esta função: {departments:string}. Membros que receberão a função da organização: {members:number}.',
+  orgRoleMergeGains: 'Estas pessoas ganhariam acesso a avaliações:',
+  orgRoleMergeNoGains: 'Ninguém ganharia acesso a avaliações.',
+  orgRoleMerge: 'Mesclar',
+  orgRoleMergeKind: 'As funções de departamento não podem ser mescladas: há linhas sob uma de outro tipo.',
+  orgReportingPrimaryOutside:
+    'O líder principal foi definido fora deste departamento, então só um administrador da organização pode alterá-lo.',
+  orgImportNotInDepartment: 'Não está no departamento dessa função',
+  orgImportAmbiguousRole: 'Vários departamentos têm uma função com esse nome',
 };
 
 export default pt;

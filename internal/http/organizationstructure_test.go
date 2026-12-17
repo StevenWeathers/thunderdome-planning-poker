@@ -24,7 +24,7 @@ func (s *organizationStructureStub) OrganizationStructureSettings(context.Contex
 	return &thunderdome.OrganizationStructureSettings{Enabled: s.enabled}, nil
 }
 
-func (s *organizationStructureStub) OrganizationReportingAdd(context.Context, string, string, []string, string, string, bool) error {
+func (s *organizationStructureStub) OrganizationReportingAdd(context.Context, string, string, []string, string, string, bool, ...string) error {
 	s.called = true
 	return s.err
 }

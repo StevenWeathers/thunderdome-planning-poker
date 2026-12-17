@@ -396,7 +396,8 @@ func (d *OrganizationService) DepartmentRemoveUser(ctx context.Context, departme
 		return fmt.Errorf("department remove user query error: %v", err)
 	}
 
-	return nil
+	// the procedure commits as it goes, so what follows has its own transaction
+	return endDepartmentRolesIn(ctx, d.DB, departmentID, userID, func(*sql.Tx) error { return nil })
 }
 
 // DepartmentTeamUserRole gets a users role in organization department team
@@ -429,16 +430,15 @@ func (d *OrganizationService) DepartmentTeamUserRole(ctx context.Context, userID
 
 // DepartmentDelete deletes a department
 func (d *OrganizationService) DepartmentDelete(ctx context.Context, departmentID string) error {
-	_, err := d.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.organization_department WHERE id = $1;`,
-		departmentID,
-	)
+	return endDepartmentRolesIn(ctx, d.DB, departmentID, "", func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.organization_department WHERE id = $1;`, departmentID,
+		); err != nil {
+			return fmt.Errorf("department delete query error: %v", err)
+		}
 
-	if err != nil {
-		return fmt.Errorf("department delete query error: %v", err)
-	}
-
-	return nil
+		return nil
+	})
 }
 
 // DepartmentInviteUser invites a user to an organization

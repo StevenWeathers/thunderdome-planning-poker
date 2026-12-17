@@ -5941,6 +5941,22 @@ const ru: Translation = {
   orgSuggestionsAccept: 'Принять',
   orgSuggestionsGivesRole: 'При принятии эта роль также будет назначена.',
   orgImportConfirm: 'Импортировать',
+  orgDepartmentRolesHelp: 'Роли организации действуют и здесь. Добавьте роли, которые использует только этот отдел.',
+  orgDepartmentMemberRoles: 'Роли участников',
+  orgDepartmentAssignRoles: 'Назначить роли',
+  orgDepartmentReportingHelp: 'Линии подчинения под собственными ролями этого отдела.',
+  orgRoleReviewsLocked: 'Права на оценки могут выдавать только администраторы организации.',
+  orgRoleUsedByDepartment: 'В одном из отделов уже есть роль с таким названием.',
+  orgRoleMergeSummary:
+    'Отделы с этой ролью: {departments:string}. Участников, которые получат роль организации: {members:number}.',
+  orgRoleMergeGains: 'Эти люди получат доступ к оценкам:',
+  orgRoleMergeNoGains: 'Никто не получит дополнительный доступ к оценкам.',
+  orgRoleMerge: 'Объединить',
+  orgRoleMergeKind: 'Роли отделов нельзя объединить: есть линии под ролью другого типа.',
+  orgReportingPrimaryOutside:
+    'Основной руководитель назначен вне этого отдела, изменить его может только администратор организации.',
+  orgImportNotInDepartment: 'Не состоит в отделе этой роли',
+  orgImportAmbiguousRole: 'Роль с таким названием есть в нескольких отделах',
 };
 
 export default ru;

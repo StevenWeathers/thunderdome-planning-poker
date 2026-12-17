@@ -478,6 +478,15 @@ definitions:
       teamRole:
         type: string
     type: object
+  http.departmentUserRolesRequestBody:
+    properties:
+      roleIds:
+        items:
+          type: string
+        maxItems: 20
+        type: array
+        uniqueItems: true
+    type: object
   http.digestMemberRequestBody:
     properties:
       frequency:
@@ -8127,6 +8136,11 @@ definitions:
         type: boolean
       createdAt:
         type: string
+      departmentId:
+        description: DepartmentID is set for a role only its department uses
+        type: string
+      departmentName:
+        type: string
       group:
         type: string
       id:
@@ -8147,6 +8161,30 @@ definitions:
         type: string
       updatedAt:
         type: string
+    type: object
+  thunderdome.OrganizationRoleGain:
+    properties:
+      departmentName:
+        type: string
+      reviewAccess:
+        type: string
+      userName:
+        type: string
+      writeReviews:
+        type: boolean
+    type: object
+  thunderdome.OrganizationRoleMergeResult:
+    properties:
+      departments:
+        items:
+          type: string
+        type: array
+      gains:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationRoleGain'
+        type: array
+      members:
+        type: integer
     type: object
   thunderdome.OrganizationStructureLogEntry:
     properties:
@@ -8274,6 +8312,9 @@ definitions:
     type: object
   thunderdome.OrganizationUserRole:
     properties:
+      departmentId:
+        description: DepartmentID is set when the role is a department's own
+        type: string
       isPrimary:
         type: boolean
       name:
@@ -20531,6 +20572,179 @@ paths:
       summary: Archive Department Project
       tags:
       - project
+  /organizations/{orgId}/departments/{departmentId}/reporting-links:
+    get:
+      description: get who reports to, or is supported by, whom under the department's
+        roles
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationReportingLink'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Reporting Links
+      tags:
+      - organization
+    post:
+      description: Links department members to a lead under a department role the
+        lead holds
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: who reports to whom
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationReportingRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Department Reporting Links
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}:
+    delete:
+      description: Ends a link under a department role
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: End Department Reporting Link
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}/primary:
+    put:
+      description: Makes a link under a department role primary, unless the primary
+        one was set outside the department
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Department Primary Reporting Link
+      tags:
+      - organization
   /organizations/{orgId}/departments/{departmentId}/retro-settings:
     post:
       description: Creates new retro settings for a department
@@ -21499,6 +21713,198 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/departments/{departmentId}/roles:
+    get:
+      description: get the organization's roles and the department's own
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationRole'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Roles
+      tags:
+      - organization
+    post:
+      description: Adds a role only the department uses. Only an organization admin's
+        review settings are kept.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: new role object
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRole'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Department Role
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/roles/{roleId}:
+    delete:
+      description: Removes a role of the department, its members get the replacement
+        role when one is given
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: another role of the department given to the members instead
+        in: query
+        name: replacementRoleId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Department Role
+      tags:
+      - organization
+    put:
+      description: Changes a role of the department. Only an organization admin's
+        review settings are kept.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: updated role object
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRole'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Department Role
+      tags:
+      - organization
   /organizations/{orgId}/departments/{departmentId}/services:
     get:
       description: get the services of a team, department or organization by name,
@@ -30666,6 +31072,47 @@ paths:
       summary: Get Team Workload
       tags:
       - project
+  /organizations/{orgId}/departments/{departmentId}/user-roles:
+    get:
+      description: get the roles held by the department's members
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationUserRole'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Department Member Roles
+      tags:
+      - organization
   /organizations/{orgId}/departments/{departmentId}/users:
     get:
       description: Get a list of organization department users
@@ -30807,6 +31254,52 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Department User
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/users/{userId}/roles:
+    put:
+      description: Replaces the department's own roles a member of it holds, their
+        organization roles stay
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the department roles the member holds
+        in: body
+        name: roles
+        required: true
+        schema:
+          $ref: '#/definitions/http.departmentUserRolesRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Department Member Roles
       tags:
       - organization
   /organizations/{orgId}/departments/{departmentId}/wiki/attachments:
@@ -40862,12 +41355,17 @@ paths:
       - roadmap
   /organizations/{orgId}/roles:
     get:
-      description: get the positions the organization describes its members with
+      description: get the positions the organization describes its members with,
+        its departments' own roles included
       parameters:
       - description: the organization ID
         in: path
         name: orgId
         required: true
+        type: string
+      - description: only departments this member is in
+        in: query
+        name: userId
         type: string
       produces:
       - application/json
@@ -41032,6 +41530,55 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Organization Role
+      tags:
+      - organization
+  /organizations/{orgId}/roles/merge:
+    post:
+      description: Adds an organization role that takes the place of the department
+        roles with its name
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: report who would gain review access without saving
+        in: query
+        name: preview
+        type: boolean
+      - description: the organization role
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRoleMergeResult'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Merge Department Roles
       tags:
       - organization
   /organizations/{orgId}/roles/order:

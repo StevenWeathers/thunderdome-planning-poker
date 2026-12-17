@@ -6021,6 +6021,24 @@ const fr: Translation = {
   orgSuggestionsAccept: 'Accepter',
   orgSuggestionsGivesRole: 'Accepter lui attribue aussi ce rôle.',
   orgImportConfirm: 'Importer',
+  orgDepartmentRolesHelp:
+    'Les rôles de l’organisation s’appliquent aussi ici. Ajoutez des rôles propres à ce département.',
+  orgDepartmentMemberRoles: 'Rôles des membres',
+  orgDepartmentAssignRoles: 'Attribuer des rôles',
+  orgDepartmentReportingHelp: 'Lignes hiérarchiques sous les rôles propres à ce département.',
+  orgRoleReviewsLocked: 'Seuls les administrateurs de l’organisation peuvent accorder des droits d’évaluation.',
+  orgRoleUsedByDepartment: 'Un département a déjà un rôle de ce nom.',
+  orgRoleMergeSummary:
+    'Départements ayant ce rôle : {departments:string}. Membres qui recevront le rôle de l’organisation : {members:number}.',
+  orgRoleMergeGains: 'Ces personnes obtiendraient un accès aux évaluations :',
+  orgRoleMergeNoGains: 'Personne n’obtiendrait d’accès supplémentaire aux évaluations.',
+  orgRoleMerge: 'Fusionner',
+  orgRoleMergeKind:
+    'Les rôles de département ne peuvent pas être fusionnés : des lignes relèvent d’un rôle d’un autre type.',
+  orgReportingPrimaryOutside:
+    'Son responsable principal a été défini hors de ce département, seul un administrateur de l’organisation peut le changer.',
+  orgImportNotInDepartment: 'N’est pas dans le département de ce rôle',
+  orgImportAmbiguousRole: 'Plusieurs départements ont un rôle de ce nom',
 };
 
 export default fr;

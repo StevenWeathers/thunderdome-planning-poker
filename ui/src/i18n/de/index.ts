@@ -6024,6 +6024,23 @@ const de: Translation = {
   orgSuggestionsAccept: 'Annehmen',
   orgSuggestionsGivesRole: 'Beim Annehmen wird auch diese Rolle vergeben.',
   orgImportConfirm: 'Importieren',
+  orgDepartmentRolesHelp: 'Organisationsrollen gelten auch hier. Füge Rollen hinzu, die nur diese Abteilung nutzt.',
+  orgDepartmentMemberRoles: 'Rollen der Mitglieder',
+  orgDepartmentAssignRoles: 'Rollen zuweisen',
+  orgDepartmentReportingHelp: 'Berichtslinien unter den eigenen Rollen dieser Abteilung.',
+  orgRoleReviewsLocked: 'Nur Organisationsadmins können Review-Berechtigungen vergeben.',
+  orgRoleUsedByDepartment: 'Eine Abteilung hat bereits eine Rolle mit diesem Namen.',
+  orgRoleMergeSummary:
+    'Abteilungen mit dieser Rolle: {departments:string}. Mitglieder, die die Organisationsrolle erhalten: {members:number}.',
+  orgRoleMergeGains: 'Diese Personen würden mehr Review-Zugriff erhalten:',
+  orgRoleMergeNoGains: 'Niemand würde mehr Review-Zugriff erhalten.',
+  orgRoleMerge: 'Zusammenführen',
+  orgRoleMergeKind:
+    'Die Abteilungsrollen können nicht zusammengeführt werden: Linien liegen unter einer Rolle anderer Art.',
+  orgReportingPrimaryOutside:
+    'Die primäre Leitung wurde außerhalb dieser Abteilung gesetzt, daher kann nur ein Organisationsadmin sie ändern.',
+  orgImportNotInDepartment: 'Nicht in der Abteilung dieser Rolle',
+  orgImportAmbiguousRole: 'Mehrere Abteilungen haben eine Rolle mit diesem Namen',
 };
 
 export default de;

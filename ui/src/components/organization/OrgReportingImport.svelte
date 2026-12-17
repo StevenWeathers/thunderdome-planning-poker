@@ -34,6 +34,8 @@
     SELF: $LL.orgImportSelf(),
     LOOP: $LL.orgReportingLoopError(),
     SECOND_PRIMARY: $LL.orgImportSecondPrimary(),
+    NOT_IN_DEPARTMENT: $LL.orgImportNotInDepartment(),
+    AMBIGUOUS_ROLE: $LL.orgImportAmbiguousRole(),
   });
 
   const changes = $derived(result ? result.roleChanges + result.linksAdded + result.primaryChanged : 0);
