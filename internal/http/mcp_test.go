@@ -81,6 +81,22 @@ func (s *mcpItemStub) CreateItem(
 	return &thunderdome.Item{ID: scopeItemID, Title: input.Title}, nil
 }
 
+type mcpObjectiveStub struct{ ObjectiveDataSvc }
+
+func (mcpObjectiveStub) ListItemObjectives(
+	context.Context, string, string, thunderdome.ItemViewer,
+) ([]*thunderdome.Objective, error) {
+	return []*thunderdome.Objective{}, nil
+}
+
+type mcpInitiativeStub struct{ InitiativeDataSvc }
+
+func (mcpInitiativeStub) ListItemInitiatives(
+	context.Context, string, string, thunderdome.ItemViewer,
+) ([]*thunderdome.Initiative, error) {
+	return []*thunderdome.Initiative{}, nil
+}
+
 type mcpSubscriptionStub struct {
 	SubscriptionDataSvc
 	subscribed bool
@@ -115,6 +131,8 @@ func mcpTestHandlerSubscribed(
 		UserDataSvc:         mcpUserStub{user: user},
 		ProjectDataSvc:      routeProjectStub{member: member},
 		WorkItemDataSvc:     items,
+		ObjectiveDataSvc:    mcpObjectiveStub{},
+		InitiativeDataSvc:   mcpInitiativeStub{},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
 
@@ -174,6 +192,7 @@ func TestMCPTools(t *testing.T) {
 			"update_work_item", "list_organizations", "list_departments", "list_teams", "get_team_checkins",
 			"get_project", "find_work_items", "get_sprints", "get_releases", "get_project_report", "get_team_report",
 			"get_work_item_history", "list_project_updates", "add_acceptance_criterion", "update_acceptance_criterion",
+			"get_objectives", "get_initiatives", "get_services", "get_incident",
 		}, names)
 	})
 
@@ -436,7 +455,8 @@ func TestMCPInstructionsFollowFeatures(t *testing.T) {
 		words []string
 	}{
 		{"projects", func(c *Config) { c.FeatureProject = true },
-			[]string{"projects (", "tickets", "get_project_options", "find_work_items", "get_project_report", "itemKey"}},
+			[]string{"projects (", "tickets", "get_project_options", "find_work_items", "get_project_report", "itemKey",
+				"objectives", "incidents", "get_services"}},
 		{"wikis", func(c *Config) { c.FeatureWiki = true }, []string{"wikis", "search_wiki"}},
 		{"health checks", func(c *Config) { c.FeatureHealthCheck = true }, []string{"health checks"}},
 		{"poker", func(c *Config) { c.FeaturePoker = true }, []string{"planning poker"}},

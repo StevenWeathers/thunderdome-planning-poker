@@ -274,7 +274,8 @@ See API Documentation here [Thunderdome API Docs](https://thunderdome.dev/swagge
 Unless your instance has turned `feature.mcp` off, the External Connections tab shows the address of its
 [Model Context Protocol](https://modelcontextprotocol.io) server and an example client configuration to copy. Put one
 of your [API keys](#api-access) in the configuration, and an AI agent can look at your projects, work items, sprints,
-releases, reports and teams, and create and update work items, as you. It can read and search your wikis, create pages
+releases, reports and teams, your objectives, initiatives, service catalog and incidents, and create and update work
+items, as you. It can read and search your wikis, create pages
 and change the ones you can write, and read what your teams do in poker games, retros, storyboards, check-ins and health
 checks, but taking part in them stays with people.
 
