@@ -407,6 +407,14 @@
   {/if}
 
   {#if !$user.id}
+    <p class="py-10 text-center text-lg text-gray-600 dark:text-gray-400" data-testid="landing-teams-link">
+      {$LL.teamsLandingPromo()}
+      <a
+        href={appRoutes.forTeams}
+        class="font-bold text-indigo-500 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder"
+        >{$LL.teamsLandingPromoLink()}</a
+      >
+    </p>
     <FinalCTA
       title="Ready to Bring the Thunder?"
       description="Create a free account in seconds. No credit card, no user limits, and every core tool included."

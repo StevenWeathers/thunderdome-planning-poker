@@ -2235,7 +2235,7 @@ const docTemplate = `{
         },
         "/admin/stats": {
             "get": {
-                "description": "Get application stats such as count of registered users",
+                "description": "Get application stats such as count of registered users, plus aggregate counts of Projects, wiki, planning and integration features. Those feature counts are cached for a minute.",
                 "produces": [
                     "application/json"
                 ],
@@ -128069,10 +128069,31 @@ const docTemplate = `{
                 "apikeyCount": {
                     "type": "integer"
                 },
+                "attachmentCount": {
+                    "type": "integer"
+                },
+                "attachmentStorageBytes": {
+                    "type": "integer"
+                },
+                "availabilityEntryCount": {
+                    "type": "integer"
+                },
                 "battleCount": {
                     "type": "integer"
                 },
+                "codeWebhookCount": {
+                    "type": "integer"
+                },
                 "colorLegendTemplateCount": {
+                    "type": "integer"
+                },
+                "customFieldCount": {
+                    "type": "integer"
+                },
+                "customItemTypeCount": {
+                    "type": "integer"
+                },
+                "customTypeWorkItemCount": {
                     "type": "integer"
                 },
                 "departmentCount": {
@@ -128081,7 +128102,32 @@ const docTemplate = `{
                 "estimationScaleCount": {
                     "type": "integer"
                 },
+                "feedbackPostCount": {
+                    "type": "integer"
+                },
+                "formSubmissionCount": {
+                    "type": "integer"
+                },
                 "healthCheckTemplateCount": {
+                    "type": "integer"
+                },
+                "incidentCount": {
+                    "type": "integer"
+                },
+                "initiativeCount": {
+                    "type": "integer"
+                },
+                "integrationConnectionCount": {
+                    "type": "integer"
+                },
+                "integrationConnectionsByProvider": {
+                    "description": "IntegrationConnectionsByProvider is keyed by provider, e.g. \"jira_cloud\", \"linear\"",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "objectiveCount": {
                     "type": "integer"
                 },
                 "openSupportTicketCount": {
@@ -128126,6 +128172,15 @@ const docTemplate = `{
                 "projectCount": {
                     "type": "integer"
                 },
+                "projectLast30DaysCount": {
+                    "type": "integer"
+                },
+                "projectTemplateCount": {
+                    "type": "integer"
+                },
+                "projectWebhookCount": {
+                    "type": "integer"
+                },
                 "publicColorLegendTemplateCount": {
                     "type": "integer"
                 },
@@ -128142,6 +128197,13 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "registeredUserCount": {
+                    "type": "integer"
+                },
+                "registeredUserLast30DaysCount": {
+                    "description": "Counts below are aggregate only. \"Last30Days\" fields count rows created in the last 30 days.",
+                    "type": "integer"
+                },
+                "releaseCount": {
                     "type": "integer"
                 },
                 "retroActionCommentCount": {
@@ -128166,6 +128228,18 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "retroTemplateCount": {
+                    "type": "integer"
+                },
+                "roadmapCount": {
+                    "type": "integer"
+                },
+                "savedViewCount": {
+                    "type": "integer"
+                },
+                "serviceCount": {
+                    "type": "integer"
+                },
+                "sprintCount": {
                     "type": "integer"
                 },
                 "storyboardColumnCount": {
@@ -128217,6 +128291,34 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "userSubscriptionActiveCount": {
+                    "type": "integer"
+                },
+                "wikiPageCount": {
+                    "type": "integer"
+                },
+                "wikiPageLast30DaysCount": {
+                    "type": "integer"
+                },
+                "wikiSpaceCount": {
+                    "type": "integer"
+                },
+                "workItemCount": {
+                    "type": "integer"
+                },
+                "workItemCountsByType": {
+                    "description": "WorkItemCountsByType is keyed by the key of a built-in item type, e.g. \"bug\". Custom types are only counted\nin CustomItemTypeCount and CustomTypeWorkItemCount, as their names are user content.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "workItemLast30DaysCount": {
+                    "type": "integer"
+                },
+                "workItemTemplateCount": {
+                    "type": "integer"
+                },
+                "workingAgreementCount": {
                     "type": "integer"
                 }
             }

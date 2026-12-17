@@ -70,6 +70,7 @@ const appRoutes = {
   adminStoryboardTemplates: `${adminPrefix}/storyboard-templates`,
   adminHealthCheckTemplates: `${adminPrefix}/health-check-templates`,
   adminProjects: `${adminPrefix}/projects`,
+  forTeams: `${PathPrefix}/for-teams`,
   subscriptionPricing: `${PathPrefix}/subscriptions/pricing`,
   subscriptionConfirmation: `${PathPrefix}/subscriptions/confirmation`,
   privacyPolicy: `${PathPrefix}/privacy-policy`,

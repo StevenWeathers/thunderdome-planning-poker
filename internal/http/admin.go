@@ -14,7 +14,7 @@ import (
 // handleAppStats gets the applications stats
 //
 //	@Summary		Get Application Stats
-//	@Description	Get application stats such as count of registered users
+//	@Description	Get application stats such as count of registered users, plus aggregate counts of Projects, wiki, planning and integration features. Those feature counts are cached for a minute.
 //	@Tags			admin
 //	@Produce		json
 //	@Success		200	object	standardJsonResponse{data=[]thunderdome.ApplicationStats}
