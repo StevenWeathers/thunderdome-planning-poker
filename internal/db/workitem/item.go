@@ -266,6 +266,8 @@ var itemOrderTerms = map[string][]string{
 
 // itemGroupTerms are the expressions a group is ordered by
 var itemGroupTerms = map[string][]string{
+	// of the work across projects
+	"project":  {"lower(project.name)"},
 	"type":     itemOrderTerms["type"],
 	"status":   itemOrderTerms["status"],
 	"priority": itemOrderTerms["priority"],

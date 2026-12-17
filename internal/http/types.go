@@ -1140,6 +1140,11 @@ type WorkItemDataSvc interface {
 
 	ListWork(ctx context.Context, viewer thunderdome.ItemViewer, view string, includeDone bool, limit int, offset int) ([]*thunderdome.FoundItem, int, error)
 	SearchItems(ctx context.Context, viewer thunderdome.ItemViewer, search string, limit int, offset int) ([]*thunderdome.ItemSearchResult, int, error)
+	QueryItems(ctx context.Context, viewer thunderdome.ItemViewer, input thunderdome.CrossItemQuery, limit int, offset int) ([]*thunderdome.CrossItem, int, error)
+	ListQueryViews(ctx context.Context, userID string) ([]*thunderdome.QueryView, error)
+	CreateQueryView(ctx context.Context, userID string, input thunderdome.QueryViewInput) (*thunderdome.QueryView, error)
+	UpdateQueryView(ctx context.Context, userID string, viewID string, input thunderdome.QueryViewInput) (*thunderdome.QueryView, error)
+	DeleteQueryView(ctx context.Context, userID string, viewID string) error
 
 	IsItemWatched(ctx context.Context, projectID string, itemID string, userID string) (bool, error)
 	SetItemWatch(ctx context.Context, projectID string, itemID string, userID string, watching bool) error

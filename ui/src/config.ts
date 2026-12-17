@@ -33,6 +33,7 @@ const appRoutes = {
   landing: `${PathPrefix}/`,
   dashboard: `${PathPrefix}/dashboard`,
   myWork: `${PathPrefix}/my-work`,
+  views: `${PathPrefix}/views`,
   register: `${PathPrefix}/register`,
   login: `${PathPrefix}/login`,
   resetPwd: `${PathPrefix}/reset-password`,

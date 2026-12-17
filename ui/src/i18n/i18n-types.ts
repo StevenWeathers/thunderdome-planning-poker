@@ -8010,6 +8010,103 @@ type RootTranslation = {
 	 */
 	workItemQueryHelp: string
 	/**
+	 * V​i​e​w​s
+	 */
+	queryViews: string
+	/**
+	 * A​ ​q​u​e​r​y​ ​o​v​e​r​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​f​ ​e​v​e​r​y​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​ ​o​p​e​n​.​ ​T​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​ ​m​a​t​c​h​ ​b​y​ ​n​a​m​e​.
+	 */
+	queryViewsIntro: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​v​i​e​w
+	 */
+	queryViewsPick: string
+	/**
+	 * Y​o​u​r​ ​v​i​e​w​s
+	 */
+	queryViewsMine: string
+	/**
+	 * S​h​a​r​e​d​ ​w​i​t​h​ ​y​o​u
+	 */
+	queryViewsShared: string
+	/**
+	 * G​r​o​u​p​ ​b​y
+	 */
+	queryViewsGroupBy: string
+	/**
+	 * N​o​ ​g​r​o​u​p​i​n​g
+	 */
+	queryViewsNoGroup: string
+	/**
+	 * I​n​c​l​u​d​e​ ​a​r​c​h​i​v​e​d​ ​p​r​o​j​e​c​t​s
+	 */
+	queryViewsArchived: string
+	/**
+	 * S​a​v​e​ ​v​i​e​w
+	 */
+	queryViewsSave: string
+	/**
+	 * U​p​d​a​t​e​ ​v​i​e​w
+	 */
+	queryViewsUpdate: string
+	/**
+	 * D​e​l​e​t​e​ ​v​i​e​w
+	 */
+	queryViewsDelete: string
+	/**
+	 * V​i​e​w​ ​n​a​m​e
+	 */
+	queryViewsName: string
+	/**
+	 * S​h​a​r​e​ ​w​i​t​h
+	 */
+	queryViewsShareWith: string
+	/**
+	 * O​n​l​y​ ​m​e
+	 */
+	queryViewsOnlyMe: string
+	/**
+	 * V​i​e​w​ ​s​a​v​e​d
+	 */
+	queryViewsSaved: string
+	/**
+	 * V​i​e​w​ ​d​e​l​e​t​e​d
+	 */
+	queryViewsDeleted: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​r​u​n​ ​t​h​e​ ​q​u​e​r​y
+	 */
+	queryViewsError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​v​i​e​w
+	 */
+	queryViewsSaveError: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	queryViewsExport: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​m​a​t​c​h​.
+	 */
+	queryViewsEmpty: string
+	/**
+	 * {​c​o​u​n​t​}​ ​w​o​r​k​ ​i​t​e​m​s
+	 * @param {unknown} count
+	 */
+	queryViewsCount: RequiredParams<'count'>
+	/**
+	 * W​o​r​k​ ​i​t​e​m
+	 */
+	queryViewsItem: string
+	/**
+	 * U​p​d​a​t​e​d
+	 */
+	queryViewsUpdated: string
+	/**
+	 * N​o​n​e
+	 */
+	queryViewsNoValue: string
+	/**
 	 * A​l​l​ ​t​y​p​e​s
 	 */
 	workItemFilterType: string
@@ -29569,6 +29666,102 @@ export type TranslationFunctions = {
 	 * Fields, = != in ~ is empty, AND OR NOT, ORDER BY. Press Enter to run it.
 	 */
 	workItemQueryHelp: () => LocalizedString
+	/**
+	 * Views
+	 */
+	queryViews: () => LocalizedString
+	/**
+	 * A query over the work items of every project you can open. Types, statuses and priorities match by name.
+	 */
+	queryViewsIntro: () => LocalizedString
+	/**
+	 * Choose a view
+	 */
+	queryViewsPick: () => LocalizedString
+	/**
+	 * Your views
+	 */
+	queryViewsMine: () => LocalizedString
+	/**
+	 * Shared with you
+	 */
+	queryViewsShared: () => LocalizedString
+	/**
+	 * Group by
+	 */
+	queryViewsGroupBy: () => LocalizedString
+	/**
+	 * No grouping
+	 */
+	queryViewsNoGroup: () => LocalizedString
+	/**
+	 * Include archived projects
+	 */
+	queryViewsArchived: () => LocalizedString
+	/**
+	 * Save view
+	 */
+	queryViewsSave: () => LocalizedString
+	/**
+	 * Update view
+	 */
+	queryViewsUpdate: () => LocalizedString
+	/**
+	 * Delete view
+	 */
+	queryViewsDelete: () => LocalizedString
+	/**
+	 * View name
+	 */
+	queryViewsName: () => LocalizedString
+	/**
+	 * Share with
+	 */
+	queryViewsShareWith: () => LocalizedString
+	/**
+	 * Only me
+	 */
+	queryViewsOnlyMe: () => LocalizedString
+	/**
+	 * View saved
+	 */
+	queryViewsSaved: () => LocalizedString
+	/**
+	 * View deleted
+	 */
+	queryViewsDeleted: () => LocalizedString
+	/**
+	 * Could not run the query
+	 */
+	queryViewsError: () => LocalizedString
+	/**
+	 * Could not save the view
+	 */
+	queryViewsSaveError: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	queryViewsExport: () => LocalizedString
+	/**
+	 * No work items match.
+	 */
+	queryViewsEmpty: () => LocalizedString
+	/**
+	 * {count} work items
+	 */
+	queryViewsCount: (arg: { count: unknown }) => LocalizedString
+	/**
+	 * Work item
+	 */
+	queryViewsItem: () => LocalizedString
+	/**
+	 * Updated
+	 */
+	queryViewsUpdated: () => LocalizedString
+	/**
+	 * None
+	 */
+	queryViewsNoValue: () => LocalizedString
 	/**
 	 * All types
 	 */

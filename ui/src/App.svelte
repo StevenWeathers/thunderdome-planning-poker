@@ -514,6 +514,9 @@
     router.on(appRoutes.myWork, () => {
       showPage(() => import('./pages/MyWork.svelte'), {}, 'my-work');
     });
+    router.on(appRoutes.views, () => {
+      showPage(() => import('./pages/Views.svelte'), {}, 'views');
+    });
     router.on(`${appRoutes.projects}`, () => {
       showPage(
         $user.id && validateUserIsRegistered($user)
