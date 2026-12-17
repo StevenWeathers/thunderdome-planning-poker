@@ -34,7 +34,7 @@ test.describe("Team page", { tag: ["@team"] }, () => {
       const team = await registeredPage.createOrgTeam(org.id, testTeamName);
 
       await teamPage.gotoOrgTeam(org.id, team.id);
-      await expect(teamPage.page.locator("a", { hasText: testOrgName })).toBeVisible();
+      await expect(teamPage.page.locator("a", { hasText: testOrgName }).first()).toBeVisible();
       await expect(teamPage.page.locator("h1")).toContainText(testTeamName);
     },
   );
@@ -52,8 +52,10 @@ test.describe("Team page", { tag: ["@team"] }, () => {
       const team = await registeredPage.createDepartmentTeam(org.id, dept.id, testTeamName);
 
       await teamPage.gotoOrgDeptTeam(org.id, dept.id, team.id);
-      await expect(teamPage.page.locator("a", { hasText: testOrgName })).toBeVisible();
-      await expect(teamPage.page.locator("a", { hasText: testDepartmentName })).toBeVisible();
+      await expect(teamPage.page.locator("a", { hasText: testOrgName }).first()).toBeVisible();
+      await expect(
+        teamPage.page.locator("a", { hasText: testDepartmentName }).first(),
+      ).toBeVisible();
       await expect(teamPage.page.locator("h1")).toContainText(testTeamName);
     },
   );
