@@ -5744,6 +5744,20 @@ const fa: Translation = {
   authorizeAppAdminNotAllowed: 'مدیران کل نمی‌توانند برنامه متصل کنند. از حسابی بدون نقش مدیر استفاده کنید.',
   authorizeAppRequiresVerified: 'پیش از اتصال برنامه، نشانی ایمیل خود را تأیید کنید.',
   authorizeAppRequiresSubscription: 'اتصال برنامه به اشتراک نیاز دارد.',
+  connectedApps: 'برنامه‌های متصل',
+  connectedAppsDescription:
+    'برنامه‌هایی که با ورود به حساب اجازه داده‌اید از طریق MCP از حساب شما استفاده کنند. هرکدام را که دیگر استفاده نمی‌کنید یا نمی‌شناسید قطع کنید.',
+  connectedAppsAdminDescription:
+    'برنامه‌هایی که این کاربر با ورود به حساب اجازه داده از طریق MCP از حساب او استفاده کنند.',
+  connectedAppsEmpty: 'هیچ برنامه‌ای متصل نیست.',
+  connectedAppsRedirectsTo: 'هدایت به',
+  connectedAppsConnectedOn: 'متصل‌شده در {date:string}',
+  connectedAppsLastUsedOn: 'آخرین استفاده {date:string}',
+  connectedAppsDisconnect: 'قطع اتصال',
+  connectedAppsDisconnectText: 'اتصال {name:string} قطع شود؟ دسترسی آن بی‌درنگ از بین می‌رود و باید دوباره متصل شود.',
+  connectedAppsDisconnected: 'اتصال برنامه قطع شد.',
+  connectedAppsLoadError: 'دریافت برنامه‌های متصل ممکن نشد.',
+  connectedAppsDisconnectError: 'قطع اتصال برنامه ممکن نشد.',
 };
 
 export default fa;

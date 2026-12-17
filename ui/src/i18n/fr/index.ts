@@ -5880,6 +5880,20 @@ const fr: Translation = {
     'Les administrateurs globaux ne peuvent pas connecter d’applications. Utilisez un compte sans le rôle d’administrateur.',
   authorizeAppRequiresVerified: 'Vérifiez votre adresse e-mail avant de connecter une application.',
   authorizeAppRequiresSubscription: 'Connecter une application nécessite un abonnement.',
+  connectedApps: 'Applications connectées',
+  connectedAppsDescription:
+    'Les applications que vous avez autorisées, en vous connectant, à utiliser votre compte via MCP. Déconnectez celles que vous n’utilisez plus ou ne reconnaissez pas.',
+  connectedAppsAdminDescription:
+    'Les applications que cet utilisateur a autorisées, en se connectant, à utiliser son compte via MCP.',
+  connectedAppsEmpty: 'Aucune application n’est connectée.',
+  connectedAppsRedirectsTo: 'Redirige vers',
+  connectedAppsConnectedOn: 'Connectée le {date:string}',
+  connectedAppsLastUsedOn: 'Dernière utilisation le {date:string}',
+  connectedAppsDisconnect: 'Déconnecter',
+  connectedAppsDisconnectText: 'Déconnecter {name:string} ? Elle perd immédiatement l’accès et devra être reconnectée.',
+  connectedAppsDisconnected: 'Application déconnectée.',
+  connectedAppsLoadError: 'Impossible de récupérer les applications connectées.',
+  connectedAppsDisconnectError: 'Impossible de déconnecter l’application.',
 };
 
 export default fr;

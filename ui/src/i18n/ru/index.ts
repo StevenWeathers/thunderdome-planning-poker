@@ -5801,6 +5801,21 @@ const ru: Translation = {
     'Глобальные администраторы не могут подключать приложения. Используйте учётную запись без роли администратора.',
   authorizeAppRequiresVerified: 'Подтвердите адрес электронной почты перед подключением приложения.',
   authorizeAppRequiresSubscription: 'Для подключения приложения нужна подписка.',
+  connectedApps: 'Подключённые приложения',
+  connectedAppsDescription:
+    'Приложения, которым вы разрешили, выполнив вход, использовать вашу учётную запись по MCP. Отключите те, которыми больше не пользуетесь или которые вам незнакомы.',
+  connectedAppsAdminDescription:
+    'Приложения, которым этот пользователь разрешил, выполнив вход, использовать свою учётную запись по MCP.',
+  connectedAppsEmpty: 'Нет подключённых приложений.',
+  connectedAppsRedirectsTo: 'Перенаправляет на',
+  connectedAppsConnectedOn: 'Подключено {date:string}',
+  connectedAppsLastUsedOn: 'Последнее использование {date:string}',
+  connectedAppsDisconnect: 'Отключить',
+  connectedAppsDisconnectText:
+    'Отключить {name:string}? Приложение сразу потеряет доступ, и его придётся подключать заново.',
+  connectedAppsDisconnected: 'Приложение отключено.',
+  connectedAppsLoadError: 'Не удалось получить список подключённых приложений.',
+  connectedAppsDisconnectError: 'Не удалось отключить приложение.',
 };
 
 export default ru;

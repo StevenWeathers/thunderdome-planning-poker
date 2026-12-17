@@ -22690,6 +22690,57 @@ type RootTranslation = {
 	 * C​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​p​p​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
 	 */
 	authorizeAppRequiresSubscription: string
+	/**
+	 * C​o​n​n​e​c​t​e​d​ ​a​p​p​s
+	 */
+	connectedApps: string
+	/**
+	 * A​p​p​s​ ​y​o​u​ ​a​l​l​o​w​e​d​ ​t​o​ ​u​s​e​ ​y​o​u​r​ ​a​c​c​o​u​n​t​ ​o​v​e​r​ ​M​C​P​ ​b​y​ ​s​i​g​n​i​n​g​ ​i​n​.​ ​D​i​s​c​o​n​n​e​c​t​ ​a​n​y​ ​y​o​u​ ​n​o​ ​l​o​n​g​e​r​ ​u​s​e​ ​o​r​ ​d​o​n​’​t​ ​r​e​c​o​g​n​i​z​e​.
+	 */
+	connectedAppsDescription: string
+	/**
+	 * A​p​p​s​ ​t​h​i​s​ ​u​s​e​r​ ​a​l​l​o​w​e​d​ ​t​o​ ​u​s​e​ ​t​h​e​i​r​ ​a​c​c​o​u​n​t​ ​o​v​e​r​ ​M​C​P​ ​b​y​ ​s​i​g​n​i​n​g​ ​i​n​.
+	 */
+	connectedAppsAdminDescription: string
+	/**
+	 * N​o​ ​a​p​p​s​ ​a​r​e​ ​c​o​n​n​e​c​t​e​d​.
+	 */
+	connectedAppsEmpty: string
+	/**
+	 * R​e​d​i​r​e​c​t​s​ ​t​o
+	 */
+	connectedAppsRedirectsTo: string
+	/**
+	 * C​o​n​n​e​c​t​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	connectedAppsConnectedOn: RequiredParams<'date'>
+	/**
+	 * L​a​s​t​ ​u​s​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	connectedAppsLastUsedOn: RequiredParams<'date'>
+	/**
+	 * D​i​s​c​o​n​n​e​c​t
+	 */
+	connectedAppsDisconnect: string
+	/**
+	 * D​i​s​c​o​n​n​e​c​t​ ​{​n​a​m​e​}​?​ ​I​t​ ​l​o​s​e​s​ ​a​c​c​e​s​s​ ​s​t​r​a​i​g​h​t​ ​a​w​a​y​ ​a​n​d​ ​h​a​s​ ​t​o​ ​b​e​ ​c​o​n​n​e​c​t​e​d​ ​a​g​a​i​n​.
+	 * @param {string} name
+	 */
+	connectedAppsDisconnectText: RequiredParams<'name'>
+	/**
+	 * A​p​p​ ​d​i​s​c​o​n​n​e​c​t​e​d​.
+	 */
+	connectedAppsDisconnected: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​t​h​e​ ​c​o​n​n​e​c​t​e​d​ ​a​p​p​s​.
+	 */
+	connectedAppsLoadError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​d​i​s​c​o​n​n​e​c​t​ ​t​h​e​ ​a​p​p​.
+	 */
+	connectedAppsDisconnectError: string
 }
 
 export type TranslationFunctions = {
@@ -44635,6 +44686,54 @@ export type TranslationFunctions = {
 	 * Connecting an app needs a subscription.
 	 */
 	authorizeAppRequiresSubscription: () => LocalizedString
+	/**
+	 * Connected apps
+	 */
+	connectedApps: () => LocalizedString
+	/**
+	 * Apps you allowed to use your account over MCP by signing in. Disconnect any you no longer use or don’t recognize.
+	 */
+	connectedAppsDescription: () => LocalizedString
+	/**
+	 * Apps this user allowed to use their account over MCP by signing in.
+	 */
+	connectedAppsAdminDescription: () => LocalizedString
+	/**
+	 * No apps are connected.
+	 */
+	connectedAppsEmpty: () => LocalizedString
+	/**
+	 * Redirects to
+	 */
+	connectedAppsRedirectsTo: () => LocalizedString
+	/**
+	 * Connected {date}
+	 */
+	connectedAppsConnectedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Last used {date}
+	 */
+	connectedAppsLastUsedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Disconnect
+	 */
+	connectedAppsDisconnect: () => LocalizedString
+	/**
+	 * Disconnect {name}? It loses access straight away and has to be connected again.
+	 */
+	connectedAppsDisconnectText: (arg: { name: string }) => LocalizedString
+	/**
+	 * App disconnected.
+	 */
+	connectedAppsDisconnected: () => LocalizedString
+	/**
+	 * Couldn’t get the connected apps.
+	 */
+	connectedAppsLoadError: () => LocalizedString
+	/**
+	 * Couldn’t disconnect the app.
+	 */
+	connectedAppsDisconnectError: () => LocalizedString
 }
 
 export type Formatters = {}

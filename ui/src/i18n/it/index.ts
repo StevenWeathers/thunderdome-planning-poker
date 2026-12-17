@@ -5848,6 +5848,20 @@ const it: Translation = {
     'Gli amministratori globali non possono collegare app. Usa un account senza il ruolo di amministratore.',
   authorizeAppRequiresVerified: 'Verifica il tuo indirizzo email prima di collegare un’app.',
   authorizeAppRequiresSubscription: 'Per collegare un’app serve un abbonamento.',
+  connectedApps: 'App collegate',
+  connectedAppsDescription:
+    'App a cui hai consentito di usare il tuo account tramite MCP effettuando l’accesso. Scollega quelle che non usi più o non riconosci.',
+  connectedAppsAdminDescription:
+    'App a cui questo utente ha consentito di usare il proprio account tramite MCP effettuando l’accesso.',
+  connectedAppsEmpty: 'Nessuna app è collegata.',
+  connectedAppsRedirectsTo: 'Reindirizza a',
+  connectedAppsConnectedOn: 'Collegata il {date:string}',
+  connectedAppsLastUsedOn: 'Ultimo utilizzo il {date:string}',
+  connectedAppsDisconnect: 'Scollega',
+  connectedAppsDisconnectText: 'Scollegare {name:string}? Perde subito l’accesso e andrà collegata di nuovo.',
+  connectedAppsDisconnected: 'App scollegata.',
+  connectedAppsLoadError: 'Impossibile recuperare le app collegate.',
+  connectedAppsDisconnectError: 'Impossibile scollegare l’app.',
 };
 
 export default it;

@@ -7370,6 +7370,20 @@ definitions:
       name:
         type: string
     type: object
+  thunderdome.MCPOAuthConnection:
+    properties:
+      clientName:
+        description: ClientName is what the app calls itself, which nothing verifies
+        type: string
+      createdDate:
+        type: string
+      id:
+        type: string
+      lastUsedDate:
+        type: string
+      redirectUri:
+        type: string
+    type: object
   thunderdome.Notification:
     properties:
       createdDate:
@@ -14625,6 +14639,89 @@ paths:
       summary: Enable User
       tags:
       - admin
+  /admin/users/{userId}/oauth-apps:
+    get:
+      description: Get the apps a user connected to MCP with OAuth. Needs feature.mcp_oauth.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.MCPOAuthConnection'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Connected Apps
+      tags:
+      - admin
+  /admin/users/{userId}/oauth-apps/{appId}:
+    delete:
+      description: Disconnect a user's app, ending its access and refresh tokens.
+        Needs feature.mcp_oauth.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the connected app ID
+        in: path
+        name: appId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Disconnect User App
+      tags:
+      - admin
   /admin/users/{userId}/passkeys:
     get:
       description: Gets the passkeys a user can log in with, for an admin to review
@@ -16736,6 +16833,69 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: MCP Server
+      tags:
+      - mcp
+  /oauth-apps:
+    get:
+      description: |-
+        Get the apps you connected to MCP with OAuth. Only for the signed in app, API keys are refused.
+        Needs feature.mcp_oauth.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.MCPOAuthConnection'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Get Connected Apps
+      tags:
+      - mcp
+  /oauth-apps/{appId}:
+    delete:
+      description: |-
+        Disconnect one of your apps, ending its access and refresh tokens. Only for the signed in app, API
+        keys are refused. Needs feature.mcp_oauth.
+      parameters:
+      - description: the connected app ID
+        in: path
+        name: appId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Disconnect App
       tags:
       - mcp
   /oauth-requests/{requestId}:

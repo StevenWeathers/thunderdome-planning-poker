@@ -11,6 +11,7 @@
   import ProfileForm from '../../components/user/ProfileForm.svelte';
   import ApiKeys from '../../components/user/ApiKeys.svelte';
   import McpConnection from '../../components/user/McpConnection.svelte';
+  import ConnectedApps from '../../components/user/ConnectedApps.svelte';
   import SecuritySettings, { securityPasswordAvailable } from '../../components/user/SecuritySettings.svelte';
   import ItemEmailPreferences from '../../components/user/ItemEmailPreferences.svelte';
   import DirectoryProfileForm from '../../components/user/DirectoryProfileForm.svelte';
@@ -334,6 +335,14 @@
           <ApiKeys {xfetch} {notifications} />
           {#if AppConfig.FeatureMCP && !isGuest}
             <McpConnection {notifications} />
+          {/if}
+          {#if AppConfig.FeatureMCPOAuth && !isGuest}
+            <ConnectedApps
+              endpoint="/api/oauth-apps"
+              description={$LL.connectedAppsDescription()}
+              {xfetch}
+              {notifications}
+            />
           {/if}
         {/if}
         <Connections {xfetch} {notifications} />
