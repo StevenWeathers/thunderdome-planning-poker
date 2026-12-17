@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TeamGames from './TeamGames.svelte';
 import { user } from '../../stores';
 import { AppConfig } from '../../config';
+import { rememberScopeFeatures } from '../../components/settings/featureVisibility.svelte';
 
 function setup(kind: 'battles' | 'retros' | 'storyboards', organizationId?: string, departmentId?: string) {
   const xfetch = vi.fn((url: string) => {
@@ -74,6 +75,20 @@ describe('TeamGames', () => {
     const link = page.getByRole('link', { name: 'Retros' });
     await expect.element(link).toHaveAttribute('href', '/team/t1/retros');
     await expect.element(link).toHaveClass(/bg-indigo-500/);
+    AppConfig.FeatureRetro = retroEnabled;
+  });
+
+  it('says the feature is hidden, and leaves out its nav entry, when the team hides it', async () => {
+    const retroEnabled = AppConfig.FeatureRetro;
+    AppConfig.FeatureRetro = true;
+    rememberScopeFeatures('/api/teams/t1', { hidden: ['retro'], inherited: [] });
+    setup('retros');
+
+    await expect.element(page.getByTestId('feature-hidden')).toBeVisible();
+    expect(page.getByTestId('team-games-list').query()).toBeNull();
+    expect(page.getByRole('link', { name: 'Retros' }).query()).toBeNull();
+
+    rememberScopeFeatures('/api/teams/t1', { hidden: [], inherited: [] });
     AppConfig.FeatureRetro = retroEnabled;
   });
 });
