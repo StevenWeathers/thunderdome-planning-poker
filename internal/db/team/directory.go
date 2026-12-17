@@ -152,10 +152,12 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 				OR EXISTS (SELECT 1 FROM unnest(e.skills) s WHERE s ILIKE '%' || $4 || '%' ESCAPE '\'))
 			AND ($5::text = '' OR EXISTS (SELECT 1 FROM unnest(e.skills) s WHERE lower(s) = lower($5)))
 			AND ($6::text = '' OR NULLIF($6, '')::uuid = ANY(e.team_ids))
+			AND (cardinality($8::text[]) = 0 OR e.id = ANY($8::text[]::uuid[]))
 		ORDER BY lower(e.name), e.id
 		LIMIT $7;`,
 		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
 		escapeLike(filter.Query), filter.Skill, filter.TeamID, thunderdome.DirectoryMaxEntries,
+		append([]string{}, filter.IDs...),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("directory list query error: %w", err)

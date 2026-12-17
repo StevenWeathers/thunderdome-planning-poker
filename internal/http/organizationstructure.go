@@ -7,12 +7,10 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-type organizationStructureSettings struct {
-	Enabled bool `json:"enabled"`
-}
-
 type organizationStructureRequestBody struct {
 	Enabled *bool `json:"enabled" validate:"required"`
+	// TreeAdminsOnly is left as it is when not given
+	TreeAdminsOnly *bool `json:"treeAdminsOnly"`
 }
 
 type organizationReportingRequestBody struct {
@@ -33,12 +31,12 @@ func requestActorID(r *http.Request) string {
 // orgStructureEnabled refuses requests about roles and reporting lines while the organization has them switched off
 func (s *Service) orgStructureEnabled(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		enabled, err := s.OrganizationRoleDataSvc.OrganizationStructureEnabled(r.Context(), r.PathValue("orgId"))
+		settings, err := s.OrganizationRoleDataSvc.OrganizationStructureSettings(r.Context(), r.PathValue("orgId"))
 		if err != nil {
 			s.organizationRoleFailure(w, r, "orgStructureEnabled", err)
 			return
 		}
-		if !enabled {
+		if !settings.Enabled {
 			s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "ORGANIZATION_STRUCTURE_DISABLED"))
 			return
 		}
@@ -70,7 +68,7 @@ func (s *Service) organizationReportingFailure(w http.ResponseWriter, r *http.Re
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
-//	@Success		200		object	standardJsonResponse{data=organizationStructureSettings}
+//	@Success		200		object	standardJsonResponse{data=thunderdome.OrganizationStructureSettings}
 //	@Failure		400		object	standardJsonResponse{}
 //	@Failure		500		object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -81,13 +79,13 @@ func (s *Service) handleGetOrganizationStructure() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		enabled, err := s.OrganizationRoleDataSvc.OrganizationStructureEnabled(r.Context(), ids[0])
+		settings, err := s.OrganizationRoleDataSvc.OrganizationStructureSettings(r.Context(), ids[0])
 		if err != nil {
 			s.organizationRoleFailure(w, r, "handleGetOrganizationStructure", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, organizationStructureSettings{Enabled: enabled}, nil)
+		s.Success(w, r, http.StatusOK, settings, nil)
 	}
 }
 
@@ -99,7 +97,7 @@ func (s *Service) handleGetOrganizationStructure() http.HandlerFunc {
 //	@Produce		json
 //	@Param			orgId		path	string								true	"the organization ID"
 //	@Param			settings	body	organizationStructureRequestBody	true	"whether they are used"
-//	@Success		200			object	standardJsonResponse{data=organizationStructureSettings}
+//	@Success		200			object	standardJsonResponse{data=thunderdome.OrganizationStructureSettings}
 //	@Failure		400			object	standardJsonResponse{}
 //	@Failure		500			object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
@@ -118,12 +116,21 @@ func (s *Service) handleSetOrganizationStructure() http.HandlerFunc {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return
 		}
-		if err := s.OrganizationRoleDataSvc.OrganizationStructureSet(r.Context(), requestActorID(r), ids[0], *request.Enabled); err != nil {
+		settings, err := s.OrganizationRoleDataSvc.OrganizationStructureSettings(r.Context(), ids[0])
+		if err != nil {
+			s.organizationRoleFailure(w, r, "handleSetOrganizationStructure", err)
+			return
+		}
+		settings.Enabled = *request.Enabled
+		if request.TreeAdminsOnly != nil {
+			settings.TreeAdminsOnly = *request.TreeAdminsOnly
+		}
+		if err := s.OrganizationRoleDataSvc.OrganizationStructureSet(r.Context(), requestActorID(r), ids[0], *settings); err != nil {
 			s.organizationRoleFailure(w, r, "handleSetOrganizationStructure", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, organizationStructureSettings{Enabled: *request.Enabled}, nil)
+		s.Success(w, r, http.StatusOK, settings, nil)
 	}
 }
 
@@ -145,7 +152,7 @@ func (s *Service) handleGetOrganizationReporting() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		links, err := s.OrganizationRoleDataSvc.OrganizationReportingList(r.Context(), ids[0])
+		links, err := s.OrganizationRoleDataSvc.OrganizationReportingList(r.Context(), ids[0], requestActorID(r), requestIsGlobalAdmin(r))
 		if err != nil {
 			s.organizationReportingFailure(w, r, "handleGetOrganizationReporting", err)
 			return

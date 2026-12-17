@@ -12,47 +12,68 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// OrganizationStructureEnabled is whether the organization uses roles and reporting lines
-func (d *OrganizationService) OrganizationStructureEnabled(ctx context.Context, organizationID string) (bool, error) {
-	var enabled bool
+// OrganizationStructureSettings gets how the organization uses roles and reporting lines
+func (d *OrganizationService) OrganizationStructureSettings(ctx context.Context, organizationID string) (*thunderdome.OrganizationStructureSettings, error) {
+	settings := &thunderdome.OrganizationStructureSettings{}
 	if err := d.DB.QueryRowContext(ctx,
-		`SELECT structure_enabled FROM thunderdome.organization WHERE id = $1;`, organizationID,
-	).Scan(&enabled); err != nil {
-		return false, fmt.Errorf("organization structure enabled query error: %v", err)
+		`SELECT structure_enabled, structure_tree_admins_only FROM thunderdome.organization WHERE id = $1;`, organizationID,
+	).Scan(&settings.Enabled, &settings.TreeAdminsOnly); err != nil {
+		return nil, fmt.Errorf("organization structure settings query error: %v", err)
 	}
 
-	return enabled, nil
+	return settings, nil
 }
 
-// OrganizationStructureSet switches roles and reporting lines on or off, what was recorded is kept either way
-func (d *OrganizationService) OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, enabled bool) error {
-	action := thunderdome.StructureDisabled
-	if enabled {
-		action = thunderdome.StructureEnabled
-	}
-
+// OrganizationStructureSet changes how roles and reporting lines are used, what was recorded is kept either way
+func (d *OrganizationService) OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, settings thunderdome.OrganizationStructureSettings) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
-		result, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.organization SET structure_enabled = $2, updated_date = NOW()
-			WHERE id = $1 AND structure_enabled <> $2;`,
-			organizationID, enabled,
-		)
-		if err != nil {
+		var enabled bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT structure_enabled FROM thunderdome.organization WHERE id = $1 FOR UPDATE;`, organizationID,
+		).Scan(&enabled); err != nil {
+			return fmt.Errorf("organization structure query error: %v", err)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.organization
+			SET structure_enabled = $2, structure_tree_admins_only = $3, updated_date = NOW()
+			WHERE id = $1;`,
+			organizationID, settings.Enabled, settings.TreeAdminsOnly,
+		); err != nil {
 			return fmt.Errorf("organization structure set query error: %v", err)
 		}
-		if changed, err := result.RowsAffected(); err != nil || changed == 0 {
-			return err
+		if enabled == settings.Enabled {
+			return nil
+		}
+		action := thunderdome.StructureDisabled
+		if settings.Enabled {
+			action = thunderdome.StructureEnabled
 		}
 
 		return logStructure(ctx, tx, organizationID, actorID, action, "", "")
 	})
 }
 
-// OrganizationReportingList gets the links in place, each member's primary link first
-func (d *OrganizationService) OrganizationReportingList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingLink, error) {
+// OrganizationReportingList gets the links the viewer may see, each member's primary link first
+func (d *OrganizationService) OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error) {
+	links, err := reportingLinks(ctx, d.DB, organizationID)
+	if err != nil {
+		return nil, err
+	}
+	viewable, err := structureViewable(ctx, d.DB, organizationID, viewerID, globalAdmin, links)
+	if err != nil || viewable == nil {
+		return links, err
+	}
+
+	return slices.DeleteFunc(links, func(l *thunderdome.OrganizationReportingLink) bool {
+		return !viewable[l.UserID] || !viewable[l.LeadID]
+	}), nil
+}
+
+// reportingLinks gets the links in place, each member's primary link first
+func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*thunderdome.OrganizationReportingLink, error) {
 	links := make([]*thunderdome.OrganizationReportingLink, 0)
 
-	rows, err := d.DB.QueryContext(ctx,
+	rows, err := db.QueryContext(ctx,
 		`SELECT l.id, l.user_id, u.name, l.lead_id, lead.name, COALESCE(l.role_id::text, ''),
 			COALESCE(r.name, l.role_name), l.role_kind, l.is_primary, l.started_at
 		FROM thunderdome.organization_reporting_link l

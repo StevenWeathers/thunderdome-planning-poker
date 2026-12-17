@@ -23071,6 +23071,39 @@ type RootTranslation = {
 	 * T​h​i​s​ ​r​o​l​e​ ​i​s​ ​u​s​e​d​ ​b​y​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​,​ ​s​o​ ​i​t​s​ ​k​i​n​d​ ​c​a​n​’​t​ ​c​h​a​n​g​e​.
 	 */
 	orgRoleInUse: string
+	/**
+	 * O​r​g​ ​C​h​a​r​t
+	 */
+	orgChart: string
+	/**
+	 * L​i​s​t
+	 */
+	orgChartList: string
+	/**
+	 * S​h​o​w​ ​m​e
+	 */
+	orgChartShowMe: string
+	/**
+	 * S​h​o​w​ ​m​o​r​e
+	 */
+	orgChartShowMore: string
+	/**
+	 * S​e​c​o​n​d​a​r​y
+	 */
+	orgChartSecondary: string
+	/**
+	 * D​i​r​e​c​t​ ​r​e​p​o​r​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	orgChartReports: RequiredParams<'count'>
+	/**
+	 * T​h​a​t​ ​p​e​r​s​o​n​ ​i​s​n​’​t​ ​i​n​ ​t​h​e​ ​c​h​a​r​t​ ​y​o​u​ ​c​a​n​ ​s​e​e​.
+	 */
+	orgChartNotShown: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​t​h​e​ ​w​h​o​l​e​ ​o​r​g​ ​c​h​a​r​t
+	 */
+	orgStructureTreeAdminsOnly: string
 }
 
 export type TranslationFunctions = {
@@ -45392,6 +45425,38 @@ export type TranslationFunctions = {
 	 * This role is used by reporting lines, so its kind can’t change.
 	 */
 	orgRoleInUse: () => LocalizedString
+	/**
+	 * Org Chart
+	 */
+	orgChart: () => LocalizedString
+	/**
+	 * List
+	 */
+	orgChartList: () => LocalizedString
+	/**
+	 * Show me
+	 */
+	orgChartShowMe: () => LocalizedString
+	/**
+	 * Show more
+	 */
+	orgChartShowMore: () => LocalizedString
+	/**
+	 * Secondary
+	 */
+	orgChartSecondary: () => LocalizedString
+	/**
+	 * Direct reports: {count}
+	 */
+	orgChartReports: (arg: { count: number }) => LocalizedString
+	/**
+	 * That person isn’t in the chart you can see.
+	 */
+	orgChartNotShown: () => LocalizedString
+	/**
+	 * Only admins can see the whole org chart
+	 */
+	orgStructureTreeAdminsOnly: () => LocalizedString
 }
 
 export type Formatters = {}

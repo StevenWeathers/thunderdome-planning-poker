@@ -26,6 +26,7 @@ function renderList(canManage = true) {
     '/org/user-roles': [{ userId: 'a', roleId: 'r1', name: 'Manager', isPrimary: true }],
     '/org/roles': [{ id: 'r1', name: 'Manager', kind: 'reporting' }],
     '/org/structure-log': [],
+    '/org/structure': { enabled: true, treeAdminsOnly: false },
   };
   const xfetch = vi.fn((url: string, _options?: any) =>
     Promise.resolve({ json: () => Promise.resolve({ data: data[url] }) }),

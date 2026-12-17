@@ -20,7 +20,10 @@ test.describe("Organization reporting lines", { tag: "@organization" }, () => {
       expect(self.status()).toBe(400);
 
       await page.goto(`/organization/${org.id}/settings`);
-      await page.getByTestId("org-structure-settings").getByRole("checkbox").uncheck();
+      await page
+        .getByTestId("org-structure-settings")
+        .getByRole("checkbox", { name: "Use org roles and reporting lines" })
+        .uncheck();
       await expect
         .poll(async () => (await page.request.get(`${api}/reporting-links`)).status())
         .toBe(403);

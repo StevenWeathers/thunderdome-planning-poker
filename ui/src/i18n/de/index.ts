@@ -5986,6 +5986,14 @@ const de: Translation = {
   notificationOrgReportingChanged: 'Deine Berichtslinien haben sich geändert',
   notificationOrgReportsUnassigned: 'Eine Führungskraft ist ausgeschieden, deren Mitarbeitende sind nicht zugeordnet',
   orgRoleInUse: 'Diese Rolle wird in Berichtslinien verwendet, ihre Art kann nicht geändert werden.',
+  orgChart: 'Organigramm',
+  orgChartList: 'Liste',
+  orgChartShowMe: 'Mich anzeigen',
+  orgChartShowMore: 'Mehr anzeigen',
+  orgChartSecondary: 'Nachrangig',
+  orgChartReports: 'Direkt unterstellt: {count:number}',
+  orgChartNotShown: 'Diese Person ist nicht in dem für dich sichtbaren Organigramm.',
+  orgStructureTreeAdminsOnly: 'Nur Admins sehen das ganze Organigramm',
 };
 
 export default de;

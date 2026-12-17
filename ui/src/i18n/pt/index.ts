@@ -5926,6 +5926,14 @@ const pt: Translation = {
   notificationOrgReportingChanged: 'Suas linhas hierárquicas mudaram',
   notificationOrgReportsUnassigned: 'Um responsável saiu e os subordinados ficaram sem responsável',
   orgRoleInUse: 'Esta função é usada em linhas hierárquicas, por isso o tipo não pode mudar.',
+  orgChart: 'Organograma',
+  orgChartList: 'Lista',
+  orgChartShowMe: 'Mostrar-me',
+  orgChartShowMore: 'Mostrar mais',
+  orgChartSecondary: 'Secundário',
+  orgChartReports: 'Subordinados diretos: {count:number}',
+  orgChartNotShown: 'Essa pessoa não está no organograma que você pode ver.',
+  orgStructureTreeAdminsOnly: 'Somente administradores veem o organograma completo',
 };
 
 export default pt;

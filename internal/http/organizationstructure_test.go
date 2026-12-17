@@ -20,8 +20,8 @@ type organizationStructureStub struct {
 	called  bool
 }
 
-func (s *organizationStructureStub) OrganizationStructureEnabled(context.Context, string) (bool, error) {
-	return s.enabled, nil
+func (s *organizationStructureStub) OrganizationStructureSettings(context.Context, string) (*thunderdome.OrganizationStructureSettings, error) {
+	return &thunderdome.OrganizationStructureSettings{Enabled: s.enabled}, nil
 }
 
 func (s *organizationStructureStub) OrganizationReportingAdd(context.Context, string, string, []string, string, string, bool) error {

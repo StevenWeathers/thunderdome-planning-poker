@@ -105,6 +105,21 @@ export type DirectoryEntry = {
   teams: { id: string; name: string }[];
 };
 
+export type OrganizationTreeNode = DirectoryEntry & {
+  /** org role names, the primary one first */
+  roles: string[];
+  leads: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind; isPrimary: boolean }[];
+  reportCount: number;
+  /** listed under a lead who isn't their primary one */
+  secondary: boolean;
+};
+
+export type OrganizationTreeBranch = {
+  nodes: OrganizationTreeNode[];
+  total: number;
+  unassignedTotal: number;
+};
+
 export type DirectorySkill = {
   name: string;
   count: number;

@@ -5950,6 +5950,14 @@ const it: Translation = {
   notificationOrgReportingChanged: 'Le tue linee di riporto sono cambiate',
   notificationOrgReportsUnassigned: 'Un responsabile è uscito e i suoi riporti non sono assegnati',
   orgRoleInUse: 'Questo ruolo è usato nelle linee di riporto, quindi il tipo non può cambiare.',
+  orgChart: 'Organigramma',
+  orgChartList: 'Elenco',
+  orgChartShowMe: 'Mostrami',
+  orgChartShowMore: 'Mostra altri',
+  orgChartSecondary: 'Secondario',
+  orgChartReports: 'Riporti diretti: {count:number}',
+  orgChartNotShown: 'Quella persona non è nell’organigramma che puoi vedere.',
+  orgStructureTreeAdminsOnly: 'Solo gli amministratori vedono l’intero organigramma',
 };
 
 export default it;

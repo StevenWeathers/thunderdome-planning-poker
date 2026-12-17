@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
 
   import LL from '../../i18n/i18n-svelte';
-  import { loadOrgStructure, rememberOrgStructure } from './orgStructure.svelte';
+  import { rememberOrgStructure } from './orgStructure.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -16,28 +16,37 @@
   let { xfetch, notifications, apiPrefix }: Props = $props();
 
   let enabled = $state(true);
+  let treeAdminsOnly = $state(false);
   let loaded = $state(false);
 
   function save() {
-    const value = enabled;
+    const body = { enabled, treeAdminsOnly };
 
-    xfetch(`${apiPrefix}/structure`, { method: 'PUT', body: { enabled: value } })
+    xfetch(`${apiPrefix}/structure`, { method: 'PUT', body })
       .then(() => {
-        rememberOrgStructure(apiPrefix, value);
+        rememberOrgStructure(apiPrefix, body.enabled);
         notifications.success($LL.orgStructureSaveSuccess());
       })
       .catch(() => {
-        enabled = !value;
+        notifications.danger($LL.orgStructureSaveError());
+        load();
+      });
+  }
+
+  function load() {
+    xfetch(`${apiPrefix}/structure`)
+      .then(res => res.json())
+      .then(result => {
+        enabled = result.data.enabled;
+        treeAdminsOnly = result.data.treeAdminsOnly;
+        loaded = true;
+      })
+      .catch(() => {
         notifications.danger($LL.orgStructureSaveError());
       });
   }
 
-  onMount(() => {
-    loadOrgStructure(apiPrefix, xfetch).then(value => {
-      enabled = value;
-      loaded = true;
-    });
-  });
+  onMount(load);
 </script>
 
 <div class="my-8 rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800" data-testid="org-structure-settings">
@@ -48,5 +57,11 @@
       <input type="checkbox" bind:checked={enabled} onchange={save} class="rounded border-indigo-400" />
       {$LL.orgStructureEnable()}
     </label>
+    {#if enabled}
+      <label class="mt-2 flex cursor-pointer items-center gap-2 text-gray-700 dark:text-gray-300">
+        <input type="checkbox" bind:checked={treeAdminsOnly} onchange={save} class="rounded border-indigo-400" />
+        {$LL.orgStructureTreeAdminsOnly()}
+      </label>
+    {/if}
   {/if}
 </div>

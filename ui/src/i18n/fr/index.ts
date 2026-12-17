@@ -5983,6 +5983,14 @@ const fr: Translation = {
   notificationOrgReportingChanged: 'Vos lignes hiérarchiques ont changé',
   notificationOrgReportsUnassigned: 'Un responsable est parti, ses rattachés ne sont plus rattachés',
   orgRoleInUse: 'Ce rôle est utilisé par des lignes hiérarchiques, son type ne peut pas changer.',
+  orgChart: 'Organigramme',
+  orgChartList: 'Liste',
+  orgChartShowMe: 'Me situer',
+  orgChartShowMore: 'Afficher plus',
+  orgChartSecondary: 'Secondaire',
+  orgChartReports: 'Rattachés directs : {count:number}',
+  orgChartNotShown: 'Cette personne ne figure pas dans l’organigramme que vous voyez.',
+  orgStructureTreeAdminsOnly: 'Seuls les administrateurs voient tout l’organigramme',
 };
 
 export default fr;

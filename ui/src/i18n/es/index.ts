@@ -5945,6 +5945,14 @@ const es: Translation = {
   notificationOrgReportingChanged: 'Han cambiado tus líneas jerárquicas',
   notificationOrgReportsUnassigned: 'Un responsable se fue y sus reportes quedaron sin asignar',
   orgRoleInUse: 'Este rol se usa en líneas jerárquicas, así que no se puede cambiar su tipo.',
+  orgChart: 'Organigrama',
+  orgChartList: 'Lista',
+  orgChartShowMe: 'Mostrarme',
+  orgChartShowMore: 'Mostrar más',
+  orgChartSecondary: 'Secundario',
+  orgChartReports: 'Reportes directos: {count:number}',
+  orgChartNotShown: 'Esa persona no está en el organigrama que puedes ver.',
+  orgStructureTreeAdminsOnly: 'Solo los administradores ven el organigrama completo',
 };
 
 export default es;

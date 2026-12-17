@@ -481,6 +481,16 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}/primary", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingPrimary()))))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingEnd()))))
 
+	// org chart
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree/path", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/tree", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/tree/path", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+
 	// people directory
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))

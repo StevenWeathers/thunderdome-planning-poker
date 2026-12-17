@@ -40,12 +40,15 @@
   let unassignedOnly = $state(false);
   let selected = $state<string[]>([]);
   let assigning = $state<string[]>([]);
+  let limited = $state(false);
 
   const linksOf = (userId: string, kind: string) => links.filter(l => l.userId === userId && l.roleKind === kind);
   const below = $derived(countBelow(links));
   const shown = $derived(
     members.filter(
       m =>
+        // where the chart is limited, others' places in it are unknown rather than unassigned
+        (!limited || canManage || links.some(l => l.userId === m.id || l.leadId === m.id)) &&
         m.name.toLowerCase().includes(search.trim().toLowerCase()) &&
         (!unassignedOnly || linksOf(m.id, 'reporting').length === 0),
     ),
@@ -79,6 +82,10 @@
         memberRoles = held;
         roles = all;
       })
+      .catch(() => notifications.danger($LL.orgReportingGetError()));
+
+    get('/structure')
+      .then(settings => (limited = !!settings?.treeAdminsOnly))
       .catch(() => notifications.danger($LL.orgReportingGetError()));
 
     get('/structure-log')

@@ -46,7 +46,7 @@ func TestOrganizationReportingLines(t *testing.T) {
 	}
 	// the links in place as "user>lead", a primary one marked with a star
 	links := func() []string {
-		list, err := orgs.OrganizationReportingList(ctx, org.ID)
+		list, err := orgs.OrganizationReportingList(ctx, org.ID, admin, false)
 		require.NoError(t, err)
 		out := []string{}
 		for _, l := range list {
@@ -59,7 +59,7 @@ func TestOrganizationReportingLines(t *testing.T) {
 		return out
 	}
 	linkID := func(userID, leadID string) string {
-		list, err := orgs.OrganizationReportingList(ctx, org.ID)
+		list, err := orgs.OrganizationReportingList(ctx, org.ID, admin, false)
 		require.NoError(t, err)
 		for _, l := range list {
 			if l.UserID == userID && l.LeadID == leadID {
@@ -129,7 +129,7 @@ func TestOrganizationReportingLines(t *testing.T) {
 		require.NoError(t, orgs.OrganizationRoleDelete(ctx, admin, org.ID, manager, director))
 
 		assert.Equal(t, []string{"admin>bob*", "bob>ann*", "cat>ann*"}, links())
-		list, err := orgs.OrganizationReportingList(ctx, org.ID)
+		list, err := orgs.OrganizationReportingList(ctx, org.ID, admin, false)
 		require.NoError(t, err)
 		assert.Equal(t, "Director", list[0].RoleName)
 	})
@@ -164,11 +164,11 @@ func TestOrganizationReportingLines(t *testing.T) {
 	})
 
 	t.Run("is switched off keeping the data", func(t *testing.T) {
-		require.NoError(t, orgs.OrganizationStructureSet(ctx, admin, org.ID, false))
+		require.NoError(t, orgs.OrganizationStructureSet(ctx, admin, org.ID, thunderdome.OrganizationStructureSettings{}))
 
-		enabled, err := orgs.OrganizationStructureEnabled(ctx, org.ID)
+		settings, err := orgs.OrganizationStructureSettings(ctx, org.ID)
 		require.NoError(t, err)
-		assert.False(t, enabled)
+		assert.False(t, settings.Enabled)
 		assert.Equal(t, []string{"admin>bob*"}, links())
 	})
 }

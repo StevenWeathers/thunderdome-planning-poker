@@ -1411,10 +1411,10 @@ type OrganizationRoleDataSvc interface {
 	OrganizationRoleUpdate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
 	OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string) error
 	OrganizationRoleReorder(ctx context.Context, actorID string, organizationID string, roleIDs []string) error
-	OrganizationStructureEnabled(ctx context.Context, organizationID string) (bool, error)
-	OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, enabled bool) error
+	OrganizationStructureSettings(ctx context.Context, organizationID string) (*thunderdome.OrganizationStructureSettings, error)
+	OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, settings thunderdome.OrganizationStructureSettings) error
 	OrganizationStructureLog(ctx context.Context, organizationID string, viewerID string, admin bool) ([]*thunderdome.OrganizationStructureLogEntry, error)
-	OrganizationReportingList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingLink, error)
+	OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error)
 	OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool) error
 	OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string) error
 	OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string) error
@@ -1639,6 +1639,8 @@ type DirectoryDataSvc interface {
 	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
 	DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error)
 	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error)
+	OrganizationTreeBranch(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, parent string, offset int) (*thunderdome.OrganizationTreeBranch, error)
+	OrganizationTreePath(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, userID string) ([]string, error)
 }
 
 // DigestDataSvc serves the digests of teams

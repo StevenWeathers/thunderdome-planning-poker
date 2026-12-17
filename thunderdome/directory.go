@@ -64,4 +64,6 @@ type DirectoryFilter struct {
 	Skill string
 	// TeamID matches people on this team
 	TeamID string
+	// IDs narrows to these people when any are given
+	IDs []string
 }

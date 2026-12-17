@@ -5903,6 +5903,14 @@ const ru: Translation = {
   notificationOrgReportingChanged: 'Ваши линии подчинения изменились',
   notificationOrgReportsUnassigned: 'Руководитель ушёл, его подчинённые остались без руководителя',
   orgRoleInUse: 'Эта роль используется в линиях подчинения, поэтому её тип изменить нельзя.',
+  orgChart: 'Оргструктура',
+  orgChartList: 'Список',
+  orgChartShowMe: 'Показать меня',
+  orgChartShowMore: 'Показать ещё',
+  orgChartSecondary: 'Дополнительный',
+  orgChartReports: 'Прямых подчинённых: {count:number}',
+  orgChartNotShown: 'Этого человека нет в видимой вам схеме.',
+  orgStructureTreeAdminsOnly: 'Всю схему видят только администраторы',
 };
 
 export default ru;

@@ -5867,6 +5867,14 @@ const en: BaseTranslation = {
   notificationOrgReportingChanged: 'Your reporting lines changed',
   notificationOrgReportsUnassigned: 'A lead left and their reports are unassigned',
   orgRoleInUse: 'This role is used by reporting lines, so its kind can’t change.',
+  orgChart: 'Org Chart',
+  orgChartList: 'List',
+  orgChartShowMe: 'Show me',
+  orgChartShowMore: 'Show more',
+  orgChartSecondary: 'Secondary',
+  orgChartReports: 'Direct reports: {count:number}',
+  orgChartNotShown: 'That person isn’t in the chart you can see.',
+  orgStructureTreeAdminsOnly: 'Only admins can see the whole org chart',
 };
 
 export default en;

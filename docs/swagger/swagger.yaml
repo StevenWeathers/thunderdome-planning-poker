@@ -1899,13 +1899,11 @@ definitions:
     properties:
       enabled:
         type: boolean
+      treeAdminsOnly:
+        description: TreeAdminsOnly is left as it is when not given
+        type: boolean
     required:
     - enabled
-    type: object
-  http.organizationStructureSettings:
-    properties:
-      enabled:
-        type: boolean
     type: object
   http.organizationUserRolesRequestBody:
     properties:
@@ -8124,6 +8122,92 @@ definitions:
       roleName:
         type: string
       userName:
+        type: string
+    type: object
+  thunderdome.OrganizationStructureSettings:
+    properties:
+      enabled:
+        type: boolean
+      treeAdminsOnly:
+        description: |-
+          TreeAdminsOnly limits the org chart to admins: members still see their own leads and direct reports, and
+          department admins their part of it
+        type: boolean
+    type: object
+  thunderdome.OrganizationTreeBranch:
+    properties:
+      nodes:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationTreeNode'
+        type: array
+      total:
+        type: integer
+      unassignedTotal:
+        description: UnassignedTotal is how many people have no reporting link, given
+          with the top of the chart
+        type: integer
+    type: object
+  thunderdome.OrganizationTreeLead:
+    properties:
+      id:
+        type: string
+      isPrimary:
+        type: boolean
+      name:
+        type: string
+      roleKind:
+        description: RoleKind is reporting or support
+        type: string
+      roleName:
+        type: string
+    type: object
+  thunderdome.OrganizationTreeNode:
+    properties:
+      askMeAbout:
+        type: string
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      leads:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationTreeLead'
+        type: array
+      name:
+        type: string
+      orgRole:
+        description: OrgRole is the person's primary organization role, which they
+          can't hide
+        type: string
+      pictureUrl:
+        type: string
+      reportCount:
+        description: ReportCount is how many people under them in the chart can be
+          opened
+        type: integer
+      roles:
+        description: Roles are the names of the person's org roles, the primary one
+          first
+        items:
+          type: string
+        type: array
+      secondary:
+        description: Secondary marks someone listed under a lead who isn't their primary
+          one
+        type: boolean
+      skills:
+        items:
+          type: string
+        type: array
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      timezone:
+        type: string
+      title:
         type: string
     type: object
   thunderdome.OrganizationUserInvite:
@@ -17945,6 +18029,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Directory Skills
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/tree:
+    get:
+      description: |-
+        get a page of one branch of the org chart: its top, the people without a reporting link, or the
+        reports of a person. Departments and teams show their own people and the line above them.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: a person's ID, or unassigned, the top of the chart when empty
+        in: query
+        name: parent
+        type: string
+      - description: how many people of the branch to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationTreeBranch'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Branch
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/tree/path:
+    get:
+      description: get the IDs from the top of the org chart down to a person, empty
+        when they aren't in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the person to find
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Path
       tags:
       - organization
   /organizations/{orgId}/departments/{departmentId}/holidays:
@@ -36231,6 +36409,100 @@ paths:
       summary: Get Directory Skills
       tags:
       - organization
+  /organizations/{orgId}/directory/tree:
+    get:
+      description: |-
+        get a page of one branch of the org chart: its top, the people without a reporting link, or the
+        reports of a person. Departments and teams show their own people and the line above them.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: a person's ID, or unassigned, the top of the chart when empty
+        in: query
+        name: parent
+        type: string
+      - description: how many people of the branch to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationTreeBranch'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Branch
+      tags:
+      - organization
+  /organizations/{orgId}/directory/tree/path:
+    get:
+      description: get the IDs from the top of the org chart down to a person, empty
+        when they aren't in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the person to find
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Path
+      tags:
+      - organization
   /organizations/{orgId}/estimation-scales:
     get:
       description: get list of estimation scales for a specific organization
@@ -41585,7 +41857,7 @@ paths:
             - $ref: '#/definitions/http.standardJsonResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/http.organizationStructureSettings'
+                  $ref: '#/definitions/thunderdome.OrganizationStructureSettings'
               type: object
         "400":
           description: Bad Request
@@ -41625,7 +41897,7 @@ paths:
             - $ref: '#/definitions/http.standardJsonResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/http.organizationStructureSettings'
+                  $ref: '#/definitions/thunderdome.OrganizationStructureSettings'
               type: object
         "400":
           description: Bad Request
@@ -42250,6 +42522,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Directory Skills
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/tree:
+    get:
+      description: |-
+        get a page of one branch of the org chart: its top, the people without a reporting link, or the
+        reports of a person. Departments and teams show their own people and the line above them.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: a person's ID, or unassigned, the top of the chart when empty
+        in: query
+        name: parent
+        type: string
+      - description: how many people of the branch to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationTreeBranch'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Branch
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/tree/path:
+    get:
+      description: get the IDs from the top of the org chart down to a person, empty
+        when they aren't in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the person to find
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Path
       tags:
       - organization
   /organizations/{orgId}/teams/{teamId}/holidays:

@@ -1379,6 +1379,19 @@ they report to and which of that person's org roles applies. Lines can cross dep
 Ended lines are kept as history. In the organization's **Settings**, admins can switch **Org Structure** off, which
 hides roles and reporting lines and keeps what was recorded.
 
+#### Org Chart
+
+![Org chart](img/org-chart.png)
+
+In an organization's, department's or team's **Directory**, choose **Org Chart** to see the reporting lines as a tree.
+Open a person to see who reports to them, search for someone to jump to them, or choose **Show me**. Each person shows
+their roles, who they report to and who supports them. Secondary lines are marked, and people without any reporting
+line are listed under **Unassigned**. Department and team charts show their own people and the line above them.
+
+Everyone in the organization can see the chart. Admins can limit it in **Settings** under **Org Structure**: members
+then see their own leads and direct reports, and department admins their departments' people and the line above them.
+The limit applies to the **Reporting Lines** page too.
+
 #### Create Department
 
 - Name
@@ -1707,7 +1720,7 @@ a department's lists those of its teams and the department itself, and an organi
 Each person has a card with their name, their teams in that scope, and whatever else they chose to share:
 
 - Role or title, taken from the [title set for them](#add-user) in the team, department or organization
-- Their primary [org role](#org-roles), which is always shown
+- Their primary [org role](#org-roles), when no title is shown. Org roles can't be hidden
 - Skills and areas of expertise
 - Time zone, with the current time there
 - An "Ask me about" line

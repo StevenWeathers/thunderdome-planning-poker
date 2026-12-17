@@ -5843,6 +5843,14 @@ const fa: Translation = {
   notificationOrgReportingChanged: 'خطوط گزارش‌دهی شما تغییر کرد',
   notificationOrgReportsUnassigned: 'سرپرستی رفت و زیرمجموعه‌هایش بدون سرپرست ماندند',
   orgRoleInUse: 'این نقش در خطوط گزارش‌دهی استفاده شده است، پس نوع آن قابل تغییر نیست.',
+  orgChart: 'نمودار سازمانی',
+  orgChartList: 'فهرست',
+  orgChartShowMe: 'نمایش من',
+  orgChartShowMore: 'نمایش بیشتر',
+  orgChartSecondary: 'فرعی',
+  orgChartReports: 'زیرمجموعه مستقیم: {count:number}',
+  orgChartNotShown: 'این فرد در نموداری که می‌بینید نیست.',
+  orgStructureTreeAdminsOnly: 'فقط مدیران کل نمودار سازمانی را ببینند',
 };
 
 export default fa;
