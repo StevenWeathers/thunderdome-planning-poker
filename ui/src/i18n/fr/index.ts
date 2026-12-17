@@ -5991,6 +5991,36 @@ const fr: Translation = {
   orgChartReports: 'Rattachés directs : {count:number}',
   orgChartNotShown: 'Cette personne ne figure pas dans l’organigramme que vous voyez.',
   orgStructureTreeAdminsOnly: 'Seuls les administrateurs voient tout l’organigramme',
+  orgImportButton: 'Importer un CSV',
+  orgExportButton: 'Exporter en CSV',
+  orgImportTitle: 'Importer les rôles et les lignes hiérarchiques',
+  orgImportHelp:
+    'Une ligne par responsable d’une personne, avec les colonnes Email, Roles (séparés par des points-virgules), Lead email, Lead role et Primary. L’import ajoute et modifie, il ne supprime rien.',
+  orgImportDownload: 'Télécharger les lignes actuelles comme point de départ',
+  orgImportFile: 'Fichier CSV',
+  orgImportSummary:
+    'Rôles modifiés pour : {roles:number}. Lignes ajoutées : {links:number}. Responsables principaux modifiés : {primary:number}.',
+  orgImportErrors: 'Rien ne sera enregistré tant que ceci n’est pas corrigé : {count:number}',
+  orgImportRow: 'Ligne {row:number} :',
+  orgImportNothing: 'Le fichier ne change rien.',
+  orgImportSuccess: 'Lignes hiérarchiques importées.',
+  orgImportInvalidFile: 'Le fichier n’a pas pu être lu. Il faut une ligne d’en-tête avec une colonne Email.',
+  orgImportTooLarge: 'Le fichier est trop volumineux. Importez au plus 2000 lignes à la fois.',
+  orgImportUnknownPerson: 'N’est pas membre de l’organisation',
+  orgImportUnknownRole: 'Aucun rôle de ce nom',
+  orgImportLeadWithoutRole: 'Le responsable n’a pas ce rôle',
+  orgImportMissingLead: 'L’e-mail du responsable manque',
+  orgImportMissingLeadRole: 'Le rôle du responsable manque',
+  orgImportSelf: 'Une personne ne peut pas être son propre responsable',
+  orgImportSecondPrimary: 'Un second responsable principal pour la même personne',
+  orgSuggestionsButton: 'Suggérer depuis les équipes',
+  orgSuggestionsTitle: 'Suggestions des administrateurs d’équipe',
+  orgSuggestionsHelp:
+    'Personnes sans responsable principal, sous les administrateurs de leurs équipes. Rien ne change tant que vous n’acceptez pas.',
+  orgSuggestionsNone: 'Il n’y a rien à suggérer.',
+  orgSuggestionsAccept: 'Accepter',
+  orgSuggestionsGivesRole: 'Accepter lui attribue aussi ce rôle.',
+  orgImportConfirm: 'Importer',
 };
 
 export default fr;

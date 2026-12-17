@@ -5934,6 +5934,36 @@ const pt: Translation = {
   orgChartReports: 'Subordinados diretos: {count:number}',
   orgChartNotShown: 'Essa pessoa não está no organograma que você pode ver.',
   orgStructureTreeAdminsOnly: 'Somente administradores veem o organograma completo',
+  orgImportButton: 'Importar CSV',
+  orgExportButton: 'Exportar CSV',
+  orgImportTitle: 'Importar funções e linhas de reporte',
+  orgImportHelp:
+    'Uma linha para cada líder de uma pessoa, com as colunas Email, Roles (separadas por ponto e vírgula), Lead email, Lead role e Primary. A importação acrescenta e altera, não remove nada.',
+  orgImportDownload: 'Baixar as linhas atuais como ponto de partida',
+  orgImportFile: 'Arquivo CSV',
+  orgImportSummary:
+    'Funções alteradas para: {roles:number}. Linhas adicionadas: {links:number}. Líderes principais alterados: {primary:number}.',
+  orgImportErrors: 'Nada será salvo até que isto seja corrigido: {count:number}',
+  orgImportRow: 'Linha {row:number}:',
+  orgImportNothing: 'O arquivo não altera nada.',
+  orgImportSuccess: 'Linhas de reporte importadas.',
+  orgImportInvalidFile: 'Não foi possível ler o arquivo. Ele precisa de uma linha de cabeçalho com a coluna Email.',
+  orgImportTooLarge: 'O arquivo é grande demais. Importe até 2000 linhas por vez.',
+  orgImportUnknownPerson: 'Não é membro da organização',
+  orgImportUnknownRole: 'Nenhuma função com esse nome',
+  orgImportLeadWithoutRole: 'O líder não tem essa função',
+  orgImportMissingLead: 'Falta o e-mail do líder',
+  orgImportMissingLeadRole: 'Falta a função do líder',
+  orgImportSelf: 'Uma pessoa não pode ser seu próprio líder',
+  orgImportSecondPrimary: 'Um segundo líder principal para a mesma pessoa',
+  orgSuggestionsButton: 'Sugerir a partir das equipes',
+  orgSuggestionsTitle: 'Sugestões dos administradores de equipe',
+  orgSuggestionsHelp:
+    'Pessoas sem líder principal, listadas sob os administradores das suas equipes. Nada muda até você aceitar.',
+  orgSuggestionsNone: 'Não há nada para sugerir.',
+  orgSuggestionsAccept: 'Aceitar',
+  orgSuggestionsGivesRole: 'Aceitar também atribui esta função.',
+  orgImportConfirm: 'Importar',
 };
 
 export default pt;

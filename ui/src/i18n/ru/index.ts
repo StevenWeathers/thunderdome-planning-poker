@@ -5911,6 +5911,36 @@ const ru: Translation = {
   orgChartReports: 'Прямых подчинённых: {count:number}',
   orgChartNotShown: 'Этого человека нет в видимой вам схеме.',
   orgStructureTreeAdminsOnly: 'Всю схему видят только администраторы',
+  orgImportButton: 'Импорт CSV',
+  orgExportButton: 'Экспорт CSV',
+  orgImportTitle: 'Импорт ролей и линий подчинения',
+  orgImportHelp:
+    'Одна строка на каждого руководителя человека, столбцы Email, Roles (через точку с запятой), Lead email, Lead role и Primary. Импорт добавляет и изменяет, но ничего не удаляет.',
+  orgImportDownload: 'Скачать текущие линии для начала',
+  orgImportFile: 'Файл CSV',
+  orgImportSummary:
+    'Роли изменены у: {roles:number}. Добавлено линий: {links:number}. Изменено основных руководителей: {primary:number}.',
+  orgImportErrors: 'Ничего не сохранится, пока это не исправлено: {count:number}',
+  orgImportRow: 'Строка {row:number}:',
+  orgImportNothing: 'Файл ничего не меняет.',
+  orgImportSuccess: 'Линии подчинения импортированы.',
+  orgImportInvalidFile: 'Не удалось прочитать файл. Нужна строка заголовков со столбцом Email.',
+  orgImportTooLarge: 'Файл слишком большой. Импортируйте не более 2000 строк за раз.',
+  orgImportUnknownPerson: 'Не является участником организации',
+  orgImportUnknownRole: 'Нет роли с таким названием',
+  orgImportLeadWithoutRole: 'У руководителя нет этой роли',
+  orgImportMissingLead: 'Не указан email руководителя',
+  orgImportMissingLeadRole: 'Не указана роль руководителя',
+  orgImportSelf: 'Человек не может быть своим руководителем',
+  orgImportSecondPrimary: 'Второй основной руководитель для того же человека',
+  orgSuggestionsButton: 'Предложить из команд',
+  orgSuggestionsTitle: 'Предложения от администраторов команд',
+  orgSuggestionsHelp:
+    'Люди без основного руководителя под администраторами их команд. Ничего не изменится, пока вы не примете.',
+  orgSuggestionsNone: 'Предлагать нечего.',
+  orgSuggestionsAccept: 'Принять',
+  orgSuggestionsGivesRole: 'При принятии эта роль также будет назначена.',
+  orgImportConfirm: 'Импортировать',
 };
 
 export default ru;

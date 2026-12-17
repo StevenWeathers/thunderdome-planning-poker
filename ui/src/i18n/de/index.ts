@@ -5994,6 +5994,36 @@ const de: Translation = {
   orgChartReports: 'Direkt unterstellt: {count:number}',
   orgChartNotShown: 'Diese Person ist nicht in dem für dich sichtbaren Organigramm.',
   orgStructureTreeAdminsOnly: 'Nur Admins sehen das ganze Organigramm',
+  orgImportButton: 'CSV importieren',
+  orgExportButton: 'CSV exportieren',
+  orgImportTitle: 'Rollen und Berichtslinien importieren',
+  orgImportHelp:
+    'Eine Zeile je Leitung einer Person, mit den Spalten Email, Roles (durch Semikolons getrennt), Lead email, Lead role und Primary. Der Import ergänzt und ändert, er entfernt nichts.',
+  orgImportDownload: 'Aktuelle Linien als Ausgangspunkt herunterladen',
+  orgImportFile: 'CSV-Datei',
+  orgImportSummary:
+    'Rollen geändert bei: {roles:number}. Linien hinzugefügt: {links:number}. Primäre Leitungen geändert: {primary:number}.',
+  orgImportErrors: 'Nichts wird gespeichert, bis diese behoben sind: {count:number}',
+  orgImportRow: 'Zeile {row:number}:',
+  orgImportNothing: 'Die Datei ändert nichts.',
+  orgImportSuccess: 'Berichtslinien importiert.',
+  orgImportInvalidFile: 'Die Datei konnte nicht gelesen werden. Sie braucht eine Kopfzeile mit der Spalte Email.',
+  orgImportTooLarge: 'Die Datei ist zu groß. Importiere höchstens 2000 Zeilen auf einmal.',
+  orgImportUnknownPerson: 'Kein Mitglied der Organisation',
+  orgImportUnknownRole: 'Keine Rolle mit diesem Namen',
+  orgImportLeadWithoutRole: 'Die Leitung hat diese Rolle nicht',
+  orgImportMissingLead: 'E-Mail der Leitung fehlt',
+  orgImportMissingLeadRole: 'Rolle der Leitung fehlt',
+  orgImportSelf: 'Eine Person kann sich nicht selbst leiten',
+  orgImportSecondPrimary: 'Eine zweite primäre Leitung für dieselbe Person',
+  orgSuggestionsButton: 'Aus Teams vorschlagen',
+  orgSuggestionsTitle: 'Vorschläge von Team-Admins',
+  orgSuggestionsHelp:
+    'Personen ohne primäre Leitung, aufgeführt unter den Admins ihrer Teams. Nichts ändert sich, bis du annimmst.',
+  orgSuggestionsNone: 'Es gibt nichts vorzuschlagen.',
+  orgSuggestionsAccept: 'Annehmen',
+  orgSuggestionsGivesRole: 'Beim Annehmen wird auch diese Rolle vergeben.',
+  orgImportConfirm: 'Importieren',
 };
 
 export default de;

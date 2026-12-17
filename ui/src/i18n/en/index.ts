@@ -5875,6 +5875,36 @@ const en: BaseTranslation = {
   orgChartReports: 'Direct reports: {count:number}',
   orgChartNotShown: 'That person isn’t in the chart you can see.',
   orgStructureTreeAdminsOnly: 'Only admins can see the whole org chart',
+  orgImportButton: 'Import CSV',
+  orgExportButton: 'Export CSV',
+  orgImportTitle: 'Import roles and reporting lines',
+  orgImportHelp:
+    'One row for each lead a person has, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary. Importing adds and changes, it removes nothing.',
+  orgImportDownload: 'Download the current lines to start from',
+  orgImportFile: 'CSV file',
+  orgImportSummary:
+    'Roles changed for: {roles:number}. Lines added: {links:number}. Primary leads changed: {primary:number}.',
+  orgImportErrors: 'Nothing will be saved until these are fixed: {count:number}',
+  orgImportRow: 'Row {row:number}:',
+  orgImportNothing: 'The file changes nothing.',
+  orgImportSuccess: 'Reporting lines imported.',
+  orgImportInvalidFile: 'The file couldn’t be read. It needs a header row with an Email column.',
+  orgImportTooLarge: 'The file is too large. Import up to 2000 rows at a time.',
+  orgImportUnknownPerson: 'Not a member of the organization',
+  orgImportUnknownRole: 'No role by that name',
+  orgImportLeadWithoutRole: 'The lead doesn’t hold that role',
+  orgImportMissingLead: 'Lead email is missing',
+  orgImportMissingLeadRole: 'Lead role is missing',
+  orgImportSelf: 'A person can’t be their own lead',
+  orgImportSecondPrimary: 'A second primary lead for the same person',
+  orgSuggestionsButton: 'Suggest from teams',
+  orgSuggestionsTitle: 'Suggestions from team admins',
+  orgSuggestionsHelp:
+    'People without a primary lead, listed under the admins of their teams. Nothing changes until you accept.',
+  orgSuggestionsNone: 'There is nothing to suggest.',
+  orgSuggestionsAccept: 'Accept',
+  orgSuggestionsGivesRole: 'Accepting also gives them this role.',
+  orgImportConfirm: 'Import',
 };
 
 export default en;

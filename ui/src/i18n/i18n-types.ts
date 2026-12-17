@@ -23104,6 +23104,119 @@ type RootTranslation = {
 	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​t​h​e​ ​w​h​o​l​e​ ​o​r​g​ ​c​h​a​r​t
 	 */
 	orgStructureTreeAdminsOnly: string
+	/**
+	 * I​m​p​o​r​t​ ​C​S​V
+	 */
+	orgImportButton: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	orgExportButton: string
+	/**
+	 * I​m​p​o​r​t​ ​r​o​l​e​s​ ​a​n​d​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s
+	 */
+	orgImportTitle: string
+	/**
+	 * O​n​e​ ​r​o​w​ ​f​o​r​ ​e​a​c​h​ ​l​e​a​d​ ​a​ ​p​e​r​s​o​n​ ​h​a​s​,​ ​w​i​t​h​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​E​m​a​i​l​,​ ​R​o​l​e​s​ ​(​s​e​p​a​r​a​t​e​d​ ​b​y​ ​s​e​m​i​c​o​l​o​n​s​)​,​ ​L​e​a​d​ ​e​m​a​i​l​,​ ​L​e​a​d​ ​r​o​l​e​ ​a​n​d​ ​P​r​i​m​a​r​y​.​ ​I​m​p​o​r​t​i​n​g​ ​a​d​d​s​ ​a​n​d​ ​c​h​a​n​g​e​s​,​ ​i​t​ ​r​e​m​o​v​e​s​ ​n​o​t​h​i​n​g​.
+	 */
+	orgImportHelp: string
+	/**
+	 * D​o​w​n​l​o​a​d​ ​t​h​e​ ​c​u​r​r​e​n​t​ ​l​i​n​e​s​ ​t​o​ ​s​t​a​r​t​ ​f​r​o​m
+	 */
+	orgImportDownload: string
+	/**
+	 * C​S​V​ ​f​i​l​e
+	 */
+	orgImportFile: string
+	/**
+	 * R​o​l​e​s​ ​c​h​a​n​g​e​d​ ​f​o​r​:​ ​{​r​o​l​e​s​}​.​ ​L​i​n​e​s​ ​a​d​d​e​d​:​ ​{​l​i​n​k​s​}​.​ ​P​r​i​m​a​r​y​ ​l​e​a​d​s​ ​c​h​a​n​g​e​d​:​ ​{​p​r​i​m​a​r​y​}​.
+	 * @param {number} links
+	 * @param {number} primary
+	 * @param {number} roles
+	 */
+	orgImportSummary: RequiredParams<'links' | 'primary' | 'roles'>
+	/**
+	 * N​o​t​h​i​n​g​ ​w​i​l​l​ ​b​e​ ​s​a​v​e​d​ ​u​n​t​i​l​ ​t​h​e​s​e​ ​a​r​e​ ​f​i​x​e​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	orgImportErrors: RequiredParams<'count'>
+	/**
+	 * R​o​w​ ​{​r​o​w​}​:
+	 * @param {number} row
+	 */
+	orgImportRow: RequiredParams<'row'>
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​h​a​n​g​e​s​ ​n​o​t​h​i​n​g​.
+	 */
+	orgImportNothing: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​i​m​p​o​r​t​e​d​.
+	 */
+	orgImportSuccess: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​n​’​t​ ​b​e​ ​r​e​a​d​.​ ​I​t​ ​n​e​e​d​s​ ​a​ ​h​e​a​d​e​r​ ​r​o​w​ ​w​i​t​h​ ​a​n​ ​E​m​a​i​l​ ​c​o​l​u​m​n​.
+	 */
+	orgImportInvalidFile: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​.​ ​I​m​p​o​r​t​ ​u​p​ ​t​o​ ​2​0​0​0​ ​r​o​w​s​ ​a​t​ ​a​ ​t​i​m​e​.
+	 */
+	orgImportTooLarge: string
+	/**
+	 * N​o​t​ ​a​ ​m​e​m​b​e​r​ ​o​f​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	orgImportUnknownPerson: string
+	/**
+	 * N​o​ ​r​o​l​e​ ​b​y​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	orgImportUnknownRole: string
+	/**
+	 * T​h​e​ ​l​e​a​d​ ​d​o​e​s​n​’​t​ ​h​o​l​d​ ​t​h​a​t​ ​r​o​l​e
+	 */
+	orgImportLeadWithoutRole: string
+	/**
+	 * L​e​a​d​ ​e​m​a​i​l​ ​i​s​ ​m​i​s​s​i​n​g
+	 */
+	orgImportMissingLead: string
+	/**
+	 * L​e​a​d​ ​r​o​l​e​ ​i​s​ ​m​i​s​s​i​n​g
+	 */
+	orgImportMissingLeadRole: string
+	/**
+	 * A​ ​p​e​r​s​o​n​ ​c​a​n​’​t​ ​b​e​ ​t​h​e​i​r​ ​o​w​n​ ​l​e​a​d
+	 */
+	orgImportSelf: string
+	/**
+	 * A​ ​s​e​c​o​n​d​ ​p​r​i​m​a​r​y​ ​l​e​a​d​ ​f​o​r​ ​t​h​e​ ​s​a​m​e​ ​p​e​r​s​o​n
+	 */
+	orgImportSecondPrimary: string
+	/**
+	 * S​u​g​g​e​s​t​ ​f​r​o​m​ ​t​e​a​m​s
+	 */
+	orgSuggestionsButton: string
+	/**
+	 * S​u​g​g​e​s​t​i​o​n​s​ ​f​r​o​m​ ​t​e​a​m​ ​a​d​m​i​n​s
+	 */
+	orgSuggestionsTitle: string
+	/**
+	 * P​e​o​p​l​e​ ​w​i​t​h​o​u​t​ ​a​ ​p​r​i​m​a​r​y​ ​l​e​a​d​,​ ​l​i​s​t​e​d​ ​u​n​d​e​r​ ​t​h​e​ ​a​d​m​i​n​s​ ​o​f​ ​t​h​e​i​r​ ​t​e​a​m​s​.​ ​N​o​t​h​i​n​g​ ​c​h​a​n​g​e​s​ ​u​n​t​i​l​ ​y​o​u​ ​a​c​c​e​p​t​.
+	 */
+	orgSuggestionsHelp: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​t​h​i​n​g​ ​t​o​ ​s​u​g​g​e​s​t​.
+	 */
+	orgSuggestionsNone: string
+	/**
+	 * A​c​c​e​p​t
+	 */
+	orgSuggestionsAccept: string
+	/**
+	 * A​c​c​e​p​t​i​n​g​ ​a​l​s​o​ ​g​i​v​e​s​ ​t​h​e​m​ ​t​h​i​s​ ​r​o​l​e​.
+	 */
+	orgSuggestionsGivesRole: string
+	/**
+	 * I​m​p​o​r​t
+	 */
+	orgImportConfirm: string
 }
 
 export type TranslationFunctions = {
@@ -45457,6 +45570,114 @@ export type TranslationFunctions = {
 	 * Only admins can see the whole org chart
 	 */
 	orgStructureTreeAdminsOnly: () => LocalizedString
+	/**
+	 * Import CSV
+	 */
+	orgImportButton: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	orgExportButton: () => LocalizedString
+	/**
+	 * Import roles and reporting lines
+	 */
+	orgImportTitle: () => LocalizedString
+	/**
+	 * One row for each lead a person has, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary. Importing adds and changes, it removes nothing.
+	 */
+	orgImportHelp: () => LocalizedString
+	/**
+	 * Download the current lines to start from
+	 */
+	orgImportDownload: () => LocalizedString
+	/**
+	 * CSV file
+	 */
+	orgImportFile: () => LocalizedString
+	/**
+	 * Roles changed for: {roles}. Lines added: {links}. Primary leads changed: {primary}.
+	 */
+	orgImportSummary: (arg: { links: number, primary: number, roles: number }) => LocalizedString
+	/**
+	 * Nothing will be saved until these are fixed: {count}
+	 */
+	orgImportErrors: (arg: { count: number }) => LocalizedString
+	/**
+	 * Row {row}:
+	 */
+	orgImportRow: (arg: { row: number }) => LocalizedString
+	/**
+	 * The file changes nothing.
+	 */
+	orgImportNothing: () => LocalizedString
+	/**
+	 * Reporting lines imported.
+	 */
+	orgImportSuccess: () => LocalizedString
+	/**
+	 * The file couldn’t be read. It needs a header row with an Email column.
+	 */
+	orgImportInvalidFile: () => LocalizedString
+	/**
+	 * The file is too large. Import up to 2000 rows at a time.
+	 */
+	orgImportTooLarge: () => LocalizedString
+	/**
+	 * Not a member of the organization
+	 */
+	orgImportUnknownPerson: () => LocalizedString
+	/**
+	 * No role by that name
+	 */
+	orgImportUnknownRole: () => LocalizedString
+	/**
+	 * The lead doesn’t hold that role
+	 */
+	orgImportLeadWithoutRole: () => LocalizedString
+	/**
+	 * Lead email is missing
+	 */
+	orgImportMissingLead: () => LocalizedString
+	/**
+	 * Lead role is missing
+	 */
+	orgImportMissingLeadRole: () => LocalizedString
+	/**
+	 * A person can’t be their own lead
+	 */
+	orgImportSelf: () => LocalizedString
+	/**
+	 * A second primary lead for the same person
+	 */
+	orgImportSecondPrimary: () => LocalizedString
+	/**
+	 * Suggest from teams
+	 */
+	orgSuggestionsButton: () => LocalizedString
+	/**
+	 * Suggestions from team admins
+	 */
+	orgSuggestionsTitle: () => LocalizedString
+	/**
+	 * People without a primary lead, listed under the admins of their teams. Nothing changes until you accept.
+	 */
+	orgSuggestionsHelp: () => LocalizedString
+	/**
+	 * There is nothing to suggest.
+	 */
+	orgSuggestionsNone: () => LocalizedString
+	/**
+	 * Accept
+	 */
+	orgSuggestionsAccept: () => LocalizedString
+	/**
+	 * Accepting also gives them this role.
+	 */
+	orgSuggestionsGivesRole: () => LocalizedString
+	/**
+	 * Import
+	 */
+	orgImportConfirm: () => LocalizedString
 }
 
 export type Formatters = {}
