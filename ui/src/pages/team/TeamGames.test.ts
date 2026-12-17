@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TeamGames from './TeamGames.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 
 function setup(kind: 'battles' | 'retros' | 'storyboards', organizationId?: string, departmentId?: string) {
   const xfetch = vi.fn((url: string) => {
@@ -63,5 +64,16 @@ describe('TeamGames', () => {
 
     await expect.element(page.getByText('Sprint review')).toBeVisible();
     expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/departments/d1/teams/t1/storyboards?limit=12&offset=0');
+  });
+
+  it('is listed in the team navigation and marked as the current page', async () => {
+    const retroEnabled = AppConfig.FeatureRetro;
+    AppConfig.FeatureRetro = true;
+    setup('retros');
+
+    const link = page.getByRole('link', { name: 'Retros' });
+    await expect.element(link).toHaveAttribute('href', '/team/t1/retros');
+    await expect.element(link).toHaveClass(/bg-indigo-500/);
+    AppConfig.FeatureRetro = retroEnabled;
   });
 });

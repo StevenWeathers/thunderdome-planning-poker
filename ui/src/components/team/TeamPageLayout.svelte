@@ -20,6 +20,9 @@
     Handshake,
     UserPlus,
     Settings,
+    Dices,
+    Repeat,
+    Kanban,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -38,6 +41,9 @@
 
   // the feature each page belongs to, where it is one that can be hidden
   const pageFeatures: Record<string, ScopeFeature> = {
+    games: 'poker',
+    retros: 'retro',
+    storyboards: 'storyboard',
     directory: 'directory',
     agreement: 'workingAgreement',
     projects: 'projects',
@@ -108,6 +114,27 @@
             path: `${routePrefix}/onboarding`,
             icon: UserPlus,
             enabled: true,
+          },
+          {
+            name: 'Games',
+            label: $LL.battles(),
+            path: `${routePrefix}/games`,
+            icon: Dices,
+            enabled: visible('poker'),
+          },
+          {
+            name: 'Retros',
+            label: $LL.retros(),
+            path: `${routePrefix}/retros`,
+            icon: Repeat,
+            enabled: visible('retro'),
+          },
+          {
+            name: 'Storyboards',
+            label: $LL.storyboards(),
+            path: `${routePrefix}/storyboards`,
+            icon: Kanban,
+            enabled: visible('storyboard'),
           },
           {
             name: 'Projects',
