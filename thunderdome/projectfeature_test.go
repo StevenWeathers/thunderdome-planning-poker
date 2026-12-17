@@ -18,6 +18,11 @@ func TestProjectFeaturesNormalize(t *testing.T) {
 			want: []string{"board", "retros"}},
 		{name: "no backlog means no sprints", disabled: []string{"backlog"}, want: []string{"backlog", "sprints"}},
 		{name: "sprints can go on their own", disabled: []string{"sprints"}, want: []string{"sprints"}},
+		{name: "no reports means no traceability or incidents", disabled: []string{"reports"},
+			want: []string{"reports", "traceability", "incidents"}},
+		{name: "the newer features go on their own", disabled: []string{"dependencies", "feedback", "services"},
+			want: []string{"services", "feedback", "dependencies"}},
+		{name: "traceability can go without reports", disabled: []string{"traceability"}, want: []string{"traceability"}},
 		{name: "unknown feature", disabled: []string{"items"}, err: ErrProjectFeatureInvalid},
 		{name: "nothing said", err: ErrProjectFeatureInvalid},
 	}

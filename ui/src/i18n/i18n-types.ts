@@ -13536,6 +13536,10 @@ type RootTranslation = {
 	 */
 	projectFeaturesSprintsHint: string
 	/**
+	 * T​r​a​c​e​a​b​i​l​i​t​y​ ​a​n​d​ ​I​n​c​i​d​e​n​t​s​ ​a​r​e​ ​p​a​r​t​ ​o​f​ ​t​h​e​ ​r​e​p​o​r​t​s​,​ ​s​o​ ​n​e​e​d​ ​t​h​e​m​ ​o​n​.
+	 */
+	projectFeaturesReportsHint: string
+	/**
 	 * F​e​a​t​u​r​e​s​ ​s​a​v​e​d​.
 	 */
 	projectFeaturesSaved: string
@@ -35490,6 +35494,10 @@ export type TranslationFunctions = {
 	 * Sprints are planned from the backlog, so need it on.
 	 */
 	projectFeaturesSprintsHint: () => LocalizedString
+	/**
+	 * Traceability and Incidents are part of the reports, so need them on.
+	 */
+	projectFeaturesReportsHint: () => LocalizedString
 	/**
 	 * Features saved.
 	 */

@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import ProjectPageLayout from './ProjectPageLayout.svelte';
+import { AppConfig } from '../../config';
 
 vi.mock('./projectLive', () => ({ watchProject: () => () => {} }));
 
@@ -51,6 +52,34 @@ describe('ProjectPageLayout', () => {
     expect(link('releases')).toBeNull();
     expect(link('timesheet')).toBeNull();
     expect(link('items')).not.toBeNull();
+  });
+
+  it('turns off traceability, incidents, services, feedback and dependencies on their own', async () => {
+    Object.assign(AppConfig, { FeatureFeedbackPortal: true });
+    render(ProjectPageLayout, {
+      projectId: 'p1',
+      activePage: 'incidents',
+      canManage: true,
+      disabledFeatures: ['incidents', 'services', 'feedback', 'dependencies'],
+      children,
+    } as any);
+
+    await expect.element(page.getByTestId('feature-off')).toBeVisible();
+    for (const path of ['incidents', 'services', 'feedback', 'dependencies']) {
+      expect(link(path)).toBeNull();
+    }
+    expect(link('traceability')).not.toBeNull();
+    expect(link('reports')).not.toBeNull();
+  });
+
+  it('takes traceability and incidents with the reports', async () => {
+    render(ProjectPageLayout, { projectId: 'p1', disabledFeatures: ['reports'], children } as any);
+
+    await expect.element(page.getByText('The page')).toBeVisible();
+    for (const path of ['reports', 'traceability', 'incidents']) {
+      expect(link(path)).toBeNull();
+    }
+    expect(link('services')).not.toBeNull();
   });
 
   it("goes by the page's feature when it isn't its menu entry's", async () => {

@@ -3427,6 +3427,7 @@ const de: Translation = {
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Zeiterfassung',
   projectFeaturesSprintsHint: 'Sprints werden aus dem Backlog geplant und benötigen es daher.',
+  projectFeaturesReportsHint: 'Rückverfolgbarkeit und Vorfälle gehören zu den Berichten und benötigen sie daher.',
   projectFeaturesSaved: 'Funktionen gespeichert.',
   projectFeaturesSaveError: 'Die Funktionen konnten nicht gespeichert werden.',
   projectFeatureOff: 'Diese Funktion ist für dieses Projekt ausgeschaltet.',

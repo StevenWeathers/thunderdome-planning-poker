@@ -5,6 +5,7 @@
   import ItemBadge from './ItemBadge.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import { useProjectFeatures } from '../project/projectFeatures';
   import { apiErrorCode } from './itemLookups';
   import { itemRelations, itemRelationName, offeredRelations } from './itemRelations';
   import { appRoutes } from '../../config';
@@ -42,6 +43,7 @@
     onChange = () => {},
   }: Props = $props();
 
+  const featureOn = useProjectFeatures();
   let links = $state<ItemRelation[]>([]);
   let loaded = $state(false);
   let adding = $state(false);
@@ -122,7 +124,7 @@
       <h2 id="item-links" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
         {$LL.workItemLinks()}
       </h2>
-      {#if links.some(link => link.relation === 'blocks' || link.relation === 'blockedBy')}
+      {#if featureOn('dependencies') && links.some(link => link.relation === 'blocks' || link.relation === 'blockedBy')}
         <a
           class="text-sm text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-300"
           href="{appRoutes.projects}/{projectId}/dependencies?scope=item&itemId={itemId}"

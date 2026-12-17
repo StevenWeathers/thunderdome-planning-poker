@@ -3387,6 +3387,7 @@ const ru: Translation = {
   projectFeatureSprints: 'Спринты',
   projectFeatureTimeTracking: 'Учёт времени',
   projectFeaturesSprintsHint: 'Спринты планируются из бэклога, поэтому он должен быть включён.',
+  projectFeaturesReportsHint: 'Трассируемость и инциденты входят в отчёты, поэтому они должны быть включены.',
   projectFeaturesSaved: 'Возможности сохранены.',
   projectFeaturesSaveError: 'Не удалось сохранить возможности.',
   projectFeatureOff: 'Эта возможность отключена в этом проекте.',
