@@ -21945,6 +21945,42 @@ type RootTranslation = {
 	 * D​r​a​g​ ​a​n​ ​i​n​i​t​i​a​t​i​v​e​ ​t​o​ ​a​ ​t​e​a​m​’​s​ ​c​o​l​u​m​n​,​ ​o​r​ ​u​s​e​ ​i​t​s​ ​m​e​n​u​.
 	 */
 	initiativePlanDragHint: string
+	/**
+	 * V​i​s​i​b​l​e​ ​F​e​a​t​u​r​e​s
+	 */
+	scopeFeaturesTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​f​e​a​t​u​r​e​s​ ​s​h​o​w​ ​i​n​ ​n​a​v​i​g​a​t​i​o​n​ ​a​n​d​ ​o​n​ ​p​a​g​e​s​.​ ​H​i​d​i​n​g​ ​a​ ​f​e​a​t​u​r​e​ ​k​e​e​p​s​ ​i​t​s​ ​d​a​t​a​,​ ​a​n​d​ ​i​t​ ​c​o​m​e​s​ ​b​a​c​k​ ​w​h​e​n​ ​y​o​u​ ​s​h​o​w​ ​i​t​ ​a​g​a​i​n​.​ ​A​ ​f​e​a​t​u​r​e​ ​h​i​d​d​e​n​ ​b​y​ ​a​ ​p​a​r​e​n​t​ ​c​a​n​ ​o​n​l​y​ ​b​e​ ​s​h​o​w​n​ ​t​h​e​r​e​.
+	 */
+	scopeFeaturesDescription: string
+	/**
+	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 */
+	scopeFeaturesPoker: string
+	/**
+	 * H​i​d​d​e​n​ ​b​y​ ​a​ ​p​a​r​e​n​t
+	 */
+	scopeFeaturesHiddenByParent: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​v​i​s​i​b​l​e​ ​f​e​a​t​u​r​e​s
+	 */
+	scopeFeaturesGetError: string
+	/**
+	 * V​i​s​i​b​l​e​ ​f​e​a​t​u​r​e​s​ ​s​a​v​e​d
+	 */
+	scopeFeaturesSaveSuccess: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​v​i​s​i​b​l​e​ ​f​e​a​t​u​r​e​s
+	 */
+	scopeFeaturesSaveError: string
+	/**
+	 * T​h​i​s​ ​f​e​a​t​u​r​e​ ​i​s​ ​h​i​d​d​e​n
+	 */
+	scopeFeatureHiddenTitle: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​h​a​s​ ​h​i​d​d​e​n​ ​i​t​ ​h​e​r​e​.​ ​I​t​s​ ​d​a​t​a​ ​i​s​ ​k​e​p​t​ ​a​n​d​ ​r​e​t​u​r​n​s​ ​w​h​e​n​ ​i​t​ ​i​s​ ​s​h​o​w​n​ ​a​g​a​i​n​.
+	 */
+	scopeFeatureHiddenDescription: string
 }
 
 export type TranslationFunctions = {
@@ -43146,6 +43182,42 @@ export type TranslationFunctions = {
 	 * Drag an initiative to a team’s column, or use its menu.
 	 */
 	initiativePlanDragHint: () => LocalizedString
+	/**
+	 * Visible Features
+	 */
+	scopeFeaturesTitle: () => LocalizedString
+	/**
+	 * Choose which features show in navigation and on pages. Hiding a feature keeps its data, and it comes back when you show it again. A feature hidden by a parent can only be shown there.
+	 */
+	scopeFeaturesDescription: () => LocalizedString
+	/**
+	 * Poker Planning
+	 */
+	scopeFeaturesPoker: () => LocalizedString
+	/**
+	 * Hidden by a parent
+	 */
+	scopeFeaturesHiddenByParent: () => LocalizedString
+	/**
+	 * Error getting visible features
+	 */
+	scopeFeaturesGetError: () => LocalizedString
+	/**
+	 * Visible features saved
+	 */
+	scopeFeaturesSaveSuccess: () => LocalizedString
+	/**
+	 * Error saving visible features
+	 */
+	scopeFeaturesSaveError: () => LocalizedString
+	/**
+	 * This feature is hidden
+	 */
+	scopeFeatureHiddenTitle: () => LocalizedString
+	/**
+	 * An admin has hidden it here. Its data is kept and returns when it is shown again.
+	 */
+	scopeFeatureHiddenDescription: () => LocalizedString
 }
 
 export type Formatters = {}

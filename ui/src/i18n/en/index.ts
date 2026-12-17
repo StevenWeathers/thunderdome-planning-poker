@@ -5539,6 +5539,16 @@ const en: BaseTranslation = {
   initiativePlanInvalidPeriod: 'The end can’t be before the start.',
   initiativePlanMove: 'Move to',
   initiativePlanDragHint: 'Drag an initiative to a team’s column, or use its menu.',
+  scopeFeaturesTitle: 'Visible Features',
+  scopeFeaturesDescription:
+    'Choose which features show in navigation and on pages. Hiding a feature keeps its data, and it comes back when you show it again. A feature hidden by a parent can only be shown there.',
+  scopeFeaturesPoker: 'Poker Planning',
+  scopeFeaturesHiddenByParent: 'Hidden by a parent',
+  scopeFeaturesGetError: 'Error getting visible features',
+  scopeFeaturesSaveSuccess: 'Visible features saved',
+  scopeFeaturesSaveError: 'Error saving visible features',
+  scopeFeatureHiddenTitle: 'This feature is hidden',
+  scopeFeatureHiddenDescription: 'An admin has hidden it here. Its data is kept and returns when it is shown again.',
 };
 
 export default en;

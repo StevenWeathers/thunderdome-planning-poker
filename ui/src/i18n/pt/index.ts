@@ -5587,6 +5587,17 @@ const pt: Translation = {
   initiativePlanInvalidPeriod: 'O fim não pode ser anterior ao início.',
   initiativePlanMove: 'Mover para',
   initiativePlanDragHint: 'Arraste uma iniciativa para a coluna de uma equipe, ou use o menu dela.',
+  scopeFeaturesTitle: 'Funcionalidades visíveis',
+  scopeFeaturesDescription:
+    'Escolha quais funcionalidades aparecem na navegação e nas páginas. Ocultar uma funcionalidade mantém os seus dados, e ela volta quando você a mostrar novamente. Uma funcionalidade ocultada por um nível superior só pode ser mostrada lá.',
+  scopeFeaturesPoker: 'Planning Poker',
+  scopeFeaturesHiddenByParent: 'Oculta por um nível superior',
+  scopeFeaturesGetError: 'Erro ao obter as funcionalidades visíveis',
+  scopeFeaturesSaveSuccess: 'Funcionalidades visíveis salvas',
+  scopeFeaturesSaveError: 'Erro ao salvar as funcionalidades visíveis',
+  scopeFeatureHiddenTitle: 'Esta funcionalidade está oculta',
+  scopeFeatureHiddenDescription:
+    'Um administrador a ocultou aqui. Os dados dela são mantidos e voltam quando ela for mostrada novamente.',
 };
 
 export default pt;

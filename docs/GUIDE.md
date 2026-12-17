@@ -58,6 +58,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Working agreement](#working-agreement)
   - [Onboarding checklists](#onboarding-checklists)
   - [Settings](#settings)
+  - [Hide features you don't use](#hide-features-you-dont-use)
 - [Projects](#projects)
   - [Create a Project](#create-a-project)
   - [Who can open a Project](#who-can-open-a-project)
@@ -1542,6 +1543,31 @@ enabled, the groups need a subscription of the team or organization, and the pag
 Admins change the settings, and everyone else in the team, department or organization can read them. Admins also
 use the page to rename (**Edit**) and **Delete** the team, department or organization, after confirming. A team of an
 organization is deleted from the organization's **Teams** page, or from its department's page, instead.
+
+### Hide features you don't use
+
+A team that only runs retros doesn't need to see Roadmaps, Services, Health Checks and the rest. Admins of an
+organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
+a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
+Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki** and
+**Projects**.
+
+- Everything shows until it is unchecked, so existing instances see no change.
+- A department inherits what its organization hides, and a team what its department and organization hide. Each level
+  can hide more, but not show again what a level above hides: those are checked off and marked **Hidden by a parent**.
+- Hiding is presentation only. The navigation, dashboard cards, create buttons and links of the feature go away, and
+  its page, if opened by its address, says the feature is hidden. The data is kept and comes back when the feature is
+  shown again.
+- The API does not refuse a hidden feature. Its endpoints keep working, so API keys, integrations and the MCP server
+  are not cut off by a choice about what people see.
+- A feature the instance has turned off, such as with `FEATURE_POKER=false`, stays off whatever is set here, and has no
+  checkbox.
+
+API clients use `GET` and `PUT` on `.../features` of an organization (`/api/organizations/{orgId}/features`),
+department and team. `GET` returns `hidden`, what the level hides itself, and `inherited`, what it gets from above, and
+is for anyone in it. `PUT` takes `{"hidden": ["wiki", "objectives"]}`, with the names `poker`, `retro`, `storyboard`,
+`checkin`, `healthCheck`, `workingAgreement`, `directory`, `availability`, `roadmaps`, `services`, `initiatives`,
+`objectives`, `wiki` and `projects`, and is for admins.
 
 ### People Directory
 

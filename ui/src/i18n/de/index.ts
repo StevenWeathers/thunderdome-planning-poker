@@ -5645,6 +5645,17 @@ const de: Translation = {
   initiativePlanInvalidPeriod: 'Das Ende darf nicht vor dem Start liegen.',
   initiativePlanMove: 'Verschieben nach',
   initiativePlanDragHint: 'Ziehe eine Initiative in die Spalte eines Teams oder nutze ihr Menü.',
+  scopeFeaturesTitle: 'Sichtbare Funktionen',
+  scopeFeaturesDescription:
+    'Wähle, welche Funktionen in der Navigation und auf den Seiten erscheinen. Das Ausblenden einer Funktion behält ihre Daten, und sie kommt zurück, sobald du sie wieder einblendest. Eine von einer übergeordneten Ebene ausgeblendete Funktion kann nur dort eingeblendet werden.',
+  scopeFeaturesPoker: 'Planning Poker',
+  scopeFeaturesHiddenByParent: 'Von einer übergeordneten Ebene ausgeblendet',
+  scopeFeaturesGetError: 'Fehler beim Laden der sichtbaren Funktionen',
+  scopeFeaturesSaveSuccess: 'Sichtbare Funktionen gespeichert',
+  scopeFeaturesSaveError: 'Fehler beim Speichern der sichtbaren Funktionen',
+  scopeFeatureHiddenTitle: 'Diese Funktion ist ausgeblendet',
+  scopeFeatureHiddenDescription:
+    'Ein Admin hat sie hier ausgeblendet. Ihre Daten bleiben erhalten und kommen zurück, sobald sie wieder eingeblendet wird.',
 };
 
 export default de;
