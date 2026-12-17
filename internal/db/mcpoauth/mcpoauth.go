@@ -3,7 +3,9 @@ package mcpoauth
 
 import (
 	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -50,6 +52,71 @@ func (s *Service) deleteExpired(ctx context.Context) error {
 		if _, err := s.DB.ExecContext(ctx, query); err != nil {
 			return fmt.Errorf("delete expired mcp oauth query error: %w", err)
 		}
+	}
+	// after the above, so that only an app that is still connected or connecting is held on to
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.mcp_oauth_client c
+			WHERE (c.used_date < $1 OR (c.used_date IS NULL AND c.created_date < $2))
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.mcp_oauth_grant g WHERE g.client_id = c.id)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.mcp_oauth_request r WHERE r.client_id = c.id)`,
+		time.Now().Add(-thunderdome.MCPOAuthIdleClientTTL), time.Now().Add(-thunderdome.MCPOAuthUnusedClientTTL),
+	); err != nil {
+		return fmt.Errorf("delete unused mcp oauth clients query error: %w", err)
+	}
+
+	return nil
+}
+
+// CreateClient stores an app that registered itself
+func (s *Service) CreateClient(
+	ctx context.Context, client thunderdome.MCPOAuthClient,
+) (*thunderdome.MCPOAuthClient, error) {
+	if err := s.deleteExpired(ctx); err != nil {
+		return nil, err
+	}
+	redirectURIs, err := json.Marshal(client.RedirectURIs)
+	if err != nil {
+		return nil, fmt.Errorf("create mcp oauth client marshal error: %w", err)
+	}
+	// it can't be taken for the address of a client metadata document
+	client.ID = "dcr_" + rand.Text()
+	if err := s.DB.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.mcp_oauth_client (id, name, redirect_uris) VALUES ($1, $2, $3) RETURNING created_date`,
+		client.ID, client.Name, string(redirectURIs),
+	).Scan(&client.CreatedDate); err != nil {
+		return nil, fmt.Errorf("create mcp oauth client query error: %w", err)
+	}
+
+	return &client, nil
+}
+
+// GetClient returns a registered app
+func (s *Service) GetClient(ctx context.Context, clientID string) (*thunderdome.MCPOAuthClient, error) {
+	client := &thunderdome.MCPOAuthClient{ID: clientID}
+	var redirectURIs []byte
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT name, redirect_uris, created_date FROM thunderdome.mcp_oauth_client WHERE id = $1`, clientID,
+	).Scan(&client.Name, &redirectURIs, &client.CreatedDate)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrMCPOAuthNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("get mcp oauth client query error: %w", err)
+	}
+	if err := json.Unmarshal(redirectURIs, &client.RedirectURIs); err != nil {
+		return nil, fmt.Errorf("get mcp oauth client unmarshal error: %w", err)
+	}
+
+	return client, nil
+}
+
+// markClientUsed keeps a registered app from being removed as unused
+func markClientUsed(ctx context.Context, tx *sql.Tx, grantID string) error {
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.mcp_oauth_client c SET used_date = NOW()
+			FROM thunderdome.mcp_oauth_grant g WHERE g.client_id = c.id AND g.id = $1`,
+		grantID,
+	); err != nil {
+		return fmt.Errorf("mark mcp oauth client used query error: %w", err)
 	}
 
 	return nil
@@ -168,6 +235,9 @@ func (s *Service) CreateGrant(ctx context.Context, requestID string, accessToken
 	} else if err != nil {
 		return fmt.Errorf("create mcp oauth grant query error: %w", err)
 	}
+	if err := markClientUsed(ctx, tx, grantID); err != nil {
+		return err
+	}
 	if err := insertTokens(ctx, tx, grantID, accessTokenID, refreshToken); err != nil {
 		return err
 	}
@@ -238,6 +308,9 @@ func (s *Service) RotateTokens(
 		`UPDATE thunderdome.mcp_oauth_grant SET last_used_date = NOW() WHERE id = $1`, grantID,
 	); err != nil {
 		return fmt.Errorf("update mcp oauth grant query error: %w", err)
+	}
+	if err := markClientUsed(ctx, tx, grantID); err != nil {
+		return err
 	}
 	if err := insertTokens(ctx, tx, grantID, accessTokenID, newRefreshToken); err != nil {
 		return err

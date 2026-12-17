@@ -460,3 +460,15 @@ func TestMCPOAuthApps(t *testing.T) {
 		})
 	}
 }
+
+func TestMCPOAuthRegistrationRoute(t *testing.T) {
+	o := newOAuthTest(t, registeredOAuthUser(), nil)
+
+	rec := o.serve(http.MethodGet, "/td/.well-known/oauth-authorization-server", nil, nil)
+	assert.Contains(t, rec.Body.String(), `"registration_endpoint":"https://thunderdome.example.com/td/oauth2/register"`)
+
+	// an app has no session, so its bad request is answered by registration itself
+	rec = o.serve(http.MethodPost, "/td/oauth2/register", nil, nil)
+	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), "invalid_client_metadata")
+}

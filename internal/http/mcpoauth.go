@@ -37,6 +37,9 @@ func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 		Secret:     s.Config.MCPOAuthSecret,
 		Data:       s.MCPOAuthDataSvc,
 		HTTPClient: s.mcpOAuthHTTPClient,
+		OnError: func(ctx context.Context, err error) {
+			s.Logger.Ctx(ctx).Error("mcp oauth register error", zap.Error(err))
+		},
 	})
 	if err != nil {
 		s.Logger.Fatal("mcp oauth setup error", zap.Error(err))
@@ -57,6 +60,9 @@ func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 	// many people, so they are allowed far more.
 	authorize := newIPLimiter(30, time.Minute)
 	tokens := newIPLimiter(600, time.Minute)
+	// anyone may register, so it has its own, much lower, limit
+	register := newIPLimiter(20, time.Minute)
+	router.Handle("POST "+prefix+mcpoauth.RegisterPath, s.ipLimited(register, server.Register))
 	router.Handle("GET "+prefix+mcpoauth.AuthorizePath, s.ipLimited(authorize, server.Authorize))
 	router.Handle("POST "+prefix+mcpoauth.AuthorizePath, s.ipLimited(authorize, server.Authorize))
 	router.Handle("POST "+prefix+mcpoauth.TokenPath, s.ipLimited(tokens, server.Token))

@@ -5862,6 +5862,10 @@ const it: Translation = {
   connectedAppsDisconnected: 'App scollegata.',
   connectedAppsLoadError: 'Impossibile recuperare le app collegate.',
   connectedAppsDisconnectError: 'Impossibile scollegare l’app.',
+  authorizeAppSelfRegistered:
+    'Questa app si è registrata da sola su questo server, quindi nessun sito web la garantisce.',
+  authorizeAppOnDevice:
+    'Tornerai a un programma su questo dispositivo. Consenti solo se hai appena iniziato a collegare un’app da qui.',
 };
 
 export default it;

@@ -5758,6 +5758,9 @@ const fa: Translation = {
   connectedAppsDisconnected: 'اتصال برنامه قطع شد.',
   connectedAppsLoadError: 'دریافت برنامه‌های متصل ممکن نشد.',
   connectedAppsDisconnectError: 'قطع اتصال برنامه ممکن نشد.',
+  authorizeAppSelfRegistered: 'این برنامه خودش را در این سرور ثبت کرده است و هیچ وب‌سایتی آن را تأیید نمی‌کند.',
+  authorizeAppOnDevice:
+    'به برنامه‌ای روی همین دستگاه بازگردانده می‌شوید. فقط اگر همین الان اتصال برنامه‌ای را اینجا آغاز کرده‌اید اجازه دهید.',
 };
 
 export default fa;

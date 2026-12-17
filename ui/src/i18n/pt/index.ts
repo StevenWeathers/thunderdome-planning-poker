@@ -5837,6 +5837,10 @@ const pt: Translation = {
   connectedAppsDisconnected: 'Aplicativo desconectado.',
   connectedAppsLoadError: 'Não foi possível obter os aplicativos conectados.',
   connectedAppsDisconnectError: 'Não foi possível desconectar o aplicativo.',
+  authorizeAppSelfRegistered:
+    'Este aplicativo registrou a si mesmo neste servidor, portanto nenhum site responde por ele.',
+  authorizeAppOnDevice:
+    'Você voltará para um programa neste dispositivo. Permita somente se acabou de começar a conectar um aplicativo aqui.',
 };
 
 export default pt;

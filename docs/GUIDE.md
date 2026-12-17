@@ -289,6 +289,12 @@ for Claude or ChatGPT:
 
 ![Connect an app](img/connect-app.png)
 
+Command line apps work the same way, signing you in through your browser. For Claude Code, run
+`claude mcp add --transport http thunderdome https://thunderdome.example.com/api/mcp`, then
+`claude mcp login thunderdome` (or choose it under `/mcp`). For Gemini CLI, run
+`gemini mcp add --transport http thunderdome https://thunderdome.example.com/api/mcp`, then `/mcp auth thunderdome`.
+These can reach an instance on your own network.
+
 The External Connections tab of your profile lists your **Connected apps**: each one's name, where it redirects to,
 when you connected it and when it last used your account. Choose **Disconnect** to end its access straight away.
 Disconnect any you don't recognize. The name is the one the app gave itself.

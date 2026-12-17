@@ -33,8 +33,8 @@ const (
 
 var errInvalidClient = errors.New("invalid client metadata document")
 
-// client is an app that identifies itself with a Client ID Metadata Document. It is always public, proving itself
-// with PKCE rather than a secret.
+// client is an app, known by its Client ID Metadata Document or because it registered itself. It is always public,
+// proving itself with PKCE rather than a secret.
 type client struct {
 	id           string
 	name         string
@@ -42,11 +42,10 @@ type client struct {
 	consentURL   func(requestID string) string
 }
 
-func (c *client) GetID() string                       { return c.id }
-func (c *client) RedirectURIs() []string              { return c.redirectURIs }
-func (c *client) PostLogoutRedirectURIs() []string    { return nil }
-func (c *client) ApplicationType() op.ApplicationType { return op.ApplicationTypeWeb }
-func (c *client) AuthMethod() oidc.AuthMethod         { return oidc.AuthMethodNone }
+func (c *client) GetID() string                    { return c.id }
+func (c *client) RedirectURIs() []string           { return c.redirectURIs }
+func (c *client) PostLogoutRedirectURIs() []string { return nil }
+func (c *client) AuthMethod() oidc.AuthMethod      { return oidc.AuthMethodNone }
 func (c *client) ResponseTypes() []oidc.ResponseType {
 	return []oidc.ResponseType{oidc.ResponseTypeCode}
 }
@@ -66,6 +65,74 @@ func (c *client) RestrictAdditionalAccessTokenScopes() func([]string) []string {
 func (c *client) IsScopeAllowed(scope string) bool     { return scope == Scope }
 func (c *client) IDTokenUserinfoClaimsAssertion() bool { return false }
 func (c *client) ClockSkew() time.Duration             { return 0 }
+
+// ApplicationType tells the library whether any port will do for a loopback redirect
+func (c *client) ApplicationType() op.ApplicationType {
+	if slices.ContainsFunc(c.redirectURIs, isLoopbackRedirect) {
+		return op.ApplicationTypeNative
+	}
+
+	return op.ApplicationTypeWeb
+}
+
+// loopbackURL parses a plain HTTP address of this device, as apps that run on it listen on (RFC 8252)
+func loopbackURL(uri string) (*url.URL, bool) {
+	u, err := url.Parse(uri)
+	if err != nil || u.Scheme != "http" || u.User != nil || strings.Contains(uri, "#") {
+		return nil, false
+	}
+	switch u.Hostname() {
+	case "localhost", "127.0.0.1", "::1":
+		return u, true
+	}
+
+	return nil, false
+}
+
+func isLoopbackRedirect(uri string) bool {
+	_, ok := loopbackURL(uri)
+	return ok
+}
+
+// validRedirectURI reports whether an app may be sent back to an address
+func validRedirectURI(uri string) bool {
+	if len(uri) > maxClientIDBytes {
+		return false
+	}
+	if isLoopbackRedirect(uri) {
+		return true
+	}
+	u, err := url.Parse(uri)
+
+	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && !strings.Contains(uri, "#")
+}
+
+// redirectAllowed reports whether a redirect URI is one of an app's: exactly, apart from the port of a loopback
+// address. The library ignores the scheme and host too, so this is checked first.
+func redirectAllowed(registered []string, uri string) bool {
+	if slices.Contains(registered, uri) {
+		return true
+	}
+	asked, ok := loopbackURL(uri)
+
+	return ok && slices.ContainsFunc(registered, func(r string) bool {
+		known, ok := loopbackURL(r)
+		return ok && known.Hostname() == asked.Hostname() && known.EscapedPath() == asked.EscapedPath() &&
+			known.RawQuery == asked.RawQuery
+	})
+}
+
+// clientName is what an app calls itself, or the host it returns to when it doesn't say
+func clientName(name string, fallbackURL string) string {
+	runes := []rune(strings.TrimSpace(name))
+	if len(runes) == 0 {
+		if u, err := url.Parse(fallbackURL); err == nil {
+			runes = []rune(u.Hostname())
+		}
+	}
+
+	return string(runes[:min(len(runes), maxClientName)])
+}
 
 // clientDocuments fetches and remembers client metadata documents
 type clientDocuments struct {
@@ -180,24 +247,13 @@ func parseClient(id string, body []byte) (client, error) {
 
 	redirects := make([]string, 0, len(doc.RedirectURIs))
 	for _, uri := range doc.RedirectURIs {
-		u, err := url.Parse(uri)
-		if err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && !strings.Contains(uri, "#") &&
-			len(uri) <= maxClientIDBytes {
+		if validRedirectURI(uri) {
 			redirects = append(redirects, uri)
 		}
 	}
 	if len(redirects) == 0 {
-		return client{}, fmt.Errorf("%w: it has no HTTPS redirect_uri", errInvalidClient)
+		return client{}, fmt.Errorf("%w: it has no HTTPS or loopback redirect_uri", errInvalidClient)
 	}
 
-	name := []rune(strings.TrimSpace(doc.ClientName))
-	if len(name) > maxClientName {
-		name = name[:maxClientName]
-	}
-	if len(name) == 0 {
-		u, _ := url.Parse(id)
-		name = []rune(u.Hostname())
-	}
-
-	return client{id: id, name: string(name), redirectURIs: redirects}, nil
+	return client{id: id, name: clientName(doc.ClientName, id), redirectURIs: redirects}, nil
 }
