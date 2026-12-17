@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { itemSaveErrors } from './itemSaveErrors';
   import { createTypingTracker } from './typingTracker';
   import { featureEnabled, provideProjectFeatures } from '../project/projectFeatures';
   import type { ProjectFeature } from '../../types/project';
@@ -405,19 +406,10 @@
     return getItem();
   };
 
-  const saveErrors: Record<string, () => string> = {
-    ITEM_DATES_INVALID: () => $LL.workItemDatesInvalid(),
-    ITEM_LINK_INVALID: () => $LL.workItemLinkUrlInvalid(),
-    ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
-    ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
-    ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
-    ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
-    ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
-    RELEASE_RELEASED: () => $LL.releaseReleasedError(),
+  const saveErrors = $derived({
+    ...itemSaveErrors($LL),
     RELEASE_REMOVE_FORBIDDEN: () => $LL.releaseRemoveForbidden(),
-    SPRINT_COMPLETED: () => $LL.sprintClosedError(),
-    REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
-  };
+  });
 
   // saves go one at a time, so that their answers can't arrive out of order
   let queue: Promise<unknown> = Promise.resolve();
