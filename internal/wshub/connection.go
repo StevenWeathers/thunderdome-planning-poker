@@ -32,3 +32,31 @@ func (c *Connection) Write(mt int, payload []byte) error {
 	_ = c.Ws.SetWriteDeadline(time.Now().Add(c.WriteWait))
 	return c.Ws.WriteMessage(mt, payload)
 }
+
+// keepAlive pings the peer and fails reads once it stops answering, for a connection read before its pumps run. Call
+// stop when done.
+func (c *Connection) keepAlive() (stop func()) {
+	extend := func() { _ = c.Ws.SetReadDeadline(time.Now().Add(c.PongWait)) }
+	extend()
+	c.Ws.SetPongHandler(func(string) error {
+		extend()
+		return nil
+	})
+
+	done := make(chan struct{})
+	ticker := time.NewTicker(c.PingPeriod)
+	go func() {
+		defer ticker.Stop()
+		for {
+			select {
+			case <-done:
+				return
+			case <-ticker.C:
+				// safe alongside Write, and a failure shows up as the read deadline passing
+				_ = c.Ws.WriteControl(websocket.PingMessage, nil, time.Now().Add(c.WriteWait))
+			}
+		}
+	}()
+
+	return func() { close(done) }
+}
