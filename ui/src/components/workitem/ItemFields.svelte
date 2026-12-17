@@ -12,7 +12,9 @@
   import { canMoveStatus, itemColorClasses, itemLookupName } from './itemLookups';
   import { dateChange, estimateChange, textChange, typeChange, type DateField, type TextField } from './itemFieldChanges';
   import { formatHours } from './worklogTime';
-  import { debtRatingName, debtRatings } from './techDebt';
+  import ItemScheduleField from './ItemScheduleField.svelte';
+  import ItemTechDebtField from './ItemTechDebtField.svelte';
+  import { control, linkClass, optionClass, plain, rowClass, termClass } from './itemFieldStyles';
   import { formatScore } from './scoring';
   import { offeredReleases } from '../release/releases';
   import { appRoutes } from '../../config';
@@ -92,7 +94,6 @@
   const formatTime = (time: string) => new Date(time).toLocaleString();
 
   const value = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement).value;
-  const ratingName = (rating?: string) => debtRatingName($LL, rating);
 
   function changeType(typeId: string) {
     save(typeChange(typeId, levelOf(typeId) === level));
@@ -152,25 +153,12 @@
       });
   });
 
-  const rowClass = 'grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-2';
-  const termClass = 'pt-1 text-sm font-semibold text-gray-500 dark:text-gray-400';
-  const control =
-    'w-full min-h-8 rounded border border-transparent bg-transparent px-2 py-1 text-gray-800 hover:border-gray-300 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:text-gray-200 dark:hover:border-gray-600 dark:focus:bg-gray-900';
-  const optionClass = 'bg-white text-gray-800 dark:bg-gray-800 dark:text-gray-200';
-  const plain = 'px-2 py-1';
   // the shared text inputs, made as quiet as the other controls here
   const quiet =
     '[&_input]:!border [&_input]:!border-transparent [&_input]:!bg-transparent [&_input]:!px-2 [&_input]:!py-1 [&_input]:!text-base [&_input]:!text-gray-800 [&_input:hover]:!border-gray-300 dark:[&_input]:!text-gray-200 dark:[&_input:hover]:!border-gray-600';
-  const linkClass = 'text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600';
 
   const featureOn = useProjectFeatures();
 </script>
-
-{#snippet open(href: string, label: string)}
-  <a class="shrink-0 p-1 {linkClass}" {href} aria-label={label} title={label}>
-    <ExternalLink class="h-4 w-4" aria-hidden="true" />
-  </a>
-{/snippet}
 
 {#key attempt}
   <div class="space-y-4" data-testid="item-fields">
@@ -286,57 +274,30 @@
       {/if}
 
       {#if featureOn('releases') && (releaseChoices.length || item.releaseId)}
-        <div class={rowClass}>
-          <dt class={termClass}><label for="fieldRelease">{$LL.workItemRelease()}</label></dt>
-          <dd class="flex items-center gap-1">
-            {#if readOnly}
-              <div class="{plain} flex-1">{item.releaseName || $LL.workItemNone()}</div>
-            {:else}
-              <select
-                id="fieldRelease"
-                class={control}
-                value={item.releaseId ?? ''}
-                disabled={releaseLocked}
-                title={releaseLocked ? $LL.releaseRemoveForbidden() : undefined}
-                onchange={event => save({ releaseId: value(event) })}
-              >
-                <option class={optionClass} value="">{$LL.workItemNone()}</option>
-                {#each releaseChoices as release (release.id)}
-                  <option class={optionClass} value={release.id}>{release.name}</option>
-                {/each}
-              </select>
-            {/if}
-            {#if item.releaseId}
-              {@render open(`${appRoutes.projects}/${projectId}/releases/${item.releaseId}`, item.releaseName ?? '')}
-            {/if}
-          </dd>
-        </div>
+        <ItemScheduleField
+          id="fieldRelease"
+          label={$LL.workItemRelease()}
+          choices={releaseChoices}
+          currentId={item.releaseId}
+          currentName={item.releaseName}
+          {readOnly}
+          lockedReason={releaseLocked ? $LL.releaseRemoveForbidden() : undefined}
+          href={`${appRoutes.projects}/${projectId}/releases/${item.releaseId}`}
+          onChange={id => save({ releaseId: id })}
+        />
       {/if}
 
       {#if featureOn('sprints') && (sprintChoices.length || item.sprintId)}
-        <div class={rowClass}>
-          <dt class={termClass}><label for="fieldSprint">{$LL.workItemSprint()}</label></dt>
-          <dd class="flex items-center gap-1">
-            {#if readOnly}
-              <div class="{plain} flex-1">{item.sprintName || $LL.workItemNone()}</div>
-            {:else}
-              <select
-                id="fieldSprint"
-                class={control}
-                value={item.sprintId ?? ''}
-                onchange={event => save({ sprintId: value(event) })}
-              >
-                <option class={optionClass} value="">{$LL.workItemNone()}</option>
-                {#each sprintChoices as sprint (sprint.id)}
-                  <option class={optionClass} value={sprint.id}>{sprint.name}</option>
-                {/each}
-              </select>
-            {/if}
-            {#if item.sprintId}
-              {@render open(`${appRoutes.projects}/${projectId}/sprints/${item.sprintId}`, item.sprintName ?? '')}
-            {/if}
-          </dd>
-        </div>
+        <ItemScheduleField
+          id="fieldSprint"
+          label={$LL.workItemSprint()}
+          choices={sprintChoices}
+          currentId={item.sprintId}
+          currentName={item.sprintName}
+          {readOnly}
+          href={`${appRoutes.projects}/${projectId}/sprints/${item.sprintId}`}
+          onChange={id => save({ sprintId: id })}
+        />
       {/if}
 
       <div class={rowClass}>
@@ -390,50 +351,7 @@
         </div>
       {/if}
 
-      <div class={rowClass} data-testid="item-tech-debt">
-        <dt class={termClass}><label for="fieldTechDebt">{$LL.techDebt()}</label></dt>
-        <dd>
-          {#if readOnly}
-            <div class={plain}>
-              {#if item.techDebt}
-                {$LL.techDebtYes()}{#if item.debtImpact || item.debtEffort}
-                  ({$LL.techDebtImpact()}: {ratingName(item.debtImpact)}, {$LL.techDebtEffort()}: {ratingName(item.debtEffort)}){/if}
-              {:else}
-                {$LL.workItemNone()}
-              {/if}
-            </div>
-          {:else}
-            <label class="flex items-center gap-2 py-1">
-              <input
-                id="fieldTechDebt"
-                type="checkbox"
-                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
-                checked={item.techDebt ?? false}
-                onchange={event => save({ techDebt: (event.target as HTMLInputElement).checked })}
-              />
-              <span class="text-sm text-gray-700 dark:text-gray-300">{$LL.techDebtYes()}</span>
-            </label>
-            {#if item.techDebt}
-              <div class="mt-1 grid grid-cols-1 gap-1">
-                {#each [{ field: 'debtImpact', label: $LL.techDebtImpact() }, { field: 'debtEffort', label: $LL.techDebtEffort() }] as rated (rated.field)}
-                  <select
-                    class={control}
-                    aria-label={rated.label}
-                    data-testid="item-{rated.field}"
-                    value={item[rated.field as 'debtImpact' | 'debtEffort'] ?? ''}
-                    onchange={event => save({ [rated.field]: value(event) })}
-                  >
-                    <option class={optionClass} value="">{rated.label}: {$LL.techDebtNotRated()}</option>
-                    {#each debtRatings as rating (rating)}
-                      <option class={optionClass} value={rating}>{rated.label}: {ratingName(rating)}</option>
-                    {/each}
-                  </select>
-                {/each}
-              </div>
-            {/if}
-          {/if}
-        </dd>
-      </div>
+      <ItemTechDebtField {item} {readOnly} onSave={save} />
 
       <div class={rowClass}>
         <dt class={termClass}><label for="fieldLabels">{$LL.workItemLabels()}</label></dt>
