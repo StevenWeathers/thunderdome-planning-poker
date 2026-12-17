@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { linkPrintedPages, openFolds, printAnchor, printedPageOf, printOrder } from './wikiPrint';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  linkPrintedPages,
+  openFolds,
+  printAnchor,
+  printComments,
+  printedPageOf,
+  printOrder,
+  readPrintPages,
+} from './wikiPrint';
 import type { WikiPageSummary } from '../../types/wiki';
 
 const a = '11111111-1111-4111-8111-111111111111';
@@ -57,5 +65,61 @@ describe('wikiPrint', () => {
     root.innerHTML = '<details><summary>s</summary>x</details>';
     openFolds(root);
     expect(root.querySelector('details')!.open).toBe(true);
+  });
+});
+
+describe('readPrintPages', () => {
+  const page = (id: string) => ({ id, title: `T${id}`, icon: undefined, bodyHtml: `<p>${id}</p>` }) as any;
+
+  it('keeps the order, reuses the held page and limits reads in flight', async () => {
+    const order = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, depth) => ({ id, depth }));
+    let inFlight = 0;
+    let peak = 0;
+    const read = vi.fn(async (id: string) => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      inFlight--;
+
+      return page(id);
+    });
+    const result = await readPrintPages(order, page('a'), read, 3);
+    expect(result.map(each => each.id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+    expect(result.map(each => each.depth)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(result[0].icon).toBe('');
+    expect(read).not.toHaveBeenCalledWith('a');
+    expect(peak).toBeLessThanOrEqual(3);
+  });
+
+  it('rejects when a page cannot be read', async () => {
+    await expect(
+      readPrintPages([{ id: 'x', depth: 0 }], page('a'), () => Promise.reject(new Error('no'))),
+    ).rejects.toThrow('no');
+  });
+});
+
+describe('printComments', () => {
+  it('flattens threads with their replies', () => {
+    const found = [
+      {
+        id: '1',
+        user_id: 'u',
+        user_name: 'Ann',
+        comment: '<p>a</p>',
+        created_date: 'd1',
+        updated_date: 'd1',
+        resolvedAt: 'x',
+      },
+      { id: '2', user_id: 'u', comment: '<p>b</p>', created_date: 'd2', updated_date: 'd2', parent_id: '1' },
+    ];
+    const result = printComments(found);
+    expect(result.map(each => [each.id, each.reply, each.resolved, each.userName])).toEqual([
+      ['1', false, true, 'Ann'],
+      ['2', true, true, ''],
+    ]);
+  });
+
+  it('is empty without comments', () => {
+    expect(printComments(null)).toEqual([]);
   });
 });

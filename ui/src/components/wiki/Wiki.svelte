@@ -11,8 +11,7 @@
   import WikiBreadcrumbs from './WikiBreadcrumbs.svelte';
   import WikiSubpages from './WikiSubpages.svelte';
   import WikiQuickLinks from './WikiQuickLinks.svelte';
-  import { printOrder, type PrintComment, type PrintPage } from './wikiPrint';
-  import { threadComments } from '../comments/threads';
+  import { printComments, printOrder, printedPage, readPrintPages, type PrintComment, type PrintPage } from './wikiPrint';
   import WikiTemplates from './WikiTemplates.svelte';
   import WikiComments from './WikiComments.svelte';
   import WikiShare from './WikiShare.svelte';
@@ -56,7 +55,7 @@
   import PageLook from './PageLook.svelte';
   import { COVER_COLORS } from './covers';
   import { user } from '../../stores';
-  import { draftKey, readDraft, removeDraft, writeDraft, type WikiDraft } from './drafts';
+  import { createDraftKeeper, differs, draftKey, readDraft, removeDraft, type WikiDraft } from './drafts';
   import RichText from '../workitem/RichText.svelte';
   import DiscardConfirmation from '../workitem/DiscardConfirmation.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -387,13 +386,7 @@
     }
   }
 
-  const dirty = () =>
-    form !== null &&
-    (uploading ||
-      title !== form.title ||
-      content.format !== form.content.format ||
-      content.bodyHtml !== form.content.bodyHtml ||
-      content.markdown !== form.content.markdown);
+  const dirty = () => form !== null && (uploading || differs({ title, content }, form));
 
   const siblings = $derived(pages?.filter(other => other.parentId === page?.parentId) ?? []);
   const index = $derived(siblings.findIndex(other => other.id === page?.id));
@@ -411,19 +404,9 @@
 
   // storage isn't watched, this counts its changes
   let draftsChanged = $state(0);
-  // what waits to be kept as a draft, which is a pause after it was typed
-  let unkept: (() => void) | null = null;
-
-  function keep() {
-    unkept?.();
-    unkept = null;
-  }
-
-  function forget(key: string) {
-    unkept = null;
-    removeDraft(key);
-    draftsChanged += 1;
-  }
+  const keeper = createDraftKeeper(() => (draftsChanged += 1));
+  const keep = () => keeper.flush();
+  const forget = (key: string) => keeper.forget(key);
 
   $effect(() => {
     if (!form) {
@@ -431,23 +414,14 @@
     }
     const { key, parentId, version } = form;
     const typed = { title, content, version, parentId };
-    const changed =
-      title !== form.title ||
-      content.format !== form.content.format ||
-      content.bodyHtml !== form.content.bodyHtml ||
-      content.markdown !== form.content.markdown;
     // typed back to what it was leaves nothing to keep
-    if (!changed) {
+    if (!differs(typed, form)) {
       untrack(() => forget(key));
       return;
     }
-    unkept = () => {
-      writeDraft(key, { ...typed, savedAt: Date.now() });
-      draftsChanged += 1;
-    };
-    const timer = setTimeout(keep, 500);
+    keeper.schedule(key, { ...typed, savedAt: Date.now() });
 
-    return () => clearTimeout(timer);
+    return () => keeper.pause();
   });
 
   // what was left unsaved of the page being read, and of a new one
@@ -1043,18 +1017,9 @@
     link.click();
   }
 
-  const printed = (shown: WikiPage, depth: number): PrintPage => ({
-    id: shown.id,
-    title: shown.title,
-    icon: shown.icon ?? '',
-    depth,
-    bodyHtml: shown.bodyHtml,
-    items: shown.items,
-  });
-
   function printPage() {
     if (page) {
-      printing = [printed(page, 0)];
+      printing = [printedPage(page, 0)];
     }
   }
 
@@ -1063,20 +1028,9 @@
     if (!page || !pages || printLoading) {
       return;
     }
-    const order = printOrder(pages, page.id);
-    const read: WikiPage[] = new Array(order.length);
-    let next = 0;
     printLoading = true;
     try {
-      await Promise.all(
-        Array.from({ length: Math.min(5, order.length) }, async () => {
-          while (next < order.length) {
-            const at = next++;
-            read[at] = order[at].id === page?.id ? page : await data(`${pagesPath}/${order[at].id}`);
-          }
-        }),
-      );
-      printing = read.map((shown, at) => printed(shown, order[at].depth));
+      printing = await readPrintPages(printOrder(pages, page.id), page, id => data(`${pagesPath}/${id}`));
     } catch {
       notifications.danger($LL.wikiPrintError());
     } finally {
@@ -1085,18 +1039,7 @@
   }
 
   async function loadPrintComments(id: string): Promise<PrintComment[]> {
-    const found: any[] = await data(`${apiPrefix}/wiki/pages/${id}/comments`);
-
-    return threadComments(found ?? []).flatMap(thread =>
-      [thread.comment, ...thread.replies].map(comment => ({
-        id: comment.id,
-        userName: (comment as any).user_name ?? '',
-        createdAt: comment.created_date,
-        html: comment.comment,
-        reply: comment.id !== thread.comment.id,
-        resolved: !!thread.comment.resolvedAt,
-      })),
-    );
+    return printComments(await data(`${apiPrefix}/wiki/pages/${id}/comments`));
   }
 
   // the browser's print, from the menu or Ctrl+P, prints the page open as the view does and not the app around it

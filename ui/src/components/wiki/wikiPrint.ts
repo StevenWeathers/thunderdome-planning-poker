@@ -1,6 +1,7 @@
 import { sortedChildren } from './treeOrder';
+import { threadComments } from '../comments/threads';
 
-import type { WikiLinkedItem, WikiPageSummary } from '../../types/wiki';
+import type { WikiLinkedItem, WikiPage, WikiPageSummary } from '../../types/wiki';
 
 /** a page as it is printed */
 export type PrintPage = {
@@ -86,4 +87,49 @@ export function openFolds(root: HTMLElement) {
   root.querySelectorAll('details').forEach(fold => {
     fold.open = true;
   });
+}
+
+/** a page as it is printed, from the page read */
+export const printedPage = (shown: WikiPage, depth: number): PrintPage => ({
+  id: shown.id,
+  title: shown.title,
+  icon: shown.icon ?? '',
+  depth,
+  bodyHtml: shown.bodyHtml,
+  items: shown.items,
+});
+
+/** reads each page of the order, a few at a time, using the page already held rather than reading it again */
+export async function readPrintPages(
+  order: { id: string; depth: number }[],
+  held: WikiPage,
+  read: (id: string) => Promise<WikiPage>,
+  parallel = 5,
+): Promise<PrintPage[]> {
+  const found: WikiPage[] = new Array(order.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(parallel, order.length) }, async () => {
+      while (next < order.length) {
+        const at = next++;
+        found[at] = order[at].id === held.id ? held : await read(order[at].id);
+      }
+    }),
+  );
+
+  return found.map((shown, at) => printedPage(shown, order[at].depth));
+}
+
+/** the comments of a page, each thread's comment followed by its replies */
+export function printComments(found: any[] | null | undefined): PrintComment[] {
+  return threadComments(found ?? []).flatMap(thread =>
+    [thread.comment, ...thread.replies].map(comment => ({
+      id: comment.id,
+      userName: (comment as any).user_name ?? '',
+      createdAt: comment.created_date,
+      html: comment.comment,
+      reply: comment.id !== thread.comment.id,
+      resolved: !!thread.comment.resolvedAt,
+    })),
+  );
 }

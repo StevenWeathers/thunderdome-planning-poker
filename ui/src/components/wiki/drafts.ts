@@ -57,3 +57,55 @@ export function clearDrafts() {
     // as above
   }
 }
+
+/** whether what is typed differs from the page it was written over */
+export const differs = (
+  typed: { title: string; content: WikiContent },
+  saved: { title: string; content: WikiContent },
+) =>
+  typed.title !== saved.title ||
+  typed.content.format !== saved.content.format ||
+  typed.content.bodyHtml !== saved.content.bodyHtml ||
+  typed.content.markdown !== saved.content.markdown;
+
+/**
+ * Keeps a draft a pause after it was typed. A pending one can be kept at once, as when leaving, and one typed back to
+ * what was saved is removed.
+ */
+export function createDraftKeeper(onChange: () => void, delay = 500) {
+  let pending: (() => void) | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const flush = () => {
+    pending?.();
+    pending = null;
+  };
+
+  return {
+    /** keep the draft after the pause, replacing one waiting */
+    schedule(key: string, draft: WikiDraft) {
+      pending = () => {
+        writeDraft(key, draft);
+        onChange();
+      };
+      clearTimeout(timer);
+      timer = setTimeout(flush, delay);
+    },
+    /** keep what waits now */
+    flush() {
+      clearTimeout(timer);
+      flush();
+    },
+    /** stop the pause, leaving the draft to be kept by flush */
+    pause() {
+      clearTimeout(timer);
+    },
+    /** remove the draft, and what waits to become it */
+    forget(key: string) {
+      clearTimeout(timer);
+      pending = null;
+      removeDraft(key);
+      onChange();
+    },
+  };
+}
