@@ -168,8 +168,6 @@ CI also builds the app and runs the whole Playwright suite against Postgres 17, 
 - `golangci-lint` must be built with Go 1.27 or newer, or it refuses to load. CI uses v2.15.
 - `npm run check --prefix ui` (type check) currently reports hundreds of errors and is not run by CI. Don't treat it as a
   gate or fix unrelated errors; avoid adding new ones in files you touch.
-- `TestHandleSocketClose` in `internal/wshub` has failed on Windows with no Go changes. Whether that is expected is
-  unconfirmed, and CI runs on Linux. Report the failure; don't change the test unless the task is about it.
 - `task` build, dev and format commands rewrite files. Review `git status` afterwards.
 - "battle" means poker game, "plan" means poker story, "warrior" means user. Don't rename them in passing.
 - JSON request bodies under `/api/` are size limited by middleware.
