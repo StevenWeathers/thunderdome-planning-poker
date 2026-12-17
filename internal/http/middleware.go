@@ -82,6 +82,12 @@ func (s *Service) userOnly(h http.HandlerFunc) http.HandlerFunc {
 		ctx := r.Context()
 		var user *thunderdome.User
 
+		// set only by MCP tool calls made in process for a connected app, a request from outside can't carry it
+		if delegated, ok := ctx.Value(contextKeyDelegatedUser).(*thunderdome.User); ok {
+			h(w, r.WithContext(withDelegatedUser(ctx, delegated)))
+			return
+		}
+
 		if apiKey != "" && s.Config.ExternalAPIEnabled {
 			var apiKeyErr error
 			user, apiKeyErr = s.ApiKeyDataSvc.GetAPIKeyUser(ctx, apiKey)

@@ -5752,6 +5752,23 @@ const en: BaseTranslation = {
   navScopeTeam: 'Team',
   navScopeProject: 'Project',
   navScopeAdmin: 'Administration',
+  authorizeAppTitle: 'Connect an app',
+  authorizeAppQuestion: '{client:string} wants to connect to your account',
+  authorizeAppNameNotVerified:
+    'The app chose this name and it isn’t verified. Only allow it if you started this from an app you trust.',
+  authorizeAppPublishedBy: 'App details published by',
+  authorizeAppRedirectsTo: 'You will be sent back to',
+  authorizeAppAbilities: 'If you allow it, the app can:',
+  authorizeAppCanRead: 'See what you can open, such as your teams, their sessions, projects and wikis',
+  authorizeAppCanChangeWorkItems: 'Create and change project work items as you',
+  authorizeAppCanChangeWiki: 'Create and change wiki pages as you',
+  authorizeAppApprove: 'Allow',
+  authorizeAppDeny: 'Deny',
+  authorizeAppInvalid: 'This request is invalid or has expired. Start again from the app.',
+  authorizeAppFailed: 'Something went wrong. Start again from the app.',
+  authorizeAppAdminNotAllowed: 'Global admins can’t connect apps. Use an account without the admin role.',
+  authorizeAppRequiresVerified: 'Verify your email address before connecting an app.',
+  authorizeAppRequiresSubscription: 'Connecting an app needs a subscription.',
 };
 
 export default en;

@@ -5805,6 +5805,24 @@ const pt: Translation = {
   navScopeTeam: 'Equipe',
   navScopeProject: 'Projeto',
   navScopeAdmin: 'Administração',
+  authorizeAppTitle: 'Conectar um aplicativo',
+  authorizeAppQuestion: '{client:string} quer se conectar à sua conta',
+  authorizeAppNameNotVerified:
+    'O aplicativo escolheu este nome e ele não é verificado. Permita somente se você iniciou isto em um aplicativo de confiança.',
+  authorizeAppPublishedBy: 'Dados do aplicativo publicados por',
+  authorizeAppRedirectsTo: 'Você será enviado de volta para',
+  authorizeAppAbilities: 'Se você permitir, o aplicativo poderá:',
+  authorizeAppCanRead: 'Ver o que você pode abrir, como suas equipes, as sessões delas, projetos e wikis',
+  authorizeAppCanChangeWorkItems: 'Criar e alterar itens de trabalho de projetos em seu nome',
+  authorizeAppCanChangeWiki: 'Criar e alterar páginas wiki em seu nome',
+  authorizeAppApprove: 'Permitir',
+  authorizeAppDeny: 'Negar',
+  authorizeAppInvalid: 'Este pedido é inválido ou expirou. Comece novamente pelo aplicativo.',
+  authorizeAppFailed: 'Algo deu errado. Comece novamente pelo aplicativo.',
+  authorizeAppAdminNotAllowed:
+    'Administradores globais não podem conectar aplicativos. Use uma conta sem a função de administrador.',
+  authorizeAppRequiresVerified: 'Verifique seu endereço de e-mail antes de conectar um aplicativo.',
+  authorizeAppRequiresSubscription: 'Conectar um aplicativo requer uma assinatura.',
 };
 
 export default pt;

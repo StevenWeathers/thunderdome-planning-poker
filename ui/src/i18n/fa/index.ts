@@ -5727,6 +5727,23 @@ const fa: Translation = {
   navScopeTeam: 'تیم',
   navScopeProject: 'پروژه',
   navScopeAdmin: 'مدیریت',
+  authorizeAppTitle: 'اتصال یک برنامه',
+  authorizeAppQuestion: '{client:string} می‌خواهد به حساب شما متصل شود',
+  authorizeAppNameNotVerified:
+    'این نام را خود برنامه انتخاب کرده و تأیید نشده است. فقط در صورتی اجازه دهید که این کار را از برنامه‌ای مورد اعتماد آغاز کرده باشید.',
+  authorizeAppPublishedBy: 'اطلاعات برنامه منتشرشده توسط',
+  authorizeAppRedirectsTo: 'به این نشانی بازگردانده می‌شوید',
+  authorizeAppAbilities: 'در صورت اجازه، برنامه می‌تواند:',
+  authorizeAppCanRead: 'آنچه شما می‌توانید باز کنید را ببیند، مانند تیم‌ها، جلسه‌ها، پروژه‌ها و ویکی‌ها',
+  authorizeAppCanChangeWorkItems: 'به نام شما موارد کاری پروژه را ایجاد و تغییر دهد',
+  authorizeAppCanChangeWiki: 'به نام شما صفحه‌های ویکی را ایجاد و تغییر دهد',
+  authorizeAppApprove: 'اجازه دادن',
+  authorizeAppDeny: 'رد کردن',
+  authorizeAppInvalid: 'این درخواست نامعتبر یا منقضی شده است. دوباره از برنامه شروع کنید.',
+  authorizeAppFailed: 'مشکلی پیش آمد. دوباره از برنامه شروع کنید.',
+  authorizeAppAdminNotAllowed: 'مدیران کل نمی‌توانند برنامه متصل کنند. از حسابی بدون نقش مدیر استفاده کنید.',
+  authorizeAppRequiresVerified: 'پیش از اتصال برنامه، نشانی ایمیل خود را تأیید کنید.',
+  authorizeAppRequiresSubscription: 'اتصال برنامه به اشتراک نیاز دارد.',
 };
 
 export default fa;

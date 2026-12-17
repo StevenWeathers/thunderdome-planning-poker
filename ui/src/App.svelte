@@ -30,6 +30,7 @@
   import { loadLocaleAsync } from './i18n/i18n-util.async';
   import { createPageLoader, reloadOnce } from './pageLoader';
   import { installLeaveGuard } from './leaveGuard';
+  import { takePendingAuthorization } from './components/auth/pendingAuthorization';
   import { reloadForNewVersion, startVersionCheck } from './versionCheck';
 
   const {
@@ -41,6 +42,7 @@
     SubscriptionsEnabled,
     MagicLinkEnabled,
     OrgSSOEnabled,
+    FeatureMCPOAuth,
     DefaultLocale,
     AppVersion,
   } = AppConfig;
@@ -167,6 +169,15 @@
       showPage(() => import('./pages/user/MagicLink.svelte'), params, 'magic-link');
     });
   }
+  if (FeatureMCPOAuth) {
+    router.on(`${appRoutes.authorizeApp}/:requestId`, params => {
+      showPage(() => import('./pages/user/AuthorizeApp.svelte'), params, 'authorize-app');
+    });
+    router.on(`${appRoutes.login}/authorize-app/:authorizeRequestId`, params => {
+      showPage(() => import('./pages/user/Login.svelte'), params, 'login');
+    });
+  }
+
   if (OrgSSOEnabled) {
     router.on(`${appRoutes.orgSSOConfirm}/:token`, params => {
       showPage(() => import('./pages/user/OrgSSOConfirm.svelte'), params, 'org-sso-confirm');
@@ -796,6 +807,15 @@
   }
 
   const uninstallLeaveGuard = installLeaveGuard(() => router.listen());
+
+  // a sign in that left the app comes back to the landing page, not to the app that was being connected
+  if (FeatureMCPOAuth && window.location.pathname === appRoutes.landing) {
+    const signedIn = get(user);
+    if (signedIn.id && validateUserIsRegistered(signedIn)) {
+      const requestId = takePendingAuthorization();
+      if (requestId) router.route(`${appRoutes.authorizeApp}/${requestId}`, true);
+    }
+  }
 
   const xfetch: ApiClient = apiclient(handle401);
 

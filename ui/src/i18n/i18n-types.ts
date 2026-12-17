@@ -22625,6 +22625,71 @@ type RootTranslation = {
 	 * A​d​m​i​n​i​s​t​r​a​t​i​o​n
 	 */
 	navScopeAdmin: string
+	/**
+	 * C​o​n​n​e​c​t​ ​a​n​ ​a​p​p
+	 */
+	authorizeAppTitle: string
+	/**
+	 * {​c​l​i​e​n​t​}​ ​w​a​n​t​s​ ​t​o​ ​c​o​n​n​e​c​t​ ​t​o​ ​y​o​u​r​ ​a​c​c​o​u​n​t
+	 * @param {string} client
+	 */
+	authorizeAppQuestion: RequiredParams<'client'>
+	/**
+	 * T​h​e​ ​a​p​p​ ​c​h​o​s​e​ ​t​h​i​s​ ​n​a​m​e​ ​a​n​d​ ​i​t​ ​i​s​n​’​t​ ​v​e​r​i​f​i​e​d​.​ ​O​n​l​y​ ​a​l​l​o​w​ ​i​t​ ​i​f​ ​y​o​u​ ​s​t​a​r​t​e​d​ ​t​h​i​s​ ​f​r​o​m​ ​a​n​ ​a​p​p​ ​y​o​u​ ​t​r​u​s​t​.
+	 */
+	authorizeAppNameNotVerified: string
+	/**
+	 * A​p​p​ ​d​e​t​a​i​l​s​ ​p​u​b​l​i​s​h​e​d​ ​b​y
+	 */
+	authorizeAppPublishedBy: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​ ​b​a​c​k​ ​t​o
+	 */
+	authorizeAppRedirectsTo: string
+	/**
+	 * I​f​ ​y​o​u​ ​a​l​l​o​w​ ​i​t​,​ ​t​h​e​ ​a​p​p​ ​c​a​n​:
+	 */
+	authorizeAppAbilities: string
+	/**
+	 * S​e​e​ ​w​h​a​t​ ​y​o​u​ ​c​a​n​ ​o​p​e​n​,​ ​s​u​c​h​ ​a​s​ ​y​o​u​r​ ​t​e​a​m​s​,​ ​t​h​e​i​r​ ​s​e​s​s​i​o​n​s​,​ ​p​r​o​j​e​c​t​s​ ​a​n​d​ ​w​i​k​i​s
+	 */
+	authorizeAppCanRead: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​p​r​o​j​e​c​t​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​s​ ​y​o​u
+	 */
+	authorizeAppCanChangeWorkItems: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​w​i​k​i​ ​p​a​g​e​s​ ​a​s​ ​y​o​u
+	 */
+	authorizeAppCanChangeWiki: string
+	/**
+	 * A​l​l​o​w
+	 */
+	authorizeAppApprove: string
+	/**
+	 * D​e​n​y
+	 */
+	authorizeAppDeny: string
+	/**
+	 * T​h​i​s​ ​r​e​q​u​e​s​t​ ​i​s​ ​i​n​v​a​l​i​d​ ​o​r​ ​h​a​s​ ​e​x​p​i​r​e​d​.​ ​S​t​a​r​t​ ​a​g​a​i​n​ ​f​r​o​m​ ​t​h​e​ ​a​p​p​.
+	 */
+	authorizeAppInvalid: string
+	/**
+	 * S​o​m​e​t​h​i​n​g​ ​w​e​n​t​ ​w​r​o​n​g​.​ ​S​t​a​r​t​ ​a​g​a​i​n​ ​f​r​o​m​ ​t​h​e​ ​a​p​p​.
+	 */
+	authorizeAppFailed: string
+	/**
+	 * G​l​o​b​a​l​ ​a​d​m​i​n​s​ ​c​a​n​’​t​ ​c​o​n​n​e​c​t​ ​a​p​p​s​.​ ​U​s​e​ ​a​n​ ​a​c​c​o​u​n​t​ ​w​i​t​h​o​u​t​ ​t​h​e​ ​a​d​m​i​n​ ​r​o​l​e​.
+	 */
+	authorizeAppAdminNotAllowed: string
+	/**
+	 * V​e​r​i​f​y​ ​y​o​u​r​ ​e​m​a​i​l​ ​a​d​d​r​e​s​s​ ​b​e​f​o​r​e​ ​c​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​p​p​.
+	 */
+	authorizeAppRequiresVerified: string
+	/**
+	 * C​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​p​p​ ​n​e​e​d​s​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	authorizeAppRequiresSubscription: string
 }
 
 export type TranslationFunctions = {
@@ -44506,6 +44571,70 @@ export type TranslationFunctions = {
 	 * Administration
 	 */
 	navScopeAdmin: () => LocalizedString
+	/**
+	 * Connect an app
+	 */
+	authorizeAppTitle: () => LocalizedString
+	/**
+	 * {client} wants to connect to your account
+	 */
+	authorizeAppQuestion: (arg: { client: string }) => LocalizedString
+	/**
+	 * The app chose this name and it isn’t verified. Only allow it if you started this from an app you trust.
+	 */
+	authorizeAppNameNotVerified: () => LocalizedString
+	/**
+	 * App details published by
+	 */
+	authorizeAppPublishedBy: () => LocalizedString
+	/**
+	 * You will be sent back to
+	 */
+	authorizeAppRedirectsTo: () => LocalizedString
+	/**
+	 * If you allow it, the app can:
+	 */
+	authorizeAppAbilities: () => LocalizedString
+	/**
+	 * See what you can open, such as your teams, their sessions, projects and wikis
+	 */
+	authorizeAppCanRead: () => LocalizedString
+	/**
+	 * Create and change project work items as you
+	 */
+	authorizeAppCanChangeWorkItems: () => LocalizedString
+	/**
+	 * Create and change wiki pages as you
+	 */
+	authorizeAppCanChangeWiki: () => LocalizedString
+	/**
+	 * Allow
+	 */
+	authorizeAppApprove: () => LocalizedString
+	/**
+	 * Deny
+	 */
+	authorizeAppDeny: () => LocalizedString
+	/**
+	 * This request is invalid or has expired. Start again from the app.
+	 */
+	authorizeAppInvalid: () => LocalizedString
+	/**
+	 * Something went wrong. Start again from the app.
+	 */
+	authorizeAppFailed: () => LocalizedString
+	/**
+	 * Global admins can’t connect apps. Use an account without the admin role.
+	 */
+	authorizeAppAdminNotAllowed: () => LocalizedString
+	/**
+	 * Verify your email address before connecting an app.
+	 */
+	authorizeAppRequiresVerified: () => LocalizedString
+	/**
+	 * Connecting an app needs a subscription.
+	 */
+	authorizeAppRequiresSubscription: () => LocalizedString
 }
 
 export type Formatters = {}

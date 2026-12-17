@@ -7,6 +7,7 @@ import (
 	"net/netip"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
@@ -26,6 +27,7 @@ const (
 	contextKeyUserType        contextKey = "userType"
 	apiKeyHeaderName          string     = "X-API-Key"
 	contextKeyAPIKeyAuth      contextKey = "apiKeyAuth"
+	contextKeyDelegatedUser   contextKey = "delegatedUser"
 	contextKeyInviteByCode    contextKey = "inviteByCode"
 	contextKeyUserTeamRoles   contextKey = "userTeamRoles"
 	contextKeyOrgRole         contextKey = "orgRole"
@@ -114,6 +116,10 @@ type Config struct {
 	FeatureHealthCheck bool
 	// Whether the MCP endpoint is served, it also needs ExternalAPIEnabled. Its tools follow the other features
 	FeatureMCP bool
+	// FeatureMCPOAuth lets apps sign in to the MCP endpoint with OAuth
+	FeatureMCPOAuth bool
+	// MCPOAuthSecret is the secret the key that encrypts OAuth codes and tokens is derived from
+	MCPOAuthSecret string
 	// Whether images can be uploaded to projects
 	FeatureProjectImageUploads bool
 	// Whether people can upload a picture to be their avatar
@@ -239,14 +245,20 @@ type Service struct {
 	// PasskeyLoginSealer signs a passkey login's state into the token the browser holds, set with WebAuthn
 	PasskeyLoginSealer PasskeyLoginSealer
 
-	Config                     *Config
-	Cookie                     CookieManager
-	UIConfig                   thunderdome.UIConfig
-	Handler                    http.Handler
-	Email                      EmailService
-	Logger                     *otelzap.Logger
-	UserDataSvc                UserDataSvc
-	ApiKeyDataSvc              APIKeyDataSvc
+	Config        *Config
+	Cookie        CookieManager
+	UIConfig      thunderdome.UIConfig
+	Handler       http.Handler
+	Email         EmailService
+	Logger        *otelzap.Logger
+	UserDataSvc   UserDataSvc
+	ApiKeyDataSvc APIKeyDataSvc
+
+	// apps signed in with OAuth, mcpOAuthHTTPClient fetching their details is nil outside tests
+	MCPOAuthDataSvc    thunderdome.MCPOAuthDataSvc
+	mcpOAuth           *mcpoauth.Server
+	mcpOAuthHTTPClient *http.Client
+
 	AlertDataSvc               AlertDataSvc
 	AuthDataSvc                AuthDataSvc
 	PokerDataSvc               PokerDataSvc

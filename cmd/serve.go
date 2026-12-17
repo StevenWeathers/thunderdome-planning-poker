@@ -49,6 +49,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/feedback"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/healthcheck"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/invitecode"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/objective"
 	orgSSOData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgsso"
@@ -461,6 +462,8 @@ func serve(embedUseOS bool) {
 			FeatureProject:               c.Feature.Project,
 			FeatureHealthCheck:           c.Feature.HealthCheck,
 			FeatureMCP:                   c.Feature.MCP,
+			FeatureMCPOAuth:              c.Feature.MCPOAuth,
+			MCPOAuthSecret:               c.Config.AesHashkey,
 			FeatureProjectImageUploads:   c.Feature.ProjectImageUploads,
 			FeatureUserAvatarUploads:     c.Feature.UserAvatarUploads,
 			FeatureLogoUploads:           c.Feature.LogoUploads,
@@ -548,6 +551,7 @@ func serve(embedUseOS bool) {
 		Logger:                     logger,
 		UserDataSvc:                userService,
 		ApiKeyDataSvc:              apkService,
+		MCPOAuthDataSvc:            &mcpoauth.Service{DB: d.DB, Logger: logger, OrgSSOEnabled: orgSSOEnabled},
 		OrgSSODataSvc:              orgSSOStore,
 		AlertDataSvc:               alertService,
 		AuthDataSvc:                authService,
@@ -625,6 +629,7 @@ func serve(embedUseOS bool) {
 				FeatureProject:               c.Feature.Project,
 				FeatureHealthCheck:           c.Feature.HealthCheck,
 				FeatureMCP:                   c.Feature.MCP && c.Config.AllowExternalApi,
+				FeatureMCPOAuth:              c.Feature.MCPOAuth && c.Feature.MCP && c.Config.AllowExternalApi,
 				FeatureProjectImageUploads:   c.Feature.ProjectImageUploads,
 				FeatureUserAvatarUploads:     c.Feature.UserAvatarUploads,
 				FeatureLogoUploads:           c.Feature.LogoUploads,

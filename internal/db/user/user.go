@@ -536,6 +536,12 @@ func (d *Service) DisableUser(ctx context.Context, userID string) error {
 		d.Logger.Ctx(ctx).Error("CALL thunderdome.user_disable error", zap.Error(err))
 		return fmt.Errorf("disable user query error: %v", err)
 	}
+	// ends the apps connected with OAuth, so enabling the user again doesn't bring them back
+	for _, table := range []string{"mcp_oauth_request", "mcp_oauth_grant"} {
+		if _, err := d.DB.ExecContext(ctx, `DELETE FROM thunderdome.`+table+` WHERE user_id = $1`, userID); err != nil {
+			return fmt.Errorf("disable user oauth apps query error: %w", err)
+		}
+	}
 
 	return nil
 }

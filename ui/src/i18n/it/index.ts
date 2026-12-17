@@ -5830,6 +5830,24 @@ const it: Translation = {
   navScopeTeam: 'Team',
   navScopeProject: 'Progetto',
   navScopeAdmin: 'Amministrazione',
+  authorizeAppTitle: 'Collega un’app',
+  authorizeAppQuestion: '{client:string} vuole collegarsi al tuo account',
+  authorizeAppNameNotVerified:
+    'Il nome è stato scelto dall’app e non è verificato. Consenti solo se hai avviato la richiesta da un’app di cui ti fidi.',
+  authorizeAppPublishedBy: 'Dati dell’app pubblicati da',
+  authorizeAppRedirectsTo: 'Verrai rimandato a',
+  authorizeAppAbilities: 'Se consenti, l’app potrà:',
+  authorizeAppCanRead: 'Vedere ciò che puoi aprire, come i tuoi team, le loro sessioni, i progetti e i wiki',
+  authorizeAppCanChangeWorkItems: 'Creare e modificare elementi di lavoro dei progetti a tuo nome',
+  authorizeAppCanChangeWiki: 'Creare e modificare pagine wiki a tuo nome',
+  authorizeAppApprove: 'Consenti',
+  authorizeAppDeny: 'Nega',
+  authorizeAppInvalid: 'Questa richiesta non è valida o è scaduta. Ricomincia dall’app.',
+  authorizeAppFailed: 'Qualcosa è andato storto. Ricomincia dall’app.',
+  authorizeAppAdminNotAllowed:
+    'Gli amministratori globali non possono collegare app. Usa un account senza il ruolo di amministratore.',
+  authorizeAppRequiresVerified: 'Verifica il tuo indirizzo email prima di collegare un’app.',
+  authorizeAppRequiresSubscription: 'Per collegare un’app serve un abbonamento.',
 };
 
 export default it;

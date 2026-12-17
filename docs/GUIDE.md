@@ -278,6 +278,19 @@ releases, reports and teams, and create and update work items, as you. It can re
 and change the ones you can write, and read what your teams do in poker games, retros, storyboards, check-ins and health
 checks, but taking part in them stays with people.
 
+Where your instance has [OAuth sign-in](CONFIGURATION.md#oauth-sign-in-for-mcp) turned on, you don't need an API key
+for Claude or ChatGPT:
+
+1. Add the server address, such as `https://thunderdome.example.com/api/mcp`, to the app as a custom connector (Claude)
+   or a custom app (ChatGPT), and choose OAuth if asked. Clients on the web can only reach an instance that has a
+   publicly reachable HTTPS address.
+2. Sign in to Thunderdome when the app sends you there.
+3. Check the app's details and where you will be sent back to, then choose **Allow**.
+
+![Connect an app](img/connect-app.png)
+
+A connection you haven't used for 30 days ends by itself. Resetting your password ends all of them.
+
 On the hosted service this needs a subscription. See [MCP server](CONFIGURATION.md#mcp-server) for the tools and for
 what to keep in mind before connecting an agent.
 

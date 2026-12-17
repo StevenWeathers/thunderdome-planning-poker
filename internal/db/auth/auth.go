@@ -227,6 +227,13 @@ func (d *Service) UserResetPassword(ctx context.Context, resetID string, userPas
 		return "", "", fmt.Errorf("failed to delete from user_session: %w", err)
 	}
 
+	// apps connected with OAuth may be an attacker's, so a reset disconnects them
+	for _, table := range []string{"mcp_oauth_request", "mcp_oauth_grant"} {
+		if _, err = tx.Exec(`DELETE FROM thunderdome.`+table+` WHERE user_id = $1`, matchedUserID); err != nil {
+			return "", "", fmt.Errorf("failed to delete from %s: %w", table, err)
+		}
+	}
+
 	// passkeys log in without the password, so a reset that recovers an account must remove any an attacker added
 	if _, err = tx.Exec(`DELETE FROM thunderdome.auth_passkey WHERE user_id = $1`, matchedUserID); err != nil {
 		return "", "", fmt.Errorf("failed to delete from auth_passkey: %w", err)

@@ -5783,6 +5783,24 @@ const ru: Translation = {
   navScopeTeam: 'Команда',
   navScopeProject: 'Проект',
   navScopeAdmin: 'Администрирование',
+  authorizeAppTitle: 'Подключение приложения',
+  authorizeAppQuestion: '{client:string} хочет подключиться к вашей учётной записи',
+  authorizeAppNameNotVerified:
+    'Это название выбрано самим приложением и не проверено. Разрешайте доступ, только если вы сами начали подключение в приложении, которому доверяете.',
+  authorizeAppPublishedBy: 'Сведения о приложении опубликованы',
+  authorizeAppRedirectsTo: 'Вы будете перенаправлены на',
+  authorizeAppAbilities: 'Если вы разрешите, приложение сможет:',
+  authorizeAppCanRead: 'Видеть то, что можете открыть вы: команды, их сессии, проекты и вики',
+  authorizeAppCanChangeWorkItems: 'Создавать и изменять рабочие элементы проектов от вашего имени',
+  authorizeAppCanChangeWiki: 'Создавать и изменять страницы вики от вашего имени',
+  authorizeAppApprove: 'Разрешить',
+  authorizeAppDeny: 'Отклонить',
+  authorizeAppInvalid: 'Этот запрос недействителен или истёк. Начните заново из приложения.',
+  authorizeAppFailed: 'Что-то пошло не так. Начните заново из приложения.',
+  authorizeAppAdminNotAllowed:
+    'Глобальные администраторы не могут подключать приложения. Используйте учётную запись без роли администратора.',
+  authorizeAppRequiresVerified: 'Подтвердите адрес электронной почты перед подключением приложения.',
+  authorizeAppRequiresSubscription: 'Для подключения приложения нужна подписка.',
 };
 
 export default ru;

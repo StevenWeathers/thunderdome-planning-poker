@@ -5865,6 +5865,24 @@ const de: Translation = {
   navScopeTeam: 'Team',
   navScopeProject: 'Projekt',
   navScopeAdmin: 'Administration',
+  authorizeAppTitle: 'App verbinden',
+  authorizeAppQuestion: '{client:string} möchte sich mit deinem Konto verbinden',
+  authorizeAppNameNotVerified:
+    'Diesen Namen hat die App selbst gewählt, er ist nicht überprüft. Erlaube den Zugriff nur, wenn du dies aus einer App gestartet hast, der du vertraust.',
+  authorizeAppPublishedBy: 'App-Angaben veröffentlicht von',
+  authorizeAppRedirectsTo: 'Du wirst zurückgeleitet an',
+  authorizeAppAbilities: 'Wenn du zustimmst, kann die App:',
+  authorizeAppCanRead: 'Sehen, was du öffnen kannst, etwa deine Teams, deren Sitzungen, Projekte und Wikis',
+  authorizeAppCanChangeWorkItems: 'In deinem Namen Projekt-Arbeitselemente erstellen und ändern',
+  authorizeAppCanChangeWiki: 'In deinem Namen Wiki-Seiten erstellen und ändern',
+  authorizeAppApprove: 'Erlauben',
+  authorizeAppDeny: 'Ablehnen',
+  authorizeAppInvalid: 'Diese Anfrage ist ungültig oder abgelaufen. Starte erneut aus der App.',
+  authorizeAppFailed: 'Etwas ist schiefgelaufen. Starte erneut aus der App.',
+  authorizeAppAdminNotAllowed:
+    'Globale Administratoren können keine Apps verbinden. Nutze ein Konto ohne Administratorrolle.',
+  authorizeAppRequiresVerified: 'Bestätige deine E-Mail-Adresse, bevor du eine App verbindest.',
+  authorizeAppRequiresSubscription: 'Zum Verbinden einer App ist ein Abonnement erforderlich.',
 };
 
 export default de;
