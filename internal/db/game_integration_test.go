@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -21,30 +22,106 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// testDB creates a temporary database on a Postgres server, migrates it and drops it afterwards.
-// Tests are skipped unless TEST_DB_HOST is set, TEST_DB_PORT defaults to 5432 and the credentials
+// testConnection is the server the integration tests run against, ok is false when TEST_DB_HOST is not set.
+func testConnection() (host string, port int, ok bool, err error) {
+	host = os.Getenv("TEST_DB_HOST")
+	if host == "" {
+		return "", 0, false, nil
+	}
+	port = 5432
+	if p := os.Getenv("TEST_DB_PORT"); p != "" {
+		if port, err = strconv.Atoi(p); err != nil {
+			return "", 0, false, err
+		}
+	}
+
+	return host, port, true, nil
+}
+
+func adminConnection(host string, port int) (*sql.DB, error) {
+	return sql.Open("pgx", fmt.Sprintf(
+		"host=%s port=%d user=thor password=odinson dbname=thunderdome sslmode=disable", host, port))
+}
+
+var (
+	templateOnce  sync.Once
+	templateName  string
+	templateErr   error
+	databaseCount atomic.Int64
+
+	// the databases in use at once are limited as each holds connections and Postgres allows 100 by default
+	activeDatabases = make(chan struct{}, 4)
+)
+
+// migratedTemplate migrates a database once per test run for every test to be cloned from, as running
+// every migration for each test is where nearly all the time went.
+func migratedTemplate(host string, port int) (string, error) {
+	templateOnce.Do(func() {
+		admin, err := adminConnection(host, port)
+		if err != nil {
+			templateErr = err
+			return
+		}
+		defer func() { _ = admin.Close() }()
+
+		name := fmt.Sprintf("thunderdome_tpl_%d_%d", os.Getpid(), time.Now().UnixNano())
+		if _, err = admin.Exec(`CREATE DATABASE ` + name); err != nil {
+			templateErr = err
+			return
+		}
+		templateName = name
+
+		d := db.New("", &db.Config{
+			Host: host, Port: port, User: "thor", Password: "odinson", Name: name, SSLMode: "disable",
+			MaxOpenConns: 5, MaxIdleConns: 5, ConnMaxLifetime: 5,
+		}, otelzap.New(zap.NewNop()), true)
+		// cloning needs the template to have no connections
+		templateErr = d.DB.Close()
+	})
+
+	return templateName, templateErr
+}
+
+// dropTemplate removes the template once every test has run.
+func dropTemplate() {
+	host, port, ok, err := testConnection()
+	if err != nil || !ok || templateName == "" {
+		return
+	}
+	admin, err := adminConnection(host, port)
+	if err != nil {
+		return
+	}
+	defer func() { _ = admin.Close() }()
+	_, _ = admin.Exec(`DROP DATABASE IF EXISTS ` + templateName + ` WITH (FORCE)`)
+}
+
+// testDB creates a temporary database on a Postgres server as a copy of a migrated template and drops it
+// afterwards. Tests are skipped unless TEST_DB_HOST is set, TEST_DB_PORT defaults to 5432 and the credentials
 // match docker-compose.yml.
 func testDB(t *testing.T) *db.Service {
 	t.Helper()
 
-	host := os.Getenv("TEST_DB_HOST")
-	if host == "" {
+	host, port, ok, err := testConnection()
+	require.NoError(t, err)
+	if !ok {
 		t.Skip("TEST_DB_HOST is not set")
 	}
-	port := 5432
-	if p := os.Getenv("TEST_DB_PORT"); p != "" {
-		var err error
-		port, err = strconv.Atoi(p)
-		require.NoError(t, err)
-	}
 
-	admin, err := sql.Open("pgx", fmt.Sprintf(
-		"host=%s port=%d user=thor password=odinson dbname=thunderdome sslmode=disable", host, port))
+	// every test has a database of its own, so they can run side by side
+	t.Parallel()
+	activeDatabases <- struct{}{}
+	t.Cleanup(func() { <-activeDatabases })
+
+	template, err := migratedTemplate(host, port)
+	require.NoError(t, err)
+
+	admin, err := adminConnection(host, port)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = admin.Close() })
 
-	name := fmt.Sprintf("thunderdome_test_%d", time.Now().UnixNano())
-	_, err = admin.Exec(`CREATE DATABASE ` + name)
+	name := fmt.Sprintf("thunderdome_test_%d_%d_%d", os.Getpid(), time.Now().UnixNano(), databaseCount.Add(1))
+	_, err = admin.Exec(`CREATE DATABASE ` + name + ` TEMPLATE ` + template)
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		_, err := admin.Exec(`DROP DATABASE ` + name + ` WITH (FORCE)`)
@@ -53,8 +130,8 @@ func testDB(t *testing.T) *db.Service {
 
 	d := db.New("", &db.Config{
 		Host: host, Port: port, User: "thor", Password: "odinson", Name: name, SSLMode: "disable",
-		MaxOpenConns: 20, MaxIdleConns: 20, ConnMaxLifetime: 5,
-	}, otelzap.New(zap.NewNop()), true)
+		MaxOpenConns: 20, MaxIdleConns: 4, ConnMaxLifetime: 5,
+	}, otelzap.New(zap.NewNop()), false)
 	t.Cleanup(func() { _ = d.DB.Close() })
 
 	return d
