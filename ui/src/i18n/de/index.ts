@@ -5645,6 +5645,107 @@ const de: Translation = {
   initiativePlanInvalidPeriod: 'Das Ende darf nicht vor dem Start liegen.',
   initiativePlanMove: 'Verschieben nach',
   initiativePlanDragHint: 'Ziehe eine Initiative in die Spalte eines Teams oder nutze ihr Menü.',
+  teamsLandingNav: 'Für Teams',
+  teamsLandingTitle: 'Thunderdome für Teams und Organisationen',
+  teamsLandingHeroTitle: 'Eine Arena für jedes Team Ihrer Organisation',
+  teamsLandingHeroPrimary: 'Team erstellen',
+  teamsLandingHeroPrimaryUser: 'Zu Ihren Teams',
+  teamsLandingHeroSecondary: 'Das bekommen Teams',
+  teamsLandingHighlightFree: 'Kostenlos starten',
+  teamsLandingHighlightOpen: 'Open Source',
+  teamsLandingHighlightScale: 'Von einem Team zu vielen',
+  teamsLandingPlans: 'Teams und Organisationen erhalten mit einem Bezahlplan noch mehr.',
+  teamsLandingPricing: 'Preise ansehen',
+  teamsLandingCtaTitle: 'Bereit, Ihre Teams zusammenzubringen?',
+  teamsLandingCtaDescription:
+    'Erstellen Sie ein kostenloses Konto, gründen Sie ein Team und laden Sie Ihre Kolleginnen und Kollegen ein. Fügen Sie eine Organisation hinzu, wenn Sie Abteilungen und gemeinsame Standards brauchen.',
+  teamsLandingCtaPrimary: 'Kostenlos starten',
+  teamsLandingCtaSecondary: 'Anmelden',
+  teamsLandingPromo: 'Sie arbeiten mit mehr als einem Team?',
+  teamsLandingPromoLink: 'Thunderdome für Teams und Organisationen ansehen',
+  teamsLandingHeroSubtitle:
+    'Gehen Sie über die Zeremonien hinaus: mit Zielen, Diensten, Menschen und der Art, wie Sie zusammenarbeiten, vom einzelnen Team bis zur Organisation mit Abteilungen.',
+  teamsLandingGoalsTitle: 'Ziele setzen, denen das ganze Team folgen kann',
+  teamsLandingGoalsDescription:
+    'Halten Sie fest, worauf das Team in diesem Quartal hinarbeitet, und sehen Sie, wie weit es ist, ohne nachzufragen.',
+  teamsLandingGoalsFeature1:
+    '<strong>Ziele und Schlüsselergebnisse:</strong> Messen Sie jedes Ziel an Zahlen mit Start, Verlauf und Ziel, von Hand oder aus der Arbeit selbst aktualisiert',
+  teamsLandingGoalsFeature2:
+    '<strong>Check-ins mit Verlauf:</strong> Geben Sie an, ob ein Ziel im Plan, gefährdet oder verfehlt ist, und behalten Sie jedes Update',
+  teamsLandingGoalsFeature3:
+    '<strong>Vom Team zur Organisation:</strong> Teams, Abteilungen und die Organisation führen jeweils eigene Ziele, und ein Ziel kann in ein anderes einfließen',
+  teamsLandingGoalsAlt: 'Ein Ziel mit seinen Schlüsselergebnissen und dem Verlauf der Check-ins',
+  teamsLandingInitiativesTitle: 'Große Vorhaben teamübergreifend planen',
+  teamsLandingInitiativesDescription:
+    'Bündeln Sie die Arbeit hinter einem Ziel und sehen Sie, wie weit sie ist und wen sie betrifft.',
+  teamsLandingInitiativesFeature1:
+    '<strong>Fortschritt aus der Arbeit:</strong> Eine Initiative zählt die Epics und Arbeitselemente, die sie bündelt, sodass niemand den Fortschritt eintippt',
+  teamsLandingInitiativesFeature2:
+    '<strong>Ein Planungsboard je Team:</strong> Ordnen Sie jede Initiative der Spalte des Teams zu, das sie trägt, oder sehen Sie alle auf einer Roadmap',
+  teamsLandingInitiativesFeature3:
+    '<strong>Verantwortliche, Status und Termine:</strong> Markieren Sie Initiativen als geplant, im Plan, gefährdet, verfehlt oder erledigt und filtern Sie nach Zeitraum, Verantwortlichen oder Status',
+  teamsLandingInitiativesAlt: 'Eine Liste von Initiativen mit Fortschritt und Status',
+  teamsLandingServicesTitle: 'Wissen, was Sie betreiben und wem es gehört',
+  teamsLandingServicesDescription:
+    'Führen Sie einen Katalog Ihrer Dienste, damit niemand im Chat fragen muss, wer sich um etwas kümmert.',
+  teamsLandingServicesFeature1:
+    '<strong>Ein Verantwortlicher für jeden Dienst:</strong> Halten Sie Team und Stufe fest und ob er experimentell, produktiv oder veraltet ist',
+  teamsLandingServicesFeature2:
+    '<strong>Links, wo man sie braucht:</strong> Verweisen Sie auf Repository, Dashboard, Bereitschaftsplan und Dokumentation',
+  teamsLandingServicesFeature3:
+    '<strong>Abhängigkeiten sehen:</strong> Vermerken Sie, wovon jeder Dienst abhängt, und finden Sie Dienste nach Name, Label, Team oder Stufe',
+  teamsLandingServicesAlt: 'Ein Katalog von Diensten mit Lebenszyklus, Stufe und verantwortlichem Team',
+  teamsLandingDirectoryTitle: 'Schnell die richtige Person finden',
+  teamsLandingDirectoryDescription:
+    'Helfen Sie Menschen über Teams hinweg, herauszufinden, wer etwas weiß und wann sie erreichbar sind.',
+  teamsLandingDirectoryFeature1:
+    '<strong>Suche nach Name, Rolle oder Fähigkeit:</strong> Fragen Sie, wer sich mit Go oder Zahlungen auskennt, und sehen Sie die Personen samt ihren Teams',
+  teamsLandingDirectoryFeature2:
+    '<strong>Fragen Sie mich zu:</strong> Alle tragen die Themen ein, mit denen man zu ihnen kommen kann, und ihre Zeitzone',
+  teamsLandingDirectoryFeature3:
+    '<strong>Sie bestimmen, was sichtbar ist:</strong> Jede Person entscheidet, ob Rolle, Fähigkeiten, Zeitzone und die Zeile „Fragen Sie mich zu“ sichtbar sind',
+  teamsLandingDirectoryAlt: 'Ein Verzeichnis von Kolleginnen und Kollegen mit Fähigkeiten, Themen und Zeitzonen',
+  teamsLandingAgreementTitle: 'Vereinbaren, wie Sie zusammenarbeiten',
+  teamsLandingAgreementDescription:
+    'Halten Sie die Teamvereinbarung fest und stellen Sie sicher, dass alle die aktuelle Fassung gelesen haben.',
+  teamsLandingAgreementFeature1:
+    '<strong>Vom Team geschrieben:</strong> Alle können eine Änderung vorschlagen, sortiert nach Meetings, Kommunikation, Arbeit, Qualität und Entscheidungen',
+  teamsLandingAgreementFeature2:
+    '<strong>Von allen bestätigt:</strong> Jede neue Version bittet das Team um Bestätigung und zeigt, wer noch fehlt',
+  teamsLandingAgreementFeature3:
+    '<strong>Regelmäßig überprüft:</strong> Legen Sie alle paar Monate eine Überprüfung fest und behalten Sie jede frühere Version',
+  teamsLandingAgreementAlt: 'Eine Teamvereinbarung mit den Personen, die sie bestätigt haben',
+  teamsLandingOnboardingTitle: 'Neue Kolleginnen und Kollegen immer gleich willkommen heißen',
+  teamsLandingOnboardingDescription:
+    'Machen Sie aus allem, was eine neue Person lesen und einrichten muss, eine Checkliste, die sich selbst startet.',
+  teamsLandingOnboardingFeature1:
+    '<strong>Checklisten-Vorlagen:</strong> Schreiben Sie die Schritte einmal für Organisation, Abteilung oder Team, jeweils mit Frist nach dem Start',
+  teamsLandingOnboardingFeature2:
+    '<strong>Ein Buddy und ein Fortschrittsbalken:</strong> Das neue Mitglied, sein Buddy und die Team-Admins sehen, welche Schritte erledigt sind',
+  teamsLandingOnboardingFeature3:
+    '<strong>Startet von selbst:</strong> Beginnen Sie eine Checkliste automatisch, wenn jemand einem Team beitritt',
+  teamsLandingOnboardingAlt: 'Eine laufende Onboarding-Checkliste für eine neue Kollegin',
+  teamsLandingAvailabilityTitle: 'Mit der Kapazität planen, die Sie wirklich haben',
+  teamsLandingAvailabilityDescription:
+    'Lassen Sie Arbeitstage, Fokuszeit, Abwesenheiten und Feiertage bestimmen, was ein Sprint fassen kann.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>Arbeitstage und Fokus:</strong> Legen Sie die Arbeitstage jeder Person fest und den Anteil dieser Zeit, der in geplante Arbeit fließt',
+  teamsLandingAvailabilityFeature2:
+    '<strong>Abwesenheiten und Feiertage:</strong> Teilen Sie die Termine, aber nie die Gründe, und tragen Sie geltende Feiertage ein',
+  teamsLandingAvailabilityFeature3:
+    '<strong>Kapazität in jedem Sprint:</strong> Die Sprintplanung in Projekten nutzt sie, um zu zeigen, was hineinpasst',
+  teamsLandingAvailabilityAlt: 'Arbeitstage und Fokusanteil jeder Person im Team',
+  teamsLandingPlansBadge: 'Team- und Organisationspläne',
+  teamsLandingParkingLotTitle: 'Das Stand-up kurz halten',
+  teamsLandingParkingLotDescription:
+    'Parken Sie Themen, die ein längeres Gespräch brauchen, damit das Stand-up kurz bleibt und nichts verloren geht.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Parken statt fallen lassen:</strong> Fügen Sie ein Thema aus einem Check-in oder einzeln hinzu, mit Schweregrad und Verantwortlichen',
+  teamsLandingParkingLotFeature2:
+    '<strong>Bleibt, bis es geklärt ist:</strong> Geparkte Themen warten hier, bis jemand sie löst oder verwirft, mit einer Notiz, was entschieden wurde',
+  teamsLandingParkingLotFeature3:
+    '<strong>Sehen, wie lange es wartet:</strong> Jedes Thema zeigt Verantwortliche und die Tage seit dem Parken und lässt sich mit einem Arbeitselement verknüpfen',
+  teamsLandingParkingLotAlt: 'Ein Themenspeicher mit Schweregrad, Verantwortlichen und Tagen seit dem Parken',
 };
 
 export default de;
