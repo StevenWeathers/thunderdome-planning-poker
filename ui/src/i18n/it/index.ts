@@ -5811,6 +5811,25 @@ const it: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Guarda da quanto aspetta:</strong> Ogni argomento mostra il responsabile e i giorni di attesa e può essere collegato a un elemento di lavoro',
   teamsLandingParkingLotAlt: 'Un parcheggio di argomenti con gravità, responsabile e giorni di attesa',
+  navSectionOverview: 'Panoramica',
+  navSectionPeople: 'Persone',
+  navSectionPlanning: 'Pianificazione',
+  navSectionDelivery: 'Consegna',
+  navSectionCollaboration: 'Collaborazione',
+  navSectionKnowledge: 'Conoscenza',
+  navSectionSettings: 'Impostazioni',
+  navMenu: 'Navigazione',
+  navOpenMenu: 'Apri il menu di navigazione',
+  navCloseMenu: 'Chiudi il menu di navigazione',
+  navCollapseMenu: 'Comprimi la navigazione',
+  navExpandMenu: 'Espandi la navigazione',
+  navSwitch: 'Cambia',
+  navSwitchEmpty: 'Nient’altro a cui passare.',
+  navScopeOrganization: 'Organizzazione',
+  navScopeDepartment: 'Dipartimento',
+  navScopeTeam: 'Team',
+  navScopeProject: 'Progetto',
+  navScopeAdmin: 'Amministrazione',
 };
 
 export default it;

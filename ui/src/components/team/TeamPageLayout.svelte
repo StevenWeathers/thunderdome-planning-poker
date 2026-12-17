@@ -75,6 +75,7 @@
       ? [
           {
             name: 'Team',
+            section: 'overview',
             label: $LL.team(),
             path: routePrefix,
             icon: Users,
@@ -82,6 +83,7 @@
           },
           {
             name: 'Users',
+            section: 'people',
             label: $LL.users(),
             path: `${routePrefix}/users`,
             icon: User,
@@ -89,6 +91,7 @@
           },
           {
             name: 'Directory',
+            section: 'people',
             label: $LL.directory(),
             path: `${routePrefix}/directory`,
             icon: Contact,
@@ -96,6 +99,7 @@
           },
           {
             name: 'Digest',
+            section: 'overview',
             label: $LL.digest(),
             path: `${routePrefix}/digest`,
             icon: Newspaper,
@@ -103,6 +107,7 @@
           },
           {
             name: 'Agreement',
+            section: 'people',
             label: $LL.workingAgreement(),
             path: `${routePrefix}/agreement`,
             icon: Handshake,
@@ -110,6 +115,7 @@
           },
           {
             name: 'Onboarding',
+            section: 'people',
             label: $LL.onboarding(),
             path: `${routePrefix}/onboarding`,
             icon: UserPlus,
@@ -117,6 +123,7 @@
           },
           {
             name: 'Games',
+            section: 'planning',
             label: $LL.battles(),
             path: `${routePrefix}/games`,
             icon: Dices,
@@ -124,6 +131,7 @@
           },
           {
             name: 'Retros',
+            section: 'collaboration',
             label: $LL.retros(),
             path: `${routePrefix}/retros`,
             icon: Repeat,
@@ -131,6 +139,7 @@
           },
           {
             name: 'Storyboards',
+            section: 'collaboration',
             label: $LL.storyboards(),
             path: `${routePrefix}/storyboards`,
             icon: Kanban,
@@ -138,6 +147,7 @@
           },
           {
             name: 'Projects',
+            section: 'delivery',
             label: $LL.projects(),
             path: `${routePrefix}/projects`,
             icon: Package,
@@ -145,6 +155,7 @@
           },
           {
             name: 'Roadmaps',
+            section: 'delivery',
             label: $LL.roadmaps(),
             path: `${routePrefix}/roadmaps`,
             icon: Route,
@@ -152,6 +163,7 @@
           },
           {
             name: 'Services',
+            section: 'delivery',
             label: $LL.services(),
             path: `${routePrefix}/services`,
             icon: Boxes,
@@ -159,6 +171,7 @@
           },
           {
             name: 'Initiatives',
+            section: 'delivery',
             label: $LL.initiatives(),
             path: `${routePrefix}/initiatives`,
             icon: Layers,
@@ -166,6 +179,7 @@
           },
           {
             name: 'Objectives',
+            section: 'delivery',
             label: $LL.objectives(),
             path: `${routePrefix}/objectives`,
             icon: Target,
@@ -173,6 +187,7 @@
           },
           {
             name: 'Availability',
+            section: 'people',
             label: $LL.availability(),
             path: `${routePrefix}/availability`,
             icon: CalendarDays,
@@ -180,6 +195,7 @@
           },
           {
             name: 'Wiki',
+            section: 'knowledge',
             label: $LL.wiki(),
             path: `${routePrefix}/wiki`,
             icon: BookOpen,
@@ -187,6 +203,7 @@
           },
           {
             name: 'Health Checks',
+            section: 'collaboration',
             label: $LL.healthChecks(),
             path: `${routePrefix}/health-checks`,
             icon: HeartPulse,
@@ -194,6 +211,7 @@
           },
           {
             name: 'Settings',
+            section: 'settings',
             label: $LL.settings(),
             path: `${routePrefix}/settings`,
             icon: Settings,
@@ -204,7 +222,7 @@
   );
 </script>
 
-<SidenavPageLayout {pages} {activePage} menuType="team" expanded={true}>
+<SidenavPageLayout {pages} {activePage} menuType="team" expanded={true} scope={{ type: 'team', teamId, organizationId, departmentId }}>
   {#if hiddenPage}
     <FeatureHiddenNotice />
   {:else}

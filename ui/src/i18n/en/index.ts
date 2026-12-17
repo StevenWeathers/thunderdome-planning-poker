@@ -5733,6 +5733,25 @@ const en: BaseTranslation = {
   teamsLandingParkingLotFeature3:
     '<strong>See how long it has waited:</strong> Every topic shows its owner and the days it has been parked, and can be linked to a work item',
   teamsLandingParkingLotAlt: 'A parking lot of topics with severity, owner and days parked',
+  navSectionOverview: 'Overview',
+  navSectionPeople: 'People',
+  navSectionPlanning: 'Planning',
+  navSectionDelivery: 'Delivery',
+  navSectionCollaboration: 'Collaboration',
+  navSectionKnowledge: 'Knowledge',
+  navSectionSettings: 'Settings',
+  navMenu: 'Navigation',
+  navOpenMenu: 'Open navigation menu',
+  navCloseMenu: 'Close navigation menu',
+  navCollapseMenu: 'Collapse navigation',
+  navExpandMenu: 'Expand navigation',
+  navSwitch: 'Switch',
+  navSwitchEmpty: 'Nothing else to switch to.',
+  navScopeOrganization: 'Organization',
+  navScopeDepartment: 'Department',
+  navScopeTeam: 'Team',
+  navScopeProject: 'Project',
+  navScopeAdmin: 'Administration',
 };
 
 export default en;

@@ -22549,6 +22549,82 @@ type RootTranslation = {
 	 * A​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​o​f​ ​t​o​p​i​c​s​ ​w​i​t​h​ ​s​e​v​e​r​i​t​y​,​ ​o​w​n​e​r​ ​a​n​d​ ​d​a​y​s​ ​p​a​r​k​e​d
 	 */
 	teamsLandingParkingLotAlt: string
+	/**
+	 * O​v​e​r​v​i​e​w
+	 */
+	navSectionOverview: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	navSectionPeople: string
+	/**
+	 * P​l​a​n​n​i​n​g
+	 */
+	navSectionPlanning: string
+	/**
+	 * D​e​l​i​v​e​r​y
+	 */
+	navSectionDelivery: string
+	/**
+	 * C​o​l​l​a​b​o​r​a​t​i​o​n
+	 */
+	navSectionCollaboration: string
+	/**
+	 * K​n​o​w​l​e​d​g​e
+	 */
+	navSectionKnowledge: string
+	/**
+	 * S​e​t​t​i​n​g​s
+	 */
+	navSectionSettings: string
+	/**
+	 * N​a​v​i​g​a​t​i​o​n
+	 */
+	navMenu: string
+	/**
+	 * O​p​e​n​ ​n​a​v​i​g​a​t​i​o​n​ ​m​e​n​u
+	 */
+	navOpenMenu: string
+	/**
+	 * C​l​o​s​e​ ​n​a​v​i​g​a​t​i​o​n​ ​m​e​n​u
+	 */
+	navCloseMenu: string
+	/**
+	 * C​o​l​l​a​p​s​e​ ​n​a​v​i​g​a​t​i​o​n
+	 */
+	navCollapseMenu: string
+	/**
+	 * E​x​p​a​n​d​ ​n​a​v​i​g​a​t​i​o​n
+	 */
+	navExpandMenu: string
+	/**
+	 * S​w​i​t​c​h
+	 */
+	navSwitch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​e​l​s​e​ ​t​o​ ​s​w​i​t​c​h​ ​t​o​.
+	 */
+	navSwitchEmpty: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	navScopeOrganization: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t
+	 */
+	navScopeDepartment: string
+	/**
+	 * T​e​a​m
+	 */
+	navScopeTeam: string
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	navScopeProject: string
+	/**
+	 * A​d​m​i​n​i​s​t​r​a​t​i​o​n
+	 */
+	navScopeAdmin: string
 }
 
 export type TranslationFunctions = {
@@ -44354,6 +44430,82 @@ export type TranslationFunctions = {
 	 * A parking lot of topics with severity, owner and days parked
 	 */
 	teamsLandingParkingLotAlt: () => LocalizedString
+	/**
+	 * Overview
+	 */
+	navSectionOverview: () => LocalizedString
+	/**
+	 * People
+	 */
+	navSectionPeople: () => LocalizedString
+	/**
+	 * Planning
+	 */
+	navSectionPlanning: () => LocalizedString
+	/**
+	 * Delivery
+	 */
+	navSectionDelivery: () => LocalizedString
+	/**
+	 * Collaboration
+	 */
+	navSectionCollaboration: () => LocalizedString
+	/**
+	 * Knowledge
+	 */
+	navSectionKnowledge: () => LocalizedString
+	/**
+	 * Settings
+	 */
+	navSectionSettings: () => LocalizedString
+	/**
+	 * Navigation
+	 */
+	navMenu: () => LocalizedString
+	/**
+	 * Open navigation menu
+	 */
+	navOpenMenu: () => LocalizedString
+	/**
+	 * Close navigation menu
+	 */
+	navCloseMenu: () => LocalizedString
+	/**
+	 * Collapse navigation
+	 */
+	navCollapseMenu: () => LocalizedString
+	/**
+	 * Expand navigation
+	 */
+	navExpandMenu: () => LocalizedString
+	/**
+	 * Switch
+	 */
+	navSwitch: () => LocalizedString
+	/**
+	 * Nothing else to switch to.
+	 */
+	navSwitchEmpty: () => LocalizedString
+	/**
+	 * Organization
+	 */
+	navScopeOrganization: () => LocalizedString
+	/**
+	 * Department
+	 */
+	navScopeDepartment: () => LocalizedString
+	/**
+	 * Team
+	 */
+	navScopeTeam: () => LocalizedString
+	/**
+	 * Project
+	 */
+	navScopeProject: () => LocalizedString
+	/**
+	 * Administration
+	 */
+	navScopeAdmin: () => LocalizedString
 }
 
 export type Formatters = {}

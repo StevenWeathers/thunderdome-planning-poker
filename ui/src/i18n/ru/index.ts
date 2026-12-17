@@ -5764,6 +5764,25 @@ const ru: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Видно, как долго она ждёт:</strong> У каждой темы указаны ответственный и число дней ожидания, её можно связать с рабочим элементом',
   teamsLandingParkingLotAlt: 'Список отложенных тем с важностью, ответственным и числом дней',
+  navSectionOverview: 'Обзор',
+  navSectionPeople: 'Люди',
+  navSectionPlanning: 'Планирование',
+  navSectionDelivery: 'Поставка',
+  navSectionCollaboration: 'Совместная работа',
+  navSectionKnowledge: 'Знания',
+  navSectionSettings: 'Настройки',
+  navMenu: 'Навигация',
+  navOpenMenu: 'Открыть меню навигации',
+  navCloseMenu: 'Закрыть меню навигации',
+  navCollapseMenu: 'Свернуть навигацию',
+  navExpandMenu: 'Развернуть навигацию',
+  navSwitch: 'Переключить',
+  navSwitchEmpty: 'Переключаться больше не на что.',
+  navScopeOrganization: 'Организация',
+  navScopeDepartment: 'Отдел',
+  navScopeTeam: 'Команда',
+  navScopeProject: 'Проект',
+  navScopeAdmin: 'Администрирование',
 };
 
 export default ru;

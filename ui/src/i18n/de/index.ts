@@ -5846,6 +5846,25 @@ const de: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Sehen, wie lange es wartet:</strong> Jedes Thema zeigt Verantwortliche und die Tage seit dem Parken und lässt sich mit einem Arbeitselement verknüpfen',
   teamsLandingParkingLotAlt: 'Ein Themenspeicher mit Schweregrad, Verantwortlichen und Tagen seit dem Parken',
+  navSectionOverview: 'Übersicht',
+  navSectionPeople: 'Personen',
+  navSectionPlanning: 'Planung',
+  navSectionDelivery: 'Lieferung',
+  navSectionCollaboration: 'Zusammenarbeit',
+  navSectionKnowledge: 'Wissen',
+  navSectionSettings: 'Einstellungen',
+  navMenu: 'Navigation',
+  navOpenMenu: 'Navigationsmenü öffnen',
+  navCloseMenu: 'Navigationsmenü schließen',
+  navCollapseMenu: 'Navigation einklappen',
+  navExpandMenu: 'Navigation ausklappen',
+  navSwitch: 'Wechseln',
+  navSwitchEmpty: 'Nichts anderes zum Wechseln vorhanden.',
+  navScopeOrganization: 'Organisation',
+  navScopeDepartment: 'Abteilung',
+  navScopeTeam: 'Team',
+  navScopeProject: 'Projekt',
+  navScopeAdmin: 'Administration',
 };
 
 export default de;

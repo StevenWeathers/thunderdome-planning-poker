@@ -100,6 +100,7 @@
       ? [
           {
             name: 'Project',
+            section: 'overview',
             label: $LL.project(),
             path: `${appRoutes.projects}/${projectId}`,
             icon: Package,
@@ -107,6 +108,7 @@
           },
           {
             name: 'items',
+            section: 'delivery',
             label: $LL.workItems(),
             path: `${appRoutes.projects}/${projectId}/items`,
             icon: ListTodo,
@@ -114,6 +116,7 @@
           },
           {
             name: 'board',
+            section: 'delivery',
             label: $LL.workItemBoard(),
             path: `${appRoutes.projects}/${projectId}/board`,
             icon: SquareKanban,
@@ -121,6 +124,7 @@
           },
           {
             name: 'backlog',
+            section: 'delivery',
             label: $LL.backlog(),
             path: `${appRoutes.projects}/${projectId}/backlog`,
             icon: ListOrdered,
@@ -128,6 +132,7 @@
           },
           {
             name: 'releases',
+            section: 'delivery',
             label: $LL.releases(),
             path: `${appRoutes.projects}/${projectId}/releases`,
             icon: Rocket,
@@ -135,6 +140,7 @@
           },
           {
             name: 'timeline',
+            section: 'delivery',
             label: $LL.timeline(),
             path: `${appRoutes.projects}/${projectId}/timeline`,
             icon: ChartGantt,
@@ -142,6 +148,7 @@
           },
           {
             name: 'dependencies',
+            section: 'delivery',
             label: $LL.dependencies(),
             path: `${appRoutes.projects}/${projectId}/dependencies`,
             icon: Workflow,
@@ -149,6 +156,7 @@
           },
           {
             name: 'roadmaps',
+            section: 'delivery',
             label: $LL.roadmaps(),
             path: `${appRoutes.projects}/${projectId}/roadmaps`,
             icon: Route,
@@ -156,6 +164,7 @@
           },
           {
             name: 'services',
+            section: 'delivery',
             label: $LL.services(),
             path: `${appRoutes.projects}/${projectId}/services`,
             icon: Boxes,
@@ -163,6 +172,7 @@
           },
           {
             name: 'reports',
+            section: 'overview',
             label: $LL.reports(),
             path: `${appRoutes.projects}/${projectId}/reports`,
             icon: ChartLine,
@@ -170,6 +180,7 @@
           },
           {
             name: 'traceability',
+            section: 'overview',
             label: $LL.traceability(),
             path: `${appRoutes.projects}/${projectId}/traceability`,
             icon: Network,
@@ -177,6 +188,7 @@
           },
           {
             name: 'incidents',
+            section: 'overview',
             label: $LL.incidents(),
             path: `${appRoutes.projects}/${projectId}/incidents`,
             icon: Siren,
@@ -184,6 +196,7 @@
           },
           {
             name: 'timesheet',
+            section: 'delivery',
             label: $LL.timesheet(),
             path: `${appRoutes.projects}/${projectId}/timesheet`,
             icon: ClipboardClock,
@@ -191,6 +204,7 @@
           },
           {
             name: 'poker',
+            section: 'planning',
             label: $LL.battles(),
             path: `${appRoutes.projects}/${projectId}/poker`,
             icon: Vote,
@@ -198,6 +212,7 @@
           },
           {
             name: 'retros',
+            section: 'collaboration',
             label: $LL.retros(),
             path: `${appRoutes.projects}/${projectId}/retros`,
             icon: RefreshCcw,
@@ -205,6 +220,7 @@
           },
           {
             name: 'storyboards',
+            section: 'collaboration',
             label: $LL.storyboards(),
             path: `${appRoutes.projects}/${projectId}/storyboards`,
             icon: LayoutDashboard,
@@ -212,6 +228,7 @@
           },
           {
             name: 'wiki',
+            section: 'knowledge',
             label: $LL.wiki(),
             path: `${appRoutes.projects}/${projectId}/wiki`,
             icon: BookOpen,
@@ -219,6 +236,7 @@
           },
           {
             name: 'Users',
+            section: 'settings',
             label: $LL.users(),
             path: `${appRoutes.projects}/${projectId}/users`,
             icon: User,
@@ -226,6 +244,7 @@
           },
           {
             name: 'feedback',
+            section: 'settings',
             label: $LL.feedback(),
             path: `${appRoutes.projects}/${projectId}/feedback`,
             icon: MessageSquareText,
@@ -233,6 +252,7 @@
           },
           {
             name: 'Settings',
+            section: 'settings',
             label: $LL.projectSettings(),
             path: `${appRoutes.projects}/${projectId}/settings`,
             icon: Settings,
@@ -269,7 +289,7 @@
   );
 </script>
 
-<SidenavPageLayout {pages} {activePage} menuType="project" expanded={true}>
+<SidenavPageLayout {pages} {activePage} menuType="project" expanded={true} scope={{ type: 'project', projectId }}>
   {#if archivedAt}
     <div
       class="bg-amber-100 dark:bg-amber-900/40 border-b border-amber-300 dark:border-amber-700 px-4 py-3 text-amber-900 dark:text-amber-100"

@@ -5843,6 +5843,25 @@ const fr: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>Voyez depuis combien de temps il attend :</strong> Chaque sujet affiche son responsable et le nombre de jours, et peut être lié à un élément de travail',
   teamsLandingParkingLotAlt: 'Un parking de sujets avec gravité, responsable et jours d’attente',
+  navSectionOverview: 'Aperçu',
+  navSectionPeople: 'Personnes',
+  navSectionPlanning: 'Planification',
+  navSectionDelivery: 'Livraison',
+  navSectionCollaboration: 'Collaboration',
+  navSectionKnowledge: 'Connaissances',
+  navSectionSettings: 'Paramètres',
+  navMenu: 'Navigation',
+  navOpenMenu: 'Ouvrir le menu de navigation',
+  navCloseMenu: 'Fermer le menu de navigation',
+  navCollapseMenu: 'Réduire la navigation',
+  navExpandMenu: 'Développer la navigation',
+  navSwitch: 'Changer',
+  navSwitchEmpty: 'Rien d’autre vers quoi basculer.',
+  navScopeOrganization: 'Organisation',
+  navScopeDepartment: 'Département',
+  navScopeTeam: 'Équipe',
+  navScopeProject: 'Projet',
+  navScopeAdmin: 'Administration',
 };
 
 export default fr;
