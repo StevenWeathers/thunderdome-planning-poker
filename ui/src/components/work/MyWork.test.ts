@@ -19,16 +19,12 @@ const item = (id: string, extra: Record<string, any> = {}) => ({
   ...extra,
 });
 
-function setup({
-  items = [item('1', { sprintName: 'Sprint 4', endDate: '2027-01-02' })],
-  count = items.length,
-  fullPage = false,
-} = {}) {
+function setup({ items = [item('1', { sprintName: 'Sprint 4', endDate: '2027-01-02' })], count = items.length } = {}) {
   const xfetch = vi.fn((_: string) =>
     Promise.resolve({ json: () => Promise.resolve({ data: items, meta: { count } }) } as Response),
   );
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  render(MyWork, { xfetch, notifications, fullPage });
+  render(MyWork, { xfetch, notifications });
 
   return { xfetch };
 }
@@ -39,15 +35,18 @@ describe('MyWork', () => {
   });
 
   it('shows a few on the dashboard with a way to the rest', async () => {
-    const { xfetch } = setup({ fullPage: false, count: 12 });
+    const { xfetch } = setup({ count: 12 });
 
     await expect.element(page.getByRole('link', { name: 'View all (12)' })).toHaveAttribute('href', '/my-work');
-    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/work-items?view=assigned&limit=5&offset=0');
+    const url = new URL(xfetch.mock.calls[0][0], 'http://localhost');
+    expect(url.pathname).toBe('/api/users/u1/item-query');
+    expect(url.searchParams.get('query')).toContain('assignee = me()');
+    expect(url.searchParams.get('limit')).toBe('5');
     expect(page.getByRole('button', { name: 'Watching' }).query()).toBeNull();
   });
 
   it('leaves the dashboard alone when there is nothing assigned', async () => {
-    const { xfetch } = setup({ items: [], fullPage: false });
+    const { xfetch } = setup({ items: [] });
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
     expect(page.getByTestId('my-work').query()).toBeNull();

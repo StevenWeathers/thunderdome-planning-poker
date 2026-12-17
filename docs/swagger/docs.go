@@ -121910,7 +121910,7 @@ const docTemplate = `{
         },
         "/users/{userId}/work-items": {
             "get": {
-                "description": "get the active work items assigned to, reported by or watched by a user, across the projects they can\nopen",
+                "description": "get the active work items assigned to, reported by or watched by a user, across the projects they can\nopen. Deprecated: My work reads the same lists with GET /users/{userId}/item-query, where assigned, reported\nand watching are built-in views.",
                 "produces": [
                     "application/json"
                 ],
@@ -121918,6 +121918,7 @@ const docTemplate = `{
                     "workItem"
                 ],
                 "summary": "Get User Work Items",
+                "deprecated": true,
                 "parameters": [
                     {
                         "type": "string",

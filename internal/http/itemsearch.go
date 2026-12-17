@@ -24,19 +24,21 @@ func (s *Service) userViewer(r *http.Request, userID string) thunderdome.ItemVie
 //
 //	@Summary		Get User Work Items
 //	@Description	get the active work items assigned to, reported by or watched by a user, across the projects they can
-//	@Description	open
-//	@Tags			workItem
-//	@Produce		json
-//	@Param			userId	path		string	true	"the user ID"
-//	@Param			view	query		string	false	"assigned (default), reported or watching"
-//	@Param			done	query		bool	false	"include done items"
-//	@Param			limit	query		int		false	"Max number of results to return, at most 100"
-//	@Param			offset	query		int		false	"Starting point to return rows from"
-//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.FoundItem}
-//	@Failure		400		{object}	standardJsonResponse{}
-//	@Failure		500		{object}	standardJsonResponse{}
-//	@Security		ApiKeyAuth
-//	@Router			/users/{userId}/work-items [get]
+//	@Description	open. Deprecated: My work reads the same lists with GET /users/{userId}/item-query, where assigned, reported
+//	@Description	and watching are built-in views.
+//	@Deprecated
+//	@Tags		workItem
+//	@Produce	json
+//	@Param		userId	path		string	true	"the user ID"
+//	@Param		view	query		string	false	"assigned (default), reported or watching"
+//	@Param		done	query		bool	false	"include done items"
+//	@Param		limit	query		int		false	"Max number of results to return, at most 100"
+//	@Param		offset	query		int		false	"Starting point to return rows from"
+//	@Success	200		{object}	standardJsonResponse{data=[]thunderdome.FoundItem}
+//	@Failure	400		{object}	standardJsonResponse{}
+//	@Failure	500		{object}	standardJsonResponse{}
+//	@Security	ApiKeyAuth
+//	@Router		/users/{userId}/work-items [get]
 func (s *Service) handleGetUserWorkItems() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, "userId")
