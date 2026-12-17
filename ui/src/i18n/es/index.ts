@@ -4758,6 +4758,8 @@ const es: Translation = {
   adminStatsGroupIntegrations: 'Integraciones',
   adminStatsGroupLast30Days: 'Últimos 30 días',
   adminStatWorkItems: 'Elementos de trabajo',
+  adminStatCustomTypes: 'Tipos personalizados',
+  adminStatCustomTypeWorkItems: 'Elementos de trabajo con tipos personalizados',
   adminStatSprints: 'Sprints',
   adminStatReleases: 'Versiones',
   adminStatCustomFields: 'Campos personalizados',

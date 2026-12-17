@@ -130,6 +130,8 @@
     workItemCount: 0,
     workItemLast30DaysCount: 0,
     workItemCountsByType: {} as Record<string, number>,
+    customItemTypeCount: 0,
+    customTypeWorkItemCount: 0,
     sprintCount: 0,
     releaseCount: 0,
     customFieldCount: 0,
@@ -582,15 +584,24 @@
     },
     {
       title: $LL.adminStatsGroupWorkItemTypes(),
-      active: FeatureProject && Object.keys(appStats.workItemCountsByType).length > 0,
+      active: FeatureProject,
       gradient: 'from-sky-500 to-sky-600',
       iconBg: 'bg-gradient-to-r from-sky-500 to-sky-600',
-      stats: Object.entries(appStats.workItemCountsByType).map(([key, count]) => ({
-        label: key,
-        count,
-        icon: SquareCheckBig,
-        active: true,
-      })),
+      stats: [
+        ...Object.entries(appStats.workItemCountsByType).map(([key, count]) => ({
+          label: key,
+          count,
+          icon: SquareCheckBig,
+          active: true,
+        })),
+        { name: 'adminStatCustomTypes', count: appStats.customItemTypeCount, icon: Tag, active: true },
+        {
+          name: 'adminStatCustomTypeWorkItems',
+          count: appStats.customTypeWorkItemCount,
+          icon: SquareCheckBig,
+          active: true,
+        },
+      ],
     },
     {
       title: $LL.adminStatsGroupAttachments(),

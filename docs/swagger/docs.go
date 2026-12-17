@@ -127964,6 +127964,12 @@ const docTemplate = `{
                 "customFieldCount": {
                     "type": "integer"
                 },
+                "customItemTypeCount": {
+                    "type": "integer"
+                },
+                "customTypeWorkItemCount": {
+                    "type": "integer"
+                },
                 "departmentCount": {
                     "type": "integer"
                 },
@@ -128174,7 +128180,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "workItemCountsByType": {
-                    "description": "WorkItemCountsByType is keyed by item type key, e.g. \"bug\"",
+                    "description": "WorkItemCountsByType is keyed by the key of a built-in item type, e.g. \"bug\". Custom types are only counted\nin CustomItemTypeCount and CustomTypeWorkItemCount, as their names are user content.",
                     "type": "object",
                     "additionalProperties": {
                         "type": "integer"

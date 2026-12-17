@@ -4787,6 +4787,8 @@ const de: Translation = {
   adminStatsGroupIntegrations: 'Integrationen',
   adminStatsGroupLast30Days: 'Letzte 30 Tage',
   adminStatWorkItems: 'Arbeitselemente',
+  adminStatCustomTypes: 'Benutzerdefinierte Typen',
+  adminStatCustomTypeWorkItems: 'Arbeitselemente mit benutzerdefinierten Typen',
   adminStatSprints: 'Sprints',
   adminStatReleases: 'Releases',
   adminStatCustomFields: 'Benutzerdefinierte Felder',

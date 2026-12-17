@@ -4680,6 +4680,8 @@ const fa: Translation = {
   adminStatsGroupIntegrations: 'یکپارچه‌سازی‌ها',
   adminStatsGroupLast30Days: '۳۰ روز گذشته',
   adminStatWorkItems: 'آیتم‌های کاری',
+  adminStatCustomTypes: 'نوع‌های سفارشی',
+  adminStatCustomTypeWorkItems: 'آیتم‌های کاری با نوع سفارشی',
   adminStatSprints: 'اسپرینت‌ها',
   adminStatReleases: 'نسخه‌های انتشار',
   adminStatCustomFields: 'فیلدهای سفارشی',

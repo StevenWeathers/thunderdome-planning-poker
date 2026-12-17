@@ -3825,6 +3825,10 @@ definitions:
         type: integer
       customFieldCount:
         type: integer
+      customItemTypeCount:
+        type: integer
+      customTypeWorkItemCount:
+        type: integer
       departmentCount:
         type: integer
       estimationScaleCount:
@@ -3970,7 +3974,9 @@ definitions:
       workItemCountsByType:
         additionalProperties:
           type: integer
-        description: WorkItemCountsByType is keyed by item type key, e.g. "bug"
+        description: |-
+          WorkItemCountsByType is keyed by the key of a built-in item type, e.g. "bug". Custom types are only counted
+          in CustomItemTypeCount and CustomTypeWorkItemCount, as their names are user content.
         type: object
       workItemLast30DaysCount:
         type: integer

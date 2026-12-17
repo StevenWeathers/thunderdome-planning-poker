@@ -4702,6 +4702,8 @@ const en: BaseTranslation = {
   adminStatsGroupIntegrations: 'Integrations',
   adminStatsGroupLast30Days: 'Last 30 Days',
   adminStatWorkItems: 'Work Items',
+  adminStatCustomTypes: 'Custom Types',
+  adminStatCustomTypeWorkItems: 'Work Items with Custom Types',
   adminStatSprints: 'Sprints',
   adminStatReleases: 'Releases',
   adminStatCustomFields: 'Custom Fields',

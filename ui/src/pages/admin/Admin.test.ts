@@ -105,6 +105,8 @@ describe('Admin dashboard', () => {
     const stats = {
       workItemCount: 311,
       workItemCountsByType: { bug: 101, story: 202 },
+      customItemTypeCount: 21,
+      customTypeWorkItemCount: 58,
       sprintCount: 12,
       attachmentCount: 14,
       attachmentStorageBytes: 5 * 1024 * 1024,
@@ -126,6 +128,8 @@ describe('Admin dashboard', () => {
     expect(labelFor('311')).toBe('Work Items');
     expect(labelFor('101')).toBe('bug');
     expect(labelFor('202')).toBe('story');
+    expect(labelFor('21')).toBe('Custom Types');
+    expect(labelFor('58')).toBe('Work Items with Custom Types');
     expect(labelFor('12')).toBe('Sprints');
     expect(labelFor('5.0 MB')).toBe('Storage Used');
     expect(labelFor('77')).toBe('Wiki Pages');

@@ -43,6 +43,8 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
     (SELECT COUNT(*) FROM thunderdome.project_template),
     (SELECT COUNT(*) FROM thunderdome.project_item_template),
     (SELECT COUNT(*) FROM thunderdome.project_item_form_submission),
+    (SELECT COUNT(*) FROM thunderdome.item_type WHERE organization_id IS NOT NULL),
+    (SELECT COUNT(*) FROM thunderdome.project_item i JOIN thunderdome.item_type t ON t.id = i.type_id WHERE t.organization_id IS NOT NULL),
     (SELECT COUNT(*) FROM thunderdome.project_item_attachment),
     (SELECT COALESCE(SUM(size), 0) FROM thunderdome.project_item_attachment),
     (SELECT COUNT(*) FROM thunderdome.wiki),
@@ -71,6 +73,8 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
 		&fs.ProjectTemplateCount,
 		&fs.WorkItemTemplateCount,
 		&fs.FormSubmissionCount,
+		&fs.CustomItemTypeCount,
+		&fs.CustomTypeWorkItemCount,
 		&fs.AttachmentCount,
 		&fs.AttachmentStorageBytes,
 		&fs.WikiSpaceCount,
@@ -94,7 +98,8 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
 
 	if fs.WorkItemCountsByType, err = d.countsByKey(ctx, `
 		SELECT t.type_key, COUNT(*) FROM thunderdome.project_item i
-		JOIN thunderdome.item_type t ON t.id = i.type_id GROUP BY t.type_key`); err != nil {
+		JOIN thunderdome.item_type t ON t.id = i.type_id
+		WHERE t.organization_id IS NULL GROUP BY t.type_key`); err != nil {
 		return fmt.Errorf("unable to get work item counts by type: %w", err)
 	}
 	if fs.IntegrationConnectionsByProvider, err = d.countsByKey(ctx, `
@@ -141,6 +146,8 @@ func copyFeatureStats(dst, src *thunderdome.ApplicationStats) {
 	dst.ProjectTemplateCount = src.ProjectTemplateCount
 	dst.WorkItemTemplateCount = src.WorkItemTemplateCount
 	dst.FormSubmissionCount = src.FormSubmissionCount
+	dst.CustomItemTypeCount = src.CustomItemTypeCount
+	dst.CustomTypeWorkItemCount = src.CustomTypeWorkItemCount
 	dst.AttachmentCount = src.AttachmentCount
 	dst.AttachmentStorageBytes = src.AttachmentStorageBytes
 	dst.WikiSpaceCount = src.WikiSpaceCount

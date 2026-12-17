@@ -4723,6 +4723,8 @@ const ru: Translation = {
   adminStatsGroupIntegrations: 'Интеграции',
   adminStatsGroupLast30Days: 'Последние 30 дней',
   adminStatWorkItems: 'Рабочие элементы',
+  adminStatCustomTypes: 'Пользовательские типы',
+  adminStatCustomTypeWorkItems: 'Рабочие элементы с пользовательскими типами',
   adminStatSprints: 'Спринты',
   adminStatReleases: 'Релизы',
   adminStatCustomFields: 'Пользовательские поля',

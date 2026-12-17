@@ -65,8 +65,11 @@ type ApplicationStats struct {
 	ProjectLast30DaysCount        int `json:"projectLast30DaysCount"`
 	WorkItemCount                 int `json:"workItemCount"`
 	WorkItemLast30DaysCount       int `json:"workItemLast30DaysCount"`
-	// WorkItemCountsByType is keyed by item type key, e.g. "bug"
+	// WorkItemCountsByType is keyed by the key of a built-in item type, e.g. "bug". Custom types are only counted
+	// in CustomItemTypeCount and CustomTypeWorkItemCount, as their names are user content.
 	WorkItemCountsByType       map[string]int `json:"workItemCountsByType"`
+	CustomItemTypeCount        int            `json:"customItemTypeCount"`
+	CustomTypeWorkItemCount    int            `json:"customTypeWorkItemCount"`
 	SprintCount                int            `json:"sprintCount"`
 	ReleaseCount               int            `json:"releaseCount"`
 	CustomFieldCount           int            `json:"customFieldCount"`

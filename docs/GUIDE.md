@@ -4178,7 +4178,7 @@ Custom fields are part of the rest of a work item too:
 
 Instance admins see counts of what the instance holds on the Admin page, grouped by area: people, organizations and
 teams, each game type, Projects (work items, sprints, releases, custom fields, saved views, templates, form
-submissions), work items by type, attachments and the storage they use, wiki spaces and pages, planning (roadmaps,
+submissions), work items by built-in type (custom types are only counted, never named), attachments and the storage they use, wiki spaces and pages, planning (roadmaps,
 services, initiatives, objectives, working agreements, availability), feedback and incidents, integrations and
 webhooks, and a **Last 30 Days** group with new registered users, projects, work items and wiki pages.
 

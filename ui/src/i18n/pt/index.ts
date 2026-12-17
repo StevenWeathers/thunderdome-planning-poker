@@ -4741,6 +4741,8 @@ const pt: Translation = {
   adminStatsGroupIntegrations: 'Integrações',
   adminStatsGroupLast30Days: 'Últimos 30 dias',
   adminStatWorkItems: 'Itens de trabalho',
+  adminStatCustomTypes: 'Tipos personalizados',
+  adminStatCustomTypeWorkItems: 'Itens de trabalho com tipos personalizados',
   adminStatSprints: 'Sprints',
   adminStatReleases: 'Versões',
   adminStatCustomFields: 'Campos personalizados',

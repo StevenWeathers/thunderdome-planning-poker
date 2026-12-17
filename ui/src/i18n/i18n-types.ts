@@ -18629,6 +18629,14 @@ type RootTranslation = {
 	 */
 	adminStatWorkItems: string
 	/**
+	 * C​u​s​t​o​m​ ​T​y​p​e​s
+	 */
+	adminStatCustomTypes: string
+	/**
+	 * W​o​r​k​ ​I​t​e​m​s​ ​w​i​t​h​ ​C​u​s​t​o​m​ ​T​y​p​e​s
+	 */
+	adminStatCustomTypeWorkItems: string
+	/**
 	 * S​p​r​i​n​t​s
 	 */
 	adminStatSprints: string
@@ -40070,6 +40078,14 @@ export type TranslationFunctions = {
 	 * Work Items
 	 */
 	adminStatWorkItems: () => LocalizedString
+	/**
+	 * Custom Types
+	 */
+	adminStatCustomTypes: () => LocalizedString
+	/**
+	 * Work Items with Custom Types
+	 */
+	adminStatCustomTypeWorkItems: () => LocalizedString
 	/**
 	 * Sprints
 	 */
