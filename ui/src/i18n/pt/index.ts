@@ -5587,6 +5587,65 @@ const pt: Translation = {
   initiativePlanInvalidPeriod: 'O fim não pode ser anterior ao início.',
   initiativePlanMove: 'Mover para',
   initiativePlanDragHint: 'Arraste uma iniciativa para a coluna de uma equipe, ou use o menu dela.',
+  teamsLandingNav: 'Para equipas',
+  teamsLandingTitle: 'Thunderdome para equipas e organizações',
+  teamsLandingHeroTitle: 'Uma arena para cada equipa da sua organização',
+  teamsLandingHeroSubtitle:
+    'Conduza as suas cerimónias, mantenha todos sincronizados e entregue o trabalho, de uma única equipa a uma organização com departamentos.',
+  teamsLandingHeroPrimary: 'Criar a sua equipa',
+  teamsLandingHeroPrimaryUser: 'Ir para as suas equipas',
+  teamsLandingHeroSecondary: 'O que as equipas recebem',
+  teamsLandingHighlightFree: 'Grátis para começar',
+  teamsLandingHighlightOpen: 'Código aberto',
+  teamsLandingHighlightScale: 'De uma equipa a várias',
+  teamsLandingCeremoniesTitle: 'Todas as cerimónias, juntos',
+  teamsLandingCeremoniesDescription:
+    'Estime, reflita e planeie com as mesmas pessoas e guarde o histórico com a equipa.',
+  teamsLandingCeremoniesPoker:
+    '<strong>Planning Poker:</strong> Estimem juntos, ao vivo ou ao vosso ritmo, com predefinições da equipa para cada novo jogo',
+  teamsLandingCeremoniesRetro:
+    '<strong>Retrospetivas:</strong> Transforme comentários sinceros em ações e acompanhe as tendências entre sprints',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>Mapas de histórias:</strong> Planeie versões em torno do percurso do utilizador com objetivos, personas e colunas',
+  teamsLandingCeremoniesAlt: 'Resultados de uma retrospetiva com votos e ações',
+  teamsLandingSyncTitle: 'Sincronizados sem mais uma reunião',
+  teamsLandingSyncDescription: 'Mantenha uma equipa distribuída alinhada e cuide de como ela está.',
+  teamsLandingSyncCheckins:
+    '<strong>Check-ins:</strong> Reuniões diárias assíncronas que revelam bloqueios e reconhecem os colegas com kudos',
+  teamsLandingSyncHealth:
+    '<strong>Avaliações de saúde:</strong> Sondagens anónimas sobre como está a equipa e como isso muda ao longo do tempo',
+  teamsLandingSyncWiki:
+    '<strong>Wiki:</strong> Acordos de trabalho, decisões e guias para cada equipa, departamento e organização',
+  teamsLandingSyncAlt: 'Check-ins da equipa com participação, objetivos cumpridos e bloqueios',
+  teamsLandingDeliverTitle: 'Planeie e entregue o trabalho',
+  teamsLandingDeliverDescription:
+    'Ligue o plano ao próprio trabalho, de um único sprint a objetivos que envolvem várias equipas.',
+  teamsLandingDeliverProjects:
+    '<strong>Projetos:</strong> Quadros, backlogs e sprints para cada equipa, com relatórios tirados do próprio trabalho',
+  teamsLandingDeliverRoadmaps:
+    '<strong>Roteiros e iniciativas:</strong> Mostre o que aí vem e planeie iniciativas entre as suas equipas',
+  teamsLandingDeliverObjectives:
+    '<strong>Objetivos:</strong> Defina metas para uma equipa ou para a organização e acompanhe como o trabalho as faz avançar',
+  teamsLandingDeliverAlt: 'Uma linha cronológica de epics, versões e sprints desenhados como barras',
+  teamsLandingOrganizeTitle: 'Organize toda a organização',
+  teamsLandingOrganizeDescription:
+    'Agrupe equipas em departamentos, partilhe o que todos precisam e mantenha cada pessoa no lugar certo.',
+  teamsLandingOrganizeStructure:
+    '<strong>Organizações, departamentos e equipas:</strong> Convide pessoas ao nível certo e deixe o acesso seguir a estrutura',
+  teamsLandingOrganizeDirectory:
+    '<strong>Diretório e serviços:</strong> Mantenha um catálogo dos serviços das suas equipas e a quem perguntar sobre eles',
+  teamsLandingOrganizeDefaults:
+    '<strong>Predefinições partilhadas:</strong> Defina modelos e escalas uma só vez para todas as equipas da organização',
+  teamsLandingOrganizeAlt: 'Uma página da wiki da equipa com uma árvore de páginas e o texto de um acordo de trabalho',
+  teamsLandingPlans: 'As equipas e organizações recebem ainda mais com um plano pago.',
+  teamsLandingPricing: 'Ver preços',
+  teamsLandingCtaTitle: 'Pronto para juntar as suas equipas?',
+  teamsLandingCtaDescription:
+    'Crie uma conta gratuita, comece uma equipa e convide as pessoas com quem trabalha. Adicione uma organização quando precisar de departamentos e predefinições partilhadas.',
+  teamsLandingCtaPrimary: 'Começar grátis',
+  teamsLandingCtaSecondary: 'Iniciar sessão',
+  teamsLandingPromo: 'Trabalha com mais de uma equipa?',
+  teamsLandingPromoLink: 'Conheça o Thunderdome para equipas e organizações',
 };
 
 export default pt;

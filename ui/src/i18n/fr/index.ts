@@ -5641,6 +5641,66 @@ const fr: Translation = {
   initiativePlanInvalidPeriod: 'La fin ne peut pas précéder le début.',
   initiativePlanMove: 'Déplacer vers',
   initiativePlanDragHint: 'Faites glisser une initiative vers la colonne d’une équipe, ou utilisez son menu.',
+  teamsLandingNav: 'Pour les équipes',
+  teamsLandingTitle: 'Thunderdome pour les équipes et les organisations',
+  teamsLandingHeroTitle: 'Une arène pour chaque équipe de votre organisation',
+  teamsLandingHeroSubtitle:
+    'Animez vos cérémonies, gardez tout le monde synchronisé et livrez le travail, d’une seule équipe à une organisation avec des départements.',
+  teamsLandingHeroPrimary: 'Créer votre équipe',
+  teamsLandingHeroPrimaryUser: 'Aller à vos équipes',
+  teamsLandingHeroSecondary: 'Ce qu’obtiennent les équipes',
+  teamsLandingHighlightFree: 'Gratuit pour commencer',
+  teamsLandingHighlightOpen: 'Open source',
+  teamsLandingHighlightScale: 'D’une équipe à plusieurs',
+  teamsLandingCeremoniesTitle: 'Toutes les cérémonies, ensemble',
+  teamsLandingCeremoniesDescription:
+    'Estimez, faites le point et planifiez avec les mêmes personnes, et gardez l’historique avec l’équipe.',
+  teamsLandingCeremoniesPoker:
+    '<strong>Planning Poker :</strong> Estimez ensemble, en direct ou à votre rythme, avec les réglages par défaut de l’équipe pour chaque nouvelle partie',
+  teamsLandingCeremoniesRetro:
+    '<strong>Rétrospectives :</strong> Transformez des retours sincères en actions et suivez les tendances d’un sprint à l’autre',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>Cartes d’histoires :</strong> Planifiez les versions autour du parcours utilisateur avec des objectifs, des personas et des colonnes',
+  teamsLandingCeremoniesAlt: 'Résultats d’une rétrospective avec votes et actions',
+  teamsLandingSyncTitle: 'Restez synchronisés sans une réunion de plus',
+  teamsLandingSyncDescription: 'Gardez une équipe répartie alignée et prenez soin de son état d’esprit.',
+  teamsLandingSyncCheckins:
+    '<strong>Check-ins :</strong> Des stand-ups asynchrones qui font ressortir les blocages et saluent les collègues avec des kudos',
+  teamsLandingSyncHealth:
+    '<strong>Bilans de santé :</strong> Des sondages anonymes sur l’état de l’équipe et son évolution dans le temps',
+  teamsLandingSyncWiki:
+    '<strong>Wiki :</strong> Accords de travail, décisions et guides pour chaque équipe, département et organisation',
+  teamsLandingSyncAlt: 'Check-ins d’équipe avec participation, objectifs atteints et blocages',
+  teamsLandingDeliverTitle: 'Planifiez et livrez le travail',
+  teamsLandingDeliverDescription:
+    'Reliez le plan au travail lui-même, d’un seul sprint à des objectifs qui couvrent plusieurs équipes.',
+  teamsLandingDeliverProjects:
+    '<strong>Projets :</strong> Tableaux, backlogs et sprints pour chaque équipe, avec des rapports tirés du travail lui-même',
+  teamsLandingDeliverRoadmaps:
+    '<strong>Feuilles de route et initiatives :</strong> Montrez ce qui arrive et planifiez des initiatives entre vos équipes',
+  teamsLandingDeliverObjectives:
+    '<strong>Objectifs :</strong> Fixez des objectifs pour une équipe ou l’organisation et suivez comment le travail les fait avancer',
+  teamsLandingDeliverAlt: 'Une frise d’epics, de versions et de sprints dessinés en barres',
+  teamsLandingOrganizeTitle: 'Organisez toute l’organisation',
+  teamsLandingOrganizeDescription:
+    'Regroupez les équipes en départements, partagez ce dont tout le monde a besoin et gardez chacun à la bonne place.',
+  teamsLandingOrganizeStructure:
+    '<strong>Organisations, départements et équipes :</strong> Invitez les personnes au bon niveau et laissez l’accès suivre la structure',
+  teamsLandingOrganizeDirectory:
+    '<strong>Annuaire et services :</strong> Tenez un catalogue des services de vos équipes et de qui solliciter à leur sujet',
+  teamsLandingOrganizeDefaults:
+    '<strong>Réglages partagés :</strong> Définissez modèles et échelles une fois pour toutes les équipes de l’organisation',
+  teamsLandingOrganizeAlt:
+    'Une page du wiki d’équipe avec une arborescence de pages et le texte d’un accord de travail',
+  teamsLandingPlans: 'Les équipes et les organisations obtiennent encore plus avec une offre payante.',
+  teamsLandingPricing: 'Voir les tarifs',
+  teamsLandingCtaTitle: 'Prêt à réunir vos équipes ?',
+  teamsLandingCtaDescription:
+    'Créez un compte gratuit, lancez une équipe et invitez les personnes avec qui vous travaillez. Ajoutez une organisation quand vous avez besoin de départements et de réglages partagés.',
+  teamsLandingCtaPrimary: 'Commencer gratuitement',
+  teamsLandingCtaSecondary: 'Se connecter',
+  teamsLandingPromo: 'Vous travaillez avec plusieurs équipes ?',
+  teamsLandingPromoLink: 'Découvrir Thunderdome pour les équipes et les organisations',
 };
 
 export default fr;

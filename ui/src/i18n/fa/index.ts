@@ -5514,6 +5514,62 @@ const fa: Translation = {
   initiativePlanInvalidPeriod: 'پایان نمی‌تواند پیش از آغاز باشد.',
   initiativePlanMove: 'انتقال به',
   initiativePlanDragHint: 'یک ابتکار را به ستون یک تیم بکشید یا از منوی آن استفاده کنید.',
+  teamsLandingNav: 'برای تیم‌ها',
+  teamsLandingTitle: 'تاندردوم برای تیم‌ها و سازمان‌ها',
+  teamsLandingHeroTitle: 'یک میدان برای هر تیم سازمان شما',
+  teamsLandingHeroSubtitle:
+    'مراسم‌های خود را برگزار کنید، همه را هماهنگ نگه دارید و کار را تحویل دهید؛ از یک تیم تا یک سازمان با چند بخش.',
+  teamsLandingHeroPrimary: 'ساخت تیم',
+  teamsLandingHeroPrimaryUser: 'رفتن به تیم‌های شما',
+  teamsLandingHeroSecondary: 'تیم‌ها چه چیزی دریافت می‌کنند',
+  teamsLandingHighlightFree: 'شروع رایگان',
+  teamsLandingHighlightOpen: 'متن‌باز',
+  teamsLandingHighlightScale: 'از یک تیم تا چندین تیم',
+  teamsLandingCeremoniesTitle: 'همه مراسم‌ها در کنار هم',
+  teamsLandingCeremoniesDescription:
+    'با همان افراد برآورد کنید، بازبینی کنید و برنامه بریزید و تاریخچه را کنار تیم نگه دارید.',
+  teamsLandingCeremoniesPoker:
+    '<strong>پوکر برنامه‌ریزی:</strong> با هم برآورد کنید، زنده یا در زمان خودتان، با پیش‌فرض‌های تیم برای هر بازی جدید',
+  teamsLandingCeremoniesRetro:
+    '<strong>بازنگری‌ها:</strong> بازخورد صادقانه را به اقدام تبدیل کنید و روندها را در طول اسپرینت‌ها دنبال کنید',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>نقشه داستان:</strong> انتشارها را حول مسیر کاربر با اهداف، پرسونا و ستون‌ها برنامه‌ریزی کنید',
+  teamsLandingCeremoniesAlt: 'نتایج بازنگری با رأی‌ها و اقدام‌ها',
+  teamsLandingSyncTitle: 'هماهنگ بمانید بدون جلسه‌ای دیگر',
+  teamsLandingSyncDescription: 'تیم پراکنده را همسو نگه دارید و به حال تیم توجه کنید.',
+  teamsLandingSyncCheckins:
+    '<strong>چک‌این:</strong> استندآپ‌های ناهمزمان که مانع‌ها را نشان می‌دهند و از همکاران با تشویق قدردانی می‌کنند',
+  teamsLandingSyncHealth: '<strong>بررسی سلامت:</strong> نظرسنجی‌های ناشناس درباره حال تیم و تغییر آن در طول زمان',
+  teamsLandingSyncWiki: '<strong>ویکی:</strong> توافق‌های کاری، تصمیم‌ها و راهنماها برای هر تیم، بخش و سازمان',
+  teamsLandingSyncAlt: 'چک‌این‌های تیم با مشارکت، اهداف محقق‌شده و مانع‌ها',
+  teamsLandingDeliverTitle: 'کار را برنامه‌ریزی و تحویل دهید',
+  teamsLandingDeliverDescription: 'برنامه را به خود کار وصل کنید؛ از یک اسپرینت تا اهدافی که چند تیم را دربرمی‌گیرند.',
+  teamsLandingDeliverProjects:
+    '<strong>پروژه‌ها:</strong> بردها، بک‌لاگ‌ها و اسپرینت‌ها برای هر تیم، با گزارش‌هایی که از خود کار ساخته می‌شوند',
+  teamsLandingDeliverRoadmaps:
+    '<strong>نقشه‌راه و ابتکارها:</strong> آنچه می‌آید را نشان دهید و ابتکارها را میان تیم‌ها برنامه‌ریزی کنید',
+  teamsLandingDeliverObjectives:
+    '<strong>اهداف:</strong> برای یک تیم یا سازمان هدف تعیین کنید و دنبال کنید کار چگونه آن‌ها را پیش می‌برد',
+  teamsLandingDeliverAlt: 'خط زمانی از اپیک‌ها، انتشارها و اسپرینت‌ها به شکل نوار',
+  teamsLandingOrganizeTitle: 'کل سازمان را سامان دهید',
+  teamsLandingOrganizeDescription:
+    'تیم‌ها را در بخش‌ها گروه‌بندی کنید، آنچه همه نیاز دارند را به اشتراک بگذارید و هر فرد را در جای درست نگه دارید.',
+  teamsLandingOrganizeStructure:
+    '<strong>سازمان‌ها، بخش‌ها و تیم‌ها:</strong> افراد را در سطح مناسب دعوت کنید و بگذارید دسترسی از ساختار پیروی کند',
+  teamsLandingOrganizeDirectory:
+    '<strong>فهرست و سرویس‌ها:</strong> فهرستی از سرویس‌های تیم‌هایتان و اینکه درباره آن‌ها از چه کسی بپرسید نگه دارید',
+  teamsLandingOrganizeDefaults:
+    '<strong>پیش‌فرض‌های مشترک:</strong> قالب‌ها و مقیاس‌ها را یک بار برای همه تیم‌های سازمان تنظیم کنید',
+  teamsLandingOrganizeAlt: 'صفحه ویکی تیم با درخت صفحه‌ها و متن یک توافق کاری',
+  teamsLandingPlans: 'تیم‌ها و سازمان‌ها با طرح پولی چیزهای بیشتری دریافت می‌کنند.',
+  teamsLandingPricing: 'دیدن قیمت‌ها',
+  teamsLandingCtaTitle: 'آماده‌اید تیم‌هایتان را کنار هم بیاورید؟',
+  teamsLandingCtaDescription:
+    'یک حساب رایگان بسازید، یک تیم راه بیندازید و همکارانتان را دعوت کنید. وقتی به بخش‌ها و پیش‌فرض‌های مشترک نیاز داشتید، سازمان اضافه کنید.',
+  teamsLandingCtaPrimary: 'شروع رایگان',
+  teamsLandingCtaSecondary: 'ورود',
+  teamsLandingPromo: 'با بیش از یک تیم کار می‌کنید؟',
+  teamsLandingPromoLink: 'تاندردوم برای تیم‌ها و سازمان‌ها را ببینید',
 };
 
 export default fa;

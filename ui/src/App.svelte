@@ -184,6 +184,9 @@
   router.on(appRoutes.teams, () => {
     showPage(() => import('./pages/team/Teams.svelte'), {}, 'teams');
   });
+  router.on(appRoutes.forTeams, () => {
+    showPage(() => import('./pages/TeamsLanding.svelte'), {}, 'for-teams');
+  });
   router.on(appRoutes.subscriptionPricing, () => {
     showPage(() => import('./pages/subscription/Pricing.svelte'), {}, 'pricing');
   });

@@ -5606,6 +5606,65 @@ const es: Translation = {
   initiativePlanInvalidPeriod: 'El final no puede ser anterior al inicio.',
   initiativePlanMove: 'Mover a',
   initiativePlanDragHint: 'Arrastra una iniciativa a la columna de un equipo, o usa su menú.',
+  teamsLandingNav: 'Para equipos',
+  teamsLandingTitle: 'Thunderdome para equipos y organizaciones',
+  teamsLandingHeroTitle: 'Una arena para cada equipo de tu organización',
+  teamsLandingHeroSubtitle:
+    'Dirige tus ceremonias, mantén a todos sincronizados y entrega el trabajo, desde un solo equipo hasta una organización con departamentos.',
+  teamsLandingHeroPrimary: 'Crear tu equipo',
+  teamsLandingHeroPrimaryUser: 'Ir a tus equipos',
+  teamsLandingHeroSecondary: 'Qué obtienen los equipos',
+  teamsLandingHighlightFree: 'Gratis para empezar',
+  teamsLandingHighlightOpen: 'Código abierto',
+  teamsLandingHighlightScale: 'De un equipo a muchos',
+  teamsLandingCeremoniesTitle: 'Todas las ceremonias, juntos',
+  teamsLandingCeremoniesDescription:
+    'Estima, reflexiona y planifica con las mismas personas, y conserva el historial con el equipo.',
+  teamsLandingCeremoniesPoker:
+    '<strong>Planning Poker:</strong> Estimen juntos, en vivo o a su propio ritmo, con valores predeterminados del equipo para cada partida nueva',
+  teamsLandingCeremoniesRetro:
+    '<strong>Retrospectivas:</strong> Convierte los comentarios sinceros en acciones y sigue las tendencias entre sprints',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>Mapas de historias:</strong> Planifica versiones en torno al recorrido del usuario con objetivos, personas y columnas',
+  teamsLandingCeremoniesAlt: 'Resultados de una retrospectiva con votos y acciones',
+  teamsLandingSyncTitle: 'Sincronizados sin otra reunión',
+  teamsLandingSyncDescription: 'Mantén alineado a un equipo distribuido y cuida cómo se encuentra.',
+  teamsLandingSyncCheckins:
+    '<strong>Check-ins:</strong> Reuniones diarias asíncronas que sacan a la luz los bloqueos y reconocen a los compañeros con kudos',
+  teamsLandingSyncHealth:
+    '<strong>Chequeos de salud:</strong> Sondeos anónimos sobre cómo está el equipo y cómo cambia con el tiempo',
+  teamsLandingSyncWiki:
+    '<strong>Wiki:</strong> Acuerdos de trabajo, decisiones y guías para cada equipo, departamento y organización',
+  teamsLandingSyncAlt: 'Check-ins del equipo con participación, objetivos cumplidos y bloqueos',
+  teamsLandingDeliverTitle: 'Planifica y entrega el trabajo',
+  teamsLandingDeliverDescription:
+    'Conecta el plan con el trabajo mismo, desde un solo sprint hasta objetivos que abarcan varios equipos.',
+  teamsLandingDeliverProjects:
+    '<strong>Proyectos:</strong> Tableros, backlogs y sprints para cada equipo, con informes que salen del propio trabajo',
+  teamsLandingDeliverRoadmaps:
+    '<strong>Hojas de ruta e iniciativas:</strong> Muestra lo que viene y planifica iniciativas entre tus equipos',
+  teamsLandingDeliverObjectives:
+    '<strong>Objetivos:</strong> Define metas para un equipo o la organización y sigue cómo las acerca el trabajo',
+  teamsLandingDeliverAlt: 'Una línea de tiempo de epics, versiones y sprints dibujados como barras',
+  teamsLandingOrganizeTitle: 'Organiza toda la organización',
+  teamsLandingOrganizeDescription:
+    'Agrupa equipos en departamentos, comparte lo que todos necesitan y mantén a cada persona en su lugar.',
+  teamsLandingOrganizeStructure:
+    '<strong>Organizaciones, departamentos y equipos:</strong> Invita a las personas en el nivel adecuado y deja que el acceso siga la estructura',
+  teamsLandingOrganizeDirectory:
+    '<strong>Directorio y servicios:</strong> Mantén un catálogo de los servicios de tus equipos y a quién preguntar por ellos',
+  teamsLandingOrganizeDefaults:
+    '<strong>Valores compartidos:</strong> Define plantillas y escalas una vez para todos los equipos de la organización',
+  teamsLandingOrganizeAlt: 'Una página de wiki del equipo con un árbol de páginas y el texto de un acuerdo de trabajo',
+  teamsLandingPlans: 'Los equipos y las organizaciones obtienen aún más con un plan de pago.',
+  teamsLandingPricing: 'Ver precios',
+  teamsLandingCtaTitle: '¿Listo para reunir a tus equipos?',
+  teamsLandingCtaDescription:
+    'Crea una cuenta gratuita, inicia un equipo e invita a las personas con las que trabajas. Añade una organización cuando necesites departamentos y valores compartidos.',
+  teamsLandingCtaPrimary: 'Empieza gratis',
+  teamsLandingCtaSecondary: 'Iniciar sesión',
+  teamsLandingPromo: '¿Trabajas con más de un equipo?',
+  teamsLandingPromoLink: 'Conoce Thunderdome para equipos y organizaciones',
 };
 
 export default es;

@@ -5645,6 +5645,65 @@ const de: Translation = {
   initiativePlanInvalidPeriod: 'Das Ende darf nicht vor dem Start liegen.',
   initiativePlanMove: 'Verschieben nach',
   initiativePlanDragHint: 'Ziehe eine Initiative in die Spalte eines Teams oder nutze ihr Menü.',
+  teamsLandingNav: 'Für Teams',
+  teamsLandingTitle: 'Thunderdome für Teams und Organisationen',
+  teamsLandingHeroTitle: 'Eine Arena für jedes Team Ihrer Organisation',
+  teamsLandingHeroSubtitle:
+    'Führen Sie Ihre Zeremonien durch, bleiben Sie synchron und liefern Sie die Arbeit, vom einzelnen Team bis zur Organisation mit Abteilungen.',
+  teamsLandingHeroPrimary: 'Team erstellen',
+  teamsLandingHeroPrimaryUser: 'Zu Ihren Teams',
+  teamsLandingHeroSecondary: 'Das bekommen Teams',
+  teamsLandingHighlightFree: 'Kostenlos starten',
+  teamsLandingHighlightOpen: 'Open Source',
+  teamsLandingHighlightScale: 'Von einem Team zu vielen',
+  teamsLandingCeremoniesTitle: 'Alle Zeremonien gemeinsam durchführen',
+  teamsLandingCeremoniesDescription:
+    'Schätzen, reflektieren und planen Sie mit denselben Personen und behalten Sie den Verlauf im Team.',
+  teamsLandingCeremoniesPoker:
+    '<strong>Planning Poker:</strong> Schätzen Sie gemeinsam, live oder in Ihrem eigenen Tempo, mit Team-Standards für jedes neue Spiel',
+  teamsLandingCeremoniesRetro:
+    '<strong>Retrospektiven:</strong> Machen Sie aus ehrlichem Feedback Aufgaben und verfolgen Sie die Trends über Sprints hinweg',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>Story Mapping:</strong> Planen Sie Releases entlang der User Journey mit Zielen, Personas und Spalten',
+  teamsLandingCeremoniesAlt: 'Retrospektiven-Ergebnisse mit Stimmen und Aufgaben',
+  teamsLandingSyncTitle: 'Synchron bleiben ohne weiteres Meeting',
+  teamsLandingSyncDescription: 'Halten Sie ein verteiltes Team auf Kurs und achten Sie darauf, wie es dem Team geht.',
+  teamsLandingSyncCheckins:
+    '<strong>Check-ins:</strong> Asynchrone Stand-ups, die Blocker sichtbar machen und Kolleginnen und Kollegen mit Kudos würdigen',
+  teamsLandingSyncHealth:
+    '<strong>Health Checks:</strong> Anonyme Stimmungsbilder zum Zustand des Teams und wie er sich über die Zeit verändert',
+  teamsLandingSyncWiki:
+    '<strong>Wiki:</strong> Teamvereinbarungen, Entscheidungen und Anleitungen für jedes Team, jede Abteilung und jede Organisation',
+  teamsLandingSyncAlt: 'Team-Check-ins mit Beteiligung, erreichten Zielen und Blockern',
+  teamsLandingDeliverTitle: 'Die Arbeit planen und liefern',
+  teamsLandingDeliverDescription:
+    'Verbinden Sie den Plan mit der Arbeit selbst, vom einzelnen Sprint bis zu teamübergreifenden Zielen.',
+  teamsLandingDeliverProjects:
+    '<strong>Projekte:</strong> Boards, Backlogs und Sprints für jedes Team, mit Berichten aus der Arbeit selbst',
+  teamsLandingDeliverRoadmaps:
+    '<strong>Roadmaps und Initiativen:</strong> Zeigen Sie, was kommt, und planen Sie Initiativen über Ihre Teams hinweg',
+  teamsLandingDeliverObjectives:
+    '<strong>Ziele:</strong> Setzen Sie Ziele für ein Team oder die Organisation und verfolgen Sie, wie die Arbeit sie voranbringt',
+  teamsLandingDeliverAlt: 'Eine Zeitleiste mit Epics, Releases und Sprints als Balken',
+  teamsLandingOrganizeTitle: 'Die ganze Organisation ordnen',
+  teamsLandingOrganizeDescription:
+    'Fassen Sie Teams in Abteilungen zusammen, teilen Sie, was alle brauchen, und halten Sie Personen am richtigen Platz.',
+  teamsLandingOrganizeStructure:
+    '<strong>Organisationen, Abteilungen und Teams:</strong> Laden Sie Personen auf der passenden Ebene ein und lassen Sie den Zugriff der Struktur folgen',
+  teamsLandingOrganizeDirectory:
+    '<strong>Verzeichnis und Dienste:</strong> Führen Sie einen Katalog der Dienste Ihrer Teams und wen man dazu fragen kann',
+  teamsLandingOrganizeDefaults:
+    '<strong>Gemeinsame Standards:</strong> Legen Sie Vorlagen und Skalen einmal für alle Teams der Organisation fest',
+  teamsLandingOrganizeAlt: 'Eine Team-Wiki-Seite mit Seitenbaum und dem Text einer Teamvereinbarung',
+  teamsLandingPlans: 'Teams und Organisationen erhalten mit einem Bezahlplan noch mehr.',
+  teamsLandingPricing: 'Preise ansehen',
+  teamsLandingCtaTitle: 'Bereit, Ihre Teams zusammenzubringen?',
+  teamsLandingCtaDescription:
+    'Erstellen Sie ein kostenloses Konto, gründen Sie ein Team und laden Sie Ihre Kolleginnen und Kollegen ein. Fügen Sie eine Organisation hinzu, wenn Sie Abteilungen und gemeinsame Standards brauchen.',
+  teamsLandingCtaPrimary: 'Kostenlos starten',
+  teamsLandingCtaSecondary: 'Anmelden',
+  teamsLandingPromo: 'Sie arbeiten mit mehr als einem Team?',
+  teamsLandingPromoLink: 'Thunderdome für Teams und Organisationen ansehen',
 };
 
 export default de;

@@ -5566,6 +5566,65 @@ const ru: Translation = {
   initiativePlanInvalidPeriod: 'Конец не может быть раньше начала.',
   initiativePlanMove: 'Переместить в',
   initiativePlanDragHint: 'Перетащите инициативу в колонку команды или воспользуйтесь её меню.',
+  teamsLandingNav: 'Для команд',
+  teamsLandingTitle: 'Thunderdome для команд и организаций',
+  teamsLandingHeroTitle: 'Одна арена для каждой команды вашей организации',
+  teamsLandingHeroSubtitle:
+    'Проводите церемонии, держите всех в одном ритме и доводите работу до результата: от одной команды до организации с отделами.',
+  teamsLandingHeroPrimary: 'Создать команду',
+  teamsLandingHeroPrimaryUser: 'К вашим командам',
+  teamsLandingHeroSecondary: 'Что получают команды',
+  teamsLandingHighlightFree: 'Бесплатно для начала',
+  teamsLandingHighlightOpen: 'Открытый код',
+  teamsLandingHighlightScale: 'От одной команды ко многим',
+  teamsLandingCeremoniesTitle: 'Все церемонии вместе',
+  teamsLandingCeremoniesDescription:
+    'Оценивайте, анализируйте и планируйте с теми же людьми и храните историю вместе с командой.',
+  teamsLandingCeremoniesPoker:
+    '<strong>Poker Planning:</strong> Оценивайте вместе, вживую или в удобное время, с настройками команды по умолчанию для каждой новой игры',
+  teamsLandingCeremoniesRetro:
+    '<strong>Ретроспективы:</strong> Превращайте честную обратную связь в задачи и следите за тенденциями от спринта к спринту',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>Карты историй:</strong> Планируйте релизы вокруг пути пользователя с целями, персонажами и столбцами',
+  teamsLandingCeremoniesAlt: 'Итоги ретроспективы с голосами и задачами',
+  teamsLandingSyncTitle: 'Синхронно без лишних встреч',
+  teamsLandingSyncDescription: 'Держите распределённую команду в согласии и следите за её самочувствием.',
+  teamsLandingSyncCheckins:
+    '<strong>Чек-ины:</strong> Асинхронные стендапы, которые выявляют блокеры и отмечают коллег благодарностями',
+  teamsLandingSyncHealth:
+    '<strong>Проверки состояния:</strong> Анонимные опросы о самочувствии команды и о том, как оно меняется со временем',
+  teamsLandingSyncWiki:
+    '<strong>Вики:</strong> Рабочие соглашения, решения и инструкции для каждой команды, отдела и организации',
+  teamsLandingSyncAlt: 'Чек-ины команды с участием, достигнутыми целями и блокерами',
+  teamsLandingDeliverTitle: 'Планируйте и доставляйте работу',
+  teamsLandingDeliverDescription:
+    'Свяжите план с самой работой: от одного спринта до целей, охватывающих несколько команд.',
+  teamsLandingDeliverProjects:
+    '<strong>Проекты:</strong> Доски, бэклоги и спринты для каждой команды, с отчётами по самой работе',
+  teamsLandingDeliverRoadmaps:
+    '<strong>Дорожные карты и инициативы:</strong> Показывайте, что впереди, и планируйте инициативы между командами',
+  teamsLandingDeliverObjectives:
+    '<strong>Цели:</strong> Ставьте цели для команды или организации и следите, как работа их продвигает',
+  teamsLandingDeliverAlt: 'Шкала времени с эпиками, релизами и спринтами в виде полос',
+  teamsLandingOrganizeTitle: 'Упорядочьте всю организацию',
+  teamsLandingOrganizeDescription:
+    'Объединяйте команды в отделы, делитесь тем, что нужно всем, и держите людей на своих местах.',
+  teamsLandingOrganizeStructure:
+    '<strong>Организации, отделы и команды:</strong> Приглашайте людей на нужном уровне, а доступ пусть следует структуре',
+  teamsLandingOrganizeDirectory:
+    '<strong>Справочник и сервисы:</strong> Ведите каталог сервисов ваших команд и контактов, к кому с ними обращаться',
+  teamsLandingOrganizeDefaults:
+    '<strong>Общие настройки:</strong> Задайте шаблоны и шкалы один раз для всех команд организации',
+  teamsLandingOrganizeAlt: 'Страница вики команды с деревом страниц и текстом рабочего соглашения',
+  teamsLandingPlans: 'С платным тарифом команды и организации получают ещё больше.',
+  teamsLandingPricing: 'Посмотреть цены',
+  teamsLandingCtaTitle: 'Готовы объединить свои команды?',
+  teamsLandingCtaDescription:
+    'Создайте бесплатную учётную запись, заведите команду и пригласите коллег. Добавьте организацию, когда понадобятся отделы и общие настройки.',
+  teamsLandingCtaPrimary: 'Начать бесплатно',
+  teamsLandingCtaSecondary: 'Войти',
+  teamsLandingPromo: 'Работаете с несколькими командами?',
+  teamsLandingPromoLink: 'Узнайте о Thunderdome для команд и организаций',
 };
 
 export default ru;

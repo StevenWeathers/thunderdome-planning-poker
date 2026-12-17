@@ -5539,6 +5539,64 @@ const en: BaseTranslation = {
   initiativePlanInvalidPeriod: 'The end can’t be before the start.',
   initiativePlanMove: 'Move to',
   initiativePlanDragHint: 'Drag an initiative to a team’s column, or use its menu.',
+  teamsLandingNav: 'For Teams',
+  teamsLandingTitle: 'Thunderdome for Teams and Organizations',
+  teamsLandingHeroTitle: 'One Arena for Every Team in Your Organization',
+  teamsLandingHeroSubtitle:
+    'Run your ceremonies, keep everyone in sync and deliver the work, from a single team to an organization with departments.',
+  teamsLandingHeroPrimary: 'Create Your Team',
+  teamsLandingHeroPrimaryUser: 'Go to Your Teams',
+  teamsLandingHeroSecondary: 'See What Teams Get',
+  teamsLandingHighlightFree: 'Free to start',
+  teamsLandingHighlightOpen: 'Open source',
+  teamsLandingHighlightScale: 'From one team to many',
+  teamsLandingCeremoniesTitle: 'Run Every Ceremony Together',
+  teamsLandingCeremoniesDescription:
+    'Estimate, reflect and plan with the same people, and keep the history with the team.',
+  teamsLandingCeremoniesPoker:
+    '<strong>Poker Planning:</strong> Estimate together, live or on your own time, with team defaults for every new game',
+  teamsLandingCeremoniesRetro:
+    '<strong>Retrospectives:</strong> Turn honest feedback into action items, and follow the trends across sprints',
+  teamsLandingCeremoniesStoryboard:
+    '<strong>Story Mapping:</strong> Plan releases around the user journey with goals, personas and columns',
+  teamsLandingCeremoniesAlt: 'Retrospective results with votes and action items',
+  teamsLandingSyncTitle: 'Stay in Sync Without Another Meeting',
+  teamsLandingSyncDescription: 'Keep a distributed team aligned, and look after how the team is doing.',
+  teamsLandingSyncCheckins:
+    '<strong>Check-ins:</strong> Asynchronous stand-ups that surface blockers and recognize teammates with kudos',
+  teamsLandingSyncHealth:
+    '<strong>Health checks:</strong> Anonymous pulse checks on how the team is doing, and how that changes over time',
+  teamsLandingSyncWiki:
+    '<strong>Wiki:</strong> Working agreements, decisions and how-tos for every team, department and organization',
+  teamsLandingSyncAlt: 'Team check-ins with participation, goals met and blockers',
+  teamsLandingDeliverTitle: 'Plan and Deliver the Work',
+  teamsLandingDeliverDescription: 'Connect the plan to the work itself, from a single sprint to goals that span teams.',
+  teamsLandingDeliverProjects:
+    '<strong>Projects:</strong> Boards, backlogs and sprints for each team, with reports drawn from the work itself',
+  teamsLandingDeliverRoadmaps:
+    '<strong>Roadmaps and initiatives:</strong> Share what is coming, and plan initiatives across your teams',
+  teamsLandingDeliverObjectives:
+    '<strong>Objectives:</strong> Set goals for a team or the organization and follow how the work moves them',
+  teamsLandingDeliverAlt: 'A timeline of epics, releases and sprints drawn as bars',
+  teamsLandingOrganizeTitle: 'Organize the Whole Organization',
+  teamsLandingOrganizeDescription:
+    'Group teams into departments, share what everyone needs and keep people in the right place.',
+  teamsLandingOrganizeStructure:
+    '<strong>Organizations, departments and teams:</strong> Invite people at the level that fits, and let access follow the structure',
+  teamsLandingOrganizeDirectory:
+    '<strong>Directory and services:</strong> Keep a catalog of the services your teams own and who to ask about them',
+  teamsLandingOrganizeDefaults:
+    '<strong>Shared defaults:</strong> Set templates and scales once for every team in the organization',
+  teamsLandingOrganizeAlt: 'A team wiki page with a tree of pages and the text of a working agreement',
+  teamsLandingPlans: 'Teams and organizations get even more with a paid plan.',
+  teamsLandingPricing: 'See pricing',
+  teamsLandingCtaTitle: 'Ready to Bring Your Teams Together?',
+  teamsLandingCtaDescription:
+    'Create a free account, start a team and invite the people you work with. Add an organization when you need departments and shared defaults.',
+  teamsLandingCtaPrimary: 'Get Started Free',
+  teamsLandingCtaSecondary: 'Sign In',
+  teamsLandingPromo: 'Working with more than one team?',
+  teamsLandingPromoLink: 'See Thunderdome for teams and organizations',
 };
 
 export default en;
