@@ -28,6 +28,9 @@ const AppConfig =
 
 const { PathPrefix, DefaultLocale } = AppConfig;
 
+// how many of the latest games, retros and storyboards the team page previews
+export const TEAM_PREVIEW_LIMIT = 5;
+
 const adminPrefix = `${PathPrefix}/admin`;
 const appRoutes = {
   landing: `${PathPrefix}/`,

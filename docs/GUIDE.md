@@ -1266,6 +1266,13 @@ as `admin_action`.
 
 ### Teams
 
+#### Latest games, retros and storyboards
+
+The team page shows the latest five poker games, retros and storyboards of the team. When there are more, **View all** opens
+the full list of that type, paginated, at `/team/{teamId}/games`, `/team/{teamId}/retros` or `/team/{teamId}/storyboards`
+(under the organization and department path for teams in them). The same lists are read from the team API with `limit` and
+`offset`, and the response `meta.count` holds the total.
+
 #### Create Team
 
 - Name
