@@ -66,7 +66,13 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
 
       await ap.goto();
 
-      for (const title of ["Project Activity", "Knowledge", "Planning", "Integrations", "Last 30 Days"]) {
+      for (const title of [
+        "Project Activity",
+        "Knowledge",
+        "Planning",
+        "Integrations",
+        "Last 30 Days",
+      ]) {
         await expect(ap.page.getByRole("heading", { name: title, exact: true })).toBeVisible();
       }
       await expect(ap.page.getByText("Wiki Pages", { exact: true })).toBeVisible();
