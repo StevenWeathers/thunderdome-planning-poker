@@ -19,7 +19,7 @@
 
   const pageLimit = 5;
   // the first of the built-in views of My work, which the page lists in full
-  const assigned = 'assigned = me() AND statusCategory != done ORDER BY priority ASC, updated DESC';
+  const assigned = 'assignee = me() AND statusCategory != done ORDER BY priority ASC, updated DESC';
 
   let items = $state<FoundItem[]>([]);
   let count = $state(0);

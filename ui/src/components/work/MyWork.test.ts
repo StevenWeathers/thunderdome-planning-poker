@@ -40,7 +40,7 @@ describe('MyWork', () => {
     await expect.element(page.getByRole('link', { name: 'View all (12)' })).toHaveAttribute('href', '/my-work');
     const url = new URL(xfetch.mock.calls[0][0], 'http://localhost');
     expect(url.pathname).toBe('/api/users/u1/item-query');
-    expect(url.searchParams.get('query')).toContain('assigned = me()');
+    expect(url.searchParams.get('query')).toContain('assignee = me()');
     expect(url.searchParams.get('limit')).toBe('5');
     expect(page.getByRole('button', { name: 'Watching' }).query()).toBeNull();
   });

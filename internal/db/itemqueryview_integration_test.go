@@ -84,6 +84,8 @@ func TestQueryItemsAcrossProjects(t *testing.T) {
 		{"a status category", thunderdome.CrossItemQuery{Query: "statusCategory != done AND type = bug"},
 			[]string{"team bug", "solo bug"}},
 		{"a name no project has", thunderdome.CrossItemQuery{Query: "status = Nope"}, nil},
+		{"the dashboard list", thunderdome.CrossItemQuery{TimeZone: "UTC", Query: "assignee = me() AND statusCategory != done ORDER BY priority ASC, updated DESC"},
+			[]string{"team bug"}},
 		{"grouped by project", thunderdome.CrossItemQuery{GroupBy: "project", Query: "type in (bug, task) ORDER BY title"},
 			[]string{"solo bug", "team bug", "team task"}},
 	}
