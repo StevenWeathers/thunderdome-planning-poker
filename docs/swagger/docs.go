@@ -43094,7 +43094,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "Removes a role from the organization",
+                "description": "Removes a role from the organization, its members get the replacement role when one is given",
                 "produces": [
                     "application/json"
                 ],
@@ -43116,11 +43116,23 @@ const docTemplate = `{
                         "name": "roleId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the role given to the members instead",
+                        "name": "replacementRoleId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -57897,6 +57909,67 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/user-roles": {
+            "get": {
+                "description": "get the roles held by the organization's members, each member's primary role first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Organization Member Roles",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.OrganizationUserRole"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/user-titles": {
             "get": {
                 "description": "get the organization's list of member titles, empty for teams not in an organization",
@@ -58310,6 +58383,74 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/users/{userId}/roles": {
+            "put": {
+                "description": "Replaces the roles held by a member of the organization",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Set Organization Member Roles",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the member's user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the roles the member holds",
+                        "name": "roles",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.organizationUserRolesRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -126068,6 +126209,27 @@ const docTemplate = `{
                 }
             }
         },
+        "http.organizationUserRolesRequestBody": {
+            "type": "object",
+            "properties": {
+                "fillTitle": {
+                    "description": "FillTitle gives a member without a title the name of their primary role",
+                    "type": "boolean"
+                },
+                "primaryRoleId": {
+                    "description": "PrimaryRoleID is one of RoleIDs, the first of them when empty",
+                    "type": "string"
+                },
+                "roleIds": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "http.pagination": {
             "type": "object",
             "properties": {
@@ -130482,6 +130644,10 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "orgRole": {
+                    "description": "OrgRole is the person's primary organization role, which they can't hide",
+                    "type": "string"
+                },
                 "pictureUrl": {
                     "type": "string"
                 },
@@ -134627,6 +134793,10 @@ const docTemplate = `{
                 "kind": {
                     "type": "string"
                 },
+                "memberCount": {
+                    "description": "MemberCount is how many members hold the role, filled in when roles are listed",
+                    "type": "integer"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -134670,6 +134840,23 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.OrganizationUserRole": {
+            "type": "object",
+            "properties": {
+                "isPrimary": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "roleId": {
+                    "type": "string"
+                },
+                "userId": {
                     "type": "string"
                 }
             }

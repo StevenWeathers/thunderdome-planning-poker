@@ -181,6 +181,11 @@
             <div class="truncate font-semibold text-gray-900 dark:text-gray-100" data-testid="directory-name">
               {person.name}
             </div>
+            {#if person.orgRole}
+              <div class="truncate text-sm font-medium text-indigo-700 dark:text-indigo-300" data-testid="directory-org-role">
+                {person.orgRole}
+              </div>
+            {/if}
             {#if person.title}
               <div class="truncate text-sm text-gray-600 dark:text-gray-400" data-testid="directory-title">
                 {person.title}

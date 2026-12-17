@@ -5813,6 +5813,17 @@ const en: BaseTranslation = {
   orgRoleDeleteError: 'Couldn’t remove the role.',
   orgRolesGetError: 'Couldn’t get the roles.',
   orgRoleReorderError: 'Couldn’t reorder the roles.',
+  orgRoleMembers: 'Members',
+  orgRoleHeldBy: 'Members holding this role: {count:number}',
+  orgRoleReplaceWith: 'Give them this role instead',
+  orgRoleNoReplacement: 'No replacement, just remove it',
+  orgMemberRolesGetError: 'Couldn’t get members’ roles.',
+  orgMemberRolePrimary: 'Primary role',
+  orgMemberRolesHelp: 'A title is shown on a member’s profile. Org roles drive reporting and reviews.',
+  orgMemberRoleFillTitle: 'Use the primary role as their title',
+  orgMemberRolesSave: 'Save Roles',
+  orgMemberRolesSaveSuccess: 'Roles saved.',
+  orgMemberRolesSaveError: 'Couldn’t save the roles.',
 };
 
 export default en;

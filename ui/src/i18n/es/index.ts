@@ -5888,6 +5888,18 @@ const es: Translation = {
   orgRoleDeleteError: 'No se pudo eliminar el rol.',
   orgRolesGetError: 'No se pudieron obtener los roles.',
   orgRoleReorderError: 'No se pudieron reordenar los roles.',
+  orgRoleMembers: 'Miembros',
+  orgRoleHeldBy: 'Miembros con este rol: {count:number}',
+  orgRoleReplaceWith: 'Asignarles este rol en su lugar',
+  orgRoleNoReplacement: 'Sin sustituto, solo eliminarlo',
+  orgMemberRolesGetError: 'No se pudieron obtener los roles de los miembros.',
+  orgMemberRolePrimary: 'Rol principal',
+  orgMemberRolesHelp:
+    'El cargo se muestra en el perfil del miembro. Los roles de la organización determinan la jerarquía y las evaluaciones.',
+  orgMemberRoleFillTitle: 'Usar el rol principal como cargo',
+  orgMemberRolesSave: 'Guardar roles',
+  orgMemberRolesSaveSuccess: 'Roles guardados.',
+  orgMemberRolesSaveError: 'No se pudieron guardar los roles.',
 };
 
 export default es;

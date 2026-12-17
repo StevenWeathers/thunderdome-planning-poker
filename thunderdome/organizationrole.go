@@ -30,10 +30,11 @@ const (
 )
 
 var (
-	ErrDuplicateOrganizationRole = errors.New("DUPLICATE_ORGANIZATION_ROLE")
-	ErrOrganizationRoleNotFound  = errors.New("ORGANIZATION_ROLE_NOT_FOUND")
-	ErrOrganizationRoleInvalid   = errors.New("ORGANIZATION_ROLE_INVALID")
-	ErrOrganizationRoleLimit     = errors.New("ORGANIZATION_ROLE_LIMIT")
+	ErrDuplicateOrganizationRole  = errors.New("DUPLICATE_ORGANIZATION_ROLE")
+	ErrOrganizationRoleNotFound   = errors.New("ORGANIZATION_ROLE_NOT_FOUND")
+	ErrOrganizationRoleInvalid    = errors.New("ORGANIZATION_ROLE_INVALID")
+	ErrOrganizationRoleLimit      = errors.New("ORGANIZATION_ROLE_LIMIT")
+	ErrOrganizationMemberNotFound = errors.New("ORGANIZATION_MEMBER_NOT_FOUND")
 )
 
 // OrganizationRole is a position an organization describes its members with, unrelated to their access control role
@@ -49,6 +50,16 @@ type OrganizationRole struct {
 	ReviewAccess       string    `json:"reviewAccess"`
 	CreatedAt          time.Time `json:"createdAt"`
 	UpdatedAt          time.Time `json:"updatedAt"`
+	// MemberCount is how many members hold the role, filled in when roles are listed
+	MemberCount int `json:"memberCount"`
+}
+
+// OrganizationUserRole is a role held by a member of an organization
+type OrganizationUserRole struct {
+	UserID    string `json:"userId"`
+	RoleID    string `json:"roleId"`
+	Name      string `json:"name"`
+	IsPrimary bool   `json:"isPrimary"`
 }
 
 // Validate checks the kind and review access, a support role never reaches everyone below

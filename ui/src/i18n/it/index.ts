@@ -5894,6 +5894,18 @@ const it: Translation = {
   orgRoleDeleteError: 'Impossibile rimuovere il ruolo.',
   orgRolesGetError: 'Impossibile recuperare i ruoli.',
   orgRoleReorderError: 'Impossibile riordinare i ruoli.',
+  orgRoleMembers: 'Membri',
+  orgRoleHeldBy: 'Membri con questo ruolo: {count:number}',
+  orgRoleReplaceWith: 'Assegna loro questo ruolo al suo posto',
+  orgRoleNoReplacement: 'Nessun sostituto, rimuovilo soltanto',
+  orgMemberRolesGetError: 'Impossibile recuperare i ruoli dei membri.',
+  orgMemberRolePrimary: 'Ruolo principale',
+  orgMemberRolesHelp:
+    'La qualifica è mostrata nel profilo del membro. I ruoli dell’organizzazione determinano la gerarchia e le valutazioni.',
+  orgMemberRoleFillTitle: 'Usa il ruolo principale come qualifica',
+  orgMemberRolesSave: 'Salva ruoli',
+  orgMemberRolesSaveSuccess: 'Ruoli salvati.',
+  orgMemberRolesSaveError: 'Impossibile salvare i ruoli.',
 };
 
 export default it;

@@ -5789,6 +5789,17 @@ const fa: Translation = {
   orgRoleDeleteError: 'حذف نقش ممکن نشد.',
   orgRolesGetError: 'دریافت نقش‌ها ممکن نشد.',
   orgRoleReorderError: 'تغییر ترتیب نقش‌ها ممکن نشد.',
+  orgRoleMembers: 'اعضا',
+  orgRoleHeldBy: 'اعضای دارای این نقش: {count:number}',
+  orgRoleReplaceWith: 'به‌جای آن این نقش به آن‌ها داده شود',
+  orgRoleNoReplacement: 'بدون جایگزین، فقط حذف شود',
+  orgMemberRolesGetError: 'دریافت نقش‌های اعضا ممکن نشد.',
+  orgMemberRolePrimary: 'نقش اصلی',
+  orgMemberRolesHelp: 'عنوان در نمایه عضو نمایش داده می‌شود. نقش‌های سازمانی گزارش‌دهی و ارزیابی‌ها را تعیین می‌کنند.',
+  orgMemberRoleFillTitle: 'از نقش اصلی به عنوان عنوان او استفاده شود',
+  orgMemberRolesSave: 'ذخیره نقش‌ها',
+  orgMemberRolesSaveSuccess: 'نقش‌ها ذخیره شدند.',
+  orgMemberRolesSaveError: 'ذخیره نقش‌ها ممکن نشد.',
 };
 
 export default fa;

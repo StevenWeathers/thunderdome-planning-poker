@@ -1871,6 +1871,22 @@ definitions:
     - name
     - reviewAccess
     type: object
+  http.organizationUserRolesRequestBody:
+    properties:
+      fillTitle:
+        description: FillTitle gives a member without a title the name of their primary
+          role
+        type: boolean
+      primaryRoleId:
+        description: PrimaryRoleID is one of RoleIDs, the first of them when empty
+        type: string
+      roleIds:
+        items:
+          type: string
+        maxItems: 20
+        type: array
+        uniqueItems: true
+    type: object
   http.pagination:
     properties:
       count:
@@ -5023,6 +5039,10 @@ definitions:
         type: string
       name:
         type: string
+      orgRole:
+        description: OrgRole is the person's primary organization role, which they
+          can't hide
+        type: string
       pictureUrl:
         type: string
       skills:
@@ -8015,6 +8035,10 @@ definitions:
         type: string
       kind:
         type: string
+      memberCount:
+        description: MemberCount is how many members hold the role, filled in when
+          roles are listed
+        type: integer
       name:
         type: string
       organizationId:
@@ -8045,6 +8069,17 @@ definitions:
       organization_name:
         type: string
       role:
+        type: string
+    type: object
+  thunderdome.OrganizationUserRole:
+    properties:
+      isPrimary:
+        type: boolean
+      name:
+        type: string
+      roleId:
+        type: string
+      userId:
         type: string
     type: object
   thunderdome.PageParent:
@@ -40259,7 +40294,8 @@ paths:
       - organization
   /organizations/{orgId}/roles/{roleId}:
     delete:
-      description: Removes a role from the organization
+      description: Removes a role from the organization, its members get the replacement
+        role when one is given
       parameters:
       - description: the organization ID
         in: path
@@ -40271,11 +40307,19 @@ paths:
         name: roleId
         required: true
         type: string
+      - description: the role given to the members instead
+        in: query
+        name: replacementRoleId
+        type: string
       produces:
       - application/json
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -49851,6 +49895,43 @@ paths:
       summary: Get Team Workload
       tags:
       - project
+  /organizations/{orgId}/user-roles:
+    get:
+      description: get the roles held by the organization's members, each member's
+        primary role first
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationUserRole'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Member Roles
+      tags:
+      - organization
   /organizations/{orgId}/user-titles:
     get:
       description: get the organization's list of member titles, empty for teams not
@@ -50116,6 +50197,50 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Org User
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/roles:
+    put:
+      description: Replaces the roles held by a member of the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the roles the member holds
+        in: body
+        name: roles
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationUserRolesRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Organization Member Roles
       tags:
       - organization
   /organizations/{orgId}/wiki/attachments:

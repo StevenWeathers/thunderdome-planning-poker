@@ -9,7 +9,7 @@
   import TableContainer from '../table/TableContainer.svelte';
   import TableNav from '../table/TableNav.svelte';
   import CrudActions from '../table/CrudActions.svelte';
-  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import OrgRoleDelete from './OrgRoleDelete.svelte';
   import OrgRoleForm from './OrgRoleForm.svelte';
   import LL from '../../i18n/i18n-svelte';
 
@@ -29,7 +29,7 @@
   let roles = $state<OrganizationRole[]>([]);
   let showForm = $state(false);
   let editRole = $state<OrganizationRole | null>(null);
-  let removeRoleId = $state<string | null>(null);
+  let removeRole = $state<OrganizationRole | null>(null);
   let reordering = $state(false);
 
   const groups = $derived([...new Set(roles.map(r => r.group).filter(Boolean))]);
@@ -65,10 +65,12 @@
     getRoles();
   }
 
-  function handleRemove() {
-    xfetch(`${apiPrefix}/roles/${removeRoleId}`, { method: 'DELETE' })
+  function handleRemove(replacementRoleId: string) {
+    const query = replacementRoleId ? `?replacementRoleId=${replacementRoleId}` : '';
+
+    xfetch(`${apiPrefix}/roles/${removeRole?.id}${query}`, { method: 'DELETE' })
       .then(() => {
-        removeRoleId = null;
+        removeRole = null;
         notifications.success($LL.orgRoleDeleteSuccess());
         getRoles();
       })
@@ -116,6 +118,7 @@
           <HeadCol>{$LL.orgRoleRequestFeedback()}</HeadCol>
           <HeadCol>{$LL.orgRoleWriteReviews()}</HeadCol>
           <HeadCol>{$LL.orgRoleReviewAccess()}</HeadCol>
+          <HeadCol>{$LL.orgRoleMembers()}</HeadCol>
           {#if canManage}
             <HeadCol type="action"><span class="sr-only">{$LL.actions()}</span></HeadCol>
           {/if}
@@ -143,11 +146,12 @@
                 {/if}
               </RowCol>
               <RowCol>{accessLabels[role.reviewAccess]}</RowCol>
+              <RowCol><span data-testid="org-role-members">{role.memberCount}</span></RowCol>
               {#if canManage}
                 <RowCol type="action">
                   <CrudActions
                     editBtnClickHandler={() => openForm(role)}
-                    deleteBtnClickHandler={() => (removeRoleId = role.id)}
+                    deleteBtnClickHandler={() => (removeRole = role)}
                   >
                     <button
                       type="button"
@@ -189,13 +193,7 @@
     />
   {/if}
 
-  {#if removeRoleId}
-    <DeleteConfirmation
-      toggleDelete={() => (removeRoleId = null)}
-      handleDelete={handleRemove}
-      permanent={true}
-      confirmText={$LL.orgRoleDeleteConfirm()}
-      confirmBtnText={$LL.orgRoleDelete()}
-    />
+  {#if removeRole}
+    <OrgRoleDelete role={removeRole} {roles} toggleClose={() => (removeRole = null)} handleDelete={handleRemove} />
   {/if}
 </div>

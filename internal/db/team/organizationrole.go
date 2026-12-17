@@ -31,11 +31,12 @@ func (d *OrganizationService) OrganizationRoleList(ctx context.Context, organiza
 	roles := make([]*thunderdome.OrganizationRole, 0)
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT id, organization_id, name, role_group, kind, position,
-			can_request_feedback, can_write_reviews, review_access, created_at, updated_at
-		FROM thunderdome.organization_role
-		WHERE organization_id = $1
-		ORDER BY position, lower(name);`,
+		`SELECT r.id, r.organization_id, r.name, r.role_group, r.kind, r.position,
+			r.can_request_feedback, r.can_write_reviews, r.review_access, r.created_at, r.updated_at,
+			(SELECT count(*) FROM thunderdome.organization_user_role ur WHERE ur.role_id = r.id)
+		FROM thunderdome.organization_role r
+		WHERE r.organization_id = $1
+		ORDER BY r.position, lower(r.name);`,
 		organizationID,
 	)
 	if err != nil {
@@ -46,7 +47,8 @@ func (d *OrganizationService) OrganizationRoleList(ctx context.Context, organiza
 	for rows.Next() {
 		r := &thunderdome.OrganizationRole{}
 		if err := rows.Scan(&r.ID, &r.OrganizationID, &r.Name, &r.Group, &r.Kind, &r.Position,
-			&r.CanRequestFeedback, &r.CanWriteReviews, &r.ReviewAccess, &r.CreatedAt, &r.UpdatedAt); err != nil {
+			&r.CanRequestFeedback, &r.CanWriteReviews, &r.ReviewAccess, &r.CreatedAt, &r.UpdatedAt,
+			&r.MemberCount); err != nil {
 			return nil, fmt.Errorf("organization role list scan error: %v", err)
 		}
 		roles = append(roles, r)
@@ -62,11 +64,8 @@ func (d *OrganizationService) OrganizationRoleList(ctx context.Context, organiza
 func (d *OrganizationService) OrganizationRoleCreate(ctx context.Context, role *thunderdome.OrganizationRole) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
 		// locks the organization so that roles added at once can't pass the limit or share a position
-		var orgID string
-		if err := tx.QueryRowContext(ctx,
-			`SELECT id FROM thunderdome.organization WHERE id = $1 FOR UPDATE;`, role.OrganizationID,
-		).Scan(&orgID); err != nil {
-			return organizationRoleWriteError("organization role create", err)
+		if err := lockOrganization(ctx, tx, role.OrganizationID, "FOR UPDATE"); err != nil {
+			return err
 		}
 
 		var count, last int
@@ -115,18 +114,71 @@ func (d *OrganizationService) OrganizationRoleUpdate(ctx context.Context, role *
 	return nil
 }
 
-// OrganizationRoleDelete removes a role from an organization
-func (d *OrganizationService) OrganizationRoleDelete(ctx context.Context, organizationID string, roleID string) error {
-	var id string
-	err := d.DB.QueryRowContext(ctx,
-		`DELETE FROM thunderdome.organization_role WHERE organization_id = $1 AND id = $2 RETURNING id;`,
-		organizationID, roleID,
-	).Scan(&id)
-	if err != nil {
-		return organizationRoleWriteError("organization role delete", err)
+// OrganizationRoleDelete removes a role from an organization. Its members are given replacementRoleID, or lose the
+// role when that is empty. Whoever had it as their primary role keeps a primary one.
+func (d *OrganizationService) OrganizationRoleDelete(ctx context.Context, organizationID string, roleID string, replacementRoleID string) error {
+	if replacementRoleID == roleID {
+		return thunderdome.ErrOrganizationRoleInvalid
 	}
 
-	return nil
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
+			return err
+		}
+
+		if replacementRoleID != "" {
+			var found string
+			if err := tx.QueryRowContext(ctx,
+				`SELECT id FROM thunderdome.organization_role WHERE organization_id = $1 AND id = $2;`,
+				organizationID, replacementRoleID,
+			).Scan(&found); err != nil {
+				return organizationRoleWriteError("organization role replacement", err)
+			}
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO thunderdome.organization_user_role (organization_id, user_id, role_id)
+				SELECT organization_id, user_id, $3::uuid FROM thunderdome.organization_user_role
+				WHERE organization_id = $1 AND role_id = $2
+				ON CONFLICT DO NOTHING;`,
+				organizationID, roleID, replacementRoleID,
+			); err != nil {
+				return fmt.Errorf("organization role replace query error: %v", err)
+			}
+		}
+
+		// those left without a primary role get the replacement, or else the first of their other roles
+		if _, err := tx.ExecContext(ctx,
+			`WITH removed AS (
+				DELETE FROM thunderdome.organization_user_role
+				WHERE organization_id = $1 AND role_id = $2
+				RETURNING user_id, is_primary
+			), next AS (
+				SELECT DISTINCT ON (ur.user_id) ur.user_id, ur.role_id
+				FROM removed
+				JOIN thunderdome.organization_user_role ur
+					ON ur.organization_id = $1 AND ur.user_id = removed.user_id AND ur.role_id <> $2
+				JOIN thunderdome.organization_role r ON r.id = ur.role_id
+				WHERE removed.is_primary
+				ORDER BY ur.user_id, (ur.role_id = NULLIF($3::text, '')::uuid) IS TRUE DESC, r.position
+			)
+			UPDATE thunderdome.organization_user_role ur
+			SET is_primary = TRUE
+			FROM next
+			WHERE ur.organization_id = $1 AND ur.user_id = next.user_id AND ur.role_id = next.role_id;`,
+			organizationID, roleID, replacementRoleID,
+		); err != nil {
+			return fmt.Errorf("organization role unassign query error: %v", err)
+		}
+
+		var id string
+		if err := tx.QueryRowContext(ctx,
+			`DELETE FROM thunderdome.organization_role WHERE organization_id = $1 AND id = $2 RETURNING id;`,
+			organizationID, roleID,
+		).Scan(&id); err != nil {
+			return organizationRoleWriteError("organization role delete", err)
+		}
+
+		return nil
+	})
 }
 
 // OrganizationRoleReorder puts the organization's roles in the order given, IDs of other organizations are ignored

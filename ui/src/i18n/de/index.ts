@@ -5929,6 +5929,18 @@ const de: Translation = {
   orgRoleDeleteError: 'Die Rolle konnte nicht entfernt werden.',
   orgRolesGetError: 'Die Rollen konnten nicht geladen werden.',
   orgRoleReorderError: 'Die Rollen konnten nicht neu geordnet werden.',
+  orgRoleMembers: 'Mitglieder',
+  orgRoleHeldBy: 'Mitglieder mit dieser Rolle: {count:number}',
+  orgRoleReplaceWith: 'Ihnen stattdessen diese Rolle geben',
+  orgRoleNoReplacement: 'Kein Ersatz, nur entfernen',
+  orgMemberRolesGetError: 'Die Rollen der Mitglieder konnten nicht geladen werden.',
+  orgMemberRolePrimary: 'Hauptrolle',
+  orgMemberRolesHelp:
+    'Ein Titel wird im Profil eines Mitglieds angezeigt. Organisationsrollen steuern Berichtslinien und Beurteilungen.',
+  orgMemberRoleFillTitle: 'Hauptrolle als Titel verwenden',
+  orgMemberRolesSave: 'Rollen speichern',
+  orgMemberRolesSaveSuccess: 'Rollen gespeichert.',
+  orgMemberRolesSaveError: 'Die Rollen konnten nicht gespeichert werden.',
 };
 
 export default de;

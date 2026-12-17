@@ -5848,6 +5848,17 @@ const ru: Translation = {
   orgRoleDeleteError: 'Не удалось удалить роль.',
   orgRolesGetError: 'Не удалось получить роли.',
   orgRoleReorderError: 'Не удалось изменить порядок ролей.',
+  orgRoleMembers: 'Участники',
+  orgRoleHeldBy: 'Участников с этой ролью: {count:number}',
+  orgRoleReplaceWith: 'Назначить им вместо неё эту роль',
+  orgRoleNoReplacement: 'Без замены, просто удалить',
+  orgMemberRolesGetError: 'Не удалось получить роли участников.',
+  orgMemberRolePrimary: 'Основная роль',
+  orgMemberRolesHelp: 'Должность отображается в профиле участника. Роли в организации определяют подчинение и оценки.',
+  orgMemberRoleFillTitle: 'Использовать основную роль как должность',
+  orgMemberRolesSave: 'Сохранить роли',
+  orgMemberRolesSaveSuccess: 'Роли сохранены.',
+  orgMemberRolesSaveError: 'Не удалось сохранить роли.',
 };
 
 export default ru;

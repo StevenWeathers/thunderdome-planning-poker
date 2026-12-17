@@ -5926,6 +5926,18 @@ const fr: Translation = {
   orgRoleDeleteError: 'Impossible de supprimer le rôle.',
   orgRolesGetError: 'Impossible de récupérer les rôles.',
   orgRoleReorderError: 'Impossible de réordonner les rôles.',
+  orgRoleMembers: 'Membres',
+  orgRoleHeldBy: 'Membres ayant ce rôle : {count:number}',
+  orgRoleReplaceWith: 'Leur donner ce rôle à la place',
+  orgRoleNoReplacement: 'Sans remplacement, simplement le retirer',
+  orgMemberRolesGetError: 'Impossible de récupérer les rôles des membres.',
+  orgMemberRolePrimary: 'Rôle principal',
+  orgMemberRolesHelp:
+    'La fonction est affichée sur le profil du membre. Les rôles de l’organisation déterminent la hiérarchie et les évaluations.',
+  orgMemberRoleFillTitle: 'Utiliser le rôle principal comme fonction',
+  orgMemberRolesSave: 'Enregistrer les rôles',
+  orgMemberRolesSaveSuccess: 'Rôles enregistrés.',
+  orgMemberRolesSaveError: 'Impossible d’enregistrer les rôles.',
 };
 
 export default fr;

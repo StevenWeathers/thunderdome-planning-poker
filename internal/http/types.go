@@ -1409,8 +1409,10 @@ type OrganizationRoleDataSvc interface {
 	OrganizationRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationRole, error)
 	OrganizationRoleCreate(ctx context.Context, role *thunderdome.OrganizationRole) error
 	OrganizationRoleUpdate(ctx context.Context, role *thunderdome.OrganizationRole) error
-	OrganizationRoleDelete(ctx context.Context, organizationID string, roleID string) error
+	OrganizationRoleDelete(ctx context.Context, organizationID string, roleID string, replacementRoleID string) error
 	OrganizationRoleReorder(ctx context.Context, organizationID string, roleIDs []string) error
+	OrganizationUserRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationUserRole, error)
+	OrganizationUserRoleSet(ctx context.Context, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error
 }
 
 type UserTitleDataSvc interface {

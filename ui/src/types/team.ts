@@ -97,6 +97,8 @@ export type DirectoryEntry = {
   pictureUrl?: string;
   /** only the fields the person chose to share are filled in */
   title: string;
+  /** primary organization role, always shown */
+  orgRole: string;
   skills: string[];
   timezone: string;
   askMeAbout: string;
@@ -169,4 +171,12 @@ export type OrganizationRole = {
   canRequestFeedback: boolean;
   canWriteReviews: boolean;
   reviewAccess: OrganizationRoleReviewAccess;
+  memberCount: number;
+};
+
+export type OrganizationUserRole = {
+  userId: string;
+  roleId: string;
+  name: string;
+  isPrimary: boolean;
 };

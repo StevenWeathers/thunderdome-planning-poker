@@ -69,7 +69,7 @@ func TestOrganizationRoles(t *testing.T) {
 		foreign := *role
 		foreign.OrganizationID = other.ID
 		assert.ErrorIs(t, orgs.OrganizationRoleUpdate(ctx, &foreign), thunderdome.ErrOrganizationRoleNotFound)
-		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, other.ID, role.ID), thunderdome.ErrOrganizationRoleNotFound)
+		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, other.ID, role.ID, ""), thunderdome.ErrOrganizationRoleNotFound)
 
 		role.Name = "Career Coach"
 		require.NoError(t, orgs.OrganizationRoleUpdate(ctx, role))
@@ -95,7 +95,7 @@ func TestOrganizationRoles(t *testing.T) {
 	})
 
 	t.Run("removes a role", func(t *testing.T) {
-		require.NoError(t, orgs.OrganizationRoleDelete(ctx, org.ID, role.ID))
+		require.NoError(t, orgs.OrganizationRoleDelete(ctx, org.ID, role.ID, ""))
 		assert.Len(t, list(org.ID), 28)
 	})
 

@@ -22857,6 +22857,51 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​’​t​ ​r​e​o​r​d​e​r​ ​t​h​e​ ​r​o​l​e​s​.
 	 */
 	orgRoleReorderError: string
+	/**
+	 * M​e​m​b​e​r​s
+	 */
+	orgRoleMembers: string
+	/**
+	 * M​e​m​b​e​r​s​ ​h​o​l​d​i​n​g​ ​t​h​i​s​ ​r​o​l​e​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	orgRoleHeldBy: RequiredParams<'count'>
+	/**
+	 * G​i​v​e​ ​t​h​e​m​ ​t​h​i​s​ ​r​o​l​e​ ​i​n​s​t​e​a​d
+	 */
+	orgRoleReplaceWith: string
+	/**
+	 * N​o​ ​r​e​p​l​a​c​e​m​e​n​t​,​ ​j​u​s​t​ ​r​e​m​o​v​e​ ​i​t
+	 */
+	orgRoleNoReplacement: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​m​e​m​b​e​r​s​’​ ​r​o​l​e​s​.
+	 */
+	orgMemberRolesGetError: string
+	/**
+	 * P​r​i​m​a​r​y​ ​r​o​l​e
+	 */
+	orgMemberRolePrimary: string
+	/**
+	 * A​ ​t​i​t​l​e​ ​i​s​ ​s​h​o​w​n​ ​o​n​ ​a​ ​m​e​m​b​e​r​’​s​ ​p​r​o​f​i​l​e​.​ ​O​r​g​ ​r​o​l​e​s​ ​d​r​i​v​e​ ​r​e​p​o​r​t​i​n​g​ ​a​n​d​ ​r​e​v​i​e​w​s​.
+	 */
+	orgMemberRolesHelp: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​p​r​i​m​a​r​y​ ​r​o​l​e​ ​a​s​ ​t​h​e​i​r​ ​t​i​t​l​e
+	 */
+	orgMemberRoleFillTitle: string
+	/**
+	 * S​a​v​e​ ​R​o​l​e​s
+	 */
+	orgMemberRolesSave: string
+	/**
+	 * R​o​l​e​s​ ​s​a​v​e​d​.
+	 */
+	orgMemberRolesSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​r​o​l​e​s​.
+	 */
+	orgMemberRolesSaveError: string
 }
 
 export type TranslationFunctions = {
@@ -44966,6 +45011,50 @@ export type TranslationFunctions = {
 	 * Couldn’t reorder the roles.
 	 */
 	orgRoleReorderError: () => LocalizedString
+	/**
+	 * Members
+	 */
+	orgRoleMembers: () => LocalizedString
+	/**
+	 * Members holding this role: {count}
+	 */
+	orgRoleHeldBy: (arg: { count: number }) => LocalizedString
+	/**
+	 * Give them this role instead
+	 */
+	orgRoleReplaceWith: () => LocalizedString
+	/**
+	 * No replacement, just remove it
+	 */
+	orgRoleNoReplacement: () => LocalizedString
+	/**
+	 * Couldn’t get members’ roles.
+	 */
+	orgMemberRolesGetError: () => LocalizedString
+	/**
+	 * Primary role
+	 */
+	orgMemberRolePrimary: () => LocalizedString
+	/**
+	 * A title is shown on a member’s profile. Org roles drive reporting and reviews.
+	 */
+	orgMemberRolesHelp: () => LocalizedString
+	/**
+	 * Use the primary role as their title
+	 */
+	orgMemberRoleFillTitle: () => LocalizedString
+	/**
+	 * Save Roles
+	 */
+	orgMemberRolesSave: () => LocalizedString
+	/**
+	 * Roles saved.
+	 */
+	orgMemberRolesSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the roles.
+	 */
+	orgMemberRolesSaveError: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -5869,6 +5869,18 @@ const pt: Translation = {
   orgRoleDeleteError: 'Não foi possível remover a função.',
   orgRolesGetError: 'Não foi possível obter as funções.',
   orgRoleReorderError: 'Não foi possível reordenar as funções.',
+  orgRoleMembers: 'Membros',
+  orgRoleHeldBy: 'Membros com esta função: {count:number}',
+  orgRoleReplaceWith: 'Dar-lhes esta função no lugar',
+  orgRoleNoReplacement: 'Sem substituta, apenas remover',
+  orgMemberRolesGetError: 'Não foi possível obter as funções dos membros.',
+  orgMemberRolePrimary: 'Função principal',
+  orgMemberRolesHelp:
+    'O cargo é exibido no perfil do membro. As funções da organização definem a hierarquia e as avaliações.',
+  orgMemberRoleFillTitle: 'Usar a função principal como cargo',
+  orgMemberRolesSave: 'Salvar funções',
+  orgMemberRolesSaveSuccess: 'Funções salvas.',
+  orgMemberRolesSaveError: 'Não foi possível salvar as funções.',
 };
 
 export default pt;

@@ -175,14 +175,16 @@ func (s *Service) handleOrganizationRoleUpdate() http.HandlerFunc {
 // handleOrganizationRoleDelete removes an organization role
 //
 //	@Summary		Delete Organization Role
-//	@Description	Removes a role from the organization
+//	@Description	Removes a role from the organization, its members get the replacement role when one is given
 //	@Tags			organization
 //	@Produce		json
-//	@Param			orgId	path	string	true	"the organization ID"
-//	@Param			roleId	path	string	true	"the role ID"
-//	@Success		200		object	standardJsonResponse{}
-//	@Failure		404		object	standardJsonResponse{}
-//	@Failure		500		object	standardJsonResponse{}
+//	@Param			orgId				path	string	true	"the organization ID"
+//	@Param			roleId				path	string	true	"the role ID"
+//	@Param			replacementRoleId	query	string	false	"the role given to the members instead"
+//	@Success		200					object	standardJsonResponse{}
+//	@Failure		400					object	standardJsonResponse{}
+//	@Failure		404					object	standardJsonResponse{}
+//	@Failure		500					object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/roles/{roleId} [delete]
 func (s *Service) handleOrganizationRoleDelete() http.HandlerFunc {
@@ -196,7 +198,15 @@ func (s *Service) handleOrganizationRoleDelete() http.HandlerFunc {
 			}
 		}
 
-		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), orgID, roleID); err != nil {
+		replacementID := r.URL.Query().Get("replacementRoleId")
+		if replacementID != "" {
+			if err := validate.Var(replacementID, "uuid"); err != nil || replacementID == roleID {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrganizationRoleInvalid.Error()))
+				return
+			}
+		}
+
+		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), orgID, roleID, replacementID); err != nil {
 			s.organizationRoleFailure(w, r, "handleOrganizationRoleDelete", err)
 			return
 		}

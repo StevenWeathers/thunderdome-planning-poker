@@ -31,9 +31,21 @@ test.describe("Organization roles", { tag: "@organization" }, () => {
       await row.getByRole("button", { name: "Move up: Release Captain" }).click();
       await expect(names.nth(27)).toHaveText("Release Captain");
 
+      await page.goto(`/organization/${org.id}/users`);
+      await page.getByTestId("org-roles-assign").click();
+      await page.getByRole("checkbox", { name: "Release Captain" }).check();
+      await page.getByTestId("org-member-roles-save").click();
+      await expect(page.getByTestId("user-org-role")).toHaveText("Release Captain");
+
+      await page.goto(`/organization/${org.id}/roles`);
+      await expect(row.getByTestId("org-role-members")).toHaveText("1");
       await row.getByTestId("delete").click();
-      await page.getByTestId("confirm-confirm").click();
+      await page.locator("#orgRoleReplacement").selectOption({ label: "Mentor" });
+      await page.getByTestId("org-role-delete-confirm").click();
       await expect(names).toHaveCount(28);
+      await expect(
+        page.getByRole("row").filter({ hasText: "Mentor" }).getByTestId("org-role-members"),
+      ).toHaveText("1");
 
       const outsider = await verifiedPage.page.request.get(`/api/organizations/${org.id}/roles`);
       expect(outsider.status()).toBe(403);

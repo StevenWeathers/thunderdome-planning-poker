@@ -1348,6 +1348,16 @@ Each role has:
 
 The review settings take effect once performance reviews are available.
 
+![Choosing a member's org roles](img/org-member-roles.png)
+
+**Giving members roles.** On the organization's **Users** page, admins choose the **Org Roles** button beside a member
+and tick as many roles as apply. One is the primary role, shown beside the member's name in the users list and
+directories, where members can't hide it. A title is shown on a member's profile, while org roles drive reporting and
+reviews. When the member has no title, you can also use the primary role as their title; setting a title never gives
+anyone a role. Roles are removed when a person leaves the organization.
+
+Removing a role that members hold asks whether to give them another role instead.
+
 #### Create Department
 
 - Name
@@ -1676,6 +1686,7 @@ a department's lists those of its teams and the department itself, and an organi
 Each person has a card with their name, their teams in that scope, and whatever else they chose to share:
 
 - Role or title, taken from the [title set for them](#add-user) in the team, department or organization
+- Their primary [org role](#org-roles), which is always shown
 - Skills and areas of expertise
 - Time zone, with the current time there
 - An "Ask me about" line

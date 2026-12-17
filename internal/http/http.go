@@ -469,6 +469,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationRoleUpdate())))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.handleOrganizationRoleDelete())))
 
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/user-roles", a.userOnly(a.orgUserOnly(a.handleGetOrganizationUserRoles())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/roles", a.userOnly(a.orgAdminOnly(a.handleOrganizationUserRolesSet())))
+
 	// people directory
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))
