@@ -32,6 +32,16 @@
   import WikiPageQuestions from './WikiPageQuestions.svelte';
   import WikiShortcuts from './WikiShortcuts.svelte';
   import { neighbour, treeOrder } from './treeOrder';
+  import {
+    cloneFailure,
+    favoritesAfter,
+    isReportId,
+    lastPosition,
+    moveFailure,
+    restrictionLeft as restrictionLeftIn,
+    transferFailure,
+    watchesAfter,
+  } from './wikiRules';
   import WikiMoveTo from './WikiMoveTo.svelte';
   import WikiClone from './WikiClone.svelte';
   import WikiTransfer from './WikiTransfer.svelte';
@@ -475,7 +485,7 @@
     theirs = null;
     history = false;
     dressing = false;
-    if (!id || id === 'trash' || id === 'changes' || id === 'verification' || id === 'questions' || id === 'decisions' || id === 'runbooks' || id === 'links') {
+    if (!id || isReportId(id)) {
       return;
     }
     // opening a page is what puts it among the recent ones
@@ -766,20 +776,8 @@
     router.route(`${basePath}/${id}`);
   }
 
-  // the nearest page above a page that restricts it and wouldn't be above it under the new parent, when there is one
-  function restrictionLeft(id: string | undefined, parentId: string | null) {
-    const byId = new Map((pages ?? []).map(other => [other.id, other]));
-    const above = (from: string | null | undefined) => {
-      const found: WikiPageSummary[] = [];
-      for (let at = from ? byId.get(from) : undefined; at && !found.includes(at); at = at.parentId ? byId.get(at.parentId) : undefined) {
-        found.push(at);
-      }
-      return found;
-    };
-    const kept = above(parentId);
-
-    return above(id ? byId.get(id)?.parentId : null).find(other => other.restrictedHere && !kept.includes(other));
-  }
+  const restrictionLeft = (id: string | undefined, parentId: string | null) =>
+    restrictionLeftIn(pages ?? [], id, parentId);
 
   // a move that takes a page out from under one restricting it, until that is confirmed
   let unrestricting = $state<{ parentId: string | null; position: number; id?: string; title: string } | null>(null);
@@ -817,13 +815,7 @@
       .catch(async error => {
         // the tree changes only once the move has, so a refused one leaves the page where it was
         const code = await apiErrorCode(error);
-        notifications.danger(
-          code === 'WIKI_PARENT_INVALID'
-            ? $LL.wikiMoveInvalid()
-            : code === 'WIKI_SHARED_ADMIN_ONLY'
-              ? $LL.wikiSharedAdminOnly()
-              : $LL.wikiMoveError(),
-        );
+        notifications.danger($LL[moveFailure(code)]());
         return false;
       });
   }
@@ -831,7 +823,7 @@
   // last among the pages at the new place, which the page itself isn't one of
   function moveTo(parentId: string | null) {
     const id = page?.id;
-    const position = (pages ?? []).filter(other => other.parentId === parentId && other.id !== id).length;
+    const position = lastPosition(pages ?? [], parentId, id);
     move(parentId, position).then(moved => {
       if (moved) {
         choosingPlace = false;
@@ -851,32 +843,14 @@
       })
       .catch(async (error: any) => {
         const code = await apiErrorCode(error);
-        notifications.danger(
-          code === 'WIKI_SHARED_ADMIN_ONLY'
-            ? $LL.wikiSharedAdminOnly()
-            : error?.[1]?.status === 409
-              ? $LL.wikiCloneFull()
-              : $LL.wikiCloneError(),
-        );
+        notifications.danger($LL[cloneFailure(code, error?.[1]?.status)]());
       })
       .finally(() => (cloneSaving = false));
   }
 
   async function transferFailed(error: unknown) {
     const code = await apiErrorCode(error);
-    notifications.danger(
-      code === 'WIKI_FULL'
-        ? $LL.wikiTransferFull()
-        : code === 'IMAGE_QUOTA_REACHED'
-          ? $LL.wikiTransferImages()
-          : code === 'ATTACHMENT_QUOTA_REACHED' || code === 'ATTACHMENTS_UNAVAILABLE'
-            ? $LL.wikiTransferFiles()
-            : code === 'WIKI_PAGE_CHANGED'
-              ? $LL.wikiTransferChanged()
-              : code === 'WIKI_TRANSFER_INVALID' || code === 'PROJECT_ARCHIVED'
-                ? $LL.wikiTransferUnavailable()
-                : $LL.wikiTransferError(),
-    );
+    notifications.danger($LL[transferFailure(code)]());
   }
 
   function transfer(to: { target: WikiTarget; parentId: string | null; move: boolean; includeChildren: boolean }) {
@@ -916,7 +890,7 @@
   function toggleFavorite(id: string) {
     const mark = !favorites!.includes(id);
     xfetch(`${favoritesPath}/${id}`, { method: mark ? 'PUT' : 'DELETE' })
-      .then(() => (favorites = mark ? [...favorites!, id] : favorites!.filter(other => other !== id)))
+      .then(() => (favorites = favoritesAfter(favorites!, id, mark)))
       .catch(() => notifications.danger($LL.wikiFavoriteError()));
   }
 
@@ -946,13 +920,7 @@
   function setWatch(id: string, watching: boolean, includeChildren = false) {
     xfetch(`${watchesPath}/${id}`, watching ? { method: 'PUT', body: { includeChildren } } : { method: 'DELETE' })
       .then(() => {
-        const next = { ...watches };
-        if (watching) {
-          next[id] = includeChildren;
-        } else {
-          delete next[id];
-        }
-        watches = next;
+        watches = watchesAfter(watches ?? {}, id, watching, includeChildren);
       })
       .catch(() => notifications.danger($LL.wikiWatchError()));
   }
