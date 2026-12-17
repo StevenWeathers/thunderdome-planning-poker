@@ -1,0 +1,461 @@
+package team
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// OrganizationStructureEnabled is whether the organization uses roles and reporting lines
+func (d *OrganizationService) OrganizationStructureEnabled(ctx context.Context, organizationID string) (bool, error) {
+	var enabled bool
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT structure_enabled FROM thunderdome.organization WHERE id = $1;`, organizationID,
+	).Scan(&enabled); err != nil {
+		return false, fmt.Errorf("organization structure enabled query error: %v", err)
+	}
+
+	return enabled, nil
+}
+
+// OrganizationStructureSet switches roles and reporting lines on or off, what was recorded is kept either way
+func (d *OrganizationService) OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, enabled bool) error {
+	action := thunderdome.StructureDisabled
+	if enabled {
+		action = thunderdome.StructureEnabled
+	}
+
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		result, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.organization SET structure_enabled = $2, updated_date = NOW()
+			WHERE id = $1 AND structure_enabled <> $2;`,
+			organizationID, enabled,
+		)
+		if err != nil {
+			return fmt.Errorf("organization structure set query error: %v", err)
+		}
+		if changed, err := result.RowsAffected(); err != nil || changed == 0 {
+			return err
+		}
+
+		return logStructure(ctx, tx, organizationID, actorID, action, "", "")
+	})
+}
+
+// OrganizationReportingList gets the links in place, each member's primary link first
+func (d *OrganizationService) OrganizationReportingList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingLink, error) {
+	links := make([]*thunderdome.OrganizationReportingLink, 0)
+
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT l.id, l.user_id, u.name, l.lead_id, lead.name, COALESCE(l.role_id::text, ''),
+			COALESCE(r.name, l.role_name), l.role_kind, l.is_primary, l.started_at
+		FROM thunderdome.organization_reporting_link l
+		JOIN thunderdome.users u ON u.id = l.user_id
+		JOIN thunderdome.users lead ON lead.id = l.lead_id
+		LEFT JOIN thunderdome.organization_role r ON r.id = l.role_id
+		WHERE l.organization_id = $1 AND l.ended_at IS NULL
+		ORDER BY lower(u.name), l.user_id, l.is_primary DESC, l.role_kind, lower(lead.name);`,
+		organizationID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("organization reporting list query error: %v", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		l := &thunderdome.OrganizationReportingLink{}
+		if err := rows.Scan(&l.ID, &l.UserID, &l.UserName, &l.LeadID, &l.LeadName, &l.RoleID,
+			&l.RoleName, &l.RoleKind, &l.IsPrimary, &l.StartedAt); err != nil {
+			return nil, fmt.Errorf("organization reporting list scan error: %v", err)
+		}
+		links = append(links, l)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("organization reporting list rows error: %v", err)
+	}
+
+	return links, nil
+}
+
+// OrganizationReportingAdd links each of the members to a lead under a role the lead holds, all of them or none.
+// A reporting link is primary when asked to be, or when the member has no primary link yet.
+func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool) error {
+	if slices.Contains(userIDs, leadID) {
+		return thunderdome.ErrOrganizationReportingSelf
+	}
+
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		// loops can only be ruled out while no other link is being added
+		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
+			return err
+		}
+
+		var roleName, roleKind string
+		err := tx.QueryRowContext(ctx,
+			`SELECT r.name, r.kind FROM thunderdome.organization_user_role ur
+			JOIN thunderdome.organization_role r ON r.id = ur.role_id
+			WHERE ur.organization_id = $1 AND ur.user_id = $2 AND ur.role_id = $3;`,
+			organizationID, leadID, roleID,
+		).Scan(&roleName, &roleKind)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrOrganizationLeadWithoutRole
+		} else if err != nil {
+			return fmt.Errorf("organization reporting role query error: %v", err)
+		}
+		reporting := roleKind == thunderdome.OrganizationRoleKindReporting
+
+		var members int
+		if err := tx.QueryRowContext(ctx,
+			`SELECT count(*) FROM thunderdome.organization_user
+			WHERE organization_id = $1 AND user_id = ANY($2::text[]::uuid[]);`,
+			organizationID, userIDs,
+		).Scan(&members); err != nil {
+			return fmt.Errorf("organization reporting member query error: %v", err)
+		}
+		if members != len(userIDs) {
+			return thunderdome.ErrOrganizationMemberNotFound
+		}
+
+		for _, userID := range userIDs {
+			if reporting {
+				loop, err := reportsTo(ctx, tx, organizationID, leadID, userID)
+				if err != nil {
+					return err
+				}
+				if loop {
+					return thunderdome.ErrOrganizationReportingLoop
+				}
+				if primary {
+					if _, err := tx.ExecContext(ctx,
+						`UPDATE thunderdome.organization_reporting_link SET is_primary = FALSE
+						WHERE organization_id = $1 AND user_id = $2 AND ended_at IS NULL AND is_primary;`,
+						organizationID, userID,
+					); err != nil {
+						return fmt.Errorf("organization reporting primary query error: %v", err)
+					}
+				}
+			}
+
+			if _, err := tx.ExecContext(ctx,
+				`INSERT INTO thunderdome.organization_reporting_link
+					(organization_id, user_id, lead_id, role_id, role_name, role_kind, is_primary)
+				VALUES ($1, $2, $3, $4, $5, $6, $7 AND NOT EXISTS (
+					SELECT 1 FROM thunderdome.organization_reporting_link
+					WHERE organization_id = $1 AND user_id = $2 AND ended_at IS NULL AND is_primary));`,
+				organizationID, userID, leadID, roleID, roleName, roleKind, reporting,
+			); err != nil {
+				var pgErr *pgconn.PgError
+				if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+					return thunderdome.ErrOrganizationReportingExists
+				}
+				return fmt.Errorf("organization reporting insert query error: %v", err)
+			}
+
+			if err := logStructureLink(ctx, tx, organizationID, actorID, thunderdome.StructureLinkAdded, userID, leadID, roleName); err != nil {
+				return err
+			}
+		}
+
+		return notifyStructure(ctx, tx, organizationID, actorID, thunderdome.NotificationTypeOrgReportingChanged,
+			append([]string{leadID}, userIDs...))
+	})
+}
+
+// reportsTo is whether userID reports to leadID, directly or through others
+func reportsTo(ctx context.Context, tx *sql.Tx, organizationID string, userID string, leadID string) (bool, error) {
+	var found bool
+	if err := tx.QueryRowContext(ctx,
+		`WITH RECURSIVE above AS (
+			SELECT $2::uuid AS id
+			UNION
+			SELECT l.lead_id FROM above
+			JOIN thunderdome.organization_reporting_link l ON l.organization_id = $1 AND l.user_id = above.id
+				AND l.ended_at IS NULL AND l.role_kind = 'reporting'
+		)
+		SELECT EXISTS (SELECT 1 FROM above WHERE id = $3::uuid);`,
+		organizationID, userID, leadID,
+	).Scan(&found); err != nil {
+		return false, fmt.Errorf("organization reporting loop query error: %v", err)
+	}
+
+	return found, nil
+}
+
+// OrganizationReportingSetPrimary makes a reporting link the member's primary one
+func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string) error {
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
+			return err
+		}
+
+		var userID, leadID, roleName string
+		var primary bool
+		err := tx.QueryRowContext(ctx,
+			`SELECT user_id, lead_id, role_name, is_primary FROM thunderdome.organization_reporting_link
+			WHERE organization_id = $1 AND id = $2 AND ended_at IS NULL AND role_kind = 'reporting';`,
+			organizationID, linkID,
+		).Scan(&userID, &leadID, &roleName, &primary)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrOrganizationReportingNotFound
+		} else if err != nil {
+			return fmt.Errorf("organization reporting query error: %v", err)
+		}
+		if primary {
+			return nil
+		}
+
+		// two statements, as a member can't have two primary links even for a moment
+		for _, query := range []string{
+			`UPDATE thunderdome.organization_reporting_link SET is_primary = FALSE
+			WHERE organization_id = $1 AND is_primary AND ended_at IS NULL AND user_id =
+				(SELECT user_id FROM thunderdome.organization_reporting_link WHERE id = $2);`,
+			`UPDATE thunderdome.organization_reporting_link SET is_primary = TRUE
+			WHERE organization_id = $1 AND id = $2;`,
+		} {
+			if _, err := tx.ExecContext(ctx, query, organizationID, linkID); err != nil {
+				return fmt.Errorf("organization reporting primary query error: %v", err)
+			}
+		}
+
+		if err := logStructureLink(ctx, tx, organizationID, actorID, thunderdome.StructureLinkPrimary, userID, leadID, roleName); err != nil {
+			return err
+		}
+
+		return notifyStructure(ctx, tx, organizationID, actorID, thunderdome.NotificationTypeOrgReportingChanged,
+			[]string{userID, leadID})
+	})
+}
+
+// OrganizationReportingEnd ends a link, which stays in the history
+func (d *OrganizationService) OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string) error {
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
+			return err
+		}
+
+		ended, err := endLinks(ctx, tx, organizationID, actorID, `id = $3::uuid`, linkID)
+		if err != nil {
+			return err
+		}
+		if len(ended) == 0 {
+			return thunderdome.ErrOrganizationReportingNotFound
+		}
+
+		return notifyStructure(ctx, tx, organizationID, actorID, thunderdome.NotificationTypeOrgReportingChanged,
+			linkPeople(ended))
+	})
+}
+
+type endedLink struct {
+	userID, leadID string
+}
+
+func linkPeople(links []endedLink) []string {
+	people := make([]string, 0, len(links)*2)
+	for _, l := range links {
+		people = append(people, l.userID, l.leadID)
+	}
+
+	return people
+}
+
+// endLinks ends the links in place that match the condition, which takes its arguments from $3, logs each and gives
+// those who lost their primary link the oldest reporting link they have left
+func endLinks(ctx context.Context, tx *sql.Tx, organizationID string, actorID string, condition string, args ...any) ([]endedLink, error) {
+	rows, err := tx.QueryContext(ctx,
+		`WITH ended AS (
+			UPDATE thunderdome.organization_reporting_link SET ended_at = NOW()
+			WHERE organization_id = $1 AND ended_at IS NULL AND `+condition+`
+			RETURNING user_id, lead_id, role_name
+		), logged AS (
+			INSERT INTO thunderdome.organization_structure_log (organization_id, actor_id, action, user_id, lead_id, role_name)
+			SELECT $1, NULLIF($2::text, '')::uuid, '`+thunderdome.StructureLinkEnded+`', user_id, lead_id, role_name FROM ended
+		)
+		SELECT user_id, lead_id FROM ended;`,
+		append([]any{organizationID, actorID}, args...)...,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("organization reporting end query error: %v", err)
+	}
+	defer rows.Close()
+
+	ended := make([]endedLink, 0)
+	for rows.Next() {
+		var l endedLink
+		if err := rows.Scan(&l.userID, &l.leadID); err != nil {
+			return nil, fmt.Errorf("organization reporting end scan error: %v", err)
+		}
+		ended = append(ended, l)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("organization reporting end rows error: %v", err)
+	}
+	if len(ended) == 0 {
+		return ended, nil
+	}
+
+	return ended, promotePrimaryLinks(ctx, tx, organizationID)
+}
+
+// promotePrimaryLinks gives everyone who reports to someone, without a primary link, their oldest reporting link as it
+func promotePrimaryLinks(ctx context.Context, tx *sql.Tx, organizationID string) error {
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.organization_reporting_link SET is_primary = TRUE
+		WHERE id IN (
+			SELECT DISTINCT ON (l.user_id) l.id
+			FROM thunderdome.organization_reporting_link l
+			WHERE l.organization_id = $1 AND l.ended_at IS NULL AND l.role_kind = 'reporting'
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link p
+					WHERE p.organization_id = $1 AND p.user_id = l.user_id AND p.ended_at IS NULL AND p.is_primary)
+			ORDER BY l.user_id, l.started_at, l.id
+		);`,
+		organizationID,
+	); err != nil {
+		return fmt.Errorf("organization reporting promote query error: %v", err)
+	}
+
+	return nil
+}
+
+// notifyStructure tells the members among userIDs, other than the actor, once. A newer notice replaces the last.
+func notifyStructure(ctx context.Context, tx *sql.Tx, organizationID string, actorID string, notificationType string, userIDs []string) error {
+	if len(userIDs) == 0 {
+		return nil
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT u.id, $3::text, o.id, jsonb_build_object('name', o.name)
+		FROM thunderdome.organization o
+		JOIN thunderdome.organization_user ou ON ou.organization_id = o.id
+		JOIN thunderdome.users u ON u.id = ou.user_id
+		WHERE o.id = $1 AND o.structure_enabled AND u.id = ANY($4::text[]::uuid[]) AND u.type <> 'GUEST'
+			AND u.id IS DISTINCT FROM NULLIF($2::text, '')::uuid
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL;`,
+		organizationID, actorID, notificationType, userIDs,
+	); err != nil {
+		return fmt.Errorf("organization structure notify error: %v", err)
+	}
+
+	return nil
+}
+
+// endMemberLinks ends the links of someone leaving the organization, whose reports are then without that lead.
+// The organization's admins are told when anyone reported to them.
+func endMemberLinks(ctx context.Context, tx *sql.Tx, organizationID string, userID string) error {
+	var reports bool
+	if err := tx.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link
+		WHERE organization_id = $1 AND lead_id = $2 AND ended_at IS NULL AND role_kind = 'reporting');`,
+		organizationID, userID,
+	).Scan(&reports); err != nil {
+		return fmt.Errorf("organization reporting reports query error: %v", err)
+	}
+
+	ended, err := endLinks(ctx, tx, organizationID, "", `(user_id = $3::uuid OR lead_id = $3::uuid)`, userID)
+	if err != nil {
+		return err
+	}
+
+	others := slices.DeleteFunc(linkPeople(ended), func(id string) bool { return id == userID })
+	if err := notifyStructure(ctx, tx, organizationID, "", thunderdome.NotificationTypeOrgReportingChanged, others); err != nil {
+		return err
+	}
+	if !reports {
+		return nil
+	}
+
+	var admins []string
+	rows, err := tx.QueryContext(ctx,
+		`SELECT user_id FROM thunderdome.organization_user
+		WHERE organization_id = $1 AND role = 'ADMIN' AND user_id <> $2;`,
+		organizationID, userID,
+	)
+	if err != nil {
+		return fmt.Errorf("organization admins query error: %v", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return fmt.Errorf("organization admins scan error: %v", err)
+		}
+		admins = append(admins, id)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("organization admins rows error: %v", err)
+	}
+
+	return notifyStructure(ctx, tx, organizationID, "", thunderdome.NotificationTypeOrgReportsUnassigned, admins)
+}
+
+// logStructure records a change to the organization's roles, or to the member userID
+func logStructure(ctx context.Context, tx *sql.Tx, organizationID string, actorID string, action string, userID string, roleName string) error {
+	return logStructureLink(ctx, tx, organizationID, actorID, action, userID, "", roleName)
+}
+
+func logStructureLink(ctx context.Context, tx *sql.Tx, organizationID string, actorID string, action string, userID string, leadID string, roleName string) error {
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.organization_structure_log (organization_id, actor_id, action, user_id, lead_id, role_name)
+		VALUES ($1, NULLIF($2::text, '')::uuid, $3, NULLIF($4::text, '')::uuid, NULLIF($5::text, '')::uuid, $6);`,
+		organizationID, actorID, action, userID, leadID, roleName,
+	); err != nil {
+		return fmt.Errorf("organization structure log query error: %v", err)
+	}
+
+	return nil
+}
+
+// OrganizationStructureLog gets the newest changes the viewer may see: all of them for an admin of the organization,
+// those about the people in their departments for a department admin, and otherwise none
+func (d *OrganizationService) OrganizationStructureLog(ctx context.Context, organizationID string, viewerID string, admin bool) ([]*thunderdome.OrganizationStructureLogEntry, error) {
+	entries := make([]*thunderdome.OrganizationStructureLogEntry, 0)
+
+	rows, err := d.DB.QueryContext(ctx,
+		`WITH departments AS (
+			SELECT d.id FROM thunderdome.organization_department d
+			JOIN thunderdome.department_user du ON du.department_id = d.id
+			WHERE d.organization_id = $1 AND du.user_id = $2 AND du.role = 'ADMIN'
+		), people AS (
+			SELECT user_id FROM thunderdome.department_user WHERE department_id IN (SELECT id FROM departments)
+			UNION
+			SELECT tu.user_id FROM thunderdome.team_user tu
+			JOIN thunderdome.team t ON t.id = tu.team_id
+			WHERE t.department_id IN (SELECT id FROM departments)
+		)
+		SELECT l.id, l.action, COALESCE(actor.name, ''), COALESCE(u.name, ''), COALESCE(lead.name, ''),
+			l.role_name, l.created_at
+		FROM thunderdome.organization_structure_log l
+		LEFT JOIN thunderdome.users actor ON actor.id = l.actor_id
+		LEFT JOIN thunderdome.users u ON u.id = l.user_id
+		LEFT JOIN thunderdome.users lead ON lead.id = l.lead_id
+		WHERE l.organization_id = $1 AND ($3::boolean
+			OR l.user_id IN (SELECT user_id FROM people) OR l.lead_id IN (SELECT user_id FROM people))
+		ORDER BY l.created_at DESC, l.id
+		LIMIT $4;`,
+		organizationID, viewerID, admin, thunderdome.OrganizationStructureLogMax,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("organization structure log query error: %v", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		e := &thunderdome.OrganizationStructureLogEntry{}
+		if err := rows.Scan(&e.ID, &e.Action, &e.ActorName, &e.UserName, &e.LeadName, &e.RoleName, &e.CreatedAt); err != nil {
+			return nil, fmt.Errorf("organization structure log scan error: %v", err)
+		}
+		entries = append(entries, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("organization structure log rows error: %v", err)
+	}
+
+	return entries, nil
+}

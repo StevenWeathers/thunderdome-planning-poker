@@ -58,6 +58,10 @@ const (
 	// NotificationTypeAgreementReviewDue tells them that it is due for review
 	NotificationTypeAgreementAcknowledge = "TEAM_AGREEMENT_ACKNOWLEDGE"
 	NotificationTypeAgreementReviewDue   = "TEAM_AGREEMENT_REVIEW_DUE"
+	// NotificationTypeOrgReportingChanged tells a member that who they report to, or who reports to them, changed, and
+	// NotificationTypeOrgReportsUnassigned tells admins that a lead left. The organization is the reference.
+	NotificationTypeOrgReportingChanged  = "ORG_REPORTING_CHANGED"
+	NotificationTypeOrgReportsUnassigned = "ORG_REPORTS_UNASSIGNED"
 )
 
 // The notifications about a question asked in a wiki, which its ID is the reference of: a new answer, told to those

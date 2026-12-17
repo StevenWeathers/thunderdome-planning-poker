@@ -118,6 +118,7 @@ WITH scope AS (
 			SELECT r.name FROM thunderdome.organization_user_role ur
 			JOIN thunderdome.organization_role r ON r.id = ur.role_id
 			WHERE ur.organization_id = (SELECT id FROM scope_organization) AND ur.user_id = u.id AND ur.is_primary
+				AND EXISTS (SELECT 1 FROM thunderdome.organization o WHERE o.id = ur.organization_id AND o.structure_enabled)
 		), '') AS org_role,
 		CASE WHEN p.show_skills THEN p.skills ELSE '{}'::text[] END AS skills,
 		CASE WHEN p.show_timezone THEN p.timezone ELSE '' END AS timezone,

@@ -1407,12 +1407,19 @@ type NotificationDataSvc interface {
 
 type OrganizationRoleDataSvc interface {
 	OrganizationRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationRole, error)
-	OrganizationRoleCreate(ctx context.Context, role *thunderdome.OrganizationRole) error
-	OrganizationRoleUpdate(ctx context.Context, role *thunderdome.OrganizationRole) error
-	OrganizationRoleDelete(ctx context.Context, organizationID string, roleID string, replacementRoleID string) error
-	OrganizationRoleReorder(ctx context.Context, organizationID string, roleIDs []string) error
+	OrganizationRoleCreate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
+	OrganizationRoleUpdate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
+	OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string) error
+	OrganizationRoleReorder(ctx context.Context, actorID string, organizationID string, roleIDs []string) error
+	OrganizationStructureEnabled(ctx context.Context, organizationID string) (bool, error)
+	OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, enabled bool) error
+	OrganizationStructureLog(ctx context.Context, organizationID string, viewerID string, admin bool) ([]*thunderdome.OrganizationStructureLogEntry, error)
+	OrganizationReportingList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingLink, error)
+	OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool) error
+	OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string) error
+	OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string) error
 	OrganizationUserRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationUserRole, error)
-	OrganizationUserRoleSet(ctx context.Context, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error
+	OrganizationUserRoleSet(ctx context.Context, actorID string, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error
 }
 
 type UserTitleDataSvc interface {

@@ -1824,6 +1824,30 @@ definitions:
       teamRole:
         type: string
     type: object
+  http.organizationReportingRequestBody:
+    properties:
+      leadId:
+        type: string
+      primary:
+        description: Primary makes a reporting link the primary one, the first is
+          primary either way
+        type: boolean
+      roleId:
+        description: RoleID is a role the lead holds, whose kind makes the link a
+          reporting or a support one
+        type: string
+      userIds:
+        items:
+          type: string
+        maxItems: 200
+        minItems: 1
+        type: array
+        uniqueItems: true
+    required:
+    - leadId
+    - roleId
+    - userIds
+    type: object
   http.organizationResponse:
     properties:
       organization:
@@ -1870,6 +1894,18 @@ definitions:
     - kind
     - name
     - reviewAccess
+    type: object
+  http.organizationStructureRequestBody:
+    properties:
+      enabled:
+        type: boolean
+    required:
+    - enabled
+    type: object
+  http.organizationStructureSettings:
+    properties:
+      enabled:
+        type: boolean
     type: object
   http.organizationUserRolesRequestBody:
     properties:
@@ -8021,6 +8057,29 @@ definitions:
       user_count:
         type: integer
     type: object
+  thunderdome.OrganizationReportingLink:
+    properties:
+      id:
+        type: string
+      isPrimary:
+        type: boolean
+      leadId:
+        type: string
+      leadName:
+        type: string
+      roleId:
+        type: string
+      roleKind:
+        type: string
+      roleName:
+        type: string
+      startedAt:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
   thunderdome.OrganizationRole:
     properties:
       canRequestFeedback:
@@ -8048,6 +8107,23 @@ definitions:
       reviewAccess:
         type: string
       updatedAt:
+        type: string
+    type: object
+  thunderdome.OrganizationStructureLogEntry:
+    properties:
+      action:
+        type: string
+      actorName:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      leadName:
+        type: string
+      roleName:
+        type: string
+      userName:
         type: string
     type: object
   thunderdome.OrganizationUserInvite:
@@ -38943,6 +39019,153 @@ paths:
       summary: Archive Organization Project
       tags:
       - project
+  /organizations/{orgId}/reporting-links:
+    get:
+      description: get who reports to, or is supported by, whom
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationReportingLink'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Reporting Links
+      tags:
+      - organization
+    post:
+      description: Links members to a lead under a role the lead holds, all of them
+        or none
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: who reports to whom
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationReportingRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Organization Reporting Links
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/{linkId}:
+    delete:
+      description: Ends a link, which stays in the history
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: End Organization Reporting Link
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/{linkId}/primary:
+    put:
+      description: Makes a reporting link the member's primary one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Primary Reporting Link
+      tags:
+      - organization
   /organizations/{orgId}/retro-settings:
     get:
       description: get retro settings for a specific organization
@@ -41343,6 +41566,118 @@ paths:
       summary: Delete Organization Storyboard Template
       tags:
       - storyboardTemplate
+  /organizations/{orgId}/structure:
+    get:
+      description: get whether the organization uses roles and reporting lines
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.organizationStructureSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Structure Setting
+      tags:
+      - organization
+    put:
+      description: Switches the organization's roles and reporting lines on or off,
+        keeping what was recorded
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: whether they are used
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationStructureRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.organizationStructureSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Organization Structure Setting
+      tags:
+      - organization
+  /organizations/{orgId}/structure-log:
+    get:
+      description: |-
+        get the changes to roles and reporting lines: all for organization admins, those about their
+        department's people for department admins, and none for others
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationStructureLogEntry'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Structure Log
+      tags:
+      - organization
   /organizations/{orgId}/teams:
     get:
       description: Get a list of organization teams, non organization admins only

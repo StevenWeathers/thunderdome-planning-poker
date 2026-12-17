@@ -42,10 +42,10 @@ func (d *OrganizationService) OrganizationUserRoleList(ctx context.Context, orga
 
 // OrganizationUserRoleSet replaces the roles a member holds, primaryRoleID being one of roleIDs.
 // fillTitle gives a member without a title the name of their primary role, a title never changes their roles.
-func (d *OrganizationService) OrganizationUserRoleSet(ctx context.Context, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error {
+func (d *OrganizationService) OrganizationUserRoleSet(ctx context.Context, actorID string, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
-		// keeps a role from being removed or replaced while it is being given
-		if err := lockOrganization(ctx, tx, organizationID, "FOR SHARE"); err != nil {
+		// keeps roles and links from changing while this member's are
+		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
 			return err
 		}
 
@@ -67,6 +67,17 @@ func (d *OrganizationService) OrganizationUserRoleSet(ctx context.Context, organ
 		); err != nil {
 			return fmt.Errorf("organization user role delete query error: %v", err)
 		}
+		ended, err := endLinks(ctx, tx, organizationID, actorID,
+			`lead_id = $3::uuid AND NOT COALESCE(role_id = ANY($4::text[]::uuid[]), FALSE)`, userID, roleIDs)
+		if err != nil {
+			return err
+		}
+		if err := notifyStructure(ctx, tx, organizationID, actorID, thunderdome.NotificationTypeOrgReportingChanged, linkPeople(ended)); err != nil {
+			return err
+		}
+		if err := logStructure(ctx, tx, organizationID, actorID, thunderdome.StructureMemberRolesChanged, userID, ""); err != nil {
+			return err
+		}
 		if len(roleIDs) == 0 {
 			return nil
 		}
@@ -76,7 +87,7 @@ func (d *OrganizationService) OrganizationUserRoleSet(ctx context.Context, organ
 			SELECT $1, $2, id, id = $4::uuid
 			FROM thunderdome.organization_role
 			WHERE organization_id = $1 AND id = ANY($3::text[]::uuid[]);`,
-			organizationID, userID, roleIDs, primaryRoleID,
+			organizationID, userID, append(make([]string, 0, len(roleIDs)), roleIDs...), primaryRoleID,
 		)
 		if err != nil {
 			return fmt.Errorf("organization user role insert query error: %v", err)

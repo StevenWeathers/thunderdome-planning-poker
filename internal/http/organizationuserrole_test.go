@@ -20,7 +20,7 @@ type organizationUserRoleStub struct {
 	err     error
 }
 
-func (s *organizationUserRoleStub) OrganizationUserRoleSet(_ context.Context, _ string, _ string, _ []string, primaryRoleID string, _ bool) error {
+func (s *organizationUserRoleStub) OrganizationUserRoleSet(_ context.Context, _ string, _ string, _ string, _ []string, primaryRoleID string, _ bool) error {
 	s.called = true
 	s.primary = primaryRoleID
 	return s.err

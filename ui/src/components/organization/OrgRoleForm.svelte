@@ -7,6 +7,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { apiErrorCode } from '../workitem/itemLookups';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -60,10 +61,11 @@
         notifications.success($LL.orgRoleSaveSuccess());
         handleSaved();
       })
-      .catch(error => {
+      .catch(async error => {
         // apiclient rejects with [error, response]
         if (error?.[1]?.status === 409) {
-          notifications.danger($LL.orgRoleDuplicateError());
+          const inUse = (await apiErrorCode(error)) === 'ORGANIZATION_ROLE_IN_USE';
+          notifications.danger(inUse ? $LL.orgRoleInUse() : $LL.orgRoleDuplicateError());
         } else {
           notifications.danger($LL.orgRoleSaveError());
         }

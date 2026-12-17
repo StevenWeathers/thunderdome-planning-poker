@@ -26,7 +26,8 @@ type organizationRoleOrderRequestBody struct {
 
 func (s *Service) organizationRoleFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
-	case errors.Is(err, thunderdome.ErrDuplicateOrganizationRole), errors.Is(err, thunderdome.ErrOrganizationRoleLimit):
+	case errors.Is(err, thunderdome.ErrDuplicateOrganizationRole), errors.Is(err, thunderdome.ErrOrganizationRoleLimit),
+		errors.Is(err, thunderdome.ErrOrganizationRoleInUse):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrOrganizationRoleNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
@@ -121,9 +122,9 @@ func (s *Service) saveOrganizationRole(update bool) http.HandlerFunc {
 
 		var err error
 		if update {
-			err = s.OrganizationRoleDataSvc.OrganizationRoleUpdate(r.Context(), role)
+			err = s.OrganizationRoleDataSvc.OrganizationRoleUpdate(r.Context(), requestActorID(r), role)
 		} else {
-			err = s.OrganizationRoleDataSvc.OrganizationRoleCreate(r.Context(), role)
+			err = s.OrganizationRoleDataSvc.OrganizationRoleCreate(r.Context(), requestActorID(r), role)
 		}
 		if err != nil {
 			s.organizationRoleFailure(w, r, "saveOrganizationRole", err)
@@ -206,7 +207,7 @@ func (s *Service) handleOrganizationRoleDelete() http.HandlerFunc {
 			}
 		}
 
-		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), orgID, roleID, replacementID); err != nil {
+		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), requestActorID(r), orgID, roleID, replacementID); err != nil {
 			s.organizationRoleFailure(w, r, "handleOrganizationRoleDelete", err)
 			return
 		}
@@ -245,7 +246,7 @@ func (s *Service) handleOrganizationRoleReorder() http.HandlerFunc {
 			return
 		}
 
-		if err := s.OrganizationRoleDataSvc.OrganizationRoleReorder(r.Context(), orgID, request.RoleIDs); err != nil {
+		if err := s.OrganizationRoleDataSvc.OrganizationRoleReorder(r.Context(), requestActorID(r), orgID, request.RoleIDs); err != nil {
 			s.organizationRoleFailure(w, r, "handleOrganizationRoleReorder", err)
 			return
 		}

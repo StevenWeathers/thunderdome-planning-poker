@@ -556,6 +556,9 @@
     router.on(`${appRoutes.organization}/:organizationId/workload`, params => {
       showPage(() => import('./pages/organization/OrganizationWorkload.svelte'), params, 'organization-workload');
     });
+    router.on(`${appRoutes.organization}/:organizationId/reporting`, params => {
+      showPage(() => import('./pages/organization/OrganizationReporting.svelte'), params, 'organization-reporting');
+    });
     router.on(`${appRoutes.organization}/:organizationId/roles`, params => {
       showPage(() => import('./pages/organization/OrganizationRoles.svelte'), params, 'organization-roles');
     });

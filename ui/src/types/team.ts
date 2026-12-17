@@ -174,6 +174,29 @@ export type OrganizationRole = {
   memberCount: number;
 };
 
+export type OrganizationReportingLink = {
+  id: string;
+  userId: string;
+  userName: string;
+  leadId: string;
+  leadName: string;
+  roleId: string;
+  roleName: string;
+  roleKind: OrganizationRoleKind;
+  isPrimary: boolean;
+  startedAt: string;
+};
+
+export type OrganizationStructureLogEntry = {
+  id: string;
+  action: string;
+  actorName: string;
+  userName: string;
+  leadName: string;
+  roleName: string;
+  createdAt: string;
+};
+
 export type OrganizationUserRole = {
   userId: string;
   roleId: string;

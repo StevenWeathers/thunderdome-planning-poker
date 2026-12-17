@@ -55,29 +55,29 @@ func TestOrganizationRoles(t *testing.T) {
 	}
 
 	t.Run("adds a role at the end, once per name", func(t *testing.T) {
-		require.NoError(t, orgs.OrganizationRoleCreate(ctx, role))
+		require.NoError(t, orgs.OrganizationRoleCreate(ctx, "", role))
 		roles := list(org.ID)
 		assert.Equal(t, "Coach", roles[len(roles)-1].Name)
 
 		duplicate := *role
 		duplicate.Name = "coACH"
-		assert.ErrorIs(t, orgs.OrganizationRoleCreate(ctx, &duplicate), thunderdome.ErrDuplicateOrganizationRole)
+		assert.ErrorIs(t, orgs.OrganizationRoleCreate(ctx, "", &duplicate), thunderdome.ErrDuplicateOrganizationRole)
 		assert.Len(t, list(other.ID), 28)
 	})
 
 	t.Run("changes and removes only the organization's own roles", func(t *testing.T) {
 		foreign := *role
 		foreign.OrganizationID = other.ID
-		assert.ErrorIs(t, orgs.OrganizationRoleUpdate(ctx, &foreign), thunderdome.ErrOrganizationRoleNotFound)
-		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, other.ID, role.ID, ""), thunderdome.ErrOrganizationRoleNotFound)
+		assert.ErrorIs(t, orgs.OrganizationRoleUpdate(ctx, "", &foreign), thunderdome.ErrOrganizationRoleNotFound)
+		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, "", other.ID, role.ID, ""), thunderdome.ErrOrganizationRoleNotFound)
 
 		role.Name = "Career Coach"
-		require.NoError(t, orgs.OrganizationRoleUpdate(ctx, role))
+		require.NoError(t, orgs.OrganizationRoleUpdate(ctx, "", role))
 		assert.Contains(t, byName(org.ID), "Career Coach")
 
 		taken := *role
 		taken.Name = "CTO"
-		assert.ErrorIs(t, orgs.OrganizationRoleUpdate(ctx, &taken), thunderdome.ErrDuplicateOrganizationRole)
+		assert.ErrorIs(t, orgs.OrganizationRoleUpdate(ctx, "", &taken), thunderdome.ErrDuplicateOrganizationRole)
 	})
 
 	t.Run("reorders, ignoring roles of other organizations", func(t *testing.T) {
@@ -88,14 +88,14 @@ func TestOrganizationRoles(t *testing.T) {
 				ids = append(ids, r.ID)
 			}
 		}
-		require.NoError(t, orgs.OrganizationRoleReorder(ctx, org.ID, ids))
+		require.NoError(t, orgs.OrganizationRoleReorder(ctx, "", org.ID, ids))
 
 		assert.Equal(t, "Career Coach", list(org.ID)[0].Name)
 		assert.Equal(t, theirs[5].Position, list(other.ID)[5].Position)
 	})
 
 	t.Run("removes a role", func(t *testing.T) {
-		require.NoError(t, orgs.OrganizationRoleDelete(ctx, org.ID, role.ID, ""))
+		require.NoError(t, orgs.OrganizationRoleDelete(ctx, "", org.ID, role.ID, ""))
 		assert.Len(t, list(org.ID), 28)
 	})
 

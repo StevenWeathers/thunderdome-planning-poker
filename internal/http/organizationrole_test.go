@@ -19,12 +19,12 @@ type organizationRoleStub struct {
 	err   error
 }
 
-func (s *organizationRoleStub) OrganizationRoleCreate(_ context.Context, role *thunderdome.OrganizationRole) error {
+func (s *organizationRoleStub) OrganizationRoleCreate(_ context.Context, _ string, role *thunderdome.OrganizationRole) error {
 	s.saved = role
 	return s.err
 }
 
-func (s *organizationRoleStub) OrganizationRoleReorder(_ context.Context, _ string, _ []string) error {
+func (s *organizationRoleStub) OrganizationRoleReorder(_ context.Context, _ string, _ string, _ []string) error {
 	return s.err
 }
 

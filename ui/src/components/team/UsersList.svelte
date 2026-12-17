@@ -14,6 +14,7 @@
   import TableNav from '../table/TableNav.svelte';
   import CrudActions from '../table/CrudActions.svelte';
   import OrgMemberRolesForm from '../organization/OrgMemberRolesForm.svelte';
+  import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
   import { createEventDispatcher, onMount } from 'svelte';
   import { BadgeCheck } from '@lucide/svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
@@ -58,7 +59,7 @@
   let rolesUser = $state<any>(null);
 
   // org roles are held by members of the organization, so only its own list shows them
-  const showOrgRoles = $derived(pageType === 'organization');
+  const showOrgRoles = $derived(pageType === 'organization' && orgStructureEnabled(teamPrefix));
 
   function getMemberRoles() {
     xfetch(`${teamPrefix}/user-roles`)
@@ -72,8 +73,12 @@
   }
 
   onMount(() => {
-    if (showOrgRoles) {
-      getMemberRoles();
+    if (pageType === 'organization') {
+      loadOrgStructure(teamPrefix, xfetch).then(enabled => {
+        if (enabled) {
+          getMemberRoles();
+        }
+      });
     }
   });
 

@@ -89,7 +89,7 @@ func (s *Service) handleOrganizationUserRolesSet() http.HandlerFunc {
 		}
 
 		err := s.OrganizationRoleDataSvc.OrganizationUserRoleSet(
-			r.Context(), orgID, userID, request.RoleIDs, request.PrimaryRoleID, request.FillTitle)
+			r.Context(), requestActorID(r), orgID, userID, request.RoleIDs, request.PrimaryRoleID, request.FillTitle)
 		if errors.Is(err, thunderdome.ErrOrganizationMemberNotFound) {
 			s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
 			return

@@ -156,6 +156,15 @@ func (s *Service) GetUserNotifications(
 				SELECT 1 FROM thunderdome.roadmap r
 				WHERE r.id = n.reference_id AND (u.type = 'ADMIN' OR n.user_id IN (`+roadmapAdmins+`)
 					OR `+OwnerReader("n.user_id")+`))
+			WHEN $20 THEN EXISTS (
+				SELECT 1 FROM thunderdome.organization_user ou
+				JOIN thunderdome.organization o ON o.id = ou.organization_id
+				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.structure_enabled)
+			WHEN $21 THEN EXISTS (
+				SELECT 1 FROM thunderdome.organization_user ou
+				JOIN thunderdome.organization o ON o.id = ou.organization_id
+				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.structure_enabled
+					AND ou.role = 'ADMIN')
 			ELSE TRUE
 			END
 			END
@@ -172,6 +181,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.ItemNotificationTypes, thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
 		thunderdome.WikiNotificationTypes, thunderdome.WikiQuestionNotificationTypes,
+		thunderdome.NotificationTypeOrgReportingChanged, thunderdome.NotificationTypeOrgReportsUnassigned,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

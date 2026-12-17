@@ -109,6 +109,15 @@ export const notificationTypes: Record<string, NotificationType> = {
   DEPARTMENT_INVITE: invite('department', LL => LL.inviteReceivedDepartment()),
   TEAM_INVITE: invite('team', LL => LL.inviteReceivedTeam()),
   PROJECT_INVITE: invite('project', LL => LL.inviteReceivedProject()),
+  // who the person reports to, or who reports to them, changed
+  ORG_REPORTING_CHANGED: {
+    message: LL => LL.notificationOrgReportingChanged(),
+    href: ({ referenceId }) => `${appRoutes.organization}/${referenceId}/reporting`,
+  },
+  ORG_REPORTS_UNASSIGNED: {
+    message: LL => LL.notificationOrgReportsUnassigned(),
+    href: ({ referenceId }) => `${appRoutes.organization}/${referenceId}/reporting`,
+  },
   TEAM_ADDED: {
     message: (LL, name) => LL.notificationAddedToTeam({ name }),
     namesSubject: true,

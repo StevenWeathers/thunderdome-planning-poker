@@ -298,17 +298,18 @@ func (d *OrganizationService) OrganizationRemoveUser(ctx context.Context, orgID 
 		return fmt.Errorf("organization remove user: %w", err)
 	}
 
-	_, err := d.DB.ExecContext(ctx,
-		`CALL thunderdome.organization_user_remove($1, $2);`,
-		orgID,
-		userID,
-	)
-
-	if err != nil {
+	// the procedure commits as it goes, so it can't be part of the transaction below
+	if _, err := d.DB.ExecContext(ctx, `CALL thunderdome.organization_user_remove($1, $2);`, orgID, userID); err != nil {
 		return fmt.Errorf("organization remove user query error: %v", err)
 	}
 
-	return nil
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := lockOrganization(ctx, tx, orgID, "FOR UPDATE"); err != nil {
+			return fmt.Errorf("organization remove user: %w", err)
+		}
+
+		return endMemberLinks(ctx, tx, orgID, userID)
+	})
 }
 
 // OrganizationInviteUser invites a user to an organization

@@ -59,7 +59,7 @@ func TestOrganizationUserRoles(t *testing.T) {
 		return title
 	}
 	set := func(userID string, primary string, fillTitle bool, ids ...string) error {
-		return orgs.OrganizationUserRoleSet(ctx, org.ID, userID, ids, primary, fillTitle)
+		return orgs.OrganizationUserRoleSet(ctx, "", org.ID, userID, ids, primary, fillTitle)
 	}
 
 	t.Run("gives a member several roles, primary first", func(t *testing.T) {
@@ -95,10 +95,10 @@ func TestOrganizationUserRoles(t *testing.T) {
 	t.Run("replaces a removed role, keeping it primary", func(t *testing.T) {
 		// the owner holds both, the member only the one being removed
 		require.NoError(t, set(owner, mine["Architect"], false, mine["Architect"], mine["CTO"]))
-		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, org.ID, mine["Architect"], theirs["CEO"]), thunderdome.ErrOrganizationRoleNotFound)
-		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, org.ID, mine["Architect"], mine["Architect"]), thunderdome.ErrOrganizationRoleInvalid)
+		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, "", org.ID, mine["Architect"], theirs["CEO"]), thunderdome.ErrOrganizationRoleNotFound)
+		assert.ErrorIs(t, orgs.OrganizationRoleDelete(ctx, "", org.ID, mine["Architect"], mine["Architect"]), thunderdome.ErrOrganizationRoleInvalid)
 
-		require.NoError(t, orgs.OrganizationRoleDelete(ctx, org.ID, mine["Architect"], mine["CTO"]))
+		require.NoError(t, orgs.OrganizationRoleDelete(ctx, "", org.ID, mine["Architect"], mine["CTO"]))
 
 		assert.Equal(t, []string{"CTO"}, held(owner))
 		assert.Equal(t, []string{"CTO"}, held(member))
@@ -107,7 +107,7 @@ func TestOrganizationUserRoles(t *testing.T) {
 	t.Run("makes another role primary when the primary one is removed", func(t *testing.T) {
 		require.NoError(t, set(member, mine["CTO"], false, mine["CTO"], mine["Mentor"], mine["Sponsor"]))
 
-		require.NoError(t, orgs.OrganizationRoleDelete(ctx, org.ID, mine["CTO"], ""))
+		require.NoError(t, orgs.OrganizationRoleDelete(ctx, "", org.ID, mine["CTO"], ""))
 
 		assert.Equal(t, []string{"Sponsor", "Mentor"}, held(member))
 		assert.Empty(t, held(owner))

@@ -1358,6 +1358,27 @@ anyone a role. Roles are removed when a person leaves the organization.
 
 Removing a role that members hold asks whether to give them another role instead.
 
+#### Reporting Lines
+
+![Reporting lines](img/org-reporting.png)
+
+The **Reporting Lines** page records who reports to whom. Organization admins select one or more members, choose who
+they report to and which of that person's org roles applies. Lines can cross departments and teams.
+
+- A **reporting** role makes a reporting line. Each person has one primary line, the first one by default, and any
+  others are secondary. Lines can't loop, and nobody can report to themselves
+- A **support** role, such as Mentor, makes a support link. These are listed separately and two people may support each
+  other
+- **Direct reports** counts everyone with a reporting line to a person, **Everyone below** follows primary lines only
+- A line ends when the lead no longer holds its role or either person leaves the organization. Removing a role with a
+  replacement of the same kind moves its lines to the replacement. A role with lines can't change kind
+- People at both ends of a change get a notification, and admins are told when a lead leaves
+- Every role and line change is logged. Organization admins see the whole log, department admins the changes about
+  people in their departments
+
+Ended lines are kept as history. In the organization's **Settings**, admins can switch **Org Structure** off, which
+hides roles and reporting lines and keeps what was recorded.
+
 #### Create Department
 
 - Name
