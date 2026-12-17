@@ -26,6 +26,8 @@
   import type { UserDisplay } from '../../types/user';
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import FeatureHiddenNotice from '../../components/settings/FeatureHiddenNotice.svelte';
+  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
 
   // Local type override - the API returns user as a single object, not an array
   interface TeamCheckin extends Omit<BaseTeamCheckin, 'user'> {
@@ -63,6 +65,7 @@
 
   // Props using Svelte 5 syntax
   let { xfetch, router, notifications, teamId, organizationId, departmentId }: Props = $props();
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId, teamId }));
 
   // State variables using $state()
   let timezone = $state(getTimezoneName());
@@ -868,6 +871,9 @@
 />
 
 <PageLayout>
+  {#if visible.hidden('checkin')}
+    <FeatureHiddenNotice />
+  {:else}
   <span class="hidden" data-checkin-page></span>
   {#if viewOnly}
     <ViewOnlyNotice />
@@ -1124,6 +1130,7 @@
 
   {#if showKudos}
     <KudosModal {...kudosModalProps} />
+  {/if}
   {/if}
 </PageLayout>
 

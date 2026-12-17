@@ -123,8 +123,8 @@ See how the work of every project adds up, and why you are doing it.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_objectives_20261217_dark.png">
-    <img src="ui/public/img/previews/team_objectives_20261217_light.png" alt="An objective with its key results, their progress and a check-in history" width="720"/>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_objective_detail_20261217_dark.png">
+    <img src="ui/public/img/previews/team_objective_detail_20261217_light.png" alt="An objective with its key results, their progress and a check-in history" width="720"/>
   </picture>
 </p>
 

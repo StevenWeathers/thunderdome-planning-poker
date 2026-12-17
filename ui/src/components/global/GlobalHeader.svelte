@@ -251,6 +251,11 @@
             {$LL.teams()}
           </a>
         {/if}
+        {#if !$user.id}
+          <a href={appRoutes.forTeams} class={currentPage === 'for-teams' ? activePageClass : pageClass}>
+            {$LL.teamsLandingNav()}
+          </a>
+        {/if}
         {#if SubscriptionsEnabled && !$user.subscribed}
           <a href={appRoutes.subscriptionPricing} class={currentPage === 'pricing' ? activePageClass : pageClass}>
             Pricing
@@ -409,6 +414,17 @@
             onclick={() => (showMobileMenu = false)}
           >
             {$LL.teams()}
+          </a>
+        {/if}
+        {#if !$user.id}
+          <a
+            href={appRoutes.forTeams}
+            class="{currentPage === 'for-teams'
+              ? mobileActiveClass
+              : mobilePageClass} font-rajdhani uppercase tracking-wide"
+            onclick={() => (showMobileMenu = false)}
+          >
+            {$LL.teamsLandingNav()}
           </a>
         {/if}
         {#if SubscriptionsEnabled && !$user.subscribed}

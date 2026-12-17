@@ -1,0 +1,74 @@
+package thunderdome
+
+import (
+	"errors"
+	"slices"
+)
+
+// The features an organization, department or team can hide. Hiding is presentation only: navigation, dashboard
+// cards, create buttons and landing sections go away, while the data and the API for them stay as they were.
+const (
+	ScopeFeaturePoker            = "poker"
+	ScopeFeatureRetro            = "retro"
+	ScopeFeatureStoryboard       = "storyboard"
+	ScopeFeatureCheckin          = "checkin"
+	ScopeFeatureHealthCheck      = "healthCheck"
+	ScopeFeatureWorkingAgreement = "workingAgreement"
+	ScopeFeatureDirectory        = "directory"
+	ScopeFeatureAvailability     = "availability"
+	ScopeFeatureRoadmaps         = "roadmaps"
+	ScopeFeatureServices         = "services"
+	ScopeFeatureInitiatives      = "initiatives"
+	ScopeFeatureObjectives       = "objectives"
+	ScopeFeatureWiki             = "wiki"
+	ScopeFeatureProjects         = "projects"
+)
+
+// ScopeFeatures are all the features that can be hidden, in the order they are listed
+var ScopeFeatures = []string{
+	ScopeFeaturePoker, ScopeFeatureRetro, ScopeFeatureStoryboard, ScopeFeatureCheckin, ScopeFeatureHealthCheck,
+	ScopeFeatureWorkingAgreement, ScopeFeatureDirectory, ScopeFeatureAvailability, ScopeFeatureRoadmaps,
+	ScopeFeatureServices, ScopeFeatureInitiatives, ScopeFeatureObjectives, ScopeFeatureWiki, ScopeFeatureProjects,
+}
+
+// ErrScopeFeatureInvalid is returned when a feature to hide is not one that can be
+var ErrScopeFeatureInvalid = errors.New("SCOPE_FEATURE_INVALID")
+
+// ScopeFeatureKind is what hides features
+type ScopeFeatureKind string
+
+const (
+	ScopeFeatureOrganization ScopeFeatureKind = "organization"
+	ScopeFeatureDepartment   ScopeFeatureKind = "department"
+	ScopeFeatureTeam         ScopeFeatureKind = "team"
+)
+
+// ScopeFeatureSettings is which features an organization, department or team has hidden
+type ScopeFeatureSettings struct {
+	// Hidden are the features hidden by this level itself
+	Hidden []string `json:"hidden"`
+	// Inherited are those hidden by its organization or department, which it can't show again
+	Inherited []string `json:"inherited"`
+}
+
+// Normalize checks the features and puts them in the order they are listed, without repeats
+func (s *ScopeFeatureSettings) Normalize() error {
+	if s.Hidden == nil {
+		return ErrScopeFeatureInvalid
+	}
+	for _, feature := range s.Hidden {
+		if !slices.Contains(ScopeFeatures, feature) {
+			return ErrScopeFeatureInvalid
+		}
+	}
+
+	hidden := make([]string, 0, len(s.Hidden))
+	for _, feature := range ScopeFeatures {
+		if slices.Contains(s.Hidden, feature) {
+			hidden = append(hidden, feature)
+		}
+	}
+	s.Hidden = hidden
+
+	return nil
+}

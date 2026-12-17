@@ -1527,9 +1527,7 @@ test("planning", async () => {
     await capture(page, name, { height });
   };
   await shoot(`/roadmaps/${roadmap.id}`, "team_roadmap", "Faster, calmer checkout", 760);
-  await shoot("/services", "team_services", "Payments API", 760);
-  await shoot(`/objectives/${goal.id}`, "team_objectives", "Raise checkout conversion", 860);
-  await shoot("/initiatives", "team_initiatives", "Payment provider upgrade", 760);
+  await shoot(`/objectives/${goal.id}`, "team_objective_detail", "Raise checkout conversion", 860);
 });
 
 // the profile's External Connections tab: the keys an agent signs in with and how to connect it over MCP.

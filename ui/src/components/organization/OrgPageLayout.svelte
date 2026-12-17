@@ -1,6 +1,8 @@
 <script lang="ts">
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
-  import { AppConfig, appRoutes } from '../../config';
+  import { appRoutes } from '../../config';
+  import FeatureHiddenNotice from '../settings/FeatureHiddenNotice.svelte';
+  import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers } from '@lucide/svelte';
 
@@ -12,7 +14,24 @@
 
   let { activePage = 'Organization', children, organizationId }: Props = $props();
 
-  const { FeatureProject, FeatureWiki } = AppConfig;
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId }));
+
+  // the feature each page belongs to, where it is one that can be hidden
+  const pageFeatures: Record<string, ScopeFeature> = {
+    directory: 'directory',
+    projects: 'projects',
+    roadmaps: 'roadmaps',
+    services: 'services',
+    initiatives: 'initiatives',
+    objectives: 'objectives',
+    holidays: 'availability',
+    wiki: 'wiki',
+  };
+  const hiddenPage = $derived.by(() => {
+    const feature = pageFeatures[activePage.toLowerCase()];
+
+    return feature !== undefined && visible.hidden(feature);
+  });
 
   // Organization pages configuration
   let organizationPages: PageItem[] = $derived(
@@ -51,7 +70,7 @@
             label: $LL.directory(),
             path: `${appRoutes.organization}/${organizationId}/directory`,
             icon: Contact,
-            enabled: true,
+            enabled: visible('directory'),
           },
           {
             name: 'Onboarding',
@@ -65,49 +84,49 @@
             label: $LL.projects(),
             path: `${appRoutes.organization}/${organizationId}/projects`,
             icon: Package,
-            enabled: FeatureProject,
+            enabled: visible('projects'),
           },
           {
             name: 'Roadmaps',
             label: $LL.roadmaps(),
             path: `${appRoutes.organization}/${organizationId}/roadmaps`,
             icon: Route,
-            enabled: FeatureProject,
+            enabled: visible('roadmaps'),
           },
           {
             name: 'Services',
             label: $LL.services(),
             path: `${appRoutes.organization}/${organizationId}/services`,
             icon: Boxes,
-            enabled: FeatureProject,
+            enabled: visible('services'),
           },
           {
             name: 'Initiatives',
             label: $LL.initiatives(),
             path: `${appRoutes.organization}/${organizationId}/initiatives`,
             icon: Layers,
-            enabled: FeatureProject,
+            enabled: visible('initiatives'),
           },
           {
             name: 'Objectives',
             label: $LL.objectives(),
             path: `${appRoutes.organization}/${organizationId}/objectives`,
             icon: Target,
-            enabled: FeatureProject,
+            enabled: visible('objectives'),
           },
           {
             name: 'Holidays',
             label: $LL.holidays(),
             path: `${appRoutes.organization}/${organizationId}/holidays`,
             icon: CalendarDays,
-            enabled: FeatureProject,
+            enabled: visible('availability'),
           },
           {
             name: 'Wiki',
             label: $LL.wiki(),
             path: `${appRoutes.organization}/${organizationId}/wiki`,
             icon: BookOpen,
-            enabled: !!FeatureWiki,
+            enabled: visible('wiki'),
           },
           {
             name: 'Settings',
@@ -122,5 +141,9 @@
 </script>
 
 <SidenavPageLayout pages={organizationPages} {activePage} menuType="organization" expanded={true}>
-  {@render children?.()}
+  {#if hiddenPage}
+    <FeatureHiddenNotice />
+  {:else}
+    {@render children?.()}
+  {/if}
 </SidenavPageLayout>

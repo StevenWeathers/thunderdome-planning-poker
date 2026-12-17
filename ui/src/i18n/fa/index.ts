@@ -4719,6 +4719,43 @@ const fa: Translation = {
   ssoConfigured: 'SSO پیکربندی‌شده',
   ssoActive: 'SSO فعال',
   ssoRequired: 'SSO اجباری',
+  adminStatsGroupProjectActivity: 'فعالیت پروژه‌ها',
+  adminStatsGroupWorkItemTypes: 'آیتم‌های کاری بر اساس نوع',
+  adminStatsGroupAttachments: 'پیوست‌ها',
+  adminStatsGroupKnowledge: 'دانش',
+  adminStatsGroupPlanning: 'برنامه‌ریزی',
+  adminStatsGroupFeedbackIncidents: 'بازخورد و رخدادها',
+  adminStatsGroupIntegrations: 'یکپارچه‌سازی‌ها',
+  adminStatsGroupLast30Days: '۳۰ روز گذشته',
+  adminStatWorkItems: 'آیتم‌های کاری',
+  adminStatCustomTypes: 'نوع‌های سفارشی',
+  adminStatCustomTypeWorkItems: 'آیتم‌های کاری با نوع سفارشی',
+  adminStatSprints: 'اسپرینت‌ها',
+  adminStatReleases: 'نسخه‌های انتشار',
+  adminStatCustomFields: 'فیلدهای سفارشی',
+  adminStatSavedViews: 'نماهای ذخیره‌شده',
+  adminStatProjectTemplates: 'قالب‌های پروژه',
+  adminStatWorkItemTemplates: 'قالب‌های آیتم کاری',
+  adminStatFormSubmissions: 'ارسال‌های فرم',
+  adminStatAttachments: 'پیوست‌ها',
+  adminStatStorageUsed: 'فضای ذخیره‌سازی مصرف‌شده',
+  adminStatWikiSpaces: 'فضاهای ویکی',
+  adminStatWikiPages: 'صفحه‌های ویکی',
+  adminStatRoadmaps: 'نقشه‌های راه',
+  adminStatServices: 'سرویس‌ها',
+  adminStatInitiatives: 'ابتکارها',
+  adminStatObjectives: 'اهداف',
+  adminStatWorkingAgreements: 'توافق‌های کاری',
+  adminStatAvailabilityEntries: 'ورودی‌های دسترس‌پذیری',
+  adminStatFeedbackPosts: 'پست‌های بازخورد',
+  adminStatIncidents: 'رخدادها',
+  adminStatProjectWebhooks: 'وب‌هوک‌های پروژه',
+  adminStatCodeWebhooks: 'وب‌هوک‌های کد',
+  adminStatIntegrationConnections: 'اتصال‌های یکپارچه‌سازی',
+  adminStatNewUsers: 'کاربران ثبت‌نام‌شده جدید',
+  adminStatNewProjects: 'پروژه‌های جدید',
+  adminStatNewWorkItems: 'آیتم‌های کاری جدید',
+  adminStatNewWikiPages: 'صفحه‌های ویکی جدید',
   parkingLot: 'پارکینگ موضوعات',
   parkingLotIntro:
     'موضوعاتی که باید بعد از استندآپ جداگانه بررسی شوند. تا زمانی که حل یا کنار گذاشته نشوند اینجا می‌مانند.',
@@ -5562,6 +5599,114 @@ const fa: Translation = {
   initiativePlanInvalidPeriod: 'پایان نمی‌تواند پیش از آغاز باشد.',
   initiativePlanMove: 'انتقال به',
   initiativePlanDragHint: 'یک ابتکار را به ستون یک تیم بکشید یا از منوی آن استفاده کنید.',
+  scopeFeaturesTitle: 'ویژگی‌های قابل مشاهده',
+  scopeFeaturesDescription:
+    'انتخاب کنید کدام ویژگی‌ها در منوی ناوبری و صفحه‌ها نمایش داده شوند. پنهان کردن یک ویژگی داده‌های آن را نگه می‌دارد و با نمایش دوباره برمی‌گردد. ویژگی‌ای که سطح بالاتر پنهان کرده فقط در همان سطح قابل نمایش است.',
+  scopeFeaturesPoker: 'پلنینگ پوکر',
+  scopeFeaturesHiddenByParent: 'پنهان‌شده توسط سطح بالاتر',
+  scopeFeaturesGetError: 'خطا در دریافت ویژگی‌های قابل مشاهده',
+  scopeFeaturesSaveSuccess: 'ویژگی‌های قابل مشاهده ذخیره شد',
+  scopeFeaturesSaveError: 'خطا در ذخیره ویژگی‌های قابل مشاهده',
+  scopeFeatureHiddenTitle: 'این ویژگی پنهان است',
+  scopeFeatureHiddenDescription:
+    'یک مدیر آن را اینجا پنهان کرده است. داده‌های آن نگه داشته می‌شود و با نمایش دوباره برمی‌گردد.',
+  teamsLandingNav: 'برای تیم‌ها',
+  teamsLandingTitle: 'تاندردوم برای تیم‌ها و سازمان‌ها',
+  teamsLandingHeroTitle: 'یک میدان برای هر تیم سازمان شما',
+  teamsLandingHeroPrimary: 'ساخت تیم',
+  teamsLandingHeroPrimaryUser: 'رفتن به تیم‌های شما',
+  teamsLandingHeroSecondary: 'تیم‌ها چه چیزی دریافت می‌کنند',
+  teamsLandingHighlightFree: 'شروع رایگان',
+  teamsLandingHighlightOpen: 'متن‌باز',
+  teamsLandingHighlightScale: 'از یک تیم تا چندین تیم',
+  teamsLandingPlans: 'تیم‌ها و سازمان‌ها با طرح پولی چیزهای بیشتری دریافت می‌کنند.',
+  teamsLandingPricing: 'دیدن قیمت‌ها',
+  teamsLandingCtaTitle: 'آماده‌اید تیم‌هایتان را کنار هم بیاورید؟',
+  teamsLandingCtaDescription:
+    'یک حساب رایگان بسازید، یک تیم راه بیندازید و همکارانتان را دعوت کنید. وقتی به بخش‌ها و پیش‌فرض‌های مشترک نیاز داشتید، سازمان اضافه کنید.',
+  teamsLandingCtaPrimary: 'شروع رایگان',
+  teamsLandingCtaSecondary: 'ورود',
+  teamsLandingPromo: 'با بیش از یک تیم کار می‌کنید؟',
+  teamsLandingPromoLink: 'تاندردوم برای تیم‌ها و سازمان‌ها را ببینید',
+  teamsLandingHeroSubtitle:
+    'فراتر از مراسم‌ها بروید: با اهداف، سرویس‌ها، افراد و شیوه کار مشترکتان، از یک تیم تا یک سازمان با چند بخش.',
+  teamsLandingGoalsTitle: 'اهدافی بگذارید که کل تیم دنبال کند',
+  teamsLandingGoalsDescription: 'بنویسید تیم در این فصل به چه چیزی می‌اندیشد و بدون پرسیدن ببینید چقدر نزدیک است.',
+  teamsLandingGoalsFeature1:
+    '<strong>اهداف و نتایج کلیدی:</strong> هر هدف را با اعدادی بسنجید که شروع می‌شوند، حرکت می‌کنند و به پایان می‌رسند، به‌صورت دستی یا از خود کار به‌روز می‌شوند',
+  teamsLandingGoalsFeature2:
+    '<strong>چک‌این با تاریخچه:</strong> مشخص کنید هدف در مسیر است، در خطر است یا از مسیر خارج شده، و هر به‌روزرسانی را نگه دارید',
+  teamsLandingGoalsFeature3:
+    '<strong>از تیم تا سازمان:</strong> تیم‌ها، بخش‌ها و سازمان هرکدام اهداف خود را دارند و یک هدف می‌تواند به هدفی دیگر برسد',
+  teamsLandingGoalsAlt: 'یک هدف با نتایج کلیدی و تاریخچه چک‌این‌ها',
+  teamsLandingInitiativesTitle: 'پروژه‌های بزرگ را میان تیم‌ها برنامه‌ریزی کنید',
+  teamsLandingInitiativesDescription: 'کارِ پشت یک هدف را گروه‌بندی کنید و ببینید چقدر پیش رفته و بر عهده چه کسی است.',
+  teamsLandingInitiativesFeature1:
+    '<strong>پیشرفت از خود کار:</strong> هر ابتکار اپیک‌ها و موارد کاری گروه‌بندی‌شده را می‌شمارد، پس کسی پیشرفت را دستی وارد نمی‌کند',
+  teamsLandingInitiativesFeature2:
+    '<strong>برد برنامه‌ریزی برای هر تیم:</strong> هر ابتکار را در ستون تیمی که آن را پیش می‌برد قرار دهید یا همه را روی نقشه‌راه ببینید',
+  teamsLandingInitiativesFeature3:
+    '<strong>مسئول، وضعیت و تاریخ‌ها:</strong> ابتکارها را برنامه‌ریزی‌شده، در مسیر، در خطر، خارج از مسیر یا انجام‌شده علامت بزنید و بر اساس دوره، مسئول یا وضعیت فیلتر کنید',
+  teamsLandingInitiativesAlt: 'فهرستی از ابتکارها با پیشرفت و وضعیت آن‌ها',
+  teamsLandingServicesTitle: 'بدانید چه چیزی را اداره می‌کنید و مالک آن کیست',
+  teamsLandingServicesDescription:
+    'فهرستی از سرویس‌هایتان نگه دارید تا کسی مجبور نباشد در گفتگو بپرسد چه کسی مسئول چیست.',
+  teamsLandingServicesFeature1:
+    '<strong>مالک برای هر سرویس:</strong> تیم و سطح را ثبت کنید و اینکه آزمایشی، در تولید یا منسوخ است',
+  teamsLandingServicesFeature2:
+    '<strong>پیوندها در جایی که لازم‌اند:</strong> به مخزن، داشبورد، برنامه آنکال و مستندات اشاره کنید',
+  teamsLandingServicesFeature3:
+    '<strong>وابستگی‌ها را ببینید:</strong> یادداشت کنید هر سرویس به چه چیزی وابسته است و سرویس‌ها را با نام، برچسب، تیم یا سطح پیدا کنید',
+  teamsLandingServicesAlt: 'فهرستی از سرویس‌ها با چرخه عمر، سطح و تیم مالک',
+  teamsLandingDirectoryTitle: 'سریع فرد درست را پیدا کنید',
+  teamsLandingDirectoryDescription: 'به افراد تیم‌های مختلف کمک کنید بفهمند چه کسی چه می‌داند و چه زمانی در دسترس است.',
+  teamsLandingDirectoryFeature1:
+    '<strong>جستجو با نام، نقش یا مهارت:</strong> بپرسید چه کسی درباره Go یا پرداخت می‌داند و افراد را همراه تیم‌هایشان ببینید',
+  teamsLandingDirectoryFeature2:
+    '<strong>از من بپرسید درباره:</strong> هر نفر موضوع‌هایی را که می‌توان نزد او آمد و منطقه زمانی‌اش را اضافه می‌کند',
+  teamsLandingDirectoryFeature3:
+    '<strong>شما تصمیم می‌گیرید چه چیزی نمایش داده شود:</strong> هر فرد تصمیم می‌گیرد نقش، مهارت‌ها، منطقه زمانی و خط «از من بپرسید» دیده شوند یا نه',
+  teamsLandingDirectoryAlt: 'فهرست همکاران با مهارت‌ها، موضوع‌ها و منطقه‌های زمانی',
+  teamsLandingAgreementTitle: 'توافق کنید چگونه با هم کار می‌کنید',
+  teamsLandingAgreementDescription: 'توافق کاری تیم را بنویسید و مطمئن شوید همه آخرین نسخه را خوانده‌اند.',
+  teamsLandingAgreementFeature1:
+    '<strong>نوشته‌شده توسط تیم:</strong> هر کس می‌تواند تغییری پیشنهاد دهد، دسته‌بندی‌شده در جلسه‌ها، ارتباط، کار، کیفیت و تصمیم‌ها',
+  teamsLandingAgreementFeature2:
+    '<strong>تأییدشده توسط همه:</strong> هر نسخه جدید از تیم می‌خواهد آن را تأیید کند و نشان می‌دهد چه کسی هنوز تأیید نکرده',
+  teamsLandingAgreementFeature3:
+    '<strong>بازبینی برنامه‌ریزی‌شده:</strong> هر چند ماه یک بازبینی تعیین کنید و همه نسخه‌های قبلی را نگه دارید',
+  teamsLandingAgreementAlt: 'یک توافق کاری همراه با افرادی که آن را تأیید کرده‌اند',
+  teamsLandingOnboardingTitle: 'همکاران جدید را همیشه یکسان خوشامد بگویید',
+  teamsLandingOnboardingDescription:
+    'آنچه یک نفر تازه‌وارد باید بخواند و راه‌اندازی کند را به فهرستی تبدیل کنید که خودش شروع می‌شود.',
+  teamsLandingOnboardingFeature1:
+    '<strong>قالب‌های فهرست:</strong> گام‌ها را یک بار برای یک سازمان، بخش یا تیم بنویسید، هرکدام با مهلتی پس از شروع',
+  teamsLandingOnboardingFeature2:
+    '<strong>یک همراه و نوار پیشرفت:</strong> عضو جدید، همراهش و مدیران تیم می‌بینند کدام گام‌ها انجام شده‌اند',
+  teamsLandingOnboardingFeature3:
+    '<strong>خودکار شروع می‌شود:</strong> وقتی کسی به تیمی می‌پیوندد فهرست را خودکار آغاز کنید',
+  teamsLandingOnboardingAlt: 'فهرست آشنایی در حال انجام برای یک همکار جدید',
+  teamsLandingAvailabilityTitle: 'با ظرفیتی که واقعاً دارید برنامه بریزید',
+  teamsLandingAvailabilityDescription:
+    'بگذارید روزهای کاری، زمان تمرکز، مرخصی‌ها و تعطیلات تعیین کنند یک اسپرینت چقدر جا دارد.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>روزهای کاری و تمرکز:</strong> روزهایی را که هر نفر کار می‌کند و سهمی از آن زمان را که صرف کار برنامه‌ریزی‌شده می‌شود تعیین کنید',
+  teamsLandingAvailabilityFeature2:
+    '<strong>مرخصی و تعطیلات:</strong> تاریخ‌ها را به اشتراک بگذارید اما هرگز دلیل‌ها را، و تعطیلات مرتبط را اضافه کنید',
+  teamsLandingAvailabilityFeature3:
+    '<strong>ظرفیت در هر اسپرینت:</strong> برنامه‌ریزی اسپرینت در پروژه‌ها از آن استفاده می‌کند تا نشان دهد چه چیزی جا می‌شود',
+  teamsLandingAvailabilityAlt: 'روزهای کاری و درصد تمرکز هر نفر در تیم',
+  teamsLandingPlansBadge: 'طرح‌های تیم و سازمان',
+  teamsLandingParkingLotTitle: 'استندآپ را کوتاه نگه دارید',
+  teamsLandingParkingLotDescription:
+    'موضوع‌هایی را که به گفتگوی طولانی‌تر نیاز دارند کنار بگذارید تا استندآپ سریع بماند و چیزی گم نشود.',
+  teamsLandingParkingLotFeature1:
+    '<strong>کنار بگذارید، دور نریزید:</strong> موضوعی را از یک چک‌این یا به‌تنهایی اضافه کنید، با شدت و مسئول',
+  teamsLandingParkingLotFeature2:
+    '<strong>تا حل نشود می‌ماند:</strong> موضوع‌های کنارگذاشته‌شده اینجا منتظر می‌مانند تا کسی آن‌ها را حل یا حذف کند، همراه با یادداشتی از تصمیم گرفته‌شده',
+  teamsLandingParkingLotFeature3:
+    '<strong>ببینید چقدر منتظر مانده:</strong> هر موضوع مسئول و تعداد روزهای انتظار را نشان می‌دهد و می‌تواند به یک مورد کاری وصل شود',
+  teamsLandingParkingLotAlt: 'فهرست موضوع‌های کنارگذاشته‌شده با شدت، مسئول و روزهای انتظار',
 };
 
 export default fa;

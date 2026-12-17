@@ -59,6 +59,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Working agreement](#working-agreement)
   - [Onboarding checklists](#onboarding-checklists)
   - [Settings](#settings)
+  - [Hide features you don't use](#hide-features-you-dont-use)
 - [Projects](#projects)
   - [Free and Subscribed Projects](#free-and-subscribed-projects)
   - [Create a Project](#create-a-project)
@@ -113,6 +114,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Workflow Rules](#workflow-rules)
   - [Automation](#automation)
   - [Custom Fields](#custom-fields)
+- [Admin Dashboard](#admin-dashboard)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -1292,6 +1294,13 @@ as `admin_action`.
 
 ### Teams
 
+#### Latest games, retros and storyboards
+
+The team page shows the latest five poker games, retros and storyboards of the team. When there are more, **View all** opens
+the full list of that type, paginated, at `/team/{teamId}/games`, `/team/{teamId}/retros` or `/team/{teamId}/storyboards`
+(under the organization and department path for teams in them). The same lists are read from the team API with `limit` and
+`offset`, and the response `meta.count` holds the total.
+
 #### Create Team
 
 - Name
@@ -1570,6 +1579,31 @@ enabled, the groups need a subscription of the team or organization, and the pag
 Admins change the settings, and everyone else in the team, department or organization can read them. Admins also
 use the page to rename (**Edit**) and **Delete** the team, department or organization, after confirming. A team of an
 organization is deleted from the organization's **Teams** page, or from its department's page, instead.
+
+### Hide features you don't use
+
+A team that only runs retros doesn't need to see Roadmaps, Services, Health Checks and the rest. Admins of an
+organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
+a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
+Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki** and
+**Projects**.
+
+- Everything shows until it is unchecked, so existing instances see no change.
+- A department inherits what its organization hides, and a team what its department and organization hide. Each level
+  can hide more, but not show again what a level above hides: those are checked off and marked **Hidden by a parent**.
+- Hiding is presentation only. The navigation, dashboard cards, create buttons and links of the feature go away, and
+  its page, if opened by its address, says the feature is hidden. The data is kept and comes back when the feature is
+  shown again.
+- The API does not refuse a hidden feature. Its endpoints keep working, so API keys, integrations and the MCP server
+  are not cut off by a choice about what people see.
+- A feature the instance has turned off, such as with `FEATURE_POKER=false`, stays off whatever is set here, and has no
+  checkbox.
+
+API clients use `GET` and `PUT` on `.../features` of an organization (`/api/organizations/{orgId}/features`),
+department and team. `GET` returns `hidden`, what the level hides itself, and `inherited`, what it gets from above, and
+is for anyone in it. `PUT` takes `{"hidden": ["wiki", "objectives"]}`, with the names `poker`, `retro`, `storyboard`,
+`checkin`, `healthCheck`, `workingAgreement`, `directory`, `availability`, `roadmaps`, `services`, `initiatives`,
+`objectives`, `wiki` and `projects`, and is for admins.
 
 ### People Directory
 
@@ -4214,6 +4248,19 @@ Custom fields are part of the rest of a work item too:
 - **Board**: choose **Card fields** to show up to 5 fields on every card, and **Swimlanes** can be a choice or checkbox
   field, one row for each choice in the order the field lists them, and one for the cards without a value. Both are
   kept in the address, like the board's other views.
+
+## Admin Dashboard
+
+Instance admins see counts of what the instance holds on the Admin page, grouped by area: people, organizations and
+teams, each game type, Projects (work items, sprints, releases, custom fields, saved views, templates, form
+submissions), work items by built-in type (custom types are only counted, never named), attachments and the storage they use, wiki spaces and pages, planning (roadmaps,
+services, initiatives, objectives, working agreements, availability), feedback and incidents, integrations and
+webhooks, and a **Last 30 Days** group with new registered users, projects, work items and wiki pages.
+
+- The counts are aggregate only. They hold no work item, wiki or personal content.
+- Groups only show for features the instance has turned on, such as `FEATURE_PROJECT`.
+- The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
+  every page load. The counts of the other groups are always live.
 
 ## Languages
 

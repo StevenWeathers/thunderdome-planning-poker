@@ -1,6 +1,8 @@
 <script lang="ts">
   import SidenavPageLayout, { type PageItem } from '../SidenavPageLayout.svelte';
   import { AppConfig, appRoutes } from '../../config';
+  import FeatureHiddenNotice from '../settings/FeatureHiddenNotice.svelte';
+  import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
   import {
     Users,
@@ -18,6 +20,9 @@
     Handshake,
     UserPlus,
     Settings,
+    Dices,
+    Repeat,
+    Kanban,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -32,7 +37,29 @@
 
   let { activePage = 'Team', children, teamId, organizationId, departmentId }: Props = $props();
 
-  const { FeatureProject, FeatureHealthCheck, FeatureWiki } = AppConfig;
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId, teamId }));
+
+  // the feature each page belongs to, where it is one that can be hidden
+  const pageFeatures: Record<string, ScopeFeature> = {
+    games: 'poker',
+    retros: 'retro',
+    storyboards: 'storyboard',
+    directory: 'directory',
+    agreement: 'workingAgreement',
+    projects: 'projects',
+    roadmaps: 'roadmaps',
+    services: 'services',
+    initiatives: 'initiatives',
+    objectives: 'objectives',
+    availability: 'availability',
+    wiki: 'wiki',
+    'health-checks': 'healthCheck',
+  };
+  const hiddenPage = $derived.by(() => {
+    const feature = pageFeatures[activePage.toLowerCase()];
+
+    return feature !== undefined && visible.hidden(feature);
+  });
 
   let routePrefix = $derived(
     departmentId
@@ -65,7 +92,7 @@
             label: $LL.directory(),
             path: `${routePrefix}/directory`,
             icon: Contact,
-            enabled: true,
+            enabled: visible('directory'),
           },
           {
             name: 'Digest',
@@ -79,7 +106,7 @@
             label: $LL.workingAgreement(),
             path: `${routePrefix}/agreement`,
             icon: Handshake,
-            enabled: true,
+            enabled: visible('workingAgreement'),
           },
           {
             name: 'Onboarding',
@@ -89,60 +116,81 @@
             enabled: true,
           },
           {
+            name: 'Games',
+            label: $LL.battles(),
+            path: `${routePrefix}/games`,
+            icon: Dices,
+            enabled: visible('poker'),
+          },
+          {
+            name: 'Retros',
+            label: $LL.retros(),
+            path: `${routePrefix}/retros`,
+            icon: Repeat,
+            enabled: visible('retro'),
+          },
+          {
+            name: 'Storyboards',
+            label: $LL.storyboards(),
+            path: `${routePrefix}/storyboards`,
+            icon: Kanban,
+            enabled: visible('storyboard'),
+          },
+          {
             name: 'Projects',
             label: $LL.projects(),
             path: `${routePrefix}/projects`,
             icon: Package,
-            enabled: FeatureProject,
+            enabled: visible('projects'),
           },
           {
             name: 'Roadmaps',
             label: $LL.roadmaps(),
             path: `${routePrefix}/roadmaps`,
             icon: Route,
-            enabled: FeatureProject,
+            enabled: visible('roadmaps'),
           },
           {
             name: 'Services',
             label: $LL.services(),
             path: `${routePrefix}/services`,
             icon: Boxes,
-            enabled: FeatureProject,
+            enabled: visible('services'),
           },
           {
             name: 'Initiatives',
             label: $LL.initiatives(),
             path: `${routePrefix}/initiatives`,
             icon: Layers,
-            enabled: FeatureProject,
+            enabled: visible('initiatives'),
           },
           {
             name: 'Objectives',
             label: $LL.objectives(),
             path: `${routePrefix}/objectives`,
             icon: Target,
-            enabled: FeatureProject,
+            enabled: visible('objectives'),
           },
           {
             name: 'Availability',
             label: $LL.availability(),
             path: `${routePrefix}/availability`,
             icon: CalendarDays,
-            enabled: FeatureProject,
+            enabled: visible('availability'),
           },
           {
             name: 'Wiki',
             label: $LL.wiki(),
             path: `${routePrefix}/wiki`,
             icon: BookOpen,
-            enabled: !!FeatureWiki,
+            enabled: visible('wiki'),
           },
           {
             name: 'Health Checks',
             label: $LL.healthChecks(),
             path: `${routePrefix}/health-checks`,
             icon: HeartPulse,
-            enabled: FeatureHealthCheck,
+            enabled: visible('healthCheck'),
           },
           {
             name: 'Settings',
@@ -157,5 +205,9 @@
 </script>
 
 <SidenavPageLayout {pages} {activePage} menuType="team" expanded={true}>
-  {@render children?.()}
+  {#if hiddenPage}
+    <FeatureHiddenNotice />
+  {:else}
+    {@render children?.()}
+  {/if}
 </SidenavPageLayout>

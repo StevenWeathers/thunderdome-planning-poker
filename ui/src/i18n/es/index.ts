@@ -4799,6 +4799,43 @@ const es: Translation = {
   ssoConfigured: 'SSO configurado',
   ssoActive: 'SSO activo',
   ssoRequired: 'SSO obligatorio',
+  adminStatsGroupProjectActivity: 'Actividad de proyectos',
+  adminStatsGroupWorkItemTypes: 'Elementos de trabajo por tipo',
+  adminStatsGroupAttachments: 'Archivos adjuntos',
+  adminStatsGroupKnowledge: 'Conocimiento',
+  adminStatsGroupPlanning: 'Planificación',
+  adminStatsGroupFeedbackIncidents: 'Comentarios e incidentes',
+  adminStatsGroupIntegrations: 'Integraciones',
+  adminStatsGroupLast30Days: 'Últimos 30 días',
+  adminStatWorkItems: 'Elementos de trabajo',
+  adminStatCustomTypes: 'Tipos personalizados',
+  adminStatCustomTypeWorkItems: 'Elementos de trabajo con tipos personalizados',
+  adminStatSprints: 'Sprints',
+  adminStatReleases: 'Versiones',
+  adminStatCustomFields: 'Campos personalizados',
+  adminStatSavedViews: 'Vistas guardadas',
+  adminStatProjectTemplates: 'Plantillas de proyecto',
+  adminStatWorkItemTemplates: 'Plantillas de elementos de trabajo',
+  adminStatFormSubmissions: 'Envíos de formularios',
+  adminStatAttachments: 'Archivos adjuntos',
+  adminStatStorageUsed: 'Almacenamiento usado',
+  adminStatWikiSpaces: 'Espacios de wiki',
+  adminStatWikiPages: 'Páginas de wiki',
+  adminStatRoadmaps: 'Hojas de ruta',
+  adminStatServices: 'Servicios',
+  adminStatInitiatives: 'Iniciativas',
+  adminStatObjectives: 'Objetivos',
+  adminStatWorkingAgreements: 'Acuerdos de trabajo',
+  adminStatAvailabilityEntries: 'Entradas de disponibilidad',
+  adminStatFeedbackPosts: 'Publicaciones de comentarios',
+  adminStatIncidents: 'Incidentes',
+  adminStatProjectWebhooks: 'Webhooks de proyecto',
+  adminStatCodeWebhooks: 'Webhooks de código',
+  adminStatIntegrationConnections: 'Conexiones de integración',
+  adminStatNewUsers: 'Nuevos usuarios registrados',
+  adminStatNewProjects: 'Nuevos proyectos',
+  adminStatNewWorkItems: 'Nuevos elementos de trabajo',
+  adminStatNewWikiPages: 'Nuevas páginas de wiki',
   parkingLot: 'Aparcamiento',
   parkingLotIntro:
     'Temas para tratar fuera de la reunión diaria. Se quedan aquí hasta que se resuelvan o se descarten.',
@@ -5656,6 +5693,116 @@ const es: Translation = {
   initiativePlanInvalidPeriod: 'El final no puede ser anterior al inicio.',
   initiativePlanMove: 'Mover a',
   initiativePlanDragHint: 'Arrastra una iniciativa a la columna de un equipo, o usa su menú.',
+  scopeFeaturesTitle: 'Funciones visibles',
+  scopeFeaturesDescription:
+    'Elige qué funciones aparecen en la navegación y en las páginas. Ocultar una función conserva sus datos y vuelve cuando la muestres de nuevo. Una función oculta por un nivel superior solo se puede mostrar allí.',
+  scopeFeaturesPoker: 'Planning Poker',
+  scopeFeaturesHiddenByParent: 'Oculta por un nivel superior',
+  scopeFeaturesGetError: 'Error al obtener las funciones visibles',
+  scopeFeaturesSaveSuccess: 'Funciones visibles guardadas',
+  scopeFeaturesSaveError: 'Error al guardar las funciones visibles',
+  scopeFeatureHiddenTitle: 'Esta función está oculta',
+  scopeFeatureHiddenDescription:
+    'Un administrador la ocultó aquí. Sus datos se conservan y vuelven cuando se muestre de nuevo.',
+  teamsLandingNav: 'Para equipos',
+  teamsLandingTitle: 'Thunderdome para equipos y organizaciones',
+  teamsLandingHeroTitle: 'Una arena para cada equipo de tu organización',
+  teamsLandingHeroPrimary: 'Crear tu equipo',
+  teamsLandingHeroPrimaryUser: 'Ir a tus equipos',
+  teamsLandingHeroSecondary: 'Qué obtienen los equipos',
+  teamsLandingHighlightFree: 'Gratis para empezar',
+  teamsLandingHighlightOpen: 'Código abierto',
+  teamsLandingHighlightScale: 'De un equipo a muchos',
+  teamsLandingPlans: 'Los equipos y las organizaciones obtienen aún más con un plan de pago.',
+  teamsLandingPricing: 'Ver precios',
+  teamsLandingCtaTitle: '¿Listo para reunir a tus equipos?',
+  teamsLandingCtaDescription:
+    'Crea una cuenta gratuita, inicia un equipo e invita a las personas con las que trabajas. Añade una organización cuando necesites departamentos y valores compartidos.',
+  teamsLandingCtaPrimary: 'Empieza gratis',
+  teamsLandingCtaSecondary: 'Iniciar sesión',
+  teamsLandingPromo: '¿Trabajas con más de un equipo?',
+  teamsLandingPromoLink: 'Conoce Thunderdome para equipos y organizaciones',
+  teamsLandingHeroSubtitle:
+    'Ve más allá de las ceremonias con objetivos, servicios, personas y la forma en que trabajan juntos, desde un solo equipo hasta una organización con departamentos.',
+  teamsLandingGoalsTitle: 'Fija objetivos que todo el equipo pueda seguir',
+  teamsLandingGoalsDescription: 'Escribe a qué aspira el equipo este trimestre y mira cuánto falta sin preguntar.',
+  teamsLandingGoalsFeature1:
+    '<strong>Objetivos y resultados clave:</strong> Mide cada objetivo con cifras que parten, avanzan y llegan a su meta, actualizadas a mano o a partir del propio trabajo',
+  teamsLandingGoalsFeature2:
+    '<strong>Check-ins con historial:</strong> Indica si un objetivo va bien, en riesgo o desviado, y conserva cada actualización',
+  teamsLandingGoalsFeature3:
+    '<strong>Del equipo a la organización:</strong> Equipos, departamentos y la organización tienen sus propios objetivos, y un objetivo puede alimentar a otro',
+  teamsLandingGoalsAlt: 'Un objetivo con sus resultados clave y el historial de check-ins',
+  teamsLandingInitiativesTitle: 'Planifica las grandes apuestas entre equipos',
+  teamsLandingInitiativesDescription: 'Agrupa el trabajo detrás de un objetivo y ve cuánto avanza y a quién le toca.',
+  teamsLandingInitiativesFeature1:
+    '<strong>Progreso a partir del trabajo:</strong> Una iniciativa cuenta los epics y elementos de trabajo que agrupa, así nadie escribe el progreso a mano',
+  teamsLandingInitiativesFeature2:
+    '<strong>Un tablero de planificación por equipo:</strong> Coloca cada iniciativa en la columna del equipo que la lleva, o míralas todas en una hoja de ruta',
+  teamsLandingInitiativesFeature3:
+    '<strong>Responsable, estado y fechas:</strong> Marca las iniciativas como planificadas, en marcha, en riesgo, desviadas o terminadas, y filtra por periodo, responsable o estado',
+  teamsLandingInitiativesAlt: 'Una lista de iniciativas con su progreso y estado',
+  teamsLandingServicesTitle: 'Sabe qué operas y de quién es',
+  teamsLandingServicesDescription:
+    'Mantén un catálogo de tus servicios para que nadie tenga que preguntar en el chat quién se encarga de algo.',
+  teamsLandingServicesFeature1:
+    '<strong>Un responsable para cada servicio:</strong> Anota el equipo y el nivel, y si es experimental, está en producción o es obsoleto',
+  teamsLandingServicesFeature2:
+    '<strong>Enlaces donde se necesitan:</strong> Apunta al repositorio, al panel, al turno de guardia y a la documentación',
+  teamsLandingServicesFeature3:
+    '<strong>Mira las dependencias:</strong> Indica de qué depende cada servicio y encuéntralos por nombre, etiqueta, equipo o nivel',
+  teamsLandingServicesAlt: 'Un catálogo de servicios con su ciclo de vida, nivel y equipo responsable',
+  teamsLandingDirectoryTitle: 'Encuentra rápido a la persona adecuada',
+  teamsLandingDirectoryDescription:
+    'Ayuda a las personas de distintos equipos a saber quién conoce un tema y cuándo está disponible.',
+  teamsLandingDirectoryFeature1:
+    '<strong>Busca por nombre, rol o habilidad:</strong> Pregunta quién sabe de Go o de pagos y ve a las personas con sus equipos',
+  teamsLandingDirectoryFeature2:
+    '<strong>Pregúntame sobre:</strong> Cada persona añade los temas con los que puede acudirse a ella y su zona horaria',
+  teamsLandingDirectoryFeature3:
+    '<strong>Tú eliges qué mostrar:</strong> Cada persona decide si se ven su rol, sus habilidades, su zona horaria y su línea «pregúntame sobre»',
+  teamsLandingDirectoryAlt: 'Un directorio de compañeros con sus habilidades, temas y zonas horarias',
+  teamsLandingAgreementTitle: 'Acuerden cómo trabajar juntos',
+  teamsLandingAgreementDescription:
+    'Escribe el acuerdo de trabajo del equipo y asegúrate de que todos han leído la última versión.',
+  teamsLandingAgreementFeature1:
+    '<strong>Escrito por el equipo:</strong> Cualquiera puede proponer un cambio, ordenado en reuniones, comunicación, trabajo, calidad y decisiones',
+  teamsLandingAgreementFeature2:
+    '<strong>Reconocido por todos:</strong> Cada versión nueva pide al equipo que la reconozca y muestra quién falta',
+  teamsLandingAgreementFeature3:
+    '<strong>Revisado con regularidad:</strong> Fija una revisión cada pocos meses y conserva todas las versiones anteriores',
+  teamsLandingAgreementAlt: 'Un acuerdo de trabajo con las personas que lo han reconocido',
+  teamsLandingOnboardingTitle: 'Da la bienvenida a los nuevos compañeros siempre igual',
+  teamsLandingOnboardingDescription:
+    'Convierte lo que una persona nueva debe leer y configurar en una lista que empieza sola.',
+  teamsLandingOnboardingFeature1:
+    '<strong>Plantillas de lista:</strong> Escribe los pasos una vez para una organización, departamento o equipo, cada uno con una fecha límite tras el inicio',
+  teamsLandingOnboardingFeature2:
+    '<strong>Un compañero guía y una barra de progreso:</strong> El nuevo miembro, su guía y los administradores del equipo ven qué pasos están hechos',
+  teamsLandingOnboardingFeature3:
+    '<strong>Empieza sola:</strong> Inicia una lista automáticamente cuando alguien se une a un equipo',
+  teamsLandingOnboardingAlt: 'Una lista de incorporación en curso para un nuevo compañero',
+  teamsLandingAvailabilityTitle: 'Planifica con la capacidad que de verdad tienes',
+  teamsLandingAvailabilityDescription:
+    'Deja que los días laborables, el tiempo de enfoque, las ausencias y los festivos definan lo que cabe en un sprint.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>Días laborables y enfoque:</strong> Define los días que trabaja cada persona y la parte de ese tiempo que va al trabajo planificado',
+  teamsLandingAvailabilityFeature2:
+    '<strong>Ausencias y festivos:</strong> Comparte las fechas pero nunca los motivos, y añade los festivos que apliquen',
+  teamsLandingAvailabilityFeature3:
+    '<strong>Capacidad en cada sprint:</strong> La planificación de sprints en Proyectos la usa para mostrar lo que cabe',
+  teamsLandingAvailabilityAlt: 'Días laborables y porcentaje de enfoque de cada persona del equipo',
+  teamsLandingPlansBadge: 'Planes Team y Organización',
+  teamsLandingParkingLotTitle: 'Mantén breve la reunión diaria',
+  teamsLandingParkingLotDescription:
+    'Aparca los temas que necesitan una conversación más larga, para que la reunión sea rápida y nada se pierda.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Aparcar, no descartar:</strong> Añade un tema desde un check-in o por separado, con una gravedad y un responsable',
+  teamsLandingParkingLotFeature2:
+    '<strong>Se queda hasta resolverse:</strong> Los temas aparcados esperan aquí hasta que alguien los resuelve o descarta, con una nota de lo decidido',
+  teamsLandingParkingLotFeature3:
+    '<strong>Mira cuánto llevan esperando:</strong> Cada tema muestra su responsable y los días aparcado, y puede enlazarse con un elemento de trabajo',
+  teamsLandingParkingLotAlt: 'Una lista de temas aparcados con gravedad, responsable y días aparcado',
 };
 
 export default es;

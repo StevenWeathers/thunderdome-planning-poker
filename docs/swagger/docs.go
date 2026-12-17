@@ -2235,7 +2235,7 @@ const docTemplate = `{
         },
         "/admin/stats": {
             "get": {
-                "description": "Get application stats such as count of registered users",
+                "description": "Get application stats such as count of registered users, plus aggregate counts of Projects, wiki, planning and integration features. Those feature counts are cached for a minute.",
                 "produces": [
                     "application/json"
                 ],
@@ -99053,6 +99053,132 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/features": {
+            "get": {
+                "description": "lists the features the team has hidden itself, and those it inherits hidden from its department and\norganization. Hiding only removes a feature from navigation, dashboard cards, create buttons and\nlanding sections of the app. Its data is kept and its endpoints keep working, so the API does not\nrefuse a hidden feature. The same is done for an organization at ` + "`" + `/organizations/{orgId}/features` + "`" + `, a\ndepartment at ` + "`" + `/organizations/{orgId}/departments/{departmentId}/features` + "`" + `, and a team within an\norganization or department at their paths. Everything is visible until it is hidden. Users of the\nteam, department or organization only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Get Hidden Features",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ScopeFeatureSettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki and\nprojects. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working. The same is done for an\norganization and a department at their ` + "`" + `/features` + "`" + ` paths. Admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "team"
+                ],
+                "summary": "Set Hidden Features",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID",
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the features hidden",
+                        "name": "features",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ScopeFeatureSettings"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ScopeFeatureSettings"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/health-check-templates": {
             "get": {
                 "description": "Gets team health check templates",
@@ -127943,10 +128069,31 @@ const docTemplate = `{
                 "apikeyCount": {
                     "type": "integer"
                 },
+                "attachmentCount": {
+                    "type": "integer"
+                },
+                "attachmentStorageBytes": {
+                    "type": "integer"
+                },
+                "availabilityEntryCount": {
+                    "type": "integer"
+                },
                 "battleCount": {
                     "type": "integer"
                 },
+                "codeWebhookCount": {
+                    "type": "integer"
+                },
                 "colorLegendTemplateCount": {
+                    "type": "integer"
+                },
+                "customFieldCount": {
+                    "type": "integer"
+                },
+                "customItemTypeCount": {
+                    "type": "integer"
+                },
+                "customTypeWorkItemCount": {
                     "type": "integer"
                 },
                 "departmentCount": {
@@ -127955,7 +128102,32 @@ const docTemplate = `{
                 "estimationScaleCount": {
                     "type": "integer"
                 },
+                "feedbackPostCount": {
+                    "type": "integer"
+                },
+                "formSubmissionCount": {
+                    "type": "integer"
+                },
                 "healthCheckTemplateCount": {
+                    "type": "integer"
+                },
+                "incidentCount": {
+                    "type": "integer"
+                },
+                "initiativeCount": {
+                    "type": "integer"
+                },
+                "integrationConnectionCount": {
+                    "type": "integer"
+                },
+                "integrationConnectionsByProvider": {
+                    "description": "IntegrationConnectionsByProvider is keyed by provider, e.g. \"jira_cloud\", \"linear\"",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "objectiveCount": {
                     "type": "integer"
                 },
                 "openSupportTicketCount": {
@@ -128000,6 +128172,15 @@ const docTemplate = `{
                 "projectCount": {
                     "type": "integer"
                 },
+                "projectLast30DaysCount": {
+                    "type": "integer"
+                },
+                "projectTemplateCount": {
+                    "type": "integer"
+                },
+                "projectWebhookCount": {
+                    "type": "integer"
+                },
                 "publicColorLegendTemplateCount": {
                     "type": "integer"
                 },
@@ -128016,6 +128197,13 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "registeredUserCount": {
+                    "type": "integer"
+                },
+                "registeredUserLast30DaysCount": {
+                    "description": "Counts below are aggregate only. \"Last30Days\" fields count rows created in the last 30 days.",
+                    "type": "integer"
+                },
+                "releaseCount": {
                     "type": "integer"
                 },
                 "retroActionCommentCount": {
@@ -128040,6 +128228,18 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "retroTemplateCount": {
+                    "type": "integer"
+                },
+                "roadmapCount": {
+                    "type": "integer"
+                },
+                "savedViewCount": {
+                    "type": "integer"
+                },
+                "serviceCount": {
+                    "type": "integer"
+                },
+                "sprintCount": {
                     "type": "integer"
                 },
                 "storyboardColumnCount": {
@@ -128091,6 +128291,34 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "userSubscriptionActiveCount": {
+                    "type": "integer"
+                },
+                "wikiPageCount": {
+                    "type": "integer"
+                },
+                "wikiPageLast30DaysCount": {
+                    "type": "integer"
+                },
+                "wikiSpaceCount": {
+                    "type": "integer"
+                },
+                "workItemCount": {
+                    "type": "integer"
+                },
+                "workItemCountsByType": {
+                    "description": "WorkItemCountsByType is keyed by the key of a built-in item type, e.g. \"bug\". Custom types are only counted\nin CustomItemTypeCount and CustomTypeWorkItemCount, as their names are user content.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "workItemLast30DaysCount": {
+                    "type": "integer"
+                },
+                "workItemTemplateCount": {
+                    "type": "integer"
+                },
+                "workingAgreementCount": {
                     "type": "integer"
                 }
             }
@@ -135578,6 +135806,25 @@ const docTemplate = `{
                 },
                 "id": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ScopeFeatureSettings": {
+            "type": "object",
+            "properties": {
+                "hidden": {
+                    "description": "Hidden are the features hidden by this level itself",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "inherited": {
+                    "description": "Inherited are those hidden by its organization or department, which it can't show again",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },

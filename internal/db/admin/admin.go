@@ -15,6 +15,8 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+
+	featureCache featureStatsCache
 }
 
 // GetAppStats gets counts of common application metrics such as users and poker games
@@ -142,6 +144,10 @@ func (d *Service) GetAppStats(ctx context.Context) (*thunderdome.ApplicationStat
 	)
 	if err != nil {
 		return nil, fmt.Errorf("unable to get application stats: %v", err)
+	}
+
+	if err := d.addFeatureStats(ctx, &appStats); err != nil {
+		return nil, err
 	}
 
 	return &appStats, nil

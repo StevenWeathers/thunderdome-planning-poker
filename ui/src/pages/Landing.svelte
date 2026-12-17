@@ -347,7 +347,7 @@
           features={[$LL.landingGoalsObjectives(), $LL.landingGoalsRollup(), $LL.landingGoalsServices()]}
           badge={SubscriptionsEnabled ? $LL.landingGoalsBadge() : undefined}
           badgeHref={SubscriptionsEnabled ? appRoutes.subscriptionPricing : undefined}
-          shot={{ name: 'team_objectives', alt: $LL.landingGoalsAlt() }}
+          shot={{ name: 'team_objective_detail', alt: $LL.landingGoalsAlt() }}
           cta={{
             label: $user.id ? $LL.landingOpenTeams() : $LL.landingGetStarted(),
             href: $user.id ? appRoutes.teams : appRoutes.register,
@@ -465,6 +465,14 @@
   {/if}
 
   {#if !$user.id}
+    <p class="py-10 text-center text-lg text-gray-600 dark:text-gray-400" data-testid="landing-teams-link">
+      {$LL.teamsLandingPromo()}
+      <a
+        href={appRoutes.forTeams}
+        class="font-bold text-indigo-500 dark:text-indigo-300 hover:text-yellow-thunder dark:hover:text-yellow-thunder"
+        >{$LL.teamsLandingPromoLink()}</a
+      >
+    </p>
     <FinalCTA
       title="Ready to Bring the Thunder?"
       description="Create a free account in seconds. No credit card, no user limits, and every core tool included."

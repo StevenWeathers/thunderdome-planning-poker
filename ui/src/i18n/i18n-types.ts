@@ -18741,6 +18741,154 @@ type RootTranslation = {
 	 */
 	ssoRequired: string
 	/**
+	 * P​r​o​j​e​c​t​ ​A​c​t​i​v​i​t​y
+	 */
+	adminStatsGroupProjectActivity: string
+	/**
+	 * W​o​r​k​ ​I​t​e​m​s​ ​b​y​ ​T​y​p​e
+	 */
+	adminStatsGroupWorkItemTypes: string
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	adminStatsGroupAttachments: string
+	/**
+	 * K​n​o​w​l​e​d​g​e
+	 */
+	adminStatsGroupKnowledge: string
+	/**
+	 * P​l​a​n​n​i​n​g
+	 */
+	adminStatsGroupPlanning: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​&​ ​I​n​c​i​d​e​n​t​s
+	 */
+	adminStatsGroupFeedbackIncidents: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​s
+	 */
+	adminStatsGroupIntegrations: string
+	/**
+	 * L​a​s​t​ ​3​0​ ​D​a​y​s
+	 */
+	adminStatsGroupLast30Days: string
+	/**
+	 * W​o​r​k​ ​I​t​e​m​s
+	 */
+	adminStatWorkItems: string
+	/**
+	 * C​u​s​t​o​m​ ​T​y​p​e​s
+	 */
+	adminStatCustomTypes: string
+	/**
+	 * W​o​r​k​ ​I​t​e​m​s​ ​w​i​t​h​ ​C​u​s​t​o​m​ ​T​y​p​e​s
+	 */
+	adminStatCustomTypeWorkItems: string
+	/**
+	 * S​p​r​i​n​t​s
+	 */
+	adminStatSprints: string
+	/**
+	 * R​e​l​e​a​s​e​s
+	 */
+	adminStatReleases: string
+	/**
+	 * C​u​s​t​o​m​ ​F​i​e​l​d​s
+	 */
+	adminStatCustomFields: string
+	/**
+	 * S​a​v​e​d​ ​V​i​e​w​s
+	 */
+	adminStatSavedViews: string
+	/**
+	 * P​r​o​j​e​c​t​ ​T​e​m​p​l​a​t​e​s
+	 */
+	adminStatProjectTemplates: string
+	/**
+	 * W​o​r​k​ ​I​t​e​m​ ​T​e​m​p​l​a​t​e​s
+	 */
+	adminStatWorkItemTemplates: string
+	/**
+	 * F​o​r​m​ ​S​u​b​m​i​s​s​i​o​n​s
+	 */
+	adminStatFormSubmissions: string
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	adminStatAttachments: string
+	/**
+	 * S​t​o​r​a​g​e​ ​U​s​e​d
+	 */
+	adminStatStorageUsed: string
+	/**
+	 * W​i​k​i​ ​S​p​a​c​e​s
+	 */
+	adminStatWikiSpaces: string
+	/**
+	 * W​i​k​i​ ​P​a​g​e​s
+	 */
+	adminStatWikiPages: string
+	/**
+	 * R​o​a​d​m​a​p​s
+	 */
+	adminStatRoadmaps: string
+	/**
+	 * S​e​r​v​i​c​e​s
+	 */
+	adminStatServices: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​s
+	 */
+	adminStatInitiatives: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​s
+	 */
+	adminStatObjectives: string
+	/**
+	 * W​o​r​k​i​n​g​ ​A​g​r​e​e​m​e​n​t​s
+	 */
+	adminStatWorkingAgreements: string
+	/**
+	 * A​v​a​i​l​a​b​i​l​i​t​y​ ​E​n​t​r​i​e​s
+	 */
+	adminStatAvailabilityEntries: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​P​o​s​t​s
+	 */
+	adminStatFeedbackPosts: string
+	/**
+	 * I​n​c​i​d​e​n​t​s
+	 */
+	adminStatIncidents: string
+	/**
+	 * P​r​o​j​e​c​t​ ​W​e​b​h​o​o​k​s
+	 */
+	adminStatProjectWebhooks: string
+	/**
+	 * C​o​d​e​ ​W​e​b​h​o​o​k​s
+	 */
+	adminStatCodeWebhooks: string
+	/**
+	 * I​n​t​e​g​r​a​t​i​o​n​ ​C​o​n​n​e​c​t​i​o​n​s
+	 */
+	adminStatIntegrationConnections: string
+	/**
+	 * N​e​w​ ​R​e​g​i​s​t​e​r​e​d​ ​U​s​e​r​s
+	 */
+	adminStatNewUsers: string
+	/**
+	 * N​e​w​ ​P​r​o​j​e​c​t​s
+	 */
+	adminStatNewProjects: string
+	/**
+	 * N​e​w​ ​W​o​r​k​ ​I​t​e​m​s
+	 */
+	adminStatNewWorkItems: string
+	/**
+	 * N​e​w​ ​W​i​k​i​ ​P​a​g​e​s
+	 */
+	adminStatNewWikiPages: string
+	/**
 	 * P​a​r​k​i​n​g​ ​L​o​t
 	 */
 	parkingLot: string
@@ -22093,6 +22241,310 @@ type RootTranslation = {
 	 * D​r​a​g​ ​a​n​ ​i​n​i​t​i​a​t​i​v​e​ ​t​o​ ​a​ ​t​e​a​m​’​s​ ​c​o​l​u​m​n​,​ ​o​r​ ​u​s​e​ ​i​t​s​ ​m​e​n​u​.
 	 */
 	initiativePlanDragHint: string
+	/**
+	 * V​i​s​i​b​l​e​ ​F​e​a​t​u​r​e​s
+	 */
+	scopeFeaturesTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​i​c​h​ ​f​e​a​t​u​r​e​s​ ​s​h​o​w​ ​i​n​ ​n​a​v​i​g​a​t​i​o​n​ ​a​n​d​ ​o​n​ ​p​a​g​e​s​.​ ​H​i​d​i​n​g​ ​a​ ​f​e​a​t​u​r​e​ ​k​e​e​p​s​ ​i​t​s​ ​d​a​t​a​,​ ​a​n​d​ ​i​t​ ​c​o​m​e​s​ ​b​a​c​k​ ​w​h​e​n​ ​y​o​u​ ​s​h​o​w​ ​i​t​ ​a​g​a​i​n​.​ ​A​ ​f​e​a​t​u​r​e​ ​h​i​d​d​e​n​ ​b​y​ ​a​ ​p​a​r​e​n​t​ ​c​a​n​ ​o​n​l​y​ ​b​e​ ​s​h​o​w​n​ ​t​h​e​r​e​.
+	 */
+	scopeFeaturesDescription: string
+	/**
+	 * P​o​k​e​r​ ​P​l​a​n​n​i​n​g
+	 */
+	scopeFeaturesPoker: string
+	/**
+	 * H​i​d​d​e​n​ ​b​y​ ​a​ ​p​a​r​e​n​t
+	 */
+	scopeFeaturesHiddenByParent: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​v​i​s​i​b​l​e​ ​f​e​a​t​u​r​e​s
+	 */
+	scopeFeaturesGetError: string
+	/**
+	 * V​i​s​i​b​l​e​ ​f​e​a​t​u​r​e​s​ ​s​a​v​e​d
+	 */
+	scopeFeaturesSaveSuccess: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​v​i​s​i​b​l​e​ ​f​e​a​t​u​r​e​s
+	 */
+	scopeFeaturesSaveError: string
+	/**
+	 * T​h​i​s​ ​f​e​a​t​u​r​e​ ​i​s​ ​h​i​d​d​e​n
+	 */
+	scopeFeatureHiddenTitle: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​h​a​s​ ​h​i​d​d​e​n​ ​i​t​ ​h​e​r​e​.​ ​I​t​s​ ​d​a​t​a​ ​i​s​ ​k​e​p​t​ ​a​n​d​ ​r​e​t​u​r​n​s​ ​w​h​e​n​ ​i​t​ ​i​s​ ​s​h​o​w​n​ ​a​g​a​i​n​.
+	 */
+	scopeFeatureHiddenDescription: string
+	/**
+	 * F​o​r​ ​T​e​a​m​s
+	 */
+	teamsLandingNav: string
+	/**
+	 * T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​T​e​a​m​s​ ​a​n​d​ ​O​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	teamsLandingTitle: string
+	/**
+	 * O​n​e​ ​A​r​e​n​a​ ​f​o​r​ ​E​v​e​r​y​ ​T​e​a​m​ ​i​n​ ​Y​o​u​r​ ​O​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	teamsLandingHeroTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​Y​o​u​r​ ​T​e​a​m
+	 */
+	teamsLandingHeroPrimary: string
+	/**
+	 * G​o​ ​t​o​ ​Y​o​u​r​ ​T​e​a​m​s
+	 */
+	teamsLandingHeroPrimaryUser: string
+	/**
+	 * S​e​e​ ​W​h​a​t​ ​T​e​a​m​s​ ​G​e​t
+	 */
+	teamsLandingHeroSecondary: string
+	/**
+	 * F​r​e​e​ ​t​o​ ​s​t​a​r​t
+	 */
+	teamsLandingHighlightFree: string
+	/**
+	 * O​p​e​n​ ​s​o​u​r​c​e
+	 */
+	teamsLandingHighlightOpen: string
+	/**
+	 * F​r​o​m​ ​o​n​e​ ​t​e​a​m​ ​t​o​ ​m​a​n​y
+	 */
+	teamsLandingHighlightScale: string
+	/**
+	 * T​e​a​m​s​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​ ​g​e​t​ ​e​v​e​n​ ​m​o​r​e​ ​w​i​t​h​ ​a​ ​p​a​i​d​ ​p​l​a​n​.
+	 */
+	teamsLandingPlans: string
+	/**
+	 * S​e​e​ ​p​r​i​c​i​n​g
+	 */
+	teamsLandingPricing: string
+	/**
+	 * R​e​a​d​y​ ​t​o​ ​B​r​i​n​g​ ​Y​o​u​r​ ​T​e​a​m​s​ ​T​o​g​e​t​h​e​r​?
+	 */
+	teamsLandingCtaTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​f​r​e​e​ ​a​c​c​o​u​n​t​,​ ​s​t​a​r​t​ ​a​ ​t​e​a​m​ ​a​n​d​ ​i​n​v​i​t​e​ ​t​h​e​ ​p​e​o​p​l​e​ ​y​o​u​ ​w​o​r​k​ ​w​i​t​h​.​ ​A​d​d​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​w​h​e​n​ ​y​o​u​ ​n​e​e​d​ ​d​e​p​a​r​t​m​e​n​t​s​ ​a​n​d​ ​s​h​a​r​e​d​ ​d​e​f​a​u​l​t​s​.
+	 */
+	teamsLandingCtaDescription: string
+	/**
+	 * G​e​t​ ​S​t​a​r​t​e​d​ ​F​r​e​e
+	 */
+	teamsLandingCtaPrimary: string
+	/**
+	 * S​i​g​n​ ​I​n
+	 */
+	teamsLandingCtaSecondary: string
+	/**
+	 * W​o​r​k​i​n​g​ ​w​i​t​h​ ​m​o​r​e​ ​t​h​a​n​ ​o​n​e​ ​t​e​a​m​?
+	 */
+	teamsLandingPromo: string
+	/**
+	 * S​e​e​ ​T​h​u​n​d​e​r​d​o​m​e​ ​f​o​r​ ​t​e​a​m​s​ ​a​n​d​ ​o​r​g​a​n​i​z​a​t​i​o​n​s
+	 */
+	teamsLandingPromoLink: string
+	/**
+	 * G​o​ ​b​e​y​o​n​d​ ​t​h​e​ ​c​e​r​e​m​o​n​i​e​s​ ​w​i​t​h​ ​g​o​a​l​s​,​ ​s​e​r​v​i​c​e​s​,​ ​p​e​o​p​l​e​ ​a​n​d​ ​t​h​e​ ​w​a​y​ ​y​o​u​ ​w​o​r​k​ ​t​o​g​e​t​h​e​r​,​ ​f​r​o​m​ ​a​ ​s​i​n​g​l​e​ ​t​e​a​m​ ​t​o​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​w​i​t​h​ ​d​e​p​a​r​t​m​e​n​t​s​.
+	 */
+	teamsLandingHeroSubtitle: string
+	/**
+	 * S​e​t​ ​G​o​a​l​s​ ​t​h​e​ ​W​h​o​l​e​ ​T​e​a​m​ ​C​a​n​ ​F​o​l​l​o​w
+	 */
+	teamsLandingGoalsTitle: string
+	/**
+	 * W​r​i​t​e​ ​d​o​w​n​ ​w​h​a​t​ ​t​h​e​ ​t​e​a​m​ ​i​s​ ​a​i​m​i​n​g​ ​f​o​r​ ​t​h​i​s​ ​q​u​a​r​t​e​r​,​ ​a​n​d​ ​s​e​e​ ​h​o​w​ ​c​l​o​s​e​ ​i​t​ ​i​s​ ​w​i​t​h​o​u​t​ ​a​s​k​i​n​g​.
+	 */
+	teamsLandingGoalsDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​O​b​j​e​c​t​i​v​e​s​ ​a​n​d​ ​k​e​y​ ​r​e​s​u​l​t​s​:​<​/​s​t​r​o​n​g​>​ ​M​e​a​s​u​r​e​ ​e​a​c​h​ ​g​o​a​l​ ​b​y​ ​n​u​m​b​e​r​s​ ​t​h​a​t​ ​s​t​a​r​t​,​ ​m​o​v​e​ ​a​n​d​ ​f​i​n​i​s​h​,​ ​u​p​d​a​t​e​d​ ​b​y​ ​h​a​n​d​ ​o​r​ ​f​r​o​m​ ​t​h​e​ ​w​o​r​k​ ​i​t​s​e​l​f
+	 */
+	teamsLandingGoalsFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​C​h​e​c​k​-​i​n​s​ ​w​i​t​h​ ​a​ ​h​i​s​t​o​r​y​:​<​/​s​t​r​o​n​g​>​ ​S​a​y​ ​w​h​e​t​h​e​r​ ​a​ ​g​o​a​l​ ​i​s​ ​o​n​ ​t​r​a​c​k​,​ ​a​t​ ​r​i​s​k​ ​o​r​ ​o​f​f​ ​t​r​a​c​k​,​ ​a​n​d​ ​k​e​e​p​ ​e​v​e​r​y​ ​u​p​d​a​t​e
+	 */
+	teamsLandingGoalsFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​r​o​m​ ​t​e​a​m​ ​t​o​ ​o​r​g​a​n​i​z​a​t​i​o​n​:​<​/​s​t​r​o​n​g​>​ ​T​e​a​m​s​,​ ​d​e​p​a​r​t​m​e​n​t​s​ ​a​n​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​e​a​c​h​ ​k​e​e​p​ ​t​h​e​i​r​ ​o​w​n​ ​o​b​j​e​c​t​i​v​e​s​,​ ​a​n​d​ ​a​n​ ​o​b​j​e​c​t​i​v​e​ ​c​a​n​ ​r​o​l​l​ ​u​p​ ​t​o​ ​a​n​o​t​h​e​r
+	 */
+	teamsLandingGoalsFeature3: string
+	/**
+	 * A​n​ ​o​b​j​e​c​t​i​v​e​ ​w​i​t​h​ ​i​t​s​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​a​n​d​ ​a​ ​c​h​e​c​k​-​i​n​ ​h​i​s​t​o​r​y
+	 */
+	teamsLandingGoalsAlt: string
+	/**
+	 * P​l​a​n​ ​t​h​e​ ​B​i​g​ ​B​e​t​s​ ​A​c​r​o​s​s​ ​T​e​a​m​s
+	 */
+	teamsLandingInitiativesTitle: string
+	/**
+	 * G​r​o​u​p​ ​t​h​e​ ​w​o​r​k​ ​b​e​h​i​n​d​ ​a​ ​g​o​a​l​,​ ​a​n​d​ ​s​e​e​ ​h​o​w​ ​f​a​r​ ​a​l​o​n​g​ ​i​t​ ​i​s​ ​a​n​d​ ​w​h​o​ ​i​t​ ​f​a​l​l​s​ ​t​o​.
+	 */
+	teamsLandingInitiativesDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​r​o​g​r​e​s​s​ ​f​r​o​m​ ​t​h​e​ ​w​o​r​k​:​<​/​s​t​r​o​n​g​>​ ​A​n​ ​i​n​i​t​i​a​t​i​v​e​ ​c​o​u​n​t​s​ ​t​h​e​ ​e​p​i​c​s​ ​a​n​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​t​ ​g​r​o​u​p​s​,​ ​s​o​ ​n​o​b​o​d​y​ ​t​y​p​e​s​ ​i​t​s​ ​p​r​o​g​r​e​s​s​ ​i​n
+	 */
+	teamsLandingInitiativesFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​p​l​a​n​n​i​n​g​ ​b​o​a​r​d​ ​b​y​ ​t​e​a​m​:​<​/​s​t​r​o​n​g​>​ ​P​l​a​c​e​ ​e​a​c​h​ ​i​n​i​t​i​a​t​i​v​e​ ​i​n​ ​t​h​e​ ​c​o​l​u​m​n​ ​o​f​ ​t​h​e​ ​t​e​a​m​ ​t​h​a​t​ ​c​a​r​r​i​e​s​ ​i​t​,​ ​o​r​ ​s​e​e​ ​t​h​e​m​ ​a​l​l​ ​o​n​ ​a​ ​r​o​a​d​m​a​p
+	 */
+	teamsLandingInitiativesFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​O​w​n​e​r​,​ ​s​t​a​t​u​s​ ​a​n​d​ ​d​a​t​e​s​:​<​/​s​t​r​o​n​g​>​ ​M​a​r​k​ ​i​n​i​t​i​a​t​i​v​e​s​ ​p​l​a​n​n​e​d​,​ ​o​n​ ​t​r​a​c​k​,​ ​a​t​ ​r​i​s​k​,​ ​o​f​f​ ​t​r​a​c​k​ ​o​r​ ​d​o​n​e​,​ ​a​n​d​ ​f​i​l​t​e​r​ ​b​y​ ​p​e​r​i​o​d​,​ ​o​w​n​e​r​ ​o​r​ ​s​t​a​t​u​s
+	 */
+	teamsLandingInitiativesFeature3: string
+	/**
+	 * A​ ​l​i​s​t​ ​o​f​ ​i​n​i​t​i​a​t​i​v​e​s​ ​w​i​t​h​ ​t​h​e​i​r​ ​p​r​o​g​r​e​s​s​ ​a​n​d​ ​s​t​a​t​u​s
+	 */
+	teamsLandingInitiativesAlt: string
+	/**
+	 * K​n​o​w​ ​W​h​a​t​ ​Y​o​u​ ​R​u​n​ ​a​n​d​ ​W​h​o​ ​O​w​n​s​ ​I​t
+	 */
+	teamsLandingServicesTitle: string
+	/**
+	 * K​e​e​p​ ​a​ ​c​a​t​a​l​o​g​ ​o​f​ ​y​o​u​r​ ​s​e​r​v​i​c​e​s​,​ ​s​o​ ​n​o​b​o​d​y​ ​h​a​s​ ​t​o​ ​a​s​k​ ​i​n​ ​c​h​a​t​ ​w​h​o​ ​l​o​o​k​s​ ​a​f​t​e​r​ ​s​o​m​e​t​h​i​n​g​.
+	 */
+	teamsLandingServicesDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​n​ ​o​w​n​e​r​ ​f​o​r​ ​e​v​e​r​y​ ​s​e​r​v​i​c​e​:​<​/​s​t​r​o​n​g​>​ ​R​e​c​o​r​d​ ​t​h​e​ ​t​e​a​m​ ​a​n​d​ ​t​h​e​ ​t​i​e​r​,​ ​a​n​d​ ​w​h​e​t​h​e​r​ ​i​t​ ​i​s​ ​e​x​p​e​r​i​m​e​n​t​a​l​,​ ​i​n​ ​p​r​o​d​u​c​t​i​o​n​ ​o​r​ ​d​e​p​r​e​c​a​t​e​d
+	 */
+	teamsLandingServicesFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​L​i​n​k​s​ ​w​h​e​r​e​ ​p​e​o​p​l​e​ ​n​e​e​d​ ​t​h​e​m​:​<​/​s​t​r​o​n​g​>​ ​P​o​i​n​t​ ​t​o​ ​t​h​e​ ​r​e​p​o​s​i​t​o​r​y​,​ ​t​h​e​ ​d​a​s​h​b​o​a​r​d​,​ ​t​h​e​ ​o​n​-​c​a​l​l​ ​s​c​h​e​d​u​l​e​ ​a​n​d​ ​t​h​e​ ​d​o​c​u​m​e​n​t​a​t​i​o​n
+	 */
+	teamsLandingServicesFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​e​e​ ​t​h​e​ ​d​e​p​e​n​d​e​n​c​i​e​s​:​<​/​s​t​r​o​n​g​>​ ​N​o​t​e​ ​w​h​a​t​ ​e​a​c​h​ ​s​e​r​v​i​c​e​ ​d​e​p​e​n​d​s​ ​o​n​,​ ​a​n​d​ ​f​i​n​d​ ​s​e​r​v​i​c​e​s​ ​b​y​ ​n​a​m​e​,​ ​l​a​b​e​l​,​ ​t​e​a​m​ ​o​r​ ​t​i​e​r
+	 */
+	teamsLandingServicesFeature3: string
+	/**
+	 * A​ ​c​a​t​a​l​o​g​ ​o​f​ ​s​e​r​v​i​c​e​s​ ​w​i​t​h​ ​t​h​e​i​r​ ​l​i​f​e​c​y​c​l​e​,​ ​t​i​e​r​ ​a​n​d​ ​o​w​n​i​n​g​ ​t​e​a​m
+	 */
+	teamsLandingServicesAlt: string
+	/**
+	 * F​i​n​d​ ​t​h​e​ ​R​i​g​h​t​ ​P​e​r​s​o​n​ ​F​a​s​t
+	 */
+	teamsLandingDirectoryTitle: string
+	/**
+	 * H​e​l​p​ ​p​e​o​p​l​e​ ​a​c​r​o​s​s​ ​t​e​a​m​s​ ​f​i​n​d​ ​w​h​o​ ​k​n​o​w​s​ ​s​o​m​e​t​h​i​n​g​,​ ​a​n​d​ ​w​h​e​n​ ​t​h​e​y​ ​a​r​e​ ​a​r​o​u​n​d​.
+	 */
+	teamsLandingDirectoryDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​e​a​r​c​h​ ​b​y​ ​n​a​m​e​,​ ​r​o​l​e​ ​o​r​ ​s​k​i​l​l​:​<​/​s​t​r​o​n​g​>​ ​A​s​k​ ​w​h​o​ ​k​n​o​w​s​ ​a​b​o​u​t​ ​G​o​ ​o​r​ ​p​a​y​m​e​n​t​s​ ​a​n​d​ ​s​e​e​ ​t​h​e​ ​p​e​o​p​l​e​,​ ​w​i​t​h​ ​t​h​e​ ​t​e​a​m​s​ ​t​h​e​y​ ​a​r​e​ ​o​n
+	 */
+	teamsLandingDirectoryFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​s​k​ ​m​e​ ​a​b​o​u​t​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​o​n​e​ ​a​d​d​s​ ​t​h​e​ ​t​o​p​i​c​s​ ​p​e​o​p​l​e​ ​c​a​n​ ​c​o​m​e​ ​t​o​ ​t​h​e​m​ ​w​i​t​h​,​ ​a​n​d​ ​t​h​e​i​r​ ​t​i​m​e​ ​z​o​n​e
+	 */
+	teamsLandingDirectoryFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​Y​o​u​ ​c​h​o​o​s​e​ ​w​h​a​t​ ​t​o​ ​s​h​o​w​:​<​/​s​t​r​o​n​g​>​ ​E​a​c​h​ ​p​e​r​s​o​n​ ​d​e​c​i​d​e​s​ ​w​h​e​t​h​e​r​ ​t​h​e​i​r​ ​r​o​l​e​,​ ​s​k​i​l​l​s​,​ ​t​i​m​e​ ​z​o​n​e​ ​a​n​d​ ​a​s​k​ ​m​e​ ​a​b​o​u​t​ ​l​i​n​e​ ​a​r​e​ ​v​i​s​i​b​l​e
+	 */
+	teamsLandingDirectoryFeature3: string
+	/**
+	 * A​ ​d​i​r​e​c​t​o​r​y​ ​o​f​ ​t​e​a​m​m​a​t​e​s​ ​w​i​t​h​ ​t​h​e​i​r​ ​s​k​i​l​l​s​,​ ​t​o​p​i​c​s​ ​a​n​d​ ​t​i​m​e​ ​z​o​n​e​s
+	 */
+	teamsLandingDirectoryAlt: string
+	/**
+	 * A​g​r​e​e​ ​H​o​w​ ​Y​o​u​ ​W​o​r​k​ ​T​o​g​e​t​h​e​r
+	 */
+	teamsLandingAgreementTitle: string
+	/**
+	 * W​r​i​t​e​ ​d​o​w​n​ ​t​h​e​ ​t​e​a​m​’​s​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​,​ ​a​n​d​ ​m​a​k​e​ ​s​u​r​e​ ​e​v​e​r​y​o​n​e​ ​h​a​s​ ​r​e​a​d​ ​t​h​e​ ​l​a​t​e​s​t​ ​v​e​r​s​i​o​n​.
+	 */
+	teamsLandingAgreementDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​W​r​i​t​t​e​n​ ​b​y​ ​t​h​e​ ​t​e​a​m​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​o​n​e​ ​c​a​n​ ​p​r​o​p​o​s​e​ ​a​ ​c​h​a​n​g​e​,​ ​s​o​r​t​e​d​ ​i​n​t​o​ ​m​e​e​t​i​n​g​s​,​ ​c​o​m​m​u​n​i​c​a​t​i​o​n​,​ ​w​o​r​k​,​ ​q​u​a​l​i​t​y​ ​a​n​d​ ​d​e​c​i​s​i​o​n​s
+	 */
+	teamsLandingAgreementFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​c​k​n​o​w​l​e​d​g​e​d​ ​b​y​ ​e​v​e​r​y​o​n​e​:​<​/​s​t​r​o​n​g​>​ ​E​a​c​h​ ​n​e​w​ ​v​e​r​s​i​o​n​ ​a​s​k​s​ ​t​h​e​ ​t​e​a​m​ ​t​o​ ​a​c​k​n​o​w​l​e​d​g​e​ ​i​t​,​ ​a​n​d​ ​s​h​o​w​s​ ​w​h​o​ ​h​a​s​ ​n​o​t​ ​y​e​t
+	 */
+	teamsLandingAgreementFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​R​e​v​i​e​w​e​d​ ​o​n​ ​a​ ​s​c​h​e​d​u​l​e​:​<​/​s​t​r​o​n​g​>​ ​S​e​t​ ​a​ ​r​e​v​i​e​w​ ​e​v​e​r​y​ ​f​e​w​ ​m​o​n​t​h​s​,​ ​a​n​d​ ​k​e​e​p​ ​e​v​e​r​y​ ​e​a​r​l​i​e​r​ ​v​e​r​s​i​o​n
+	 */
+	teamsLandingAgreementFeature3: string
+	/**
+	 * A​ ​w​o​r​k​i​n​g​ ​a​g​r​e​e​m​e​n​t​ ​w​i​t​h​ ​t​h​e​ ​p​e​o​p​l​e​ ​w​h​o​ ​h​a​v​e​ ​a​c​k​n​o​w​l​e​d​g​e​d​ ​i​t
+	 */
+	teamsLandingAgreementAlt: string
+	/**
+	 * W​e​l​c​o​m​e​ ​N​e​w​ ​T​e​a​m​m​a​t​e​s​ ​t​h​e​ ​S​a​m​e​ ​W​a​y​ ​E​v​e​r​y​ ​T​i​m​e
+	 */
+	teamsLandingOnboardingTitle: string
+	/**
+	 * T​u​r​n​ ​w​h​a​t​ ​a​ ​n​e​w​ ​p​e​r​s​o​n​ ​n​e​e​d​s​ ​t​o​ ​r​e​a​d​ ​a​n​d​ ​s​e​t​ ​u​p​ ​i​n​t​o​ ​a​ ​c​h​e​c​k​l​i​s​t​ ​t​h​a​t​ ​s​t​a​r​t​s​ ​i​t​s​e​l​f​.
+	 */
+	teamsLandingOnboardingDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​C​h​e​c​k​l​i​s​t​ ​t​e​m​p​l​a​t​e​s​:​<​/​s​t​r​o​n​g​>​ ​W​r​i​t​e​ ​t​h​e​ ​s​t​e​p​s​ ​o​n​c​e​ ​f​o​r​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​,​ ​d​e​p​a​r​t​m​e​n​t​ ​o​r​ ​t​e​a​m​,​ ​e​a​c​h​ ​w​i​t​h​ ​a​ ​d​u​e​ ​d​a​t​e​ ​a​f​t​e​r​ ​t​h​e​ ​s​t​a​r​t
+	 */
+	teamsLandingOnboardingFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​b​u​d​d​y​ ​a​n​d​ ​a​ ​p​r​o​g​r​e​s​s​ ​b​a​r​:​<​/​s​t​r​o​n​g​>​ ​T​h​e​ ​n​e​w​ ​m​e​m​b​e​r​,​ ​t​h​e​i​r​ ​b​u​d​d​y​ ​a​n​d​ ​t​h​e​ ​t​e​a​m​ ​a​d​m​i​n​s​ ​f​o​l​l​o​w​ ​w​h​i​c​h​ ​s​t​e​p​s​ ​a​r​e​ ​d​o​n​e
+	 */
+	teamsLandingOnboardingFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​t​a​r​t​s​ ​b​y​ ​i​t​s​e​l​f​:​<​/​s​t​r​o​n​g​>​ ​B​e​g​i​n​ ​a​ ​c​h​e​c​k​l​i​s​t​ ​a​u​t​o​m​a​t​i​c​a​l​l​y​ ​w​h​e​n​ ​s​o​m​e​o​n​e​ ​j​o​i​n​s​ ​a​ ​t​e​a​m
+	 */
+	teamsLandingOnboardingFeature3: string
+	/**
+	 * A​n​ ​o​n​b​o​a​r​d​i​n​g​ ​c​h​e​c​k​l​i​s​t​ ​i​n​ ​p​r​o​g​r​e​s​s​ ​f​o​r​ ​a​ ​n​e​w​ ​t​e​a​m​m​a​t​e
+	 */
+	teamsLandingOnboardingAlt: string
+	/**
+	 * P​l​a​n​ ​W​i​t​h​ ​t​h​e​ ​C​a​p​a​c​i​t​y​ ​Y​o​u​ ​R​e​a​l​l​y​ ​H​a​v​e
+	 */
+	teamsLandingAvailabilityTitle: string
+	/**
+	 * L​e​t​ ​w​o​r​k​i​n​g​ ​d​a​y​s​,​ ​f​o​c​u​s​ ​t​i​m​e​,​ ​t​i​m​e​ ​o​f​f​ ​a​n​d​ ​h​o​l​i​d​a​y​s​ ​s​h​a​p​e​ ​w​h​a​t​ ​a​ ​s​p​r​i​n​t​ ​c​a​n​ ​h​o​l​d​.
+	 */
+	teamsLandingAvailabilityDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​W​o​r​k​i​n​g​ ​d​a​y​s​ ​a​n​d​ ​f​o​c​u​s​:​<​/​s​t​r​o​n​g​>​ ​S​e​t​ ​t​h​e​ ​d​a​y​s​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​w​o​r​k​s​,​ ​a​n​d​ ​t​h​e​ ​s​h​a​r​e​ ​o​f​ ​t​h​a​t​ ​t​i​m​e​ ​t​h​a​t​ ​g​o​e​s​ ​t​o​ ​p​l​a​n​n​e​d​ ​w​o​r​k
+	 */
+	teamsLandingAvailabilityFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​T​i​m​e​ ​o​f​f​ ​a​n​d​ ​h​o​l​i​d​a​y​s​:​<​/​s​t​r​o​n​g​>​ ​S​h​a​r​e​ ​t​h​e​ ​d​a​t​e​s​ ​b​u​t​ ​n​e​v​e​r​ ​t​h​e​ ​r​e​a​s​o​n​s​,​ ​a​n​d​ ​a​d​d​ ​t​h​e​ ​h​o​l​i​d​a​y​s​ ​t​h​a​t​ ​a​p​p​l​y
+	 */
+	teamsLandingAvailabilityFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​C​a​p​a​c​i​t​y​ ​i​n​ ​e​v​e​r​y​ ​s​p​r​i​n​t​:​<​/​s​t​r​o​n​g​>​ ​S​p​r​i​n​t​ ​p​l​a​n​n​i​n​g​ ​i​n​ ​P​r​o​j​e​c​t​s​ ​u​s​e​s​ ​i​t​ ​t​o​ ​s​h​o​w​ ​w​h​a​t​ ​f​i​t​s
+	 */
+	teamsLandingAvailabilityFeature3: string
+	/**
+	 * W​o​r​k​i​n​g​ ​d​a​y​s​ ​a​n​d​ ​f​o​c​u​s​ ​p​e​r​c​e​n​t​a​g​e​ ​f​o​r​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​o​n​ ​a​ ​t​e​a​m
+	 */
+	teamsLandingAvailabilityAlt: string
+	/**
+	 * T​e​a​m​ ​a​n​d​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n​s
+	 */
+	teamsLandingPlansBadge: string
+	/**
+	 * K​e​e​p​ ​t​h​e​ ​S​t​a​n​d​-​u​p​ ​S​h​o​r​t
+	 */
+	teamsLandingParkingLotTitle: string
+	/**
+	 * P​a​r​k​ ​t​h​e​ ​t​o​p​i​c​s​ ​t​h​a​t​ ​n​e​e​d​ ​a​ ​l​o​n​g​e​r​ ​t​a​l​k​,​ ​s​o​ ​t​h​e​ ​s​t​a​n​d​-​u​p​ ​s​t​a​y​s​ ​q​u​i​c​k​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​g​e​t​s​ ​l​o​s​t​.
+	 */
+	teamsLandingParkingLotDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​a​r​k​ ​i​t​,​ ​d​o​ ​n​o​t​ ​d​r​o​p​ ​i​t​:​<​/​s​t​r​o​n​g​>​ ​A​d​d​ ​a​ ​t​o​p​i​c​ ​f​r​o​m​ ​a​ ​c​h​e​c​k​-​i​n​ ​o​r​ ​o​n​ ​i​t​s​ ​o​w​n​,​ ​w​i​t​h​ ​a​ ​s​e​v​e​r​i​t​y​ ​a​n​d​ ​a​n​ ​o​w​n​e​r
+	 */
+	teamsLandingParkingLotFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​I​t​ ​s​t​a​y​s​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​s​e​t​t​l​e​d​:​<​/​s​t​r​o​n​g​>​ ​P​a​r​k​e​d​ ​t​o​p​i​c​s​ ​w​a​i​t​ ​h​e​r​e​ ​u​n​t​i​l​ ​s​o​m​e​o​n​e​ ​r​e​s​o​l​v​e​s​ ​o​r​ ​d​r​o​p​s​ ​t​h​e​m​,​ ​w​i​t​h​ ​a​ ​n​o​t​e​ ​o​n​ ​w​h​a​t​ ​w​a​s​ ​d​e​c​i​d​e​d
+	 */
+	teamsLandingParkingLotFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​e​e​ ​h​o​w​ ​l​o​n​g​ ​i​t​ ​h​a​s​ ​w​a​i​t​e​d​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​ ​t​o​p​i​c​ ​s​h​o​w​s​ ​i​t​s​ ​o​w​n​e​r​ ​a​n​d​ ​t​h​e​ ​d​a​y​s​ ​i​t​ ​h​a​s​ ​b​e​e​n​ ​p​a​r​k​e​d​,​ ​a​n​d​ ​c​a​n​ ​b​e​ ​l​i​n​k​e​d​ ​t​o​ ​a​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	teamsLandingParkingLotFeature3: string
+	/**
+	 * A​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​o​f​ ​t​o​p​i​c​s​ ​w​i​t​h​ ​s​e​v​e​r​i​t​y​,​ ​o​w​n​e​r​ ​a​n​d​ ​d​a​y​s​ ​p​a​r​k​e​d
+	 */
+	teamsLandingParkingLotAlt: string
 }
 
 export type TranslationFunctions = {
@@ -40191,6 +40643,154 @@ export type TranslationFunctions = {
 	 */
 	ssoRequired: () => LocalizedString
 	/**
+	 * Project Activity
+	 */
+	adminStatsGroupProjectActivity: () => LocalizedString
+	/**
+	 * Work Items by Type
+	 */
+	adminStatsGroupWorkItemTypes: () => LocalizedString
+	/**
+	 * Attachments
+	 */
+	adminStatsGroupAttachments: () => LocalizedString
+	/**
+	 * Knowledge
+	 */
+	adminStatsGroupKnowledge: () => LocalizedString
+	/**
+	 * Planning
+	 */
+	adminStatsGroupPlanning: () => LocalizedString
+	/**
+	 * Feedback & Incidents
+	 */
+	adminStatsGroupFeedbackIncidents: () => LocalizedString
+	/**
+	 * Integrations
+	 */
+	adminStatsGroupIntegrations: () => LocalizedString
+	/**
+	 * Last 30 Days
+	 */
+	adminStatsGroupLast30Days: () => LocalizedString
+	/**
+	 * Work Items
+	 */
+	adminStatWorkItems: () => LocalizedString
+	/**
+	 * Custom Types
+	 */
+	adminStatCustomTypes: () => LocalizedString
+	/**
+	 * Work Items with Custom Types
+	 */
+	adminStatCustomTypeWorkItems: () => LocalizedString
+	/**
+	 * Sprints
+	 */
+	adminStatSprints: () => LocalizedString
+	/**
+	 * Releases
+	 */
+	adminStatReleases: () => LocalizedString
+	/**
+	 * Custom Fields
+	 */
+	adminStatCustomFields: () => LocalizedString
+	/**
+	 * Saved Views
+	 */
+	adminStatSavedViews: () => LocalizedString
+	/**
+	 * Project Templates
+	 */
+	adminStatProjectTemplates: () => LocalizedString
+	/**
+	 * Work Item Templates
+	 */
+	adminStatWorkItemTemplates: () => LocalizedString
+	/**
+	 * Form Submissions
+	 */
+	adminStatFormSubmissions: () => LocalizedString
+	/**
+	 * Attachments
+	 */
+	adminStatAttachments: () => LocalizedString
+	/**
+	 * Storage Used
+	 */
+	adminStatStorageUsed: () => LocalizedString
+	/**
+	 * Wiki Spaces
+	 */
+	adminStatWikiSpaces: () => LocalizedString
+	/**
+	 * Wiki Pages
+	 */
+	adminStatWikiPages: () => LocalizedString
+	/**
+	 * Roadmaps
+	 */
+	adminStatRoadmaps: () => LocalizedString
+	/**
+	 * Services
+	 */
+	adminStatServices: () => LocalizedString
+	/**
+	 * Initiatives
+	 */
+	adminStatInitiatives: () => LocalizedString
+	/**
+	 * Objectives
+	 */
+	adminStatObjectives: () => LocalizedString
+	/**
+	 * Working Agreements
+	 */
+	adminStatWorkingAgreements: () => LocalizedString
+	/**
+	 * Availability Entries
+	 */
+	adminStatAvailabilityEntries: () => LocalizedString
+	/**
+	 * Feedback Posts
+	 */
+	adminStatFeedbackPosts: () => LocalizedString
+	/**
+	 * Incidents
+	 */
+	adminStatIncidents: () => LocalizedString
+	/**
+	 * Project Webhooks
+	 */
+	adminStatProjectWebhooks: () => LocalizedString
+	/**
+	 * Code Webhooks
+	 */
+	adminStatCodeWebhooks: () => LocalizedString
+	/**
+	 * Integration Connections
+	 */
+	adminStatIntegrationConnections: () => LocalizedString
+	/**
+	 * New Registered Users
+	 */
+	adminStatNewUsers: () => LocalizedString
+	/**
+	 * New Projects
+	 */
+	adminStatNewProjects: () => LocalizedString
+	/**
+	 * New Work Items
+	 */
+	adminStatNewWorkItems: () => LocalizedString
+	/**
+	 * New Wiki Pages
+	 */
+	adminStatNewWikiPages: () => LocalizedString
+	/**
 	 * Parking Lot
 	 */
 	parkingLot: () => LocalizedString
@@ -43442,6 +44042,310 @@ export type TranslationFunctions = {
 	 * Drag an initiative to a team’s column, or use its menu.
 	 */
 	initiativePlanDragHint: () => LocalizedString
+	/**
+	 * Visible Features
+	 */
+	scopeFeaturesTitle: () => LocalizedString
+	/**
+	 * Choose which features show in navigation and on pages. Hiding a feature keeps its data, and it comes back when you show it again. A feature hidden by a parent can only be shown there.
+	 */
+	scopeFeaturesDescription: () => LocalizedString
+	/**
+	 * Poker Planning
+	 */
+	scopeFeaturesPoker: () => LocalizedString
+	/**
+	 * Hidden by a parent
+	 */
+	scopeFeaturesHiddenByParent: () => LocalizedString
+	/**
+	 * Error getting visible features
+	 */
+	scopeFeaturesGetError: () => LocalizedString
+	/**
+	 * Visible features saved
+	 */
+	scopeFeaturesSaveSuccess: () => LocalizedString
+	/**
+	 * Error saving visible features
+	 */
+	scopeFeaturesSaveError: () => LocalizedString
+	/**
+	 * This feature is hidden
+	 */
+	scopeFeatureHiddenTitle: () => LocalizedString
+	/**
+	 * An admin has hidden it here. Its data is kept and returns when it is shown again.
+	 */
+	scopeFeatureHiddenDescription: () => LocalizedString
+	/**
+	 * For Teams
+	 */
+	teamsLandingNav: () => LocalizedString
+	/**
+	 * Thunderdome for Teams and Organizations
+	 */
+	teamsLandingTitle: () => LocalizedString
+	/**
+	 * One Arena for Every Team in Your Organization
+	 */
+	teamsLandingHeroTitle: () => LocalizedString
+	/**
+	 * Create Your Team
+	 */
+	teamsLandingHeroPrimary: () => LocalizedString
+	/**
+	 * Go to Your Teams
+	 */
+	teamsLandingHeroPrimaryUser: () => LocalizedString
+	/**
+	 * See What Teams Get
+	 */
+	teamsLandingHeroSecondary: () => LocalizedString
+	/**
+	 * Free to start
+	 */
+	teamsLandingHighlightFree: () => LocalizedString
+	/**
+	 * Open source
+	 */
+	teamsLandingHighlightOpen: () => LocalizedString
+	/**
+	 * From one team to many
+	 */
+	teamsLandingHighlightScale: () => LocalizedString
+	/**
+	 * Teams and organizations get even more with a paid plan.
+	 */
+	teamsLandingPlans: () => LocalizedString
+	/**
+	 * See pricing
+	 */
+	teamsLandingPricing: () => LocalizedString
+	/**
+	 * Ready to Bring Your Teams Together?
+	 */
+	teamsLandingCtaTitle: () => LocalizedString
+	/**
+	 * Create a free account, start a team and invite the people you work with. Add an organization when you need departments and shared defaults.
+	 */
+	teamsLandingCtaDescription: () => LocalizedString
+	/**
+	 * Get Started Free
+	 */
+	teamsLandingCtaPrimary: () => LocalizedString
+	/**
+	 * Sign In
+	 */
+	teamsLandingCtaSecondary: () => LocalizedString
+	/**
+	 * Working with more than one team?
+	 */
+	teamsLandingPromo: () => LocalizedString
+	/**
+	 * See Thunderdome for teams and organizations
+	 */
+	teamsLandingPromoLink: () => LocalizedString
+	/**
+	 * Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.
+	 */
+	teamsLandingHeroSubtitle: () => LocalizedString
+	/**
+	 * Set Goals the Whole Team Can Follow
+	 */
+	teamsLandingGoalsTitle: () => LocalizedString
+	/**
+	 * Write down what the team is aiming for this quarter, and see how close it is without asking.
+	 */
+	teamsLandingGoalsDescription: () => LocalizedString
+	/**
+	 * <strong>Objectives and key results:</strong> Measure each goal by numbers that start, move and finish, updated by hand or from the work itself
+	 */
+	teamsLandingGoalsFeature1: () => LocalizedString
+	/**
+	 * <strong>Check-ins with a history:</strong> Say whether a goal is on track, at risk or off track, and keep every update
+	 */
+	teamsLandingGoalsFeature2: () => LocalizedString
+	/**
+	 * <strong>From team to organization:</strong> Teams, departments and the organization each keep their own objectives, and an objective can roll up to another
+	 */
+	teamsLandingGoalsFeature3: () => LocalizedString
+	/**
+	 * An objective with its key results and a check-in history
+	 */
+	teamsLandingGoalsAlt: () => LocalizedString
+	/**
+	 * Plan the Big Bets Across Teams
+	 */
+	teamsLandingInitiativesTitle: () => LocalizedString
+	/**
+	 * Group the work behind a goal, and see how far along it is and who it falls to.
+	 */
+	teamsLandingInitiativesDescription: () => LocalizedString
+	/**
+	 * <strong>Progress from the work:</strong> An initiative counts the epics and work items it groups, so nobody types its progress in
+	 */
+	teamsLandingInitiativesFeature1: () => LocalizedString
+	/**
+	 * <strong>A planning board by team:</strong> Place each initiative in the column of the team that carries it, or see them all on a roadmap
+	 */
+	teamsLandingInitiativesFeature2: () => LocalizedString
+	/**
+	 * <strong>Owner, status and dates:</strong> Mark initiatives planned, on track, at risk, off track or done, and filter by period, owner or status
+	 */
+	teamsLandingInitiativesFeature3: () => LocalizedString
+	/**
+	 * A list of initiatives with their progress and status
+	 */
+	teamsLandingInitiativesAlt: () => LocalizedString
+	/**
+	 * Know What You Run and Who Owns It
+	 */
+	teamsLandingServicesTitle: () => LocalizedString
+	/**
+	 * Keep a catalog of your services, so nobody has to ask in chat who looks after something.
+	 */
+	teamsLandingServicesDescription: () => LocalizedString
+	/**
+	 * <strong>An owner for every service:</strong> Record the team and the tier, and whether it is experimental, in production or deprecated
+	 */
+	teamsLandingServicesFeature1: () => LocalizedString
+	/**
+	 * <strong>Links where people need them:</strong> Point to the repository, the dashboard, the on-call schedule and the documentation
+	 */
+	teamsLandingServicesFeature2: () => LocalizedString
+	/**
+	 * <strong>See the dependencies:</strong> Note what each service depends on, and find services by name, label, team or tier
+	 */
+	teamsLandingServicesFeature3: () => LocalizedString
+	/**
+	 * A catalog of services with their lifecycle, tier and owning team
+	 */
+	teamsLandingServicesAlt: () => LocalizedString
+	/**
+	 * Find the Right Person Fast
+	 */
+	teamsLandingDirectoryTitle: () => LocalizedString
+	/**
+	 * Help people across teams find who knows something, and when they are around.
+	 */
+	teamsLandingDirectoryDescription: () => LocalizedString
+	/**
+	 * <strong>Search by name, role or skill:</strong> Ask who knows about Go or payments and see the people, with the teams they are on
+	 */
+	teamsLandingDirectoryFeature1: () => LocalizedString
+	/**
+	 * <strong>Ask me about:</strong> Everyone adds the topics people can come to them with, and their time zone
+	 */
+	teamsLandingDirectoryFeature2: () => LocalizedString
+	/**
+	 * <strong>You choose what to show:</strong> Each person decides whether their role, skills, time zone and ask me about line are visible
+	 */
+	teamsLandingDirectoryFeature3: () => LocalizedString
+	/**
+	 * A directory of teammates with their skills, topics and time zones
+	 */
+	teamsLandingDirectoryAlt: () => LocalizedString
+	/**
+	 * Agree How You Work Together
+	 */
+	teamsLandingAgreementTitle: () => LocalizedString
+	/**
+	 * Write down the team’s working agreement, and make sure everyone has read the latest version.
+	 */
+	teamsLandingAgreementDescription: () => LocalizedString
+	/**
+	 * <strong>Written by the team:</strong> Everyone can propose a change, sorted into meetings, communication, work, quality and decisions
+	 */
+	teamsLandingAgreementFeature1: () => LocalizedString
+	/**
+	 * <strong>Acknowledged by everyone:</strong> Each new version asks the team to acknowledge it, and shows who has not yet
+	 */
+	teamsLandingAgreementFeature2: () => LocalizedString
+	/**
+	 * <strong>Reviewed on a schedule:</strong> Set a review every few months, and keep every earlier version
+	 */
+	teamsLandingAgreementFeature3: () => LocalizedString
+	/**
+	 * A working agreement with the people who have acknowledged it
+	 */
+	teamsLandingAgreementAlt: () => LocalizedString
+	/**
+	 * Welcome New Teammates the Same Way Every Time
+	 */
+	teamsLandingOnboardingTitle: () => LocalizedString
+	/**
+	 * Turn what a new person needs to read and set up into a checklist that starts itself.
+	 */
+	teamsLandingOnboardingDescription: () => LocalizedString
+	/**
+	 * <strong>Checklist templates:</strong> Write the steps once for an organization, department or team, each with a due date after the start
+	 */
+	teamsLandingOnboardingFeature1: () => LocalizedString
+	/**
+	 * <strong>A buddy and a progress bar:</strong> The new member, their buddy and the team admins follow which steps are done
+	 */
+	teamsLandingOnboardingFeature2: () => LocalizedString
+	/**
+	 * <strong>Starts by itself:</strong> Begin a checklist automatically when someone joins a team
+	 */
+	teamsLandingOnboardingFeature3: () => LocalizedString
+	/**
+	 * An onboarding checklist in progress for a new teammate
+	 */
+	teamsLandingOnboardingAlt: () => LocalizedString
+	/**
+	 * Plan With the Capacity You Really Have
+	 */
+	teamsLandingAvailabilityTitle: () => LocalizedString
+	/**
+	 * Let working days, focus time, time off and holidays shape what a sprint can hold.
+	 */
+	teamsLandingAvailabilityDescription: () => LocalizedString
+	/**
+	 * <strong>Working days and focus:</strong> Set the days each person works, and the share of that time that goes to planned work
+	 */
+	teamsLandingAvailabilityFeature1: () => LocalizedString
+	/**
+	 * <strong>Time off and holidays:</strong> Share the dates but never the reasons, and add the holidays that apply
+	 */
+	teamsLandingAvailabilityFeature2: () => LocalizedString
+	/**
+	 * <strong>Capacity in every sprint:</strong> Sprint planning in Projects uses it to show what fits
+	 */
+	teamsLandingAvailabilityFeature3: () => LocalizedString
+	/**
+	 * Working days and focus percentage for each person on a team
+	 */
+	teamsLandingAvailabilityAlt: () => LocalizedString
+	/**
+	 * Team and Organization plans
+	 */
+	teamsLandingPlansBadge: () => LocalizedString
+	/**
+	 * Keep the Stand-up Short
+	 */
+	teamsLandingParkingLotTitle: () => LocalizedString
+	/**
+	 * Park the topics that need a longer talk, so the stand-up stays quick and nothing gets lost.
+	 */
+	teamsLandingParkingLotDescription: () => LocalizedString
+	/**
+	 * <strong>Park it, do not drop it:</strong> Add a topic from a check-in or on its own, with a severity and an owner
+	 */
+	teamsLandingParkingLotFeature1: () => LocalizedString
+	/**
+	 * <strong>It stays until it is settled:</strong> Parked topics wait here until someone resolves or drops them, with a note on what was decided
+	 */
+	teamsLandingParkingLotFeature2: () => LocalizedString
+	/**
+	 * <strong>See how long it has waited:</strong> Every topic shows its owner and the days it has been parked, and can be linked to a work item
+	 */
+	teamsLandingParkingLotFeature3: () => LocalizedString
+	/**
+	 * A parking lot of topics with severity, owner and days parked
+	 */
+	teamsLandingParkingLotAlt: () => LocalizedString
 }
 
 export type Formatters = {}

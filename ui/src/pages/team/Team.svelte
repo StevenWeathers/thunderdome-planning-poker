@@ -16,7 +16,7 @@
   import { logoSrc } from '../../components/global/entityColor';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import { provideViewOnly } from '../../components/global/viewOnly';
-  import { AppConfig, appRoutes } from '../../config';
+  import { AppConfig, appRoutes, TEAM_PREVIEW_LIMIT } from '../../config';
   import { validateUserIsRegistered } from '../../validationUtils';
   import Modal from '../../components/global/Modal.svelte';
   import ActionItemEdit from '../../components/retro/ActionItemEdit.svelte';
@@ -32,6 +32,7 @@
   import RetroFollowThrough from '../../components/retro/RetroFollowThrough.svelte';
   import type { RetroAction, RetroTrends } from '../../types/retro';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
+  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import WorkingAgreementCard from '../../components/team/WorkingAgreementCard.svelte';
   import { agreementLocation } from '../../components/team/agreement';
   import { severityClasses, severityLabel } from '../../components/checkin/parkingLotView';
@@ -49,11 +50,10 @@
   let { xfetch, router, notifications, organizationId, departmentId, teamId }: Props = $props();
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId, teamId }));
 
-  const battlesPageLimit = 1000;
-  const retrosPageLimit = 1000;
+  const previewLimit = TEAM_PREVIEW_LIMIT;
   const retroActionsPageLimit = 5;
-  const storyboardsPageLimit = 1000;
   const usersPageLimit = 1000;
 
   let team = $state({
@@ -83,6 +83,9 @@
   let retroActions = $state<RetroAction[]>([]);
   let retroTrends = $state<RetroTrends | null>(null);
   let storyboards = $state([]);
+  let battleCount = $state(0);
+  let retroCount = $state(0);
+  let storyboardCount = $state(0);
   let showCreateBattle = $state(false);
   let showCreateRetro = $state(false);
   let showCreateStoryboard = $state(false);
@@ -93,10 +96,7 @@
   let removeRetroId = $state<string | null>(null);
   let removeStoryboardId = $state<string | null>(null);
   let usersPage = $state(1);
-  let battlesPage = $state(1);
-  let retrosPage = $state(1);
   let retroActionsPage = $state(1);
-  let storyboardsPage = $state(1);
   let totalRetroActions = $state(0);
   let completedActionItems = $state(false);
 
@@ -224,11 +224,11 @@
 
   function getBattles() {
     if (FeaturePoker) {
-      const battlesOffset = (battlesPage - 1) * battlesPageLimit;
-      xfetch(`${teamPrefix}/battles?limit=${battlesPageLimit}&offset=${battlesOffset}`)
+      xfetch(`${teamPrefix}/battles?limit=${previewLimit}&offset=0`)
         .then(res => res.json())
         .then(function (result) {
           battles = result.data;
+          battleCount = result.meta?.count ?? battles.length;
         })
         .catch(function () {
           notifications.danger($LL.teamGetBattlesError());
@@ -238,11 +238,11 @@
 
   function getRetros() {
     if (FeatureRetro) {
-      const retrosOffset = (retrosPage - 1) * retrosPageLimit;
-      xfetch(`${teamPrefix}/retros?limit=${retrosPageLimit}&offset=${retrosOffset}`)
+      xfetch(`${teamPrefix}/retros?limit=${previewLimit}&offset=0`)
         .then(res => res.json())
         .then(function (result) {
           retros = result.data;
+          retroCount = result.meta?.count ?? retros.length;
         })
         .catch(function () {
           notifications.danger($LL.teamGetRetrosError());
@@ -284,11 +284,11 @@
 
   function getStoryboards() {
     if (FeatureStoryboard) {
-      const storyboardsOffset = (storyboardsPage - 1) * storyboardsPageLimit;
-      xfetch(`${teamPrefix}/storyboards?limit=${storyboardsPageLimit}&offset=${storyboardsOffset}`)
+      xfetch(`${teamPrefix}/storyboards?limit=${previewLimit}&offset=0`)
         .then(res => res.json())
         .then(function (result) {
           storyboards = result.data;
+          storyboardCount = result.meta?.count ?? storyboards.length;
         })
         .catch(function () {
           notifications.danger($LL.teamGetStoryboardsError());
@@ -466,7 +466,7 @@
       {/if}
     </div>
     <div class="flex flex-1 flex-wrap items-center justify-end gap-3 text-right">
-      {#if parkingLot}
+      {#if parkingLot && visible('checkin')}
         <a
           class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
           href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
@@ -487,11 +487,13 @@
           {/if}
         </a>
       {/if}
-      <SolidButton
-        additionalClasses="font-rajdhani uppercase text-2xl"
-        href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
-        >{$LL.checkins()}
-      </SolidButton>
+      {#if visible('checkin')}
+        <SolidButton
+          additionalClasses="font-rajdhani uppercase text-2xl"
+          href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
+          >{$LL.checkins()}
+        </SolidButton>
+      {/if}
     </div>
   </div>
 
@@ -499,12 +501,12 @@
     <ViewOnlyNotice />
   {/if}
 
-  {#if teamRole !== '' || isAdmin}
+  {#if (teamRole !== '' || isAdmin) && visible('workingAgreement')}
     {@const agreement = agreementLocation({ teamId, organizationId, departmentId })}
     <WorkingAgreementCard {xfetch} api={agreement.api} path={agreement.path} canWrite={!viewOnly} />
   {/if}
 
-  {#if FeatureRetro && retros.length}
+  {#if visible('retro') && retros.length}
     <div class="w-full mb-6 lg:mb-8" data-testid="team-action-items">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
@@ -586,7 +588,7 @@
     </div>
   {/if}
 
-  {#if FeaturePoker}
+  {#if visible('poker')}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
         <div class="flex-1">
@@ -610,6 +612,17 @@
           {isAdmin}
           toggleRemove={toggleRemoveBattle}
         />
+        {#if battleCount > previewLimit}
+          <div class="w-full px-4 pt-2">
+            <a
+              href={`${AppConfig.PathPrefix}/${currentPageUrl}/games`}
+              data-testid="team-view-all-games"
+              class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600 font-semibold"
+            >
+              {$LL.viewAllPokerSessions()}
+            </a>
+          </div>
+        {/if}
       </div>
     </div>
 
@@ -620,7 +633,7 @@
     {/if}
   {/if}
 
-  {#if FeatureRetro}
+  {#if visible('retro')}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
         <div class="flex-1">
@@ -645,6 +658,17 @@
           toggleRemove={toggleRemoveRetro}
           showOwner={false}
         />
+        {#if retroCount > previewLimit}
+          <div class="w-full px-4 pt-2">
+            <a
+              href={`${AppConfig.PathPrefix}/${currentPageUrl}/retros`}
+              data-testid="team-view-all-retros"
+              class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600 font-semibold"
+            >
+              {$LL.viewAllRetros()}
+            </a>
+          </div>
+        {/if}
       </div>
 
       {#if retroTrends}
@@ -655,7 +679,7 @@
       {/if}
 
       <div class="w-full pt-4 px-4">
-        <RetroFollowThrough {xfetch} {notifications} {teamPrefix} workItems={AppConfig.FeatureProject} />
+        <RetroFollowThrough {xfetch} {notifications} {teamPrefix} workItems={AppConfig.FeatureProject && visible('projects')} />
       </div>
     </div>
 
@@ -666,7 +690,7 @@
     {/if}
   {/if}
 
-  {#if FeatureStoryboard}
+  {#if visible('storyboard')}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
         <div class="flex-1">
@@ -691,6 +715,17 @@
           toggleRemove={toggleRemoveStoryboard}
           showOwner={false}
         />
+        {#if storyboardCount > previewLimit}
+          <div class="w-full px-4 pt-2">
+            <a
+              href={`${AppConfig.PathPrefix}/${currentPageUrl}/storyboards`}
+              data-testid="team-view-all-storyboards"
+              class="text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600 font-semibold"
+            >
+              {$LL.viewAllStoryboards()}
+            </a>
+          </div>
+        {/if}
       </div>
     </div>
 

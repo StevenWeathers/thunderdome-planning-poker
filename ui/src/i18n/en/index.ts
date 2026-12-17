@@ -4740,6 +4740,43 @@ const en: BaseTranslation = {
   ssoConfigured: 'Configured SSO',
   ssoActive: 'Active SSO',
   ssoRequired: 'Required SSO',
+  adminStatsGroupProjectActivity: 'Project Activity',
+  adminStatsGroupWorkItemTypes: 'Work Items by Type',
+  adminStatsGroupAttachments: 'Attachments',
+  adminStatsGroupKnowledge: 'Knowledge',
+  adminStatsGroupPlanning: 'Planning',
+  adminStatsGroupFeedbackIncidents: 'Feedback & Incidents',
+  adminStatsGroupIntegrations: 'Integrations',
+  adminStatsGroupLast30Days: 'Last 30 Days',
+  adminStatWorkItems: 'Work Items',
+  adminStatCustomTypes: 'Custom Types',
+  adminStatCustomTypeWorkItems: 'Work Items with Custom Types',
+  adminStatSprints: 'Sprints',
+  adminStatReleases: 'Releases',
+  adminStatCustomFields: 'Custom Fields',
+  adminStatSavedViews: 'Saved Views',
+  adminStatProjectTemplates: 'Project Templates',
+  adminStatWorkItemTemplates: 'Work Item Templates',
+  adminStatFormSubmissions: 'Form Submissions',
+  adminStatAttachments: 'Attachments',
+  adminStatStorageUsed: 'Storage Used',
+  adminStatWikiSpaces: 'Wiki Spaces',
+  adminStatWikiPages: 'Wiki Pages',
+  adminStatRoadmaps: 'Roadmaps',
+  adminStatServices: 'Services',
+  adminStatInitiatives: 'Initiatives',
+  adminStatObjectives: 'Objectives',
+  adminStatWorkingAgreements: 'Working Agreements',
+  adminStatAvailabilityEntries: 'Availability Entries',
+  adminStatFeedbackPosts: 'Feedback Posts',
+  adminStatIncidents: 'Incidents',
+  adminStatProjectWebhooks: 'Project Webhooks',
+  adminStatCodeWebhooks: 'Code Webhooks',
+  adminStatIntegrationConnections: 'Integration Connections',
+  adminStatNewUsers: 'New Registered Users',
+  adminStatNewProjects: 'New Projects',
+  adminStatNewWorkItems: 'New Work Items',
+  adminStatNewWikiPages: 'New Wiki Pages',
   parkingLot: 'Parking Lot',
   parkingLotIntro: 'Topics to take offline after the standup. They stay here until they are resolved or dropped.',
   parkingLotEmpty: 'Nothing is parked.',
@@ -5586,6 +5623,115 @@ const en: BaseTranslation = {
   initiativePlanInvalidPeriod: 'The end can’t be before the start.',
   initiativePlanMove: 'Move to',
   initiativePlanDragHint: 'Drag an initiative to a team’s column, or use its menu.',
+  scopeFeaturesTitle: 'Visible Features',
+  scopeFeaturesDescription:
+    'Choose which features show in navigation and on pages. Hiding a feature keeps its data, and it comes back when you show it again. A feature hidden by a parent can only be shown there.',
+  scopeFeaturesPoker: 'Poker Planning',
+  scopeFeaturesHiddenByParent: 'Hidden by a parent',
+  scopeFeaturesGetError: 'Error getting visible features',
+  scopeFeaturesSaveSuccess: 'Visible features saved',
+  scopeFeaturesSaveError: 'Error saving visible features',
+  scopeFeatureHiddenTitle: 'This feature is hidden',
+  scopeFeatureHiddenDescription: 'An admin has hidden it here. Its data is kept and returns when it is shown again.',
+  teamsLandingNav: 'For Teams',
+  teamsLandingTitle: 'Thunderdome for Teams and Organizations',
+  teamsLandingHeroTitle: 'One Arena for Every Team in Your Organization',
+  teamsLandingHeroPrimary: 'Create Your Team',
+  teamsLandingHeroPrimaryUser: 'Go to Your Teams',
+  teamsLandingHeroSecondary: 'See What Teams Get',
+  teamsLandingHighlightFree: 'Free to start',
+  teamsLandingHighlightOpen: 'Open source',
+  teamsLandingHighlightScale: 'From one team to many',
+  teamsLandingPlans: 'Teams and organizations get even more with a paid plan.',
+  teamsLandingPricing: 'See pricing',
+  teamsLandingCtaTitle: 'Ready to Bring Your Teams Together?',
+  teamsLandingCtaDescription:
+    'Create a free account, start a team and invite the people you work with. Add an organization when you need departments and shared defaults.',
+  teamsLandingCtaPrimary: 'Get Started Free',
+  teamsLandingCtaSecondary: 'Sign In',
+  teamsLandingPromo: 'Working with more than one team?',
+  teamsLandingPromoLink: 'See Thunderdome for teams and organizations',
+  teamsLandingHeroSubtitle:
+    'Go beyond the ceremonies with goals, services, people and the way you work together, from a single team to an organization with departments.',
+  teamsLandingGoalsTitle: 'Set Goals the Whole Team Can Follow',
+  teamsLandingGoalsDescription:
+    'Write down what the team is aiming for this quarter, and see how close it is without asking.',
+  teamsLandingGoalsFeature1:
+    '<strong>Objectives and key results:</strong> Measure each goal by numbers that start, move and finish, updated by hand or from the work itself',
+  teamsLandingGoalsFeature2:
+    '<strong>Check-ins with a history:</strong> Say whether a goal is on track, at risk or off track, and keep every update',
+  teamsLandingGoalsFeature3:
+    '<strong>From team to organization:</strong> Teams, departments and the organization each keep their own objectives, and an objective can roll up to another',
+  teamsLandingGoalsAlt: 'An objective with its key results and a check-in history',
+  teamsLandingInitiativesTitle: 'Plan the Big Bets Across Teams',
+  teamsLandingInitiativesDescription: 'Group the work behind a goal, and see how far along it is and who it falls to.',
+  teamsLandingInitiativesFeature1:
+    '<strong>Progress from the work:</strong> An initiative counts the epics and work items it groups, so nobody types its progress in',
+  teamsLandingInitiativesFeature2:
+    '<strong>A planning board by team:</strong> Place each initiative in the column of the team that carries it, or see them all on a roadmap',
+  teamsLandingInitiativesFeature3:
+    '<strong>Owner, status and dates:</strong> Mark initiatives planned, on track, at risk, off track or done, and filter by period, owner or status',
+  teamsLandingInitiativesAlt: 'A list of initiatives with their progress and status',
+  teamsLandingServicesTitle: 'Know What You Run and Who Owns It',
+  teamsLandingServicesDescription:
+    'Keep a catalog of your services, so nobody has to ask in chat who looks after something.',
+  teamsLandingServicesFeature1:
+    '<strong>An owner for every service:</strong> Record the team and the tier, and whether it is experimental, in production or deprecated',
+  teamsLandingServicesFeature2:
+    '<strong>Links where people need them:</strong> Point to the repository, the dashboard, the on-call schedule and the documentation',
+  teamsLandingServicesFeature3:
+    '<strong>See the dependencies:</strong> Note what each service depends on, and find services by name, label, team or tier',
+  teamsLandingServicesAlt: 'A catalog of services with their lifecycle, tier and owning team',
+  teamsLandingDirectoryTitle: 'Find the Right Person Fast',
+  teamsLandingDirectoryDescription: 'Help people across teams find who knows something, and when they are around.',
+  teamsLandingDirectoryFeature1:
+    '<strong>Search by name, role or skill:</strong> Ask who knows about Go or payments and see the people, with the teams they are on',
+  teamsLandingDirectoryFeature2:
+    '<strong>Ask me about:</strong> Everyone adds the topics people can come to them with, and their time zone',
+  teamsLandingDirectoryFeature3:
+    '<strong>You choose what to show:</strong> Each person decides whether their role, skills, time zone and ask me about line are visible',
+  teamsLandingDirectoryAlt: 'A directory of teammates with their skills, topics and time zones',
+  teamsLandingAgreementTitle: 'Agree How You Work Together',
+  teamsLandingAgreementDescription:
+    'Write down the team’s working agreement, and make sure everyone has read the latest version.',
+  teamsLandingAgreementFeature1:
+    '<strong>Written by the team:</strong> Everyone can propose a change, sorted into meetings, communication, work, quality and decisions',
+  teamsLandingAgreementFeature2:
+    '<strong>Acknowledged by everyone:</strong> Each new version asks the team to acknowledge it, and shows who has not yet',
+  teamsLandingAgreementFeature3:
+    '<strong>Reviewed on a schedule:</strong> Set a review every few months, and keep every earlier version',
+  teamsLandingAgreementAlt: 'A working agreement with the people who have acknowledged it',
+  teamsLandingOnboardingTitle: 'Welcome New Teammates the Same Way Every Time',
+  teamsLandingOnboardingDescription:
+    'Turn what a new person needs to read and set up into a checklist that starts itself.',
+  teamsLandingOnboardingFeature1:
+    '<strong>Checklist templates:</strong> Write the steps once for an organization, department or team, each with a due date after the start',
+  teamsLandingOnboardingFeature2:
+    '<strong>A buddy and a progress bar:</strong> The new member, their buddy and the team admins follow which steps are done',
+  teamsLandingOnboardingFeature3:
+    '<strong>Starts by itself:</strong> Begin a checklist automatically when someone joins a team',
+  teamsLandingOnboardingAlt: 'An onboarding checklist in progress for a new teammate',
+  teamsLandingAvailabilityTitle: 'Plan With the Capacity You Really Have',
+  teamsLandingAvailabilityDescription:
+    'Let working days, focus time, time off and holidays shape what a sprint can hold.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>Working days and focus:</strong> Set the days each person works, and the share of that time that goes to planned work',
+  teamsLandingAvailabilityFeature2:
+    '<strong>Time off and holidays:</strong> Share the dates but never the reasons, and add the holidays that apply',
+  teamsLandingAvailabilityFeature3:
+    '<strong>Capacity in every sprint:</strong> Sprint planning in Projects uses it to show what fits',
+  teamsLandingAvailabilityAlt: 'Working days and focus percentage for each person on a team',
+  teamsLandingPlansBadge: 'Team and Organization plans',
+  teamsLandingParkingLotTitle: 'Keep the Stand-up Short',
+  teamsLandingParkingLotDescription:
+    'Park the topics that need a longer talk, so the stand-up stays quick and nothing gets lost.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Park it, do not drop it:</strong> Add a topic from a check-in or on its own, with a severity and an owner',
+  teamsLandingParkingLotFeature2:
+    '<strong>It stays until it is settled:</strong> Parked topics wait here until someone resolves or drops them, with a note on what was decided',
+  teamsLandingParkingLotFeature3:
+    '<strong>See how long it has waited:</strong> Every topic shows its owner and the days it has been parked, and can be linked to a work item',
+  teamsLandingParkingLotAlt: 'A parking lot of topics with severity, owner and days parked',
 };
 
 export default en;

@@ -125,17 +125,72 @@
     organizationHealthCheckTemplateCount: 0,
     teamHealthCheckTemplateCount: 0,
     projectCount: 0,
+    registeredUserLast30DaysCount: 0,
+    projectLast30DaysCount: 0,
+    workItemCount: 0,
+    workItemLast30DaysCount: 0,
+    workItemCountsByType: {} as Record<string, number>,
+    customItemTypeCount: 0,
+    customTypeWorkItemCount: 0,
+    sprintCount: 0,
+    releaseCount: 0,
+    customFieldCount: 0,
+    savedViewCount: 0,
+    projectTemplateCount: 0,
+    workItemTemplateCount: 0,
+    formSubmissionCount: 0,
+    attachmentCount: 0,
+    attachmentStorageBytes: 0,
+    wikiSpaceCount: 0,
+    wikiPageCount: 0,
+    wikiPageLast30DaysCount: 0,
+    roadmapCount: 0,
+    serviceCount: 0,
+    initiativeCount: 0,
+    objectiveCount: 0,
+    workingAgreementCount: 0,
+    availabilityEntryCount: 0,
+    feedbackPostCount: 0,
+    incidentCount: 0,
+    projectWebhookCount: 0,
+    codeWebhookCount: 0,
+    integrationConnectionCount: 0,
+    integrationConnectionsByProvider: {} as Record<string, number>,
     openSupportTicketCount: 0,
   });
 
   let isLoading = $state(false);
+
+  const integrationLabels: Record<string, string> = {
+    jira_cloud: 'Jira Cloud',
+    jira_data_center: 'Jira Data Center',
+    linear: 'Linear',
+    gitlab: 'GitLab',
+    forgejo: 'Forgejo',
+  };
+
+  function formatBytes(bytes: number): string {
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let value = bytes;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit++;
+    }
+    return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`;
+  }
 
   function getAppStats() {
     isLoading = true;
     xfetch('/api/admin/stats')
       .then(res => res.json())
       .then(function (result) {
-        appStats = result.data;
+        appStats = {
+          ...appStats,
+          ...result.data,
+          workItemCountsByType: result.data.workItemCountsByType ?? {},
+          integrationConnectionsByProvider: result.data.integrationConnectionsByProvider ?? {},
+        };
       })
       .catch(function () {
         notifications.danger($LL.applicationStatsError());
@@ -507,6 +562,147 @@
       ],
     },
     {
+      title: $LL.adminStatsGroupProjectActivity(),
+      active: FeatureProject,
+      gradient: 'from-sky-500 to-sky-600',
+      iconBg: 'bg-gradient-to-r from-sky-500 to-sky-600',
+      stats: [
+        { name: 'adminStatWorkItems', count: appStats.workItemCount, icon: SquareCheckBig, active: FeatureProject },
+        { name: 'adminStatSprints', count: appStats.sprintCount, icon: Zap, active: FeatureProject },
+        { name: 'adminStatReleases', count: appStats.releaseCount, icon: Package, active: FeatureProject },
+        { name: 'adminStatCustomFields', count: appStats.customFieldCount, icon: Tag, active: FeatureProject },
+        { name: 'adminStatSavedViews', count: appStats.savedViewCount, icon: Layers, active: FeatureProject },
+        { name: 'adminStatProjectTemplates', count: appStats.projectTemplateCount, icon: FileText, active: FeatureProject },
+        {
+          name: 'adminStatWorkItemTemplates',
+          count: appStats.workItemTemplateCount,
+          icon: FileText,
+          active: FeatureProject,
+        },
+        { name: 'adminStatFormSubmissions', count: appStats.formSubmissionCount, icon: FileText, active: FeatureProject },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupWorkItemTypes(),
+      active: FeatureProject,
+      gradient: 'from-sky-500 to-sky-600',
+      iconBg: 'bg-gradient-to-r from-sky-500 to-sky-600',
+      stats: [
+        ...Object.entries(appStats.workItemCountsByType).map(([key, count]) => ({
+          label: key,
+          count,
+          icon: SquareCheckBig,
+          active: true,
+        })),
+        { name: 'adminStatCustomTypes', count: appStats.customItemTypeCount, icon: Tag, active: true },
+        {
+          name: 'adminStatCustomTypeWorkItems',
+          count: appStats.customTypeWorkItemCount,
+          icon: SquareCheckBig,
+          active: true,
+        },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupAttachments(),
+      active: FeatureProject,
+      gradient: 'from-cyan-500 to-cyan-600',
+      iconBg: 'bg-gradient-to-r from-cyan-500 to-cyan-600',
+      stats: [
+        { name: 'adminStatAttachments', count: appStats.attachmentCount, icon: Package, active: FeatureProject },
+        {
+          name: 'adminStatStorageUsed',
+          count: appStats.attachmentStorageBytes,
+          display: formatBytes(appStats.attachmentStorageBytes),
+          icon: Package,
+          active: FeatureProject,
+        },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupKnowledge(),
+      active: FeatureProject,
+      gradient: 'from-emerald-500 to-emerald-600',
+      iconBg: 'bg-gradient-to-r from-emerald-500 to-emerald-600',
+      stats: [
+        { name: 'adminStatWikiSpaces', count: appStats.wikiSpaceCount, icon: LibraryBig, active: FeatureProject },
+        { name: 'adminStatWikiPages', count: appStats.wikiPageCount, icon: FileText, active: FeatureProject },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupPlanning(),
+      active: FeatureProject,
+      gradient: 'from-violet-500 to-violet-600',
+      iconBg: 'bg-gradient-to-r from-violet-500 to-violet-600',
+      stats: [
+        { name: 'adminStatRoadmaps', count: appStats.roadmapCount, icon: MapPinCheckInside, active: FeatureProject },
+        { name: 'adminStatServices', count: appStats.serviceCount, icon: Network, active: FeatureProject },
+        { name: 'adminStatInitiatives', count: appStats.initiativeCount, icon: Zap, active: FeatureProject },
+        { name: 'adminStatObjectives', count: appStats.objectiveCount, icon: ChartNoAxesColumn, active: FeatureProject },
+        {
+          name: 'adminStatWorkingAgreements',
+          count: appStats.workingAgreementCount,
+          icon: Users,
+          active: FeatureProject,
+        },
+        {
+          name: 'adminStatAvailabilityEntries',
+          count: appStats.availabilityEntryCount,
+          icon: User,
+          active: FeatureProject,
+        },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupFeedbackIncidents(),
+      active: FeatureProject,
+      gradient: 'from-red-500 to-red-600',
+      iconBg: 'bg-gradient-to-r from-red-500 to-red-600',
+      stats: [
+        { name: 'adminStatFeedbackPosts', count: appStats.feedbackPostCount, icon: MessagesSquare, active: FeatureProject },
+        { name: 'adminStatIncidents', count: appStats.incidentCount, icon: Activity, active: FeatureProject },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupIntegrations(),
+      active: true,
+      gradient: 'from-slate-500 to-slate-600',
+      iconBg: 'bg-gradient-to-r from-slate-500 to-slate-600',
+      stats: [
+        {
+          name: 'adminStatIntegrationConnections',
+          count: appStats.integrationConnectionCount,
+          icon: KeyRound,
+          active: true,
+        },
+        ...Object.entries(appStats.integrationConnectionsByProvider).map(([provider, count]) => ({
+          label: integrationLabels[provider] ?? provider,
+          count,
+          icon: KeyRound,
+          active: true,
+        })),
+        { name: 'adminStatProjectWebhooks', count: appStats.projectWebhookCount, icon: Zap, active: FeatureProject },
+        { name: 'adminStatCodeWebhooks', count: appStats.codeWebhookCount, icon: Zap, active: FeatureProject },
+      ],
+    },
+    {
+      title: $LL.adminStatsGroupLast30Days(),
+      active: true,
+      gradient: 'from-indigo-500 to-indigo-600',
+      iconBg: 'bg-gradient-to-r from-indigo-500 to-indigo-600',
+      stats: [
+        { name: 'adminStatNewUsers', count: appStats.registeredUserLast30DaysCount, icon: CircleUser, active: true },
+        { name: 'adminStatNewProjects', count: appStats.projectLast30DaysCount, icon: Package, active: FeatureProject },
+        {
+          name: 'adminStatNewWorkItems',
+          count: appStats.workItemLast30DaysCount,
+          icon: SquareCheckBig,
+          active: FeatureProject,
+        },
+        { name: 'adminStatNewWikiPages', count: appStats.wikiPageLast30DaysCount, icon: FileText, active: FeatureProject },
+      ],
+    },
+    {
       title: $LL.estimationScales(),
       active: FeaturePoker,
       gradient: 'from-yellow-500 to-yellow-600',
@@ -737,12 +933,12 @@
                     </div>
                     <div class="flex-1 min-w-0">
                       <p class="text-xs font-medium text-gray-900 dark:text-gray-100 break-words">
-                        {($LL as any)[stat.name]()}
+                        {stat.label ?? ($LL as any)[stat.name]()}
                       </p>
                       <p
                         class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-200"
                       >
-                        {stat.count.toLocaleString()}
+                        {stat.display ?? stat.count.toLocaleString()}
                       </p>
                     </div>
                   </div>

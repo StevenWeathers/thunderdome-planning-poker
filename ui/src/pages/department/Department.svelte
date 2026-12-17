@@ -10,6 +10,7 @@
   import EntityTile from '../../components/global/EntityTile.svelte';
   import { logoSrc } from '../../components/global/entityColor';
   import { AppConfig, appRoutes } from '../../config';
+  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import { validateUserIsRegistered } from '../../validationUtils';
   import RowCol from '../../components/table/RowCol.svelte';
   import TableRow from '../../components/table/TableRow.svelte';
@@ -33,6 +34,7 @@
   }
 
   let { xfetch, router, notifications, organizationId, departmentId }: Props = $props();
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId }));
 
   const teamsPageLimit = 1000;
   const usersPageLimit = 1000;
@@ -221,6 +223,7 @@
         {organization.name}
       </a>
     </div>
+    {#if visible('directory')}
     <a
       class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
       href="{appRoutes.organization}/{organizationId}/department/{departmentId}/directory"
@@ -228,7 +231,8 @@
     >
       {$LL.directory()}
     </a>
-    {#if AppConfig.FeatureWiki}
+    {/if}
+    {#if visible('wiki')}
       <a
         class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/wiki"
@@ -244,7 +248,7 @@
     >
       {$LL.onboarding()}
     </a>
-    {#if AppConfig.FeatureProject}
+    {#if visible('projects')}
       <a
         class="text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/projects"
@@ -252,6 +256,8 @@
       >
         {$LL.projects()}
       </a>
+    {/if}
+    {#if visible('roadmaps')}
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/roadmaps"
@@ -259,6 +265,8 @@
       >
         {$LL.roadmaps()}
       </a>
+    {/if}
+    {#if visible('services')}
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/services"
@@ -266,6 +274,8 @@
       >
         {$LL.services()}
       </a>
+    {/if}
+    {#if visible('initiatives')}
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/initiatives"
@@ -273,6 +283,8 @@
       >
         {$LL.initiatives()}
       </a>
+    {/if}
+    {#if visible('objectives')}
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/objectives"
@@ -280,6 +292,8 @@
       >
         {$LL.objectives()}
       </a>
+    {/if}
+    {#if visible('availability')}
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/holidays"
@@ -287,6 +301,7 @@
       >
         {$LL.holidays()}
       </a>
+    {/if}
       <a
         class="ms-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
         href="{appRoutes.organization}/{organizationId}/department/{departmentId}/settings"
@@ -294,7 +309,6 @@
       >
         {$LL.settings()}
       </a>
-    {/if}
   </div>
 
   <div class="w-full mb-6 lg:mb-8">
