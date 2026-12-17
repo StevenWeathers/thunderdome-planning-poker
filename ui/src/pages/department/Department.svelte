@@ -12,6 +12,7 @@
   import { AppConfig, appRoutes } from '../../config';
   import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import { validateUserIsRegistered } from '../../validationUtils';
+  import { loadOrgStructure, orgStructureEnabled } from '../../components/organization/orgStructure.svelte';
   import RowCol from '../../components/table/RowCol.svelte';
   import TableRow from '../../components/table/TableRow.svelte';
   import HeadCol from '../../components/table/HeadCol.svelte';
@@ -196,6 +197,7 @@
       return;
     }
 
+    loadOrgStructure(`/api/organizations/${organizationId}`, xfetch);
     getDepartment();
   });
 
@@ -231,6 +233,15 @@
     >
       {$LL.directory()}
     </a>
+    {/if}
+    {#if orgStructureEnabled(`/api/organizations/${organizationId}`)}
+      <a
+        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/roles"
+        data-testid="department-roles-link"
+      >
+        {$LL.orgRoles()}
+      </a>
     {/if}
     {#if visible('wiki')}
       <a

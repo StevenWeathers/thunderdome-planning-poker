@@ -5880,6 +5880,22 @@ const fa: Translation = {
   orgSuggestionsAccept: 'پذیرفتن',
   orgSuggestionsGivesRole: 'با پذیرفتن، این نقش نیز به او داده می‌شود.',
   orgImportConfirm: 'درون‌ریزی',
+  orgDepartmentRolesHelp: 'نقش‌های سازمان اینجا هم اعمال می‌شوند. نقش‌هایی اضافه کنید که فقط این دپارتمان استفاده می‌کند.',
+  orgDepartmentMemberRoles: 'نقش‌های اعضا',
+  orgDepartmentAssignRoles: 'تخصیص نقش',
+  orgDepartmentReportingHelp: 'خطوط گزارش‌دهی زیر نقش‌های خود این دپارتمان.',
+  orgRoleReviewsLocked: 'فقط مدیران سازمان می‌توانند مجوز ارزیابی بدهند.',
+  orgRoleUsedByDepartment: 'یک دپارتمان از قبل نقشی با این نام دارد.',
+  orgRoleMergeSummary:
+    'دپارتمان‌های دارای این نقش: {departments:string}. اعضایی که نقش سازمانی می‌گیرند: {members:number}.',
+  orgRoleMergeGains: 'این افراد دسترسی بیشتری به ارزیابی‌ها پیدا می‌کنند:',
+  orgRoleMergeNoGains: 'کسی دسترسی بیشتری به ارزیابی‌ها پیدا نمی‌کند.',
+  orgRoleMerge: 'ادغام',
+  orgRoleMergeKind: 'نقش‌های دپارتمان ادغام نمی‌شوند: خطوطی زیر نقشی از نوع دیگر هستند.',
+  orgReportingPrimaryOutside:
+    'سرپرست اصلی او خارج از این دپارتمان تعیین شده است و فقط مدیر سازمان می‌تواند آن را تغییر دهد.',
+  orgImportNotInDepartment: 'در دپارتمان آن نقش نیست',
+  orgImportAmbiguousRole: 'چند دپارتمان نقشی با این نام دارند',
 };
 
 export default fa;

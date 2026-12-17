@@ -18,6 +18,87 @@ type importRole struct {
 	id, name, kind string
 }
 
+type importRoleOption struct {
+	importRole
+	departmentID string
+}
+
+// importRoleBook finds the role a file means by a name, which departments may share
+type importRoleBook struct {
+	roles map[string][]importRoleOption
+	// departments are those each member is in
+	departments map[string]map[string]bool
+}
+
+// options gets the organization role of that name, or else those of the person's departments, and why there are none
+func (b *importRoleBook) options(name string, userID string) ([]importRole, string) {
+	found := b.roles[strings.ToLower(name)]
+	if len(found) == 0 {
+		return nil, thunderdome.ImportUnknownRole
+	}
+	var mine []importRole
+	for _, o := range found {
+		if o.departmentID == "" || b.departments[userID][o.departmentID] {
+			mine = append(mine, o.importRole)
+		}
+	}
+	if len(mine) == 0 {
+		return nil, thunderdome.ImportNotInDepartment
+	}
+
+	return mine, ""
+}
+
+// includes is whether the person is in the department of the role
+func (b *importRoleBook) includes(name string, roleID string, userID string) bool {
+	return slices.ContainsFunc(b.roles[strings.ToLower(name)], func(o importRoleOption) bool {
+		return o.id == roleID && (o.departmentID == "" || b.departments[userID][o.departmentID])
+	})
+}
+
+func importRoleLookup(ctx context.Context, tx *sql.Tx, organizationID string) (*importRoleBook, error) {
+	book := &importRoleBook{roles: map[string][]importRoleOption{}, departments: map[string]map[string]bool{}}
+	rows, err := tx.QueryContext(ctx,
+		`SELECT lower(name), id::text, name, kind, COALESCE(department_id::text, '') FROM thunderdome.organization_role
+		WHERE organization_id = $1 ORDER BY id;`, organizationID)
+	if err != nil {
+		return nil, fmt.Errorf("organization import roles query error: %v", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var key string
+		var o importRoleOption
+		if err := rows.Scan(&key, &o.id, &o.name, &o.kind, &o.departmentID); err != nil {
+			return nil, fmt.Errorf("organization import roles scan error: %v", err)
+		}
+		book.roles[key] = append(book.roles[key], o)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("organization import roles rows error: %v", err)
+	}
+
+	members, err := tx.QueryContext(ctx,
+		`SELECT du.user_id::text, du.department_id::text FROM thunderdome.department_user du
+		JOIN thunderdome.organization_department d ON d.id = du.department_id
+		WHERE d.organization_id = $1;`, organizationID)
+	if err != nil {
+		return nil, fmt.Errorf("organization import departments query error: %v", err)
+	}
+	defer members.Close()
+	for members.Next() {
+		var userID, departmentID string
+		if err := members.Scan(&userID, &departmentID); err != nil {
+			return nil, fmt.Errorf("organization import departments scan error: %v", err)
+		}
+		if book.departments[userID] == nil {
+			book.departments[userID] = map[string]bool{}
+		}
+		book.departments[userID][departmentID] = true
+	}
+
+	return book, members.Err()
+}
+
 // OrganizationReportingImport adds the roles and reporting links of the rows, all of them or none. Nothing is
 // removed. A preview makes the same changes and takes them back, so what it reports is what saving would do.
 func (d *OrganizationService) OrganizationReportingImport(ctx context.Context, actorID string, organizationID string, rows []thunderdome.OrganizationReportingRow, preview bool) (*thunderdome.OrganizationImportResult, error) {
@@ -35,9 +116,7 @@ func (d *OrganizationService) OrganizationReportingImport(ctx context.Context, a
 		if err != nil {
 			return err
 		}
-		roles, err := importLookup(ctx, tx,
-			`SELECT lower(name), id::text, name, kind FROM thunderdome.organization_role
-			WHERE organization_id = $1;`, organizationID)
+		roles, err := importRoleLookup(ctx, tx, organizationID)
 		if err != nil {
 			return err
 		}
@@ -91,7 +170,7 @@ func importLookup(ctx context.Context, tx *sql.Tx, query string, organizationID 
 
 // importRoles gives members the roles listed for them, the first becoming their primary one
 func importRoles(ctx context.Context, tx *sql.Tx, actorID string, organizationID string, rows []thunderdome.OrganizationReportingRow,
-	members map[string]importRole, roles map[string]importRole, result *thunderdome.OrganizationImportResult,
+	members map[string]importRole, roles *importRoleBook, result *thunderdome.OrganizationImportResult,
 	fail func(int, string, string)) error {
 	changed := map[string]bool{}
 	primarySet := map[string]bool{}
@@ -102,11 +181,15 @@ func importRoles(ctx context.Context, tx *sql.Tx, actorID string, organizationID
 			continue
 		}
 		for i, name := range row.Roles {
-			role, ok := roles[strings.ToLower(name)]
-			if !ok {
-				fail(row.Row, thunderdome.ImportUnknownRole, name)
+			options, code := roles.options(name, member.id)
+			if len(options) > 1 {
+				code = thunderdome.ImportAmbiguousRole
+			}
+			if code != "" {
+				fail(row.Row, code, name)
 				continue
 			}
+			role := options[0]
 			added, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.organization_user_role (organization_id, user_id, role_id)
 				VALUES ($1, $2, $3) ON CONFLICT DO NOTHING;`,
@@ -164,7 +247,7 @@ func importRoles(ctx context.Context, tx *sql.Tx, actorID string, organizationID
 
 // importLinks links members to their leads and gives the people on the ends of what changed
 func importLinks(ctx context.Context, tx *sql.Tx, actorID string, organizationID string, rows []thunderdome.OrganizationReportingRow,
-	members map[string]importRole, roles map[string]importRole, result *thunderdome.OrganizationImportResult,
+	members map[string]importRole, roles *importRoleBook, result *thunderdome.OrganizationImportResult,
 	fail func(int, string, string)) ([]string, error) {
 	affected := []string{}
 	primaryRows := map[string]bool{}
@@ -190,9 +273,26 @@ func importLinks(ctx context.Context, tx *sql.Tx, actorID string, organizationID
 			fail(row.Row, thunderdome.ImportSelf, row.Email)
 			continue
 		}
-		role, ok := roles[strings.ToLower(row.LeadRole)]
-		if !ok {
-			fail(row.Row, thunderdome.ImportUnknownRole, row.LeadRole)
+		options, code := roles.options(row.LeadRole, lead.id)
+		if len(options) > 1 {
+			// of roles sharing a name, the one the lead holds is meant
+			held, err := heldRoles(ctx, tx, organizationID, lead.id, options)
+			if err != nil {
+				return nil, err
+			}
+			if len(held) > 1 {
+				code = thunderdome.ImportAmbiguousRole
+			} else if len(held) == 1 {
+				options = held
+			}
+		}
+		if code != "" {
+			fail(row.Row, code, row.LeadRole)
+			continue
+		}
+		role := options[0]
+		if !roles.includes(role.name, role.id, member.id) {
+			fail(row.Row, thunderdome.ImportNotInDepartment, row.Email)
 			continue
 		}
 
@@ -276,6 +376,26 @@ func importLinks(ctx context.Context, tx *sql.Tx, actorID string, organizationID
 	}
 
 	return affected, nil
+}
+
+// heldRoles gets those of the roles the person holds
+func heldRoles(ctx context.Context, tx *sql.Tx, organizationID string, userID string, options []importRole) ([]importRole, error) {
+	var held []importRole
+	for _, o := range options {
+		var holds bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user_role
+			WHERE organization_id = $1 AND user_id = $2 AND role_id = $3);`,
+			organizationID, userID, o.id,
+		).Scan(&holds); err != nil {
+			return nil, fmt.Errorf("organization import held role query error: %v", err)
+		}
+		if holds {
+			held = append(held, o)
+		}
+	}
+
+	return held, nil
 }
 
 // OrganizationReportingExport gets every member with an email, one row for each of their leads, as an import reads it

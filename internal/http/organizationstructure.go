@@ -48,10 +48,12 @@ func (s *Service) orgStructureEnabled(h http.HandlerFunc) http.HandlerFunc {
 func (s *Service) organizationReportingFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrOrganizationReportingSelf),
-		errors.Is(err, thunderdome.ErrOrganizationLeadWithoutRole):
+		errors.Is(err, thunderdome.ErrOrganizationLeadWithoutRole),
+		errors.Is(err, thunderdome.ErrOrganizationNotInDepartment):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrOrganizationReportingLoop),
-		errors.Is(err, thunderdome.ErrOrganizationReportingExists):
+		errors.Is(err, thunderdome.ErrOrganizationReportingExists),
+		errors.Is(err, thunderdome.ErrOrganizationPrimaryOutsideDepartment):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrOrganizationReportingNotFound),
 		errors.Is(err, thunderdome.ErrOrganizationMemberNotFound):
@@ -192,7 +194,7 @@ func (s *Service) handleOrganizationReportingAdd() http.HandlerFunc {
 			return
 		}
 		err := s.OrganizationRoleDataSvc.OrganizationReportingAdd(r.Context(), requestActorID(r), ids[0],
-			request.UserIDs, request.LeadID, request.RoleID, request.Primary)
+			request.UserIDs, request.LeadID, request.RoleID, request.Primary, departmentScope(r)...)
 		if err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingAdd", err)
 			return
@@ -221,7 +223,7 @@ func (s *Service) handleOrganizationReportingPrimary() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if err := s.OrganizationRoleDataSvc.OrganizationReportingSetPrimary(r.Context(), requestActorID(r), ids[0], ids[1]); err != nil {
+		if err := s.OrganizationRoleDataSvc.OrganizationReportingSetPrimary(r.Context(), requestActorID(r), ids[0], ids[1], departmentScope(r)...); err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingPrimary", err)
 			return
 		}
@@ -249,7 +251,7 @@ func (s *Service) handleOrganizationReportingEnd() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if err := s.OrganizationRoleDataSvc.OrganizationReportingEnd(r.Context(), requestActorID(r), ids[0], ids[1]); err != nil {
+		if err := s.OrganizationRoleDataSvc.OrganizationReportingEnd(r.Context(), requestActorID(r), ids[0], ids[1], departmentScope(r)...); err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingEnd", err)
 			return
 		}

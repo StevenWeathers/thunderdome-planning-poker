@@ -22,15 +22,34 @@
     notifications: NotificationService;
     apiPrefix: string;
     canManage?: boolean;
+    /** shows a department's roles, whose admins change only its own */
+    departmentId?: string;
+    isOrgAdmin?: boolean;
+    handleChanged?: () => void;
   }
 
-  let { xfetch, notifications, apiPrefix, canManage = false }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    apiPrefix,
+    canManage = false,
+    departmentId = '',
+    isOrgAdmin = false,
+    handleChanged = () => {},
+  }: Props = $props();
 
   let roles = $state<OrganizationRole[]>([]);
   let showForm = $state(false);
   let editRole = $state<OrganizationRole | null>(null);
   let removeRole = $state<OrganizationRole | null>(null);
   let reordering = $state(false);
+
+  // organization roles can't be changed from a department, department roles can't be ordered
+  const editable = (role: OrganizationRole) => !departmentId || role.departmentId === departmentId;
+  const orderable = $derived(departmentId ? 0 : roles.filter(r => !r.departmentId).length);
+
+  // a department's own roles are what it works with, so they come first
+  const listed = $derived(departmentId ? [...roles].sort((a, b) => Number(!editable(a)) - Number(!editable(b))) : roles);
 
   const groups = $derived([...new Set(roles.map(r => r.group).filter(Boolean))]);
   const accessLabels = $derived({
@@ -63,6 +82,7 @@
   function handleSaved() {
     closeForm();
     getRoles();
+    handleChanged();
   }
 
   function handleRemove(replacementRoleId: string) {
@@ -73,6 +93,7 @@
         removeRole = null;
         notifications.success($LL.orgRoleDeleteSuccess());
         getRoles();
+        handleChanged();
       })
       .catch(() => {
         notifications.danger($LL.orgRoleDeleteError());
@@ -80,7 +101,7 @@
   }
 
   function move(index: number, by: number) {
-    const roleIds = roles.map(r => r.id);
+    const roleIds = roles.filter(r => !r.departmentId).map(r => r.id);
     [roleIds[index], roleIds[index + by]] = [roleIds[index + by], roleIds[index]];
     reordering = true;
 
@@ -108,7 +129,9 @@
       createButtonHandler={() => openForm(null)}
       createBtnTestId="org-role-add"
     />
-    <p class="px-4 pb-4 text-sm text-gray-500 dark:text-gray-400">{$LL.orgRolesHelp()}</p>
+    <p class="px-4 pb-4 text-sm text-gray-500 dark:text-gray-400">
+      {departmentId ? $LL.orgDepartmentRolesHelp() : $LL.orgRolesHelp()}
+    </p>
     <Table>
       {#snippet header()}
         <tr>
@@ -126,12 +149,20 @@
       {/snippet}
       {#snippet body({ class: className })}
         <tbody class={className}>
-          {#each roles as role, i (role.id)}
+          {#each listed as role, i (role.id)}
             <TableRow itemIndex={i}>
               <RowCol>
                 <div class="font-medium text-gray-900 dark:text-gray-200" data-testid="org-role-name">
                   {role.name}
                 </div>
+                {#if departmentId ? !role.departmentId : role.departmentId}
+                  <span
+                    class="rounded-full bg-gray-100 px-2 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                    data-testid="org-role-scope"
+                  >
+                    {departmentId ? $LL.organization() : role.departmentName}
+                  </span>
+                {/if}
               </RowCol>
               <RowCol>{role.group}</RowCol>
               <RowCol>{role.kind === 'support' ? $LL.orgRoleKindSupport() : $LL.orgRoleKindReporting()}</RowCol>
@@ -149,10 +180,12 @@
               <RowCol><span data-testid="org-role-members">{role.memberCount}</span></RowCol>
               {#if canManage}
                 <RowCol type="action">
+                  {#if editable(role)}
                   <CrudActions
                     editBtnClickHandler={() => openForm(role)}
                     deleteBtnClickHandler={() => (removeRole = role)}
                   >
+                    {#if i < orderable}
                     <button
                       type="button"
                       class="hover:text-blue-500 disabled:opacity-30"
@@ -166,12 +199,14 @@
                       type="button"
                       class="hover:text-blue-500 disabled:opacity-30"
                       onclick={() => move(i, 1)}
-                      disabled={reordering || i === roles.length - 1}
+                      disabled={reordering || i === orderable - 1}
                       aria-label="{$LL.orgRoleMoveDown()}: {role.name}"
                     >
                       <ArrowDown />
                     </button>
+                    {/if}
                   </CrudActions>
+                  {/if}
                 </RowCol>
               {/if}
             </TableRow>
@@ -183,6 +218,8 @@
 
   {#if showForm}
     <OrgRoleForm
+      reviewsLocked={departmentId !== '' && !isOrgAdmin}
+      canMerge={departmentId === ''}
       role={editRole}
       {groups}
       toggleClose={closeForm}
@@ -194,6 +231,8 @@
   {/if}
 
   {#if removeRole}
-    <OrgRoleDelete role={removeRole} {roles} toggleClose={() => (removeRole = null)} handleDelete={handleRemove} />
+    <OrgRoleDelete
+      role={removeRole}
+      roles={roles.filter(r => (r.departmentId ?? '') === (removeRole?.departmentId ?? ''))} toggleClose={() => (removeRole = null)} handleDelete={handleRemove} />
   {/if}
 </div>

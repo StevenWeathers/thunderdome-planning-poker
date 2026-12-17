@@ -23217,6 +23217,64 @@ type RootTranslation = {
 	 * I​m​p​o​r​t
 	 */
 	orgImportConfirm: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​r​o​l​e​s​ ​a​p​p​l​y​ ​h​e​r​e​ ​t​o​o​.​ ​A​d​d​ ​r​o​l​e​s​ ​o​n​l​y​ ​t​h​i​s​ ​d​e​p​a​r​t​m​e​n​t​ ​u​s​e​s​.
+	 */
+	orgDepartmentRolesHelp: string
+	/**
+	 * M​e​m​b​e​r​ ​R​o​l​e​s
+	 */
+	orgDepartmentMemberRoles: string
+	/**
+	 * A​s​s​i​g​n​ ​r​o​l​e​s
+	 */
+	orgDepartmentAssignRoles: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​u​n​d​e​r​ ​t​h​i​s​ ​d​e​p​a​r​t​m​e​n​t​’​s​ ​o​w​n​ ​r​o​l​e​s​.
+	 */
+	orgDepartmentReportingHelp: string
+	/**
+	 * O​n​l​y​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​c​a​n​ ​g​i​v​e​ ​r​e​v​i​e​w​ ​p​e​r​m​i​s​s​i​o​n​s​.
+	 */
+	orgRoleReviewsLocked: string
+	/**
+	 * A​ ​d​e​p​a​r​t​m​e​n​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​ ​r​o​l​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​.
+	 */
+	orgRoleUsedByDepartment: string
+	/**
+	 * D​e​p​a​r​t​m​e​n​t​s​ ​w​i​t​h​ ​t​h​i​s​ ​r​o​l​e​:​ ​{​d​e​p​a​r​t​m​e​n​t​s​}​.​ ​M​e​m​b​e​r​s​ ​w​h​o​ ​w​i​l​l​ ​g​e​t​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​r​o​l​e​:​ ​{​m​e​m​b​e​r​s​}​.
+	 * @param {string} departments
+	 * @param {number} members
+	 */
+	orgRoleMergeSummary: RequiredParams<'departments' | 'members'>
+	/**
+	 * T​h​e​s​e​ ​p​e​o​p​l​e​ ​w​o​u​l​d​ ​g​a​i​n​ ​r​e​v​i​e​w​ ​a​c​c​e​s​s​:
+	 */
+	orgRoleMergeGains: string
+	/**
+	 * N​o​b​o​d​y​ ​w​o​u​l​d​ ​g​a​i​n​ ​r​e​v​i​e​w​ ​a​c​c​e​s​s​.
+	 */
+	orgRoleMergeNoGains: string
+	/**
+	 * M​e​r​g​e
+	 */
+	orgRoleMerge: string
+	/**
+	 * T​h​e​ ​d​e​p​a​r​t​m​e​n​t​ ​r​o​l​e​s​ ​c​a​n​’​t​ ​b​e​ ​m​e​r​g​e​d​:​ ​l​i​n​e​s​ ​a​r​e​ ​u​n​d​e​r​ ​o​n​e​ ​o​f​ ​a​ ​d​i​f​f​e​r​e​n​t​ ​k​i​n​d​.
+	 */
+	orgRoleMergeKind: string
+	/**
+	 * T​h​e​i​r​ ​p​r​i​m​a​r​y​ ​l​e​a​d​ ​w​a​s​ ​s​e​t​ ​o​u​t​s​i​d​e​ ​t​h​i​s​ ​d​e​p​a​r​t​m​e​n​t​,​ ​s​o​ ​o​n​l​y​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​ ​c​a​n​ ​c​h​a​n​g​e​ ​i​t​.
+	 */
+	orgReportingPrimaryOutside: string
+	/**
+	 * N​o​t​ ​i​n​ ​t​h​e​ ​d​e​p​a​r​t​m​e​n​t​ ​o​f​ ​t​h​a​t​ ​r​o​l​e
+	 */
+	orgImportNotInDepartment: string
+	/**
+	 * S​e​v​e​r​a​l​ ​d​e​p​a​r​t​m​e​n​t​s​ ​h​a​v​e​ ​a​ ​r​o​l​e​ ​b​y​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	orgImportAmbiguousRole: string
 }
 
 export type TranslationFunctions = {
@@ -45678,6 +45736,62 @@ export type TranslationFunctions = {
 	 * Import
 	 */
 	orgImportConfirm: () => LocalizedString
+	/**
+	 * Organization roles apply here too. Add roles only this department uses.
+	 */
+	orgDepartmentRolesHelp: () => LocalizedString
+	/**
+	 * Member Roles
+	 */
+	orgDepartmentMemberRoles: () => LocalizedString
+	/**
+	 * Assign roles
+	 */
+	orgDepartmentAssignRoles: () => LocalizedString
+	/**
+	 * Reporting lines under this department’s own roles.
+	 */
+	orgDepartmentReportingHelp: () => LocalizedString
+	/**
+	 * Only organization admins can give review permissions.
+	 */
+	orgRoleReviewsLocked: () => LocalizedString
+	/**
+	 * A department already has a role with that name.
+	 */
+	orgRoleUsedByDepartment: () => LocalizedString
+	/**
+	 * Departments with this role: {departments}. Members who will get the organization role: {members}.
+	 */
+	orgRoleMergeSummary: (arg: { departments: string, members: number }) => LocalizedString
+	/**
+	 * These people would gain review access:
+	 */
+	orgRoleMergeGains: () => LocalizedString
+	/**
+	 * Nobody would gain review access.
+	 */
+	orgRoleMergeNoGains: () => LocalizedString
+	/**
+	 * Merge
+	 */
+	orgRoleMerge: () => LocalizedString
+	/**
+	 * The department roles can’t be merged: lines are under one of a different kind.
+	 */
+	orgRoleMergeKind: () => LocalizedString
+	/**
+	 * Their primary lead was set outside this department, so only an organization admin can change it.
+	 */
+	orgReportingPrimaryOutside: () => LocalizedString
+	/**
+	 * Not in the department of that role
+	 */
+	orgImportNotInDepartment: () => LocalizedString
+	/**
+	 * Several departments have a role by that name
+	 */
+	orgImportAmbiguousRole: () => LocalizedString
 }
 
 export type Formatters = {}

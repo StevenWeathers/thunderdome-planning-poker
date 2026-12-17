@@ -1406,10 +1406,12 @@ type NotificationDataSvc interface {
 }
 
 type OrganizationRoleDataSvc interface {
-	OrganizationRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationRole, error)
+	OrganizationRoleList(ctx context.Context, organizationID string, filter ...thunderdome.OrganizationRoleFilter) ([]*thunderdome.OrganizationRole, error)
+	OrganizationRoleMerge(ctx context.Context, actorID string, role *thunderdome.OrganizationRole, preview bool) (*thunderdome.OrganizationRoleMergeResult, error)
+	DepartmentUserRoleSet(ctx context.Context, actorID string, organizationID string, departmentID string, userID string, roleIDs []string) error
 	OrganizationRoleCreate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
 	OrganizationRoleUpdate(ctx context.Context, actorID string, role *thunderdome.OrganizationRole) error
-	OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string) error
+	OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string, scope ...string) error
 	OrganizationRoleReorder(ctx context.Context, actorID string, organizationID string, roleIDs []string) error
 	OrganizationStructureSettings(ctx context.Context, organizationID string) (*thunderdome.OrganizationStructureSettings, error)
 	OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, settings thunderdome.OrganizationStructureSettings) error
@@ -1418,10 +1420,10 @@ type OrganizationRoleDataSvc interface {
 	OrganizationReportingSuggestions(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingSuggestion, error)
 	OrganizationStructureLog(ctx context.Context, organizationID string, viewerID string, admin bool) ([]*thunderdome.OrganizationStructureLogEntry, error)
 	OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error)
-	OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool) error
-	OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string) error
-	OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string) error
-	OrganizationUserRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationUserRole, error)
+	OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool, scope ...string) error
+	OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error
+	OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error
+	OrganizationUserRoleList(ctx context.Context, organizationID string, scope ...string) ([]*thunderdome.OrganizationUserRole, error)
 	OrganizationUserRoleSet(ctx context.Context, actorID string, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error
 }
 

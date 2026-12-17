@@ -106,7 +106,7 @@ func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*
 
 // OrganizationReportingAdd links each of the members to a lead under a role the lead holds, all of them or none.
 // A reporting link is primary when asked to be, or when the member has no primary link yet.
-func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool) error {
+func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool, scope ...string) error {
 	if slices.Contains(userIDs, leadID) {
 		return thunderdome.ErrOrganizationReportingSelf
 	}
@@ -117,19 +117,37 @@ func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, acto
 			return err
 		}
 
-		var roleName, roleKind string
+		var roleName, roleKind, departmentID string
 		err := tx.QueryRowContext(ctx,
-			`SELECT r.name, r.kind FROM thunderdome.organization_user_role ur
+			`SELECT r.name, r.kind, COALESCE(r.department_id::text, '') FROM thunderdome.organization_user_role ur
 			JOIN thunderdome.organization_role r ON r.id = ur.role_id
 			WHERE ur.organization_id = $1 AND ur.user_id = $2 AND ur.role_id = $3;`,
 			organizationID, leadID, roleID,
-		).Scan(&roleName, &roleKind)
+		).Scan(&roleName, &roleKind, &departmentID)
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrOrganizationLeadWithoutRole
 		} else if err != nil {
 			return fmt.Errorf("organization reporting role query error: %v", err)
 		}
 		reporting := roleKind == thunderdome.OrganizationRoleKindReporting
+		// a department, when given, links only under its own roles
+		if len(scope) > 0 && scope[0] != departmentID {
+			return thunderdome.ErrOrganizationRoleNotFound
+		}
+		if departmentID != "" {
+			var outside bool
+			if err := tx.QueryRowContext(ctx,
+				`SELECT EXISTS (SELECT 1 FROM unnest($2::text[]::uuid[]) AS people(id)
+					WHERE NOT EXISTS (SELECT 1 FROM thunderdome.department_user du
+						WHERE du.department_id = $1 AND du.user_id = people.id));`,
+				departmentID, append([]string{leadID}, userIDs...),
+			).Scan(&outside); err != nil {
+				return fmt.Errorf("organization reporting department query error: %v", err)
+			}
+			if outside {
+				return thunderdome.ErrOrganizationNotInDepartment
+			}
+		}
 
 		var members int
 		if err := tx.QueryRowContext(ctx,
@@ -155,8 +173,10 @@ func (d *OrganizationService) OrganizationReportingAdd(ctx context.Context, acto
 				if primary {
 					if _, err := tx.ExecContext(ctx,
 						`UPDATE thunderdome.organization_reporting_link SET is_primary = FALSE
-						WHERE organization_id = $1 AND user_id = $2 AND ended_at IS NULL AND is_primary;`,
-						organizationID, userID,
+						WHERE organization_id = $1 AND user_id = $2 AND ended_at IS NULL AND is_primary
+							AND ($3::text = '' OR role_id IN (SELECT id FROM thunderdome.organization_role
+								WHERE department_id = NULLIF($3, '')::uuid));`,
+						organizationID, userID, scopeID(scope),
 					); err != nil {
 						return fmt.Errorf("organization reporting primary query error: %v", err)
 					}
@@ -209,7 +229,7 @@ func reportsTo(ctx context.Context, tx *sql.Tx, organizationID string, userID st
 }
 
 // OrganizationReportingSetPrimary makes a reporting link the member's primary one
-func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string) error {
+func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
 		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
 			return err
@@ -226,6 +246,28 @@ func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Contex
 			return thunderdome.ErrOrganizationReportingNotFound
 		} else if err != nil {
 			return fmt.Errorf("organization reporting query error: %v", err)
+		}
+		if len(scope) > 0 {
+			var own, outside bool
+			if err := tx.QueryRowContext(ctx,
+				`SELECT
+					EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link l
+						JOIN thunderdome.organization_role r ON r.id = l.role_id
+						WHERE l.id = $2 AND r.department_id = $3),
+					EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link l
+						LEFT JOIN thunderdome.organization_role r ON r.id = l.role_id
+						WHERE l.organization_id = $1 AND l.user_id = $4 AND l.ended_at IS NULL AND l.is_primary
+							AND r.department_id IS DISTINCT FROM $3::uuid);`,
+				organizationID, linkID, scope[0], userID,
+			).Scan(&own, &outside); err != nil {
+				return fmt.Errorf("organization reporting department query error: %v", err)
+			}
+			if !own {
+				return thunderdome.ErrOrganizationReportingNotFound
+			}
+			if outside {
+				return thunderdome.ErrOrganizationPrimaryOutsideDepartment
+			}
 		}
 		if primary {
 			return nil
@@ -254,13 +296,16 @@ func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Contex
 }
 
 // OrganizationReportingEnd ends a link, which stays in the history
-func (d *OrganizationService) OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string) error {
+func (d *OrganizationService) OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
 		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {
 			return err
 		}
 
-		ended, err := endLinks(ctx, tx, organizationID, actorID, `id = $3::uuid`, linkID)
+		ended, err := endLinks(ctx, tx, organizationID, actorID,
+			`id = $3::uuid AND ($4::text = '' OR role_id IN
+				(SELECT id FROM thunderdome.organization_role WHERE department_id = NULLIF($4, '')::uuid))`,
+			linkID, scopeID(scope))
 		if err != nil {
 			return err
 		}
@@ -271,6 +316,15 @@ func (d *OrganizationService) OrganizationReportingEnd(ctx context.Context, acto
 		return notifyStructure(ctx, tx, organizationID, actorID, thunderdome.NotificationTypeOrgReportingChanged,
 			linkPeople(ended))
 	})
+}
+
+// scopeID is the department a change is limited to, empty when it isn't
+func scopeID(scope []string) string {
+	if len(scope) == 0 {
+		return ""
+	}
+
+	return scope[0]
 }
 
 type endedLink struct {

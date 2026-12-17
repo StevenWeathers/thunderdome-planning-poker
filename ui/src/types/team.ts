@@ -204,6 +204,15 @@ export type OrganizationRole = {
   canWriteReviews: boolean;
   reviewAccess: OrganizationRoleReviewAccess;
   memberCount: number;
+  /** set for a role only its department uses */
+  departmentId?: string;
+  departmentName?: string;
+};
+
+export type OrganizationRoleMerge = {
+  departments: string[];
+  members: number;
+  gains: { userName: string; departmentName: string; writeReviews: boolean; reviewAccess: string }[];
 };
 
 export type OrganizationReportingLink = {
@@ -234,4 +243,5 @@ export type OrganizationUserRole = {
   roleId: string;
   name: string;
   isPrimary: boolean;
+  departmentId?: string;
 };

@@ -27,7 +27,7 @@ type organizationRoleOrderRequestBody struct {
 func (s *Service) organizationRoleFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrDuplicateOrganizationRole), errors.Is(err, thunderdome.ErrOrganizationRoleLimit),
-		errors.Is(err, thunderdome.ErrOrganizationRoleInUse):
+		errors.Is(err, thunderdome.ErrOrganizationRoleInUse), errors.Is(err, thunderdome.ErrOrganizationRoleUsedByDepartment):
 		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrOrganizationRoleNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
@@ -56,10 +56,11 @@ func (s *Service) organizationRoleRequest(w http.ResponseWriter, r *http.Request
 // handleGetOrganizationRoles gets the roles of an organization
 //
 //	@Summary		Get Organization Roles
-//	@Description	get the positions the organization describes its members with
+//	@Description	get the positions the organization describes its members with, its departments' own roles included
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
+//	@Param			userId	query	string	false	"only departments this member is in"
 //	@Success		200		object	standardJsonResponse{data=[]thunderdome.OrganizationRole}
 //	@Failure		400		object	standardJsonResponse{}
 //	@Failure		500		object	standardJsonResponse{}
@@ -73,7 +74,14 @@ func (s *Service) handleGetOrganizationRoles() http.HandlerFunc {
 			return
 		}
 
-		roles, err := s.OrganizationRoleDataSvc.OrganizationRoleList(r.Context(), orgID)
+		userID := r.URL.Query().Get("userId")
+		if err := validate.Var(userID, "omitempty,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		roles, err := s.OrganizationRoleDataSvc.OrganizationRoleList(r.Context(), orgID,
+			thunderdome.OrganizationRoleFilter{UserID: userID})
 		if err != nil {
 			s.organizationRoleFailure(w, r, "handleGetOrganizationRoles", err)
 			return
@@ -81,6 +89,32 @@ func (s *Service) handleGetOrganizationRoles() http.HandlerFunc {
 
 		s.Success(w, r, http.StatusOK, roles, nil)
 	}
+}
+
+// roleRequest reads a role from the request, responding with the failure when it can't be used
+func (s *Service) roleRequest(w http.ResponseWriter, r *http.Request, role *thunderdome.OrganizationRole) bool {
+	request := organizationRoleRequestBody{}
+	if !s.organizationRoleRequest(w, r, &request) {
+		return false
+	}
+	request.Name = strings.TrimSpace(request.Name)
+	request.Group = strings.TrimSpace(request.Group)
+	if err := validate.Struct(request); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return false
+	}
+	role.Name = request.Name
+	role.Group = request.Group
+	role.Kind = request.Kind
+	role.CanRequestFeedback = request.CanRequestFeedback
+	role.CanWriteReviews = request.CanWriteReviews
+	role.ReviewAccess = request.ReviewAccess
+	if err := role.Validate(); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return false
+	}
+
+	return true
 }
 
 // saveOrganizationRole creates a role, or changes it when the route includes a role ID
@@ -99,24 +133,12 @@ func (s *Service) saveOrganizationRole(update bool) http.HandlerFunc {
 			}
 		}
 
-		request := organizationRoleRequestBody{}
-		if !s.organizationRoleRequest(w, r, &request) {
-			return
+		// set on a department's route, whose admins can't grant review permissions
+		role.DepartmentID = r.PathValue("departmentId")
+		if orgRole, _ := r.Context().Value(contextKeyOrgRole).(string); role.DepartmentID != "" {
+			role.KeepReviewSettings = orgRole != thunderdome.AdminUserType
 		}
-		request.Name = strings.TrimSpace(request.Name)
-		request.Group = strings.TrimSpace(request.Group)
-		if err := validate.Struct(request); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-			return
-		}
-		role.Name = request.Name
-		role.Group = request.Group
-		role.Kind = request.Kind
-		role.CanRequestFeedback = request.CanRequestFeedback
-		role.CanWriteReviews = request.CanWriteReviews
-		role.ReviewAccess = request.ReviewAccess
-		if err := role.Validate(); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		if !s.roleRequest(w, r, role) {
 			return
 		}
 
@@ -207,7 +229,7 @@ func (s *Service) handleOrganizationRoleDelete() http.HandlerFunc {
 			}
 		}
 
-		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), requestActorID(r), orgID, roleID, replacementID); err != nil {
+		if err := s.OrganizationRoleDataSvc.OrganizationRoleDelete(r.Context(), requestActorID(r), orgID, roleID, replacementID, departmentScope(r)...); err != nil {
 			s.organizationRoleFailure(w, r, "handleOrganizationRoleDelete", err)
 			return
 		}

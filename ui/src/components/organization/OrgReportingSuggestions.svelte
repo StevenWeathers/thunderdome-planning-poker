@@ -47,7 +47,7 @@
     })),
   );
 
-  const reportingRoles = $derived(roles.filter(r => r.kind === 'reporting'));
+  const reportingRoles = $derived(roles.filter(r => r.kind === 'reporting' && !r.departmentId));
 
   // a lead is offered the reporting roles they hold, or any of them to be given one
   function roleChoices(leadId: string) {

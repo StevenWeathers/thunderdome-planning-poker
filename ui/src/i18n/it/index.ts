@@ -5988,6 +5988,23 @@ const it: Translation = {
   orgSuggestionsAccept: 'Accetta',
   orgSuggestionsGivesRole: 'Accettando gli viene assegnato anche questo ruolo.',
   orgImportConfirm: 'Importa',
+  orgDepartmentRolesHelp:
+    'Anche qui valgono i ruoli dell’organizzazione. Aggiungi ruoli usati solo da questo dipartimento.',
+  orgDepartmentMemberRoles: 'Ruoli dei membri',
+  orgDepartmentAssignRoles: 'Assegna ruoli',
+  orgDepartmentReportingHelp: 'Linee di riporto sotto i ruoli propri di questo dipartimento.',
+  orgRoleReviewsLocked: 'Solo gli amministratori dell’organizzazione possono concedere permessi di valutazione.',
+  orgRoleUsedByDepartment: 'Un dipartimento ha già un ruolo con questo nome.',
+  orgRoleMergeSummary:
+    'Dipartimenti con questo ruolo: {departments:string}. Membri che riceveranno il ruolo dell’organizzazione: {members:number}.',
+  orgRoleMergeGains: 'Queste persone otterrebbero accesso alle valutazioni:',
+  orgRoleMergeNoGains: 'Nessuno otterrebbe ulteriore accesso alle valutazioni.',
+  orgRoleMerge: 'Unisci',
+  orgRoleMergeKind: 'Impossibile unire i ruoli di dipartimento: ci sono linee sotto un ruolo di tipo diverso.',
+  orgReportingPrimaryOutside:
+    'Il responsabile principale è stato impostato fuori da questo dipartimento, quindi può cambiarlo solo un amministratore dell’organizzazione.',
+  orgImportNotInDepartment: 'Non è nel dipartimento di quel ruolo',
+  orgImportAmbiguousRole: 'Più dipartimenti hanno un ruolo con questo nome',
 };
 
 export default it;

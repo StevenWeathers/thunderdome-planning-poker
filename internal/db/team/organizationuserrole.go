@@ -10,16 +10,22 @@ import (
 )
 
 // OrganizationUserRoleList gets the roles held by the members of an organization, each member's primary role first
-func (d *OrganizationService) OrganizationUserRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationUserRole, error) {
+// A department, when given, narrows them to the roles of its members.
+func (d *OrganizationService) OrganizationUserRoleList(ctx context.Context, organizationID string, scope ...string) ([]*thunderdome.OrganizationUserRole, error) {
+	departmentID := ""
+	if len(scope) > 0 {
+		departmentID = scope[0]
+	}
 	roles := make([]*thunderdome.OrganizationUserRole, 0)
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT ur.user_id, ur.role_id, r.name, ur.is_primary
+		`SELECT ur.user_id, ur.role_id, r.name, ur.is_primary, COALESCE(r.department_id::text, '')
 		FROM thunderdome.organization_user_role ur
 		JOIN thunderdome.organization_role r ON r.id = ur.role_id
-		WHERE ur.organization_id = $1
+		WHERE ur.organization_id = $1 AND ($2::text = '' OR ur.user_id IN
+			(SELECT user_id FROM thunderdome.department_user WHERE department_id = NULLIF($2, '')::uuid))
 		ORDER BY ur.user_id, ur.is_primary DESC, r.position, lower(r.name);`,
-		organizationID,
+		organizationID, departmentID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("organization user role list query error: %v", err)
@@ -28,7 +34,7 @@ func (d *OrganizationService) OrganizationUserRoleList(ctx context.Context, orga
 
 	for rows.Next() {
 		role := &thunderdome.OrganizationUserRole{}
-		if err := rows.Scan(&role.UserID, &role.RoleID, &role.Name, &role.IsPrimary); err != nil {
+		if err := rows.Scan(&role.UserID, &role.RoleID, &role.Name, &role.IsPrimary, &role.DepartmentID); err != nil {
 			return nil, fmt.Errorf("organization user role list scan error: %v", err)
 		}
 		roles = append(roles, role)
@@ -86,7 +92,8 @@ func (d *OrganizationService) OrganizationUserRoleSet(ctx context.Context, actor
 			`INSERT INTO thunderdome.organization_user_role (organization_id, user_id, role_id, is_primary)
 			SELECT $1, $2, id, id = $4::uuid
 			FROM thunderdome.organization_role
-			WHERE organization_id = $1 AND id = ANY($3::text[]::uuid[]);`,
+			WHERE organization_id = $1 AND id = ANY($3::text[]::uuid[]) AND (department_id IS NULL OR department_id IN
+				(SELECT department_id FROM thunderdome.department_user WHERE user_id = $2));`,
 			organizationID, userID, append(make([]string, 0, len(roleIDs)), roleIDs...), primaryRoleID,
 		)
 		if err != nil {

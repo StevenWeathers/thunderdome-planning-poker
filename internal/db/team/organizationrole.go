@@ -27,17 +27,26 @@ func seedOrganizationRoles(ctx context.Context, tx *sql.Tx, orgID string) error 
 }
 
 // OrganizationRoleList gets the roles of an organization in the order its admins gave them
-func (d *OrganizationService) OrganizationRoleList(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationRole, error) {
+func (d *OrganizationService) OrganizationRoleList(ctx context.Context, organizationID string, filter ...thunderdome.OrganizationRoleFilter) ([]*thunderdome.OrganizationRole, error) {
+	var only thunderdome.OrganizationRoleFilter
+	if len(filter) > 0 {
+		only = filter[0]
+	}
 	roles := make([]*thunderdome.OrganizationRole, 0)
 
 	rows, err := d.DB.QueryContext(ctx,
 		`SELECT r.id, r.organization_id, r.name, r.role_group, r.kind, r.position,
 			r.can_request_feedback, r.can_write_reviews, r.review_access, r.created_at, r.updated_at,
-			(SELECT count(*) FROM thunderdome.organization_user_role ur WHERE ur.role_id = r.id)
+			(SELECT count(*) FROM thunderdome.organization_user_role ur WHERE ur.role_id = r.id),
+			COALESCE(r.department_id::text, ''), COALESCE(dept.name, '')
 		FROM thunderdome.organization_role r
+		LEFT JOIN thunderdome.organization_department dept ON dept.id = r.department_id
 		WHERE r.organization_id = $1
-		ORDER BY r.position, lower(r.name);`,
-		organizationID,
+			AND ($2::text = '' OR r.department_id IS NULL OR r.department_id = NULLIF($2, '')::uuid)
+			AND ($3::text = '' OR r.department_id IS NULL OR r.department_id IN
+				(SELECT department_id FROM thunderdome.department_user WHERE user_id = NULLIF($3, '')::uuid))
+		ORDER BY r.department_id IS NOT NULL, lower(dept.name), r.position, lower(r.name);`,
+		organizationID, only.DepartmentID, only.UserID,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("organization role list query error: %v", err)
@@ -48,7 +57,7 @@ func (d *OrganizationService) OrganizationRoleList(ctx context.Context, organiza
 		r := &thunderdome.OrganizationRole{}
 		if err := rows.Scan(&r.ID, &r.OrganizationID, &r.Name, &r.Group, &r.Kind, &r.Position,
 			&r.CanRequestFeedback, &r.CanWriteReviews, &r.ReviewAccess, &r.CreatedAt, &r.UpdatedAt,
-			&r.MemberCount); err != nil {
+			&r.MemberCount, &r.DepartmentID, &r.DepartmentName); err != nil {
 			return nil, fmt.Errorf("organization role list scan error: %v", err)
 		}
 		roles = append(roles, r)
@@ -68,10 +77,19 @@ func (d *OrganizationService) OrganizationRoleCreate(ctx context.Context, actorI
 			return err
 		}
 
+		if err := checkRoleName(ctx, tx, role.OrganizationID, role.DepartmentID, role.Name); err != nil {
+			return err
+		}
+		if role.KeepReviewSettings {
+			role.CanWriteReviews, role.ReviewAccess = false, thunderdome.OrganizationRoleReviewAccessNone
+		}
+
 		var count, last int
 		if err := tx.QueryRowContext(ctx,
-			`SELECT count(*), COALESCE(max(position), 0) FROM thunderdome.organization_role WHERE organization_id = $1;`,
-			role.OrganizationID,
+			`SELECT count(*) FILTER (WHERE department_id IS NOT DISTINCT FROM NULLIF($2, '')::uuid),
+				COALESCE(max(position), 0)
+			FROM thunderdome.organization_role WHERE organization_id = $1;`,
+			role.OrganizationID, role.DepartmentID,
 		).Scan(&count, &last); err != nil {
 			return fmt.Errorf("organization role count query error: %v", err)
 		}
@@ -82,11 +100,12 @@ func (d *OrganizationService) OrganizationRoleCreate(ctx context.Context, actorI
 		role.Position = last + 1
 		err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.organization_role
-				(organization_id, name, role_group, kind, position, can_request_feedback, can_write_reviews, review_access)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+				(organization_id, name, role_group, kind, position, can_request_feedback, can_write_reviews, review_access,
+					department_id)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, '')::uuid)
 			RETURNING id, created_at, updated_at;`,
 			role.OrganizationID, role.Name, role.Group, role.Kind, role.Position,
-			role.CanRequestFeedback, role.CanWriteReviews, role.ReviewAccess,
+			role.CanRequestFeedback, role.CanWriteReviews, role.ReviewAccess, role.DepartmentID,
 		).Scan(&role.ID, &role.CreatedAt, &role.UpdatedAt)
 		if err != nil {
 			return organizationRoleWriteError("organization role create", err)
@@ -103,6 +122,19 @@ func (d *OrganizationService) OrganizationRoleUpdate(ctx context.Context, actorI
 			return err
 		}
 
+		// a department changes only its own roles, the organization's admins change any
+		departmentID, err := roleDepartment(ctx, tx, role.OrganizationID, role.ID)
+		if err != nil {
+			return err
+		}
+		if role.DepartmentID != "" && role.DepartmentID != departmentID {
+			return thunderdome.ErrOrganizationRoleNotFound
+		}
+		role.DepartmentID = departmentID
+		if err := checkRoleName(ctx, tx, role.OrganizationID, departmentID, role.Name); err != nil {
+			return err
+		}
+
 		var inUse bool
 		if err := tx.QueryRowContext(ctx,
 			`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link
@@ -115,15 +147,16 @@ func (d *OrganizationService) OrganizationRoleUpdate(ctx context.Context, actorI
 			return thunderdome.ErrOrganizationRoleInUse
 		}
 
-		err := tx.QueryRowContext(ctx,
+		err = tx.QueryRowContext(ctx,
 			`UPDATE thunderdome.organization_role
-			SET name = $3, role_group = $4, kind = $5, can_request_feedback = $6, can_write_reviews = $7,
-				review_access = $8, updated_at = CURRENT_TIMESTAMP
+			SET name = $3, role_group = $4, kind = $5, can_request_feedback = $6,
+				can_write_reviews = CASE WHEN $9 THEN can_write_reviews ELSE $7 END,
+				review_access = CASE WHEN $9 THEN review_access ELSE $8 END, updated_at = CURRENT_TIMESTAMP
 			WHERE organization_id = $1 AND id = $2
-			RETURNING position, created_at, updated_at;`,
+			RETURNING position, can_write_reviews, review_access, created_at, updated_at;`,
 			role.OrganizationID, role.ID, role.Name, role.Group, role.Kind,
-			role.CanRequestFeedback, role.CanWriteReviews, role.ReviewAccess,
-		).Scan(&role.Position, &role.CreatedAt, &role.UpdatedAt)
+			role.CanRequestFeedback, role.CanWriteReviews, role.ReviewAccess, role.KeepReviewSettings,
+		).Scan(&role.Position, &role.CanWriteReviews, &role.ReviewAccess, &role.CreatedAt, &role.UpdatedAt)
 		if err != nil {
 			return organizationRoleWriteError("organization role update", err)
 		}
@@ -134,7 +167,8 @@ func (d *OrganizationService) OrganizationRoleUpdate(ctx context.Context, actorI
 
 // OrganizationRoleDelete removes a role from an organization. Its members are given replacementRoleID, or lose the
 // role when that is empty. Whoever had it as their primary role keeps a primary one.
-func (d *OrganizationService) OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string) error {
+// A department, when given, can only remove its own roles.
+func (d *OrganizationService) OrganizationRoleDelete(ctx context.Context, actorID string, organizationID string, roleID string, replacementRoleID string, scope ...string) error {
 	if replacementRoleID == roleID {
 		return thunderdome.ErrOrganizationRoleInvalid
 	}
@@ -144,13 +178,22 @@ func (d *OrganizationService) OrganizationRoleDelete(ctx context.Context, actorI
 			return err
 		}
 
+		departmentID, err := roleDepartment(ctx, tx, organizationID, roleID)
+		if err != nil {
+			return err
+		}
+		if len(scope) > 0 && scope[0] != departmentID {
+			return thunderdome.ErrOrganizationRoleNotFound
+		}
+
 		if replacementRoleID != "" {
-			var found string
-			if err := tx.QueryRowContext(ctx,
-				`SELECT id FROM thunderdome.organization_role WHERE organization_id = $1 AND id = $2;`,
-				organizationID, replacementRoleID,
-			).Scan(&found); err != nil {
-				return organizationRoleWriteError("organization role replacement", err)
+			// a replacement reaches the same people the removed role did
+			replacementDepartment, err := roleDepartment(ctx, tx, organizationID, replacementRoleID)
+			if err != nil {
+				return err
+			}
+			if replacementDepartment != departmentID {
+				return thunderdome.ErrOrganizationRoleNotFound
 			}
 			if _, err := tx.ExecContext(ctx,
 				`INSERT INTO thunderdome.organization_user_role (organization_id, user_id, role_id)
@@ -210,7 +253,7 @@ func (d *OrganizationService) OrganizationRoleReorder(ctx context.Context, actor
 			`UPDATE thunderdome.organization_role r
 			SET position = o.position, updated_at = CURRENT_TIMESTAMP
 			FROM unnest($2::text[]::uuid[]) WITH ORDINALITY AS o(id, position)
-			WHERE r.organization_id = $1 AND r.id = o.id;`,
+			WHERE r.organization_id = $1 AND r.id = o.id AND r.department_id IS NULL;`,
 			organizationID, roleIDs,
 		); err != nil {
 			return fmt.Errorf("organization role reorder query error: %v", err)
@@ -294,6 +337,41 @@ func replaceRoleLinks(ctx context.Context, tx *sql.Tx, actorID string, organizat
 	}
 
 	return notifyStructure(ctx, tx, organizationID, actorID, thunderdome.NotificationTypeOrgReportingChanged, linkPeople(ended))
+}
+
+// roleDepartment gets the department a role belongs to, empty for an organization role
+func roleDepartment(ctx context.Context, tx *sql.Tx, organizationID string, roleID string) (string, error) {
+	var departmentID string
+	if err := tx.QueryRowContext(ctx,
+		`SELECT COALESCE(department_id::text, '') FROM thunderdome.organization_role
+		WHERE organization_id = $1 AND id = $2;`,
+		organizationID, roleID,
+	).Scan(&departmentID); err != nil {
+		return "", organizationRoleWriteError("organization role department", err)
+	}
+
+	return departmentID, nil
+}
+
+// checkRoleName keeps organization and department roles from sharing a name, the unique indexes only guard each alone
+func checkRoleName(ctx context.Context, tx *sql.Tx, organizationID string, departmentID string, name string) error {
+	var taken bool
+	if err := tx.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.organization_role
+			WHERE organization_id = $1 AND lower(name) = lower($3)
+				AND (department_id IS NULL) <> ($2 = ''));`,
+		organizationID, departmentID, name,
+	).Scan(&taken); err != nil {
+		return fmt.Errorf("organization role name query error: %v", err)
+	}
+	if !taken {
+		return nil
+	}
+	if departmentID == "" {
+		return thunderdome.ErrOrganizationRoleUsedByDepartment
+	}
+
+	return thunderdome.ErrDuplicateOrganizationRole
 }
 
 func organizationRoleWriteError(action string, err error) error {

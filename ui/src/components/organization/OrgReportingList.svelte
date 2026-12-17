@@ -13,6 +13,7 @@
   import OrgReportingImport from './OrgReportingImport.svelte';
   import OrgReportingSuggestions from './OrgReportingSuggestions.svelte';
   import { countBelow } from './reportsBelow';
+  import { apiErrorCode } from '../workitem/itemLookups';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { PathPrefix } from '../../config';
 
@@ -30,9 +31,11 @@
     notifications: NotificationService;
     apiPrefix: string;
     canManage?: boolean;
+    /** shows only the lines under a department's roles */
+    departmentId?: string;
   }
 
-  let { xfetch, notifications, apiPrefix, canManage = false }: Props = $props();
+  let { xfetch, notifications, apiPrefix, canManage = false, departmentId = '' }: Props = $props();
 
   let members = $state<{ id: string; name: string }[]>([]);
   let links = $state<OrganizationReportingLink[]>([]);
@@ -87,10 +90,13 @@
       .then(([users, reporting, held, all]) => {
         members = users;
         links = reporting;
-        memberRoles = held;
+        memberRoles = departmentId ? held.filter((r: OrganizationUserRole) => r.departmentId === departmentId) : held;
         roles = all;
       })
       .catch(() => notifications.danger($LL.orgReportingGetError()));
+
+    // the setting and the log belong to the organization's page
+    if (departmentId) return;
 
     get('/structure')
       .then(settings => (limited = !!settings?.treeAdminsOnly))
@@ -106,7 +112,10 @@
 
     xfetch(path, { method })
       .then(load)
-      .catch(() => notifications.danger($LL.orgReportingSaveError()));
+      .catch(async error => {
+        const outside = (await apiErrorCode(error)) === 'ORGANIZATION_PRIMARY_OUTSIDE_DEPARTMENT';
+        notifications.danger(outside ? $LL.orgReportingPrimaryOutside() : $LL.orgReportingSaveError());
+      });
   }
 
   onMount(load);
@@ -148,7 +157,8 @@
 <div class="w-full">
   <TableContainer>
     <TableNav title={$LL.orgReporting()} createBtnEnabled={false} />
-    <p class="px-4 pb-3 text-sm text-gray-500 dark:text-gray-400">{$LL.orgReportingHelp()}</p>
+    <p class="px-4 pb-3 text-sm text-gray-500 dark:text-gray-400">{departmentId ? $LL.orgDepartmentReportingHelp() : $LL.orgReportingHelp()}
+    </p>
     <div class="flex flex-wrap items-center gap-4 px-4 pb-4">
       <input
         type="search"
@@ -157,12 +167,15 @@
         aria-label={$LL.orgReportingSearch()}
         class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
       />
-      <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-        <input type="checkbox" bind:checked={unassignedOnly} class="rounded border-indigo-400" />
-        {$LL.orgReportingUnassigned()}
-      </label>
+      {#if !departmentId}
+        <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <input type="checkbox" bind:checked={unassignedOnly} class="rounded border-indigo-400" />
+          {$LL.orgReportingUnassigned()}
+        </label>
+      {/if}
       {#if canManage}
         <div class="ms-auto flex flex-wrap items-center gap-2">
+          {#if !departmentId}
           <button type="button" class={toolClasses} onclick={() => (suggesting = true)}>
             <Users class="h-4 w-4" />
             {$LL.orgSuggestionsButton()}
@@ -175,6 +188,7 @@
             <Download class="h-4 w-4" />
             {$LL.orgExportButton()}
           </a>
+          {/if}
           <SolidButton
             onClick={() => (assigning = [...selected])}
             disabled={selected.length === 0}
@@ -211,7 +225,7 @@
                 {#each linksOf(member.id, 'reporting') as link (link.id)}
                   {@render chip(link)}
                 {:else}
-                  <span class="text-gray-400">{$LL.orgReportingUnassigned()}</span>
+                  <span class="text-gray-400">{departmentId ? '—' : $LL.orgReportingUnassigned()}</span>
                 {/each}
               </RowCol>
               <RowCol>

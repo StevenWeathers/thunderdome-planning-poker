@@ -15,6 +15,8 @@
     apiPrefix: string;
     member: { id: string; name: string; title?: string };
     held?: OrganizationUserRole[];
+    /** changes only the department's own roles */
+    departmentId?: string;
     toggleClose?: () => void;
     handleSaved?: () => void;
   }
@@ -25,6 +27,7 @@
     apiPrefix,
     member,
     held = [],
+    departmentId = '',
     toggleClose = () => {},
     handleSaved = () => {},
   }: Props = $props();
@@ -39,7 +42,9 @@
   const selected = $derived(roles.filter(r => roleIds.includes(r.id)));
   // the first selected role is primary until another is chosen
   const primary = $derived(roleIds.includes(primaryRoleId) ? primaryRoleId : (selected[0]?.id ?? ''));
-  const groups = $derived([...new Set(roles.map(r => r.group))]);
+  // department roles are listed under the name of their department
+  const groupOf = (role: OrganizationRole) => role.departmentName || role.group;
+  const groups = $derived([...new Set(roles.map(groupOf))]);
 
   function onSubmit(event: Event) {
     event.preventDefault();
@@ -47,7 +52,9 @@
 
     xfetch(`${apiPrefix}/users/${member.id}/roles`, {
       method: 'PUT',
-      body: { roleIds, primaryRoleId: primary, fillTitle: fillTitle && primary !== '' },
+      body: departmentId
+        ? { roleIds: selected.map(r => r.id) }
+        : { roleIds, primaryRoleId: primary, fillTitle: fillTitle && primary !== '' },
     })
       .then(() => {
         notifications.success($LL.orgMemberRolesSaveSuccess());
@@ -62,10 +69,12 @@
   }
 
   onMount(() => {
-    xfetch(`${apiPrefix}/roles`)
+    xfetch(`${apiPrefix}/roles${departmentId ? '' : `?userId=${member.id}`}`)
       .then(res => res.json())
       .then(result => {
-        roles = result.data;
+        roles = departmentId
+          ? result.data.filter((r: OrganizationRole) => r.departmentId === departmentId)
+          : result.data;
         loaded = true;
       })
       .catch(() => {
@@ -87,7 +96,7 @@
           {#if group}
             <legend class="text-sm font-semibold uppercase text-gray-500 dark:text-gray-400">{group}</legend>
           {/if}
-          {#each roles.filter(r => r.group === group) as role (role.id)}
+          {#each roles.filter(r => groupOf(r) === group) as role (role.id)}
             <label class="flex cursor-pointer items-center gap-2 py-0.5 text-gray-700 dark:text-gray-300">
               <input type="checkbox" value={role.id} bind:group={roleIds} class="rounded border-indigo-400" />
               {role.name}
@@ -97,7 +106,7 @@
       {/each}
     </div>
 
-    {#if selected.length > 0}
+    {#if selected.length > 0 && !departmentId}
       <fieldset>
         <legend class="mb-1 font-bold text-gray-700 dark:text-gray-400">{$LL.orgMemberRolePrimary()}</legend>
         {#each selected as role (role.id)}

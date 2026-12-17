@@ -5983,6 +5983,23 @@ const es: Translation = {
   orgSuggestionsAccept: 'Aceptar',
   orgSuggestionsGivesRole: 'Al aceptar también se le asigna este rol.',
   orgImportConfirm: 'Importar',
+  orgDepartmentRolesHelp:
+    'Los roles de la organización también se aplican aquí. Añade roles que solo use este departamento.',
+  orgDepartmentMemberRoles: 'Roles de los miembros',
+  orgDepartmentAssignRoles: 'Asignar roles',
+  orgDepartmentReportingHelp: 'Líneas de reporte bajo los roles propios de este departamento.',
+  orgRoleReviewsLocked: 'Solo los administradores de la organización pueden dar permisos de evaluación.',
+  orgRoleUsedByDepartment: 'Un departamento ya tiene un rol con ese nombre.',
+  orgRoleMergeSummary:
+    'Departamentos con este rol: {departments:string}. Miembros que recibirán el rol de la organización: {members:number}.',
+  orgRoleMergeGains: 'Estas personas ganarían acceso a evaluaciones:',
+  orgRoleMergeNoGains: 'Nadie ganaría acceso a evaluaciones.',
+  orgRoleMerge: 'Fusionar',
+  orgRoleMergeKind: 'No se pueden fusionar los roles de departamento: hay líneas bajo uno de otro tipo.',
+  orgReportingPrimaryOutside:
+    'Su responsable principal se asignó fuera de este departamento, así que solo un administrador de la organización puede cambiarlo.',
+  orgImportNotInDepartment: 'No está en el departamento de ese rol',
+  orgImportAmbiguousRole: 'Varios departamentos tienen un rol con ese nombre',
 };
 
 export default es;
