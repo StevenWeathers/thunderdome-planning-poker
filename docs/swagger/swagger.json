@@ -41191,6 +41191,183 @@
                 ]
             }
         },
+        "/organizations/{orgId}/reporting-links/export": {
+            "get": {
+                "description": "Every member with an email, one row for each of their leads, in the columns an import reads",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Export Organization Reporting Lines",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/reporting-links/import": {
+            "post": {
+                "description": "Adds the roles and reporting links of a CSV file, all of them or none, and removes nothing. The body\nis the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary.",
+                "consumes": [
+                    "text/csv"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Import Organization Reporting Lines",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "report what the file would change without saving it",
+                        "name": "preview",
+                        "in": "query"
+                    },
+                    {
+                        "description": "the CSV file",
+                        "name": "file",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.OrganizationImportResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/reporting-links/suggestions": {
+            "get": {
+                "description": "Team admins could lead the other members of their teams who have no primary lead yet",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Organization Reporting Suggestions",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.OrganizationReportingSuggestion"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/reporting-links/{linkId}": {
             "delete": {
                 "description": "Ends a link, which stays in the history",
@@ -135637,6 +135814,48 @@
                 }
             }
         },
+        "thunderdome.OrganizationImportError": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "row": {
+                    "type": "integer"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.OrganizationImportResult": {
+            "type": "object",
+            "properties": {
+                "applied": {
+                    "description": "Applied is whether the changes were saved",
+                    "type": "boolean"
+                },
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.OrganizationImportError"
+                    }
+                },
+                "linksAdded": {
+                    "type": "integer"
+                },
+                "primaryChanged": {
+                    "type": "integer"
+                },
+                "roleChanges": {
+                    "description": "RoleChanges is how many members have their roles changed",
+                    "type": "integer"
+                },
+                "rows": {
+                    "type": "integer"
+                }
+            }
+        },
         "thunderdome.OrganizationMetrics": {
             "type": "object",
             "properties": {
@@ -135700,6 +135919,26 @@
                     "type": "string"
                 },
                 "startedAt": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                },
+                "userName": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.OrganizationReportingSuggestion": {
+            "type": "object",
+            "properties": {
+                "leadId": {
+                    "type": "string"
+                },
+                "leadName": {
+                    "type": "string"
+                },
+                "teamName": {
                     "type": "string"
                 },
                 "userId": {

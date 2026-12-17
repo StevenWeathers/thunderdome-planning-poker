@@ -480,6 +480,9 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("POST "+prefix+"/api/organizations/{orgId}/reporting-links", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingAdd()))))
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}/primary", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingPrimary()))))
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingEnd()))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/reporting-links/import", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingImport()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links/export", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingExport()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links/suggestions", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleGetOrganizationReportingSuggestions()))))
 
 	// org chart
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))

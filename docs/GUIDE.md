@@ -1379,6 +1379,31 @@ they report to and which of that person's org roles applies. Lines can cross dep
 Ended lines are kept as history. In the organization's **Settings**, admins can switch **Org Structure** off, which
 hides roles and reporting lines and keeps what was recorded.
 
+#### Importing Reporting Lines
+
+Organization admins can set up roles and reporting lines from the **Reporting Lines** page.
+
+**Export CSV** downloads every member with an email address, one row for each of their leads. **Import CSV** reads the
+same columns:
+
+| Column     | Meaning                                                                        |
+|------------|--------------------------------------------------------------------------------|
+| Email      | The member, matched by their account email. Required                           |
+| Name       | Ignored, it is there to help you read the file                                 |
+| Roles      | Role names separated by semicolons, the first becomes their primary role       |
+| Lead email | Who they report to, or are supported by                                        |
+| Lead role  | The role the lead holds for this line                                          |
+| Primary    | `yes` to make this their primary lead                                          |
+
+Choosing a file first shows what would change and every row that can't be saved, such as an unknown person, a loop or
+a lead without the role. Nothing is saved until the whole file is right. An import adds and changes, it never removes
+roles or reporting lines. Each affected person gets one notification. Files can have up to 2000 rows.
+
+**Suggest from teams** offers a starting point: people without a primary lead, listed under the admins of their teams.
+Choose the role and accept the ones that are right.
+
+Nothing is synced from single sign-on or HR systems.
+
 #### Org Chart
 
 ![Org chart](img/org-chart.png)

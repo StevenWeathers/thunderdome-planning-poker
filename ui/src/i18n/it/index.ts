@@ -5958,6 +5958,36 @@ const it: Translation = {
   orgChartReports: 'Riporti diretti: {count:number}',
   orgChartNotShown: 'Quella persona non è nell’organigramma che puoi vedere.',
   orgStructureTreeAdminsOnly: 'Solo gli amministratori vedono l’intero organigramma',
+  orgImportButton: 'Importa CSV',
+  orgExportButton: 'Esporta CSV',
+  orgImportTitle: 'Importa ruoli e linee di riporto',
+  orgImportHelp:
+    'Una riga per ogni responsabile di una persona, con le colonne Email, Roles (separati da punto e virgola), Lead email, Lead role e Primary. L’importazione aggiunge e modifica, non rimuove nulla.',
+  orgImportDownload: 'Scarica le linee attuali come punto di partenza',
+  orgImportFile: 'File CSV',
+  orgImportSummary:
+    'Ruoli modificati per: {roles:number}. Linee aggiunte: {links:number}. Responsabili principali modificati: {primary:number}.',
+  orgImportErrors: 'Nulla verrà salvato finché non correggi: {count:number}',
+  orgImportRow: 'Riga {row:number}:',
+  orgImportNothing: 'Il file non cambia nulla.',
+  orgImportSuccess: 'Linee di riporto importate.',
+  orgImportInvalidFile: 'Impossibile leggere il file. Serve una riga di intestazione con la colonna Email.',
+  orgImportTooLarge: 'Il file è troppo grande. Importa al massimo 2000 righe alla volta.',
+  orgImportUnknownPerson: 'Non è membro dell’organizzazione',
+  orgImportUnknownRole: 'Nessun ruolo con questo nome',
+  orgImportLeadWithoutRole: 'Il responsabile non ha quel ruolo',
+  orgImportMissingLead: 'Manca l’email del responsabile',
+  orgImportMissingLeadRole: 'Manca il ruolo del responsabile',
+  orgImportSelf: 'Una persona non può essere responsabile di sé stessa',
+  orgImportSecondPrimary: 'Un secondo responsabile principale per la stessa persona',
+  orgSuggestionsButton: 'Suggerisci dai team',
+  orgSuggestionsTitle: 'Suggerimenti dagli amministratori dei team',
+  orgSuggestionsHelp:
+    'Persone senza responsabile principale, sotto gli amministratori dei loro team. Nulla cambia finché non accetti.',
+  orgSuggestionsNone: 'Non c’è nulla da suggerire.',
+  orgSuggestionsAccept: 'Accetta',
+  orgSuggestionsGivesRole: 'Accettando gli viene assegnato anche questo ruolo.',
+  orgImportConfirm: 'Importa',
 };
 
 export default it;

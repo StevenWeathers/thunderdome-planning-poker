@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { X } from '@lucide/svelte';
+  import { Download, Upload, Users, X } from '@lucide/svelte';
 
   import TableContainer from '../table/TableContainer.svelte';
   import TableNav from '../table/TableNav.svelte';
@@ -10,8 +10,11 @@
   import RowCol from '../table/RowCol.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import OrgReportingForm from './OrgReportingForm.svelte';
+  import OrgReportingImport from './OrgReportingImport.svelte';
+  import OrgReportingSuggestions from './OrgReportingSuggestions.svelte';
   import { countBelow } from './reportsBelow';
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import { PathPrefix } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -41,6 +44,11 @@
   let selected = $state<string[]>([]);
   let assigning = $state<string[]>([]);
   let limited = $state(false);
+  let importing = $state(false);
+  let suggesting = $state(false);
+
+  const toolClasses =
+    'inline-flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:border-indigo-500 dark:border-gray-600 dark:text-gray-300';
 
   const linksOf = (userId: string, kind: string) => links.filter(l => l.userId === userId && l.roleKind === kind);
   const below = $derived(countBelow(links));
@@ -154,7 +162,19 @@
         {$LL.orgReportingUnassigned()}
       </label>
       {#if canManage}
-        <div class="ms-auto">
+        <div class="ms-auto flex flex-wrap items-center gap-2">
+          <button type="button" class={toolClasses} onclick={() => (suggesting = true)}>
+            <Users class="h-4 w-4" />
+            {$LL.orgSuggestionsButton()}
+          </button>
+          <button type="button" class={toolClasses} onclick={() => (importing = true)}>
+            <Upload class="h-4 w-4" />
+            {$LL.orgImportButton()}
+          </button>
+          <a class={toolClasses} href="{PathPrefix}{apiPrefix}/reporting-links/export" download>
+            <Download class="h-4 w-4" />
+            {$LL.orgExportButton()}
+          </a>
           <SolidButton
             onClick={() => (assigning = [...selected])}
             disabled={selected.length === 0}
@@ -227,6 +247,31 @@
         {/each}
       </ul>
     </section>
+  {/if}
+
+  {#if importing}
+    <OrgReportingImport
+      {xfetch}
+      {notifications}
+      {apiPrefix}
+      toggleClose={() => (importing = false)}
+      handleImported={() => {
+        importing = false;
+        load();
+      }}
+    />
+  {/if}
+
+  {#if suggesting}
+    <OrgReportingSuggestions
+      {xfetch}
+      {notifications}
+      {apiPrefix}
+      {memberRoles}
+      {roles}
+      toggleClose={() => (suggesting = false)}
+      handleSaved={load}
+    />
   {/if}
 
   {#if assigning.length > 0}

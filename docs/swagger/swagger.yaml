@@ -8030,6 +8030,34 @@ definitions:
       updatedDate:
         type: string
     type: object
+  thunderdome.OrganizationImportError:
+    properties:
+      code:
+        type: string
+      row:
+        type: integer
+      value:
+        type: string
+    type: object
+  thunderdome.OrganizationImportResult:
+    properties:
+      applied:
+        description: Applied is whether the changes were saved
+        type: boolean
+      errors:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationImportError'
+        type: array
+      linksAdded:
+        type: integer
+      primaryChanged:
+        type: integer
+      roleChanges:
+        description: RoleChanges is how many members have their roles changed
+        type: integer
+      rows:
+        type: integer
+    type: object
   thunderdome.OrganizationMetrics:
     properties:
       department_count:
@@ -8072,6 +8100,19 @@ definitions:
       roleName:
         type: string
       startedAt:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
+  thunderdome.OrganizationReportingSuggestion:
+    properties:
+      leadId:
+        type: string
+      leadName:
+        type: string
+      teamName:
         type: string
       userId:
         type: string
@@ -39436,6 +39477,117 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Primary Reporting Link
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/export:
+    get:
+      description: Every member with an email, one row for each of their leads, in
+        the columns an import reads
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Organization Reporting Lines
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/import:
+    post:
+      consumes:
+      - text/csv
+      description: |-
+        Adds the roles and reporting links of a CSV file, all of them or none, and removes nothing. The body
+        is the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: report what the file would change without saving it
+        in: query
+        name: preview
+        type: boolean
+      - description: the CSV file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Organization Reporting Lines
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/suggestions:
+    get:
+      description: Team admins could lead the other members of their teams who have
+        no primary lead yet
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationReportingSuggestion'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Reporting Suggestions
       tags:
       - organization
   /organizations/{orgId}/retro-settings:

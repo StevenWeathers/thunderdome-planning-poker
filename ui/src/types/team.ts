@@ -120,6 +120,23 @@ export type OrganizationTreeBranch = {
   unassignedTotal: number;
 };
 
+export type OrganizationImportResult = {
+  rows: number;
+  roleChanges: number;
+  linksAdded: number;
+  primaryChanged: number;
+  errors: { row: number; code: string; value: string }[];
+  applied: boolean;
+};
+
+export type OrganizationReportingSuggestion = {
+  userId: string;
+  userName: string;
+  leadId: string;
+  leadName: string;
+  teamName: string;
+};
+
 export type DirectorySkill = {
   name: string;
   count: number;
