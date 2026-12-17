@@ -14,6 +14,8 @@
   import LabelInput from './LabelInput.svelte';
   import TechDebtInput from './TechDebtInput.svelte';
   import CustomFieldInputs from './CustomFieldInputs.svelte';
+  import { buildCreateBody, defaultStatusFor, mergeTemplate } from './itemFormRules';
+  import { itemSaveErrors } from './itemSaveErrors';
   import { customFieldAppliesTo, rememberCustomFields } from './customFields';
   import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
@@ -203,10 +205,10 @@
   function handleTypeChange() {
     parent = null;
     if (!statusChosen) {
-      const chosen = types.find(entry => entry.id === typeId);
-      const start = chosen?.isRequirement ? 'draft' : chosen?.isIncident ? 'investigating' : '';
-      const first = start ? statuses.find(entry => entry.isGlobal && entry.key === start) : undefined;
-      statusId = (first ?? statuses[0])?.id ?? '';
+      statusId = defaultStatusFor(
+        types.find(entry => entry.id === typeId),
+        statuses,
+      );
     }
   }
 
@@ -219,49 +221,40 @@
       return;
     }
 
-    // a prefix of the template chosen before gives way to this one
-    const typed = previous && title.startsWith(previous.titlePrefix) ? title.slice(previous.titlePrefix.length) : title;
-    title = chosen.titlePrefix + typed;
-    if (chosen.typeId && types.some(entry => entry.id === chosen.typeId) && chosen.typeId !== typeId) {
-      typeId = chosen.typeId;
+    const fill = mergeTemplate(chosen, previous, {
+      title,
+      typeId,
+      labels,
+      types,
+      priorities,
+      customFieldIdsFor: id => allCustomFields.filter(field => customFieldAppliesTo(field, id)).map(field => field.id),
+    });
+    title = fill.title;
+    if (fill.typeId) {
+      typeId = fill.typeId;
       handleTypeChange();
     }
-    if (chosen.priorityId && priorities.some(entry => entry.id === chosen.priorityId)) {
-      priorityId = chosen.priorityId;
+    if (fill.priorityId) {
+      priorityId = fill.priorityId;
     }
-    if (chosen.storyPoints) {
-      storyPoints = chosen.storyPoints;
+    if (fill.storyPoints) {
+      storyPoints = fill.storyPoints;
     }
-    if (chosen.labels.length) {
-      const known = new Set(labels.map(label => label.toLowerCase()));
-      labels = [...labels, ...chosen.labels.filter(label => !known.has(label.toLowerCase()))];
+    if (fill.labels) {
+      labels = fill.labels;
     }
-    // values of fields the project no longer has would only be refused
-    const known = new Set(customFields.map(field => field.id));
-    const preset = Object.entries(chosen.customFields ?? {}).filter(([id]) => known.has(id));
-    if (preset.length) {
-      customValues = { ...customValues, ...Object.fromEntries(preset) };
+    if (fill.customValues) {
+      customValues = { ...customValues, ...fill.customValues };
     }
-    if (chosen.description) {
-      description = chosen.description;
-      startingDescription = chosen.description;
+    if (fill.description) {
+      description = fill.description;
+      startingDescription = fill.description;
       created++;
     }
     focusInput?.focus();
   }
 
-  const errors: Record<string, () => string> = {
-    ITEM_DATES_INVALID: () => $LL.workItemDatesInvalid(),
-    ITEM_LINK_INVALID: () => $LL.workItemLinkUrlInvalid(),
-    ITEM_PARENT_INVALID: () => $LL.workItemParentInvalid(),
-    ITEM_CHILDREN_INVALID: () => $LL.workItemChildrenInvalid(),
-    ITEM_ASSIGNEE_INVALID: () => $LL.workItemAssigneeInvalid(),
-    ITEM_LABEL_INVALID: () => $LL.workItemLabelInvalid(),
-    ITEM_REPORTER_INVALID: () => $LL.workItemReporterInvalid(),
-    RELEASE_RELEASED: () => $LL.releaseReleasedError(),
-    SPRINT_COMPLETED: () => $LL.sprintClosedError(),
-    REQUEST_TOO_LARGE: () => $LL.workItemTooLarge(),
-  };
+  const errors = $derived(itemSaveErrors($LL));
 
   // keeps what usually stays the same between items, such as the type, status and parent
   function startAnother() {
@@ -288,7 +281,7 @@
     event.preventDefault();
     saving = true;
 
-    const body = {
+    const body = buildCreateBody({
       title,
       typeId,
       statusId,
@@ -296,8 +289,10 @@
       parentId: chosenParent?.id ?? '',
       description,
       storyPoints,
-      originalEstimateHours: originalEstimate === '' ? 0 : Number(originalEstimate),
-      ...(techDebt ? { techDebt, debtImpact, debtEffort } : {}),
+      originalEstimate,
+      techDebt,
+      debtImpact,
+      debtEffort,
       startDate,
       endDate,
       externalReferenceId,
@@ -305,12 +300,11 @@
       assigneeIds: $state.snapshot(assigneeIds),
       labels: $state.snapshot(labels),
       reporterId: reporter?.id ?? '',
-      ...(Object.keys(customValuesSent).length ? { customFields: $state.snapshot(customValuesSent) } : {}),
-      ...(templateId ? { templateId } : {}),
-      // left out, the server keeps or inherits it
-      ...(chosenRelease === null ? {} : { releaseId: chosenRelease }),
-      ...(chosenSprint === null ? {} : { sprintId: chosenSprint }),
-    };
+      customValues: $state.snapshot(customValuesSent),
+      templateId,
+      releaseId: chosenRelease,
+      sprintId: chosenSprint,
+    });
 
     xfetch(`${projectPrefix}${submitPath}`, { method: 'POST', body })
       .then(res => res.json())
