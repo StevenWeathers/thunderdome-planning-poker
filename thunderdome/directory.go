@@ -41,6 +41,10 @@ type DirectoryEntry struct {
 	Timezone   string          `json:"timezone"`
 	AskMeAbout string          `json:"askMeAbout"`
 	Teams      []DirectoryTeam `json:"teams"`
+	// Contacts are those of the organization's contact details the person looking may see
+	Contacts []DirectoryContact `json:"contacts"`
+	// CanEditContacts is whether the person looking may change some of them
+	CanEditContacts bool `json:"canEditContacts"`
 }
 
 // DirectorySkill is a skill shared by members of a directory and how many share it
@@ -66,4 +70,7 @@ type DirectoryFilter struct {
 	TeamID string
 	// IDs narrows to these people when any are given
 	IDs []string
+	// ViewerID is who is looking, contact details are only listed when it is given
+	ViewerID          string
+	ViewerGlobalAdmin bool
 }

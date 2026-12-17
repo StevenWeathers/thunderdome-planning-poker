@@ -7254,6 +7254,330 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/contact-fields": {
+            "get": {
+                "description": "get the kinds of contact details the organization holds for its members",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Contact Fields",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ContactField"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "Adds a kind of contact detail to the organization",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Create Contact Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "new field",
+                        "name": "field",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.contactFieldRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ContactField"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/contact-fields/order": {
+            "put": {
+                "description": "Puts the organization's contact fields in the order given",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Reorder Contact Fields",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "every field ID in order",
+                        "name": "order",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.contactFieldOrderRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/contact-fields/{fieldId}": {
+            "put": {
+                "description": "Changes a contact field, values already entered are kept",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Update Contact Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the field ID",
+                        "name": "fieldId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "updated field",
+                        "name": "field",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.contactFieldRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ContactField"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "Removes a contact field and every member's value for it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Delete Contact Field",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the field ID",
+                        "name": "fieldId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/custom-fields": {
             "get": {
                 "description": "lists the custom fields an organization adds to the work items of its projects",
@@ -41907,7 +42231,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/reporting-links/export": {
             "get": {
-                "description": "Every member with an email, one row for each of their leads, in the columns an import reads",
+                "description": "Every member with an email or external ID, one row for each of their leads, in the columns an import reads",
                 "produces": [
                     "text/csv"
                 ],
@@ -41947,7 +42271,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/reporting-links/import": {
             "post": {
-                "description": "Adds the roles and reporting links of a CSV file, all of them or none, and removes nothing. The body\nis the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary.",
+                "description": "Adds the roles and reporting links of a CSV file, all of them or none, and removes nothing. The body\nis the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role, Primary,\nExternal ID and one for each contact field. Rows match on external ID, then email.",
                 "consumes": [
                     "text/csv"
                 ],
@@ -60217,6 +60541,155 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/users/{userId}/contacts": {
+            "get": {
+                "description": "get a member's contact details, for that member or an organization admin",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Member Contact Details",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the member's user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.MemberContacts"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "Changes the fields given. A member may change only the fields they are allowed to edit.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Set Member Contact Details",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the member's user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the changes",
+                        "name": "contacts",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.MemberContactUpdate"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -126021,6 +126494,56 @@ const docTemplate = `{
                 }
             }
         },
+        "http.contactFieldOrderRequestBody": {
+            "type": "object",
+            "required": [
+                "fieldIds"
+            ],
+            "properties": {
+                "fieldIds": {
+                    "type": "array",
+                    "maxItems": 30,
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.contactFieldRequestBody": {
+            "type": "object",
+            "required": [
+                "name",
+                "type",
+                "visibility"
+            ],
+            "properties": {
+                "memberEditable": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "text",
+                        "phone",
+                        "email",
+                        "link"
+                    ]
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "members",
+                        "admins"
+                    ]
+                }
+            }
+        },
         "http.copyGameRequestBody": {
             "type": "object",
             "required": [
@@ -131774,6 +132297,33 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ContactField": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "memberEditable": {
+                    "description": "MemberEditable lets members change their own value and hide it",
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "visibility": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.Container": {
             "type": "object",
             "properties": {
@@ -132518,6 +133068,23 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.DirectoryContact": {
+            "type": "object",
+            "properties": {
+                "fieldId": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.DirectoryEntry": {
             "type": "object",
             "properties": {
@@ -132526,6 +133093,17 @@ const docTemplate = `{
                 },
                 "avatar": {
                     "type": "string"
+                },
+                "canEditContacts": {
+                    "description": "CanEditContacts is whether the person looking may change some of them",
+                    "type": "boolean"
+                },
+                "contacts": {
+                    "description": "Contacts are those of the organization's contact details the person looking may see",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DirectoryContact"
+                    }
                 },
                 "gravatarHash": {
                     "type": "string"
@@ -135870,6 +136448,101 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.MemberContact": {
+            "type": "object",
+            "properties": {
+                "editable": {
+                    "description": "Editable is whether the person looking may change it",
+                    "type": "boolean"
+                },
+                "hidden": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "memberEditable": {
+                    "description": "MemberEditable lets members change their own value and hide it",
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationId": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "updatedByName": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                },
+                "visibility": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.MemberContactChange": {
+            "type": "object",
+            "required": [
+                "fieldId"
+            ],
+            "properties": {
+                "fieldId": {
+                    "type": "string"
+                },
+                "hidden": {
+                    "type": "boolean"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.MemberContactUpdate": {
+            "type": "object",
+            "properties": {
+                "externalId": {
+                    "description": "ExternalID is left as it is when not given",
+                    "type": "string"
+                },
+                "fields": {
+                    "type": "array",
+                    "maxItems": 30,
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.MemberContactChange"
+                    }
+                }
+            }
+        },
+        "thunderdome.MemberContacts": {
+            "type": "object",
+            "properties": {
+                "externalId": {
+                    "description": "ExternalID is only given to organization admins",
+                    "type": "string"
+                },
+                "fields": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.MemberContact"
+                    }
+                },
+                "isAdmin": {
+                    "description": "IsAdmin is whether the person looking administers the organization",
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.Notification": {
             "type": "object",
             "properties": {
@@ -136647,10 +137320,21 @@ const docTemplate = `{
                     "description": "Applied is whether the changes were saved",
                     "type": "boolean"
                 },
+                "contactChanges": {
+                    "description": "ContactChanges is how many members have contact details or their external ID changed",
+                    "type": "integer"
+                },
                 "errors": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.OrganizationImportError"
+                    }
+                },
+                "ignoredColumns": {
+                    "description": "IgnoredColumns are columns with values that aren't contact fields",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
                     }
                 },
                 "linksAdded": {
@@ -136932,6 +137616,17 @@ const docTemplate = `{
                 },
                 "avatar": {
                     "type": "string"
+                },
+                "canEditContacts": {
+                    "description": "CanEditContacts is whether the person looking may change some of them",
+                    "type": "boolean"
+                },
+                "contacts": {
+                    "description": "Contacts are those of the organization's contact details the person looking may see",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.DirectoryContact"
+                    }
                 },
                 "gravatarHash": {
                     "type": "string"

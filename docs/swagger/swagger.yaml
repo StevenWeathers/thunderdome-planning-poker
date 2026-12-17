@@ -403,6 +403,42 @@ definitions:
     required:
     - token
     type: object
+  http.contactFieldOrderRequestBody:
+    properties:
+      fieldIds:
+        items:
+          type: string
+        maxItems: 30
+        minItems: 1
+        type: array
+        uniqueItems: true
+    required:
+    - fieldIds
+    type: object
+  http.contactFieldRequestBody:
+    properties:
+      memberEditable:
+        type: boolean
+      name:
+        maxLength: 64
+        type: string
+      type:
+        enum:
+        - text
+        - phone
+        - email
+        - link
+        type: string
+      visibility:
+        enum:
+        - members
+        - admins
+        type: string
+    required:
+    - name
+    - type
+    - visibility
+    type: object
   http.copyGameRequestBody:
     properties:
       allStories:
@@ -4529,6 +4565,24 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.ContactField:
+    properties:
+      id:
+        type: string
+      memberEditable:
+        description: MemberEditable lets members change their own value and hide it
+        type: boolean
+      name:
+        type: string
+      organizationId:
+        type: string
+      position:
+        type: integer
+      type:
+        type: string
+      visibility:
+        type: string
+    type: object
   thunderdome.Container:
     properties:
       key:
@@ -5070,12 +5124,33 @@ definitions:
           on
         type: integer
     type: object
+  thunderdome.DirectoryContact:
+    properties:
+      fieldId:
+        type: string
+      name:
+        type: string
+      type:
+        type: string
+      value:
+        type: string
+    type: object
   thunderdome.DirectoryEntry:
     properties:
       askMeAbout:
         type: string
       avatar:
         type: string
+      canEditContacts:
+        description: CanEditContacts is whether the person looking may change some
+          of them
+        type: boolean
+      contacts:
+        description: Contacts are those of the organization's contact details the
+          person looking may see
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryContact'
+        type: array
       gravatarHash:
         type: string
       id:
@@ -7487,6 +7562,70 @@ definitions:
       redirectUri:
         type: string
     type: object
+  thunderdome.MemberContact:
+    properties:
+      editable:
+        description: Editable is whether the person looking may change it
+        type: boolean
+      hidden:
+        type: boolean
+      id:
+        type: string
+      memberEditable:
+        description: MemberEditable lets members change their own value and hide it
+        type: boolean
+      name:
+        type: string
+      organizationId:
+        type: string
+      position:
+        type: integer
+      type:
+        type: string
+      updatedAt:
+        type: string
+      updatedByName:
+        type: string
+      value:
+        type: string
+      visibility:
+        type: string
+    type: object
+  thunderdome.MemberContactChange:
+    properties:
+      fieldId:
+        type: string
+      hidden:
+        type: boolean
+      value:
+        type: string
+    required:
+    - fieldId
+    type: object
+  thunderdome.MemberContactUpdate:
+    properties:
+      externalId:
+        description: ExternalID is left as it is when not given
+        type: string
+      fields:
+        items:
+          $ref: '#/definitions/thunderdome.MemberContactChange'
+        maxItems: 30
+        type: array
+    type: object
+  thunderdome.MemberContacts:
+    properties:
+      externalId:
+        description: ExternalID is only given to organization admins
+        type: string
+      fields:
+        items:
+          $ref: '#/definitions/thunderdome.MemberContact'
+        type: array
+      isAdmin:
+        description: IsAdmin is whether the person looking administers the organization
+        type: boolean
+    type: object
   thunderdome.Notification:
     properties:
       createdDate:
@@ -8053,9 +8192,18 @@ definitions:
       applied:
         description: Applied is whether the changes were saved
         type: boolean
+      contactChanges:
+        description: ContactChanges is how many members have contact details or their
+          external ID changed
+        type: integer
       errors:
         items:
           $ref: '#/definitions/thunderdome.OrganizationImportError'
+        type: array
+      ignoredColumns:
+        description: IgnoredColumns are columns with values that aren't contact fields
+        items:
+          type: string
         type: array
       linksAdded:
         type: integer
@@ -8246,6 +8394,16 @@ definitions:
         type: string
       avatar:
         type: string
+      canEditContacts:
+        description: CanEditContacts is whether the person looking may change some
+          of them
+        type: boolean
+      contacts:
+        description: Contacts are those of the organization's contact details the
+          person looking may see
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryContact'
+        type: array
       gravatarHash:
         type: string
       id:
@@ -17674,6 +17832,207 @@ paths:
       summary: Update Organization Color Legend Template
       tags:
       - colorLegendTemplate
+  /organizations/{orgId}/contact-fields:
+    get:
+      description: get the kinds of contact details the organization holds for its
+        members
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ContactField'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Contact Fields
+      tags:
+      - organization
+    post:
+      description: Adds a kind of contact detail to the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: new field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/http.contactFieldRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ContactField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Contact Field
+      tags:
+      - organization
+  /organizations/{orgId}/contact-fields/{fieldId}:
+    delete:
+      description: Removes a contact field and every member's value for it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Contact Field
+      tags:
+      - organization
+    put:
+      description: Changes a contact field, values already entered are kept
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the field ID
+        in: path
+        name: fieldId
+        required: true
+        type: string
+      - description: updated field
+        in: body
+        name: field
+        required: true
+        schema:
+          $ref: '#/definitions/http.contactFieldRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ContactField'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Contact Field
+      tags:
+      - organization
+  /organizations/{orgId}/contact-fields/order:
+    put:
+      description: Puts the organization's contact fields in the order given
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: every field ID in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.contactFieldOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Contact Fields
+      tags:
+      - organization
   /organizations/{orgId}/custom-fields:
     get:
       description: lists the custom fields an organization adds to the work items
@@ -39974,8 +40333,8 @@ paths:
       - organization
   /organizations/{orgId}/reporting-links/export:
     get:
-      description: Every member with an email, one row for each of their leads, in
-        the columns an import reads
+      description: Every member with an email or external ID, one row for each of
+        their leads, in the columns an import reads
       parameters:
       - description: the organization ID
         in: path
@@ -40004,7 +40363,8 @@ paths:
       - text/csv
       description: |-
         Adds the roles and reporting links of a CSV file, all of them or none, and removes nothing. The body
-        is the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary.
+        is the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role, Primary,
+        External ID and one for each contact field. Rows match on external ID, then email.
       parameters:
       - description: the organization ID
         in: path
@@ -51597,6 +51957,102 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Org User
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/contacts:
+    get:
+      description: get a member's contact details, for that member or an organization
+        admin
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.MemberContacts'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Member Contact Details
+      tags:
+      - organization
+    put:
+      description: Changes the fields given. A member may change only the fields they
+        are allowed to edit.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the changes
+        in: body
+        name: contacts
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.MemberContactUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Member Contact Details
       tags:
       - organization
   /organizations/{orgId}/users/{userId}/roles:

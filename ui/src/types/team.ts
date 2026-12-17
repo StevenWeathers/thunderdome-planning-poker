@@ -103,6 +103,31 @@ export type DirectoryEntry = {
   timezone: string;
   askMeAbout: string;
   teams: { id: string; name: string }[];
+  /** the contact details the person looking may see */
+  contacts?: { fieldId: string; name: string; type: ContactFieldType; value: string }[];
+  canEditContacts?: boolean;
+};
+
+export type ContactFieldType = 'text' | 'phone' | 'email' | 'link';
+
+export type ContactField = {
+  id: string;
+  name: string;
+  type: ContactFieldType;
+  visibility: 'members' | 'admins';
+  memberEditable: boolean;
+};
+
+export type MemberContacts = {
+  fields: (ContactField & {
+    value: string;
+    hidden: boolean;
+    editable: boolean;
+    updatedByName: string;
+    updatedAt: string | null;
+  })[];
+  externalId: string;
+  isAdmin: boolean;
 };
 
 export type OrganizationTreeNode = DirectoryEntry & {
@@ -125,6 +150,8 @@ export type OrganizationImportResult = {
   roleChanges: number;
   linksAdded: number;
   primaryChanged: number;
+  contactChanges: number;
+  ignoredColumns: string[];
   errors: { row: number; code: string; value: string }[];
   applied: boolean;
 };

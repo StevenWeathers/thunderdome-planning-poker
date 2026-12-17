@@ -23117,7 +23117,7 @@ type RootTranslation = {
 	 */
 	orgImportTitle: string
 	/**
-	 * O​n​e​ ​r​o​w​ ​f​o​r​ ​e​a​c​h​ ​l​e​a​d​ ​a​ ​p​e​r​s​o​n​ ​h​a​s​,​ ​w​i​t​h​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​E​m​a​i​l​,​ ​R​o​l​e​s​ ​(​s​e​p​a​r​a​t​e​d​ ​b​y​ ​s​e​m​i​c​o​l​o​n​s​)​,​ ​L​e​a​d​ ​e​m​a​i​l​,​ ​L​e​a​d​ ​r​o​l​e​ ​a​n​d​ ​P​r​i​m​a​r​y​.​ ​I​m​p​o​r​t​i​n​g​ ​a​d​d​s​ ​a​n​d​ ​c​h​a​n​g​e​s​,​ ​i​t​ ​r​e​m​o​v​e​s​ ​n​o​t​h​i​n​g​.
+	 * O​n​e​ ​r​o​w​ ​f​o​r​ ​e​a​c​h​ ​l​e​a​d​ ​a​ ​p​e​r​s​o​n​ ​h​a​s​,​ ​w​i​t​h​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​E​m​a​i​l​,​ ​R​o​l​e​s​ ​(​s​e​p​a​r​a​t​e​d​ ​b​y​ ​s​e​m​i​c​o​l​o​n​s​)​,​ ​L​e​a​d​ ​e​m​a​i​l​,​ ​L​e​a​d​ ​r​o​l​e​ ​a​n​d​ ​P​r​i​m​a​r​y​.​ ​I​m​p​o​r​t​i​n​g​ ​a​d​d​s​ ​a​n​d​ ​c​h​a​n​g​e​s​,​ ​i​t​ ​r​e​m​o​v​e​s​ ​n​o​t​h​i​n​g​.​ ​I​t​ ​c​a​n​ ​a​l​s​o​ ​h​a​v​e​ ​E​x​t​e​r​n​a​l​ ​I​D​ ​a​n​d​ ​a​ ​c​o​l​u​m​n​ ​f​o​r​ ​e​a​c​h​ ​c​o​n​t​a​c​t​ ​f​i​e​l​d​.
 	 */
 	orgImportHelp: string
 	/**
@@ -23213,6 +23213,170 @@ type RootTranslation = {
 	 * A​c​c​e​p​t​i​n​g​ ​a​l​s​o​ ​g​i​v​e​s​ ​t​h​e​m​ ​t​h​i​s​ ​r​o​l​e​.
 	 */
 	orgSuggestionsGivesRole: string
+	/**
+	 * C​o​n​t​a​c​t​ ​d​e​t​a​i​l​s
+	 */
+	contactDetails: string
+	/**
+	 * E​d​i​t​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s
+	 */
+	contactDetailsEdit: string
+	/**
+	 * E​d​i​t​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​ ​o​f​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	contactDetailsEditFor: RequiredParams<'name'>
+	/**
+	 * C​o​n​t​a​c​t​ ​f​i​e​l​d​s
+	 */
+	contactFields: string
+	/**
+	 * T​h​e​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​o​l​d​s​ ​f​o​r​ ​i​t​s​ ​m​e​m​b​e​r​s​.
+	 */
+	contactFieldsHelp: string
+	/**
+	 * F​i​e​l​d​ ​n​a​m​e
+	 */
+	contactFieldName: string
+	/**
+	 * F​i​e​l​d​ ​t​y​p​e
+	 */
+	contactFieldType: string
+	/**
+	 * T​e​x​t
+	 */
+	contactFieldTypeText: string
+	/**
+	 * P​h​o​n​e
+	 */
+	contactFieldTypePhone: string
+	/**
+	 * E​m​a​i​l
+	 */
+	contactFieldTypeEmail: string
+	/**
+	 * L​i​n​k
+	 */
+	contactFieldTypeLink: string
+	/**
+	 * V​i​s​i​b​l​e​ ​t​o
+	 */
+	contactFieldVisibility: string
+	/**
+	 * M​e​m​b​e​r​s
+	 */
+	contactVisibleMembers: string
+	/**
+	 * A​d​m​i​n​s​ ​a​n​d​ ​t​h​e​ ​p​e​r​s​o​n
+	 */
+	contactVisibleAdmins: string
+	/**
+	 * M​e​m​b​e​r​s​ ​c​a​n​ ​e​d​i​t​ ​t​h​e​i​r​ ​o​w​n
+	 */
+	contactFieldMemberEditable: string
+	/**
+	 * A​d​d​ ​f​i​e​l​d
+	 */
+	contactFieldAdd: string
+	/**
+	 * D​e​l​e​t​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	contactFieldDelete: RequiredParams<'name'>
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​f​i​e​l​d​ ​a​n​d​ ​e​v​e​r​y​ ​m​e​m​b​e​r​’​s​ ​v​a​l​u​e​ ​f​o​r​ ​i​t​?
+	 */
+	contactFieldDeleteConfirm: string
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​u​p
+	 * @param {string} name
+	 */
+	contactFieldMoveUp: RequiredParams<'name'>
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​d​o​w​n
+	 * @param {string} name
+	 */
+	contactFieldMoveDown: RequiredParams<'name'>
+	/**
+	 * E​x​t​e​r​n​a​l​ ​I​D
+	 */
+	contactExternalId: string
+	/**
+	 * M​a​t​c​h​e​s​ ​a​n​ ​H​R​ ​s​y​s​t​e​m​.​ ​O​n​l​y​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​s​e​e​ ​i​t​.
+	 */
+	contactExternalIdHelp: string
+	/**
+	 * H​i​d​e​ ​f​r​o​m​ ​o​t​h​e​r​ ​m​e​m​b​e​r​s
+	 */
+	contactHide: string
+	/**
+	 * K​e​p​t​ ​b​y​ ​y​o​u​r​ ​a​d​m​i​n​s​.
+	 */
+	contactReadOnly: string
+	/**
+	 * L​a​s​t​ ​c​h​a​n​g​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	contactUpdatedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * S​a​v​e
+	 */
+	contactSave: string
+	/**
+	 * S​a​v​e​d​.
+	 */
+	contactSaved: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​.
+	 */
+	contactSaveError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​e​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​.
+	 */
+	contactGetError: string
+	/**
+	 * A​ ​v​a​l​u​e​ ​d​o​e​s​n​’​t​ ​s​u​i​t​ ​i​t​s​ ​f​i​e​l​d​.
+	 */
+	contactInvalidValue: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​h​a​s​ ​t​h​a​t​ ​e​x​t​e​r​n​a​l​ ​I​D​.
+	 */
+	contactDuplicateExternalId: string
+	/**
+	 * A​ ​f​i​e​l​d​ ​b​y​ ​t​h​a​t​ ​n​a​m​e​ ​e​x​i​s​t​s​ ​a​l​r​e​a​d​y​.
+	 */
+	contactDuplicateField: string
+	/**
+	 * T​h​a​t​ ​n​a​m​e​ ​i​s​ ​u​s​e​d​ ​b​y​ ​a​ ​c​o​l​u​m​n​ ​o​f​ ​t​h​e​ ​C​S​V​ ​f​i​l​e​.
+	 */
+	contactReservedField: string
+	/**
+	 * N​o​ ​m​o​r​e​ ​f​i​e​l​d​s​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​.
+	 */
+	contactFieldLimit: string
+	/**
+	 * M​e​m​b​e​r​s​ ​w​i​t​h​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​ ​c​h​a​n​g​i​n​g​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	orgImportContacts: RequiredParams<'count'>
+	/**
+	 * C​o​l​u​m​n​s​ ​t​h​a​t​ ​a​r​e​n​’​t​ ​c​o​n​t​a​c​t​ ​f​i​e​l​d​s​ ​a​r​e​ ​i​g​n​o​r​e​d​:​ ​{​c​o​l​u​m​n​s​}
+	 * @param {string} columns
+	 */
+	orgImportIgnored: RequiredParams<'columns'>
+	/**
+	 * T​h​e​ ​e​x​t​e​r​n​a​l​ ​I​D​ ​a​n​d​ ​e​m​a​i​l​ ​a​r​e​ ​o​f​ ​d​i​f​f​e​r​e​n​t​ ​p​e​o​p​l​e
+	 */
+	orgImportMismatch: string
+	/**
+	 * N​o​t​ ​a​ ​v​a​l​i​d​ ​v​a​l​u​e
+	 */
+	orgImportInvalidValue: string
+	/**
+	 * A​n​o​t​h​e​r​ ​r​o​w​ ​g​i​v​e​s​ ​t​h​e​ ​s​a​m​e​ ​p​e​r​s​o​n​ ​s​o​m​e​t​h​i​n​g​ ​e​l​s​e
+	 */
+	orgImportConflictingValue: string
 	/**
 	 * I​m​p​o​r​t
 	 */
@@ -45641,7 +45805,7 @@ export type TranslationFunctions = {
 	 */
 	orgImportTitle: () => LocalizedString
 	/**
-	 * One row for each lead a person has, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary. Importing adds and changes, it removes nothing.
+	 * One row for each lead a person has, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary. Importing adds and changes, it removes nothing. It can also have External ID and a column for each contact field.
 	 */
 	orgImportHelp: () => LocalizedString
 	/**
@@ -45732,6 +45896,162 @@ export type TranslationFunctions = {
 	 * Accepting also gives them this role.
 	 */
 	orgSuggestionsGivesRole: () => LocalizedString
+	/**
+	 * Contact details
+	 */
+	contactDetails: () => LocalizedString
+	/**
+	 * Edit contact details
+	 */
+	contactDetailsEdit: () => LocalizedString
+	/**
+	 * Edit contact details of {name}
+	 */
+	contactDetailsEditFor: (arg: { name: string }) => LocalizedString
+	/**
+	 * Contact fields
+	 */
+	contactFields: () => LocalizedString
+	/**
+	 * The contact details this organization holds for its members.
+	 */
+	contactFieldsHelp: () => LocalizedString
+	/**
+	 * Field name
+	 */
+	contactFieldName: () => LocalizedString
+	/**
+	 * Field type
+	 */
+	contactFieldType: () => LocalizedString
+	/**
+	 * Text
+	 */
+	contactFieldTypeText: () => LocalizedString
+	/**
+	 * Phone
+	 */
+	contactFieldTypePhone: () => LocalizedString
+	/**
+	 * Email
+	 */
+	contactFieldTypeEmail: () => LocalizedString
+	/**
+	 * Link
+	 */
+	contactFieldTypeLink: () => LocalizedString
+	/**
+	 * Visible to
+	 */
+	contactFieldVisibility: () => LocalizedString
+	/**
+	 * Members
+	 */
+	contactVisibleMembers: () => LocalizedString
+	/**
+	 * Admins and the person
+	 */
+	contactVisibleAdmins: () => LocalizedString
+	/**
+	 * Members can edit their own
+	 */
+	contactFieldMemberEditable: () => LocalizedString
+	/**
+	 * Add field
+	 */
+	contactFieldAdd: () => LocalizedString
+	/**
+	 * Delete {name}
+	 */
+	contactFieldDelete: (arg: { name: string }) => LocalizedString
+	/**
+	 * Delete this field and every member’s value for it?
+	 */
+	contactFieldDeleteConfirm: () => LocalizedString
+	/**
+	 * Move {name} up
+	 */
+	contactFieldMoveUp: (arg: { name: string }) => LocalizedString
+	/**
+	 * Move {name} down
+	 */
+	contactFieldMoveDown: (arg: { name: string }) => LocalizedString
+	/**
+	 * External ID
+	 */
+	contactExternalId: () => LocalizedString
+	/**
+	 * Matches an HR system. Only organization admins see it.
+	 */
+	contactExternalIdHelp: () => LocalizedString
+	/**
+	 * Hide from other members
+	 */
+	contactHide: () => LocalizedString
+	/**
+	 * Kept by your admins.
+	 */
+	contactReadOnly: () => LocalizedString
+	/**
+	 * Last changed by {name} on {date}
+	 */
+	contactUpdatedBy: (arg: { date: string, name: string }) => LocalizedString
+	/**
+	 * Save
+	 */
+	contactSave: () => LocalizedString
+	/**
+	 * Saved.
+	 */
+	contactSaved: () => LocalizedString
+	/**
+	 * Couldn’t save the contact details.
+	 */
+	contactSaveError: () => LocalizedString
+	/**
+	 * Couldn’t load the contact details.
+	 */
+	contactGetError: () => LocalizedString
+	/**
+	 * A value doesn’t suit its field.
+	 */
+	contactInvalidValue: () => LocalizedString
+	/**
+	 * Someone else has that external ID.
+	 */
+	contactDuplicateExternalId: () => LocalizedString
+	/**
+	 * A field by that name exists already.
+	 */
+	contactDuplicateField: () => LocalizedString
+	/**
+	 * That name is used by a column of the CSV file.
+	 */
+	contactReservedField: () => LocalizedString
+	/**
+	 * No more fields can be added.
+	 */
+	contactFieldLimit: () => LocalizedString
+	/**
+	 * Members with contact details changing: {count}
+	 */
+	orgImportContacts: (arg: { count: number }) => LocalizedString
+	/**
+	 * Columns that aren’t contact fields are ignored: {columns}
+	 */
+	orgImportIgnored: (arg: { columns: string }) => LocalizedString
+	/**
+	 * The external ID and email are of different people
+	 */
+	orgImportMismatch: () => LocalizedString
+	/**
+	 * Not a valid value
+	 */
+	orgImportInvalidValue: () => LocalizedString
+	/**
+	 * Another row gives the same person something else
+	 */
+	orgImportConflictingValue: () => LocalizedString
 	/**
 	 * Import
 	 */

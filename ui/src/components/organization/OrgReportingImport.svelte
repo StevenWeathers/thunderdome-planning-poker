@@ -36,9 +36,14 @@
     SECOND_PRIMARY: $LL.orgImportSecondPrimary(),
     NOT_IN_DEPARTMENT: $LL.orgImportNotInDepartment(),
     AMBIGUOUS_ROLE: $LL.orgImportAmbiguousRole(),
+    MISMATCH: $LL.orgImportMismatch(),
+    INVALID_VALUE: $LL.orgImportInvalidValue(),
+    CONFLICTING_VALUE: $LL.orgImportConflictingValue(),
   });
 
-  const changes = $derived(result ? result.roleChanges + result.linksAdded + result.primaryChanged : 0);
+  const changes = $derived(
+    result ? result.roleChanges + result.linksAdded + result.primaryChanged + (result.contactChanges ?? 0) : 0,
+  );
 
   function fileError(code: string) {
     if (code === 'ORGANIZATION_IMPORT_INVALID_FILE') return $LL.orgImportInvalidFile();
@@ -111,6 +116,12 @@
             primary: result.primaryChanged,
           })}
         </p>
+        <p>{$LL.orgImportContacts({ count: result.contactChanges ?? 0 })}</p>
+        {#if result.ignoredColumns?.length}
+          <p class="text-amber-700 dark:text-amber-400" data-testid="org-import-ignored">
+            {$LL.orgImportIgnored({ columns: result.ignoredColumns.join(', ') })}
+          </p>
+        {/if}
         {#if result.errors.length > 0}
           <p class="mt-2 font-semibold text-red-600 dark:text-red-400">
             {$LL.orgImportErrors({ count: result.errors.length })}

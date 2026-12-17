@@ -6,12 +6,13 @@ import (
 	"encoding/csv"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-var header = []string{"Email", "Name", "Roles", "Lead email", "Lead role", "Primary"}
+var header = []string{"Email", "Name", "Roles", "Lead email", "Lead role", "Primary", "External ID"}
 
 // the byte order mark has spreadsheets read the file as UTF-8
 const byteOrderMark = "\ufeff"
@@ -36,13 +37,17 @@ func unescape(value string) string {
 	return value
 }
 
-// Write writes the rows, one for each lead of a member
-func Write(w io.Writer, rows []thunderdome.OrganizationReportingRow) error {
+// Write writes the rows, one for each lead of a member, with a column for each contact field
+func Write(w io.Writer, fields []string, rows []thunderdome.OrganizationReportingRow) error {
 	if _, err := io.WriteString(w, byteOrderMark); err != nil {
 		return err
 	}
 	writer := csv.NewWriter(w)
-	if err := writer.Write(header); err != nil {
+	names := slices.Clone(header)
+	for _, field := range fields {
+		names = append(names, escape(field))
+	}
+	if err := writer.Write(names); err != nil {
 		return err
 	}
 	for _, row := range rows {
@@ -53,7 +58,12 @@ func Write(w io.Writer, rows []thunderdome.OrganizationReportingRow) error {
 				primary = "yes"
 			}
 		}
-		record := []string{row.Email, row.Name, strings.Join(row.Roles, "; "), row.LeadEmail, row.LeadRole, primary}
+		record := []string{
+			row.Email, row.Name, strings.Join(row.Roles, "; "), row.LeadEmail, row.LeadRole, primary, row.ExternalID,
+		}
+		for _, field := range fields {
+			record = append(record, row.Contacts[field])
+		}
 		for i := range record {
 			record[i] = escape(record[i])
 		}
@@ -89,7 +99,8 @@ func column(name string) string {
 	}, strings.ToLower(name))
 }
 
-// Parse reads a file with a header row. Columns are matched by name, only Email is required.
+// Parse reads a file with a header row. Columns are matched by name, one of Email or External ID is required and
+// other columns are taken as contact fields.
 func Parse(data []byte) ([]thunderdome.OrganizationReportingRow, error) {
 	data = bytes.TrimPrefix(data, []byte(byteOrderMark))
 	reader := csv.NewReader(bytes.NewReader(data))
@@ -102,10 +113,21 @@ func Parse(data []byte) ([]thunderdome.OrganizationReportingRow, error) {
 		return nil, thunderdome.ErrOrganizationImportInvalid
 	}
 	columns := map[string]int{}
-	for i, name := range names {
-		columns[column(name)] = i
+	contacts := map[string]int{}
+	known := map[string]bool{}
+	for _, name := range header {
+		known[column(name)] = true
 	}
-	if _, ok := columns["email"]; !ok {
+	for i, name := range names {
+		if known[column(name)] {
+			columns[column(name)] = i
+		} else if name = unescape(name); name != "" {
+			contacts[name] = i
+		}
+	}
+	_, hasEmail := columns["email"]
+	_, hasExternalID := columns["externalid"]
+	if !hasEmail && !hasExternalID {
 		return nil, thunderdome.ErrOrganizationImportInvalid
 	}
 
@@ -127,6 +149,15 @@ func Parse(data []byte) ([]thunderdome.OrganizationReportingRow, error) {
 		line, _ := reader.FieldPos(0)
 		row := thunderdome.OrganizationReportingRow{
 			Row: line, Email: cell("email"), Name: cell("name"), LeadEmail: cell("leademail"), LeadRole: cell("leadrole"),
+			ExternalID: cell("externalid"),
+		}
+		for name, i := range contacts {
+			if i < len(record) && strings.TrimSpace(record[i]) != "" {
+				if row.Contacts == nil {
+					row.Contacts = map[string]string{}
+				}
+				row.Contacts[name] = unescape(record[i])
+			}
 		}
 		for role := range strings.SplitSeq(cell("roles"), ";") {
 			if role = strings.TrimSpace(role); role != "" {
@@ -142,7 +173,7 @@ func Parse(data []byte) ([]thunderdome.OrganizationReportingRow, error) {
 			row.Primary = &no
 		}
 		// a row that changes nothing, such as an exported member without roles or a lead
-		if len(row.Roles) == 0 && row.LeadEmail == "" && row.LeadRole == "" {
+		if len(row.Roles) == 0 && row.LeadEmail == "" && row.LeadRole == "" && row.ExternalID == "" && len(row.Contacts) == 0 {
 			continue
 		}
 		if len(rows) >= thunderdome.OrganizationReportingImportMaxRows {

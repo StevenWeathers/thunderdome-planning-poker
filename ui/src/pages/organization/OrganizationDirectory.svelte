@@ -8,6 +8,8 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import Directory from '../../components/team/Directory.svelte';
+  import ContactFieldsForm from '../../components/organization/ContactFieldsForm.svelte';
+  import HollowButton from '../../components/global/HollowButton.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -25,6 +27,10 @@
 
   let organization = $state({ id: '', name: '' });
   let loaded = $state(false);
+  let role = $state('');
+  let showFields = $state(false);
+  // the listing is read again after its fields change
+  let fieldsVersion = $state(0);
 
   onMount(() => {
     if (!$user.id || !validateUserIsRegistered($user)) {
@@ -36,6 +42,7 @@
       .then(res => res.json())
       .then(function (result) {
         organization = result.data.organization;
+        role = result.data.role;
         loaded = true;
       })
       .catch(function () {
@@ -58,6 +65,25 @@
   </h1>
 
   {#if loaded}
-    <Directory {xfetch} {notifications} apiPrefix={orgPrefix} showTeamFilter />
+    {#if role === 'ADMIN'}
+      <div class="mb-4 text-right">
+        <HollowButton onClick={() => (showFields = true)} testid="contact-fields-open">
+          {$LL.contactFields()}
+        </HollowButton>
+      </div>
+    {/if}
+    {#key fieldsVersion}
+      <Directory {xfetch} {notifications} apiPrefix={orgPrefix} showTeamFilter />
+    {/key}
+  {/if}
+
+  {#if showFields}
+    <ContactFieldsForm
+      {xfetch}
+      {notifications}
+      apiPrefix={orgPrefix}
+      toggleClose={() => (showFields = false)}
+      handleChanged={() => fieldsVersion++}
+    />
   {/if}
 </OrgPageLayout>

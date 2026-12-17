@@ -497,6 +497,15 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/reporting-links/{linkId}", a.userOnly(a.departmentAdminOnly(a.orgStructureEnabled(a.handleDepartmentReportingEnd()))))
 	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles/merge", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleMerge()))))
 
+	// contact details, kept when roles and reporting lines are switched off
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/contact-fields", a.userOnly(a.orgUserOnly(a.handleGetContactFields())))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/contact-fields", a.userOnly(a.orgAdminOnly(a.handleContactFieldCreate())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/contact-fields/order", a.userOnly(a.orgAdminOnly(a.handleContactFieldReorder())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/contact-fields/{fieldId}", a.userOnly(a.orgAdminOnly(a.handleContactFieldUpdate())))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/contact-fields/{fieldId}", a.userOnly(a.orgAdminOnly(a.handleContactFieldDelete())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users/{userId}/contacts", a.userOnly(a.orgUserOnly(a.handleGetMemberContacts())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/contacts", a.userOnly(a.orgUserOnly(a.handleSetMemberContacts())))
+
 	// org chart
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree/path", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))

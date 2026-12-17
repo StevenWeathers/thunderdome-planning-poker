@@ -29,7 +29,8 @@ func reportingImportPath(path string, prefix string) bool {
 //
 //	@Summary		Import Organization Reporting Lines
 //	@Description	Adds the roles and reporting links of a CSV file, all of them or none, and removes nothing. The body
-//	@Description	is the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role and Primary.
+//	@Description	is the file, with the columns Email, Roles (separated by semicolons), Lead email, Lead role, Primary,
+//	@Description	External ID and one for each contact field. Rows match on external ID, then email.
 //	@Tags			organization
 //	@Accept			text/csv
 //	@Produce		json
@@ -78,7 +79,7 @@ func (s *Service) handleOrganizationReportingImport() http.HandlerFunc {
 // handleOrganizationReportingExport exports roles and reporting lines as a CSV file
 //
 //	@Summary		Export Organization Reporting Lines
-//	@Description	Every member with an email, one row for each of their leads, in the columns an import reads
+//	@Description	Every member with an email or external ID, one row for each of their leads, in the columns an import reads
 //	@Tags			organization
 //	@Produce		text/csv
 //	@Param			orgId	path	string	true	"the organization ID"
@@ -92,13 +93,13 @@ func (s *Service) handleOrganizationReportingExport() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		rows, err := s.OrganizationRoleDataSvc.OrganizationReportingExport(r.Context(), ids[0])
+		fields, rows, err := s.OrganizationRoleDataSvc.OrganizationReportingExport(r.Context(), ids[0])
 		if err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingExport", err)
 			return
 		}
 		var file bytes.Buffer
-		if err := orgcsv.Write(&file, rows); err != nil {
+		if err := orgcsv.Write(&file, fields, rows); err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingExport", err)
 			return
 		}
