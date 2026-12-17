@@ -77,15 +77,16 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 
 	if c.config.FeaturePoker {
 		mcp.AddTool(server, &mcp.Tool{
-			Name:        "list_poker_games",
-			Description: "List the poker planning games the person is in, or those of one team",
+			Name: "list_poker_games",
+			Description: "List planning poker (estimation) games the person is in, or those of one team, with the IDs " +
+				"get_poker_game takes",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
 			return c.scoped(ctx, "/battles", "/battles", in)
 		})
 		mcp.AddTool(server, &mcp.Tool{
 			Name:        "get_poker_game",
-			Description: "Get a poker planning game with its stories, votes and players",
+			Description: "Get one planning poker game: its stories, their votes and estimates, and who played",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpGameInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/battles/"+url.PathEscape(in.GameID), nil, nil))
@@ -94,15 +95,17 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 
 	if c.config.FeatureRetro {
 		mcp.AddTool(server, &mcp.Tool{
-			Name:        "list_retros",
-			Description: "List the retrospectives the person is in, or those of one team",
+			Name: "list_retros",
+			Description: "List retrospectives (retros) the person is in, or those of one team, with the IDs get_retro " +
+				"takes",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
 			return c.scoped(ctx, "/retros", "/retros", in)
 		})
 		mcp.AddTool(server, &mcp.Tool{
-			Name:        "get_retro",
-			Description: "Get a retrospective with its items, groups, votes and action items",
+			Name: "get_retro",
+			Description: "Get one retrospective: what people raised, such as what went well or needs improving, with " +
+				"groups, votes and action items",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpRetroInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/retros/"+url.PathEscape(in.RetroID), nil, nil))
@@ -111,15 +114,16 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 
 	if c.config.FeatureStoryboard {
 		mcp.AddTool(server, &mcp.Tool{
-			Name:        "list_storyboards",
-			Description: "List the storyboards the person is in, or those of one team",
+			Name: "list_storyboards",
+			Description: "List storyboards (user story maps) the person is in, or those of one team, with the IDs " +
+				"get_storyboard takes",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
 			return c.scoped(ctx, "/storyboards", "/storyboards", in)
 		})
 		mcp.AddTool(server, &mcp.Tool{
 			Name:        "get_storyboard",
-			Description: "Get a storyboard with its goals, columns and stories",
+			Description: "Get one storyboard (user story map) with its goals, columns and stories",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpStoryboardInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/storyboards/"+url.PathEscape(in.StoryboardID), nil, nil))
@@ -127,22 +131,23 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 	}
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "list_organizations", Description: "List the organizations the person belongs to", Annotations: readOnly,
+		Name: "list_organizations", Description: "List the organizations (companies) the person belongs to, with their IDs", Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
 		return mcpText(c.call(ctx, http.MethodGet, "/users/"+url.PathEscape(c.userID)+"/organizations",
 			pageQuery(in.Limit, in.Offset), nil))
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "list_departments", Description: "List the departments of an organization", Annotations: readOnly,
+		Name: "list_departments", Description: "List the departments of an organization, with their IDs", Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpOrganizationInput) (*mcp.CallToolResult, any, error) {
 		return mcpText(c.call(ctx, http.MethodGet,
 			"/organizations/"+url.PathEscape(in.OrganizationID)+"/departments", nil, nil))
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "list_teams",
-		Description: "List the teams the person is in, or the teams of an organization, or of one of its departments",
+		Name: "list_teams",
+		Description: "List the teams the person is in, with their IDs, or all the teams of an organization or of one " +
+			"of its departments",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpListTeamsInput) (*mcp.CallToolResult, any, error) {
 		path := "/users/" + url.PathEscape(c.userID) + "/teams"
@@ -160,8 +165,9 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "get_team_checkins",
-		Description: "Get what a team's members checked in on a day, today when no date is given",
+		Name: "get_team_checkins",
+		Description: "Get a team's check-ins (daily standup) for a day, today when no date is given: what members did, " +
+			"plan to do and are blocked by",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpCheckinsInput) (*mcp.CallToolResult, any, error) {
 		query := url.Values{}
@@ -180,7 +186,7 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 	if c.config.FeatureHealthCheck {
 		mcp.AddTool(server, &mcp.Tool{
 			Name:        "list_team_health_checks",
-			Description: "List a team's health checks, newest first",
+			Description: "List a team's health checks (morale surveys), newest first",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpHealthChecksInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/teams/"+url.PathEscape(in.TeamID)+"/health-checks",
@@ -188,8 +194,8 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 		})
 		mcp.AddTool(server, &mcp.Tool{
 			Name: "get_team_health_check",
-			Description: "Get a team's health check, with the person's own answers and, once it is closed with enough " +
-				"responses, the anonymous results",
+			Description: "Get one of a team's health checks, with the person's own answers and, once it is closed with " +
+				"enough responses, the anonymous results",
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpHealthCheckInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet,

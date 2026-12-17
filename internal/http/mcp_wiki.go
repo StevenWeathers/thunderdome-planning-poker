@@ -93,8 +93,8 @@ func (c *mcpCaller) addWikiTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "search_wiki",
-		Description: "Find wiki pages by words in their title or text, across every wiki the person can read, with " +
-			"the IDs get_wiki_page takes",
+		Description: "Find wiki (documentation) pages by words in their title or text, across every wiki the person " +
+			"can read, with the IDs get_wiki_page takes. Use this when the person doesn't say where a page is",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpWikiSearchInput) (*mcp.CallToolResult, any, error) {
 		query := pageQuery(in.Limit, in.Offset)
@@ -104,8 +104,9 @@ func (c *mcpCaller) addWikiTools(server *mcp.Server) {
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "list_wiki_pages",
-		Description: "List the pages of a project's, team's, department's or organization's wiki, with their parents",
+		Name: "list_wiki_pages",
+		Description: "List all pages of one wiki, a project's, team's, department's or organization's, with their " +
+			"parents but not their text. To find a page by its words use search_wiki",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpWikiOwnerInput) (*mcp.CallToolResult, any, error) {
 		path, err := in.wikiPages(c.config.FeatureProject)
@@ -134,8 +135,9 @@ func (c *mcpCaller) addWikiTools(server *mcp.Server) {
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "create_wiki_page",
-		Description: "Add a page, written in Markdown, to a wiki",
+		Name: "create_wiki_page",
+		Description: "Add a new page (doc), written in Markdown, to a wiki. To change a page that exists use " +
+			"update_wiki_page",
 		// it only adds, but marked destructive so clients ask first, as create_work_item is
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: new(true)},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpCreateWikiPageInput) (*mcp.CallToolResult, any, error) {
