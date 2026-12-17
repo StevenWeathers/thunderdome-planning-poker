@@ -2395,6 +2395,20 @@ assign and reorder items. Deleting one is limited to project admins and the pers
     characters, 25 conditions, 6 levels of brackets and 50 values in a list.
   - The API takes it as `query` on `GET /api/projects/{projectId}/items`, with `tz` for the IANA time zone of its
     days (UTC when left out). A query that can't be run answers 400 with the message and position.
+- **My work** also holds **views**: queries over the work items of every project you can open, as a table with the
+  project as a column. It takes the same query as the work item list, with these changes: types,
+  statuses and priorities match by name or key, as projects name them their own way, and a name no project has gives no
+  items instead of an error; `project = APP` or `project in (APP, WEB)` narrows to projects by key or name;
+  `watcher` joins the fields; custom fields are read in one project at a time, so they aren't offered here. Archived
+  projects are left out unless **Include archived projects** is ticked, and a project you can't open adds nothing.
+  **Group by** puts the items under headings by project, type, status, priority, first assignee, sprint or release.
+  Items are in the order of the query's `ORDER BY`, newest change first without one, so they can't be dragged.
+  **Export CSV** downloads up to 1000 of the results. **Save view** keeps the query and grouping as a view of your own,
+  or shares it with a team or organization you administer, whose members then see it under **Shared with you** and can
+  open it but not change it. A person saves up to 50 views of their own, and a team, department or organization shares
+  up to 50. **Assigned**, **Reported** and **Watching**, which are the lists of **My work**, are views everyone has and
+  can't be changed or deleted. The API is `GET /api/users/{userId}/item-query`, and `/item-query-views` for the
+  saved ones, which also takes `scope` `department`.
 - The work item list has two layouts, **List** and **Table**. The list is in rank order, and dragging an item
   changes its place. The table shows one row per item and a choice of columns: key, title, type, status, priority,
   story points, original estimate, assignees, reporter, sprint, release, parent, labels, dates, created and updated. **Columns** picks
@@ -2935,9 +2949,9 @@ imported one area at a time. Importing the same project again adds only the work
 
 Both look across every project you can open, and are for registered users.
 
-- **My work**, in the top navigation, lists the items **Assigned to me**, **Reported by me** or that you're
-  **Watching**. In progress comes first, then by priority. Done items are left out unless you include them, and
-  archived items always are. The dashboard shows a few of your assigned items.
+- **My work**, in the top navigation, opens on the items **Assigned to me**, with **Reported by me** and **Watching**
+  beside them in the view picker. They are views like any other (see the **My work** entry under Query), so done items
+  are left out by their query and archived items always are. The dashboard shows a few of your assigned items.
 - Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
   external references, descriptions and comments for items holding all your words, matching parts of words and ignoring
   case. Matches of the key, a whole external reference and the title come first, and a snippet shows where else a match

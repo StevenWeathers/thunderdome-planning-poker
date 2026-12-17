@@ -60,10 +60,10 @@ test.describe("My work and search", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("my-work").getByTestId("found-item")).toHaveCount(2);
     await page.getByRole("link", { name: "View all (2)" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
-    await expect(page.getByTestId("found-item")).toHaveCount(2);
+    await expect(page.getByTestId("query-view-row")).toHaveCount(2);
     // everything made here was reported by the one who made it
-    await page.getByRole("button", { name: "Reported by me" }).click();
-    await expect(page.getByTestId("found-item")).toHaveCount(3);
+    await page.getByTestId("query-view-select").selectOption({ label: "Reported by me" });
+    await expect(page.getByTestId("query-view-row")).toHaveCount(3);
 
     await page.keyboard.press("Control+k");
     const search = page.getByRole("combobox", { name: "Search work items" });

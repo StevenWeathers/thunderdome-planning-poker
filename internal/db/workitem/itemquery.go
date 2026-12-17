@@ -48,6 +48,9 @@ type queryCompiler struct {
 	usersRead bool
 	fields    []*thunderdome.CustomField
 	archived  bool
+	// cross is a query over the projects the person can open, where names are matched in SQL as they differ between
+	// projects, and a name that matches nothing in one is no error
+	cross bool
 }
 
 func (c *queryCompiler) param(value any) string {
@@ -59,6 +62,13 @@ func (c *queryCompiler) param(value any) string {
 // compileItemQuery reads and compiles the query of a filter, args being those of the conditions so far
 func (s *Service) compileItemQuery(ctx context.Context, projectID string, filter thunderdome.ItemFilter, args []any,
 ) (*compiledQuery, []any, error) {
+	return s.compileItemQueryFor(ctx, projectID, filter, args, false)
+}
+
+// compileItemQueryFor compiles the query for one project, or for every project the person can open
+func (s *Service) compileItemQueryFor(ctx context.Context, projectID string, filter thunderdome.ItemFilter, args []any,
+	cross bool,
+) (*compiledQuery, []any, error) {
 	parsed, err := itemquery.Parse(filter.Query)
 	if err != nil {
 		return nil, nil, err
@@ -69,17 +79,19 @@ func (s *Service) compileItemQuery(ctx context.Context, projectID string, filter
 			return nil, nil, thunderdome.ErrItemQueryInvalid
 		}
 	}
-	lookups, err := s.projectLookups(ctx, s.DB, projectID)
-	if err != nil {
-		return nil, nil, err
-	}
-	fields, err := s.projectCustomFields(ctx, s.DB, projectID)
-	if err != nil {
-		return nil, nil, err
+	var lookups *thunderdome.ItemLookups
+	var fields []*thunderdome.CustomField
+	if !cross {
+		if lookups, err = s.projectLookups(ctx, s.DB, projectID); err != nil {
+			return nil, nil, err
+		}
+		if fields, err = s.projectCustomFields(ctx, s.DB, projectID); err != nil {
+			return nil, nil, err
+		}
 	}
 	c := &queryCompiler{
 		ctx: ctx, s: s, projectID: projectID, userID: filter.QueryUserID, loc: loc, now: time.Now().In(loc),
-		args: args, lookups: lookups, fields: fields,
+		args: args, lookups: lookups, fields: fields, cross: cross,
 	}
 	out := &compiledQuery{}
 	if parsed.Where != nil {
@@ -194,6 +206,11 @@ func withNegation(cond itemquery.Cond, sql string) string {
 }
 
 func (c *queryCompiler) cond(cond itemquery.Cond) (string, error) {
+	if c.cross {
+		if sql, handled, err := c.crossCond(cond); handled || err != nil {
+			return sql, err
+		}
+	}
 	if field := c.customField(cond.Field); field != nil && !builtInQueryField(cond.Field) {
 		return c.customFieldCond(field, cond)
 	}
@@ -210,6 +227,8 @@ func (c *queryCompiler) cond(cond itemquery.Cond) (string, error) {
 		return c.assigneeCond(cond)
 	case "reporter":
 		return c.reporterCond(cond)
+	case "watcher":
+		return c.personCond(cond, "project_item_watcher", "w", "w.watching AND ")
 	case "parent":
 		return c.parentCond(cond)
 	case "label", "labels":
@@ -256,7 +275,7 @@ func (c *queryCompiler) cond(cond itemquery.Cond) (string, error) {
 // builtInQueryField says whether a name is one of the fields every project has, which a custom field can't shadow
 func builtInQueryField(name string) bool {
 	return slices.Contains([]string{
-		"type", "status", "statuscategory", "priority", "assignee", "reporter", "parent", "label", "labels", "release",
+		"type", "status", "statuscategory", "priority", "assignee", "reporter", "watcher", "parent", "label", "labels", "release",
 		"sprint", "key", "title", "text", "created", "updated", "startdate", "enddate", "points", "estimate", "score",
 		"flagged", "techdebt", "archived",
 	}, strings.ToLower(name))

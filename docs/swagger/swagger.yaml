@@ -4374,6 +4374,143 @@ definitions:
       verified:
         type: boolean
     type: object
+  thunderdome.CrossItem:
+    properties:
+      acceptanceMet:
+        type: integer
+      acceptanceTotal:
+        description: AcceptanceTotal and AcceptanceMet count the item's acceptance
+          criteria, and those that are met
+        type: integer
+      approvalChanged:
+        type: boolean
+      approvalStatus:
+        description: |-
+          ApprovalStatus is where a requirement is in its sign off, empty when it has no reviewers, and ApprovalChanged
+          whether it was changed since it was approved
+        type: string
+      archivedAt:
+        description: 'ArchivedAt is set while the item is archived: kept with its
+          history, but out of the way and read only'
+        type: string
+      assignees:
+        items:
+          $ref: '#/definitions/thunderdome.ItemAssignee'
+        type: array
+      checklistDone:
+        type: integer
+      checklistTotal:
+        description: ChecklistTotal and ChecklistDone count the entries of the item's
+          checklist, and those that are checked
+        type: integer
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      customFields:
+        additionalProperties: {}
+        description: CustomFields holds the values of the organization's custom fields
+          that are set, by field ID
+        type: object
+      debtEffort:
+        type: string
+      debtImpact:
+        type: string
+      description:
+        type: string
+      endDate:
+        type: string
+      externalReferenceId:
+        type: string
+      externalReferenceLink:
+        type: string
+      flag:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemFlag'
+        description: Flag says the item needs attention and why, nil when it isn't
+          flagged
+      id:
+        type: string
+      importedAssignee:
+        type: string
+      importedReporter:
+        description: |-
+          ImportedReporter and ImportedAssignee are the names written on the issue an item was imported from, for people
+          who have no account here. They can't be notified or filtered by.
+        type: string
+      itemKey:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      originalEstimateHours:
+        description: OriginalEstimateHours is how long the work was first expected
+          to take, 0 when nobody estimated it
+        type: number
+      parentId:
+        type: string
+      parentKey:
+        type: string
+      parentTitle:
+        type: string
+      priority:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      priorityId:
+        type: string
+      projectId:
+        type: string
+      projectKey:
+        type: string
+      projectName:
+        type: string
+      rank:
+        description: Rank orders the items of a project, compare byte by byte
+        type: string
+      releaseId:
+        description: ReleaseID is the release the item is in, nil when in none
+        type: string
+      releaseName:
+        type: string
+      reporter:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ItemAssignee'
+        description: Reporter is who raised the item, nil when their account is gone
+      score:
+        description: |-
+          Score is what the project's scoring model gives the item, empty when the project has no model or the item lacks
+          an input of it
+        type: number
+      sprintId:
+        description: SprintID is the sprint the item is in, nil when in none
+        type: string
+      sprintName:
+        type: string
+      startDate:
+        description: StartDate and EndDate are YYYY-MM-DD, empty when not set
+        type: string
+      status:
+        $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      statusId:
+        type: string
+      storyPoints:
+        type: string
+      techDebt:
+        description: |-
+          TechDebt says the work pays down tech debt, with how much the debt hurts and how much work it takes to pay down,
+          ratings that are empty when not rated. TechDebtAt is when it was flagged.
+        type: boolean
+      techDebtAt:
+        type: string
+      title:
+        type: string
+      type:
+        $ref: '#/definitions/thunderdome.LookupSummary'
+      typeId:
+        type: string
+      updatedAt:
+        type: string
+    type: object
   thunderdome.CumulativeFlow:
     properties:
       days:
@@ -8274,6 +8411,56 @@ definitions:
       title:
         type: string
       url:
+        type: string
+    type: object
+  thunderdome.QueryView:
+    properties:
+      canEdit:
+        description: CanEdit says whether the person asking may update and delete
+          the view
+        type: boolean
+      createdAt:
+        type: string
+      groupBy:
+        description: GroupBy is one of QueryViewGroups, empty for none
+        type: string
+      id:
+        type: string
+      includeArchivedProjects:
+        description: IncludeArchivedProjects also looks in the projects that are archived
+        type: boolean
+      name:
+        type: string
+      query:
+        type: string
+      scope:
+        description: Scope is one of QueryViewScopes, with ScopeID and ScopeName the
+          team, department or organization shared with
+        type: string
+      scopeId:
+        type: string
+      scopeName:
+        type: string
+      system:
+        description: System marks the views everyone has, which can't be changed or
+          deleted
+        type: boolean
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.QueryViewInput:
+    properties:
+      groupBy:
+        type: string
+      includeArchivedProjects:
+        type: boolean
+      name:
+        type: string
+      query:
+        type: string
+      scope:
+        type: string
+      scopeId:
         type: string
     type: object
   thunderdome.Release:
@@ -88708,6 +88895,259 @@ paths:
       summary: Get Pending User Invites
       tags:
       - user
+  /users/{userId}/item-query:
+    get:
+      description: |-
+        get the work items that meet a query, in every project the user can open, which are a table of items with their
+        project. Types, statuses and priorities match by name or key, as projects name them their own way, and a name
+        no project has gives no items. Fields: project (a key or name), type, status, statusCategory, priority, assignee,
+        reporter, watcher, parent, label, release, sprint, key, title, text, created, updated, startDate, endDate, points,
+        estimate, score, flagged, techDebt and archived. Custom fields are read in one project at a time. Archived projects
+        are left out unless asked for.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the query, as for a project's items, at most 1000 characters
+        in: query
+        name: query
+        type: string
+      - description: project, type, status, priority, assignee, sprint or release,
+          listed first
+        in: query
+        name: groupBy
+        type: string
+      - description: also look in archived projects
+        in: query
+        name: archivedProjects
+        type: boolean
+      - description: the IANA time zone the query's days are in, UTC when not given
+        in: query
+        name: tz
+        type: string
+      - description: Max number of results to return, at most 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.CrossItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Query User Work Items
+      tags:
+      - workItem
+  /users/{userId}/item-query-views:
+    get:
+      description: |-
+        get the views across projects the user has: the ones everyone has (assigned, reported and watching, which
+        are My work), their own, and those shared with a team, department or organization they are in
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.QueryView'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Query Views
+      tags:
+      - workItem
+    post:
+      consumes:
+      - application/json
+      description: |-
+        saves a query over the work items of every project the user can open, under a name of at most 60
+        characters. It is the user's own, or with scope team, department or organization and its scopeId shared with
+        its members, which only an admin of it does, up to 50 views each. A person has up to 50 of their own.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the name, query and scope
+        in: body
+        name: view
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.QueryViewInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.QueryView'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Query View
+      tags:
+      - workItem
+  /users/{userId}/item-query-views/{viewId}:
+    delete:
+      description: |-
+        deletes a view the user saved, or one shared with a team, department or organization they are an admin of.
+        The views everyone has can't be deleted.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the view ID
+        in: path
+        name: viewId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Query View
+      tags:
+      - workItem
+    put:
+      consumes:
+      - application/json
+      description: |-
+        replaces the name, query, grouping and archived projects of a view the user saved, or of one shared with a
+        team, department or organization they are an admin of. Who it is shared with stays.
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the view ID
+        in: path
+        name: viewId
+        required: true
+        type: string
+      - description: the name and query
+        in: body
+        name: view
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.QueryViewInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.QueryView'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Query View
+      tags:
+      - workItem
   /users/{userId}/item-search:
     get:
       description: |-

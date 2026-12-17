@@ -662,3 +662,31 @@ export type DependencyGraph = {
 };
 
 export type DependencyScopeKind = 'project' | 'release' | 'sprint' | 'item';
+
+/** a work item found across projects, with its project and what its type, status and priority are called there */
+export type CrossItem = WorkItem & {
+  projectName: string;
+  projectKey: string;
+  type: LookupSummary;
+  status: LookupSummary & { category: ItemCategory };
+  priority: LookupSummary | null;
+};
+
+export type QueryViewScope = 'personal' | 'team' | 'department' | 'organization';
+
+export type QueryViewGroup = 'project' | 'type' | 'status' | 'priority' | 'assignee' | 'sprint' | 'release';
+
+/** a query over the work items of every project a person can open */
+export type QueryView = {
+  id: string;
+  name: string;
+  query: string;
+  groupBy: QueryViewGroup | '';
+  includeArchivedProjects: boolean;
+  scope: QueryViewScope;
+  scopeId?: string;
+  scopeName?: string;
+  /** the views everyone has, which are My work, and can't be changed */
+  system: boolean;
+  canEdit: boolean;
+};
