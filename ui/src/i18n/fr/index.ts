@@ -2031,7 +2031,6 @@ const fr: Translation = {
   workItemQueryRun: 'Exécuter la requête',
   workItemQuerySuggestions: 'Suggestions de requête',
   workItemQueryHelp: 'Champs, = != in ~ is empty, AND OR NOT, ORDER BY. Appuyez sur Entrée pour l’exécuter.',
-  queryViews: 'Vues',
   queryViewsIntro:
     'Une requête sur les éléments de travail de tous les projets que vous pouvez ouvrir. Les types, statuts et priorités se comparent par nom.',
   queryViewsPick: 'Choisir une vue',

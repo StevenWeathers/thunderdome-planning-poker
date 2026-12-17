@@ -2021,7 +2021,6 @@ const it: Translation = {
   workItemQueryRun: 'Esegui query',
   workItemQuerySuggestions: 'Suggerimenti per la query',
   workItemQueryHelp: 'Campi, = != in ~ is empty, AND OR NOT, ORDER BY. Premi Invio per eseguirla.',
-  queryViews: 'Viste',
   queryViewsIntro:
     'Una query sugli elementi di lavoro di tutti i progetti che puoi aprire. Tipi, stati e priorità si abbinano per nome.',
   queryViewsPick: 'Scegli una vista',

@@ -236,9 +236,6 @@
           <a href={appRoutes.myWork} class={currentPage === 'my-work' ? activePageClass : pageClass}>
             {$LL.myWork()}
           </a>
-          <a href={appRoutes.views} class={currentPage === 'views' ? activePageClass : pageClass}>
-            {$LL.queryViews()}
-          </a>
         {/if}
         {#if FeatureProject}
           <a
@@ -390,15 +387,6 @@
             onclick={() => (showMobileMenu = false)}
           >
             {$LL.myWork()}
-          </a>
-          <a
-            href={appRoutes.views}
-            class="{currentPage === 'views'
-              ? mobileActiveClass
-              : mobilePageClass} font-rajdhani uppercase tracking-wide"
-            onclick={() => (showMobileMenu = false)}
-          >
-            {$LL.queryViews()}
           </a>
         {/if}
         {#if FeatureProject}

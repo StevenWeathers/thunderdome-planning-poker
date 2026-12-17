@@ -2003,7 +2003,6 @@ const ru: Translation = {
   workItemQueryRun: 'Выполнить запрос',
   workItemQuerySuggestions: 'Подсказки для запроса',
   workItemQueryHelp: 'Поля, = != in ~ is empty, AND OR NOT, ORDER BY. Нажмите Enter, чтобы выполнить.',
-  queryViews: 'Представления',
   queryViewsIntro:
     'Запрос по рабочим элементам всех проектов, которые вы можете открыть. Типы, статусы и приоритеты сопоставляются по названию.',
   queryViewsPick: 'Выберите представление',

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageLayout from '../components/PageLayout.svelte';
-  import MyWorkList from '../components/work/MyWork.svelte';
+  import QueryViews from '../components/work/QueryViews.svelte';
   import MyOnboarding from '../components/onboarding/MyOnboarding.svelte';
   import { user } from '../stores';
   import { validateUserIsRegistered } from '../validationUtils';
@@ -35,6 +35,6 @@
 <PageLayout>
   {#if registered}
     <MyOnboarding {xfetch} {notifications} />
-    <MyWorkList {xfetch} {notifications} fullPage={true} />
+    <QueryViews {xfetch} {notifications} />
   {/if}
 </PageLayout>

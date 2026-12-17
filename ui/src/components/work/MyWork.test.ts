@@ -22,7 +22,7 @@ const item = (id: string, extra: Record<string, any> = {}) => ({
 function setup({
   items = [item('1', { sprintName: 'Sprint 4', endDate: '2027-01-02' })],
   count = items.length,
-  fullPage = true,
+  fullPage = false,
 } = {}) {
   const xfetch = vi.fn((_: string) =>
     Promise.resolve({ json: () => Promise.resolve({ data: items, meta: { count } }) } as Response),
@@ -36,37 +36,6 @@ function setup({
 describe('MyWork', () => {
   beforeEach(() => {
     user.create({ id: 'u1', name: 'Sam', rank: 'REGISTERED' } as any);
-  });
-
-  it('lists assigned work first, with where it is', async () => {
-    const { xfetch } = setup();
-
-    await expect
-      .element(page.getByRole('link', { name: 'APP-1 Item 1' }))
-      .toHaveAttribute('href', '/projects/p1/items/1');
-    await expect.element(page.getByText('Web checkout')).toBeVisible();
-    await expect.element(page.getByText('Sprint 4')).toBeVisible();
-    await expect.element(page.getByText(/^Due /)).toBeVisible();
-    expect(xfetch).toHaveBeenCalledWith('/api/users/u1/work-items?view=assigned&limit=50&offset=0');
-  });
-
-  it('switches views, includes done items and loads more', async () => {
-    const { xfetch } = setup({ count: 3 });
-
-    await userEvent.click(page.getByRole('button', { name: 'Watching' }));
-    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/work-items?view=watching&limit=50&offset=0');
-
-    await userEvent.click(page.getByRole('checkbox', { name: 'Include done items' }));
-    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/work-items?view=watching&limit=50&offset=0&done=true');
-
-    await userEvent.click(page.getByRole('button', { name: 'Load more' }));
-    expect(xfetch).toHaveBeenLastCalledWith('/api/users/u1/work-items?view=watching&limit=50&offset=1&done=true');
-  });
-
-  it('says when there is nothing', async () => {
-    setup({ items: [] });
-
-    await expect.element(page.getByText('Nothing here.')).toBeVisible();
   });
 
   it('shows a few on the dashboard with a way to the rest', async () => {

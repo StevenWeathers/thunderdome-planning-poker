@@ -1991,7 +1991,6 @@ const fa: Translation = {
   workItemQueryRun: 'اجرای پرس‌وجو',
   workItemQuerySuggestions: 'پیشنهادهای پرس‌وجو',
   workItemQueryHelp: 'فیلدها، = != in ~ is empty، AND OR NOT، ORDER BY. برای اجرا Enter را بزنید.',
-  queryViews: 'نمایه‌ها',
   queryViewsIntro:
     'یک پرس‌وجو روی آیتم‌های کاری همه پروژه‌هایی که می‌توانید باز کنید. نوع، وضعیت و اولویت بر اساس نام تطبیق داده می‌شوند.',
   queryViewsPick: 'یک نما را انتخاب کنید',

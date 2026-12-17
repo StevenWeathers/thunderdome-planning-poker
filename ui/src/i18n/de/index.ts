@@ -2032,7 +2032,6 @@ const de: Translation = {
   workItemQueryRun: 'Abfrage ausführen',
   workItemQuerySuggestions: 'Abfragevorschläge',
   workItemQueryHelp: 'Felder, = != in ~ is empty, AND OR NOT, ORDER BY. Mit Enter ausführen.',
-  queryViews: 'Ansichten',
   queryViewsIntro:
     'Eine Abfrage über die Arbeitselemente aller Projekte, die du öffnen kannst. Typen, Status und Prioritäten werden nach Namen abgeglichen.',
   queryViewsPick: 'Ansicht wählen',

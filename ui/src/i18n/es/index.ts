@@ -2014,7 +2014,6 @@ const es: Translation = {
   workItemQueryRun: 'Ejecutar consulta',
   workItemQuerySuggestions: 'Sugerencias de consulta',
   workItemQueryHelp: 'Campos, = != in ~ is empty, AND OR NOT, ORDER BY. Pulsa Intro para ejecutarla.',
-  queryViews: 'Vistas',
   queryViewsIntro:
     'Una consulta sobre los elementos de trabajo de todos los proyectos que puedes abrir. Los tipos, estados y prioridades se emparejan por nombre.',
   queryViewsPick: 'Elige una vista',

@@ -2004,7 +2004,6 @@ const en: BaseTranslation = {
   workItemQueryRun: 'Run query',
   workItemQuerySuggestions: 'Query suggestions',
   workItemQueryHelp: 'Fields, = != in ~ is empty, AND OR NOT, ORDER BY. Press Enter to run it.',
-  queryViews: 'Views',
   queryViewsIntro:
     'A query over the work items of every project you can open. Types, statuses and priorities match by name.',
   queryViewsPick: 'Choose a view',

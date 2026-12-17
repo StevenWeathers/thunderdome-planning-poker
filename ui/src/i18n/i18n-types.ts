@@ -8010,10 +8010,6 @@ type RootTranslation = {
 	 */
 	workItemQueryHelp: string
 	/**
-	 * V​i​e​w​s
-	 */
-	queryViews: string
-	/**
 	 * A​ ​q​u​e​r​y​ ​o​v​e​r​ ​t​h​e​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​f​ ​e​v​e​r​y​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​ ​o​p​e​n​.​ ​T​y​p​e​s​,​ ​s​t​a​t​u​s​e​s​ ​a​n​d​ ​p​r​i​o​r​i​t​i​e​s​ ​m​a​t​c​h​ ​b​y​ ​n​a​m​e​.
 	 */
 	queryViewsIntro: string
@@ -29666,10 +29662,6 @@ export type TranslationFunctions = {
 	 * Fields, = != in ~ is empty, AND OR NOT, ORDER BY. Press Enter to run it.
 	 */
 	workItemQueryHelp: () => LocalizedString
-	/**
-	 * Views
-	 */
-	queryViews: () => LocalizedString
 	/**
 	 * A query over the work items of every project you can open. Types, statuses and priorities match by name.
 	 */

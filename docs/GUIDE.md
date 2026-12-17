@@ -2395,8 +2395,8 @@ assign and reorder items. Deleting one is limited to project admins and the pers
     characters, 25 conditions, 6 levels of brackets and 50 values in a list.
   - The API takes it as `query` on `GET /api/projects/{projectId}/items`, with `tz` for the IANA time zone of its
     days (UTC when left out). A query that can't be run answers 400 with the message and position.
-- **Views**, in the top bar beside **My work**, runs a query over the work items of every project you can open, as a
-  table with the project as a column. It takes the same query as the work item list, with these changes: types,
+- **My work** also holds **views**: queries over the work items of every project you can open, as a table with the
+  project as a column. It takes the same query as the work item list, with these changes: types,
   statuses and priorities match by name or key, as projects name them their own way, and a name no project has gives no
   items instead of an error; `project = APP` or `project in (APP, WEB)` narrows to projects by key or name;
   `watcher` joins the fields; custom fields are read in one project at a time, so they aren't offered here. Archived
@@ -2949,9 +2949,9 @@ imported one area at a time. Importing the same project again adds only the work
 
 Both look across every project you can open, and are for registered users.
 
-- **My work**, in the top navigation, lists the items **Assigned to me**, **Reported by me** or that you're
-  **Watching**. In progress comes first, then by priority. Done items are left out unless you include them, and
-  archived items always are. The dashboard shows a few of your assigned items.
+- **My work**, in the top navigation, opens on the items **Assigned to me**, with **Reported by me** and **Watching**
+  beside them in the view picker. They are views like any other (see the **My work** entry under Query), so done items
+  are left out by their query and archived items always are. The dashboard shows a few of your assigned items.
 - Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
   external references, descriptions and comments for items holding all your words, matching parts of words and ignoring
   case. Matches of the key, a whole external reference and the title come first, and a snippet shows where else a match
