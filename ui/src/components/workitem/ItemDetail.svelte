@@ -48,7 +48,7 @@
   import ItemTitle from './ItemTitle.svelte';
   import SubItems from './SubItems.svelte';
   import WatchButton from './WatchButton.svelte';
-  import { childrenToMove } from './childrenToMove';
+  import { cloneTitle, offersAfterSave, sendInPages, type ChildrenOffer as Offer } from './childrenToMove';
   import { branchName } from './branchName';
   import { itemPageSize, loadItems } from './loadItems';
   import { emptyLookups, loadProjectItemContext, type ProjectItemContext } from './projectItems';
@@ -122,7 +122,6 @@
   let changingArchive = $state(false);
   let cloning = $state(false);
   let showMove = $state(false);
-  type Offer = { field: 'releaseId' | 'sprintId'; itemIds: string[]; groupId: string; name: string };
   // the items under this one that could follow it into its new release or sprint, asked about one at a time
   let offers = $state<Offer[]>([]);
   const offer = $derived(offers[0]);
@@ -447,16 +446,7 @@
   }
 
   function offerChildren(before: WorkItem, after: WorkItem, changes: Record<string, unknown>) {
-    const asked = (['releaseId', 'sprintId'] as const).filter(field => field in changes);
-    const found = asked.flatMap(field => {
-      const from = before[field] ?? null;
-      const to = after[field] ?? null;
-      const following = from === to ? [] : childrenToMove(children, from, to, field);
-      const name = (field === 'releaseId' ? after.releaseName : after.sprintName) ?? '';
-
-      return following.length ? [{ field, itemIds: following.map(child => child.id), groupId: to ?? '', name }] : [];
-    });
-    offers = [...offers.filter(waiting => !asked.includes(waiting.field)), ...found];
+    offers = offersAfterSave(before, after, changes, children, offers);
   }
 
   async function moveChildren() {
@@ -467,18 +457,16 @@
     offers = offers.slice(1);
     const release = field === 'releaseId';
 
-    let moved = 0;
-    try {
-      // one request moves no more than a page holds
-      for (; moved < itemIds.length; moved += itemPageSize) {
-        await xfetch(`${projectPrefix}/${release ? 'item-release' : 'item-sprint'}`, {
-          method: 'PUT',
-          body: { itemIds: itemIds.slice(moved, moved + itemPageSize), [field]: groupId, includeChildren: true },
-        });
-      }
-      notifications.success(release ? $LL.releaseItemsUpdated() : $LL.sprintItemsUpdated());
-    } catch {
+    const { moved, failed } = await sendInPages(itemIds, itemPageSize, page =>
+      xfetch(`${projectPrefix}/${release ? 'item-release' : 'item-sprint'}`, {
+        method: 'PUT',
+        body: { itemIds: page, [field]: groupId, includeChildren: true },
+      }),
+    );
+    if (failed) {
       notifications.danger(release ? $LL.releaseItemsError() : $LL.sprintItemsError());
+    } else {
+      notifications.success(release ? $LL.releaseItemsUpdated() : $LL.sprintItemsUpdated());
     }
     // earlier requests stand when a later one fails
     if (moved > 0) {
@@ -563,9 +551,7 @@
     }
     cloning = true;
     // named here so that it is in the language of the person cloning, within what the server keeps
-    const title = Array.from($LL.workItemCloneTitle({ title: item.title }))
-      .slice(0, 255)
-      .join('');
+    const title = cloneTitle($LL.workItemCloneTitle({ title: item.title }));
 
     xfetch(`${projectPrefix}/items/${item.id}/clone`, { method: 'POST', body: { title } })
       .then(res => res.json())
