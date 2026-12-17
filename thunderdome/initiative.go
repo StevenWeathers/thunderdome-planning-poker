@@ -204,7 +204,8 @@ type InitiativePlanCard struct {
 type InitiativePlanColumn struct {
 	TeamID string `json:"teamId"`
 	Team   string `json:"team"`
-	// Capacity is the points its sprints of the period give, once each person's allocation is taken from it
+	// Capacity is the points its sprints of the period give: the part of each sprint in the period, once each person's
+	// allocation, focus, working days, time off and holidays are taken from it
 	Capacity float64 `json:"capacity"`
 	// Planned is the points of the work placed in the column
 	Planned float64 `json:"planned"`

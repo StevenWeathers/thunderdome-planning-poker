@@ -5550,6 +5550,12 @@ const es: Translation = {
   keyResultSourceInitiatives: 'Iniciativas hechas',
   initiativeObjectives: 'Objetivos',
   initiativesOfItem: 'Iniciativas',
+  initiativePlanCustom: 'Periodo personalizado',
+  initiativePlanFrom: 'Desde',
+  initiativePlanTo: 'Hasta',
+  initiativePlanInvalidPeriod: 'El final no puede ser anterior al inicio.',
+  initiativePlanMove: 'Mover a',
+  initiativePlanDragHint: 'Arrastra una iniciativa a la columna de un equipo, o usa su menú.',
 };
 
 export default es;

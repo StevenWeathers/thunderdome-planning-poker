@@ -164,7 +164,9 @@ func (s *Service) handleGetInitiatives(pathName string) http.HandlerFunc {
 //	@Summary		Get Initiative Plan
 //	@Description	get the planning board of a quarter or custom period: a column for each team of the owner that the
 //	@Description	person can open, with the initiatives and points placed in it and the capacity its sprints of the
-//	@Description	period give, and the initiatives placed in no column. The current quarter when no period is given.
+//	@Description	period give, taking their allocation, focus, working days, time off and holidays from it and counting
+//	@Description	the days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The
+//	@Description	current quarter when no period is given.
 //	@Tags			initiative
 //	@Produce		json
 //	@Param			periodFrom	query		string	false	"the first day of the period, YYYY-MM-DD"
