@@ -5551,6 +5551,17 @@ const fa: Translation = {
   initiativePlanInvalidPeriod: 'پایان نمی‌تواند پیش از آغاز باشد.',
   initiativePlanMove: 'انتقال به',
   initiativePlanDragHint: 'یک ابتکار را به ستون یک تیم بکشید یا از منوی آن استفاده کنید.',
+  scopeFeaturesTitle: 'ویژگی‌های قابل مشاهده',
+  scopeFeaturesDescription:
+    'انتخاب کنید کدام ویژگی‌ها در منوی ناوبری و صفحه‌ها نمایش داده شوند. پنهان کردن یک ویژگی داده‌های آن را نگه می‌دارد و با نمایش دوباره برمی‌گردد. ویژگی‌ای که سطح بالاتر پنهان کرده فقط در همان سطح قابل نمایش است.',
+  scopeFeaturesPoker: 'پلنینگ پوکر',
+  scopeFeaturesHiddenByParent: 'پنهان‌شده توسط سطح بالاتر',
+  scopeFeaturesGetError: 'خطا در دریافت ویژگی‌های قابل مشاهده',
+  scopeFeaturesSaveSuccess: 'ویژگی‌های قابل مشاهده ذخیره شد',
+  scopeFeaturesSaveError: 'خطا در ذخیره ویژگی‌های قابل مشاهده',
+  scopeFeatureHiddenTitle: 'این ویژگی پنهان است',
+  scopeFeatureHiddenDescription:
+    'یک مدیر آن را اینجا پنهان کرده است. داده‌های آن نگه داشته می‌شود و با نمایش دوباره برمی‌گردد.',
   teamsLandingNav: 'برای تیم‌ها',
   teamsLandingTitle: 'تاندردوم برای تیم‌ها و سازمان‌ها',
   teamsLandingHeroTitle: 'یک میدان برای هر تیم سازمان شما',

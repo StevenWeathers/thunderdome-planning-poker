@@ -5643,6 +5643,17 @@ const es: Translation = {
   initiativePlanInvalidPeriod: 'El final no puede ser anterior al inicio.',
   initiativePlanMove: 'Mover a',
   initiativePlanDragHint: 'Arrastra una iniciativa a la columna de un equipo, o usa su menú.',
+  scopeFeaturesTitle: 'Funciones visibles',
+  scopeFeaturesDescription:
+    'Elige qué funciones aparecen en la navegación y en las páginas. Ocultar una función conserva sus datos y vuelve cuando la muestres de nuevo. Una función oculta por un nivel superior solo se puede mostrar allí.',
+  scopeFeaturesPoker: 'Planning Poker',
+  scopeFeaturesHiddenByParent: 'Oculta por un nivel superior',
+  scopeFeaturesGetError: 'Error al obtener las funciones visibles',
+  scopeFeaturesSaveSuccess: 'Funciones visibles guardadas',
+  scopeFeaturesSaveError: 'Error al guardar las funciones visibles',
+  scopeFeatureHiddenTitle: 'Esta función está oculta',
+  scopeFeatureHiddenDescription:
+    'Un administrador la ocultó aquí. Sus datos se conservan y vuelven cuando se muestre de nuevo.',
   teamsLandingNav: 'Para equipos',
   teamsLandingTitle: 'Thunderdome para equipos y organizaciones',
   teamsLandingHeroTitle: 'Una arena para cada equipo de tu organización',

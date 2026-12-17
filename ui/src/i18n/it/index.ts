@@ -5650,6 +5650,17 @@ const it: Translation = {
   initiativePlanInvalidPeriod: 'La fine non può precedere l’inizio.',
   initiativePlanMove: 'Sposta in',
   initiativePlanDragHint: 'Trascina un’iniziativa nella colonna di un team, o usa il suo menu.',
+  scopeFeaturesTitle: 'Funzionalità visibili',
+  scopeFeaturesDescription:
+    'Scegli quali funzionalità mostrare nella navigazione e nelle pagine. Nascondere una funzionalità ne conserva i dati e torna quando la mostri di nuovo. Una funzionalità nascosta da un livello superiore può essere mostrata solo lì.',
+  scopeFeaturesPoker: 'Planning Poker',
+  scopeFeaturesHiddenByParent: 'Nascosta da un livello superiore',
+  scopeFeaturesGetError: 'Errore nel recupero delle funzionalità visibili',
+  scopeFeaturesSaveSuccess: 'Funzionalità visibili salvate',
+  scopeFeaturesSaveError: 'Errore nel salvataggio delle funzionalità visibili',
+  scopeFeatureHiddenTitle: 'Questa funzionalità è nascosta',
+  scopeFeatureHiddenDescription:
+    'Un amministratore l’ha nascosta qui. I suoi dati vengono conservati e tornano quando viene mostrata di nuovo.',
   teamsLandingNav: 'Per i team',
   teamsLandingTitle: 'Thunderdome per team e organizzazioni',
   teamsLandingHeroTitle: 'Un’arena per ogni team della tua organizzazione',

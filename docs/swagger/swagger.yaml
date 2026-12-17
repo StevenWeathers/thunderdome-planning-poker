@@ -9327,6 +9327,20 @@ definitions:
       id:
         type: string
     type: object
+  thunderdome.ScopeFeatureSettings:
+    properties:
+      hidden:
+        description: Hidden are the features hidden by this level itself
+        items:
+          type: string
+        type: array
+      inherited:
+        description: Inherited are those hidden by its organization or department,
+          which it can't show again
+        items:
+          type: string
+        type: array
+    type: object
   thunderdome.ScoringInput:
     properties:
       fieldId:
@@ -76250,6 +76264,93 @@ paths:
       summary: Update Team Estimation Scale
       tags:
       - estimation-scale
+  /teams/{teamId}/features:
+    get:
+      description: |-
+        lists the features the team has hidden itself, and those it inherits hidden from its department and
+        organization. Hiding only removes a feature from navigation, dashboard cards, create buttons and
+        landing sections of the app. Its data is kept and its endpoints keep working, so the API does not
+        refuse a hidden feature. The same is done for an organization at `/organizations/{orgId}/features`, a
+        department at `/organizations/{orgId}/departments/{departmentId}/features`, and a team within an
+        organization or department at their paths. Everything is visible until it is hidden. Users of the
+        team, department or organization only.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ScopeFeatureSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Hidden Features
+      tags:
+      - team
+    put:
+      consumes:
+      - application/json
+      description: |-
+        sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
+        workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki and
+        projects. What its department or organization hides stays hidden, whatever is set here. This only
+        hides them from the app, their data is kept and their endpoints keep working. The same is done for an
+        organization and a department at their `/features` paths. Admins only.
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: the features hidden
+        in: body
+        name: features
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ScopeFeatureSettings'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ScopeFeatureSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Hidden Features
+      tags:
+      - team
   /teams/{teamId}/health-check-templates:
     get:
       description: Gets team health check templates

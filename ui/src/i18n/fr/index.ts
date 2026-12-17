@@ -5678,6 +5678,17 @@ const fr: Translation = {
   initiativePlanInvalidPeriod: 'La fin ne peut pas précéder le début.',
   initiativePlanMove: 'Déplacer vers',
   initiativePlanDragHint: 'Faites glisser une initiative vers la colonne d’une équipe, ou utilisez son menu.',
+  scopeFeaturesTitle: 'Fonctionnalités visibles',
+  scopeFeaturesDescription:
+    'Choisissez les fonctionnalités affichées dans la navigation et sur les pages. Masquer une fonctionnalité conserve ses données, et elle revient quand vous l’affichez à nouveau. Une fonctionnalité masquée par un niveau parent ne peut être affichée que là.',
+  scopeFeaturesPoker: 'Planning Poker',
+  scopeFeaturesHiddenByParent: 'Masquée par un niveau parent',
+  scopeFeaturesGetError: 'Erreur lors de la récupération des fonctionnalités visibles',
+  scopeFeaturesSaveSuccess: 'Fonctionnalités visibles enregistrées',
+  scopeFeaturesSaveError: 'Erreur lors de l’enregistrement des fonctionnalités visibles',
+  scopeFeatureHiddenTitle: 'Cette fonctionnalité est masquée',
+  scopeFeatureHiddenDescription:
+    'Un administrateur l’a masquée ici. Ses données sont conservées et reviennent quand elle est affichée à nouveau.',
   teamsLandingNav: 'Pour les équipes',
   teamsLandingTitle: 'Thunderdome pour les équipes et les organisations',
   teamsLandingHeroTitle: 'Une arène pour chaque équipe de votre organisation',

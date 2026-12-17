@@ -5603,6 +5603,17 @@ const ru: Translation = {
   initiativePlanInvalidPeriod: 'Конец не может быть раньше начала.',
   initiativePlanMove: 'Переместить в',
   initiativePlanDragHint: 'Перетащите инициативу в колонку команды или воспользуйтесь её меню.',
+  scopeFeaturesTitle: 'Видимые функции',
+  scopeFeaturesDescription:
+    'Выберите, какие функции отображаются в навигации и на страницах. Скрытие функции сохраняет её данные, и она вернётся, когда вы покажете её снова. Функцию, скрытую на верхнем уровне, можно показать только там.',
+  scopeFeaturesPoker: 'Планирование покером',
+  scopeFeaturesHiddenByParent: 'Скрыто на верхнем уровне',
+  scopeFeaturesGetError: 'Ошибка при получении видимых функций',
+  scopeFeaturesSaveSuccess: 'Видимые функции сохранены',
+  scopeFeaturesSaveError: 'Ошибка при сохранении видимых функций',
+  scopeFeatureHiddenTitle: 'Эта функция скрыта',
+  scopeFeatureHiddenDescription:
+    'Администратор скрыл её здесь. Её данные сохраняются и вернутся, когда функцию покажут снова.',
   teamsLandingNav: 'Для команд',
   teamsLandingTitle: 'Thunderdome для команд и организаций',
   teamsLandingHeroTitle: 'Одна арена для каждой команды вашей организации',

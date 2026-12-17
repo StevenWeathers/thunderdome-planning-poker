@@ -284,6 +284,8 @@ type Service struct {
 	FeedbackDataSvc            FeedbackDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
 	EntityLogoDataSvc EntityLogoDataSvc
+	// ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
+	ScopeFeatureDataSvc ScopeFeatureDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -541,6 +543,12 @@ type EntityLogoDataSvc interface {
 	SetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string, logo thunderdome.EntityLogo) (int64, error)
 	GetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) (*thunderdome.EntityLogo, error)
 	DeleteLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) error
+}
+
+// ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
+type ScopeFeatureDataSvc interface {
+	GetScopeFeatures(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string) (thunderdome.ScopeFeatureSettings, error)
+	SetScopeFeatures(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, hidden []string) error
 }
 
 type SubscriptionDataSvc interface {

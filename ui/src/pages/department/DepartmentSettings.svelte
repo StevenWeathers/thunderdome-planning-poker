@@ -10,6 +10,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import CreateDepartment from '../../components/team/CreateDepartment.svelte';
   import ScopeSettings from '../../components/settings/ScopeSettings.svelte';
+  import ScopeFeatures from '../../components/settings/ScopeFeatures.svelte';
   import LogoUpload from '../../components/global/LogoUpload.svelte';
 
   import type { NotificationService } from '../../types/notifications';
@@ -147,6 +148,8 @@
       canEdit={isAdmin}
       subscribed={organization.subscribed}
     />
+
+  <ScopeFeatures {xfetch} {notifications} apiPrefix={deptPrefix} {isAdmin} />
 
   <ScopeSettings
     {xfetch}

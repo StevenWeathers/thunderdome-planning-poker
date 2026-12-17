@@ -32,6 +32,7 @@
   import RetroFollowThrough from '../../components/retro/RetroFollowThrough.svelte';
   import type { RetroAction, RetroTrends } from '../../types/retro';
   import TeamPageLayout from '../../components/team/TeamPageLayout.svelte';
+  import { scopeApiPrefix, useScopeFeatures } from '../../components/settings/featureVisibility.svelte';
   import WorkingAgreementCard from '../../components/team/WorkingAgreementCard.svelte';
   import { agreementLocation } from '../../components/team/agreement';
   import { severityClasses, severityLabel } from '../../components/checkin/parkingLotView';
@@ -49,6 +50,7 @@
   let { xfetch, router, notifications, organizationId, departmentId, teamId }: Props = $props();
 
   const { FeaturePoker, FeatureRetro, FeatureStoryboard } = AppConfig;
+  const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId, departmentId, teamId }));
 
   const battlesPageLimit = 1000;
   const retrosPageLimit = 1000;
@@ -466,7 +468,7 @@
       {/if}
     </div>
     <div class="flex flex-1 flex-wrap items-center justify-end gap-3 text-right">
-      {#if parkingLot}
+      {#if parkingLot && visible('checkin')}
         <a
           class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-slate-200 dark:hover:bg-gray-700"
           href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
@@ -487,11 +489,13 @@
           {/if}
         </a>
       {/if}
-      <SolidButton
-        additionalClasses="font-rajdhani uppercase text-2xl"
-        href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
-        >{$LL.checkins()}
-      </SolidButton>
+      {#if visible('checkin')}
+        <SolidButton
+          additionalClasses="font-rajdhani uppercase text-2xl"
+          href={`${AppConfig.PathPrefix}/${currentPageUrl}/checkin`}
+          >{$LL.checkins()}
+        </SolidButton>
+      {/if}
     </div>
   </div>
 
@@ -499,12 +503,12 @@
     <ViewOnlyNotice />
   {/if}
 
-  {#if teamRole !== '' || isAdmin}
+  {#if (teamRole !== '' || isAdmin) && visible('workingAgreement')}
     {@const agreement = agreementLocation({ teamId, organizationId, departmentId })}
     <WorkingAgreementCard {xfetch} api={agreement.api} path={agreement.path} canWrite={!viewOnly} />
   {/if}
 
-  {#if FeatureRetro && retros.length}
+  {#if visible('retro') && retros.length}
     <div class="w-full mb-6 lg:mb-8" data-testid="team-action-items">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h2 class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
@@ -586,7 +590,7 @@
     </div>
   {/if}
 
-  {#if FeaturePoker}
+  {#if visible('poker')}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
         <div class="flex-1">
@@ -620,7 +624,7 @@
     {/if}
   {/if}
 
-  {#if FeatureRetro}
+  {#if visible('retro')}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
         <div class="flex-1">
@@ -655,7 +659,7 @@
       {/if}
 
       <div class="w-full pt-4 px-4">
-        <RetroFollowThrough {xfetch} {notifications} {teamPrefix} workItems={AppConfig.FeatureProject} />
+        <RetroFollowThrough {xfetch} {notifications} {teamPrefix} workItems={AppConfig.FeatureProject && visible('projects')} />
       </div>
     </div>
 
@@ -666,7 +670,7 @@
     {/if}
   {/if}
 
-  {#if FeatureStoryboard}
+  {#if visible('storyboard')}
     <div class="w-full mb-6 lg:mb-8">
       <div class="flex w-full">
         <div class="flex-1">
