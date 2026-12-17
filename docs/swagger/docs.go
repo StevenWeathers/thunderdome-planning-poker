@@ -7784,7 +7784,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/initiative-plan": {
             "get": {
-                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, taking their allocation, focus, working days, time off and holidays from it and counting\nthe days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The\ncurrent quarter when no period is given.",
                 "produces": [
                     "application/json"
                 ],
@@ -14393,7 +14393,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiative-plan": {
             "get": {
-                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, taking their allocation, focus, working days, time off and holidays from it and counting\nthe days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The\ncurrent quarter when no period is given.",
                 "produces": [
                     "application/json"
                 ],
@@ -36545,7 +36545,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/initiative-plan": {
             "get": {
-                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, taking their allocation, focus, working days, time off and holidays from it and counting\nthe days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The\ncurrent quarter when no period is given.",
                 "produces": [
                     "application/json"
                 ],
@@ -44985,7 +44985,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/initiative-plan": {
             "get": {
-                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, taking their allocation, focus, working days, time off and holidays from it and counting\nthe days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The\ncurrent quarter when no period is given.",
                 "produces": [
                     "application/json"
                 ],
@@ -75580,6 +75580,74 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/items/{itemId}/initiatives": {
+            "get": {
+                "description": "get the initiatives that group a work item or its epic, those the person can open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "initiative"
+                ],
+                "summary": "Get Project Item Initiatives",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the item ID",
+                        "name": "itemId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Initiative"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/items/{itemId}/link-candidates": {
             "get": {
                 "description": "search the active items of every project the user can open, by key, title or external reference, for ones not linked to\nthis item yet. Items of its own project come first, at most 20 are returned.",
@@ -100006,7 +100074,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/initiative-plan": {
             "get": {
-                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, and the initiatives placed in no column. The current quarter when no period is given.",
+                "description": "get the planning board of a quarter or custom period: a column for each team of the owner that the\nperson can open, with the initiatives and points placed in it and the capacity its sprints of the\nperiod give, taking their allocation, focus, working days, time off and holidays from it and counting\nthe days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The\ncurrent quarter when no period is given.",
                 "produces": [
                     "application/json"
                 ],
@@ -130576,7 +130644,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "capacity": {
-                    "description": "Capacity is the points its sprints of the period give, once each person's allocation is taken from it",
+                    "description": "Capacity is the points its sprints of the period give: the part of each sprint in the period, once each person's\nallocation, focus, working days, time off and holidays are taken from it",
                     "type": "number"
                 },
                 "initiatives": {

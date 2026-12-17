@@ -99,6 +99,22 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     await place("Mobile login", `Growth ${run}`);
     await place("Checkout page", `Payments ${run}`);
 
+    // the payments team has a sprint of ten working days in February, giving 10 points, and a holiday in it
+    const sprint = await pool.query(
+      `INSERT INTO thunderdome.project_sprint (project_id, name, start_date, end_date, team_id)
+        VALUES ($1, 'Feb', '2027-02-01', '2027-02-12', $2) RETURNING id`,
+      [web.id, payments.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.project_sprint_capacity (sprint_id, user_id, points, allocation_percent)
+        VALUES ($1, $2, 10, 100)`,
+      [sprint.rows[0].id, admin.id],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.calendar_holiday (team_id, name, holiday_date) VALUES ($1, 'Founders', '2027-02-03')`,
+      [payments.id],
+    );
+
     // the planning board has a column per team, with the points placed in it
     await page.goto(initiatives);
     await page.getByTestId("initiative-view-plan").click();
@@ -108,12 +124,35 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     await expect(columns).toHaveCount(2);
     const paymentsColumn = column("Payments");
     await expect(paymentsColumn).toContainText(title);
+    // capacity is what the sprint gives once the holiday is taken from it: 9 of the 10 days
     await expect(paymentsColumn.getByTestId("initiative-plan-capacity")).toContainText(
-      "3 points planned",
+      "3 of 9 points planned",
     );
     await expect(column("Growth").getByTestId("initiative-plan-capacity")).toContainText(
       "5 points planned",
     );
+
+    // a custom period takes the part of the sprint in it: its second week, which has no holiday, is half the days
+    await page.getByTestId("initiative-plan-period").selectOption("custom");
+    await page.getByTestId("initiative-plan-from").fill("2027-02-08");
+    await page.getByTestId("initiative-plan-to").fill("2027-02-12");
+    await expect(paymentsColumn.getByTestId("initiative-plan-capacity")).toContainText(
+      "3 of 5 points planned",
+    );
+
+    // dragging the initiative to the other team's column moves it
+    await page.getByTestId("initiative-plan-period").selectOption("2027-Q1");
+    await expect(paymentsColumn).toContainText(title);
+    const moved = page.waitForResponse(
+      (response) => response.request().method() === "DELETE" && response.url().includes("/teams/"),
+    );
+    // by its padding, as the middle of the card is its menu
+    await paymentsColumn
+      .getByTestId("initiative-plan-card")
+      .dragTo(column("Growth"), { sourcePosition: { x: 3, y: 3 } });
+    await moved;
+    await expect(column("Growth")).toContainText(title);
+    await expect(paymentsColumn).not.toContainText(title);
 
     // the roadmap draws it by date
     await page.getByTestId("initiative-view-roadmap").click();
@@ -146,7 +185,7 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     await expect(page.getByTestId("initiatives-none")).toBeVisible();
   });
 
-  test("an objective's key result counts the work of an initiative, which lists the objective", async ({
+  test("an objective's key result counts the work of an initiative, which the objective and the work item list", async ({
     page,
     testDatabase,
   }) => {
@@ -204,5 +243,11 @@ test.describe("Cross project initiatives and quarterly planning", { tag: ["@proj
     // the initiative lists the objective
     await page.getByRole("link", { name: title }).click();
     await expect(page.getByTestId("initiative-objectives")).toContainText(`Ship ${run}`);
+
+    // and the work item lists the initiative
+    await page.goto(`/projects/${apps.id}/items/${todo.rows[0].id}`);
+    await expect(page.getByTestId("item-initiatives")).toContainText(title);
+    await page.getByTestId("item-initiatives").getByRole("link", { name: title }).click();
+    await expect(page).toHaveURL(new RegExp(`/organization/${org.id}/initiatives/`));
   });
 });

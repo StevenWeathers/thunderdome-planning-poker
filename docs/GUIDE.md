@@ -3285,17 +3285,26 @@ features. Deleting and removing work are always allowed.
   has none. Archived items and those marked not delivered aren't counted.
 - Work in projects you can't open isn't listed. It is shown as a count, such as "Items in projects you can't open,
   counted in the progress only: 2", but still counts in the progress, so that everyone sees the same number.
+- A work item lists the initiatives that group it, or the epic it is under, under **Initiatives** on its page. It only
+  lists those you can open.
 - The page has three views: the **List**, which can be filtered by quarter, owner and status, the **Planning board**,
   and the **Roadmap**.
 
-**Planning board.** Choose a quarter to see a column for each team of the scope that you can open. An initiative is in a
-team's column when you **Place in a team's column**, from the list of those **Not placed yet**, or when work of the
-initiative is placed in that column from the initiative's page, with the **Column** next to the work. Each column shows
-how many points are planned in it, which are the story points of the work placed there, against the team's **capacity**,
-which is the points entered for the sprints of that team that overlap the quarter (see
-[Sprint capacity](#sprint-capacity)), after each person's allocation. A column with more planned than its capacity says
-so. Teams without capacity entered show only what is planned. Taking an initiative out of a column also takes its work
-out of it.
+**Planning board.** Choose a quarter, or **Custom period** and the dates it runs from and to, to see a column for each
+team of the scope that you can open. An initiative is in a team's column when you **Place in a team's column**, from the
+list of those **Not placed yet**, or when work of the initiative is placed in that column from the initiative's page,
+with the **Column** next to the work. Admins can also drag an initiative to another column, or use **Move to** on its
+card, which works from the keyboard. Moving it takes it, and the work placed in it, out of the column it left.
+
+Each column shows how many points are planned in it, which are the story points of the work placed there, against the
+team's **capacity**. That is the points entered for the sprints of that team that overlap the period (see
+[Sprint capacity](#sprint-capacity)), worked out as each sprint's own capacity is: after each person's allocation, focus
+factor, working days, time off and the holidays that apply. A sprint that only partly overlaps the period counts the
+share of its working days that fall in it, so a quarter takes the sprints in it whole and a custom period of one week
+takes that week of them. A column with more planned than its capacity says so. Teams without capacity entered show only
+what is planned. Taking an initiative out of a column also takes its work out of it.
+
+![Planning board for a custom period, with the capacity of the sprint less its holiday](img/initiatives-plan-custom.png)
 
 **Roadmap.** The initiatives of the list, with the filters set there, are drawn as bars by their dates on one timeline,
 shaded by progress and colored by status. A bar opens the initiative.

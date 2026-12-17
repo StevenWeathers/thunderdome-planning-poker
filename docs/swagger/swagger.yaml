@@ -6011,8 +6011,9 @@ definitions:
   thunderdome.InitiativePlanColumn:
     properties:
       capacity:
-        description: Capacity is the points its sprints of the period give, once each
-          person's allocation is taken from it
+        description: |-
+          Capacity is the points its sprints of the period give: the part of each sprint in the period, once each person's
+          allocation, focus, working days, time off and holidays are taken from it
         type: number
       initiatives:
         items:
@@ -17343,7 +17344,9 @@ paths:
       description: |-
         get the planning board of a quarter or custom period: a column for each team of the owner that the
         person can open, with the initiatives and points placed in it and the capacity its sprints of the
-        period give, and the initiatives placed in no column. The current quarter when no period is given.
+        period give, taking their allocation, focus, working days, time off and holidays from it and counting
+        the days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The
+        current quarter when no period is given.
       parameters:
       - description: the first day of the period, YYYY-MM-DD
         in: query
@@ -21534,7 +21537,9 @@ paths:
       description: |-
         get the planning board of a quarter or custom period: a column for each team of the owner that the
         person can open, with the initiatives and points placed in it and the capacity its sprints of the
-        period give, and the initiatives placed in no column. The current quarter when no period is given.
+        period give, taking their allocation, focus, working days, time off and holidays from it and counting
+        the days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The
+        current quarter when no period is given.
       parameters:
       - description: the first day of the period, YYYY-MM-DD
         in: query
@@ -35845,7 +35850,9 @@ paths:
       description: |-
         get the planning board of a quarter or custom period: a column for each team of the owner that the
         person can open, with the initiatives and points placed in it and the capacity its sprints of the
-        period give, and the initiatives placed in no column. The current quarter when no period is given.
+        period give, taking their allocation, focus, working days, time off and holidays from it and counting
+        the days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The
+        current quarter when no period is given.
       parameters:
       - description: the first day of the period, YYYY-MM-DD
         in: query
@@ -41161,7 +41168,9 @@ paths:
       description: |-
         get the planning board of a quarter or custom period: a column for each team of the owner that the
         person can open, with the initiatives and points placed in it and the capacity its sprints of the
-        period give, and the initiatives placed in no column. The current quarter when no period is given.
+        period give, taking their allocation, focus, working days, time off and holidays from it and counting
+        the days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The
+        current quarter when no period is given.
       parameters:
       - description: the first day of the period, YYYY-MM-DD
         in: query
@@ -60945,6 +60954,48 @@ paths:
       summary: Get Incident Runbooks
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/initiatives:
+    get:
+      description: get the initiatives that group a work item or its epic, those the
+        person can open
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Initiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Item Initiatives
+      tags:
+      - initiative
   /projects/{projectId}/items/{itemId}/link-candidates:
     get:
       description: |-
@@ -76582,7 +76633,9 @@ paths:
       description: |-
         get the planning board of a quarter or custom period: a column for each team of the owner that the
         person can open, with the initiatives and points placed in it and the capacity its sprints of the
-        period give, and the initiatives placed in no column. The current quarter when no period is given.
+        period give, taking their allocation, focus, working days, time off and holidays from it and counting
+        the days of a sprint that fall in the period. The initiatives placed in no column are listed apart. The
+        current quarter when no period is given.
       parameters:
       - description: the first day of the period, YYYY-MM-DD
         in: query

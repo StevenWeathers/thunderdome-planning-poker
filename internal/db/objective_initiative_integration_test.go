@@ -168,3 +168,94 @@ func TestKeyResultsCountInitiatives(t *testing.T) {
 		assert.Zero(t, count)
 	})
 }
+
+func TestItemInitiatives(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	svc := &objective.Service{DB: d.DB, Logger: d.Logger}
+	insert := func(query string, args ...any) string { return insertID(t, d, query, args...) }
+	f := newProjectFixture(insert)
+	author := insertUser(t, d)
+	orgAdmin := insertUser(t, d)
+	teamMember := insertUser(t, d)
+	stranger := insertUser(t, d)
+	for table, column := range map[string]string{"organization_user": "organization_id"} {
+		_, err := d.DB.Exec(`INSERT INTO thunderdome.`+table+` (`+column+`, user_id, role) VALUES ($1, $2, 'ADMIN')`, f.org, orgAdmin)
+		require.NoError(t, err)
+	}
+	_, err := d.DB.Exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, f.team, teamMember)
+	require.NoError(t, err)
+	view := func(userID string) thunderdome.ItemViewer { return thunderdome.ItemViewer{UserID: userID} }
+
+	lookups, err := items.GetProjectItemLookups(ctx, f.teamProject)
+	require.NoError(t, err)
+	newItem := func(projectID string, title string, typeKey string, parent string) *thunderdome.Item {
+		in := thunderdome.ItemInput{Title: title, TypeID: findLookup(lookups.Types, typeKey).ID, ParentID: parent, ActorID: author}
+		require.NoError(t, in.Normalize())
+		item, err := items.CreateItem(ctx, projectID, author, in)
+		require.NoError(t, err)
+
+		return item
+	}
+	epic := newItem(f.teamProject, "Epic", "epic", "")
+	child := newItem(f.teamProject, "Child", "task", epic.ID)
+	other := newItem(f.teamProject, "Other", "task", "")
+	group := func(scope thunderdome.InitiativeScope, title string, itemIDs ...string) *thunderdome.Initiative {
+		in := thunderdome.InitiativeInput{Title: title, StartDate: "2027-01-01", EndDate: "2027-03-31"}
+		require.NoError(t, in.Normalize())
+		created, err := svc.CreateInitiative(ctx, scope, view(orgAdmin), in)
+		require.NoError(t, err)
+		for _, id := range itemIDs {
+			_, err := d.DB.Exec(`INSERT INTO thunderdome.initiative_item (initiative_id, item_id) VALUES ($1, $2)`, created.ID, id)
+			require.NoError(t, err)
+		}
+
+		return created
+	}
+	viaEpic := group(thunderdome.InitiativeScope{TeamID: f.team}, "Via the epic", epic.ID)
+	direct := group(thunderdome.InitiativeScope{OrganizationID: f.org}, "Direct", child.ID)
+	group(thunderdome.InitiativeScope{TeamID: f.team}, "Elsewhere", other.ID)
+	otherTeam := insert(`INSERT INTO thunderdome.team (name, department_id) VALUES ('other', $1) RETURNING id`, f.dept)
+	closed := group(thunderdome.InitiativeScope{TeamID: otherTeam}, "Closed to the team", child.ID)
+
+	ids := func(initiatives []*thunderdome.Initiative) []string {
+		out := make([]string, 0, len(initiatives))
+		for _, i := range initiatives {
+			out = append(out, i.ID)
+		}
+
+		return out
+	}
+
+	t.Run("the item's own and its epic's initiatives are listed", func(t *testing.T) {
+		got, err := svc.ListItemInitiatives(ctx, f.teamProject, child.ID, view(orgAdmin))
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{viaEpic.ID, direct.ID, closed.ID}, ids(got))
+
+		got, err = svc.ListItemInitiatives(ctx, f.teamProject, epic.ID, view(orgAdmin))
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{viaEpic.ID}, ids(got), "an epic is not grouped by what is under it")
+
+		got, err = svc.ListItemInitiatives(ctx, f.teamProject, other.ID, view(orgAdmin))
+		require.NoError(t, err)
+		assert.Len(t, got, 1)
+	})
+
+	t.Run("only those the viewer can open", func(t *testing.T) {
+		got, err := svc.ListItemInitiatives(ctx, f.teamProject, child.ID, view(teamMember))
+		require.NoError(t, err)
+		assert.ElementsMatch(t, []string{viaEpic.ID, direct.ID}, ids(got))
+		assert.NotEmpty(t, got[0].ScopeName, "it says whose it is")
+
+		got, err = svc.ListItemInitiatives(ctx, f.teamProject, child.ID, view(stranger))
+		require.NoError(t, err)
+		assert.Empty(t, got)
+	})
+
+	t.Run("the item must be in the project", func(t *testing.T) {
+		got, err := svc.ListItemInitiatives(ctx, f.soloProject, child.ID, view(orgAdmin))
+		require.NoError(t, err)
+		assert.Empty(t, got)
+	})
+}

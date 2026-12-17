@@ -5614,6 +5614,13 @@ const de: Translation = {
   initiativeRoadmapEmpty: 'Keine Initiativen für die Roadmap.',
   keyResultSourceInitiatives: 'Initiativen erledigt',
   initiativeObjectives: 'Ziele',
+  initiativesOfItem: 'Initiativen',
+  initiativePlanCustom: 'Eigener Zeitraum',
+  initiativePlanFrom: 'Von',
+  initiativePlanTo: 'Bis',
+  initiativePlanInvalidPeriod: 'Das Ende darf nicht vor dem Start liegen.',
+  initiativePlanMove: 'Verschieben nach',
+  initiativePlanDragHint: 'Ziehe eine Initiative in die Spalte eines Teams oder nutze ihr Menü.',
 };
 
 export default de;

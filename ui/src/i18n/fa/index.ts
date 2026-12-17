@@ -5483,6 +5483,13 @@ const fa: Translation = {
   initiativeRoadmapEmpty: 'ابتکاری برای نمایش در نقشه راه نیست.',
   keyResultSourceInitiatives: 'ابتکارات انجام‌شده',
   initiativeObjectives: 'اهداف',
+  initiativesOfItem: 'ابتکارات',
+  initiativePlanCustom: 'بازه دلخواه',
+  initiativePlanFrom: 'از',
+  initiativePlanTo: 'تا',
+  initiativePlanInvalidPeriod: 'پایان نمی‌تواند پیش از آغاز باشد.',
+  initiativePlanMove: 'انتقال به',
+  initiativePlanDragHint: 'یک ابتکار را به ستون یک تیم بکشید یا از منوی آن استفاده کنید.',
 };
 
 export default fa;

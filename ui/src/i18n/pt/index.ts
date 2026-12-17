@@ -5556,6 +5556,13 @@ const pt: Translation = {
   initiativeRoadmapEmpty: 'Nenhuma iniciativa para mostrar no roadmap.',
   keyResultSourceInitiatives: 'Iniciativas concluídas',
   initiativeObjectives: 'Objetivos',
+  initiativesOfItem: 'Iniciativas',
+  initiativePlanCustom: 'Período personalizado',
+  initiativePlanFrom: 'De',
+  initiativePlanTo: 'Até',
+  initiativePlanInvalidPeriod: 'O fim não pode ser anterior ao início.',
+  initiativePlanMove: 'Mover para',
+  initiativePlanDragHint: 'Arraste uma iniciativa para a coluna de uma equipe, ou use o menu dela.',
 };
 
 export default pt;

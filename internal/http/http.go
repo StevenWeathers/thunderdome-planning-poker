@@ -1263,6 +1263,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 		}
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/objectives",
 			a.userOnly(a.projectReaderOnly(a.handleGetProjectItemObjectives())))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/initiatives",
+			a.userOnly(a.projectReaderOnly(a.handleGetProjectItemInitiatives())))
 
 		// The initiatives and planning board of an organization, department and team (on each of its paths). Everyone who
 		// can see the owner reads them and its admins change them, which needs a subscription where the instance asks for

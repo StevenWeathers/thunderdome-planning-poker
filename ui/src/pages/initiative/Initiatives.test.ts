@@ -215,6 +215,108 @@ describe('Initiatives', () => {
     );
   });
 
+  const twoColumns = {
+    periodFrom: '2027-01-01',
+    periodTo: '2027-03-31',
+    columns: [
+      {
+        teamId: 't1',
+        team: 'Core',
+        capacity: 0,
+        planned: 0,
+        over: false,
+        initiatives: [
+          { id: 'i1', title: 'Move', status: 'on_track', points: 3, itemCount: 1, progress: 0, teamId: 't1' },
+        ],
+      },
+      { teamId: 't2', team: 'Growth', capacity: 0, planned: 0, over: false, initiatives: [] },
+    ],
+    unplaced: [initiative('i2', 'Migrate')],
+  };
+
+  const planSetup = (role: 'ADMIN' | 'MEMBER' = 'ADMIN') =>
+    setup(
+      role,
+      {},
+      {
+        '/api/teams/t1/initiatives': { data: [] },
+        '/api/teams/t1/initiative-plan': { data: twoColumns },
+        'PUT /api/teams/t1/initiatives/i1/teams/t2': { data: null },
+        'DELETE /api/teams/t1/initiatives/i1/teams/t1': { data: null },
+        'PUT /api/teams/t1/initiatives/i2/teams/t2': { data: null },
+      },
+    );
+
+  it('moves an initiative to another column with its menu', async () => {
+    const { xfetch } = planSetup();
+    await userEvent.click(page.getByTestId('initiative-view-plan'));
+
+    await userEvent.selectOptions(page.getByTestId('initiative-plan-move'), 't2');
+
+    await vi.waitFor(() => {
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/initiatives/i1/teams/t2', { method: 'PUT' });
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/initiatives/i1/teams/t1', { method: 'DELETE' });
+    });
+  });
+
+  it('moves an initiative to another column by dragging it, and places an unplaced one', async () => {
+    const { xfetch } = planSetup();
+    await userEvent.click(page.getByTestId('initiative-view-plan'));
+    const growth = page.getByRole('region', { name: 'Growth' });
+
+    await userEvent.dragAndDrop(page.getByTestId('initiative-plan-card'), growth);
+    await vi.waitFor(() => {
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/initiatives/i1/teams/t2', { method: 'PUT' });
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/initiatives/i1/teams/t1', { method: 'DELETE' });
+    });
+
+    await userEvent.dragAndDrop(page.getByTestId('initiative-plan-unplaced-card'), growth);
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/initiatives/i2/teams/t2', { method: 'PUT' }),
+    );
+  });
+
+  it('does not move an initiative dropped on the column it is in', async () => {
+    const { xfetch } = planSetup();
+    await userEvent.click(page.getByTestId('initiative-view-plan'));
+    const calls = () => xfetch.mock.calls.filter(([, config]) => config?.method).length;
+
+    await userEvent.dragAndDrop(page.getByTestId('initiative-plan-card'), page.getByRole('region', { name: 'Core' }));
+
+    expect(calls()).toBe(0);
+  });
+
+  it('leaves the moving to those who can change the board', async () => {
+    planSetup('MEMBER');
+    await userEvent.click(page.getByTestId('initiative-view-plan'));
+
+    await expect.element(page.getByTestId('initiative-plan-card')).toBeVisible();
+    expect(page.getByTestId('initiative-plan-card').element().getAttribute('draggable')).toBeNull();
+    expect(page.getByTestId('initiative-plan-move').query()).toBeNull();
+    expect(page.getByTestId('initiative-plan-unplaced-card').element().getAttribute('draggable')).toBeNull();
+  });
+
+  it('plans a custom period from two dates, once there are both', async () => {
+    const { xfetch } = planSetup();
+    await userEvent.click(page.getByTestId('initiative-view-plan'));
+    const requests = () =>
+      xfetch.mock.calls.map(([url]) => url as string).filter(url => url.includes('initiative-plan'));
+    await vi.waitFor(() => expect(requests()).toHaveLength(1));
+
+    await userEvent.selectOptions(page.getByTestId('initiative-plan-period'), 'custom');
+    await userEvent.fill(page.getByTestId('initiative-plan-from'), '2027-02-15');
+    expect(requests()).toHaveLength(1);
+
+    await userEvent.fill(page.getByTestId('initiative-plan-to'), '2027-02-01');
+    await expect.element(page.getByRole('alert')).toHaveTextContent('The end can’t be before the start.');
+    expect(requests()).toHaveLength(1);
+
+    await userEvent.fill(page.getByTestId('initiative-plan-to'), '2027-05-01');
+    await vi.waitFor(() =>
+      expect(requests()).toContain('/api/teams/t1/initiative-plan?periodFrom=2027-02-15&periodTo=2027-05-01'),
+    );
+  });
+
   it('shows an initiative with the work it groups, and the work hidden as a count', async () => {
     setup(
       'MEMBER',

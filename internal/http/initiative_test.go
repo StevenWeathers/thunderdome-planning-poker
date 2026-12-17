@@ -35,6 +35,13 @@ func (s *initiativeStub) ListInitiatives(_ context.Context, scope thunderdome.In
 	return []*thunderdome.Initiative{}, s.err
 }
 
+func (s *initiativeStub) ListItemInitiatives(_ context.Context, projectID string, itemID string,
+	viewer thunderdome.ItemViewer,
+) ([]*thunderdome.Initiative, error) {
+	s.viewer, s.ids = viewer, []string{projectID, itemID}
+	return []*thunderdome.Initiative{}, s.err
+}
+
 func (s *initiativeStub) GetInitiative(_ context.Context, scope thunderdome.InitiativeScope,
 	viewer thunderdome.ItemViewer, initiativeID string,
 ) (*thunderdome.InitiativeDetail, error) {
@@ -240,6 +247,16 @@ func TestInitiativeHandlers(t *testing.T) {
 		{name: "places in a column", handler: (*Service).handleInitiativeTeamPlace, pathName: "orgId",
 			status: http.StatusOK,
 			check:  func(t *testing.T, s *initiativeStub) { assert.Equal(t, []string{scopeLookupID}, s.ids) }},
+		{name: "lists the initiatives of a work item for the viewer",
+			handler:  func(s *Service, _ string) http.HandlerFunc { return s.handleGetProjectItemInitiatives() },
+			pathName: "projectId", status: http.StatusOK,
+			check: func(t *testing.T, s *initiativeStub) {
+				assert.Equal(t, []string{scopeProjectID, scopeLookupID}, s.ids)
+				assert.Equal(t, thunderdome.ItemViewer{UserID: ownerUserID}, s.viewer)
+			}},
+		{name: "the work item's project must be an ID",
+			handler:  func(s *Service, _ string) http.HandlerFunc { return s.handleGetProjectItemInitiatives() },
+			pathName: "projectId", noOwner: true, status: http.StatusBadRequest},
 		{name: "takes out of a column", handler: (*Service).handleInitiativeTeamRemove, pathName: "orgId",
 			status: http.StatusOK},
 	}

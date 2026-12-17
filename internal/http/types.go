@@ -1708,6 +1708,7 @@ type FeedbackDataSvc interface {
 // InitiativeDataSvc represents the interface for the initiatives and planning board of teams, departments and
 // organizations
 type InitiativeDataSvc interface {
+	ListItemInitiatives(ctx context.Context, projectID string, itemID string, viewer thunderdome.ItemViewer) ([]*thunderdome.Initiative, error)
 	ListInitiatives(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, filter thunderdome.InitiativeFilter) ([]*thunderdome.Initiative, error)
 	GetInitiative(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string) (*thunderdome.InitiativeDetail, error)
 	CreateInitiative(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, input thunderdome.InitiativeInput) (*thunderdome.Initiative, error)

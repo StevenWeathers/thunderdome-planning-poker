@@ -5,8 +5,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/availability"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -165,6 +167,28 @@ func (s *Service) ListInitiatives(ctx context.Context, scope thunderdome.Initiat
 
 	initiatives, err := queryInitiatives(ctx, s.DB, "list initiatives",
 		selectInitiatives(where, `ORDER BY o.start_date, LOWER(o.title), o.id`), args...)
+	if err != nil {
+		return nil, err
+	}
+	if err := fillTeams(ctx, s.DB, initiatives); err != nil {
+		return nil, err
+	}
+
+	return initiatives, nil
+}
+
+// ListItemInitiatives gets the initiatives the viewer can open that group a work item of a project: itself or the epic
+// it is under
+func (s *Service) ListItemInitiatives(ctx context.Context, projectID string, itemID string,
+	viewer thunderdome.ItemViewer,
+) ([]*thunderdome.Initiative, error) {
+	initiatives, err := queryInitiatives(ctx, s.DB, "list item initiatives", selectInitiatives(
+		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
+				WHERE it.id = $2 AND it.project_id = $3)
+			AND EXISTS (SELECT 1 FROM thunderdome.initiative_item l WHERE l.initiative_id = o.id
+				AND l.item_id IN (SELECT id FROM thunderdome.project_item WHERE id = $2
+					UNION SELECT parent_id FROM thunderdome.project_item WHERE id = $2 AND parent_id IS NOT NULL))`,
+		`ORDER BY o.start_date, LOWER(o.title), o.id`), viewerParam(viewer), itemID, projectID)
 	if err != nil {
 		return nil, err
 	}
@@ -632,6 +656,88 @@ func (s *Service) RemoveInitiativeTeam(ctx context.Context, scope thunderdome.In
 	return tx.Commit()
 }
 
+// teamCapacities is the points each team can give in a period: for every sprint of the team that overlaps it, what each
+// member entered, scaled to the working days of the sprint that fall in the period, then taken down by their
+// allocation, focus factor, working days, time off and holidays in those days, as the sprint's own capacity is
+func teamCapacities(ctx context.Context, q queryer, teamIDs []string, from string, to string,
+) (map[string]float64, error) {
+	capacities := make(map[string]float64)
+	if len(teamIDs) == 0 {
+		return capacities, nil
+	}
+
+	rows, err := q.QueryContext(ctx,
+		`SELECT sp.id, sp.team_id, to_char(sp.start_date, 'YYYY-MM-DD'), to_char(sp.end_date, 'YYYY-MM-DD'),
+			c.user_id, c.points::float8, c.days_off::float8, c.allocation_percent
+		FROM thunderdome.project_sprint sp
+		JOIN thunderdome.project ON project.id = sp.project_id AND `+project.Active+`
+		JOIN thunderdome.project_sprint_capacity c ON c.sprint_id = sp.id
+		WHERE sp.team_id = ANY($1::uuid[]) AND sp.start_date <= $3::date AND sp.end_date >= $2::date
+			AND c.points > 0`, teamIDs, from, to)
+	if err != nil {
+		return nil, fmt.Errorf("list initiative plan capacity error: %w", err)
+	}
+	defer rows.Close()
+
+	type entry struct {
+		sprintID, teamID, userID string
+		points, daysOff          float64
+		allocation               int
+		sprintDays, days         int
+	}
+	entries := make([]entry, 0)
+	windows := make(map[string]availability.SprintWindow)
+	userSeen := make(map[string]bool)
+	userIDs := make([]string, 0)
+	for rows.Next() {
+		var e entry
+		var start, end string
+		if err := rows.Scan(&e.sprintID, &e.teamID, &start, &end, &e.userID, &e.points, &e.daysOff,
+			&e.allocation); err != nil {
+			return nil, fmt.Errorf("scan initiative plan capacity error: %w", err)
+		}
+		// the part of the sprint inside the period
+		overlapStart, overlapEnd := max(start, from), min(end, to)
+		e.sprintDays = thunderdome.WorkingDays(start, end)
+		e.days = thunderdome.WorkingDays(overlapStart, overlapEnd)
+		if e.sprintDays == 0 || e.days == 0 {
+			continue
+		}
+		windows[e.sprintID] = availability.SprintWindow{ID: e.sprintID, Start: overlapStart, End: overlapEnd}
+		if !userSeen[e.userID] {
+			userSeen[e.userID] = true
+			userIDs = append(userIDs, e.userID)
+		}
+		entries = append(entries, e)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list initiative plan capacity error: %w", err)
+	}
+	_ = rows.Close()
+	if len(entries) == 0 {
+		return capacities, nil
+	}
+
+	list := make([]availability.SprintWindow, 0, len(windows))
+	for _, w := range windows {
+		list = append(list, w)
+	}
+	avail, err := availability.LoadSprintAvailability(ctx, q, list, userIDs)
+	if err != nil {
+		return nil, fmt.Errorf("list initiative plan availability error: %w", err)
+	}
+	for _, e := range entries {
+		share := float64(e.days) / float64(e.sprintDays)
+		capacities[e.teamID] += thunderdome.EffectiveWith(e.points*share, e.allocation,
+			avail.Profile(e.userID).FocusPercent, avail.Days(e.sprintID, e.userID), e.daysOff*share, e.days)
+	}
+	for teamID, capacity := range capacities {
+		capacities[teamID] = math.Round(capacity*100) / 100
+	}
+
+	return capacities, nil
+}
+
 // GetInitiativePlan builds the planning board of a period for an owner: a column for each of its teams that the viewer
 // can open, with the initiatives placed there, the points of the work placed there, and the capacity the team's
 // sprints of the period give. Initiatives placed in no column are listed apart.
@@ -676,29 +782,13 @@ func (s *Service) GetInitiativePlan(ctx context.Context, scope thunderdome.Initi
 	}
 	_ = rows.Close()
 
-	capacityRows, err := s.DB.QueryContext(ctx,
-		`SELECT sp.team_id, COALESCE(SUM(c.points * c.allocation_percent / 100.0), 0)::float8
-		FROM thunderdome.project_sprint sp
-		JOIN thunderdome.project ON project.id = sp.project_id AND `+project.Active+`
-		JOIN thunderdome.project_sprint_capacity c ON c.sprint_id = sp.id
-		WHERE sp.team_id = ANY($1::uuid[]) AND sp.start_date <= $3::date AND sp.end_date >= $2::date
-		GROUP BY sp.team_id`, teamIDs, periodFrom, periodTo)
+	capacities, err := teamCapacities(ctx, s.DB, teamIDs, periodFrom, periodTo)
 	if err != nil {
-		return nil, fmt.Errorf("list initiative plan capacity error: %w", err)
+		return nil, err
 	}
-	defer capacityRows.Close()
-	for capacityRows.Next() {
-		var teamID string
-		var capacity float64
-		if err := capacityRows.Scan(&teamID, &capacity); err != nil {
-			return nil, fmt.Errorf("scan initiative plan capacity error: %w", err)
-		}
+	for teamID, capacity := range capacities {
 		columns[teamID].Capacity = capacity
 	}
-	if err := capacityRows.Err(); err != nil {
-		return nil, fmt.Errorf("list initiative plan capacity error: %w", err)
-	}
-	_ = capacityRows.Close()
 
 	initiatives, err := s.ListInitiatives(ctx, scope, viewer, filter)
 	if err != nil {
