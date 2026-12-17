@@ -64,6 +64,7 @@ type oauthStoreStub struct {
 	request       thunderdome.MCPOAuthRequest
 	code          string
 	accessTokenID string
+	disconnected  bool
 }
 
 func (s *oauthStoreStub) CreateRequest(_ context.Context, r thunderdome.MCPOAuthRequest) (string, error) {
@@ -112,6 +113,24 @@ func (s *oauthStoreStub) GetAccessTokenUser(_ context.Context, id string, userID
 	}
 	u := s.user
 	return &u, nil
+}
+
+// the connected app of the test person
+const oauthTestApp = "5c1d9e3a-7b2f-4a6c-8d0e-9f1a2b3c4d5e"
+
+func (s *oauthStoreStub) ListConnections(_ context.Context, userID string) ([]*thunderdome.MCPOAuthConnection, error) {
+	if userID != s.user.ID {
+		return []*thunderdome.MCPOAuthConnection{}, nil
+	}
+	return []*thunderdome.MCPOAuthConnection{{ID: oauthTestApp, ClientName: "Test App"}}, nil
+}
+
+func (s *oauthStoreStub) Disconnect(_ context.Context, userID string, id string) error {
+	if userID != s.user.ID || id != oauthTestApp {
+		return thunderdome.ErrMCPOAuthNotFound
+	}
+	s.disconnected = true
+	return nil
 }
 
 type oauthTest struct {
@@ -393,4 +412,51 @@ func TestMCPOAuthIsOffByDefault(t *testing.T) {
 	assert.Empty(t, rec.Header().Get("WWW-Authenticate"))
 	rec = o.serve(http.MethodGet, "/.well-known/oauth-authorization-server/td", nil, nil)
 	assert.NotContains(t, rec.Body.String(), "authorization_endpoint")
+}
+
+func TestMCPOAuthApps(t *testing.T) {
+	const otherUserID = "1a2b3c4d-5e6f-4a1b-9c2d-3e4f5a6b7c8d"
+	admin := thunderdome.User{ID: otherUserID, Type: thunderdome.AdminUserType, Verified: true}
+	own := "/td/api/oauth-apps"
+	theirs := "/td/api/admin/users/" + oauthTestUserID + "/oauth-apps"
+
+	tests := []struct {
+		name             string
+		user             thunderdome.User
+		method           string
+		path             string
+		header           http.Header
+		wantStatus       int
+		wantDisconnected bool
+	}{
+		{"lists their own", registeredOAuthUser(), http.MethodGet, own, nil, http.StatusOK, false},
+		{"disconnects their own", registeredOAuthUser(), http.MethodDelete, own + "/" + oauthTestApp, nil,
+			http.StatusOK, true},
+		{"an app that isn't theirs", registeredOAuthUser(), http.MethodDelete, own + "/" + otherUserID, nil,
+			http.StatusNotFound, false},
+		{"a bad ID", registeredOAuthUser(), http.MethodDelete, own + "/nope", nil, http.StatusBadRequest, false},
+		{"not with an API key", registeredOAuthUser(), http.MethodGet, own,
+			http.Header{"X-Api-Key": {mcpTestKey}}, http.StatusForbidden, false},
+		{"a user isn't an admin", registeredOAuthUser(), http.MethodDelete, theirs + "/" + oauthTestApp, nil,
+			http.StatusForbidden, false},
+		{"a guest has none", thunderdome.User{ID: oauthTestUserID, Type: thunderdome.GuestUserType}, http.MethodGet,
+			own, nil, http.StatusForbidden, false},
+		{"an admin lists a user's", admin, http.MethodGet, theirs, nil, http.StatusOK, false},
+		{"an admin's own route doesn't reach a user's app", admin, http.MethodDelete, own + "/" + oauthTestApp, nil,
+			http.StatusNotFound, false},
+		{"an admin disconnects a user's", admin, http.MethodDelete, theirs + "/" + oauthTestApp, nil,
+			http.StatusOK, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			o := newOAuthTest(t, tt.user, nil)
+			// the app belongs to the test person, whoever is asking
+			o.store.user = registeredOAuthUser()
+
+			rec := o.serve(tt.method, tt.path, nil, tt.header)
+
+			assert.Equal(t, tt.wantStatus, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.wantDisconnected, o.store.disconnected)
+		})
+	}
 }

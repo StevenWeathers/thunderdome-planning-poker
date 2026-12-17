@@ -70,6 +70,13 @@ func (s *Service) registerMCPOAuthRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("GET "+requests, person(s.handleGetMCPOAuthRequest()))
 	router.Handle("POST "+requests+"/approve", person(s.handleApproveMCPOAuthRequest()))
 	router.Handle("POST "+requests+"/deny", person(s.handleDenyMCPOAuthRequest()))
+
+	// connected apps are listed and disconnected by their person, and for another user by a global admin
+	router.Handle("GET "+prefix+"/api/oauth-apps", person(s.handleGetMCPOAuthApps()))
+	router.Handle("DELETE "+prefix+"/api/oauth-apps/{appId}", person(s.handleDisconnectMCPOAuthApp()))
+	admin := prefix + "/api/admin/users/{userId}/oauth-apps"
+	router.Handle("GET "+admin, s.userOnly(s.adminOnly(s.handleAdminGetMCPOAuthApps())))
+	router.Handle("DELETE "+admin+"/{appId}", s.userOnly(s.adminOnly(s.handleAdminDisconnectMCPOAuthApp())))
 }
 
 func uniqueStrings(values ...string) []string {
@@ -348,5 +355,126 @@ func (s *Service) handleDenyMCPOAuthRequest() http.HandlerFunc {
 		}
 
 		s.Success(w, r, http.StatusOK, mcpOAuthRedirectResponse{RedirectURL: redirect}, nil)
+	}
+}
+
+// writeMCPOAuthApps responds with the apps a user has connected
+func (s *Service) writeMCPOAuthApps(w http.ResponseWriter, r *http.Request, userID string) {
+	ctx := r.Context()
+	if err := validate.Var(userID, "required,uuid"); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return
+	}
+	apps, err := s.MCPOAuthDataSvc.ListConnections(ctx, userID)
+	if err != nil {
+		s.Logger.Ctx(ctx).Error("list mcp oauth apps error", zap.Error(err), zap.String("entity_user_id", userID))
+		s.Failure(w, r, http.StatusInternalServerError, err)
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, apps, nil)
+}
+
+// disconnectMCPOAuthApp ends a user's connection of the path's app
+func (s *Service) disconnectMCPOAuthApp(w http.ResponseWriter, r *http.Request, userID string) {
+	ctx := r.Context()
+	appID := r.PathValue("appId")
+	for _, id := range []string{userID, appID} {
+		if err := validate.Var(id, "required,uuid"); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+	}
+	sessionUserID, _ := ctx.Value(contextKeyUserID).(string)
+
+	err := s.MCPOAuthDataSvc.Disconnect(ctx, userID, appID)
+	if errors.Is(err, thunderdome.ErrMCPOAuthNotFound) {
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, "OAUTH_APP_NOT_FOUND"))
+		return
+	} else if err != nil {
+		s.Logger.Ctx(ctx).Error("disconnect mcp oauth app error", zap.Error(err),
+			zap.String("entity_user_id", userID), zap.String("session_user_id", sessionUserID))
+		s.Failure(w, r, http.StatusInternalServerError, err)
+		return
+	}
+
+	s.Success(w, r, http.StatusOK, nil, nil)
+}
+
+// handleGetMCPOAuthApps lists the apps the person has connected
+//
+//	@Summary		Get Connected Apps
+//	@Description	Get the apps you connected to MCP with OAuth. Only for the signed in app, API keys are refused.
+//	@Description	Needs feature.mcp_oauth.
+//	@Tags			mcp
+//	@Produce		json
+//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.MCPOAuthConnection}
+//	@Failure		403	{object}	standardJsonResponse{}
+//	@Failure		500	{object}	standardJsonResponse{}
+//	@Router			/oauth-apps [get]
+func (s *Service) handleGetMCPOAuthApps() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		s.writeMCPOAuthApps(w, r, userID)
+	}
+}
+
+// handleDisconnectMCPOAuthApp disconnects one of the person's apps
+//
+//	@Summary		Disconnect App
+//	@Description	Disconnect one of your apps, ending its access and refresh tokens. Only for the signed in app, API
+//	@Description	keys are refused. Needs feature.mcp_oauth.
+//	@Tags			mcp
+//	@Produce		json
+//	@Param			appId	path		string	true	"the connected app ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Router			/oauth-apps/{appId} [delete]
+func (s *Service) handleDisconnectMCPOAuthApp() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		userID, _ := r.Context().Value(contextKeyUserID).(string)
+		s.disconnectMCPOAuthApp(w, r, userID)
+	}
+}
+
+// handleAdminGetMCPOAuthApps lists the apps any user has connected
+//
+//	@Summary		Get User Connected Apps
+//	@Description	Get the apps a user connected to MCP with OAuth. Needs feature.mcp_oauth.
+//	@Tags			admin
+//	@Produce		json
+//	@Param			userId	path		string	true	"the user ID"
+//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.MCPOAuthConnection}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/admin/users/{userId}/oauth-apps [get]
+func (s *Service) handleAdminGetMCPOAuthApps() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.writeMCPOAuthApps(w, r, r.PathValue("userId"))
+	}
+}
+
+// handleAdminDisconnectMCPOAuthApp disconnects an app of any user
+//
+//	@Summary		Disconnect User App
+//	@Description	Disconnect a user's app, ending its access and refresh tokens. Needs feature.mcp_oauth.
+//	@Tags			admin
+//	@Produce		json
+//	@Param			userId	path		string	true	"the user ID"
+//	@Param			appId	path		string	true	"the connected app ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/admin/users/{userId}/oauth-apps/{appId} [delete]
+func (s *Service) handleAdminDisconnectMCPOAuthApp() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.disconnectMCPOAuthApp(w, r, r.PathValue("userId"))
 	}
 }

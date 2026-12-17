@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -18,6 +19,7 @@ import (
 	mcpoauthdb "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/mcpoauth"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // TestMCPOAuthFlow drives the authorization server against the database, as an app would
@@ -251,6 +253,54 @@ func TestMCPOAuthFlow(t *testing.T) {
 		assert.True(t, mcpoauth.IsNotFound(err))
 	})
 
+	t.Run("a person sees and disconnects only their own apps", func(t *testing.T) {
+		data := &mcpoauthdb.Service{DB: d.DB, Logger: d.Logger}
+		userID := insertAccount(t, d, "apps@example.com")
+		otherID := insertAccount(t, d, "other@example.com")
+		access, refreshToken := connect(t, userID)
+		kept, _ := connect(t, userID)
+
+		apps, err := data.ListConnections(ctx, userID)
+		require.NoError(t, err)
+		require.Len(t, apps, 2)
+		assert.Equal(t, "Test App", apps[0].ClientName)
+		assert.Equal(t, redirectURI, apps[0].RedirectURI)
+		others, err := data.ListConnections(ctx, otherID)
+		require.NoError(t, err)
+		assert.Empty(t, others)
+
+		// the older of the two is the first that was connected
+		first := apps[1].ID
+		assert.ErrorIs(t, data.Disconnect(ctx, otherID, first), thunderdome.ErrMCPOAuthNotFound)
+		assert.True(t, works(access))
+
+		require.NoError(t, data.Disconnect(ctx, userID, first))
+		assert.False(t, works(access))
+		status, _ := refresh(t, refreshToken)
+		assert.Equal(t, http.StatusBadRequest, status)
+		assert.True(t, works(kept))
+		apps, err = data.ListConnections(ctx, userID)
+		require.NoError(t, err)
+		assert.Len(t, apps, 1)
+		assert.ErrorIs(t, data.Disconnect(ctx, userID, first), thunderdome.ErrMCPOAuthNotFound)
+	})
+
+	t.Run("using a token records when the app was last used", func(t *testing.T) {
+		data := &mcpoauthdb.Service{DB: d.DB, Logger: d.Logger}
+		userID := insertAccount(t, d, "lastused@example.com")
+		access, _ := connect(t, userID)
+		_, err := d.DB.Exec(
+			`UPDATE thunderdome.mcp_oauth_grant SET last_used_date = NOW() - INTERVAL '1 day' WHERE user_id = $1`, userID)
+		require.NoError(t, err)
+
+		require.True(t, works(access))
+
+		apps, err := data.ListConnections(ctx, userID)
+		require.NoError(t, err)
+		require.Len(t, apps, 1)
+		assert.WithinDuration(t, time.Now(), apps[0].LastUsedDate, time.Minute)
+	})
+
 	t.Run("expired tokens are refused", func(t *testing.T) {
 		access, refreshToken := connect(t, insertAccount(t, d, "expired@example.com"))
 		_, err := d.DB.Exec(`UPDATE thunderdome.mcp_oauth_token SET expire_date = NOW() - INTERVAL '1 second'`)
@@ -258,5 +308,12 @@ func TestMCPOAuthFlow(t *testing.T) {
 		assert.False(t, works(access))
 		status, _ := refresh(t, refreshToken)
 		assert.Equal(t, http.StatusBadRequest, status)
+		// nor listed, though they are only deleted later
+		var expiredUser string
+		require.NoError(t, d.DB.QueryRow(
+			`SELECT id FROM thunderdome.users WHERE email = 'expired@example.com'`).Scan(&expiredUser))
+		apps, err := (&mcpoauthdb.Service{DB: d.DB, Logger: d.Logger}).ListConnections(ctx, expiredUser)
+		require.NoError(t, err)
+		assert.Empty(t, apps)
 	})
 }

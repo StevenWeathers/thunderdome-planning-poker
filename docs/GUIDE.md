@@ -289,6 +289,10 @@ for Claude or ChatGPT:
 
 ![Connect an app](img/connect-app.png)
 
+The External Connections tab of your profile lists your **Connected apps**: each one's name, where it redirects to,
+when you connected it and when it last used your account. Choose **Disconnect** to end its access straight away.
+Disconnect any you don't recognize. The name is the one the app gave itself.
+
 A connection you haven't used for 30 days ends by itself. Resetting your password ends all of them.
 
 On the hosted service this needs a subscription. See [MCP server](CONFIGURATION.md#mcp-server) for the tools and for

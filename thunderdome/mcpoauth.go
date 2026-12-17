@@ -44,6 +44,16 @@ type MCPOAuthGrant struct {
 	ClientID string
 }
 
+// MCPOAuthConnection is a connected app as its person, or a global admin, sees it
+type MCPOAuthConnection struct {
+	ID string `json:"id"`
+	// ClientName is what the app calls itself, which nothing verifies
+	ClientName   string    `json:"clientName"`
+	RedirectURI  string    `json:"redirectUri"`
+	CreatedDate  time.Time `json:"createdDate"`
+	LastUsedDate time.Time `json:"lastUsedDate"`
+}
+
 // MCPOAuthDataSvc keeps the requests, connections and tokens of apps connected to MCP with OAuth. Codes and tokens are
 // given to it as they are, and it stores only their hashes.
 type MCPOAuthDataSvc interface {
@@ -65,4 +75,8 @@ type MCPOAuthDataSvc interface {
 	GetAccessTokenUser(ctx context.Context, accessTokenID string, userID string) (*User, error)
 	RevokeGrant(ctx context.Context, grantID string, clientID string) error
 	RevokeAccessToken(ctx context.Context, accessTokenID string, clientID string) error
+	// ListConnections returns the apps a person has connected, the newest first
+	ListConnections(ctx context.Context, userID string) ([]*MCPOAuthConnection, error)
+	// Disconnect ends one of a person's connections, returning ErrMCPOAuthNotFound when it isn't theirs
+	Disconnect(ctx context.Context, userID string, connectionID string) error
 }

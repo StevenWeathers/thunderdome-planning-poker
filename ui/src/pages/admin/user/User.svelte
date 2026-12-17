@@ -3,6 +3,7 @@
   import UpdatePasswordForm from '../../../components/user/UpdatePasswordForm.svelte';
   import UserAvatar from '../../../components/user/UserAvatar.svelte';
   import AdminPasskeys from '../../../components/user/AdminPasskeys.svelte';
+  import ConnectedApps from '../../../components/user/ConnectedApps.svelte';
   import CountryFlag from '../../../components/user/CountryFlag.svelte';
   import Modal from '../../../components/global/Modal.svelte';
   import { user } from '../../../stores';
@@ -295,6 +296,17 @@
 
   {#if AppConfig.PasskeyEnabled}
     <AdminPasskeys {userId} {xfetch} {notifications} />
+  {/if}
+
+  {#if AppConfig.FeatureMCPOAuth}
+    <div class="mb-8">
+      <ConnectedApps
+        endpoint="/api/admin/users/{userId}/oauth-apps"
+        description={$LL.connectedAppsAdminDescription()}
+        {xfetch}
+        {notifications}
+      />
+    </div>
   {/if}
 
   {#if FeaturePoker}

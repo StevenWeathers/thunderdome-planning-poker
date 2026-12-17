@@ -894,9 +894,10 @@ Example client configuration:
 
 With `feature.mcp_oauth` on, a person adds only the server URL to their client, signs in to Thunderdome as usual
 (including MFA and organization SSO), and allows the connection. It is **off by default**, as it opens new public
-endpoints, and there is not yet a page to see and disconnect connected apps
-([#1293](https://github.com/StevenWeathers/thunderdome-planning-poker/issues/1293)), so turning it on isn't recommended
-until there is. It needs `feature.mcp` and `config.allow_external_api`.
+endpoints. It needs `feature.mcp` and `config.allow_external_api`.
+
+People see their connected apps, and disconnect them, on the External Connections tab of their profile. Global admins
+can do the same for any user from that user's page in the admin area. A disconnected app's next request is refused.
 
 Before turning it on:
 
@@ -922,7 +923,7 @@ How it works:
   and people without a subscription where subscriptions are on.
 - Access tokens last 15 minutes. Refresh tokens are replaced on every use and last 30 days, so a connection ends after
   30 days unused. Using a replaced refresh token again ends the connection. Only hashes of tokens are stored.
-- Connections also end when the app revokes its token, the person is disabled or deleted, their password is reset
+- Connections also end when the person or a global admin disconnects the app, the app revokes its token, the person is disabled or deleted, their password is reset
   (changing it while signed in doesn't), or the organization's SSO they signed in through ends for them.
 
 | Endpoint                                              | What it is                                 |

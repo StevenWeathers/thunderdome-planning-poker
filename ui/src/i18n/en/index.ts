@@ -5769,6 +5769,19 @@ const en: BaseTranslation = {
   authorizeAppAdminNotAllowed: 'Global admins can’t connect apps. Use an account without the admin role.',
   authorizeAppRequiresVerified: 'Verify your email address before connecting an app.',
   authorizeAppRequiresSubscription: 'Connecting an app needs a subscription.',
+  connectedApps: 'Connected apps',
+  connectedAppsDescription:
+    'Apps you allowed to use your account over MCP by signing in. Disconnect any you no longer use or don’t recognize.',
+  connectedAppsAdminDescription: 'Apps this user allowed to use their account over MCP by signing in.',
+  connectedAppsEmpty: 'No apps are connected.',
+  connectedAppsRedirectsTo: 'Redirects to',
+  connectedAppsConnectedOn: 'Connected {date:string}',
+  connectedAppsLastUsedOn: 'Last used {date:string}',
+  connectedAppsDisconnect: 'Disconnect',
+  connectedAppsDisconnectText: 'Disconnect {name:string}? It loses access straight away and has to be connected again.',
+  connectedAppsDisconnected: 'App disconnected.',
+  connectedAppsLoadError: 'Couldn’t get the connected apps.',
+  connectedAppsDisconnectError: 'Couldn’t disconnect the app.',
 };
 
 export default en;

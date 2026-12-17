@@ -5883,6 +5883,21 @@ const de: Translation = {
     'Globale Administratoren können keine Apps verbinden. Nutze ein Konto ohne Administratorrolle.',
   authorizeAppRequiresVerified: 'Bestätige deine E-Mail-Adresse, bevor du eine App verbindest.',
   authorizeAppRequiresSubscription: 'Zum Verbinden einer App ist ein Abonnement erforderlich.',
+  connectedApps: 'Verbundene Apps',
+  connectedAppsDescription:
+    'Apps, denen du per Anmeldung erlaubt hast, dein Konto über MCP zu nutzen. Trenne alle, die du nicht mehr nutzt oder nicht kennst.',
+  connectedAppsAdminDescription:
+    'Apps, denen dieser Benutzer per Anmeldung erlaubt hat, sein Konto über MCP zu nutzen.',
+  connectedAppsEmpty: 'Es sind keine Apps verbunden.',
+  connectedAppsRedirectsTo: 'Leitet weiter an',
+  connectedAppsConnectedOn: 'Verbunden {date:string}',
+  connectedAppsLastUsedOn: 'Zuletzt genutzt {date:string}',
+  connectedAppsDisconnect: 'Trennen',
+  connectedAppsDisconnectText:
+    '{name:string} trennen? Die App verliert sofort den Zugriff und muss erneut verbunden werden.',
+  connectedAppsDisconnected: 'App getrennt.',
+  connectedAppsLoadError: 'Die verbundenen Apps konnten nicht abgerufen werden.',
+  connectedAppsDisconnectError: 'Die App konnte nicht getrennt werden.',
 };
 
 export default de;

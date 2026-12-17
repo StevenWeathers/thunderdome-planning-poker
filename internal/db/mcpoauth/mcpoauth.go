@@ -268,6 +268,16 @@ func (s *Service) GetAccessTokenUser(ctx context.Context, accessTokenID string, 
 	}
 	user.GravatarHash = db.CreateGravatarHash(user.Email)
 
+	// a minute is close enough for "last used", and saves a write on every call
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.mcp_oauth_grant g SET last_used_date = NOW()
+			FROM thunderdome.mcp_oauth_token t
+			WHERE t.grant_id = g.id AND t.hash = $1 AND g.last_used_date < NOW() - INTERVAL '1 minute'`,
+		db.HashString(accessTokenID),
+	); err != nil {
+		return nil, fmt.Errorf("update mcp oauth grant last used query error: %w", err)
+	}
+
 	return user, nil
 }
 
@@ -290,6 +300,55 @@ func (s *Service) RevokeAccessToken(ctx context.Context, accessTokenID string, c
 		db.HashString(accessTokenID), clientID,
 	); err != nil {
 		return fmt.Errorf("revoke mcp oauth access token query error: %w", err)
+	}
+
+	return nil
+}
+
+// ListConnections returns the apps a person has connected, the newest first
+func (s *Service) ListConnections(ctx context.Context, userID string) ([]*thunderdome.MCPOAuthConnection, error) {
+	// one that has run out is only deleted later, and isn't a connection anymore
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT g.id, g.client_name, g.redirect_uri, g.created_date, g.last_used_date
+			FROM thunderdome.mcp_oauth_grant g
+			WHERE g.user_id = $1 AND EXISTS (
+				SELECT 1 FROM thunderdome.mcp_oauth_token t WHERE t.grant_id = g.id AND t.expire_date > NOW()
+			)
+			ORDER BY g.created_date DESC, g.id`,
+		userID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("list mcp oauth connections query error: %w", err)
+	}
+	defer rows.Close()
+
+	connections := make([]*thunderdome.MCPOAuthConnection, 0)
+	for rows.Next() {
+		c := &thunderdome.MCPOAuthConnection{}
+		if err := rows.Scan(&c.ID, &c.ClientName, &c.RedirectURI, &c.CreatedDate, &c.LastUsedDate); err != nil {
+			return nil, fmt.Errorf("list mcp oauth connections scan error: %w", err)
+		}
+		connections = append(connections, c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list mcp oauth connections rows error: %w", err)
+	}
+
+	return connections, nil
+}
+
+// Disconnect ends one of a person's connections, and so all of its tokens
+func (s *Service) Disconnect(ctx context.Context, userID string, connectionID string) error {
+	res, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.mcp_oauth_grant WHERE id = $1 AND user_id = $2`, connectionID, userID,
+	)
+	if err != nil {
+		return fmt.Errorf("disconnect mcp oauth app query error: %w", err)
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return fmt.Errorf("disconnect mcp oauth app rows error: %w", err)
+	} else if n == 0 {
+		return thunderdome.ErrMCPOAuthNotFound
 	}
 
 	return nil
