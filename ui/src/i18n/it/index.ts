@@ -398,6 +398,55 @@ const it: Translation = {
   landingSalesPitch:
     'Remote team collaboration with agile story pointing, sprint retrospective, story mapping and async team check-in.',
   landingTitle: "Thunderdome è un'app di Agile Planning Poker",
+  landingGetStarted: 'Inizia',
+  landingOpenTeams: 'Apri i tuoi team',
+  landingToolPlanningName: 'Roadmap e iniziative',
+  landingToolPlanningSummary: 'Pianifica oltre lo sprint, tra più progetti.',
+  landingToolGoalsName: 'Obiettivi e servizi',
+  landingToolGoalsSummary: 'Collega il lavoro agli obiettivi e ai servizi che gestisci.',
+  landingPlanningTitle: 'Pianifica oltre lo sprint',
+  landingPlanningDescription:
+    'Scopri come si somma il lavoro di ogni progetto, dalla roadmap fino alle epic e agli elementi di lavoro che i tuoi team stanno già svolgendo.',
+  landingPlanningRoadmaps:
+    '<strong>Roadmap:</strong> Metti elementi di lavoro e release di più progetti su un’unica timeline, pubblica un aggiornamento di stato e condividila con un link',
+  landingPlanningInitiatives:
+    '<strong>Iniziative:</strong> Raggruppa le epic di più progetti in un unico sforzo con responsabile, date e stato, e pianificalo su una bacheca con una colonna per ogni team',
+  landingPlanningTruth:
+    '<strong>Sempre aggiornato:</strong> Roadmap e iniziative fanno riferimento al lavoro stesso, quindi date, stato e avanzamento non vengono mai copiati a mano',
+  landingPlanningBadge: 'Le roadmap sono gratuite, le iniziative sono nei piani a pagamento',
+  landingPlanningAlt: 'Una roadmap con un aggiornamento di stato e una timeline di epic e di una release',
+  landingGoalsTitle: 'Sappi perché lo stai costruendo',
+  landingGoalsDescription:
+    'Collega il lavoro a ciò che la tua organizzazione vuole ottenere e scopri chi è responsabile di ogni servizio da cui dipende.',
+  landingGoalsObjectives:
+    "<strong>Obiettivi e risultati chiave:</strong> Fissa gli obiettivi di un trimestre, misura i risultati chiave a mano o dal lavoro collegato e registra l'avanzamento con i check-in",
+  landingGoalsRollup:
+    "<strong>Fino in cima:</strong> L'obiettivo di un team può confluire in quello del suo reparto, e quello di un reparto in quello dell'organizzazione",
+  landingGoalsServices:
+    '<strong>Un catalogo dei servizi:</strong> Elenca ciò che gestisci, chi ne è responsabile, da cosa dipende e il lavoro e i documenti collegati',
+  landingGoalsBadge: 'Lettura gratuita, modifiche nei piani a pagamento',
+  landingGoalsAlt: 'Un obiettivo con i suoi risultati chiave, il loro avanzamento e la cronologia dei check-in',
+  pricingPlanningName: 'Pianificazione e obiettivi',
+  pricingPlanningSummary:
+    'Pianifica il lavoro tra più progetti nel tempo e collegalo agli obiettivi e ai servizi che gestisci.',
+  pricingPlanningFreeRoadmaps: 'Roadmap di un progetto, team, reparto o organizzazione, con aggiornamenti di stato',
+  pricingPlanningFreeRead: 'Leggere obiettivi, iniziative e il catalogo dei servizi',
+  pricingPlanningPremiumObjectives: 'Creare e modificare obiettivi, risultati chiave e check-in',
+  pricingPlanningPremiumInitiatives: 'Creare e modificare iniziative e pianificarle sulla bacheca di pianificazione',
+  pricingPlanningPremiumServices: 'Creare e modificare servizi, con responsabili, link e dipendenze',
+  pricingPlanningWhy:
+    "Le roadmap e la lettura sono gratuite. Paga quando vuoi fissare obiettivi, raggruppare il lavoro in iniziative o tenere un catalogo dei servizi che gestisci. Un piano Team copre quelli di un team, e un piano Organizzazione copre i suoi reparti e l'organizzazione.",
+  pricingProjectsFreeReports: 'Report di velocity, burndown, throughput e cycle time',
+  pricingProjectsFreeBuiltIn:
+    'Checklist, criteri di accettazione, definizioni di completato, punteggio di priorità, requisiti, debito tecnico, incidenti e un grafo delle dipendenze',
+  pricingProjectsPremiumPortal: 'Un portale pubblico di feedback dove chiunque può proporre idee e votarle',
+  pricingWikiFreeKnowledge: 'Registri delle decisioni, runbook, domande, viste salvate e contenuti incorporati',
+  pricingWikiFreeNotion: 'Importa da Notion',
+  pricingWikiPremiumRestrict: 'Limitare una pagina a persone scelte',
+  pricingWikiPremiumSignoff:
+    'Approvazione: chiedere a persone indicate di approvare una pagina prima di farvi affidamento',
+  pricingPlanFreePlanning: 'Roadmap e lettura di obiettivi, iniziative e servizi',
+  pricingPlanTeamPlanning: 'Obiettivi, iniziative e il catalogo dei servizi',
   lastActive: 'Ultima Attività',
   leaveRetro: 'Abbandona retro',
   leaveStoryboard: 'Lascia Storyboard',

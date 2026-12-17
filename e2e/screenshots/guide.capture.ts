@@ -331,3 +331,185 @@ test("retrospective", async () => {
   await expect(fp.getByText("Release went out with zero rollbacks")).toBeVisible();
   await shot(fp, "retrospective");
 });
+
+// the Projects, Wiki and Roadmaps sections: a small Storefront project with two finished sprints, the one running, an epic
+// on a release and a wiki page, then a roadmap of the team over it
+test("projects, wiki and roadmaps", async () => {
+  const facilitator = p("avery");
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "SHOP",
+    name: "Storefront",
+    description: "The customer facing shop: browsing, checkout and orders.",
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  const statuses = [...options.statuses].sort((a, b) => a.sortOrder - b.sortOrder);
+  const statusId = (category: string) =>
+    (statuses.find((s) => s.category === category && s.key !== "backlog" && s.name !== "Backlog") ??
+      statuses.find((s) => s.category === category))!.id;
+  const typeId = (key: string) =>
+    (options.types.find((t) => t.key === key || t.name.toLowerCase() === key) ?? options.types[0])
+      .id;
+  const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+  };
+  const sprintSpecs = [
+    { name: "Sprint 22", goal: "Guest checkout", startDate: day(-28), endDate: day(-15) },
+    { name: "Sprint 23", goal: "Faster product pages", startDate: day(-14), endDate: day(-1) },
+    { name: "Sprint 24", goal: "Saved cards", startDate: day(-4), endDate: day(9) },
+    { name: "Sprint 25", goal: "Wallets", startDate: day(10), endDate: day(23) },
+  ];
+  const sprints = [];
+  for (const spec of sprintSpecs) {
+    sprints.push(await api(facilitator, "POST", `${base}/sprints`, spec));
+  }
+  const release = await api(facilitator, "POST", `${base}/releases`, {
+    name: "Checkout 2.0",
+    description: "Saved cards, wallets and a faster checkout.",
+    startDate: day(-28),
+    targetDate: day(23),
+  });
+  const make = (data: Record<string, unknown>) =>
+    api(facilitator, "POST", `${base}/items`, { assigneeIds: [], labels: [], ...data });
+
+  for (const [sprint, title, points, who] of [
+    [0, "Guest checkout without an account", "5", "jordan"],
+    [0, "Show order totals with tax", "5", "riley"],
+    [0, "Retry failed payment webhooks", "3", "morgan"],
+    [1, "Lazy load product images", "3", "taylor"],
+    [1, "Search with typo tolerance", "5", "sam"],
+    [1, "Edit quantities in the cart", "5", "jordan"],
+  ] as const) {
+    await make({
+      title,
+      typeId: typeId("story"),
+      statusId: statusId("done"),
+      storyPoints: points,
+      assigneeIds: [p(who).id],
+      sprintId: sprints[sprint].id,
+      releaseId: release.id,
+    });
+  }
+  for (const [i, sprint] of [sprints[0], sprints[1]].entries()) {
+    const { startDate, endDate } = sprintSpecs[i];
+    await api(facilitator, "POST", `${base}/sprints/${sprint.id}/start`, { startDate, endDate });
+    await api(facilitator, "POST", `${base}/sprints/${sprint.id}/complete`, {
+      unfinished: "backlog",
+    });
+  }
+  const epic = await make({
+    title: "Faster, calmer checkout",
+    typeId: typeId("epic"),
+    statusId: statusId("in_progress"),
+    startDate: day(-28),
+    endDate: day(23),
+    releaseId: release.id,
+  });
+  const star = await make({
+    title: "Save card for repeat purchases",
+    typeId: typeId("story"),
+    statusId: statusId("in_progress"),
+    storyPoints: "5",
+    assigneeIds: [p("jordan").id],
+    sprintId: sprints[2].id,
+    releaseId: release.id,
+    parentId: epic.id,
+    description:
+      "<p>Offer to keep the card on the customer's account after a successful payment, and let them pick it on the next order.</p><ul><li>Store a token from the provider, never the card number</li><li>Show the brand and last four digits at checkout</li></ul>",
+  });
+  for (const [title, type, status, points, who] of [
+    ["Payment fails when the session expires", "bug", "in_progress", "3", "sam"],
+    ["Delivery estimate on the product page", "story", "todo", "3", "taylor"],
+    ["Upgrade the payment provider SDK", "task", "todo", "2", "morgan"],
+    ["Address book at checkout", "story", "done", "3", "riley"],
+  ] as const) {
+    await make({
+      title,
+      typeId: typeId(type),
+      statusId: statusId(status),
+      storyPoints: points,
+      assigneeIds: [p(who).id],
+      sprintId: sprints[2].id,
+      releaseId: release.id,
+    });
+  }
+  for (const [title, points] of [
+    ["Apple Pay and Google Pay", "8"],
+    ["Reorder from a past order", "5"],
+  ] as const) {
+    await make({
+      title,
+      typeId: typeId("story"),
+      statusId: statusId("todo"),
+      storyPoints: points,
+      sprintId: sprints[3].id,
+    });
+  }
+  for (const title of ["Gift cards at checkout", "Show stock levels on the product page"]) {
+    await make({ title, typeId: typeId("story"), statusId: statusId("todo"), storyPoints: "5" });
+  }
+  await api(facilitator, "POST", `${base}/sprints/${sprints[2].id}/start`, {
+    startDate: sprintSpecs[2].startDate,
+    endDate: sprintSpecs[2].endDate,
+  });
+  await api(facilitator, "POST", `${base}/items/${star.id}/comments`, {
+    content: "Tokens come from the new SDK, so the upgrade has to land first.",
+  });
+
+  const specs = await api(facilitator, "POST", `${base}/wiki/pages`, {
+    title: "Specs",
+    bodyHtml: "<p>What we are building.</p>",
+  });
+  const decision = await api(facilitator, "POST", `${base}/wiki/pages`, {
+    title: "Decision: saved cards",
+    parentId: specs.id,
+    bodyHtml:
+      "<h2>Context</h2><p>Shoppers retype their card on every order, and repeat purchases drop at the payment step.</p>" +
+      "<h2>Decision</h2><p>Saved cards will be tokenized by the payment provider, so we never store card numbers. The provider upgrade has to land first.</p>" +
+      "<ul><li>Shoppers choose to save a card at checkout</li><li>Tokens are removed when an account is deleted</li></ul>",
+  });
+
+  const roadmap = await api(facilitator, "POST", `/api/teams/${teamId}/roadmaps`, {
+    name: "Checkout 2.0",
+    description: "The work that makes paying quicker.",
+  });
+  await api(facilitator, "POST", `/api/teams/${teamId}/roadmaps/${roadmap.id}/items`, {
+    itemId: epic.id,
+  });
+  await api(facilitator, "POST", `/api/teams/${teamId}/roadmaps/${roadmap.id}/items`, {
+    releaseId: release.id,
+  });
+  await api(facilitator, "POST", `/api/teams/${teamId}/roadmaps/${roadmap.id}/updates`, {
+    health: "on_track",
+    body: "Saved cards are in review and the payment provider upgrade lands this sprint.",
+  });
+
+  const fp = facilitator.page;
+  const visit = async (route: string, ready: string, name: string) => {
+    await fp.goto(route);
+    await expect(fp.getByText(ready).locator("visible=true").first()).toBeVisible();
+    await fp.waitForTimeout(1200);
+    await shot(fp, name);
+  };
+  const projectPath = `/projects/${project.id}`;
+  await visit(`${projectPath}/board`, "Save card for repeat purchases", "project-board");
+  await visit(`${projectPath}/backlog`, "Gift cards at checkout", "project-backlog");
+  await visit(`${projectPath}/items/${star.id}`, "Tokens come from the new SDK", "project-item");
+  await visit(`${projectPath}/timeline`, "Faster, calmer checkout", "project-timeline");
+  // a burndown of a sprint that began days ago is a short line, so show the velocity of the sprints before it
+  await fp.goto(`${projectPath}/reports`);
+  const velocity = fp.getByRole("heading", { name: "Velocity" }).first();
+  await expect(velocity).toBeVisible();
+  await velocity.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await fp.evaluate(() => window.scrollBy(0, -140));
+  await fp.waitForTimeout(1200);
+  await shot(fp, "project-reports");
+  await visit(
+    `${projectPath}/wiki/${decision.id}`,
+    "Saved cards will be tokenized",
+    "project-wiki",
+  );
+  await visit(`/team/${teamId}/roadmaps/${roadmap.id}`, "Faster, calmer checkout", "roadmap");
+});

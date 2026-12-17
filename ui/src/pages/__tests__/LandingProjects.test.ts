@@ -33,6 +33,43 @@ describe('Landing page Projects', () => {
   });
 });
 
+describe('Landing page planning and goals', () => {
+  it('covers roadmaps and initiatives, and says what is paid', async () => {
+    render(Landing, { xfetch: () => Promise.resolve(new Response()) });
+
+    await expect.element(page.getByRole('heading', { name: 'Plan Beyond the Sprint' })).toBeInTheDocument();
+    await expect.element(page.getByText('Roadmaps:', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('Initiatives:', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('Roadmaps are free, with initiatives on paid plans')).toBeInTheDocument();
+    await expect
+      .element(page.getByAltText('A roadmap with a health update and a timeline of epics and a release').first())
+      .toBeInTheDocument();
+  });
+
+  it('covers objectives and the service catalog', async () => {
+    render(Landing, { xfetch: () => Promise.resolve(new Response()) });
+
+    await expect.element(page.getByRole('heading', { name: 'Know Why You Are Building It' })).toBeInTheDocument();
+    await expect.element(page.getByText('Objectives and key results:', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('A service catalog:', { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText('Free to read, with changes on paid plans')).toBeInTheDocument();
+  });
+
+  it('links the overview to both sections', async () => {
+    render(Landing, { xfetch: () => Promise.resolve(new Response()) });
+
+    const overview = page.getByRole('region', { name: 'Every Agile Ceremony, One Arena' });
+    await expect
+      .element(overview.getByRole('link', { name: /Roadmaps and Initiatives/ }))
+      .toHaveAttribute('href', '#planning');
+    await expect
+      .element(overview.getByRole('link', { name: /Objectives and Services/ }))
+      .toHaveAttribute('href', '#goals');
+    expect(document.getElementById('planning')).not.toBeNull();
+    expect(document.getElementById('goals')).not.toBeNull();
+  });
+});
+
 describe('Landing page Wiki', () => {
   it('covers the wikis of teams, departments and organizations, and keeps project wikis apart', async () => {
     render(Landing, { xfetch: () => Promise.resolve(new Response()) });

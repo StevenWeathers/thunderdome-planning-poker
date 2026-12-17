@@ -44,6 +44,34 @@ describe('Pricing page', () => {
     await expect.element(premiumItem('Import from Confluence')).toBeInTheDocument();
   });
 
+  it('lists what planning and goals give for free and what they cost', async () => {
+    render(Pricing);
+
+    await expect
+      .element(page.getByText('Roadmaps for a project, team, department or organization, with health updates'))
+      .toBeInTheDocument();
+    await expect.element(page.getByText('Read objectives, initiatives and the service catalog')).toBeInTheDocument();
+    for (const feature of [
+      'Create and change objectives, key results and check-ins',
+      'Create and change initiatives, and plan them on the planning board',
+      'Create and change services, with their owners, links and dependencies',
+    ]) {
+      await expect.element(premiumItem(feature)).toHaveTextContent('Team');
+    }
+  });
+
+  it('keeps the newer project and wiki features on the right side of the split', async () => {
+    render(Pricing);
+
+    await expect.element(page.getByText(/Checklists, acceptance criteria, definitions of done/)).toBeInTheDocument();
+    await expect
+      .element(page.getByText('Decision records, runbooks, questions, saved views and embeds'))
+      .toBeInTheDocument();
+    await expect.element(premiumItem('A public feedback portal')).toHaveTextContent('Team');
+    await expect.element(premiumItem('Restrict a page to chosen people')).toHaveTextContent('Team');
+    await expect.element(premiumItem('Sign-off: ask named people to approve a page')).toHaveTextContent('Team');
+  });
+
   it('lists several boards and a sprint for each team among the free project features', async () => {
     render(Pricing);
 
@@ -91,9 +119,7 @@ describe('Pricing page', () => {
   it('keeps everyday project tracking free and charges for the advanced parts', async () => {
     render(Pricing);
 
-    await expect
-      .element(page.getByText('Velocity, burndown, throughput and cycle time reports, and roadmaps'))
-      .toBeInTheDocument();
+    await expect.element(page.getByText('Velocity, burndown, throughput and cycle time reports')).toBeInTheDocument();
     for (const [feature, plan] of [
       ['Intake forms, work item templates and project templates', 'Team'],
       ['Outbound webhooks for work item, sprint and release changes', 'Team'],

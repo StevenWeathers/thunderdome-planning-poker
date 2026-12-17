@@ -39,8 +39,10 @@ export const previewStamps: Record<string, string> = {
   team_directory: '20261216',
   team_initiatives: '20261216',
   team_objectives: '20261216',
+  team_objective_detail: '20261217',
   team_onboarding: '20261216',
   team_parking_lot: '20261216',
+  team_roadmap: '20261217',
   team_services: '20261216',
   team_wiki: '20261214',
 };

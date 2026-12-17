@@ -8,8 +8,10 @@
     FolderKanban,
     HeartPulse,
     Map as MapIcon,
+    Goal,
     Plug,
     RefreshCw,
+    Route,
     Target,
     Users,
     Zap,
@@ -57,7 +59,9 @@
   const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
   const paidPlans = SubscriptionsEnabled ? 'Included in every paid plan' : undefined;
   // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
-  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 1 : 0);
+  const planningIndex = 5 + (FeatureHealthCheck ? 1 : 0);
+  const goalsIndex = planningIndex + 1;
+  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 3 : 0);
   const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
 
   const randomSlogan = slogans[Math.floor(Math.random() * slogans.length)];
@@ -69,7 +73,7 @@
     summary: string;
   }
 
-  const tools: Tool[] = [
+  const tools: Tool[] = $derived([
     { id: 'poker', icon: Target, name: 'Poker Planning', summary: 'Estimate together, live or on your own time.' },
     {
       id: 'retro',
@@ -106,6 +110,22 @@
           },
         ]
       : []),
+    ...(FeatureProject
+      ? [
+          {
+            id: 'planning',
+            icon: Route,
+            name: $LL.landingToolPlanningName(),
+            summary: $LL.landingToolPlanningSummary(),
+          },
+          {
+            id: 'goals',
+            icon: Goal,
+            name: $LL.landingToolGoalsName(),
+            summary: $LL.landingToolGoalsSummary(),
+          },
+        ]
+      : []),
     ...(FeatureWiki
       ? [
           {
@@ -132,7 +152,7 @@
       name: 'Integrations',
       summary: 'Bring stories in from Jira, GitHub and more.',
     },
-  ];
+  ]);
 
   onMount(() => window.scrollTo(0, 0));
 </script>
@@ -294,6 +314,44 @@
           ]}
           shot={{ name: 'project_board', alt: 'A sprint board with progress, quick filters and cards for each work item' }}
           cta={{ label: $user.id ? 'Open Projects' : 'Try Projects', href: appRoutes.projects }}
+        />
+      </div>
+    {/if}
+
+    {#if FeatureProject}
+      <div id="planning" class="scroll-mt-8" data-testid="landing-planning">
+        <FeatureSection
+          index={planningIndex}
+          title={$LL.landingPlanningTitle()}
+          description={$LL.landingPlanningDescription()}
+          features={[
+            $LL.landingPlanningRoadmaps(),
+            $LL.landingPlanningInitiatives(),
+            $LL.landingPlanningTruth(),
+          ]}
+          badge={SubscriptionsEnabled ? $LL.landingPlanningBadge() : undefined}
+          badgeHref={SubscriptionsEnabled ? appRoutes.subscriptionPricing : undefined}
+          shot={{ name: 'team_roadmap', alt: $LL.landingPlanningAlt() }}
+          cta={{
+            label: $user.id ? $LL.landingOpenTeams() : $LL.landingGetStarted(),
+            href: $user.id ? appRoutes.teams : appRoutes.register,
+          }}
+        />
+      </div>
+
+      <div id="goals" class="scroll-mt-8" data-testid="landing-goals">
+        <FeatureSection
+          index={goalsIndex}
+          title={$LL.landingGoalsTitle()}
+          description={$LL.landingGoalsDescription()}
+          features={[$LL.landingGoalsObjectives(), $LL.landingGoalsRollup(), $LL.landingGoalsServices()]}
+          badge={SubscriptionsEnabled ? $LL.landingGoalsBadge() : undefined}
+          badgeHref={SubscriptionsEnabled ? appRoutes.subscriptionPricing : undefined}
+          shot={{ name: 'team_objective_detail', alt: $LL.landingGoalsAlt() }}
+          cta={{
+            label: $user.id ? $LL.landingOpenTeams() : $LL.landingGetStarted(),
+            href: $user.id ? appRoutes.teams : appRoutes.register,
+          }}
         />
       </div>
     {/if}

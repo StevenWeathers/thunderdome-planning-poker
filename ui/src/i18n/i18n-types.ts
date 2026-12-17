@@ -1540,6 +1540,154 @@ type RootTranslation = {
 	 */
 	landingTitle: string
 	/**
+	 * G​e​t​ ​S​t​a​r​t​e​d
+	 */
+	landingGetStarted: string
+	/**
+	 * O​p​e​n​ ​Y​o​u​r​ ​T​e​a​m​s
+	 */
+	landingOpenTeams: string
+	/**
+	 * R​o​a​d​m​a​p​s​ ​a​n​d​ ​I​n​i​t​i​a​t​i​v​e​s
+	 */
+	landingToolPlanningName: string
+	/**
+	 * P​l​a​n​ ​b​e​y​o​n​d​ ​t​h​e​ ​s​p​r​i​n​t​,​ ​a​c​r​o​s​s​ ​p​r​o​j​e​c​t​s​.
+	 */
+	landingToolPlanningSummary: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​s​ ​a​n​d​ ​S​e​r​v​i​c​e​s
+	 */
+	landingToolGoalsName: string
+	/**
+	 * T​i​e​ ​t​h​e​ ​w​o​r​k​ ​t​o​ ​g​o​a​l​s​ ​a​n​d​ ​t​o​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​y​o​u​ ​r​u​n​.
+	 */
+	landingToolGoalsSummary: string
+	/**
+	 * P​l​a​n​ ​B​e​y​o​n​d​ ​t​h​e​ ​S​p​r​i​n​t
+	 */
+	landingPlanningTitle: string
+	/**
+	 * S​e​e​ ​h​o​w​ ​t​h​e​ ​w​o​r​k​ ​o​f​ ​e​v​e​r​y​ ​p​r​o​j​e​c​t​ ​a​d​d​s​ ​u​p​,​ ​f​r​o​m​ ​t​h​e​ ​r​o​a​d​m​a​p​ ​d​o​w​n​ ​t​o​ ​t​h​e​ ​e​p​i​c​s​ ​a​n​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​y​o​u​r​ ​t​e​a​m​s​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​d​o​i​n​g​.
+	 */
+	landingPlanningDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​R​o​a​d​m​a​p​s​:​<​/​s​t​r​o​n​g​>​ ​P​u​t​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​r​e​l​e​a​s​e​s​ ​f​r​o​m​ ​s​e​v​e​r​a​l​ ​p​r​o​j​e​c​t​s​ ​o​n​ ​o​n​e​ ​t​i​m​e​l​i​n​e​,​ ​p​o​s​t​ ​a​ ​h​e​a​l​t​h​ ​u​p​d​a​t​e​ ​a​n​d​ ​s​h​a​r​e​ ​i​t​ ​b​y​ ​l​i​n​k
+	 */
+	landingPlanningRoadmaps: string
+	/**
+	 * <​s​t​r​o​n​g​>​I​n​i​t​i​a​t​i​v​e​s​:​<​/​s​t​r​o​n​g​>​ ​G​r​o​u​p​ ​e​p​i​c​s​ ​f​r​o​m​ ​s​e​v​e​r​a​l​ ​p​r​o​j​e​c​t​s​ ​i​n​t​o​ ​o​n​e​ ​e​f​f​o​r​t​ ​w​i​t​h​ ​a​n​ ​o​w​n​e​r​,​ ​d​a​t​e​s​ ​a​n​d​ ​a​ ​s​t​a​t​u​s​,​ ​a​n​d​ ​p​l​a​n​ ​i​t​ ​o​n​ ​a​ ​b​o​a​r​d​ ​w​i​t​h​ ​a​ ​c​o​l​u​m​n​ ​f​o​r​ ​e​a​c​h​ ​t​e​a​m
+	 */
+	landingPlanningInitiatives: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​l​w​a​y​s​ ​u​p​ ​t​o​ ​d​a​t​e​:​<​/​s​t​r​o​n​g​>​ ​R​o​a​d​m​a​p​s​ ​a​n​d​ ​i​n​i​t​i​a​t​i​v​e​s​ ​r​e​f​e​r​ ​t​o​ ​t​h​e​ ​w​o​r​k​ ​i​t​s​e​l​f​,​ ​s​o​ ​i​t​s​ ​d​a​t​e​s​,​ ​s​t​a​t​u​s​ ​a​n​d​ ​p​r​o​g​r​e​s​s​ ​a​r​e​ ​n​e​v​e​r​ ​c​o​p​i​e​d​ ​b​y​ ​h​a​n​d
+	 */
+	landingPlanningTruth: string
+	/**
+	 * R​o​a​d​m​a​p​s​ ​a​r​e​ ​f​r​e​e​,​ ​w​i​t​h​ ​i​n​i​t​i​a​t​i​v​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingPlanningBadge: string
+	/**
+	 * A​ ​r​o​a​d​m​a​p​ ​w​i​t​h​ ​a​ ​h​e​a​l​t​h​ ​u​p​d​a​t​e​ ​a​n​d​ ​a​ ​t​i​m​e​l​i​n​e​ ​o​f​ ​e​p​i​c​s​ ​a​n​d​ ​a​ ​r​e​l​e​a​s​e
+	 */
+	landingPlanningAlt: string
+	/**
+	 * K​n​o​w​ ​W​h​y​ ​Y​o​u​ ​A​r​e​ ​B​u​i​l​d​i​n​g​ ​I​t
+	 */
+	landingGoalsTitle: string
+	/**
+	 * T​i​e​ ​t​h​e​ ​w​o​r​k​ ​t​o​ ​w​h​a​t​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​i​s​ ​t​r​y​i​n​g​ ​t​o​ ​a​c​h​i​e​v​e​,​ ​a​n​d​ ​s​e​e​ ​w​h​o​ ​o​w​n​s​ ​e​a​c​h​ ​s​e​r​v​i​c​e​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​.
+	 */
+	landingGoalsDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​O​b​j​e​c​t​i​v​e​s​ ​a​n​d​ ​k​e​y​ ​r​e​s​u​l​t​s​:​<​/​s​t​r​o​n​g​>​ ​S​e​t​ ​g​o​a​l​s​ ​f​o​r​ ​a​ ​q​u​a​r​t​e​r​,​ ​m​e​a​s​u​r​e​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​b​y​ ​h​a​n​d​ ​o​r​ ​f​r​o​m​ ​t​h​e​ ​w​o​r​k​ ​l​i​n​k​e​d​ ​t​o​ ​t​h​e​m​,​ ​a​n​d​ ​c​h​e​c​k​ ​i​n​ ​o​n​ ​p​r​o​g​r​e​s​s
+	 */
+	landingGoalsObjectives: string
+	/**
+	 * <​s​t​r​o​n​g​>​R​o​l​l​ ​u​p​ ​t​o​ ​t​h​e​ ​t​o​p​:​<​/​s​t​r​o​n​g​>​ ​A​ ​t​e​a​m​'​s​ ​o​b​j​e​c​t​i​v​e​ ​c​a​n​ ​f​e​e​d​ ​i​t​s​ ​d​e​p​a​r​t​m​e​n​t​'​s​,​ ​a​n​d​ ​a​ ​d​e​p​a​r​t​m​e​n​t​'​s​ ​i​t​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​'​s
+	 */
+	landingGoalsRollup: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​s​e​r​v​i​c​e​ ​c​a​t​a​l​o​g​:​<​/​s​t​r​o​n​g​>​ ​L​i​s​t​ ​w​h​a​t​ ​y​o​u​ ​r​u​n​,​ ​w​h​o​ ​o​w​n​s​ ​i​t​,​ ​w​h​a​t​ ​i​t​ ​d​e​p​e​n​d​s​ ​o​n​ ​a​n​d​ ​t​h​e​ ​w​o​r​k​ ​a​n​d​ ​d​o​c​u​m​e​n​t​s​ ​a​b​o​u​t​ ​i​t
+	 */
+	landingGoalsServices: string
+	/**
+	 * F​r​e​e​ ​t​o​ ​r​e​a​d​,​ ​w​i​t​h​ ​c​h​a​n​g​e​s​ ​o​n​ ​p​a​i​d​ ​p​l​a​n​s
+	 */
+	landingGoalsBadge: string
+	/**
+	 * A​n​ ​o​b​j​e​c​t​i​v​e​ ​w​i​t​h​ ​i​t​s​ ​k​e​y​ ​r​e​s​u​l​t​s​,​ ​t​h​e​i​r​ ​p​r​o​g​r​e​s​s​ ​a​n​d​ ​a​ ​c​h​e​c​k​-​i​n​ ​h​i​s​t​o​r​y
+	 */
+	landingGoalsAlt: string
+	/**
+	 * P​l​a​n​n​i​n​g​ ​a​n​d​ ​g​o​a​l​s
+	 */
+	pricingPlanningName: string
+	/**
+	 * P​l​a​n​ ​w​o​r​k​ ​a​c​r​o​s​s​ ​p​r​o​j​e​c​t​s​ ​o​v​e​r​ ​t​i​m​e​,​ ​a​n​d​ ​t​i​e​ ​i​t​ ​t​o​ ​g​o​a​l​s​ ​a​n​d​ ​t​o​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​y​o​u​ ​r​u​n​.
+	 */
+	pricingPlanningSummary: string
+	/**
+	 * R​o​a​d​m​a​p​s​ ​f​o​r​ ​a​ ​p​r​o​j​e​c​t​,​ ​t​e​a​m​,​ ​d​e​p​a​r​t​m​e​n​t​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​,​ ​w​i​t​h​ ​h​e​a​l​t​h​ ​u​p​d​a​t​e​s
+	 */
+	pricingPlanningFreeRoadmaps: string
+	/**
+	 * R​e​a​d​ ​o​b​j​e​c​t​i​v​e​s​,​ ​i​n​i​t​i​a​t​i​v​e​s​ ​a​n​d​ ​t​h​e​ ​s​e​r​v​i​c​e​ ​c​a​t​a​l​o​g
+	 */
+	pricingPlanningFreeRead: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​o​b​j​e​c​t​i​v​e​s​,​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​a​n​d​ ​c​h​e​c​k​-​i​n​s
+	 */
+	pricingPlanningPremiumObjectives: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​i​n​i​t​i​a​t​i​v​e​s​,​ ​a​n​d​ ​p​l​a​n​ ​t​h​e​m​ ​o​n​ ​t​h​e​ ​p​l​a​n​n​i​n​g​ ​b​o​a​r​d
+	 */
+	pricingPlanningPremiumInitiatives: string
+	/**
+	 * C​r​e​a​t​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​s​e​r​v​i​c​e​s​,​ ​w​i​t​h​ ​t​h​e​i​r​ ​o​w​n​e​r​s​,​ ​l​i​n​k​s​ ​a​n​d​ ​d​e​p​e​n​d​e​n​c​i​e​s
+	 */
+	pricingPlanningPremiumServices: string
+	/**
+	 * R​o​a​d​m​a​p​s​ ​a​n​d​ ​r​e​a​d​i​n​g​ ​a​r​e​ ​f​r​e​e​.​ ​P​a​y​ ​w​h​e​n​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​s​e​t​ ​g​o​a​l​s​,​ ​g​r​o​u​p​ ​w​o​r​k​ ​i​n​t​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​o​r​ ​k​e​e​p​ ​a​ ​c​a​t​a​l​o​g​ ​o​f​ ​t​h​e​ ​s​e​r​v​i​c​e​s​ ​y​o​u​ ​r​u​n​.​ ​A​ ​T​e​a​m​ ​p​l​a​n​ ​c​o​v​e​r​s​ ​a​ ​t​e​a​m​'​s​ ​o​w​n​,​ ​a​n​d​ ​a​n​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n​ ​c​o​v​e​r​s​ ​i​t​s​ ​d​e​p​a​r​t​m​e​n​t​s​ ​a​n​d​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​.
+	 */
+	pricingPlanningWhy: string
+	/**
+	 * V​e​l​o​c​i​t​y​,​ ​b​u​r​n​d​o​w​n​,​ ​t​h​r​o​u​g​h​p​u​t​ ​a​n​d​ ​c​y​c​l​e​ ​t​i​m​e​ ​r​e​p​o​r​t​s
+	 */
+	pricingProjectsFreeReports: string
+	/**
+	 * C​h​e​c​k​l​i​s​t​s​,​ ​a​c​c​e​p​t​a​n​c​e​ ​c​r​i​t​e​r​i​a​,​ ​d​e​f​i​n​i​t​i​o​n​s​ ​o​f​ ​d​o​n​e​,​ ​p​r​i​o​r​i​t​i​z​a​t​i​o​n​ ​s​c​o​r​i​n​g​,​ ​r​e​q​u​i​r​e​m​e​n​t​s​,​ ​t​e​c​h​ ​d​e​b​t​,​ ​i​n​c​i​d​e​n​t​s​ ​a​n​d​ ​a​ ​d​e​p​e​n​d​e​n​c​y​ ​g​r​a​p​h
+	 */
+	pricingProjectsFreeBuiltIn: string
+	/**
+	 * A​ ​p​u​b​l​i​c​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​w​h​e​r​e​ ​a​n​y​o​n​e​ ​c​a​n​ ​s​u​g​g​e​s​t​ ​a​n​d​ ​v​o​t​e​ ​o​n​ ​i​d​e​a​s
+	 */
+	pricingProjectsPremiumPortal: string
+	/**
+	 * D​e​c​i​s​i​o​n​ ​r​e​c​o​r​d​s​,​ ​r​u​n​b​o​o​k​s​,​ ​q​u​e​s​t​i​o​n​s​,​ ​s​a​v​e​d​ ​v​i​e​w​s​ ​a​n​d​ ​e​m​b​e​d​s
+	 */
+	pricingWikiFreeKnowledge: string
+	/**
+	 * I​m​p​o​r​t​ ​f​r​o​m​ ​N​o​t​i​o​n
+	 */
+	pricingWikiFreeNotion: string
+	/**
+	 * R​e​s​t​r​i​c​t​ ​a​ ​p​a​g​e​ ​t​o​ ​c​h​o​s​e​n​ ​p​e​o​p​l​e
+	 */
+	pricingWikiPremiumRestrict: string
+	/**
+	 * S​i​g​n​-​o​f​f​:​ ​a​s​k​ ​n​a​m​e​d​ ​p​e​o​p​l​e​ ​t​o​ ​a​p​p​r​o​v​e​ ​a​ ​p​a​g​e​ ​b​e​f​o​r​e​ ​i​t​ ​i​s​ ​r​e​l​i​e​d​ ​o​n
+	 */
+	pricingWikiPremiumSignoff: string
+	/**
+	 * R​o​a​d​m​a​p​s​ ​a​n​d​ ​r​e​a​d​i​n​g​ ​o​b​j​e​c​t​i​v​e​s​,​ ​i​n​i​t​i​a​t​i​v​e​s​ ​a​n​d​ ​s​e​r​v​i​c​e​s
+	 */
+	pricingPlanFreePlanning: string
+	/**
+	 * O​b​j​e​c​t​i​v​e​s​,​ ​i​n​i​t​i​a​t​i​v​e​s​ ​a​n​d​ ​t​h​e​ ​s​e​r​v​i​c​e​ ​c​a​t​a​l​o​g
+	 */
+	pricingPlanTeamPlanning: string
+	/**
 	 * L​a​s​t​ ​A​c​t​i​v​e
 	 */
 	lastActive: string
@@ -23900,6 +24048,154 @@ export type TranslationFunctions = {
 	 * Thunderdome is an Agile Planning Poker app
 	 */
 	landingTitle: () => LocalizedString
+	/**
+	 * Get Started
+	 */
+	landingGetStarted: () => LocalizedString
+	/**
+	 * Open Your Teams
+	 */
+	landingOpenTeams: () => LocalizedString
+	/**
+	 * Roadmaps and Initiatives
+	 */
+	landingToolPlanningName: () => LocalizedString
+	/**
+	 * Plan beyond the sprint, across projects.
+	 */
+	landingToolPlanningSummary: () => LocalizedString
+	/**
+	 * Objectives and Services
+	 */
+	landingToolGoalsName: () => LocalizedString
+	/**
+	 * Tie the work to goals and to the services you run.
+	 */
+	landingToolGoalsSummary: () => LocalizedString
+	/**
+	 * Plan Beyond the Sprint
+	 */
+	landingPlanningTitle: () => LocalizedString
+	/**
+	 * See how the work of every project adds up, from the roadmap down to the epics and work items your teams are already doing.
+	 */
+	landingPlanningDescription: () => LocalizedString
+	/**
+	 * <strong>Roadmaps:</strong> Put work items and releases from several projects on one timeline, post a health update and share it by link
+	 */
+	landingPlanningRoadmaps: () => LocalizedString
+	/**
+	 * <strong>Initiatives:</strong> Group epics from several projects into one effort with an owner, dates and a status, and plan it on a board with a column for each team
+	 */
+	landingPlanningInitiatives: () => LocalizedString
+	/**
+	 * <strong>Always up to date:</strong> Roadmaps and initiatives refer to the work itself, so its dates, status and progress are never copied by hand
+	 */
+	landingPlanningTruth: () => LocalizedString
+	/**
+	 * Roadmaps are free, with initiatives on paid plans
+	 */
+	landingPlanningBadge: () => LocalizedString
+	/**
+	 * A roadmap with a health update and a timeline of epics and a release
+	 */
+	landingPlanningAlt: () => LocalizedString
+	/**
+	 * Know Why You Are Building It
+	 */
+	landingGoalsTitle: () => LocalizedString
+	/**
+	 * Tie the work to what your organization is trying to achieve, and see who owns each service it depends on.
+	 */
+	landingGoalsDescription: () => LocalizedString
+	/**
+	 * <strong>Objectives and key results:</strong> Set goals for a quarter, measure key results by hand or from the work linked to them, and check in on progress
+	 */
+	landingGoalsObjectives: () => LocalizedString
+	/**
+	 * <strong>Roll up to the top:</strong> A team's objective can feed its department's, and a department's its organization's
+	 */
+	landingGoalsRollup: () => LocalizedString
+	/**
+	 * <strong>A service catalog:</strong> List what you run, who owns it, what it depends on and the work and documents about it
+	 */
+	landingGoalsServices: () => LocalizedString
+	/**
+	 * Free to read, with changes on paid plans
+	 */
+	landingGoalsBadge: () => LocalizedString
+	/**
+	 * An objective with its key results, their progress and a check-in history
+	 */
+	landingGoalsAlt: () => LocalizedString
+	/**
+	 * Planning and goals
+	 */
+	pricingPlanningName: () => LocalizedString
+	/**
+	 * Plan work across projects over time, and tie it to goals and to the services you run.
+	 */
+	pricingPlanningSummary: () => LocalizedString
+	/**
+	 * Roadmaps for a project, team, department or organization, with health updates
+	 */
+	pricingPlanningFreeRoadmaps: () => LocalizedString
+	/**
+	 * Read objectives, initiatives and the service catalog
+	 */
+	pricingPlanningFreeRead: () => LocalizedString
+	/**
+	 * Create and change objectives, key results and check-ins
+	 */
+	pricingPlanningPremiumObjectives: () => LocalizedString
+	/**
+	 * Create and change initiatives, and plan them on the planning board
+	 */
+	pricingPlanningPremiumInitiatives: () => LocalizedString
+	/**
+	 * Create and change services, with their owners, links and dependencies
+	 */
+	pricingPlanningPremiumServices: () => LocalizedString
+	/**
+	 * Roadmaps and reading are free. Pay when you want to set goals, group work into initiatives or keep a catalog of the services you run. A Team plan covers a team's own, and an Organization plan covers its departments and the organization.
+	 */
+	pricingPlanningWhy: () => LocalizedString
+	/**
+	 * Velocity, burndown, throughput and cycle time reports
+	 */
+	pricingProjectsFreeReports: () => LocalizedString
+	/**
+	 * Checklists, acceptance criteria, definitions of done, prioritization scoring, requirements, tech debt, incidents and a dependency graph
+	 */
+	pricingProjectsFreeBuiltIn: () => LocalizedString
+	/**
+	 * A public feedback portal where anyone can suggest and vote on ideas
+	 */
+	pricingProjectsPremiumPortal: () => LocalizedString
+	/**
+	 * Decision records, runbooks, questions, saved views and embeds
+	 */
+	pricingWikiFreeKnowledge: () => LocalizedString
+	/**
+	 * Import from Notion
+	 */
+	pricingWikiFreeNotion: () => LocalizedString
+	/**
+	 * Restrict a page to chosen people
+	 */
+	pricingWikiPremiumRestrict: () => LocalizedString
+	/**
+	 * Sign-off: ask named people to approve a page before it is relied on
+	 */
+	pricingWikiPremiumSignoff: () => LocalizedString
+	/**
+	 * Roadmaps and reading objectives, initiatives and services
+	 */
+	pricingPlanFreePlanning: () => LocalizedString
+	/**
+	 * Objectives, initiatives and the service catalog
+	 */
+	pricingPlanTeamPlanning: () => LocalizedString
 	/**
 	 * Last Active
 	 */

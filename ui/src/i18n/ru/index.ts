@@ -394,6 +394,55 @@ const ru: Translation = {
   landingSalesPitch:
     'Remote team collaboration with agile story pointing, sprint retrospective, story mapping and async team check-in.',
   landingTitle: 'Thunderdome is an Agile Planning Poker app',
+  landingGetStarted: 'Начать',
+  landingOpenTeams: 'Открыть ваши команды',
+  landingToolPlanningName: 'Дорожные карты и инициативы',
+  landingToolPlanningSummary: 'Планируйте дальше спринта, сразу по нескольким проектам.',
+  landingToolGoalsName: 'Цели и сервисы',
+  landingToolGoalsSummary: 'Связывайте работу с целями и сервисами, которые вы поддерживаете.',
+  landingPlanningTitle: 'Планируйте дальше спринта',
+  landingPlanningDescription:
+    'Смотрите, как складывается работа всех проектов: от дорожной карты до эпиков и рабочих элементов, которыми ваши команды уже занимаются.',
+  landingPlanningRoadmaps:
+    '<strong>Дорожные карты:</strong> Разместите рабочие элементы и релизы нескольких проектов на одной временной шкале, публикуйте статус и делитесь ссылкой',
+  landingPlanningInitiatives:
+    '<strong>Инициативы:</strong> Объединяйте эпики из нескольких проектов в одно начинание с ответственным, сроками и статусом и планируйте его на доске со столбцом для каждой команды',
+  landingPlanningTruth:
+    '<strong>Всегда актуально:</strong> Дорожные карты и инициативы ссылаются на саму работу, поэтому её сроки, статус и прогресс никогда не копируются вручную',
+  landingPlanningBadge: 'Дорожные карты бесплатны, а инициативы входят в платные тарифы',
+  landingPlanningAlt: 'Дорожная карта со статусом и временной шкалой эпиков и релиза',
+  landingGoalsTitle: 'Знайте, зачем вы это строите',
+  landingGoalsDescription:
+    'Свяжите работу с тем, чего добивается ваша организация, и узнайте, кто отвечает за каждый сервис, от которого она зависит.',
+  landingGoalsObjectives:
+    '<strong>Цели и ключевые результаты:</strong> Ставьте цели на квартал, измеряйте ключевые результаты вручную или по связанной работе и отмечайте прогресс',
+  landingGoalsRollup:
+    '<strong>До самого верха:</strong> Цель команды может питать цель её отдела, а цель отдела — цель организации',
+  landingGoalsServices:
+    '<strong>Каталог сервисов:</strong> Перечислите, что вы поддерживаете, кто за это отвечает, от чего оно зависит, а также связанную работу и документы',
+  landingGoalsBadge: 'Чтение бесплатно, изменения входят в платные тарифы',
+  landingGoalsAlt: 'Цель с ключевыми результатами, их прогрессом и историей отметок',
+  pricingPlanningName: 'Планирование и цели',
+  pricingPlanningSummary:
+    'Планируйте работу по нескольким проектам во времени и связывайте её с целями и сервисами, которые вы поддерживаете.',
+  pricingPlanningFreeRoadmaps: 'Дорожные карты проекта, команды, отдела или организации со статусами',
+  pricingPlanningFreeRead: 'Чтение целей, инициатив и каталога сервисов',
+  pricingPlanningPremiumObjectives: 'Создание и изменение целей, ключевых результатов и отметок прогресса',
+  pricingPlanningPremiumInitiatives: 'Создание и изменение инициатив и планирование их на доске планирования',
+  pricingPlanningPremiumServices: 'Создание и изменение сервисов с их владельцами, ссылками и зависимостями',
+  pricingPlanningWhy:
+    'Дорожные карты и чтение бесплатны. Платите, когда хотите ставить цели, объединять работу в инициативы или вести каталог своих сервисов. Тариф «Команда» покрывает данные команды, а тариф «Организация» — её отделов и самой организации.',
+  pricingProjectsFreeReports: 'Отчёты о скорости, burndown, пропускной способности и времени цикла',
+  pricingProjectsFreeBuiltIn:
+    'Чек-листы, критерии приёмки, определения готовности, оценка приоритетов, требования, технический долг, инциденты и граф зависимостей',
+  pricingProjectsPremiumPortal: 'Публичный портал отзывов, где любой может предлагать идеи и голосовать за них',
+  pricingWikiFreeKnowledge: 'Журналы решений, ранбуки, вопросы, сохранённые представления и встраиваемое содержимое',
+  pricingWikiFreeNotion: 'Импорт из Notion',
+  pricingWikiPremiumRestrict: 'Ограничить страницу выбранными людьми',
+  pricingWikiPremiumSignoff:
+    'Согласование: попросить назначенных людей утвердить страницу, прежде чем на неё полагаться',
+  pricingPlanFreePlanning: 'Дорожные карты и чтение целей, инициатив и сервисов',
+  pricingPlanTeamPlanning: 'Цели, инициативы и каталог сервисов',
   lastActive: 'Last Active',
   leaveRetro: 'Leave Retro',
   leaveStoryboard: 'Leave Storyboard',

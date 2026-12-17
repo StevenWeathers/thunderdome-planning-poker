@@ -1,7 +1,8 @@
 # A Users's Guide to Thunderdome
 
 Thunderdome is a fun way to facilitate agile scrum practices including Story pointing (games), Sprint Retrospectives,
-Story mapping, Async Daily Standup (team standup) and more.
+Story mapping, Async Daily Standup (team standup), and to track the work they plan in Projects, with a Wiki, Roadmaps,
+Objectives, Initiatives and a Service catalog beside it.
 
 As a new user in this realm, let this be your guide. First, we need to know who you are.
 
@@ -60,11 +61,38 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Settings](#settings)
   - [Hide features you don't use](#hide-features-you-dont-use)
 - [Projects](#projects)
+  - [Free and Subscribed Projects](#free-and-subscribed-projects)
   - [Create a Project](#create-a-project)
+  - [Project templates](#project-templates)
+  - [Wiki](#wiki)
+  - [Feedback portal](#feedback-portal)
+  - [Turn off features a Project doesn't use](#turn-off-features-a-project-doesnt-use)
+  - [Archive a Project](#archive-a-project)
+  - [Favorite Projects](#favorite-projects)
+  - [Project status updates](#project-status-updates)
+  - [Workload across projects](#workload-across-projects)
   - [Who can open a Project](#who-can-open-a-project)
   - [Members and Invites](#members-and-invites)
   - [Teams and Sessions](#teams-and-sessions)
   - [Work Items](#work-items)
+  - [Sprints and the Backlog](#sprints-and-the-backlog)
+  - [Exporting Work Items](#exporting-work-items)
+  - [Export a Project](#export-a-project)
+  - [Poker Planning from Work Items](#poker-planning-from-work-items)
+  - [Import a Jira project into a Project](#import-a-jira-project-into-a-project)
+  - [My Work and Search](#my-work-and-search)
+  - [Reports](#reports)
+  - [Releases](#releases-1)
+  - [Timeline](#timeline)
+  - [Dependency graph](#dependency-graph)
+  - [Roadmaps](#roadmaps)
+  - [Service catalog](#service-catalog)
+  - [Objectives and key results](#objectives-and-key-results)
+  - [Initiatives and quarterly planning](#initiatives-and-quarterly-planning)
+  - [Watching and Notifications](#watching-and-notifications)
+  - [Links](#links)
+  - [Archive](#archive)
+  - [History](#history)
   - [Comments](#comments)
   - [Attachments](#attachments)
   - [Checklists](#checklists)
@@ -72,8 +100,8 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Definition of done and ready](#definition-of-done-and-ready)
   - [Prioritization scoring](#prioritization-scoring)
   - [Requirements and traceability](#requirements-and-traceability)
+  - [Tech debt](#tech-debt)
   - [Incidents and postmortems](#incidents-and-postmortems)
-  - [Feedback portal](#feedback-portal)
   - [Web links](#web-links)
   - [Commits and pull requests](#commits-and-pull-requests)
   - [Outbound webhooks](#outbound-webhooks)
@@ -1689,6 +1717,8 @@ A wiki is for writing that outlasts a sprint: decisions, how the team works, not
 organization, department, team and project has one of its own. It is new and still being built, so it is off unless the
 `feature.wiki` setting is enabled, see [Configuration](CONFIGURATION.md). It is free.
 
+![A project wiki page with its tree of pages and a decision](img/project-wiki.png)
+
 - Open **Wiki** in the sidebar of an organization, team or project, or from a department's page. **Add page** starts a
   page at the top, and **Add subpage** one under the page you are reading. A page has a title and a body, written as
   rich text in [the text editor](#writing-in-the-text-editor) or as [Markdown](#markdown-pages).
@@ -2365,6 +2395,8 @@ the project's teams you belong to.
 A project's **Work items** page lists its work in priority order. Everyone who can open the project can create, edit,
 assign and reorder items. Deleting one is limited to project admins and the person who created it.
 
+![A work item with its description, fields, comments and linked work](img/project-item.png)
+
 - Choosing an item anywhere in the app opens it in a dialog over the page you are on. The address changes with it, so it
   can be shared or reloaded, and Back closes it. **Open full page**, beside the close button, goes to the item's own
   page, as does opening the link in a new tab.
@@ -2499,6 +2531,8 @@ assign and reorder items. Deleting one is limited to project admins and the pers
 
 A project's **Backlog** page plans its work into sprints. Everyone who can open the project can create, edit, start and
 complete sprints. Deleting one is limited to project admins.
+
+![The backlog of a project with the sprint being planned](img/project-backlog.png)
 
 - The page shows the active sprint, then planned sprints, then the backlog: unfinished items that aren't in either.
 - Drag items between them and into order, or use **Move to** on a row. The order is the same as on the **Work items**
@@ -3037,6 +3071,8 @@ keyboard.
 A project's **Reports** page is open to everyone who can open the project. Show points or items with the switch at
 the top. Each chart's figures are also listed under **Show figures**.
 
+![The velocity report of a project](img/project-reports.png)
+
 - **Burndown** follows an active or completed sprint day by day: the work remaining, the total in the sprint, so that
   added work shows, and an ideal line from the work at the start down to zero on the end date. The ideal line is flat
   over weekends. Days are your own local days. It also shows on the sprint's page. Work closed without being delivered
@@ -3112,6 +3148,8 @@ and delete releases. Everyone who can open the project can put items in upcoming
 A project's **Timeline** page draws its epics, releases and sprints as bars from their start and end dates, with those
 that have no dates listed beside each chart.
 
+![The timeline of a project with an epic and its release](img/project-timeline.png)
+
 - **Move and resize:** people who can manage the project can drag a bar to move it, or drag its ends to change the dates. With a bar
   focused, the arrow keys move it by a day, and Shift with an arrow key moves its end. The new dates are saved to the
   epic, release or sprint, and the bar goes back if they can't be saved. Released releases and completed sprints stay
@@ -3154,6 +3192,8 @@ restrict anything: a blocked item can still be moved to **Done**.
 A **Roadmap** plans work items and releases over time on a timeline. Roadmaps belong to a project, team, department or
 organization, and are under **Roadmaps** in their navigation (for a department, on its page). A roadmap of a team,
 department or organization brings together work from several projects. Roadmaps are free.
+
+![A roadmap with a health update and a timeline of work items and releases](img/roadmap.png)
 
 - Everyone who can see the project, team, department or organization can read its roadmaps. Its admins create, rename
   and delete them, and add and remove what is on them.
@@ -3976,6 +4016,8 @@ The project's **Timesheet** page, in the project's menu, adds up the work logged
 A project's **Board** shows the active sprint's items, with its goal, days left and progress, and **Complete sprint**.
 Choose a planned sprint or **All items** at the top. Without an active sprint it shows all items. Items created while a
 sprint is shown go into it.
+
+![The sprint board of a project](img/project-board.png)
 
 By default the items are shown in three columns: **To do**, **In progress** and **Done**. Each status
 belongs to one of them, and every card shows its exact status.

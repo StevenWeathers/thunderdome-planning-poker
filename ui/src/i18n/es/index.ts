@@ -396,6 +396,56 @@ const es: Translation = {
   landingSalesPitch:
     'Colaboración remota en equipo con puntuación de historias agiles, print restrospectiva, mapeo de historias y registro asíncrono de equipos.',
   landingTitle: 'TThunderdome es una aplicación de póquer de planificación ágil',
+  landingGetStarted: 'Empezar',
+  landingOpenTeams: 'Abrir tus equipos',
+  landingToolPlanningName: 'Hojas de ruta e iniciativas',
+  landingToolPlanningSummary: 'Planifica más allá del sprint, entre proyectos.',
+  landingToolGoalsName: 'Objetivos y servicios',
+  landingToolGoalsSummary: 'Vincula el trabajo con objetivos y con los servicios que operas.',
+  landingPlanningTitle: 'Planifica más allá del sprint',
+  landingPlanningDescription:
+    'Mira cómo se suma el trabajo de cada proyecto, desde la hoja de ruta hasta las épicas y elementos de trabajo que tus equipos ya están haciendo.',
+  landingPlanningRoadmaps:
+    '<strong>Hojas de ruta:</strong> Pon elementos de trabajo y lanzamientos de varios proyectos en una sola línea de tiempo, publica una actualización de estado y compártela con un enlace',
+  landingPlanningInitiatives:
+    '<strong>Iniciativas:</strong> Agrupa épicas de varios proyectos en un esfuerzo con responsable, fechas y estado, y planifícalo en un tablero con una columna por equipo',
+  landingPlanningTruth:
+    '<strong>Siempre al día:</strong> Las hojas de ruta y las iniciativas se refieren al trabajo en sí, así que sus fechas, estado y progreso nunca se copian a mano',
+  landingPlanningBadge: 'Las hojas de ruta son gratis, las iniciativas están en los planes de pago',
+  landingPlanningAlt:
+    'Una hoja de ruta con una actualización de estado y una línea de tiempo de épicas y un lanzamiento',
+  landingGoalsTitle: 'Sabe por qué lo construyes',
+  landingGoalsDescription:
+    'Vincula el trabajo con lo que tu organización quiere lograr y mira quién es responsable de cada servicio del que depende.',
+  landingGoalsObjectives:
+    '<strong>Objetivos y resultados clave:</strong> Fija objetivos para un trimestre, mide los resultados clave a mano o con el trabajo vinculado y registra el avance con check-ins',
+  landingGoalsRollup:
+    '<strong>Hasta arriba:</strong> El objetivo de un equipo puede alimentar el de su departamento, y el de un departamento el de su organización',
+  landingGoalsServices:
+    '<strong>Un catálogo de servicios:</strong> Enumera lo que operas, quién es su responsable, de qué depende y el trabajo y los documentos relacionados',
+  landingGoalsBadge: 'Leer es gratis, los cambios están en los planes de pago',
+  landingGoalsAlt: 'Un objetivo con sus resultados clave, su progreso y un historial de check-ins',
+  pricingPlanningName: 'Planificación y objetivos',
+  pricingPlanningSummary:
+    'Planifica el trabajo entre proyectos a lo largo del tiempo y vincúlalo con objetivos y con los servicios que operas.',
+  pricingPlanningFreeRoadmaps:
+    'Hojas de ruta de un proyecto, equipo, departamento u organización, con actualizaciones de estado',
+  pricingPlanningFreeRead: 'Leer objetivos, iniciativas y el catálogo de servicios',
+  pricingPlanningPremiumObjectives: 'Crear y cambiar objetivos, resultados clave y check-ins',
+  pricingPlanningPremiumInitiatives: 'Crear y cambiar iniciativas, y planificarlas en el tablero de planificación',
+  pricingPlanningPremiumServices: 'Crear y cambiar servicios, con sus responsables, enlaces y dependencias',
+  pricingPlanningWhy:
+    'Las hojas de ruta y la lectura son gratis. Paga cuando quieras fijar objetivos, agrupar trabajo en iniciativas o mantener un catálogo de los servicios que operas. Un plan de equipo cubre lo de un equipo, y un plan de organización cubre sus departamentos y la organización.',
+  pricingProjectsFreeReports: 'Informes de velocidad, burndown, rendimiento y tiempo de ciclo',
+  pricingProjectsFreeBuiltIn:
+    'Listas de verificación, criterios de aceptación, definiciones de terminado, puntuación de prioridades, requisitos, deuda técnica, incidentes y un grafo de dependencias',
+  pricingProjectsPremiumPortal: 'Un portal público de comentarios donde cualquiera puede sugerir ideas y votarlas',
+  pricingWikiFreeKnowledge: 'Registros de decisiones, runbooks, preguntas, vistas guardadas e incrustaciones',
+  pricingWikiFreeNotion: 'Importar desde Notion',
+  pricingWikiPremiumRestrict: 'Restringir una página a personas elegidas',
+  pricingWikiPremiumSignoff: 'Aprobación: pedir a personas concretas que aprueben una página antes de darla por buena',
+  pricingPlanFreePlanning: 'Hojas de ruta y lectura de objetivos, iniciativas y servicios',
+  pricingPlanTeamPlanning: 'Objetivos, iniciativas y el catálogo de servicios',
   lastActive: 'Último activo',
   leaveRetro: 'Abandonar Retro',
   leaveStoryboard: 'Abandonar Storyboard',
