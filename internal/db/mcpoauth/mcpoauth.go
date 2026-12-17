@@ -1,0 +1,296 @@
+// Package mcpoauth stores the requests, connections and tokens of apps connected to MCP with OAuth
+package mcpoauth
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// Service represents the MCP OAuth data service
+type Service struct {
+	DB     *sql.DB
+	Logger *otelzap.Logger
+	// OrgSSOEnabled is whether organizations may require their SSO of their members
+	OrgSSOEnabled bool
+}
+
+const requestColumns = `id, client_id, client_name, redirect_uri, state, code_challenge,
+	COALESCE(user_id::text, ''), created_date`
+
+func scanRequest(row *sql.Row) (*thunderdome.MCPOAuthRequest, error) {
+	r := &thunderdome.MCPOAuthRequest{}
+	err := row.Scan(&r.ID, &r.ClientID, &r.ClientName, &r.RedirectURI, &r.State, &r.CodeChallenge, &r.UserID,
+		&r.CreatedDate)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrMCPOAuthNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("get mcp oauth request query error: %w", err)
+	}
+
+	return r, nil
+}
+
+// deleteExpired removes what can no longer be used, so abandoned requests and connections don't pile up
+func (s *Service) deleteExpired(ctx context.Context) error {
+	for _, query := range []string{
+		`DELETE FROM thunderdome.mcp_oauth_request WHERE expire_date < NOW()`,
+		`DELETE FROM thunderdome.mcp_oauth_token WHERE expire_date < NOW()`,
+		// a new grant gets its tokens in the same transaction, so one without any has run out
+		`DELETE FROM thunderdome.mcp_oauth_grant g
+			WHERE NOT EXISTS (SELECT 1 FROM thunderdome.mcp_oauth_token t WHERE t.grant_id = g.id)`,
+	} {
+		if _, err := s.DB.ExecContext(ctx, query); err != nil {
+			return fmt.Errorf("delete expired mcp oauth query error: %w", err)
+		}
+	}
+
+	return nil
+}
+
+// CreateRequest stores a new request to connect and returns its ID
+func (s *Service) CreateRequest(ctx context.Context, r thunderdome.MCPOAuthRequest) (string, error) {
+	if err := s.deleteExpired(ctx); err != nil {
+		return "", err
+	}
+	var id string
+	err := s.DB.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.mcp_oauth_request
+			(client_id, client_name, redirect_uri, state, code_challenge, expire_date)
+			VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+		r.ClientID, r.ClientName, r.RedirectURI, r.State, r.CodeChallenge,
+		time.Now().Add(thunderdome.MCPOAuthRequestTTL),
+	).Scan(&id)
+	if err != nil {
+		return "", fmt.Errorf("create mcp oauth request query error: %w", err)
+	}
+
+	return id, nil
+}
+
+// GetRequest returns a request nobody has answered
+func (s *Service) GetRequest(ctx context.Context, requestID string) (*thunderdome.MCPOAuthRequest, error) {
+	return scanRequest(s.DB.QueryRowContext(ctx,
+		`SELECT `+requestColumns+` FROM thunderdome.mcp_oauth_request
+			WHERE id = $1 AND user_id IS NULL AND expire_date > NOW()`,
+		requestID,
+	))
+}
+
+// ApproveRequest records who approved a request and through which organization's SSO, once
+func (s *Service) ApproveRequest(
+	ctx context.Context, requestID string, userID string, ssoOrganizationID string,
+) (*thunderdome.MCPOAuthRequest, error) {
+	return scanRequest(s.DB.QueryRowContext(ctx,
+		`UPDATE thunderdome.mcp_oauth_request
+			SET user_id = $2, sso_organization_id = NULLIF($3, '')::uuid, expire_date = $4
+			WHERE id = $1 AND user_id IS NULL AND expire_date > NOW()
+			RETURNING `+requestColumns,
+		requestID, userID, ssoOrganizationID, time.Now().Add(thunderdome.MCPOAuthCodeTTL),
+	))
+}
+
+// DeleteRequest removes a request
+func (s *Service) DeleteRequest(ctx context.Context, requestID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.mcp_oauth_request WHERE id = $1`, requestID,
+	); err != nil {
+		return fmt.Errorf("delete mcp oauth request query error: %w", err)
+	}
+
+	return nil
+}
+
+// SaveCode stores the authorization code of an approved request
+func (s *Service) SaveCode(ctx context.Context, requestID string, code string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.mcp_oauth_request SET code_hash = $2 WHERE id = $1 AND user_id IS NOT NULL`,
+		requestID, db.HashString(code),
+	); err != nil {
+		return fmt.Errorf("save mcp oauth code query error: %w", err)
+	}
+
+	return nil
+}
+
+// GetRequestByCode returns the approved request an authorization code belongs to
+func (s *Service) GetRequestByCode(ctx context.Context, code string) (*thunderdome.MCPOAuthRequest, error) {
+	return scanRequest(s.DB.QueryRowContext(ctx,
+		`SELECT `+requestColumns+` FROM thunderdome.mcp_oauth_request
+			WHERE code_hash = $1 AND user_id IS NOT NULL AND expire_date > NOW()`,
+		db.HashString(code),
+	))
+}
+
+func insertTokens(ctx context.Context, tx *sql.Tx, grantID string, accessTokenID string, refreshToken string) error {
+	now := time.Now()
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO thunderdome.mcp_oauth_token (hash, grant_id, kind, expire_date)
+			VALUES ($2, $1, 'access', $3), ($4, $1, 'refresh', $5)`,
+		grantID, db.HashString(accessTokenID), now.Add(thunderdome.MCPOAuthAccessTokenTTL),
+		db.HashString(refreshToken), now.Add(thunderdome.MCPOAuthRefreshTokenTTL),
+	); err != nil {
+		return fmt.Errorf("insert mcp oauth tokens query error: %w", err)
+	}
+
+	return nil
+}
+
+// CreateGrant uses up an approved request, connecting the app and storing its first tokens
+func (s *Service) CreateGrant(ctx context.Context, requestID string, accessTokenID string, refreshToken string) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("create mcp oauth grant begin error: %w", err)
+	}
+	defer tx.Rollback()
+
+	var grantID string
+	// deleting the request first means a code can only be exchanged once
+	err = tx.QueryRowContext(ctx,
+		`WITH r AS (
+			DELETE FROM thunderdome.mcp_oauth_request
+				WHERE id = $1 AND user_id IS NOT NULL AND expire_date > NOW()
+				RETURNING user_id, client_id, client_name, redirect_uri, sso_organization_id
+		)
+		INSERT INTO thunderdome.mcp_oauth_grant (user_id, client_id, client_name, redirect_uri, sso_organization_id)
+			SELECT user_id, client_id, client_name, redirect_uri, sso_organization_id FROM r RETURNING id`,
+		requestID,
+	).Scan(&grantID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrMCPOAuthNotFound
+	} else if err != nil {
+		return fmt.Errorf("create mcp oauth grant query error: %w", err)
+	}
+	if err := insertTokens(ctx, tx, grantID, accessTokenID, refreshToken); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("create mcp oauth grant commit error: %w", err)
+	}
+
+	return nil
+}
+
+// usableGrantSQL is true of a grant g of user u that may still be used
+func (s *Service) usableGrantSQL() string {
+	return `COALESCE(u.disabled, FALSE) = FALSE AND NOT ` +
+		db.SSOBlockedSQL(s.OrgSSOEnabled, "u.id", "u.email", "g.sso_organization_id")
+}
+
+// GetRefreshGrant returns the connection of a refresh token. One that was already used ends the connection, as either
+// the app or someone else holds a copy.
+func (s *Service) GetRefreshGrant(ctx context.Context, refreshToken string) (*thunderdome.MCPOAuthGrant, error) {
+	g := &thunderdome.MCPOAuthGrant{}
+	var used bool
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT g.id, g.user_id, g.client_id, t.used_date IS NOT NULL
+			FROM thunderdome.mcp_oauth_token t
+			JOIN thunderdome.mcp_oauth_grant g ON g.id = t.grant_id
+			JOIN thunderdome.users u ON u.id = g.user_id
+			WHERE t.hash = $1 AND t.kind = 'refresh' AND t.expire_date > NOW() AND `+s.usableGrantSQL(),
+		db.HashString(refreshToken),
+	).Scan(&g.ID, &g.UserID, &g.ClientID, &used)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrMCPOAuthNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("get mcp oauth refresh grant query error: %w", err)
+	}
+	if used {
+		if err := s.RevokeGrant(ctx, g.ID, g.ClientID); err != nil {
+			return nil, err
+		}
+		return nil, thunderdome.ErrMCPOAuthNotFound
+	}
+
+	return g, nil
+}
+
+// RotateTokens uses up a refresh token and stores those that replace it
+func (s *Service) RotateTokens(
+	ctx context.Context, refreshToken string, accessTokenID string, newRefreshToken string,
+) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("rotate mcp oauth tokens begin error: %w", err)
+	}
+	defer tx.Rollback()
+
+	var grantID string
+	err = tx.QueryRowContext(ctx,
+		`UPDATE thunderdome.mcp_oauth_token SET used_date = NOW()
+			WHERE hash = $1 AND kind = 'refresh' AND used_date IS NULL AND expire_date > NOW()
+			RETURNING grant_id`,
+		db.HashString(refreshToken),
+	).Scan(&grantID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrMCPOAuthNotFound
+	} else if err != nil {
+		return fmt.Errorf("use mcp oauth refresh token query error: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE thunderdome.mcp_oauth_grant SET last_used_date = NOW() WHERE id = $1`, grantID,
+	); err != nil {
+		return fmt.Errorf("update mcp oauth grant query error: %w", err)
+	}
+	if err := insertTokens(ctx, tx, grantID, accessTokenID, newRefreshToken); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("rotate mcp oauth tokens commit error: %w", err)
+	}
+
+	return nil
+}
+
+// GetAccessTokenUser returns the person an access token acts for
+func (s *Service) GetAccessTokenUser(ctx context.Context, accessTokenID string, userID string) (*thunderdome.User, error) {
+	user := &thunderdome.User{}
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT u.id, u.name, u.email, u.type, u.verified, COALESCE(g.sso_organization_id::text, '')
+			FROM thunderdome.mcp_oauth_token t
+			JOIN thunderdome.mcp_oauth_grant g ON g.id = t.grant_id
+			JOIN thunderdome.users u ON u.id = g.user_id
+			WHERE t.hash = $1 AND t.kind = 'access' AND t.expire_date > NOW() AND g.user_id::text = $2
+				AND `+s.usableGrantSQL(),
+		db.HashString(accessTokenID), userID,
+	).Scan(&user.ID, &user.Name, &user.Email, &user.Type, &user.Verified, &user.SSOOrganizationID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrMCPOAuthNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("get mcp oauth access token user query error: %w", err)
+	}
+	user.GravatarHash = db.CreateGravatarHash(user.Email)
+
+	return user, nil
+}
+
+// RevokeGrant ends an app's connection, and so all of its tokens
+func (s *Service) RevokeGrant(ctx context.Context, grantID string, clientID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.mcp_oauth_grant WHERE id = $1 AND client_id = $2`, grantID, clientID,
+	); err != nil {
+		return fmt.Errorf("revoke mcp oauth grant query error: %w", err)
+	}
+
+	return nil
+}
+
+// RevokeAccessToken ends one access token of the client
+func (s *Service) RevokeAccessToken(ctx context.Context, accessTokenID string, clientID string) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`DELETE FROM thunderdome.mcp_oauth_token t USING thunderdome.mcp_oauth_grant g
+			WHERE g.id = t.grant_id AND t.hash = $1 AND t.kind = 'access' AND g.client_id = $2`,
+		db.HashString(accessTokenID), clientID,
+	); err != nil {
+		return fmt.Errorf("revoke mcp oauth access token query error: %w", err)
+	}
+
+	return nil
+}

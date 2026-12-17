@@ -21,6 +21,7 @@
     deptInviteId?: any;
     projectInviteId?: any;
     feedbackSlug?: string;
+    authorizeRequestId?: string;
   }
 
   let {
@@ -38,6 +39,7 @@
     deptInviteId,
     projectInviteId,
     feedbackSlug,
+    authorizeRequestId,
   }: Props = $props();
 
   const { AllowRegistration } = AppConfig;
@@ -108,6 +110,9 @@
     }
     if (healthCheckTeamId && healthCheckId) {
       next = `${appRoutes.team}/${healthCheckTeamId}/health-checks/${healthCheckId}`;
+    }
+    if (authorizeRequestId) {
+      next = `${appRoutes.authorizeApp}/${authorizeRequestId}`;
     }
     targetPage = next;
   });

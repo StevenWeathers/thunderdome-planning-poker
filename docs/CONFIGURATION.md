@@ -767,6 +767,7 @@ needs.
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
 | `feature.story_image_import`            | FEATURE_STORY_IMAGE_IMPORT            | Allow the images of Jira, GitHub, GitLab, Forgejo and Linear descriptions to be copied into Poker Planning stories when imported, when the person importing chooses to. They are kept where [file storage](#file-storage) says, up to 50 MB for each game, and shown to everyone who can open the game | false |
 | `feature.mcp`                           | FEATURE_MCP                           | Serve an [MCP](#mcp-server) endpoint at `/api/mcp` for AI agents, with tools for the features that are on. Needs `config.allow_external_api`. A paid feature when subscriptions are on | true |
+| `feature.mcp_oauth` | FEATURE_MCP_OAUTH | Let apps [sign in to MCP with OAuth](#oauth-sign-in-for-mcp) rather than an API key. Needs `feature.mcp` | false |
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items and added to wiki pages. For work items it needs `feature.project`. Needs a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow projects to tell addresses of what happens in them, such as work items created or moved. Needs `feature.project`. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | true |
@@ -829,7 +830,8 @@ on their project work items and write wiki pages. It needs `config.allow_externa
 `config.subscriptions_enabled` is on it is a paid feature: only people with an active subscription can use it, and
 others get `REQUIRES_SUBSCRIBED_USER`.
 
-- Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header. Session cookies are refused.
+- Agents sign in with the person's [API key](GUIDE.md), sent in the `X-API-Key` header, or with
+  [OAuth](#oauth-sign-in-for-mcp) where `feature.mcp_oauth` is on. Session cookies are refused.
 - Tools call the same routes as the REST API, so an agent can only do what its key's owner can, including the
   `config.external_api_verify_required` rule. The endpoint also refuses guests and global admins, whose keys would
   otherwise open every project of the instance.
@@ -887,6 +889,47 @@ Example client configuration:
   }
 }
 ```
+
+#### OAuth sign-in for MCP
+
+With `feature.mcp_oauth` on, a person adds only the server URL to their client, signs in to Thunderdome as usual
+(including MFA and organization SSO), and allows the connection. It is **off by default**, as it opens new public
+endpoints, and there is not yet a page to see and disconnect connected apps
+([#1293](https://github.com/StevenWeathers/thunderdome-planning-poker/issues/1293)), so turning it on isn't recommended
+until there is. It needs `feature.mcp` and `config.allow_external_api`.
+
+Before turning it on:
+
+- Set `http.domain`, `http.secure_protocol` and `http.path_prefix` to the address people use. The addresses clients
+  are given come from these, never from the request.
+- Set your own `config.aes_hashkey`, which the key that encrypts codes and tokens is derived from.
+- Clients on the web, such as Claude and ChatGPT, need Thunderdome reachable from the internet over HTTPS.
+- Thunderdome needs to reach the internet over HTTPS, to fetch each app's Client ID Metadata Document. It doesn't use
+  an HTTP proxy for this, and never connects to private, loopback or link-local addresses.
+- With a path prefix, such as `/thunderdome`, your proxy must also send
+  `/.well-known/oauth-authorization-server/thunderdome` to Thunderdome, unchanged.
+
+How it works:
+
+- Follows the [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization):
+  the authorization code flow with PKCE (`S256`), exact redirect URI matching, the `iss` response parameter,
+  resource indicators, and discovery from the `WWW-Authenticate` header of `/api/mcp`.
+- Apps identify themselves with a Client ID Metadata Document, which Claude and ChatGPT support. Apps that only support
+  Dynamic Client Registration, a client secret or a loopback redirect can't connect yet
+  ([#1292](https://github.com/StevenWeathers/thunderdome-planning-poker/issues/1292)).
+- A connected app can do what an API key can over MCP, and nothing else: its tokens are refused by the REST API. The
+  same people are refused: guests, global admins, unverified users where `config.external_api_verify_required` is on,
+  and people without a subscription where subscriptions are on.
+- Access tokens last 15 minutes. Refresh tokens are replaced on every use and last 30 days, so a connection ends after
+  30 days unused. Using a replaced refresh token again ends the connection. Only hashes of tokens are stored.
+- Connections also end when the app revokes its token, the person is disabled or deleted, their password is reset
+  (changing it while signed in doesn't), or the organization's SSO they signed in through ends for them.
+
+| Endpoint                                              | What it is                                 |
+| ----------------------------------------------------- | ------------------------------------------ |
+| `/.well-known/oauth-protected-resource`               | Protected resource metadata (RFC 9728)     |
+| `/.well-known/oauth-authorization-server`             | Authorization server metadata (RFC 8414)   |
+| `/oauth2/authorize`, `/oauth2/token`, `/oauth2/revoke` | Authorization, token and revocation      |
 
 ### Uploaded avatars
 

@@ -6267,7 +6267,7 @@
         },
         "/mcp": {
             "post": {
-                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features\non, poker games, retros, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, session cookies are refused\n(API_KEY_REQUIRED). Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
+                "description": "Model Context Protocol endpoint (Streamable HTTP, stateless) for AI agents. Tools read the person's\nprojects, work items, sprints, releases, reports, organizations, teams, check-ins and, with their features\non, poker games, retros, storyboards, health checks and wikis, create and update project work items, and\ncreate and update wiki pages. Needs feature.mcp and an API key, or with feature.mcp_oauth an OAuth\naccess token (Authorization: Bearer). Session cookies are refused. Guests and global admins are refused, and with subscriptions enabled an active\nsubscription is required (REQUIRES_SUBSCRIBED_USER). A request is at most 64 KB, or 1 MB with wikis on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -6315,6 +6315,177 @@
                         "ApiKeyAuth": []
                     }
                 ]
+            }
+        },
+        "/oauth-requests/{requestId}": {
+            "get": {
+                "description": "Get an app's request to connect to MCP. Only for the signed in app, API keys are refused.\nNeeds feature.mcp_oauth.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mcp"
+                ],
+                "summary": "Get OAuth Request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the request ID",
+                        "name": "requestId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.mcpOAuthRequestResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/oauth-requests/{requestId}/approve": {
+            "post": {
+                "description": "Approve an app's request to connect to MCP, returning where to send the browser. Only for the signed\nin app, API keys are refused. Guests, global admins and, with subscriptions enabled, people without one\nare refused.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mcp"
+                ],
+                "summary": "Approve OAuth Request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the request ID",
+                        "name": "requestId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.mcpOAuthRedirectResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/oauth-requests/{requestId}/deny": {
+            "post": {
+                "description": "Refuse an app's request to connect to MCP, returning where to send the browser",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "mcp"
+                ],
+                "summary": "Deny OAuth Request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the request ID",
+                        "name": "requestId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.mcpOAuthRedirectResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
             }
         },
         "/organization/{orgId}/estimation-scales/{scaleId}": {
@@ -124781,6 +124952,37 @@
                 "email": {
                     "type": "string",
                     "maxLength": 320
+                }
+            }
+        },
+        "http.mcpOAuthRedirectResponse": {
+            "type": "object",
+            "properties": {
+                "redirectUrl": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.mcpOAuthRequestResponse": {
+            "type": "object",
+            "properties": {
+                "blockedReason": {
+                    "description": "BlockedReason is why the person may not approve, empty when they may",
+                    "type": "string"
+                },
+                "clientHost": {
+                    "description": "ClientHost is the site that publishes the app's details",
+                    "type": "string"
+                },
+                "clientName": {
+                    "description": "ClientName is what the app calls itself, which nothing verifies",
+                    "type": "string"
+                },
+                "redirectHost": {
+                    "type": "string"
+                },
+                "redirectUri": {
+                    "type": "string"
                 }
             }
         },

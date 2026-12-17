@@ -56,6 +56,7 @@ type AppConfig struct {
 	FeatureProject               bool
 	FeatureHealthCheck           bool
 	FeatureMCP                   bool
+	FeatureMCPOAuth              bool
 	FeatureProjectImageUploads   bool
 	FeatureUserAvatarUploads     bool
 	FeatureLogoUploads           bool

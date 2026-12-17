@@ -386,6 +386,16 @@ func revokeOrgAccess(ctx context.Context, tx *sql.Tx, orgID string, userID strin
 	if _, err := revokeOrgKeys(ctx, tx, orgID, userID); err != nil {
 		return nil, err
 	}
+	// apps connected with OAuth in a session that came through the SSO
+	for _, table := range []string{"mcp_oauth_request", "mcp_oauth_grant"} {
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.`+table+
+				` WHERE sso_organization_id = $1 AND ($2 = '' OR user_id = NULLIF($2, '')::uuid)`,
+			orgID, userID,
+		); err != nil {
+			return nil, fmt.Errorf("revoke org sso oauth apps query error: %w", err)
+		}
+	}
 
 	return revokeOrgSessions(ctx, tx, orgID, userID)
 }

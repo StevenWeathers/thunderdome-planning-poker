@@ -161,6 +161,8 @@ type Feature struct {
 	// MCP serves the Model Context Protocol endpoint, for AI agents to work with what the other features have on, using
 	// an API key. It needs the external API.
 	MCP bool `mapstructure:"mcp"`
+	// MCPOAuth lets apps sign in to the MCP endpoint with OAuth, which opens public endpoints. It needs MCP.
+	MCPOAuth bool `mapstructure:"mcp_oauth"`
 	// ProjectImageUploads allows images to be uploaded into work item descriptions
 	ProjectImageUploads bool `mapstructure:"project_image_uploads"`
 	// UserAvatarUploads allows people to upload a picture to be their avatar

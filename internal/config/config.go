@@ -179,6 +179,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.project", true)
 	viper.SetDefault("feature.health_check", true)
 	viper.SetDefault("feature.mcp", true)
+	viper.SetDefault("feature.mcp_oauth", false)
 	viper.SetDefault("feature.project_image_uploads", false)
 	viper.SetDefault("feature.project_attachments", false)
 	viper.SetDefault("feature.storyboard_attachments", false)

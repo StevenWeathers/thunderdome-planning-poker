@@ -42,6 +42,7 @@ const appRoutes = {
   verifyAct: `${PathPrefix}/verify-account`,
   magicLink: `${PathPrefix}/magic-link`,
   orgSSOConfirm: `${PathPrefix}/sso/confirm`,
+  authorizeApp: `${PathPrefix}/authorize-app`,
   profile: `${PathPrefix}/profile`,
   battles: `${PathPrefix}/battles`,
   battle: `${PathPrefix}/battle`,
