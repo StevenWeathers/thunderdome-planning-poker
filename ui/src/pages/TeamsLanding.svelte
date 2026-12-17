@@ -19,6 +19,8 @@
     description: string;
     features: string[];
     shot: Shot;
+    // changing it takes a Team or Organization plan where the instance has subscriptions
+    paid?: boolean;
   }
 
   // the poker, retro, story map and project pages have landing pages of their own, this one is for the rest
@@ -26,6 +28,7 @@
     [
       {
         id: 'goals',
+        paid: true,
         title: $LL.teamsLandingGoalsTitle(),
         description: $LL.teamsLandingGoalsDescription(),
         features: [
@@ -37,6 +40,7 @@
       },
       {
         id: 'initiatives',
+        paid: true,
         title: $LL.teamsLandingInitiativesTitle(),
         description: $LL.teamsLandingInitiativesDescription(),
         features: [
@@ -48,6 +52,7 @@
       },
       {
         id: 'services',
+        paid: true,
         title: $LL.teamsLandingServicesTitle(),
         description: $LL.teamsLandingServicesDescription(),
         features: [
@@ -94,6 +99,7 @@
         ? [
             {
               id: 'availability',
+              paid: true,
               title: $LL.teamsLandingAvailabilityTitle(),
               description: $LL.teamsLandingAvailabilityDescription(),
               features: [
@@ -133,6 +139,8 @@
           description={section.description}
           features={section.features}
           shot={section.shot}
+          badge={SubscriptionsEnabled && section.paid ? $LL.teamsLandingPlansBadge() : undefined}
+          badgeHref={SubscriptionsEnabled && section.paid ? appRoutes.subscriptionPricing : undefined}
         />
       </div>
     {/each}

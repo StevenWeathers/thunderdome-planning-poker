@@ -5735,6 +5735,7 @@ const de: Translation = {
   teamsLandingAvailabilityFeature3:
     '<strong>Kapazität in jedem Sprint:</strong> Die Sprintplanung in Projekten nutzt sie, um zu zeigen, was hineinpasst',
   teamsLandingAvailabilityAlt: 'Arbeitstage und Fokusanteil jeder Person im Team',
+  teamsLandingPlansBadge: 'Team- und Organisationspläne',
 };
 
 export default de;

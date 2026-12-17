@@ -36,6 +36,13 @@ describe('Teams landing page', () => {
     await expect.element(page.getByText(/Poker Planning:|Retrospectives:|Story Mapping:/)).not.toBeInTheDocument();
   });
 
+  it('says which features need a paid plan', async () => {
+    render(TeamsLanding);
+
+    await expect.element(page.getByRole('link', { name: 'Team and Organization plans' }).first()).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'Team and Organization plans' }).elements()).toHaveLength(4);
+  });
+
   it('invites visitors to register and to see the pricing', async () => {
     render(TeamsLanding);
 
@@ -55,5 +62,6 @@ describe('Teams landing page', () => {
       .element(page.getByRole('heading', { name: 'Plan With the Capacity You Really Have' }))
       .not.toBeInTheDocument();
     await expect.element(page.getByRole('link', { name: 'See pricing' })).not.toBeInTheDocument();
+    await expect.element(page.getByText('Team and Organization plans')).not.toBeInTheDocument();
   });
 });

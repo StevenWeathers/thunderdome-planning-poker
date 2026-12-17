@@ -22185,6 +22185,10 @@ type RootTranslation = {
 	 * W​o​r​k​i​n​g​ ​d​a​y​s​ ​a​n​d​ ​f​o​c​u​s​ ​p​e​r​c​e​n​t​a​g​e​ ​f​o​r​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​o​n​ ​a​ ​t​e​a​m
 	 */
 	teamsLandingAvailabilityAlt: string
+	/**
+	 * T​e​a​m​ ​a​n​d​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n​s
+	 */
+	teamsLandingPlansBadge: string
 }
 
 export type TranslationFunctions = {
@@ -43626,6 +43630,10 @@ export type TranslationFunctions = {
 	 * Working days and focus percentage for each person on a team
 	 */
 	teamsLandingAvailabilityAlt: () => LocalizedString
+	/**
+	 * Team and Organization plans
+	 */
+	teamsLandingPlansBadge: () => LocalizedString
 }
 
 export type Formatters = {}

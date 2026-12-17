@@ -5627,6 +5627,7 @@ const en: BaseTranslation = {
   teamsLandingAvailabilityFeature3:
     '<strong>Capacity in every sprint:</strong> Sprint planning in Projects uses it to show what fits',
   teamsLandingAvailabilityAlt: 'Working days and focus percentage for each person on a team',
+  teamsLandingPlansBadge: 'Team and Organization plans',
 };
 
 export default en;

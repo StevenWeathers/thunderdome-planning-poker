@@ -5655,6 +5655,7 @@ const ru: Translation = {
   teamsLandingAvailabilityFeature3:
     '<strong>Мощность в каждом спринте:</strong> Планирование спринтов в Проектах использует её, чтобы показать, что вместится',
   teamsLandingAvailabilityAlt: 'Рабочие дни и процент фокуса каждого человека в команде',
+  teamsLandingPlansBadge: 'Тарифы «Команда» и «Организация»',
 };
 
 export default ru;

@@ -5600,6 +5600,7 @@ const fa: Translation = {
   teamsLandingAvailabilityFeature3:
     '<strong>ظرفیت در هر اسپرینت:</strong> برنامه‌ریزی اسپرینت در پروژه‌ها از آن استفاده می‌کند تا نشان دهد چه چیزی جا می‌شود',
   teamsLandingAvailabilityAlt: 'روزهای کاری و درصد تمرکز هر نفر در تیم',
+  teamsLandingPlansBadge: 'طرح‌های تیم و سازمان',
 };
 
 export default fa;
