@@ -136,7 +136,8 @@ func TestPostgresWebsocketBus(t *testing.T) {
 		var killed int
 		require.NoError(t, d.DB.QueryRow(`
 			SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
-			WHERE application_name = 'thunderdome_ws_bus' AND pid <> pg_backend_pid()`).Scan(&killed))
+			WHERE application_name = 'thunderdome_ws_bus' AND datname = current_database()
+				AND pid <> pg_backend_pid()`).Scan(&killed))
 		require.Positive(t, killed)
 
 		listening(t, a, in, "room5")
@@ -171,7 +172,8 @@ func TestPostgresWebsocketBusMeetsTheContract(t *testing.T) {
 			var killed int
 			require.NoError(t, d.DB.QueryRow(`
 				SELECT count(pg_terminate_backend(pid)) FROM pg_stat_activity
-				WHERE application_name = 'thunderdome_ws_bus' AND pid <> pg_backend_pid()`).Scan(&killed))
+				WHERE application_name = 'thunderdome_ws_bus' AND datname = current_database()
+				AND pid <> pg_backend_pid()`).Scan(&killed))
 			require.Positive(t, killed)
 		},
 	})
