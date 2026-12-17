@@ -18,6 +18,8 @@
   let { xfetch, notifications }: Props = $props();
 
   const pageLimit = 5;
+  // the first of the built-in views of My work, which the page lists in full
+  const assigned = 'assigned = me() AND statusCategory != done ORDER BY priority ASC, updated DESC';
 
   let items = $state<FoundItem[]>([]);
   let count = $state(0);
@@ -27,9 +29,14 @@
 
   function getItems(offset: number) {
     const current = ++request;
-    const query = new URLSearchParams({ view: 'assigned', limit: String(pageLimit), offset: String(offset) });
+    const query = new URLSearchParams({
+      query: assigned,
+      limit: String(pageLimit),
+      offset: String(offset),
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
 
-    xfetch(`/api/users/${$user.id}/work-items?${query}`)
+    xfetch(`/api/users/${$user.id}/item-query?${query}`)
       .then(res => res.json())
       .then(result => {
         if (current !== request) {

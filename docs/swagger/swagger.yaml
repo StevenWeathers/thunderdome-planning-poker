@@ -90742,9 +90742,11 @@ paths:
       - wiki
   /users/{userId}/work-items:
     get:
+      deprecated: true
       description: |-
         get the active work items assigned to, reported by or watched by a user, across the projects they can
-        open
+        open. Deprecated: My work reads the same lists with GET /users/{userId}/item-query, where assigned, reported
+        and watching are built-in views.
       parameters:
       - description: the user ID
         in: path

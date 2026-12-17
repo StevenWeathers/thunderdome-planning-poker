@@ -2952,6 +2952,8 @@ Both look across every project you can open, and are for registered users.
 - **My work**, in the top navigation, opens on the items **Assigned to me**, with **Reported by me** and **Watching**
   beside them in the view picker. They are views like any other (see the **My work** entry under Query), so done items
   are left out by their query and archived items always are. The dashboard shows a few of your assigned items.
+  `GET /api/users/{userId}/work-items`, which listed them before My work held views, is deprecated but still works; use
+  `item-query` instead.
 - Search with the magnifying glass in the top bar, or **Ctrl+K** (**⌘K** on a Mac). It looks through keys, titles,
   external references, descriptions and comments for items holding all your words, matching parts of words and ignoring
   case. Matches of the key, a whole external reference and the title come first, and a snippet shows where else a match
