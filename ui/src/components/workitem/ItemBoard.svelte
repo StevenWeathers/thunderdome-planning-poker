@@ -1,6 +1,5 @@
 <script module lang="ts">
-  /** where a card was put, empty values are left as they are */
-  export type ItemMove = { statusId: string; afterId: string; beforeId: string };
+  export type { ItemMove } from './boardDrop';
 </script>
 
 <script lang="ts">
@@ -24,10 +23,10 @@
   import { useViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
   import { boardColumns, type BoardColumn } from './boardColumns';
-  import { canMoveStatus, itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
+  import { itemCategories, itemCategoryName, itemLookupName } from './itemLookups';
+  import { boardLanes, hasRows, cardFieldValues as fieldValues, limitState as limitOf, type Lane } from './boardLanes';
+  import { dropMove, statusFor as statusForColumn, statusOptions as statusOptionsFor, type ItemMove } from './boardDrop';
   import { appRoutes } from '../../config';
-  import { customFieldDisplay } from './customFields';
-  import { isFieldSwimlane } from './boardView';
   import LL from '../../i18n/i18n-svelte';
   import type { CardAges } from '../../types/report';
   import type {
@@ -96,10 +95,6 @@
 
   const viewOnly = useViewOnly();
 
-  /** a row of the board: the cards of one assignee or epic, or all of them */
-  type Lane = { key: string; name: string; items: WorkItem[] };
-
-
   const find = (kind: keyof ItemLookups, id: string | null) => lookups[kind].find(entry => entry.id === id);
   const categoryOf = (item: WorkItem): ItemCategory => find('statuses', item.statusId)?.category || 'todo';
 
@@ -108,85 +103,18 @@
 
   const columnOf = (item: WorkItem) => (byStatus ? (item.statusId ?? '') : categoryOf(item));
 
-  // the status a card dropped in a column takes: that of the column, or on a board by category the first offered there
-  // and one the item's workflow lets it move to, when it is dropped
-  const statusFor = (column: BoardColumn, item?: WorkItem) => {
-    if (column.status) {
-      const status = column.status;
-      // a hidden status is only for the cards that have it
-      const offered = !status.hidden || item?.statusId === status.id;
+  const statusFor = (column: BoardColumn, item?: WorkItem) =>
+    statusForColumn(column, item, lookups, workflows, backlogStatusIds);
 
-      return offered && (!item || canMoveStatus(workflows, item.typeId, item.statusId, status.id)) ? status : undefined;
-    }
-
-    const offered = lookups.statuses.filter(
-      status =>
-        status.category === column.category &&
-        !status.hidden &&
-        (!item || canMoveStatus(workflows, item.typeId, item.statusId, status.id)),
-    );
-
-    // a backlog status would take the card off the board
-    return offered.find(status => !backlogStatusIds.includes(status.id)) ?? offered[0];
-  };
-
-  // whether the board has rows, which a field the project doesn't have can't make
-  const rows = $derived(
-    Boolean(swimlane) && (!isFieldSwimlane(swimlane) || customFields.some(field => `cf.${field.id}` === swimlane)),
+  const rows = $derived(hasRows(swimlane, customFields));
+  const lanes = $derived(
+    boardLanes(items, swimlane, customFields, {
+      unassigned: $LL.workItemBoardLaneUnassigned(),
+      noEpic: $LL.workItemBoardLaneNoEpic(),
+      noField: name => $LL.workItemBoardLaneNoField({ name }),
+      yes: $LL.yes(),
+    }),
   );
-
-  // a card with more than one assignee is in the row of the first, the rest that of nobody or of no epic
-  const lanes = $derived.by((): Lane[] => {
-    if (!rows) {
-      return [{ key: '', name: '', items }];
-    }
-    if (isFieldSwimlane(swimlane)) {
-      return fieldLanes(swimlane.slice(3));
-    }
-    const groups = new Map<string, Lane>();
-    const none: Lane = { key: 'none', name: '', items: [] };
-    for (const item of items) {
-      const owner = swimlane === 'assignee' ? item.assignees[0] : null;
-      const key = swimlane === 'assignee' ? owner?.id : item.parentId;
-      if (!key) {
-        none.items.push(item);
-        continue;
-      }
-      if (!groups.has(key)) {
-        const name = owner ? owner.name : `${item.parentKey}${item.parentTitle ? ` ${item.parentTitle}` : ''}`;
-        groups.set(key, { key, name, items: [] });
-      }
-      groups.get(key)?.items.push(item);
-    }
-    const named = [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
-    none.name = swimlane === 'assignee' ? $LL.workItemBoardLaneUnassigned() : $LL.workItemBoardLaneNoEpic();
-
-    return none.items.length ? [...named, none] : named;
-  });
-
-  // the rows of a board by a choice or checkbox field: a row for each choice in the order the field lists them, and
-  // one for the cards that have none
-  function fieldLanes(fieldId: string): Lane[] {
-    const field = customFields.find(entry => entry.id === fieldId);
-    if (!field) {
-      return [{ key: '', name: '', items }];
-    }
-    const choices = field.type === 'checkbox' ? ['true'] : field.options;
-    const groups = new Map<string, Lane>();
-    for (const choice of choices) {
-      groups.set(choice, { key: choice, name: field.type === 'checkbox' ? $LL.yes() : choice, items: [] });
-    }
-    const none: Lane = { key: 'none', name: $LL.workItemBoardLaneNoField({ name: field.name }), items: [] };
-    for (const item of items) {
-      const value = item.customFields?.[fieldId];
-      const lane = value === undefined || value === null ? undefined : groups.get(String(value));
-      (lane ?? none).items.push(item);
-    }
-    // a choice nobody has takes no room
-    const filled = [...groups.values()].filter(lane => lane.items.length > 0);
-
-    return none.items.length ? [...filled, none] : filled;
-  }
 
   // dragging shows its own arrangement until the saved one is loaded
   let cardsByColumn = $derived(
@@ -204,27 +132,9 @@
   const total = (column: BoardColumn) =>
     lanes.reduce((sum, lane) => sum + (cardsByColumn[`${lane.key}|${column.key}`]?.length ?? 0), 0);
 
-  const limitState = (column: BoardColumn): '' | 'at' | 'over' => {
-    const limit = limits[column.key];
-    if (!limit) {
-      return '';
-    }
-    const count = total(column);
+  const limitState = (column: BoardColumn) => limitOf(total(column), limits[column.key]);
 
-    return count > limit ? 'over' : count === limit ? 'at' : '';
-  };
-
-  // the custom fields a card shows, in the order they were chosen, those it has a value for
-  const cardFieldValues = (item: WorkItem) =>
-    cardFields.flatMap(id => {
-      const field = customFields.find(entry => entry.id === id);
-      const value = item.customFields?.[id];
-      if (!field || value === undefined || value === null || value === '') {
-        return [];
-      }
-
-      return [{ id, name: field.name, text: customFieldDisplay(field, value, $LL) }];
-    });
+  const cardFieldValues = (item: WorkItem) => fieldValues(item, cardFields, customFields, $LL);
 
   // the card being dragged, so that the columns it can't go to can say so
   let dragged = $state<WorkItem | null>(null);
@@ -260,37 +170,15 @@
     dragged = null;
     endItemDrag();
 
-    const index = dropped.findIndex(item => item.id === event.detail.info.id);
     const item = lane.items.find(other => other.id === event.detail.info.id);
-    if (index < 0 || !item) {
-      return;
-    }
-
-    const move = {
-      statusId: '',
-      afterId: dropped[index - 1]?.id ?? '',
-      beforeId: dropped[index + 1]?.id ?? '',
-    };
-    if (columnOf(item) !== column.key) {
-      move.statusId = statusFor(column, item)?.id ?? '';
-    } else {
-      const before = lane.items.filter(other => columnOf(other) === column.key);
-      if (dropped.every((other, position) => other.id === before[position]?.id)) {
-        return;
-      }
-    }
-    if (move.statusId || move.afterId || move.beforeId) {
-      onMove(item.id, move);
+    const drop = item && dropMove(item, event.detail.info.id, dropped, column, lane.items, columnOf, statusFor);
+    if (drop) {
+      onMove(drop.itemId, drop.move);
     }
   }
 
   // hidden statuses are only listed for the card already using one
-  const statusOptions = (item: WorkItem) =>
-    lookups.statuses.filter(
-      status =>
-        (!status.hidden || status.id === item.statusId) &&
-        canMoveStatus(workflows, item.typeId, item.statusId, status.id),
-    );
+  const statusOptions = (item: WorkItem) => statusOptionsFor(item, lookups, workflows);
 
   const categoryColors: Record<ItemCategory, string> = {
     todo: 'bg-gray-400',
