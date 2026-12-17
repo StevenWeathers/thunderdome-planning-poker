@@ -17,10 +17,11 @@ func TestParse(t *testing.T) {
 	t.Run("reads what it writes", func(t *testing.T) {
 		rows := []thunderdome.OrganizationReportingRow{{
 			Row: 2, Email: "a@x.io", Name: "=Ada", Roles: []string{"Manager", "-Mentor"},
-			LeadEmail: "b@x.io", LeadRole: "CTO", Primary: &yes,
+			LeadEmail: "b@x.io", LeadRole: "CTO", Primary: &yes, ExternalID: "E1",
+			Contacts: map[string]string{"Work phone": "+1 555"},
 		}}
 		var out bytes.Buffer
-		require.NoError(t, Write(&out, rows))
+		require.NoError(t, Write(&out, []string{"Work phone"}, rows))
 		assert.Contains(t, out.String(), "'=Ada", "a formula is not run by a spreadsheet")
 
 		parsed, err := Parse(out.Bytes())

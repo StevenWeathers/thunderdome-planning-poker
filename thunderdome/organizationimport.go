@@ -22,6 +22,10 @@ const (
 	ImportSecondPrimary   = "SECOND_PRIMARY"
 	ImportNotInDepartment = "NOT_IN_DEPARTMENT"
 	ImportAmbiguousRole   = "AMBIGUOUS_ROLE"
+	// ImportMismatch is a row whose external ID and email are of different people
+	ImportMismatch         = "MISMATCH"
+	ImportInvalidValue     = "INVALID_VALUE"
+	ImportConflictingValue = "CONFLICTING_VALUE"
 )
 
 var (
@@ -41,6 +45,10 @@ type OrganizationReportingRow struct {
 	LeadRole  string
 	// Primary is whether this is the member's primary lead, nil when the file doesn't say
 	Primary *bool
+	// ExternalID matches the member before their email does
+	ExternalID string
+	// Contacts are values by the name of their field, or of a column that may not be one
+	Contacts map[string]string
 }
 
 // OrganizationImportError is why a row of an import can't be saved
@@ -54,9 +62,13 @@ type OrganizationImportError struct {
 type OrganizationImportResult struct {
 	Rows int `json:"rows"`
 	// RoleChanges is how many members have their roles changed
-	RoleChanges    int                       `json:"roleChanges"`
-	LinksAdded     int                       `json:"linksAdded"`
-	PrimaryChanged int                       `json:"primaryChanged"`
+	RoleChanges    int `json:"roleChanges"`
+	LinksAdded     int `json:"linksAdded"`
+	PrimaryChanged int `json:"primaryChanged"`
+	// ContactChanges is how many members have contact details or their external ID changed
+	ContactChanges int `json:"contactChanges"`
+	// IgnoredColumns are columns with values that aren't contact fields
+	IgnoredColumns []string                  `json:"ignoredColumns"`
 	Errors         []OrganizationImportError `json:"errors"`
 	// Applied is whether the changes were saved
 	Applied bool `json:"applied"`

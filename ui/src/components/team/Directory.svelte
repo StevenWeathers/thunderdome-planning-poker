@@ -6,6 +6,8 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import DirectoryTree from './DirectoryTree.svelte';
+  import MemberContactsForm from '../organization/MemberContactsForm.svelte';
+  import { user } from '../../stores';
   import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
@@ -30,6 +32,13 @@
   const orgPrefix = $derived(apiPrefix.match(/^\/api\/organizations\/[^/]+/)?.[0] ?? '');
   const hasChart = $derived(orgPrefix !== '' && orgStructureEnabled(orgPrefix));
   let view = $state<'list' | 'chart'>('list');
+  let editing = $state<DirectoryEntry>();
+
+  const contactLinks: Record<string, (value: string) => string> = {
+    email: value => `mailto:${value}`,
+    phone: value => `tel:${value.split(/x|ext/i)[0].replace(/[^0-9+]/g, '')}`,
+    link: value => value,
+  };
 
   let search = $state('');
   let skill = $state('');
@@ -257,6 +266,42 @@
           </p>
         {/if}
 
+        {#if person.contacts?.length}
+          <dl class="mt-3 text-sm" data-testid="directory-contacts">
+            {#each person.contacts as contact (contact.fieldId)}
+              <div class="flex gap-1">
+                <dt class="shrink-0 font-semibold text-gray-700 dark:text-gray-300">{contact.name}:</dt>
+                <dd class="min-w-0 break-words text-gray-600 dark:text-gray-400">
+                  {#if contactLinks[contact.type]}
+                    <a
+                      class="text-blue-600 hover:underline dark:text-sky-400"
+                      href={contactLinks[contact.type](contact.value)}
+                      rel="noopener noreferrer"
+                      target={contact.type === 'link' ? '_blank' : undefined}
+                    >
+                      <bdi>{contact.value}</bdi>
+                    </a>
+                  {:else}
+                    <bdi>{contact.value}</bdi>
+                  {/if}
+                </dd>
+              </div>
+            {/each}
+          </dl>
+        {/if}
+
+        {#if orgPrefix && person.canEditContacts}
+          <button
+            type="button"
+            class="mt-2 text-sm text-blue-600 hover:underline dark:text-sky-400"
+            data-testid="directory-edit-contacts"
+            aria-label={$LL.contactDetailsEditFor({ name: person.name })}
+            onclick={() => (editing = person)}
+          >
+            {$LL.contactDetailsEdit()}
+          </button>
+        {/if}
+
         {#if person.teams.length > 0}
           <div class="mt-3 flex flex-wrap gap-x-3 text-sm" data-testid="directory-teams">
             {#each person.teams as personTeam (personTeam.id)}
@@ -276,5 +321,18 @@
       </li>
     {/each}
   </ul>
+  {/if}
+
+  {#if editing}
+    <MemberContactsForm
+      {xfetch}
+      {notifications}
+      apiPrefix={orgPrefix}
+      userId={editing.id}
+      name={editing.name}
+      isSelf={editing.id === $user.id}
+      toggleClose={() => (editing = undefined)}
+      handleSaved={getDirectory}
+    />
   {/if}
 </div>

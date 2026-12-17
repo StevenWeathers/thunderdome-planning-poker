@@ -165,7 +165,10 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 	defer rows.Close()
 
 	for rows.Next() {
-		e := &thunderdome.DirectoryEntry{Skills: make([]string, 0), Teams: make([]thunderdome.DirectoryTeam, 0)}
+		e := &thunderdome.DirectoryEntry{
+			Skills: make([]string, 0), Teams: make([]thunderdome.DirectoryTeam, 0),
+			Contacts: make([]thunderdome.DirectoryContact, 0),
+		}
 		var email string
 		var skills, teams []byte
 		if err := rows.Scan(&e.ID, &e.Name, &e.Avatar, &e.PictureURL, &email, &e.Title, &e.OrgRole,
@@ -183,6 +186,11 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("directory list rows error: %w", err)
+	}
+	if filter.ViewerID != "" && len(entries) > 0 {
+		if err := addDirectoryContacts(ctx, d.DB, scope, filter.ViewerID, filter.ViewerGlobalAdmin, entries); err != nil {
+			return nil, err
+		}
 	}
 
 	return entries, nil

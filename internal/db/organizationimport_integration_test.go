@@ -89,7 +89,7 @@ func TestOrganizationReportingImport(t *testing.T) {
 	})
 
 	t.Run("changes nothing when its own export is imported", func(t *testing.T) {
-		rows, err := orgs.OrganizationReportingExport(ctx, org.ID)
+		_, rows, err := orgs.OrganizationReportingExport(ctx, org.ID)
 		require.NoError(t, err)
 		require.Len(t, rows, 4)
 		for i := range rows {

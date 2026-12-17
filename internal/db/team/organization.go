@@ -168,6 +168,9 @@ func (d *OrganizationService) OrganizationCreate(ctx context.Context, userID str
 			return err
 		}
 
+		if err := seedContactFields(ctx, tx, o.ID); err != nil {
+			return err
+		}
 		return seedOrganizationRoles(ctx, tx, o.ID)
 	})
 

@@ -1400,17 +1400,21 @@ In a CSV file a department role is named like any other; the people in the row m
 
 Organization admins can set up roles and reporting lines from the **Reporting Lines** page.
 
-**Export CSV** downloads every member with an email address, one row for each of their leads. **Import CSV** reads the
-same columns:
+**Export CSV** downloads every member with an email address or external ID, one row for each of their leads. **Import
+CSV** reads the same columns:
 
 | Column     | Meaning                                                                        |
 |------------|--------------------------------------------------------------------------------|
-| Email      | The member, matched by their account email. Required                           |
+| Email      | The member's account email. A row needs this or an External ID                 |
 | Name       | Ignored, it is there to help you read the file                                 |
 | Roles      | Role names separated by semicolons, the first becomes their primary role       |
 | Lead email | Who they report to, or are supported by                                        |
 | Lead role  | The role the lead holds for this line                                          |
 | Primary    | `yes` to make this their primary lead                                          |
+| External ID | Matched first, then Email. A row whose two are different people is rejected   |
+
+Every other column whose name matches a [contact field](#contact-details) sets that detail. Empty cells change nothing,
+and columns that aren't contact fields are listed and ignored.
 
 Choosing a file first shows what would change and every row that can't be saved, such as an unknown person, a loop or
 a lead without the role. Nothing is saved until the whole file is right. An import adds and changes, it never removes
@@ -1773,7 +1777,30 @@ select it again to show everyone. Larger directories can also be filtered by tea
 **People choose what is shown.** Open **Profile**, then the **Directory** tab, to add your skills, time zone and "Ask
 me about" line, and choose which of those and your title others can see. Nothing is shown until you tick it, and search
 never matches anything that is hidden. Only people in the same team, department or organization can see your card, and
-the directory never shows email addresses. Guests don't have a directory profile.
+the directory never shows account email addresses. Guests don't have a directory profile.
+
+#### Contact Details
+
+![Contact details](img/directory-contacts.png)
+
+An organization can hold work contact details for its members, shown on their cards in its organization, department and
+team directories. They belong to the membership, so someone in two organizations has separate details in each. Nothing
+is copied from the account.
+
+Organization admins choose the fields with **Contact fields** on the organization's Directory page. Every organization
+starts with work email, work phone, mobile, chat handle, office or location and working hours. For each field admins
+choose:
+
+- Who sees it: members of the organization, or only admins and the person
+- Whether members may edit their own, which is off by default. A member can also hide a field they may edit
+
+Admins fill in anyone's details with **Edit contact details** on their card. Members see that on their own card once a
+field is editable; other fields are read only to them. Guests and people outside the organization never see contact
+details, and they are removed when the person leaves the organization or deletes their account.
+
+Admins can also give each member an **External ID**, unique in the organization, to match an HR system. Only
+organization admins see it. Details can be [imported from a CSV file](#importing-reporting-lines) while **Org
+Structure** is on.
 
 
 ## Projects

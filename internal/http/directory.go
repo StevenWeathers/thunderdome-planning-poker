@@ -187,6 +187,7 @@ func (s *Service) handleGetDirectory() http.HandlerFunc {
 		}
 		query := r.URL.Query()
 		filter := thunderdome.DirectoryFilter{
+			ViewerID: requestActorID(r), ViewerGlobalAdmin: requestIsGlobalAdmin(r),
 			Query:  strings.TrimSpace(query.Get("search")),
 			Skill:  strings.TrimSpace(query.Get("skill")),
 			TeamID: strings.TrimSpace(query.Get("team")),

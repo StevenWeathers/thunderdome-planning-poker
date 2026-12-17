@@ -1416,7 +1416,13 @@ type OrganizationRoleDataSvc interface {
 	OrganizationStructureSettings(ctx context.Context, organizationID string) (*thunderdome.OrganizationStructureSettings, error)
 	OrganizationStructureSet(ctx context.Context, actorID string, organizationID string, settings thunderdome.OrganizationStructureSettings) error
 	OrganizationReportingImport(ctx context.Context, actorID string, organizationID string, rows []thunderdome.OrganizationReportingRow, preview bool) (*thunderdome.OrganizationImportResult, error)
-	OrganizationReportingExport(ctx context.Context, organizationID string) ([]thunderdome.OrganizationReportingRow, error)
+	OrganizationReportingExport(ctx context.Context, organizationID string) ([]string, []thunderdome.OrganizationReportingRow, error)
+	OrganizationContactFieldList(ctx context.Context, organizationID string) ([]*thunderdome.ContactField, error)
+	OrganizationContactFieldSave(ctx context.Context, field *thunderdome.ContactField) error
+	OrganizationContactFieldDelete(ctx context.Context, organizationID string, fieldID string) error
+	OrganizationContactFieldReorder(ctx context.Context, organizationID string, fieldIDs []string) error
+	OrganizationMemberContacts(ctx context.Context, organizationID string, userID string, admin bool) (*thunderdome.MemberContacts, error)
+	OrganizationMemberContactsSave(ctx context.Context, actorID string, organizationID string, userID string, admin bool, update thunderdome.MemberContactUpdate) error
 	OrganizationReportingSuggestions(ctx context.Context, organizationID string) ([]*thunderdome.OrganizationReportingSuggestion, error)
 	OrganizationStructureLog(ctx context.Context, organizationID string, viewerID string, admin bool) ([]*thunderdome.OrganizationStructureLogEntry, error)
 	OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error)
