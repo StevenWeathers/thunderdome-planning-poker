@@ -393,6 +393,53 @@ const en: BaseTranslation = {
   landingSalesPitch:
     'Remote team collaboration with agile story pointing, sprint retrospective, story mapping and async team check-in.',
   landingTitle: 'Thunderdome is an Agile Planning Poker app',
+  landingGetStarted: 'Get Started',
+  landingOpenTeams: 'Open Your Teams',
+  landingToolPlanningName: 'Roadmaps and Initiatives',
+  landingToolPlanningSummary: 'Plan beyond the sprint, across projects.',
+  landingToolGoalsName: 'Objectives and Services',
+  landingToolGoalsSummary: 'Tie the work to goals and to the services you run.',
+  landingPlanningTitle: 'Plan Beyond the Sprint',
+  landingPlanningDescription:
+    'See how the work of every project adds up, from the roadmap down to the epics and work items your teams are already doing.',
+  landingPlanningRoadmaps:
+    '<strong>Roadmaps:</strong> Put work items and releases from several projects on one timeline, post a health update and share it by link',
+  landingPlanningInitiatives:
+    '<strong>Initiatives:</strong> Group epics from several projects into one effort with an owner, dates and a status, and plan it on a board with a column for each team',
+  landingPlanningTruth:
+    '<strong>Always up to date:</strong> Roadmaps and initiatives refer to the work itself, so its dates, status and progress are never copied by hand',
+  landingPlanningBadge: 'Roadmaps are free, with initiatives on paid plans',
+  landingPlanningAlt: 'A roadmap with a health update and a timeline of epics and a release',
+  landingGoalsTitle: 'Know Why You Are Building It',
+  landingGoalsDescription:
+    'Tie the work to what your organization is trying to achieve, and see who owns each service it depends on.',
+  landingGoalsObjectives:
+    '<strong>Objectives and key results:</strong> Set goals for a quarter, measure key results by hand or from the work linked to them, and check in on progress',
+  landingGoalsRollup:
+    "<strong>Roll up to the top:</strong> A team's objective can feed its department's, and a department's its organization's",
+  landingGoalsServices:
+    '<strong>A service catalog:</strong> List what you run, who owns it, what it depends on and the work and documents about it',
+  landingGoalsBadge: 'Free to read, with changes on paid plans',
+  landingGoalsAlt: 'An objective with its key results, their progress and a check-in history',
+  pricingPlanningName: 'Planning and goals',
+  pricingPlanningSummary: 'Plan work across projects over time, and tie it to goals and to the services you run.',
+  pricingPlanningFreeRoadmaps: 'Roadmaps for a project, team, department or organization, with health updates',
+  pricingPlanningFreeRead: 'Read objectives, initiatives and the service catalog',
+  pricingPlanningPremiumObjectives: 'Create and change objectives, key results and check-ins',
+  pricingPlanningPremiumInitiatives: 'Create and change initiatives, and plan them on the planning board',
+  pricingPlanningPremiumServices: 'Create and change services, with their owners, links and dependencies',
+  pricingPlanningWhy:
+    "Roadmaps and reading are free. Pay when you want to set goals, group work into initiatives or keep a catalog of the services you run. A Team plan covers a team's own, and an Organization plan covers its departments and the organization.",
+  pricingProjectsFreeReports: 'Velocity, burndown, throughput and cycle time reports',
+  pricingProjectsFreeBuiltIn:
+    'Checklists, acceptance criteria, definitions of done, prioritization scoring, requirements, tech debt, incidents and a dependency graph',
+  pricingProjectsPremiumPortal: 'A public feedback portal where anyone can suggest and vote on ideas',
+  pricingWikiFreeKnowledge: 'Decision records, runbooks, questions, saved views and embeds',
+  pricingWikiFreeNotion: 'Import from Notion',
+  pricingWikiPremiumRestrict: 'Restrict a page to chosen people',
+  pricingWikiPremiumSignoff: 'Sign-off: ask named people to approve a page before it is relied on',
+  pricingPlanFreePlanning: 'Roadmaps and reading objectives, initiatives and services',
+  pricingPlanTeamPlanning: 'Objectives, initiatives and the service catalog',
   lastActive: 'Last Active',
   leaveRetro: 'Leave Retro',
   leaveStoryboard: 'Leave Storyboard',

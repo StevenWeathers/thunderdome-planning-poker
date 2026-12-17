@@ -397,6 +397,57 @@ const fr: Translation = {
   landingSalesPitch:
     "Collaboration d'équipe à distance avec estimation de stories Agile, rétrospective de sprint, story mapping et enregistrement d'équipe asynchrone.",
   landingTitle: 'Thunderdome est une application de Poker Planning Agile',
+  landingGetStarted: 'Commencer',
+  landingOpenTeams: 'Ouvrir vos équipes',
+  landingToolPlanningName: 'Feuilles de route et initiatives',
+  landingToolPlanningSummary: 'Planifiez au-delà du sprint, entre les projets.',
+  landingToolGoalsName: 'Objectifs et services',
+  landingToolGoalsSummary: 'Reliez le travail aux objectifs et aux services que vous exploitez.',
+  landingPlanningTitle: 'Planifiez au-delà du sprint',
+  landingPlanningDescription:
+    "Voyez comment le travail de chaque projet s'additionne, de la feuille de route jusqu'aux epics et éléments de travail que vos équipes réalisent déjà.",
+  landingPlanningRoadmaps:
+    "<strong>Feuilles de route :</strong> Placez les éléments de travail et les versions de plusieurs projets sur une seule frise, publiez un point d'état et partagez-la par lien",
+  landingPlanningInitiatives:
+    '<strong>Initiatives :</strong> Regroupez des epics de plusieurs projets en un seul effort avec un responsable, des dates et un statut, et planifiez-le sur un tableau avec une colonne par équipe',
+  landingPlanningTruth:
+    '<strong>Toujours à jour :</strong> Les feuilles de route et les initiatives renvoient au travail lui-même, donc ses dates, son statut et son avancement ne sont jamais recopiés à la main',
+  landingPlanningBadge: 'Les feuilles de route sont gratuites, les initiatives sont dans les offres payantes',
+  landingPlanningAlt: "Une feuille de route avec un point d'état et une frise d'epics et d'une version",
+  landingGoalsTitle: 'Sachez pourquoi vous le construisez',
+  landingGoalsDescription:
+    'Reliez le travail à ce que votre organisation cherche à atteindre et voyez qui est responsable de chaque service dont il dépend.',
+  landingGoalsObjectives:
+    "<strong>Objectifs et résultats clés :</strong> Fixez des objectifs pour un trimestre, mesurez les résultats clés à la main ou à partir du travail lié, et faites le point sur l'avancement",
+  landingGoalsRollup:
+    "<strong>Jusqu'au sommet :</strong> L'objectif d'une équipe peut alimenter celui de son département, et celui d'un département celui de son organisation",
+  landingGoalsServices:
+    '<strong>Un catalogue de services :</strong> Listez ce que vous exploitez, qui en est responsable, ses dépendances, ainsi que le travail et les documents associés',
+  landingGoalsBadge: 'Lecture gratuite, modifications dans les offres payantes',
+  landingGoalsAlt: "Un objectif avec ses résultats clés, leur avancement et l'historique des points d'étape",
+  pricingPlanningName: 'Planification et objectifs',
+  pricingPlanningSummary:
+    'Planifiez le travail entre les projets au fil du temps et reliez-le aux objectifs et aux services que vous exploitez.',
+  pricingPlanningFreeRoadmaps:
+    "Feuilles de route d'un projet, d'une équipe, d'un département ou d'une organisation, avec points d'état",
+  pricingPlanningFreeRead: 'Lire les objectifs, les initiatives et le catalogue de services',
+  pricingPlanningPremiumObjectives: 'Créer et modifier des objectifs, des résultats clés et des points d’étape',
+  pricingPlanningPremiumInitiatives:
+    'Créer et modifier des initiatives, et les planifier sur le tableau de planification',
+  pricingPlanningPremiumServices:
+    'Créer et modifier des services, avec leurs responsables, leurs liens et leurs dépendances',
+  pricingPlanningWhy:
+    "Les feuilles de route et la lecture sont gratuites. Payez quand vous voulez fixer des objectifs, regrouper le travail en initiatives ou tenir un catalogue des services que vous exploitez. Une offre Équipe couvre ceux d'une équipe, et une offre Organisation couvre ses départements et l'organisation.",
+  pricingProjectsFreeReports: 'Rapports de vélocité, burndown, débit et temps de cycle',
+  pricingProjectsFreeBuiltIn:
+    'Listes de contrôle, critères d’acceptation, définitions de terminé, notation des priorités, exigences, dette technique, incidents et graphe de dépendances',
+  pricingProjectsPremiumPortal: 'Un portail public de retours où chacun peut proposer des idées et voter',
+  pricingWikiFreeKnowledge: 'Journaux de décisions, runbooks, questions, vues enregistrées et contenus intégrés',
+  pricingWikiFreeNotion: 'Import depuis Notion',
+  pricingWikiPremiumRestrict: 'Restreindre une page à des personnes choisies',
+  pricingWikiPremiumSignoff: 'Validation : demander à des personnes désignées d’approuver une page avant de s’y fier',
+  pricingPlanFreePlanning: 'Feuilles de route et lecture des objectifs, initiatives et services',
+  pricingPlanTeamPlanning: 'Objectifs, initiatives et catalogue de services',
   lastActive: 'Dernière activité',
   leaveRetro: 'Quitter la rétro',
   leaveStoryboard: 'Quitter le storyboard',

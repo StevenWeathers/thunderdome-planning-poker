@@ -34,6 +34,10 @@ export const previewStamps: Record<string, string> = {
   storyboard_overview: '20261207',
   storyboard_story: '20261207',
   storyboard_users: '20261207',
+  team_initiatives: '20261217',
+  team_objectives: '20261217',
+  team_roadmap: '20261217',
+  team_services: '20261217',
   team_wiki: '20261214',
 };
 

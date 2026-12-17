@@ -86,11 +86,69 @@ Plan releases around the user journey instead of a flat backlog.
 - **Rich stories** with acceptance criteria, estimates, assignees, due dates, checklists, threaded comments and Jira links
 - **Never lose a good map:** history, named snapshots, import and export (CSV, JSON, XML, PNG and PDF)
 
+### 📋 Projects
+
+Track the work your ceremonies plan, from backlog to done.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/project_board_20261214_dark.png">
+    <img src="ui/public/img/previews/project_board_20261214_light.png" alt="A sprint board with progress, quick filters and cards for each work item" width="720"/>
+  </picture>
+</p>
+
+- **Boards and backlogs:** work items with types, statuses, priorities, points and assignees, on as many boards as your teams need
+- **Sprints, releases and a timeline:** a sprint for each team, and the dependencies between items
+- **Reports:** velocity, burndown, throughput, cycle time and timesheets
+- **Connected ceremonies:** point work items in Poker Planning and link retros and story maps
+- **More than tickets:** checklists, acceptance criteria, definitions of done, prioritization scoring, requirements, tech debt and incidents with postmortems
+- **Free to start,** with imports, custom workflows, forms, webhooks and attachments on paid plans
+
+### 🛣️ Plan Beyond the Sprint
+
+See how the work of every project adds up, and why you are doing it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_roadmap_20261217_dark.png">
+    <img src="ui/public/img/previews/team_roadmap_20261217_light.png" alt="A roadmap with a health update and a timeline of epics and a release" width="720"/>
+  </picture>
+</p>
+
+- **Roadmaps** put work items and releases from several projects on one timeline, with health updates and a link to share
+- **Initiatives** group epics from several projects into one effort with an owner, dates and a status, planned on a board with a column for each team
+- **Objectives and key results** tie the work to what the organization is trying to achieve, and roll up from teams to departments to the organization
+- **A service catalog** lists what you run, who owns it, what it depends on and the work and documents about it
+- **Free to read,** with creating and changing objectives, initiatives and services on paid plans. Roadmaps are free
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/team_objectives_20261217_dark.png">
+    <img src="ui/public/img/previews/team_objectives_20261217_light.png" alt="An objective with its key results, their progress and a check-in history" width="720"/>
+  </picture>
+</p>
+
+### 📖 Wiki
+
+Keep how you work in writing, beside the work.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="ui/public/img/previews/project_wiki_20261214_dark.png">
+    <img src="ui/public/img/previews/project_wiki_20261214_light.png" alt="A project wiki page with a tree of pages and a decision linking the work" width="720"/>
+  </picture>
+</p>
+
+- **A wiki for every organization, department, team and project,** with pages in a tree, rich text or Markdown, page history and live editing together
+- **Working agreements, runbooks and decision records,** linked to work items by key
+- **Bring your docs over** from Markdown, Notion or Confluence
+
 ### 🧩 And More
 
 - **Team Check-ins:** asynchronous stand-ups that surface blockers fast, with kudos for teammates
 - **Squad Health Checks:** anonymous pulse checks on how the team is doing
 - **Teams and organizations** to share templates, scales and defaults
+- **AI agents, on your terms:** connect your own assistant over MCP to look up your work. Voting, feedback and check-ins stay with people
 - **Open source and self-hostable:** a single Go binary that needs only PostgreSQL, available in 8 languages
 
 The screenshots are captured from a running instance by [the landing page screenshot scripts](e2e/screenshots/README.md).
@@ -113,7 +171,7 @@ The screenshots are captured from a running instance by [the landing page screen
 
 Thunderdome is about people talking, disagreeing, laughing and figuring things out together, and we want to keep it that way. So you won't find AI-driven features in the product: no auto-generated estimates, summaries or suggestions. The conversation, and the decisions that come out of it, stay yours and your team's.
 
-That doesn't mean AI has no place around the edges. The line we draw is between replacing human collaboration and supporting it. We won't accept features where AI takes over the team's thinking, such as estimating, summarizing discussions, or deciding what matters. We are open to ideas that make Thunderdome easier to use without taking the conversation away from people. An MCP API is coming soon, for example, so the tools you already use can work with your Thunderdome data. We're also willing to consider AI for small, routine chores that no one collaborates on anyway. If you're not sure whether an idea fits, open an issue and let's talk about it before you build anything.
+That doesn't mean AI has no place around the edges. The line we draw is between replacing human collaboration and supporting it. We won't accept features where AI takes over the team's thinking, such as estimating, summarizing discussions, or deciding what matters. We are open to ideas that make Thunderdome easier to use without taking the conversation away from people. An MCP server is one example: the tools you already use can work with your Thunderdome data, and the ceremonies stay with your team. We're also willing to consider AI for small, routine chores that no one collaborates on anyway. If you're not sure whether an idea fits, open an issue and let's talk about it before you build anything.
 
 Everything else is welcome too, and we'd love your ideas, bug reports and contributions. See the [Contributing Guide](docs/CONTRIBUTING.md) to get started.
 

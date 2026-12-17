@@ -15,6 +15,7 @@
     Map as MapIcon,
     Plug,
     RefreshCw,
+    Route,
     Settings,
     ShieldCheck,
     Sparkles,
@@ -31,6 +32,7 @@
   import PlanBoxRecommended from '../../components/pricing/PlanBoxRecommended.svelte';
   import PlanBox from '../../components/pricing/PlanBox.svelte';
   import GithubIcon from '../../components/icons/Github.svelte';
+  import LL from '../../i18n/i18n-svelte';
 
   const { RepoURL, FeatureHealthCheck, FeatureProject, FeatureWiki, FeatureMCP, FeatureUserAvatarUploads, Subscription } =
     AppConfig;
@@ -84,7 +86,7 @@
       .find(p => p.enabled);
   }
 
-  const tools: ToolBreakdown[] = [
+  const tools: ToolBreakdown[] = $derived.by(() => [
     {
       id: 'poker',
       icon: Target,
@@ -184,7 +186,8 @@
             summary: 'Track the work itself, from backlog to done, alongside your agile sessions.',
             free: [
               { text: 'Projects with work items, several boards, backlogs, a sprint for each team, releases and a timeline' },
-              { text: 'Velocity, burndown, throughput and cycle time reports, and roadmaps' },
+              { text: $LL.pricingProjectsFreeReports() },
+              { text: $LL.pricingProjectsFreeBuiltIn() },
               { text: 'Automation, time tracking, and commits and pull requests on work items' },
               { text: '100 MB of images per project' },
             ],
@@ -196,9 +199,27 @@
               { text: 'Attach files to work items', tier: 'team' as Tier },
               { text: 'Collaborate with clients, vendors, and stakeholders in shared projects', tier: 'team' as Tier },
               { text: 'Workload across the projects of a team, department or organization', tier: 'team' as Tier },
+              { text: $LL.pricingProjectsPremiumPortal(), tier: 'team' as Tier },
               { text: '200 MB of images per project, twice the free amount', tier: 'team' as Tier },
             ],
             why: 'Everyday tracking and reports are free. Pay when you want to bring an existing backlog over, model your own workflow, let others send in requests, connect other tools, or invite the people outside your organization who need to see the work.',
+          },
+        ]
+      : []),
+    ...(FeatureProject
+      ? [
+          {
+            id: 'planning',
+            icon: Route,
+            name: $LL.pricingPlanningName(),
+            summary: $LL.pricingPlanningSummary(),
+            free: [{ text: $LL.pricingPlanningFreeRoadmaps() }, { text: $LL.pricingPlanningFreeRead() }],
+            premium: [
+              { text: $LL.pricingPlanningPremiumObjectives(), tier: 'team' as Tier },
+              { text: $LL.pricingPlanningPremiumInitiatives(), tier: 'team' as Tier },
+              { text: $LL.pricingPlanningPremiumServices(), tier: 'team' as Tier },
+            ],
+            why: $LL.pricingPlanningWhy(),
           },
         ]
       : []),
@@ -214,12 +235,16 @@
               { text: 'Rich text or Markdown, page history with restore, and live editing together' },
               { text: 'Links to work items, mentions, search, and Markdown import and export' },
               { text: 'Images in pages, counted in the 100 MB of images per project' },
+              { text: $LL.pricingWikiFreeKnowledge() },
+              { text: $LL.pricingWikiFreeNotion() },
             ],
             premium: [
               { text: 'Attach files to wiki pages', tier: 'team' as Tier },
               { text: 'Page templates', tier: 'team' as Tier },
               { text: 'Read only public links to single pages', tier: 'team' as Tier },
               { text: 'Import from Confluence', tier: 'team' as Tier },
+              { text: $LL.pricingWikiPremiumRestrict(), tier: 'team' as Tier },
+              { text: $LL.pricingWikiPremiumSignoff(), tier: 'team' as Tier },
             ],
             why: 'Writing and keeping a wiki is free. Pay for files, templates, sharing a page outside the app, and bringing over an existing Confluence space.',
           },
@@ -262,7 +287,7 @@
       ],
       why: 'Set things up once and every team starts from the same templates, scales and defaults, and your people sign in with the identity provider you already run.',
     },
-  ];
+  ]);
 
   const reasons = [
     {
@@ -367,6 +392,9 @@
           {#if FeatureProject}
             {@render planItem(FolderKanban, 'Projects', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
+          {#if FeatureProject}
+            {@render planItem(Route, $LL.pricingPlanFreePlanning(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {/if}
           {#if FeatureWiki}
             {@render planItem(BookOpen, 'Wiki', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {/if}
@@ -434,6 +462,9 @@
             {/if}
             {#if FeatureProject}
               {@render planItem(FolderKanban, 'Project imports, custom workflows, forms, webhooks, attachments and outside collaborators', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+            {/if}
+            {#if FeatureProject}
+              {@render planItem(Route, $LL.pricingPlanTeamPlanning(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
             {/if}
             {#if FeatureWiki}
               {@render planItem(BookOpen, 'Wiki files, page templates, public page links and Confluence import', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}

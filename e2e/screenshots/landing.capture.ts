@@ -19,6 +19,13 @@ import {
 const crew: Record<string, Person> = {};
 let teamId = "";
 const p = (key: PersonKey) => crew[key];
+// what the projects scene made, for the scenes that plan across it
+const storefront = {
+  projectId: "",
+  releaseId: "",
+  epicIds: [] as string[],
+  itemIds: [] as string[],
+};
 
 test.describe.configure({ mode: "serial" });
 
@@ -1099,7 +1106,7 @@ test("projects", async () => {
     endDate: day(23),
     releaseId: release.id,
   });
-  await make({
+  const historyEpic = await make({
     title: "Order history and reordering",
     typeId: typeId("epic"),
     statusId: statusId("todo"),
@@ -1259,6 +1266,10 @@ test("projects", async () => {
       "<ul><li>Shoppers choose to save a card at checkout</li><li>Tokens are removed when an account is deleted</li><li>Wallets follow in Sprint 25</li></ul>",
   });
   void home;
+  storefront.projectId = project.id;
+  storefront.releaseId = release.id;
+  storefront.epicIds = [epic.id, historyEpic.id];
+  storefront.itemIds = Object.values(made).map((item) => item.id);
 
   const page = facilitator.page;
   // taller than the other previews, to show the whole of a board or a plan
@@ -1302,6 +1313,223 @@ test("projects", async () => {
     "RELEASE",
     release.id,
   );
+});
+
+// roadmaps, the service catalog, objectives and initiatives of the demo team, planned over the Storefront project, so it
+// has to run after "projects"
+test("planning", async () => {
+  expect(storefront.projectId, "run the projects scene first").not.toBe("");
+  const facilitator = p("avery");
+  const team = `/api/teams/${teamId}`;
+  const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0, 10);
+  };
+
+  // a roadmap of the checkout work, its epics and releases on one timeline
+  const roadmap = await api(facilitator, "POST", `${team}/roadmaps`, {
+    name: "Checkout 2.0",
+    description: "The work that makes paying quicker, from saved cards to order history.",
+  });
+  for (const itemId of storefront.epicIds) {
+    await api(facilitator, "POST", `${team}/roadmaps/${roadmap.id}/items`, { itemId });
+  }
+  await api(facilitator, "POST", `${team}/roadmaps/${roadmap.id}/items`, {
+    releaseId: storefront.releaseId,
+  });
+  await api(facilitator, "POST", `${team}/roadmaps/${roadmap.id}/updates`, {
+    health: "on_track",
+    body: "Saved cards are in review and the payment provider upgrade lands this sprint.",
+  });
+
+  // the services the team runs, what they depend on and who looks after them
+  const service = (data: Record<string, unknown>) =>
+    api(facilitator, "POST", `${team}/services`, {
+      description: "",
+      lifecycle: "production",
+      tier: 0,
+      ownerTeamId: teamId,
+      labels: [],
+      links: [],
+      dependsOn: [],
+      ...data,
+    });
+  const payments = await service({
+    name: "Payments API",
+    description: "Takes cards and wallets for the shop and talks to the payment provider.",
+    tier: 1,
+    labels: ["payments", "go"],
+    links: [
+      {
+        kind: "repository",
+        name: "storefront/payments",
+        url: "https://example.com/storefront/payments",
+      },
+      {
+        kind: "dashboard",
+        name: "Latency and errors",
+        url: "https://example.com/dashboards/payments",
+      },
+      { kind: "on_call", name: "Payments on call", url: "https://example.com/oncall/payments" },
+    ],
+  });
+  const orders = await service({
+    name: "Order service",
+    description: "Keeps carts, orders and their history.",
+    tier: 2,
+    labels: ["orders", "go"],
+    dependsOn: [payments.id],
+  });
+  await service({
+    name: "Storefront web",
+    description: "The shop customers see in the browser.",
+    tier: 1,
+    labels: ["web"],
+    dependsOn: [payments.id, orders.id],
+  });
+  await service({
+    name: "Receipt mailer",
+    description: "Sends receipts and shipping updates.",
+    lifecycle: "experimental",
+    tier: 3,
+    labels: ["email"],
+    dependsOn: [orders.id],
+  });
+  await service({
+    name: "Legacy checkout",
+    description: "The old checkout page, kept until saved cards ship.",
+    lifecycle: "deprecated",
+    tier: 4,
+    labels: ["web"],
+  });
+  await api(facilitator, "POST", `${team}/services/${payments.id}/related/projects`, {
+    id: storefront.projectId,
+  });
+  await api(facilitator, "POST", `${team}/services/${payments.id}/related/items`, {
+    id: storefront.itemIds[0],
+  });
+
+  // objectives for the quarter, one with key results counted from the work itself
+  const quarterStart = new Date();
+  quarterStart.setMonth(Math.floor(quarterStart.getMonth() / 3) * 3, 1);
+  const quarterEnd = new Date(quarterStart.getFullYear(), quarterStart.getMonth() + 3, 0);
+  const iso = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const period = {
+    periodKind: "quarter",
+    periodStart: iso(quarterStart),
+    periodEnd: iso(quarterEnd),
+  };
+  const goal = await api(facilitator, "POST", `${team}/objectives`, {
+    title: "Make paying the easiest part of the shop",
+    description: "Shoppers should reach the confirmation page in a few taps.",
+    ownerId: facilitator.id,
+    ...period,
+  });
+  const keyResult = (objectiveId: string, data: Record<string, unknown>) =>
+    api(facilitator, "POST", `${team}/objectives/${objectiveId}/key-results`, {
+      unit: "",
+      source: "manual",
+      startValue: 0,
+      currentValue: 0,
+      ...data,
+    });
+  const conversion = await keyResult(goal.id, {
+    title: "Raise checkout conversion",
+    unit: "%",
+    startValue: 62,
+    targetValue: 75,
+    currentValue: 69,
+  });
+  void conversion;
+  const delivery = await keyResult(goal.id, {
+    title: "Ship the checkout epic",
+    source: "epics",
+    targetValue: 1,
+  });
+  await api(
+    facilitator,
+    "POST",
+    `${team}/objectives/${goal.id}/key-results/${delivery.id}/related`,
+    { id: storefront.epicIds[0] },
+  );
+  await keyResult(goal.id, {
+    title: "Cut payment errors",
+    unit: "per 1000",
+    startValue: 14,
+    targetValue: 4,
+    currentValue: 9,
+  });
+  await api(facilitator, "POST", `${team}/objectives/${goal.id}/updates`, {
+    status: "on_track",
+    note: "Conversion is climbing since guest checkout shipped.",
+    keyResults: [],
+  });
+  const child = await api(facilitator, "POST", `${team}/objectives`, {
+    title: "Keep the payment provider upgrade on schedule",
+    ownerId: p("jordan").id,
+    parentId: goal.id,
+    ...period,
+  });
+  await keyResult(child.id, {
+    title: "Ship the SDK upgrade",
+    unit: "%",
+    targetValue: 100,
+    currentValue: 40,
+  });
+
+  // initiatives that group the epics, on the planning board of the team
+  const initiative = (data: Record<string, unknown>) =>
+    api(facilitator, "POST", `${team}/initiatives`, {
+      description: "",
+      ownerId: facilitator.id,
+      ...data,
+    });
+  const checkout = await initiative({
+    title: "Faster, calmer checkout",
+    description: "Saved cards, wallets and fewer steps between the cart and the receipt.",
+    startDate: day(-28),
+    endDate: day(23),
+    status: "on_track",
+  });
+  for (const id of storefront.epicIds) {
+    await api(facilitator, "POST", `${team}/initiatives/${checkout.id}/items`, { id, teamId });
+  }
+  await initiative({
+    title: "Payment provider upgrade",
+    startDate: day(-10),
+    endDate: day(14),
+    status: "at_risk",
+    ownerId: p("jordan").id,
+  });
+  await initiative({
+    title: "Guest checkout",
+    startDate: day(-60),
+    endDate: day(-15),
+    status: "done",
+    ownerId: p("sam").id,
+  });
+  await initiative({
+    title: "Wallets and gift cards",
+    startDate: day(10),
+    endDate: day(70),
+    status: "planned",
+    ownerId: p("riley").id,
+  });
+
+  const page = facilitator.page;
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const shoot = async (route: string, name: string, ready: string, height = 1000) => {
+    await page.goto(`/team/${teamId}${route}`);
+    await expect(page.getByText(ready).locator("visible=true").first()).toBeVisible();
+    await page.waitForTimeout(1200);
+    await capture(page, name, { height });
+  };
+  await shoot(`/roadmaps/${roadmap.id}`, "team_roadmap", "Faster, calmer checkout", 760);
+  await shoot("/services", "team_services", "Payments API", 760);
+  await shoot(`/objectives/${goal.id}`, "team_objectives", "Raise checkout conversion", 860);
+  await shoot("/initiatives", "team_initiatives", "Payment provider upgrade", 760);
 });
 
 // the profile's External Connections tab: the keys an agent signs in with and how to connect it over MCP.

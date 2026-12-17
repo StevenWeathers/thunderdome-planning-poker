@@ -71,3 +71,13 @@ makes Slack, X and search engines fetch the new picture instead of one they cach
 800 in the light theme and with the app header, and writes them straight to `docs/img`. Serve the same throwaway
 instance, then run it with `npm run screenshots -- guide`, or add `-g "poker game"` to retake one scene. Several scenes
 use the demo team, so the first run seeds it as above.
+
+## Roadmaps, objectives, initiatives and services
+
+The `planning` scene shoots a team roadmap, an objective with its key results, the initiatives list and the service
+catalog (`team_roadmap`, `team_objectives`, `team_initiatives`, `team_services`). It plans over the Storefront project
+that the `projects` scene makes, so run them together: `-g "projects|planning"` also retakes the Poker Planning scenes
+whose names match, so delete the pictures you don't want to keep before committing.
+
+The guide scene `projects, wiki and roadmaps` makes its own small Storefront project and writes `project-*.png` and
+`roadmap.png` to `docs/img`. Retake it with `npm run screenshots -- guide -g "projects, wiki"`.
