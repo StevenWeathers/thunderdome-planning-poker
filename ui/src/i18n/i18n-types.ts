@@ -22189,6 +22189,30 @@ type RootTranslation = {
 	 * T​e​a​m​ ​a​n​d​ ​O​r​g​a​n​i​z​a​t​i​o​n​ ​p​l​a​n​s
 	 */
 	teamsLandingPlansBadge: string
+	/**
+	 * K​e​e​p​ ​t​h​e​ ​S​t​a​n​d​-​u​p​ ​S​h​o​r​t
+	 */
+	teamsLandingParkingLotTitle: string
+	/**
+	 * P​a​r​k​ ​t​h​e​ ​t​o​p​i​c​s​ ​t​h​a​t​ ​n​e​e​d​ ​a​ ​l​o​n​g​e​r​ ​t​a​l​k​,​ ​s​o​ ​t​h​e​ ​s​t​a​n​d​-​u​p​ ​s​t​a​y​s​ ​q​u​i​c​k​ ​a​n​d​ ​n​o​t​h​i​n​g​ ​g​e​t​s​ ​l​o​s​t​.
+	 */
+	teamsLandingParkingLotDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​a​r​k​ ​i​t​,​ ​d​o​ ​n​o​t​ ​d​r​o​p​ ​i​t​:​<​/​s​t​r​o​n​g​>​ ​A​d​d​ ​a​ ​t​o​p​i​c​ ​f​r​o​m​ ​a​ ​c​h​e​c​k​-​i​n​ ​o​r​ ​o​n​ ​i​t​s​ ​o​w​n​,​ ​w​i​t​h​ ​a​ ​s​e​v​e​r​i​t​y​ ​a​n​d​ ​a​n​ ​o​w​n​e​r
+	 */
+	teamsLandingParkingLotFeature1: string
+	/**
+	 * <​s​t​r​o​n​g​>​I​t​ ​s​t​a​y​s​ ​u​n​t​i​l​ ​i​t​ ​i​s​ ​s​e​t​t​l​e​d​:​<​/​s​t​r​o​n​g​>​ ​P​a​r​k​e​d​ ​t​o​p​i​c​s​ ​w​a​i​t​ ​h​e​r​e​ ​u​n​t​i​l​ ​s​o​m​e​o​n​e​ ​r​e​s​o​l​v​e​s​ ​o​r​ ​d​r​o​p​s​ ​t​h​e​m​,​ ​w​i​t​h​ ​a​ ​n​o​t​e​ ​o​n​ ​w​h​a​t​ ​w​a​s​ ​d​e​c​i​d​e​d
+	 */
+	teamsLandingParkingLotFeature2: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​e​e​ ​h​o​w​ ​l​o​n​g​ ​i​t​ ​h​a​s​ ​w​a​i​t​e​d​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​ ​t​o​p​i​c​ ​s​h​o​w​s​ ​i​t​s​ ​o​w​n​e​r​ ​a​n​d​ ​t​h​e​ ​d​a​y​s​ ​i​t​ ​h​a​s​ ​b​e​e​n​ ​p​a​r​k​e​d​,​ ​a​n​d​ ​c​a​n​ ​b​e​ ​l​i​n​k​e​d​ ​t​o​ ​a​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	teamsLandingParkingLotFeature3: string
+	/**
+	 * A​ ​p​a​r​k​i​n​g​ ​l​o​t​ ​o​f​ ​t​o​p​i​c​s​ ​w​i​t​h​ ​s​e​v​e​r​i​t​y​,​ ​o​w​n​e​r​ ​a​n​d​ ​d​a​y​s​ ​p​a​r​k​e​d
+	 */
+	teamsLandingParkingLotAlt: string
 }
 
 export type TranslationFunctions = {
@@ -43634,6 +43658,30 @@ export type TranslationFunctions = {
 	 * Team and Organization plans
 	 */
 	teamsLandingPlansBadge: () => LocalizedString
+	/**
+	 * Keep the Stand-up Short
+	 */
+	teamsLandingParkingLotTitle: () => LocalizedString
+	/**
+	 * Park the topics that need a longer talk, so the stand-up stays quick and nothing gets lost.
+	 */
+	teamsLandingParkingLotDescription: () => LocalizedString
+	/**
+	 * <strong>Park it, do not drop it:</strong> Add a topic from a check-in or on its own, with a severity and an owner
+	 */
+	teamsLandingParkingLotFeature1: () => LocalizedString
+	/**
+	 * <strong>It stays until it is settled:</strong> Parked topics wait here until someone resolves or drops them, with a note on what was decided
+	 */
+	teamsLandingParkingLotFeature2: () => LocalizedString
+	/**
+	 * <strong>See how long it has waited:</strong> Every topic shows its owner and the days it has been parked, and can be linked to a work item
+	 */
+	teamsLandingParkingLotFeature3: () => LocalizedString
+	/**
+	 * A parking lot of topics with severity, owner and days parked
+	 */
+	teamsLandingParkingLotAlt: () => LocalizedString
 }
 
 export type Formatters = {}

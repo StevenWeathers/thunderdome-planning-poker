@@ -5628,6 +5628,16 @@ const en: BaseTranslation = {
     '<strong>Capacity in every sprint:</strong> Sprint planning in Projects uses it to show what fits',
   teamsLandingAvailabilityAlt: 'Working days and focus percentage for each person on a team',
   teamsLandingPlansBadge: 'Team and Organization plans',
+  teamsLandingParkingLotTitle: 'Keep the Stand-up Short',
+  teamsLandingParkingLotDescription:
+    'Park the topics that need a longer talk, so the stand-up stays quick and nothing gets lost.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Park it, do not drop it:</strong> Add a topic from a check-in or on its own, with a severity and an owner',
+  teamsLandingParkingLotFeature2:
+    '<strong>It stays until it is settled:</strong> Parked topics wait here until someone resolves or drops them, with a note on what was decided',
+  teamsLandingParkingLotFeature3:
+    '<strong>See how long it has waited:</strong> Every topic shows its owner and the days it has been parked, and can be linked to a work item',
+  teamsLandingParkingLotAlt: 'A parking lot of topics with severity, owner and days parked',
 };
 
 export default en;

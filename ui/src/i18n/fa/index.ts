@@ -5601,6 +5601,16 @@ const fa: Translation = {
     '<strong>ظرفیت در هر اسپرینت:</strong> برنامه‌ریزی اسپرینت در پروژه‌ها از آن استفاده می‌کند تا نشان دهد چه چیزی جا می‌شود',
   teamsLandingAvailabilityAlt: 'روزهای کاری و درصد تمرکز هر نفر در تیم',
   teamsLandingPlansBadge: 'طرح‌های تیم و سازمان',
+  teamsLandingParkingLotTitle: 'استندآپ را کوتاه نگه دارید',
+  teamsLandingParkingLotDescription:
+    'موضوع‌هایی را که به گفتگوی طولانی‌تر نیاز دارند کنار بگذارید تا استندآپ سریع بماند و چیزی گم نشود.',
+  teamsLandingParkingLotFeature1:
+    '<strong>کنار بگذارید، دور نریزید:</strong> موضوعی را از یک چک‌این یا به‌تنهایی اضافه کنید، با شدت و مسئول',
+  teamsLandingParkingLotFeature2:
+    '<strong>تا حل نشود می‌ماند:</strong> موضوع‌های کنارگذاشته‌شده اینجا منتظر می‌مانند تا کسی آن‌ها را حل یا حذف کند، همراه با یادداشتی از تصمیم گرفته‌شده',
+  teamsLandingParkingLotFeature3:
+    '<strong>ببینید چقدر منتظر مانده:</strong> هر موضوع مسئول و تعداد روزهای انتظار را نشان می‌دهد و می‌تواند به یک مورد کاری وصل شود',
+  teamsLandingParkingLotAlt: 'فهرست موضوع‌های کنارگذاشته‌شده با شدت، مسئول و روزهای انتظار',
 };
 
 export default fa;

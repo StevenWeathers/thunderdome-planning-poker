@@ -27,6 +27,7 @@ describe('Teams landing page', () => {
       'Plan the Big Bets Across Teams',
       'Know What You Run and Who Owns It',
       'Find the Right Person Fast',
+      'Keep the Stand-up Short',
       'Agree How You Work Together',
       'Welcome New Teammates the Same Way Every Time',
       'Plan With the Capacity You Really Have',

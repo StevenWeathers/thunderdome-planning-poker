@@ -5732,6 +5732,16 @@ const fr: Translation = {
     '<strong>La capacité dans chaque sprint :</strong> La planification des sprints dans Projets l’utilise pour montrer ce qui tient',
   teamsLandingAvailabilityAlt: 'Jours travaillés et pourcentage de concentration de chaque membre de l’équipe',
   teamsLandingPlansBadge: 'Offres Équipe et Organisation',
+  teamsLandingParkingLotTitle: 'Gardez le stand-up court',
+  teamsLandingParkingLotDescription:
+    'Mettez de côté les sujets qui demandent une discussion plus longue, pour que le stand-up reste rapide et que rien ne se perde.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Mettre de côté, pas abandonner :</strong> Ajoutez un sujet depuis un check-in ou seul, avec une gravité et un responsable',
+  teamsLandingParkingLotFeature2:
+    '<strong>Il reste jusqu’à ce qu’il soit réglé :</strong> Les sujets en attente restent ici jusqu’à ce que quelqu’un les résolve ou les abandonne, avec une note sur la décision',
+  teamsLandingParkingLotFeature3:
+    '<strong>Voyez depuis combien de temps il attend :</strong> Chaque sujet affiche son responsable et le nombre de jours, et peut être lié à un élément de travail',
+  teamsLandingParkingLotAlt: 'Un parking de sujets avec gravité, responsable et jours d’attente',
 };
 
 export default fr;

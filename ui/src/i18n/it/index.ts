@@ -5703,6 +5703,16 @@ const it: Translation = {
     '<strong>Capacità in ogni sprint:</strong> La pianificazione degli sprint in Progetti la usa per mostrare cosa ci sta',
   teamsLandingAvailabilityAlt: 'Giorni lavorativi e percentuale di concentrazione di ogni persona del team',
   teamsLandingPlansBadge: 'Piani Team e Organizzazione',
+  teamsLandingParkingLotTitle: 'Tieni breve lo stand-up',
+  teamsLandingParkingLotDescription:
+    'Metti da parte gli argomenti che richiedono una conversazione più lunga, così lo stand-up resta rapido e nulla si perde.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Parcheggia, non scartare:</strong> Aggiungi un argomento da un check-in o da solo, con una gravità e un responsabile',
+  teamsLandingParkingLotFeature2:
+    '<strong>Resta finché non è risolto:</strong> Gli argomenti parcheggiati restano qui finché qualcuno non li risolve o scarta, con una nota su cosa è stato deciso',
+  teamsLandingParkingLotFeature3:
+    '<strong>Guarda da quanto aspetta:</strong> Ogni argomento mostra il responsabile e i giorni di attesa e può essere collegato a un elemento di lavoro',
+  teamsLandingParkingLotAlt: 'Un parcheggio di argomenti con gravità, responsabile e giorni di attesa',
 };
 
 export default it;

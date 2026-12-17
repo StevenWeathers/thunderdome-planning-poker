@@ -5736,6 +5736,16 @@ const de: Translation = {
     '<strong>Kapazität in jedem Sprint:</strong> Die Sprintplanung in Projekten nutzt sie, um zu zeigen, was hineinpasst',
   teamsLandingAvailabilityAlt: 'Arbeitstage und Fokusanteil jeder Person im Team',
   teamsLandingPlansBadge: 'Team- und Organisationspläne',
+  teamsLandingParkingLotTitle: 'Das Stand-up kurz halten',
+  teamsLandingParkingLotDescription:
+    'Parken Sie Themen, die ein längeres Gespräch brauchen, damit das Stand-up kurz bleibt und nichts verloren geht.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Parken statt fallen lassen:</strong> Fügen Sie ein Thema aus einem Check-in oder einzeln hinzu, mit Schweregrad und Verantwortlichen',
+  teamsLandingParkingLotFeature2:
+    '<strong>Bleibt, bis es geklärt ist:</strong> Geparkte Themen warten hier, bis jemand sie löst oder verwirft, mit einer Notiz, was entschieden wurde',
+  teamsLandingParkingLotFeature3:
+    '<strong>Sehen, wie lange es wartet:</strong> Jedes Thema zeigt Verantwortliche und die Tage seit dem Parken und lässt sich mit einem Arbeitselement verknüpfen',
+  teamsLandingParkingLotAlt: 'Ein Themenspeicher mit Schweregrad, Verantwortlichen und Tagen seit dem Parken',
 };
 
 export default de;

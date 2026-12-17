@@ -74,6 +74,17 @@
         shot: { name: 'team_directory', alt: $LL.teamsLandingDirectoryAlt() },
       },
       {
+        id: 'parking-lot',
+        title: $LL.teamsLandingParkingLotTitle(),
+        description: $LL.teamsLandingParkingLotDescription(),
+        features: [
+          $LL.teamsLandingParkingLotFeature1(),
+          $LL.teamsLandingParkingLotFeature2(),
+          $LL.teamsLandingParkingLotFeature3(),
+        ],
+        shot: { name: 'team_parking_lot', alt: $LL.teamsLandingParkingLotAlt() },
+      },
+      {
         id: 'agreement',
         title: $LL.teamsLandingAgreementTitle(),
         description: $LL.teamsLandingAgreementDescription(),

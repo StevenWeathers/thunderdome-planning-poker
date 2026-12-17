@@ -342,3 +342,41 @@ test("availability", async () => {
   const page = await open(`/team/${teamId}/availability`, "Focus %");
   await capture(page, "team_availability", { height: 640 });
 });
+
+test("check-in parking lot", async () => {
+  const topics = [
+    [
+      "Do we still need the nightly payment reconciliation job?",
+      "high",
+      "avery",
+      "Spotted in Jordan's check-in, worth ten minutes with Sam.",
+    ],
+    ["Flaky checkout tests block merges twice a week", "medium", "taylor", ""],
+    ["Agree who answers support questions during the release", "low", "morgan", ""],
+    [
+      "Retire the legacy receipts service before the audit",
+      "critical",
+      "sam",
+      "Needs a date and an owner.",
+    ],
+  ] as const;
+  for (const [title, severity, owner, description] of topics) {
+    await api(p("avery"), "POST", `/api/teams/${teamId}/parking-lot`, {
+      title,
+      severity,
+      description,
+      ownerId: p(owner).id,
+    });
+  }
+  const page = p("avery").page;
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`/team/${teamId}/checkin`);
+  const lot = page.getByTestId("parking-lot");
+  await expect(lot).toBeVisible();
+  if ((await page.getByTestId("parking-lot-item").count()) === 0) {
+    await page.getByTestId("parking-lot-toggle").click();
+  }
+  await expect(page.getByTestId("parking-lot-item").first()).toBeVisible();
+  await page.waitForTimeout(500);
+  await capture(page, "team_parking_lot", { target: lot });
+});

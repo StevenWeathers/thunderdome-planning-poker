@@ -5695,6 +5695,16 @@ const es: Translation = {
     '<strong>Capacidad en cada sprint:</strong> La planificación de sprints en Proyectos la usa para mostrar lo que cabe',
   teamsLandingAvailabilityAlt: 'Días laborables y porcentaje de enfoque de cada persona del equipo',
   teamsLandingPlansBadge: 'Planes Team y Organización',
+  teamsLandingParkingLotTitle: 'Mantén breve la reunión diaria',
+  teamsLandingParkingLotDescription:
+    'Aparca los temas que necesitan una conversación más larga, para que la reunión sea rápida y nada se pierda.',
+  teamsLandingParkingLotFeature1:
+    '<strong>Aparcar, no descartar:</strong> Añade un tema desde un check-in o por separado, con una gravedad y un responsable',
+  teamsLandingParkingLotFeature2:
+    '<strong>Se queda hasta resolverse:</strong> Los temas aparcados esperan aquí hasta que alguien los resuelve o descarta, con una nota de lo decidido',
+  teamsLandingParkingLotFeature3:
+    '<strong>Mira cuánto llevan esperando:</strong> Cada tema muestra su responsable y los días aparcado, y puede enlazarse con un elemento de trabajo',
+  teamsLandingParkingLotAlt: 'Una lista de temas aparcados con gravedad, responsable y días aparcado',
 };
 
 export default es;
