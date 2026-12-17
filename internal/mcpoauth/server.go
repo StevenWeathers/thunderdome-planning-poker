@@ -1,7 +1,7 @@
 // Package mcpoauth is the OAuth authorization server apps sign in to the MCP endpoint with. It follows the MCP
-// authorization spec: the authorization code flow with PKCE, clients identified by Client ID Metadata Documents, and
-// access tokens that are only good for the MCP endpoint. github.com/zitadel/oidc does the protocol checks, this
-// package gives it storage and clients, and mounts only what OAuth for MCP needs.
+// authorization spec: the authorization code flow with PKCE, clients identified by Client ID Metadata Documents or
+// Dynamic Client Registration, and access tokens that are only good for the MCP endpoint. github.com/zitadel/oidc does
+// the protocol checks, this package gives it storage and clients, and mounts only what OAuth for MCP needs.
 package mcpoauth
 
 import (
@@ -26,10 +26,11 @@ const (
 	// Scope is the one permission there is, everything the MCP tools do
 	Scope = "mcp"
 
-	// AuthorizePath, TokenPath and RevokePath are where the endpoints are, under the issuer
+	// AuthorizePath, TokenPath, RevokePath and RegisterPath are where the endpoints are, under the issuer
 	AuthorizePath = "/oauth2/authorize"
 	TokenPath     = "/oauth2/token"
 	RevokePath    = "/oauth2/revoke"
+	RegisterPath  = "/oauth2/register"
 	// ConsentPath is the page of the app that asks the person, followed by the request's ID
 	ConsentPath = "/authorize-app/"
 
@@ -57,6 +58,8 @@ type Config struct {
 	Data   thunderdome.MCPOAuthDataSvc
 	// HTTPClient fetches client metadata documents, nil for the one that only reaches public addresses
 	HTTPClient *http.Client
+	// OnError is told of failures that the app is only told are the server's
+	OnError func(context.Context, error)
 }
 
 // Server is the authorization server
@@ -110,6 +113,9 @@ func (a authorizer) ValidateAuthRequest(
 	c, err := store.GetClientByClientID(ctx, req.ClientID)
 	if err != nil {
 		return "", oidc.ErrInvalidRequestRedirectURI().WithDescription("unable to retrieve client by id").WithParent(err)
+	}
+	if registered, ok := c.(*client); !ok || !redirectAllowed(registered.redirectURIs, req.RedirectURI) {
+		return "", oidc.ErrInvalidRequestRedirectURI().WithDescription("the redirect_uri isn't one of the client's")
 	}
 	// the redirect URI is checked first, so the errors after it can be sent to it
 	userID, err := op.ValidateAuthRequestClient(ctx, req, c, verifier)
@@ -287,6 +293,7 @@ func (s *Server) Metadata() map[string]any {
 		"authorization_endpoint":                         s.config.Issuer + AuthorizePath,
 		"token_endpoint":                                 s.config.Issuer + TokenPath,
 		"revocation_endpoint":                            s.config.Issuer + RevokePath,
+		"registration_endpoint":                          s.config.Issuer + RegisterPath,
 		"response_types_supported":                       []string{"code"},
 		"response_modes_supported":                       []string{"query"},
 		"grant_types_supported":                          []string{"authorization_code", "refresh_token"},

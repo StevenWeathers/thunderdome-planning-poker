@@ -5782,6 +5782,9 @@ const en: BaseTranslation = {
   connectedAppsDisconnected: 'App disconnected.',
   connectedAppsLoadError: 'Couldn’t get the connected apps.',
   connectedAppsDisconnectError: 'Couldn’t disconnect the app.',
+  authorizeAppSelfRegistered: 'This app registered itself with this server, so no website vouches for it.',
+  authorizeAppOnDevice:
+    'You will be sent back to a program on this device. Allow only if you just started connecting an app here.',
 };
 
 export default en;

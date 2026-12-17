@@ -22741,6 +22741,14 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​’​t​ ​d​i​s​c​o​n​n​e​c​t​ ​t​h​e​ ​a​p​p​.
 	 */
 	connectedAppsDisconnectError: string
+	/**
+	 * T​h​i​s​ ​a​p​p​ ​r​e​g​i​s​t​e​r​e​d​ ​i​t​s​e​l​f​ ​w​i​t​h​ ​t​h​i​s​ ​s​e​r​v​e​r​,​ ​s​o​ ​n​o​ ​w​e​b​s​i​t​e​ ​v​o​u​c​h​e​s​ ​f​o​r​ ​i​t​.
+	 */
+	authorizeAppSelfRegistered: string
+	/**
+	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​ ​b​a​c​k​ ​t​o​ ​a​ ​p​r​o​g​r​a​m​ ​o​n​ ​t​h​i​s​ ​d​e​v​i​c​e​.​ ​A​l​l​o​w​ ​o​n​l​y​ ​i​f​ ​y​o​u​ ​j​u​s​t​ ​s​t​a​r​t​e​d​ ​c​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​p​p​ ​h​e​r​e​.
+	 */
+	authorizeAppOnDevice: string
 }
 
 export type TranslationFunctions = {
@@ -44734,6 +44742,14 @@ export type TranslationFunctions = {
 	 * Couldn’t disconnect the app.
 	 */
 	connectedAppsDisconnectError: () => LocalizedString
+	/**
+	 * This app registered itself with this server, so no website vouches for it.
+	 */
+	authorizeAppSelfRegistered: () => LocalizedString
+	/**
+	 * You will be sent back to a program on this device. Allow only if you just started connecting an app here.
+	 */
+	authorizeAppOnDevice: () => LocalizedString
 }
 
 export type Formatters = {}

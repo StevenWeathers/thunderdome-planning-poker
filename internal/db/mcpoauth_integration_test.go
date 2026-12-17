@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -315,5 +316,126 @@ func TestMCPOAuthFlow(t *testing.T) {
 		apps, err := (&mcpoauthdb.Service{DB: d.DB, Logger: d.Logger}).ListConnections(ctx, expiredUser)
 		require.NoError(t, err)
 		assert.Empty(t, apps)
+	})
+}
+
+// TestMCPOAuthRegisteredClient drives an app that registers itself and listens on a loopback port
+func TestMCPOAuthRegisteredClient(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	data := &mcpoauthdb.Service{DB: d.DB, Logger: d.Logger}
+	const issuer = "https://thunderdome.example.com"
+	const verifier = "0123456789012345678901234567890123456789012345678901234567890123"
+	sum := sha256.Sum256([]byte(verifier))
+	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
+	server, err := mcpoauth.New(mcpoauth.Config{
+		Issuer: issuer, Resource: issuer + "/api/mcp", Secret: "test secret", Data: data,
+	})
+	require.NoError(t, err)
+
+	register := func(t *testing.T) string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		server.Register(rec, httptest.NewRequest(http.MethodPost, mcpoauth.RegisterPath, strings.NewReader(
+			`{"client_name":"CLI","redirect_uris":["http://localhost:1111/oauth/callback"]}`)))
+		require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+		body := map[string]any{}
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+		return body["client_id"].(string)
+	}
+	token := func(form url.Values) (int, map[string]any) {
+		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		rec := httptest.NewRecorder()
+		server.Token(rec, req)
+		body := map[string]any{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &body)
+		return rec.Code, body
+	}
+	authorize := func(clientID string, redirectURI string) *httptest.ResponseRecorder {
+		query := url.Values{
+			"response_type": {"code"}, "client_id": {clientID}, "redirect_uri": {redirectURI},
+			"code_challenge": {challenge}, "code_challenge_method": {"S256"},
+		}
+		rec := httptest.NewRecorder()
+		server.Authorize(rec, httptest.NewRequest(http.MethodGet, "/oauth2/authorize?"+query.Encode(), nil))
+		return rec
+	}
+	exists := func(t *testing.T, clientID string) bool {
+		t.Helper()
+		_, err := data.GetClient(ctx, clientID)
+		if errors.Is(err, thunderdome.ErrMCPOAuthNotFound) {
+			return false
+		}
+		require.NoError(t, err)
+		return true
+	}
+	age := func(t *testing.T, clientID string, column string, days int) {
+		t.Helper()
+		_, err := d.DB.Exec(`UPDATE thunderdome.mcp_oauth_client SET `+column+
+			` = NOW() - make_interval(days => $2) WHERE id = $1`, clientID, days)
+		require.NoError(t, err)
+	}
+
+	clientID := register(t)
+	var accessToken string
+
+	t.Run("connects on another loopback port", func(t *testing.T) {
+		userID := insertAccount(t, d, "cli@example.com")
+		const redirectURI = "http://localhost:52000/oauth/callback"
+		rec := authorize(clientID, redirectURI)
+		require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
+		location := rec.Header().Get("Location")
+		redirect, err := server.Approve(ctx, location[strings.LastIndex(location, "/")+1:], userID, "")
+		require.NoError(t, err)
+		assert.True(t, strings.HasPrefix(redirect, redirectURI+"?"), redirect)
+		u, err := url.Parse(redirect)
+		require.NoError(t, err)
+
+		status, body := token(url.Values{
+			"grant_type": {"authorization_code"}, "client_id": {clientID}, "code": {u.Query().Get("code")},
+			"redirect_uri": {redirectURI}, "code_verifier": {verifier},
+		})
+		require.Equal(t, http.StatusOK, status, body)
+		status, body = token(url.Values{
+			"grant_type": {"refresh_token"}, "client_id": {clientID}, "refresh_token": {body["refresh_token"].(string)},
+		})
+		require.Equal(t, http.StatusOK, status, body)
+		accessToken = body["access_token"].(string)
+		_, err = server.User(ctx, accessToken)
+		assert.NoError(t, err)
+	})
+
+	t.Run("another path or host is refused without redirecting", func(t *testing.T) {
+		for _, uri := range []string{"http://localhost:52000/other", "http://127.0.0.1:52000/oauth/callback"} {
+			rec := authorize(clientID, uri)
+			assert.Equal(t, http.StatusBadRequest, rec.Code, uri)
+			assert.Empty(t, rec.Header().Get("Location"), uri)
+		}
+	})
+
+	t.Run("only unused apps are removed", func(t *testing.T) {
+		neverUsed, recent := register(t), register(t)
+		age(t, neverUsed, "created_date", 2)
+		age(t, clientID, "created_date", 200)
+		register(t) // which is when the unused are removed
+
+		assert.False(t, exists(t, neverUsed))
+		assert.True(t, exists(t, recent))
+		assert.True(t, exists(t, clientID), "it is connected")
+
+		age(t, clientID, "used_date", 100)
+		register(t)
+		assert.True(t, exists(t, clientID), "idle, but still connected")
+
+		_, err := d.DB.Exec(`DELETE FROM thunderdome.mcp_oauth_grant WHERE client_id = $1`, clientID)
+		require.NoError(t, err)
+		age(t, clientID, "used_date", 30)
+		register(t)
+		assert.True(t, exists(t, clientID), "disconnected not long ago")
+
+		age(t, clientID, "used_date", 100)
+		register(t)
+		assert.False(t, exists(t, clientID))
 	})
 }

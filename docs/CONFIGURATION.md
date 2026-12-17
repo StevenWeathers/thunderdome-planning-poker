@@ -915,9 +915,13 @@ How it works:
 - Follows the [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization):
   the authorization code flow with PKCE (`S256`), exact redirect URI matching, the `iss` response parameter,
   resource indicators, and discovery from the `WWW-Authenticate` header of `/api/mcp`.
-- Apps identify themselves with a Client ID Metadata Document, which Claude and ChatGPT support. Apps that only support
-  Dynamic Client Registration, a client secret or a loopback redirect can't connect yet
-  ([#1292](https://github.com/StevenWeathers/thunderdome-planning-poker/issues/1292)).
+- Apps identify themselves with a Client ID Metadata Document, which Claude, Claude Code and ChatGPT support, or
+  register with Dynamic Client Registration (RFC 7591). Apps that need a client secret or ID entered by hand can't
+  connect.
+- Anyone who can reach the instance can register an app, which gives it no access until a person signs in and allows
+  it. Registrations are rate limited, every one is a client without a secret, and redirect URIs must be HTTPS or a
+  loopback address (`localhost`, `127.0.0.1` or `::1`), where any port is accepted. An app never connected is removed
+  after 24 hours, and one that has been connected 90 days after its last connection stops being used.
 - A connected app can do what an API key can over MCP, and nothing else: its tokens are refused by the REST API. The
   same people are refused: guests, global admins, unverified users where `config.external_api_verify_required` is on,
   and people without a subscription where subscriptions are on.
@@ -931,6 +935,7 @@ How it works:
 | `/.well-known/oauth-protected-resource`               | Protected resource metadata (RFC 9728)     |
 | `/.well-known/oauth-authorization-server`             | Authorization server metadata (RFC 8414)   |
 | `/oauth2/authorize`, `/oauth2/token`, `/oauth2/revoke` | Authorization, token and revocation      |
+| `/oauth2/register`                                    | Dynamic Client Registration (RFC 7591)     |
 
 ### Uploaded avatars
 

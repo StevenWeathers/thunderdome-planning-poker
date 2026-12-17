@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
+	"strings"
 	"time"
 
 	jose "github.com/go-jose/go-jose/v4"
@@ -59,8 +60,21 @@ type storage struct {
 	consentURL func(requestID string) string
 }
 
+// client returns an app: one that registered itself, or one whose ID is the address of its metadata document
+func (s *storage) client(ctx context.Context, clientID string) (client, error) {
+	if strings.HasPrefix(clientID, "https://") {
+		return s.documents.get(ctx, clientID)
+	}
+	registered, err := s.data.GetClient(ctx, clientID)
+	if err != nil {
+		return client{}, err
+	}
+
+	return client{id: registered.ID, name: registered.Name, redirectURIs: registered.RedirectURIs}, nil
+}
+
 func (s *storage) GetClientByClientID(ctx context.Context, clientID string) (op.Client, error) {
-	c, err := s.documents.get(ctx, clientID)
+	c, err := s.client(ctx, clientID)
 	if err != nil {
 		return nil, err
 	}
@@ -70,7 +84,7 @@ func (s *storage) GetClientByClientID(ctx context.Context, clientID string) (op.
 }
 
 func (s *storage) CreateAuthRequest(ctx context.Context, req *oidc.AuthRequest, _ string) (op.AuthRequest, error) {
-	c, err := s.documents.get(ctx, req.ClientID)
+	c, err := s.client(ctx, req.ClientID)
 	if err != nil {
 		return nil, err
 	}

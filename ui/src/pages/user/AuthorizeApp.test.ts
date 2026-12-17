@@ -88,4 +88,31 @@ describe('AuthorizeApp', () => {
 
     await expect.element(page.getByTestId('authorize-app-error')).toHaveTextContent('invalid or has expired');
   });
+
+  it('warns that nothing vouches for a self registered app returning to this device', async () => {
+    signIn();
+    show(
+      vi.fn(() =>
+        respond({
+          ...connectRequest,
+          clientHost: '',
+          redirectUri: 'http://localhost:5000/oauth/callback',
+          redirectHost: 'localhost:5000',
+        }),
+      ),
+    );
+
+    await expect.element(page.getByTestId('authorize-app-self-registered')).toBeInTheDocument();
+    await expect.element(page.getByTestId('authorize-app-on-device')).toBeInTheDocument();
+    expect(page.getByText('App details published by').query()).toBeNull();
+  });
+
+  it('has no such warnings for a published app returning to its site', async () => {
+    signIn();
+    show(vi.fn(() => respond(connectRequest)));
+
+    await expect.element(page.getByText('App details published by')).toBeInTheDocument();
+    expect(page.getByTestId('authorize-app-self-registered').query()).toBeNull();
+    expect(page.getByTestId('authorize-app-on-device').query()).toBeNull();
+  });
 });

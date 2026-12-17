@@ -5898,6 +5898,9 @@ const de: Translation = {
   connectedAppsDisconnected: 'App getrennt.',
   connectedAppsLoadError: 'Die verbundenen Apps konnten nicht abgerufen werden.',
   connectedAppsDisconnectError: 'Die App konnte nicht getrennt werden.',
+  authorizeAppSelfRegistered: 'Diese App hat sich selbst bei diesem Server registriert, keine Website bürgt für sie.',
+  authorizeAppOnDevice:
+    'Du wirst zu einem Programm auf diesem Gerät zurückgeschickt. Erlaube dies nur, wenn du gerade hier eine App verbindest.',
 };
 
 export default de;

@@ -51,6 +51,9 @@
     }
   });
 
+  // an address on the person's own device, where any program there could be listening
+  let onDevice = $derived(/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/?]/.test(request?.redirectUri ?? ''));
+
   const endpoint = () => `/api/oauth-requests/${requestId}`;
 
   function signIn() {
@@ -117,15 +120,23 @@
           </p>
           <p class="text-sm">{$LL.authorizeAppNameNotVerified()}</p>
           <dl class="text-sm space-y-2">
-            <div>
-              <dt class="font-semibold">{$LL.authorizeAppPublishedBy()}</dt>
-              <dd class="break-all" dir="ltr">{request.clientHost}</dd>
-            </div>
+            {#if request.clientHost}
+              <div>
+                <dt class="font-semibold">{$LL.authorizeAppPublishedBy()}</dt>
+                <dd class="break-all" dir="ltr">{request.clientHost}</dd>
+              </div>
+            {/if}
             <div>
               <dt class="font-semibold">{$LL.authorizeAppRedirectsTo()}</dt>
               <dd class="break-all" dir="ltr" data-testid="authorize-app-redirect">{request.redirectUri}</dd>
             </div>
           </dl>
+          {#if !request.clientHost}
+            <p class="text-sm" data-testid="authorize-app-self-registered">{$LL.authorizeAppSelfRegistered()}</p>
+          {/if}
+          {#if onDevice}
+            <p class="text-sm font-semibold" data-testid="authorize-app-on-device">{$LL.authorizeAppOnDevice()}</p>
+          {/if}
           <div>
             <p class="font-semibold">{$LL.authorizeAppAbilities()}</p>
             <ul class="list-disc ms-5">

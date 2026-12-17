@@ -84,3 +84,32 @@ func TestMetadataClientRefusesPrivateAddresses(t *testing.T) {
 
 	assert.ErrorIs(t, err, httpx.ErrAddressNotAllowed)
 }
+
+func TestRedirectAllowed(t *testing.T) {
+	registered := []string{
+		"https://app.example.com/callback", "http://localhost/callback", "http://127.0.0.1:8000/oauth?x=1",
+	}
+	tests := []struct {
+		uri  string
+		want bool
+	}{
+		{"https://app.example.com/callback", true},
+		{"http://localhost/callback", true},
+		{"http://localhost:51234/callback", true},
+		{"http://127.0.0.1:9/oauth?x=1", true},
+		{"https://app.example.com:8443/callback", false},
+		{"http://localhost:51234/other", false},
+		{"http://localhost:51234/callback?y=2", false},
+		{"https://localhost:51234/callback", false},
+		{"http://127.0.0.1:51234/callback", false},
+		{"http://[::1]:51234/callback", false},
+		{"http://user@localhost:51234/callback", false},
+		{"http://localhost:51234/callback#x", false},
+		{"http://localhost.example.com/callback", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.uri, func(t *testing.T) {
+			assert.Equal(t, tt.want, redirectAllowed(registered, tt.uri))
+		})
+	}
+}

@@ -5856,6 +5856,10 @@ const es: Translation = {
   connectedAppsDisconnected: 'Aplicación desconectada.',
   connectedAppsLoadError: 'No se pudieron obtener las aplicaciones conectadas.',
   connectedAppsDisconnectError: 'No se pudo desconectar la aplicación.',
+  authorizeAppSelfRegistered:
+    'Esta aplicación se registró por sí misma en este servidor, así que ningún sitio web responde por ella.',
+  authorizeAppOnDevice:
+    'Volverás a un programa de este dispositivo. Permítelo solo si acabas de empezar a conectar una aplicación aquí.',
 };
 
 export default es;

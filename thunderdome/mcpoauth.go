@@ -16,6 +16,9 @@ const (
 	MCPOAuthAccessTokenTTL = 15 * time.Minute
 	// MCPOAuthRefreshTokenTTL is how long a connection lasts without being used
 	MCPOAuthRefreshTokenTTL = 30 * 24 * time.Hour
+	// registered apps are removed when never connected for this long, or idle for much longer after being
+	MCPOAuthUnusedClientTTL = 24 * time.Hour
+	MCPOAuthIdleClientTTL   = 90 * 24 * time.Hour
 )
 
 var (
@@ -54,9 +57,20 @@ type MCPOAuthConnection struct {
 	LastUsedDate time.Time `json:"lastUsedDate"`
 }
 
+// MCPOAuthClient is an app that registered itself. Its name is whatever it says it is.
+type MCPOAuthClient struct {
+	ID           string
+	Name         string
+	RedirectURIs []string
+	CreatedDate  time.Time
+}
+
 // MCPOAuthDataSvc keeps the requests, connections and tokens of apps connected to MCP with OAuth. Codes and tokens are
 // given to it as they are, and it stores only their hashes.
 type MCPOAuthDataSvc interface {
+	// CreateClient stores a registered app and returns it with its new ID
+	CreateClient(ctx context.Context, client MCPOAuthClient) (*MCPOAuthClient, error)
+	GetClient(ctx context.Context, clientID string) (*MCPOAuthClient, error)
 	CreateRequest(ctx context.Context, request MCPOAuthRequest) (string, error)
 	// GetRequest returns a request nobody has answered
 	GetRequest(ctx context.Context, requestID string) (*MCPOAuthRequest, error)

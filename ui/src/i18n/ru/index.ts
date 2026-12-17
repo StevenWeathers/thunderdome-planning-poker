@@ -5816,6 +5816,10 @@ const ru: Translation = {
   connectedAppsDisconnected: 'Приложение отключено.',
   connectedAppsLoadError: 'Не удалось получить список подключённых приложений.',
   connectedAppsDisconnectError: 'Не удалось отключить приложение.',
+  authorizeAppSelfRegistered:
+    'Это приложение само зарегистрировалось на этом сервере, поэтому ни один сайт за него не ручается.',
+  authorizeAppOnDevice:
+    'Вы вернётесь в программу на этом устройстве. Разрешайте, только если вы сами только что начали подключать приложение здесь.',
 };
 
 export default ru;
