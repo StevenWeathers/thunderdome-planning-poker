@@ -15,6 +15,7 @@ vi.mock('../../config', async importOriginal => {
       OrganizationsEnabled: true,
       FeatureRetro: true,
       FeatureStoryboard: true,
+      FeatureProject: true,
     },
   };
 });
@@ -97,5 +98,41 @@ describe('Admin dashboard', () => {
     expect(labelFor('7')).toBe('Configured SSO');
     expect(labelFor('5')).toBe('Active SSO');
     expect(labelFor('3')).toBe('Required SSO');
+  });
+
+  it('shows the project, wiki, planning and integration counts', async () => {
+    user.create({ id: 'admin-id', name: 'Admin', rank: 'ADMIN' } as any);
+    const stats = {
+      workItemCount: 311,
+      workItemCountsByType: { bug: 101, story: 202 },
+      sprintCount: 12,
+      attachmentCount: 14,
+      attachmentStorageBytes: 5 * 1024 * 1024,
+      wikiPageCount: 77,
+      roadmapCount: 8,
+      incidentCount: 9,
+      integrationConnectionCount: 6,
+      integrationConnectionsByProvider: { linear: 4, jira_cloud: 2 },
+      projectWebhookCount: 15,
+      workItemLast30DaysCount: 33,
+    };
+    const xfetch = vi.fn().mockResolvedValue({ json: () => Promise.resolve({ data: stats }) });
+
+    render(Admin, { xfetch, router: { route: vi.fn() }, notifications: { danger: vi.fn() } as any });
+
+    await expect.element(page.getByText('311', { exact: true })).toBeInTheDocument();
+    const labelFor = (count: string) =>
+      page.getByText(count, { exact: true }).element().previousElementSibling?.textContent?.trim();
+    expect(labelFor('311')).toBe('Work Items');
+    expect(labelFor('101')).toBe('bug');
+    expect(labelFor('202')).toBe('story');
+    expect(labelFor('12')).toBe('Sprints');
+    expect(labelFor('5.0 MB')).toBe('Storage Used');
+    expect(labelFor('77')).toBe('Wiki Pages');
+    expect(labelFor('8')).toBe('Roadmaps');
+    expect(labelFor('9')).toBe('Incidents');
+    expect(labelFor('4')).toBe('Linear');
+    expect(labelFor('15')).toBe('Project Webhooks');
+    expect(labelFor('33')).toBe('New Work Items');
   });
 });

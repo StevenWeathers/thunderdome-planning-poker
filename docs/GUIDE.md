@@ -85,6 +85,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Workflow Rules](#workflow-rules)
   - [Automation](#automation)
   - [Custom Fields](#custom-fields)
+- [Admin Dashboard](#admin-dashboard)
 - [Languages](#languages)
 - [Contributions](#contributions)
 
@@ -4172,6 +4173,19 @@ Custom fields are part of the rest of a work item too:
 - **Board**: choose **Card fields** to show up to 5 fields on every card, and **Swimlanes** can be a choice or checkbox
   field, one row for each choice in the order the field lists them, and one for the cards without a value. Both are
   kept in the address, like the board's other views.
+
+## Admin Dashboard
+
+Instance admins see counts of what the instance holds on the Admin page, grouped by area: people, organizations and
+teams, each game type, Projects (work items, sprints, releases, custom fields, saved views, templates, form
+submissions), work items by type, attachments and the storage they use, wiki spaces and pages, planning (roadmaps,
+services, initiatives, objectives, working agreements, availability), feedback and incidents, integrations and
+webhooks, and a **Last 30 Days** group with new registered users, projects, work items and wiki pages.
+
+- The counts are aggregate only. They hold no work item, wiki or personal content.
+- Groups only show for features the instance has turned on, such as `FEATURE_PROJECT`.
+- The Projects, wiki, planning and integration counts are cached for a minute, so a busy instance isn't recounted on
+  every page load. The counts of the other groups are always live.
 
 ## Languages
 

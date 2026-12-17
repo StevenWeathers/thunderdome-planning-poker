@@ -59,4 +59,37 @@ type ApplicationStats struct {
 	TeamHealthCheckTemplateCount         int `json:"teamHealthCheckTemplateCount"`
 	ProjectCount                         int `json:"projectCount"`
 	OpenSupportTicketCount               int `json:"openSupportTicketCount"`
+
+	// Counts below are aggregate only. "Last30Days" fields count rows created in the last 30 days.
+	RegisteredUserLast30DaysCount int `json:"registeredUserLast30DaysCount"`
+	ProjectLast30DaysCount        int `json:"projectLast30DaysCount"`
+	WorkItemCount                 int `json:"workItemCount"`
+	WorkItemLast30DaysCount       int `json:"workItemLast30DaysCount"`
+	// WorkItemCountsByType is keyed by item type key, e.g. "bug"
+	WorkItemCountsByType       map[string]int `json:"workItemCountsByType"`
+	SprintCount                int            `json:"sprintCount"`
+	ReleaseCount               int            `json:"releaseCount"`
+	CustomFieldCount           int            `json:"customFieldCount"`
+	SavedViewCount             int            `json:"savedViewCount"`
+	ProjectTemplateCount       int            `json:"projectTemplateCount"`
+	WorkItemTemplateCount      int            `json:"workItemTemplateCount"`
+	FormSubmissionCount        int            `json:"formSubmissionCount"`
+	AttachmentCount            int            `json:"attachmentCount"`
+	AttachmentStorageBytes     int64          `json:"attachmentStorageBytes"`
+	WikiSpaceCount             int            `json:"wikiSpaceCount"`
+	WikiPageCount              int            `json:"wikiPageCount"`
+	WikiPageLast30DaysCount    int            `json:"wikiPageLast30DaysCount"`
+	RoadmapCount               int            `json:"roadmapCount"`
+	ServiceCount               int            `json:"serviceCount"`
+	InitiativeCount            int            `json:"initiativeCount"`
+	ObjectiveCount             int            `json:"objectiveCount"`
+	WorkingAgreementCount      int            `json:"workingAgreementCount"`
+	AvailabilityEntryCount     int            `json:"availabilityEntryCount"`
+	FeedbackPostCount          int            `json:"feedbackPostCount"`
+	IncidentCount              int            `json:"incidentCount"`
+	ProjectWebhookCount        int            `json:"projectWebhookCount"`
+	CodeWebhookCount           int            `json:"codeWebhookCount"`
+	IntegrationConnectionCount int            `json:"integrationConnectionCount"`
+	// IntegrationConnectionsByProvider is keyed by provider, e.g. "jira_cloud", "linear"
+	IntegrationConnectionsByProvider map[string]int `json:"integrationConnectionsByProvider"`
 }

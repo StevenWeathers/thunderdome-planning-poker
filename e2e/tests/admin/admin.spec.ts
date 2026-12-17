@@ -60,5 +60,16 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
       await expect(nav.nth(10)).toHaveText("Users");
       await expect(nav.nth(11)).toHaveText("API Keys");
     });
+
+    test("shows the project, knowledge and planning stats", async ({ adminPage }) => {
+      const ap = new AdminPage(adminPage.page);
+
+      await ap.goto();
+
+      for (const title of ["Project Activity", "Knowledge", "Planning", "Integrations", "Last 30 Days"]) {
+        await expect(ap.page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+      }
+      await expect(ap.page.getByText("Wiki Pages", { exact: true })).toBeVisible();
+    });
   });
 });
