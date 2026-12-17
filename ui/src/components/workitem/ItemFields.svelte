@@ -10,6 +10,7 @@
   import ParentSelect from './ParentSelect.svelte';
   import ReporterSelect from './ReporterSelect.svelte';
   import { canMoveStatus, itemColorClasses, itemLookupName } from './itemLookups';
+  import { dateChange, estimateChange, textChange, typeChange, type DateField, type TextField } from './itemFieldChanges';
   import { formatHours } from './worklogTime';
   import { debtRatingName, debtRatings } from './techDebt';
   import { formatScore } from './scoring';
@@ -94,39 +95,35 @@
   const ratingName = (rating?: string) => debtRatingName($LL, rating);
 
   function changeType(typeId: string) {
-    // a parent only fits the level it was chosen for
-    save(levelOf(typeId) === level ? { typeId } : { typeId, parentId: '' });
+    save(typeChange(typeId, levelOf(typeId) === level));
   }
 
   // typed values are saved on leaving the box or pressing Enter, not as each character arrives
-  function saveText(field: 'storyPoints' | 'externalReferenceId' | 'externalReferenceLink', event: Event) {
-    const typed = value(event).trim();
-    if (typed !== (item[field] ?? '')) {
-      save({ [field]: typed });
+  function saveText(field: TextField, event: Event) {
+    const changes = textChange(field, value(event), item);
+    if (changes) {
+      save(changes);
     }
   }
 
   // hours, saved as typed once it is a number in range, 0 clears it
   function saveEstimate(event: Event) {
     const input = event.target as HTMLInputElement;
-    if (input.validity.badInput || !input.checkValidity()) {
+    const valid = !input.validity.badInput && input.checkValidity();
+    if (!valid) {
       input.value = input.defaultValue;
-      return;
     }
-    const hours = input.value === '' ? 0 : Number(input.value);
-    if (hours !== (item.originalEstimateHours ?? 0)) {
-      save({ originalEstimateHours: hours });
+    const changes = estimateChange(input.value, valid, item);
+    if (changes) {
+      save(changes);
     }
   }
 
-  function saveDate(field: 'startDate' | 'endDate', event: Event) {
+  function saveDate(field: DateField, event: Event) {
     const input = event.target as HTMLInputElement;
-    // a half typed date has no value yet, which must not clear the saved one
-    if (input.validity.badInput) {
-      return;
-    }
-    if (input.value !== (item[field] ?? '')) {
-      save({ [field]: input.value });
+    const changes = dateChange(field, input.value, input.validity.badInput, item);
+    if (changes) {
+      save(changes);
     }
   }
 
