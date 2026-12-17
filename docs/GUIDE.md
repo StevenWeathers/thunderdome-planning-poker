@@ -17,6 +17,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [API Access](#api-access)
   - [Connections](#connections-premium-only)
   - [Delete Account](#delete-account)
+- [Navigating](#navigating)
 - [Writing in the text editor](#writing-in-the-text-editor)
 - [Game](#game)
   - [Create a Game](#create-a-game)
@@ -319,6 +320,23 @@ This is the Thunderdome, but you are free to leave. We will erase all data about
 be deleted.
 
 ![Delete Account](img/delete-account.png)
+
+## Navigating
+
+The admin, organization, team and project pages share one left navigation. Its items are grouped into labelled sections, always in the same order: Overview, People, Planning, Delivery, Collaboration, Knowledge and Settings. A section shows only when it has something in it, so features turned off for the instance, the scope or the project, and pages you may not use, leave no empty headings.
+
+![Project navigation](img/nav-project.png)
+
+- The top of the navigation names where you are, with the organization, department and team above it as links. The switcher beside the name lists the organizations, teams or projects you can move to.
+- Select a section heading to collapse or expand it. Your choice is remembered in this browser, for each kind of page. A collapsed section still shows the page you are on.
+- Use the button at the top to shrink the navigation to a rail of icons, which keeps the names as tooltips and labels.
+- On a small screen the navigation opens from a button in a bar above the page as a drawer. Escape or the close button closes it.
+
+![Team navigation with the switcher open](img/nav-team-switcher.png)
+
+![Navigation as a rail of icons](img/nav-rail.png)
+
+![Navigation drawer on a small screen](img/nav-drawer.png)
 
 ## Writing in the text editor
 

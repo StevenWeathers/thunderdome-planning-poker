@@ -47,6 +47,7 @@
       ? [
           {
             name: 'Admin',
+            section: 'overview',
             label: $LL.adminPageAdmin(),
             path: appRoutes.admin,
             icon: Settings,
@@ -54,6 +55,7 @@
           },
           {
             name: 'Support Tickets',
+            section: 'overview',
             icon: InboxIcon,
             label: $LL.supportTickets(),
             path: appRoutes.adminSupportTickets,
@@ -61,6 +63,7 @@
           },
           {
             name: 'Alerts',
+            section: 'overview',
             icon: Bell,
             label: $LL.adminPageAlerts(),
             path: appRoutes.adminAlerts,
@@ -68,6 +71,7 @@
           },
           {
             name: 'Projects',
+            section: 'planning',
             icon: Package,
             label: $LL.projects(),
             path: appRoutes.adminProjects,
@@ -75,6 +79,7 @@
           },
           {
             name: 'Battles',
+            section: 'planning',
             label: $LL.battles(),
             path: appRoutes.adminPokerGames,
             icon: Gamepad,
@@ -82,6 +87,7 @@
           },
           {
             name: 'Retros',
+            section: 'collaboration',
             label: $LL.retros(),
             path: appRoutes.adminRetros,
             icon: RefreshCcw,
@@ -89,6 +95,7 @@
           },
           {
             name: 'Storyboards',
+            section: 'collaboration',
             label: $LL.storyboards(),
             path: appRoutes.adminStoryboards,
             icon: LayoutDashboard,
@@ -96,6 +103,7 @@
           },
           {
             name: 'Organizations',
+            section: 'people',
             label: $LL.adminPageOrganizations(),
             path: appRoutes.adminOrganizations,
             icon: Building,
@@ -103,6 +111,7 @@
           },
           {
             name: 'OrganizationSSO',
+            section: 'people',
             label: $LL.adminPageOrganizationSSO(),
             path: appRoutes.adminOrganizationSSO,
             icon: KeyRound,
@@ -110,6 +119,7 @@
           },
           {
             name: 'Teams',
+            section: 'people',
             label: $LL.adminPageTeams(),
             path: appRoutes.adminTeams,
             icon: Users,
@@ -117,6 +127,7 @@
           },
           {
             name: 'Users',
+            section: 'people',
             label: $LL.adminPageUsers(),
             path: appRoutes.adminUsers,
             icon: User,
@@ -124,6 +135,7 @@
           },
           {
             name: 'API Keys',
+            section: 'settings',
             label: $LL.adminPageApi(),
             path: appRoutes.adminApiKeys,
             icon: Key,
@@ -131,6 +143,7 @@
           },
           {
             name: 'Subscriptions',
+            section: 'settings',
             label: $LL.adminPageSubscriptions(),
             path: appRoutes.adminSubscriptions,
             icon: CreditCard,
@@ -138,6 +151,7 @@
           },
           {
             name: 'Estimation Scales',
+            section: 'planning',
             label: $LL.estimationScales(),
             path: appRoutes.adminEstimationScales,
             icon: ChartNoAxesColumn,
@@ -145,6 +159,7 @@
           },
           {
             name: 'Retro Templates',
+            section: 'collaboration',
             label: $LL.retroTemplates(),
             path: appRoutes.adminRetroTemplates,
             icon: SquareDashedKanban,
@@ -152,6 +167,7 @@
           },
           {
             name: 'Retro Tags',
+            section: 'collaboration',
             label: 'Retro Tags',
             path: appRoutes.adminRetroTags,
             icon: Tag,
@@ -159,6 +175,7 @@
           },
           {
             name: 'Persona Templates',
+            section: 'collaboration',
             label: 'Persona Templates',
             path: appRoutes.adminPersonaTemplates,
             icon: UserRound,
@@ -166,6 +183,7 @@
           },
           {
             name: 'Storyboard Templates',
+            section: 'collaboration',
             label: $LL.storyboardTemplates(),
             path: appRoutes.adminStoryboardTemplates,
             icon: Route,
@@ -173,6 +191,7 @@
           },
           {
             name: 'Healthcheck Templates',
+            section: 'collaboration',
             label: $LL.healthCheckTemplates(),
             path: appRoutes.adminHealthCheckTemplates,
             icon: HeartPulse,
@@ -183,6 +202,6 @@
   );
 </script>
 
-<SidenavPageLayout pages={adminPages} {activePage} menuType="admin">
+<SidenavPageLayout pages={adminPages} {activePage} menuType="admin" expanded={true} scope={{ type: 'admin' }}>
   {@render children?.()}
 </SidenavPageLayout>

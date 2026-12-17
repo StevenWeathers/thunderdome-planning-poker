@@ -5660,6 +5660,25 @@ const fa: Translation = {
   teamsLandingParkingLotFeature3:
     '<strong>ببینید چقدر منتظر مانده:</strong> هر موضوع مسئول و تعداد روزهای انتظار را نشان می‌دهد و می‌تواند به یک مورد کاری وصل شود',
   teamsLandingParkingLotAlt: 'فهرست موضوع‌های کنارگذاشته‌شده با شدت، مسئول و روزهای انتظار',
+  navSectionOverview: 'نمای کلی',
+  navSectionPeople: 'افراد',
+  navSectionPlanning: 'برنامه‌ریزی',
+  navSectionDelivery: 'تحویل',
+  navSectionCollaboration: 'همکاری',
+  navSectionKnowledge: 'دانش',
+  navSectionSettings: 'تنظیمات',
+  navMenu: 'ناوبری',
+  navOpenMenu: 'باز کردن منوی ناوبری',
+  navCloseMenu: 'بستن منوی ناوبری',
+  navCollapseMenu: 'جمع کردن ناوبری',
+  navExpandMenu: 'گسترش ناوبری',
+  navSwitch: 'تغییر',
+  navSwitchEmpty: 'مورد دیگری برای تغییر وجود ندارد.',
+  navScopeOrganization: 'سازمان',
+  navScopeDepartment: 'بخش',
+  navScopeTeam: 'تیم',
+  navScopeProject: 'پروژه',
+  navScopeAdmin: 'مدیریت',
 };
 
 export default fa;

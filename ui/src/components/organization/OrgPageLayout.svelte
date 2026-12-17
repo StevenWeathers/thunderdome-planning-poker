@@ -39,6 +39,7 @@
       ? [
           {
             name: 'Organization',
+            section: 'overview',
             label: $LL.organization(),
             path: `${appRoutes.organization}/${organizationId}`,
             icon: Building,
@@ -46,6 +47,7 @@
           },
           {
             name: 'Departments',
+            section: 'people',
             label: $LL.departments(),
             path: `${appRoutes.organization}/${organizationId}/departments`,
             icon: Network,
@@ -53,6 +55,7 @@
           },
           {
             name: 'Teams',
+            section: 'people',
             label: $LL.teams(),
             path: `${appRoutes.organization}/${organizationId}/teams`,
             icon: Users,
@@ -60,6 +63,7 @@
           },
           {
             name: 'Users',
+            section: 'people',
             label: $LL.users(),
             path: `${appRoutes.organization}/${organizationId}/users`,
             icon: User,
@@ -67,6 +71,7 @@
           },
           {
             name: 'Directory',
+            section: 'people',
             label: $LL.directory(),
             path: `${appRoutes.organization}/${organizationId}/directory`,
             icon: Contact,
@@ -74,6 +79,7 @@
           },
           {
             name: 'Onboarding',
+            section: 'people',
             label: $LL.onboarding(),
             path: `${appRoutes.organization}/${organizationId}/onboarding`,
             icon: UserPlus,
@@ -81,6 +87,7 @@
           },
           {
             name: 'Projects',
+            section: 'delivery',
             label: $LL.projects(),
             path: `${appRoutes.organization}/${organizationId}/projects`,
             icon: Package,
@@ -88,6 +95,7 @@
           },
           {
             name: 'Roadmaps',
+            section: 'delivery',
             label: $LL.roadmaps(),
             path: `${appRoutes.organization}/${organizationId}/roadmaps`,
             icon: Route,
@@ -95,6 +103,7 @@
           },
           {
             name: 'Services',
+            section: 'delivery',
             label: $LL.services(),
             path: `${appRoutes.organization}/${organizationId}/services`,
             icon: Boxes,
@@ -102,6 +111,7 @@
           },
           {
             name: 'Initiatives',
+            section: 'delivery',
             label: $LL.initiatives(),
             path: `${appRoutes.organization}/${organizationId}/initiatives`,
             icon: Layers,
@@ -109,6 +119,7 @@
           },
           {
             name: 'Objectives',
+            section: 'delivery',
             label: $LL.objectives(),
             path: `${appRoutes.organization}/${organizationId}/objectives`,
             icon: Target,
@@ -116,6 +127,7 @@
           },
           {
             name: 'Holidays',
+            section: 'delivery',
             label: $LL.holidays(),
             path: `${appRoutes.organization}/${organizationId}/holidays`,
             icon: CalendarDays,
@@ -123,6 +135,7 @@
           },
           {
             name: 'Wiki',
+            section: 'knowledge',
             label: $LL.wiki(),
             path: `${appRoutes.organization}/${organizationId}/wiki`,
             icon: BookOpen,
@@ -130,6 +143,7 @@
           },
           {
             name: 'Settings',
+            section: 'settings',
             label: $LL.settings(),
             path: `${appRoutes.organization}/${organizationId}/settings`,
             icon: Settings,
@@ -140,7 +154,7 @@
   );
 </script>
 
-<SidenavPageLayout pages={organizationPages} {activePage} menuType="organization" expanded={true}>
+<SidenavPageLayout pages={organizationPages} {activePage} menuType="organization" expanded={true} scope={{ type: 'organization', organizationId }}>
   {#if hiddenPage}
     <FeatureHiddenNotice />
   {:else}

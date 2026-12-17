@@ -45,20 +45,24 @@ test.describe("Admin page", { tag: ["@administration"] }, () => {
 
       await ap.goto();
 
-      // admin nav items are present
+      // admin nav items are present, grouped by section
       const nav = ap.page.locator('[data-testid="admin-nav-item"]');
-      await expect(nav.nth(0)).toHaveText("Admin");
-      await expect(nav.nth(1)).toHaveText("Support Tickets");
-      await expect(nav.nth(2)).toHaveText("Alerts");
-      await expect(nav.nth(3)).toHaveText("Projects");
-      await expect(nav.nth(4)).toHaveText("Games");
-      await expect(nav.nth(5)).toHaveText("Retros");
-      await expect(nav.nth(6)).toHaveText("Storyboards");
-      await expect(nav.nth(7)).toHaveText("Organizations");
-      await expect(nav.nth(8)).toHaveText("Organization SSO");
-      await expect(nav.nth(9)).toHaveText("Teams");
-      await expect(nav.nth(10)).toHaveText("Users");
-      await expect(nav.nth(11)).toHaveText("API Keys");
+      for (const label of [
+        "Admin",
+        "Support Tickets",
+        "Alerts",
+        "Projects",
+        "Games",
+        "Retros",
+        "Storyboards",
+        "Organizations",
+        "Organization SSO",
+        "Teams",
+        "Users",
+        "API Keys",
+      ]) {
+        await expect(nav.filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) })).toHaveCount(1);
+      }
     });
 
     test("shows the project, knowledge and planning stats", async ({ adminPage }) => {
