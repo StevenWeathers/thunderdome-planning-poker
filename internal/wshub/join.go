@@ -64,6 +64,7 @@ func JoinHandler[R any](h *Hub, roomIDVar string, identity Identity, game Game[R
 			allowed = askJoinCode(ctx, h, c, game, idField, roomID, user.ID, joinCode)
 		}
 		if !allowed {
+			c.Close()
 			return nil
 		}
 
@@ -98,6 +99,11 @@ func JoinHandler[R any](h *Hub, roomIDVar string, identity Identity, game Game[R
 func askJoinCode[R any](ctx context.Context, h *Hub, c *Connection, game Game[R], idField string, roomID string,
 	userID string, joinCode string,
 ) bool {
+	// ReadPump isn't reading yet, so the wait for the code needs its own limits
+	c.Ws.SetReadLimit(h.messageLimit())
+	stop := c.keepAlive()
+	defer stop()
+
 	_ = c.Write(websocket.TextMessage, CreateSocketEvent("join_code_required", "", userID))
 
 	for {

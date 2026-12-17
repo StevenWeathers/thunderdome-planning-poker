@@ -3,7 +3,9 @@ package wshub
 import (
 	"context"
 	"database/sql"
+	"encoding/binary"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -25,7 +27,13 @@ type joinRoom struct{ code string }
 // others, and says who has been added
 func joinServer(t *testing.T, added *[]string) *httptest.Server {
 	t.Helper()
-	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: Config{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 54}})
+
+	return joinServerWith(t, added, Config{WriteWaitSec: 5, PongWaitSec: 60, PingPeriodSec: 54})
+}
+
+func joinServerWith(t *testing.T, added *[]string, config Config) *httptest.Server {
+	t.Helper()
+	hub := NewHub(otelzap.New(zap.NewNop()), RoomType{Config: config})
 	go hub.Run()
 	identity := Identity{
 		SessionCookie: func(_ http.ResponseWriter, r *http.Request) (string, error) {
@@ -155,4 +163,101 @@ func TestJoinHandler(t *testing.T) {
 		require.NoError(t, err)
 		assert.Contains(t, string(msg), `"type":"init"`)
 	})
+}
+
+func TestJoinCodeWaitLimits(t *testing.T) {
+	// waits for the server to drop the connection, failing if it is still open after a few seconds
+	assertDropped := func(t *testing.T, ws *websocket.Conn) {
+		t.Helper()
+		conn := ws.UnderlyingConn()
+		require.NoError(t, conn.SetReadDeadline(time.Now().Add(5*time.Second)))
+		_, err := io.Copy(io.Discard, conn)
+		assert.NoError(t, err)
+	}
+	waiting := func(t *testing.T, config Config, added *[]string) *websocket.Conn {
+		t.Helper()
+		ws := dialJoin(t, joinServerWith(t, added, config), "coded", "s1")
+		require.NoError(t, ws.SetReadDeadline(time.Now().Add(5*time.Second)))
+		_, msg, err := ws.ReadMessage()
+		require.NoError(t, err)
+		require.Contains(t, string(msg), "join_code_required")
+
+		return ws
+	}
+	short := Config{WriteWaitSec: 1, PongWaitSec: 2, PingPeriodSec: 1}
+
+	t.Run("refuses a message over the limit", func(t *testing.T) {
+		var added []string
+		ws := waiting(t, Config{}, &added)
+
+		// only the header of a masked text frame of one byte over the limit, so nothing is left unread to reset the
+		// connection
+		header := []byte{0x81, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4}
+		binary.BigEndian.PutUint64(header[2:10], maxMessageSize+1)
+		_, err := ws.UnderlyingConn().Write(header)
+		require.NoError(t, err)
+
+		_, _, err = ws.ReadMessage()
+		assert.True(t, websocket.IsCloseError(err, websocket.CloseMessageTooBig), "got %v", err)
+		assert.Empty(t, added)
+	})
+
+	t.Run("drops a client that stops answering pings", func(t *testing.T) {
+		var added []string
+		ws := waiting(t, short, &added)
+
+		assertDropped(t, ws)
+		assert.Empty(t, added)
+	})
+
+	t.Run("keeps a client that answers pings while the code is typed", func(t *testing.T) {
+		var added []string
+		ws := waiting(t, short, &added)
+
+		// reading answers the pings
+		events := make(chan string, 1)
+		go func() {
+			_, msg, err := ws.ReadMessage()
+			if err != nil {
+				msg = []byte(err.Error())
+			}
+			events <- string(msg)
+		}()
+		time.Sleep(3 * time.Second)
+		require.NoError(t, ws.WriteJSON(map[string]string{"type": "auth_game", "value": "letmein"}))
+
+		assert.Contains(t, <-events, `"init"`)
+	})
+
+	t.Run("closes the socket of a client that leaves", func(t *testing.T) {
+		var added []string
+		ws := waiting(t, Config{}, &added)
+
+		require.NoError(t, ws.WriteControl(websocket.CloseMessage,
+			websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""), time.Now().Add(time.Second)))
+		_, _, err := ws.ReadMessage()
+		require.True(t, websocket.IsCloseError(err, websocket.CloseNormalClosure), "got %v", err)
+
+		assertDropped(t, ws)
+		assert.Empty(t, added)
+	})
+}
+
+// the limit the wait for a join code sets must still hold once the client is in the room
+func TestJoinedMessageLimit(t *testing.T) {
+	var added []string
+	ws := dialJoin(t, joinServer(t, &added), "open", "s1")
+	require.NoError(t, ws.SetReadDeadline(time.Now().Add(5*time.Second)))
+	for range 2 { // init and user_joined
+		_, _, err := ws.ReadMessage()
+		require.NoError(t, err)
+	}
+
+	header := []byte{0x81, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4}
+	binary.BigEndian.PutUint64(header[2:10], maxMessageSize+1)
+	_, err := ws.UnderlyingConn().Write(header)
+	require.NoError(t, err)
+
+	_, _, err = ws.ReadMessage()
+	assert.True(t, websocket.IsCloseError(err, websocket.CloseMessageTooBig), "got %v", err)
 }

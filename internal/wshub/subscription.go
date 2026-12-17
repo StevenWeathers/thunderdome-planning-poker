@@ -79,11 +79,7 @@ func (s *Subscription) ReadPump(
 		}
 	}()
 
-	limit := int64(maxMessageSize)
-	if hub.config.MaxMessageBytes > 0 {
-		limit = hub.config.MaxMessageBytes
-	}
-	s.Conn.Ws.SetReadLimit(limit)
+	s.Conn.Ws.SetReadLimit(hub.messageLimit())
 	_ = s.Conn.Ws.SetReadDeadline(time.Now().Add(s.Conn.PongWait))
 	s.Conn.Ws.SetPongHandler(func(string) error {
 		_ = s.Conn.Ws.SetReadDeadline(time.Now().Add(s.Conn.PongWait))
@@ -166,4 +162,13 @@ func (s *Subscription) ReadPump(
 			break
 		}
 	}
+}
+
+// messageLimit is the largest message a client of the hub may send
+func (h *Hub) messageLimit() int64 {
+	if h.config.MaxMessageBytes > 0 {
+		return h.config.MaxMessageBytes
+	}
+
+	return maxMessageSize
 }
