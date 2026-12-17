@@ -329,6 +329,40 @@
       showPage(() => import('./pages/team/TeamAvailability.svelte'), params, 'team-availability');
     });
   }
+  // full lists of a team's games, retros and storyboards
+  if (FeaturePoker) {
+    router.on(`${appRoutes.team}/:teamId/games`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'battles' }, 'team-games');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/team/:teamId/games`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'battles' }, 'team-games');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/games`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'battles' }, 'team-games');
+    });
+  }
+  if (FeatureRetro) {
+    router.on(`${appRoutes.team}/:teamId/retros`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'retros' }, 'team-retros');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/team/:teamId/retros`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'retros' }, 'team-retros');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/retros`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'retros' }, 'team-retros');
+    });
+  }
+  if (FeatureStoryboard) {
+    router.on(`${appRoutes.team}/:teamId/storyboards`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'storyboards' }, 'team-storyboards');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/team/:teamId/storyboards`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'storyboards' }, 'team-storyboards');
+    });
+    router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/storyboards`, params => {
+      showPage(() => import('./pages/team/TeamGames.svelte'), { ...params, kind: 'storyboards' }, 'team-storyboards');
+    });
+  }
   // onboarding checklists of a team (on each of its paths), a department and an organization
   for (const owner of [
     `${appRoutes.team}/:teamId`,
