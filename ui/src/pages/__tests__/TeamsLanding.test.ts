@@ -4,15 +4,7 @@ import { render } from 'vitest-browser-svelte';
 
 import TeamsLanding from '../TeamsLanding.svelte';
 
-const flags = vi.hoisted(() => ({
-  FeaturePoker: true,
-  FeatureRetro: true,
-  FeatureStoryboard: true,
-  FeatureProject: true,
-  FeatureHealthCheck: true,
-  FeatureWiki: true,
-  SubscriptionsEnabled: true,
-}));
+const flags = vi.hoisted(() => ({ FeatureProject: true, SubscriptionsEnabled: true }) as Record<string, boolean>);
 
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
@@ -27,17 +19,21 @@ describe('Teams landing page', () => {
     await expect.poll(() => document.title).toBe('Thunderdome for Teams and Organizations | Thunderdome');
   });
 
-  it('groups the features by what the team is trying to do', async () => {
+  it('highlights goals, services, people and ways of working, not the ceremonies', async () => {
     render(TeamsLanding);
 
     for (const name of [
-      'Run Every Ceremony Together',
-      'Stay in Sync Without Another Meeting',
-      'Plan and Deliver the Work',
-      'Organize the Whole Organization',
+      'Set Goals the Whole Team Can Follow',
+      'Plan the Big Bets Across Teams',
+      'Know What You Run and Who Owns It',
+      'Find the Right Person Fast',
+      'Agree How You Work Together',
+      'Welcome New Teammates the Same Way Every Time',
+      'Plan With the Capacity You Really Have',
     ]) {
       await expect.element(page.getByRole('heading', { name })).toBeInTheDocument();
     }
+    await expect.element(page.getByText(/Poker Planning:|Retrospectives:|Story Mapping:/)).not.toBeInTheDocument();
   });
 
   it('invites visitors to register and to see the pricing', async () => {
@@ -49,15 +45,15 @@ describe('Teams landing page', () => {
       .toHaveAttribute('href', '/subscriptions/pricing');
   });
 
-  it('leaves out features that are not enabled', async () => {
+  it('leaves out what the instance does not have', async () => {
     flags.FeatureProject = false;
-    flags.FeatureHealthCheck = false;
     flags.SubscriptionsEnabled = false;
     render(TeamsLanding);
 
-    await expect.element(page.getByRole('heading', { name: 'Organize the Whole Organization' })).toBeInTheDocument();
-    await expect.element(page.getByRole('heading', { name: 'Plan and Deliver the Work' })).not.toBeInTheDocument();
-    await expect.element(page.getByText(/Health checks:/)).not.toBeInTheDocument();
+    await expect.element(page.getByRole('heading', { name: 'Find the Right Person Fast' })).toBeInTheDocument();
+    await expect
+      .element(page.getByRole('heading', { name: 'Plan With the Capacity You Really Have' }))
+      .not.toBeInTheDocument();
     await expect.element(page.getByRole('link', { name: 'See pricing' })).not.toBeInTheDocument();
   });
 });

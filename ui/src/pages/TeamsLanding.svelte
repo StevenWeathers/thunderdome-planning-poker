@@ -10,9 +10,8 @@
 
   onMount(() => window.scrollTo(0, 0));
 
-  // each feature is listed only where the instance has it enabled
-  const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, FeatureHealthCheck, FeatureWiki, SubscriptionsEnabled } =
-    AppConfig;
+  // availability feeds the capacity of sprints, so it comes with Projects
+  const { FeatureProject, SubscriptionsEnabled } = AppConfig;
 
   interface Section {
     id: string;
@@ -22,55 +21,91 @@
     shot: Shot;
   }
 
+  // the poker, retro, story map and project pages have landing pages of their own, this one is for the rest
   const sections: Section[] = $derived(
     [
       {
-        id: 'ceremonies',
-        title: $LL.teamsLandingCeremoniesTitle(),
-        description: $LL.teamsLandingCeremoniesDescription(),
+        id: 'goals',
+        title: $LL.teamsLandingGoalsTitle(),
+        description: $LL.teamsLandingGoalsDescription(),
         features: [
-          FeaturePoker && $LL.teamsLandingCeremoniesPoker(),
-          FeatureRetro && $LL.teamsLandingCeremoniesRetro(),
-          FeatureStoryboard && $LL.teamsLandingCeremoniesStoryboard(),
-        ].filter(Boolean) as string[],
-        shot: { name: 'retro_results', alt: $LL.teamsLandingCeremoniesAlt() },
-      },
-      {
-        id: 'sync',
-        title: $LL.teamsLandingSyncTitle(),
-        description: $LL.teamsLandingSyncDescription(),
-        features: [
-          $LL.teamsLandingSyncCheckins(),
-          FeatureHealthCheck && $LL.teamsLandingSyncHealth(),
-          FeatureWiki && $LL.teamsLandingSyncWiki(),
-        ].filter(Boolean) as string[],
-        shot: { name: 'team_checkins', alt: $LL.teamsLandingSyncAlt() },
-      },
-      {
-        id: 'deliver',
-        title: $LL.teamsLandingDeliverTitle(),
-        description: $LL.teamsLandingDeliverDescription(),
-        features: FeatureProject
-          ? [
-              $LL.teamsLandingDeliverProjects(),
-              $LL.teamsLandingDeliverRoadmaps(),
-              $LL.teamsLandingDeliverObjectives(),
-            ]
-          : [],
-        shot: { name: 'project_timeline', alt: $LL.teamsLandingDeliverAlt() },
-      },
-      {
-        id: 'organize',
-        title: $LL.teamsLandingOrganizeTitle(),
-        description: $LL.teamsLandingOrganizeDescription(),
-        features: [
-          $LL.teamsLandingOrganizeStructure(),
-          $LL.teamsLandingOrganizeDirectory(),
-          $LL.teamsLandingOrganizeDefaults(),
+          $LL.teamsLandingGoalsFeature1(),
+          $LL.teamsLandingGoalsFeature2(),
+          $LL.teamsLandingGoalsFeature3(),
         ],
-        shot: { name: 'team_wiki', alt: $LL.teamsLandingOrganizeAlt() },
+        shot: { name: 'team_objectives', alt: $LL.teamsLandingGoalsAlt() },
       },
-    ].filter(section => section.features.length > 0),
+      {
+        id: 'initiatives',
+        title: $LL.teamsLandingInitiativesTitle(),
+        description: $LL.teamsLandingInitiativesDescription(),
+        features: [
+          $LL.teamsLandingInitiativesFeature1(),
+          $LL.teamsLandingInitiativesFeature2(),
+          $LL.teamsLandingInitiativesFeature3(),
+        ],
+        shot: { name: 'team_initiatives', alt: $LL.teamsLandingInitiativesAlt() },
+      },
+      {
+        id: 'services',
+        title: $LL.teamsLandingServicesTitle(),
+        description: $LL.teamsLandingServicesDescription(),
+        features: [
+          $LL.teamsLandingServicesFeature1(),
+          $LL.teamsLandingServicesFeature2(),
+          $LL.teamsLandingServicesFeature3(),
+        ],
+        shot: { name: 'team_services', alt: $LL.teamsLandingServicesAlt() },
+      },
+      {
+        id: 'directory',
+        title: $LL.teamsLandingDirectoryTitle(),
+        description: $LL.teamsLandingDirectoryDescription(),
+        features: [
+          $LL.teamsLandingDirectoryFeature1(),
+          $LL.teamsLandingDirectoryFeature2(),
+          $LL.teamsLandingDirectoryFeature3(),
+        ],
+        shot: { name: 'team_directory', alt: $LL.teamsLandingDirectoryAlt() },
+      },
+      {
+        id: 'agreement',
+        title: $LL.teamsLandingAgreementTitle(),
+        description: $LL.teamsLandingAgreementDescription(),
+        features: [
+          $LL.teamsLandingAgreementFeature1(),
+          $LL.teamsLandingAgreementFeature2(),
+          $LL.teamsLandingAgreementFeature3(),
+        ],
+        shot: { name: 'team_agreement', alt: $LL.teamsLandingAgreementAlt() },
+      },
+      {
+        id: 'onboarding',
+        title: $LL.teamsLandingOnboardingTitle(),
+        description: $LL.teamsLandingOnboardingDescription(),
+        features: [
+          $LL.teamsLandingOnboardingFeature1(),
+          $LL.teamsLandingOnboardingFeature2(),
+          $LL.teamsLandingOnboardingFeature3(),
+        ],
+        shot: { name: 'team_onboarding', alt: $LL.teamsLandingOnboardingAlt() },
+      },
+      ...(FeatureProject
+        ? [
+            {
+              id: 'availability',
+              title: $LL.teamsLandingAvailabilityTitle(),
+              description: $LL.teamsLandingAvailabilityDescription(),
+              features: [
+                $LL.teamsLandingAvailabilityFeature1(),
+                $LL.teamsLandingAvailabilityFeature2(),
+                $LL.teamsLandingAvailabilityFeature3(),
+              ],
+              shot: { name: 'team_availability', alt: $LL.teamsLandingAvailabilityAlt() },
+            },
+          ]
+        : []),
+    ],
   );
 </script>
 
@@ -86,7 +121,7 @@
     primaryHref={$user.id ? appRoutes.teams : appRoutes.register}
     secondaryCta={$LL.teamsLandingHeroSecondary()}
     highlights={[$LL.teamsLandingHighlightFree(), $LL.teamsLandingHighlightOpen(), $LL.teamsLandingHighlightScale()]}
-    shot={{ name: 'poker_game', alt: $LL.appPreviewAlt() }}
+    shot={{ name: 'team_directory', alt: $LL.teamsLandingDirectoryAlt() }}
   />
 
   <div id="features" class="container mx-auto px-4 pt-24 pb-16 space-y-24 scroll-mt-8">

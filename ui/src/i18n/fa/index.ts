@@ -5517,50 +5517,12 @@ const fa: Translation = {
   teamsLandingNav: 'برای تیم‌ها',
   teamsLandingTitle: 'تاندردوم برای تیم‌ها و سازمان‌ها',
   teamsLandingHeroTitle: 'یک میدان برای هر تیم سازمان شما',
-  teamsLandingHeroSubtitle:
-    'مراسم‌های خود را برگزار کنید، همه را هماهنگ نگه دارید و کار را تحویل دهید؛ از یک تیم تا یک سازمان با چند بخش.',
   teamsLandingHeroPrimary: 'ساخت تیم',
   teamsLandingHeroPrimaryUser: 'رفتن به تیم‌های شما',
   teamsLandingHeroSecondary: 'تیم‌ها چه چیزی دریافت می‌کنند',
   teamsLandingHighlightFree: 'شروع رایگان',
   teamsLandingHighlightOpen: 'متن‌باز',
   teamsLandingHighlightScale: 'از یک تیم تا چندین تیم',
-  teamsLandingCeremoniesTitle: 'همه مراسم‌ها در کنار هم',
-  teamsLandingCeremoniesDescription:
-    'با همان افراد برآورد کنید، بازبینی کنید و برنامه بریزید و تاریخچه را کنار تیم نگه دارید.',
-  teamsLandingCeremoniesPoker:
-    '<strong>پوکر برنامه‌ریزی:</strong> با هم برآورد کنید، زنده یا در زمان خودتان، با پیش‌فرض‌های تیم برای هر بازی جدید',
-  teamsLandingCeremoniesRetro:
-    '<strong>بازنگری‌ها:</strong> بازخورد صادقانه را به اقدام تبدیل کنید و روندها را در طول اسپرینت‌ها دنبال کنید',
-  teamsLandingCeremoniesStoryboard:
-    '<strong>نقشه داستان:</strong> انتشارها را حول مسیر کاربر با اهداف، پرسونا و ستون‌ها برنامه‌ریزی کنید',
-  teamsLandingCeremoniesAlt: 'نتایج بازنگری با رأی‌ها و اقدام‌ها',
-  teamsLandingSyncTitle: 'هماهنگ بمانید بدون جلسه‌ای دیگر',
-  teamsLandingSyncDescription: 'تیم پراکنده را همسو نگه دارید و به حال تیم توجه کنید.',
-  teamsLandingSyncCheckins:
-    '<strong>چک‌این:</strong> استندآپ‌های ناهمزمان که مانع‌ها را نشان می‌دهند و از همکاران با تشویق قدردانی می‌کنند',
-  teamsLandingSyncHealth: '<strong>بررسی سلامت:</strong> نظرسنجی‌های ناشناس درباره حال تیم و تغییر آن در طول زمان',
-  teamsLandingSyncWiki: '<strong>ویکی:</strong> توافق‌های کاری، تصمیم‌ها و راهنماها برای هر تیم، بخش و سازمان',
-  teamsLandingSyncAlt: 'چک‌این‌های تیم با مشارکت، اهداف محقق‌شده و مانع‌ها',
-  teamsLandingDeliverTitle: 'کار را برنامه‌ریزی و تحویل دهید',
-  teamsLandingDeliverDescription: 'برنامه را به خود کار وصل کنید؛ از یک اسپرینت تا اهدافی که چند تیم را دربرمی‌گیرند.',
-  teamsLandingDeliverProjects:
-    '<strong>پروژه‌ها:</strong> بردها، بک‌لاگ‌ها و اسپرینت‌ها برای هر تیم، با گزارش‌هایی که از خود کار ساخته می‌شوند',
-  teamsLandingDeliverRoadmaps:
-    '<strong>نقشه‌راه و ابتکارها:</strong> آنچه می‌آید را نشان دهید و ابتکارها را میان تیم‌ها برنامه‌ریزی کنید',
-  teamsLandingDeliverObjectives:
-    '<strong>اهداف:</strong> برای یک تیم یا سازمان هدف تعیین کنید و دنبال کنید کار چگونه آن‌ها را پیش می‌برد',
-  teamsLandingDeliverAlt: 'خط زمانی از اپیک‌ها، انتشارها و اسپرینت‌ها به شکل نوار',
-  teamsLandingOrganizeTitle: 'کل سازمان را سامان دهید',
-  teamsLandingOrganizeDescription:
-    'تیم‌ها را در بخش‌ها گروه‌بندی کنید، آنچه همه نیاز دارند را به اشتراک بگذارید و هر فرد را در جای درست نگه دارید.',
-  teamsLandingOrganizeStructure:
-    '<strong>سازمان‌ها، بخش‌ها و تیم‌ها:</strong> افراد را در سطح مناسب دعوت کنید و بگذارید دسترسی از ساختار پیروی کند',
-  teamsLandingOrganizeDirectory:
-    '<strong>فهرست و سرویس‌ها:</strong> فهرستی از سرویس‌های تیم‌هایتان و اینکه درباره آن‌ها از چه کسی بپرسید نگه دارید',
-  teamsLandingOrganizeDefaults:
-    '<strong>پیش‌فرض‌های مشترک:</strong> قالب‌ها و مقیاس‌ها را یک بار برای همه تیم‌های سازمان تنظیم کنید',
-  teamsLandingOrganizeAlt: 'صفحه ویکی تیم با درخت صفحه‌ها و متن یک توافق کاری',
   teamsLandingPlans: 'تیم‌ها و سازمان‌ها با طرح پولی چیزهای بیشتری دریافت می‌کنند.',
   teamsLandingPricing: 'دیدن قیمت‌ها',
   teamsLandingCtaTitle: 'آماده‌اید تیم‌هایتان را کنار هم بیاورید؟',
@@ -5570,6 +5532,74 @@ const fa: Translation = {
   teamsLandingCtaSecondary: 'ورود',
   teamsLandingPromo: 'با بیش از یک تیم کار می‌کنید؟',
   teamsLandingPromoLink: 'تاندردوم برای تیم‌ها و سازمان‌ها را ببینید',
+  teamsLandingHeroSubtitle:
+    'فراتر از مراسم‌ها بروید: با اهداف، سرویس‌ها، افراد و شیوه کار مشترکتان، از یک تیم تا یک سازمان با چند بخش.',
+  teamsLandingGoalsTitle: 'اهدافی بگذارید که کل تیم دنبال کند',
+  teamsLandingGoalsDescription: 'بنویسید تیم در این فصل به چه چیزی می‌اندیشد و بدون پرسیدن ببینید چقدر نزدیک است.',
+  teamsLandingGoalsFeature1:
+    '<strong>اهداف و نتایج کلیدی:</strong> هر هدف را با اعدادی بسنجید که شروع می‌شوند، حرکت می‌کنند و به پایان می‌رسند، به‌صورت دستی یا از خود کار به‌روز می‌شوند',
+  teamsLandingGoalsFeature2:
+    '<strong>چک‌این با تاریخچه:</strong> مشخص کنید هدف در مسیر است، در خطر است یا از مسیر خارج شده، و هر به‌روزرسانی را نگه دارید',
+  teamsLandingGoalsFeature3:
+    '<strong>از تیم تا سازمان:</strong> تیم‌ها، بخش‌ها و سازمان هرکدام اهداف خود را دارند و یک هدف می‌تواند به هدفی دیگر برسد',
+  teamsLandingGoalsAlt: 'یک هدف با نتایج کلیدی و تاریخچه چک‌این‌ها',
+  teamsLandingInitiativesTitle: 'پروژه‌های بزرگ را میان تیم‌ها برنامه‌ریزی کنید',
+  teamsLandingInitiativesDescription: 'کارِ پشت یک هدف را گروه‌بندی کنید و ببینید چقدر پیش رفته و بر عهده چه کسی است.',
+  teamsLandingInitiativesFeature1:
+    '<strong>پیشرفت از خود کار:</strong> هر ابتکار اپیک‌ها و موارد کاری گروه‌بندی‌شده را می‌شمارد، پس کسی پیشرفت را دستی وارد نمی‌کند',
+  teamsLandingInitiativesFeature2:
+    '<strong>برد برنامه‌ریزی برای هر تیم:</strong> هر ابتکار را در ستون تیمی که آن را پیش می‌برد قرار دهید یا همه را روی نقشه‌راه ببینید',
+  teamsLandingInitiativesFeature3:
+    '<strong>مسئول، وضعیت و تاریخ‌ها:</strong> ابتکارها را برنامه‌ریزی‌شده، در مسیر، در خطر، خارج از مسیر یا انجام‌شده علامت بزنید و بر اساس دوره، مسئول یا وضعیت فیلتر کنید',
+  teamsLandingInitiativesAlt: 'فهرستی از ابتکارها با پیشرفت و وضعیت آن‌ها',
+  teamsLandingServicesTitle: 'بدانید چه چیزی را اداره می‌کنید و مالک آن کیست',
+  teamsLandingServicesDescription:
+    'فهرستی از سرویس‌هایتان نگه دارید تا کسی مجبور نباشد در گفتگو بپرسد چه کسی مسئول چیست.',
+  teamsLandingServicesFeature1:
+    '<strong>مالک برای هر سرویس:</strong> تیم و سطح را ثبت کنید و اینکه آزمایشی، در تولید یا منسوخ است',
+  teamsLandingServicesFeature2:
+    '<strong>پیوندها در جایی که لازم‌اند:</strong> به مخزن، داشبورد، برنامه آنکال و مستندات اشاره کنید',
+  teamsLandingServicesFeature3:
+    '<strong>وابستگی‌ها را ببینید:</strong> یادداشت کنید هر سرویس به چه چیزی وابسته است و سرویس‌ها را با نام، برچسب، تیم یا سطح پیدا کنید',
+  teamsLandingServicesAlt: 'فهرستی از سرویس‌ها با چرخه عمر، سطح و تیم مالک',
+  teamsLandingDirectoryTitle: 'سریع فرد درست را پیدا کنید',
+  teamsLandingDirectoryDescription: 'به افراد تیم‌های مختلف کمک کنید بفهمند چه کسی چه می‌داند و چه زمانی در دسترس است.',
+  teamsLandingDirectoryFeature1:
+    '<strong>جستجو با نام، نقش یا مهارت:</strong> بپرسید چه کسی درباره Go یا پرداخت می‌داند و افراد را همراه تیم‌هایشان ببینید',
+  teamsLandingDirectoryFeature2:
+    '<strong>از من بپرسید درباره:</strong> هر نفر موضوع‌هایی را که می‌توان نزد او آمد و منطقه زمانی‌اش را اضافه می‌کند',
+  teamsLandingDirectoryFeature3:
+    '<strong>شما تصمیم می‌گیرید چه چیزی نمایش داده شود:</strong> هر فرد تصمیم می‌گیرد نقش، مهارت‌ها، منطقه زمانی و خط «از من بپرسید» دیده شوند یا نه',
+  teamsLandingDirectoryAlt: 'فهرست همکاران با مهارت‌ها، موضوع‌ها و منطقه‌های زمانی',
+  teamsLandingAgreementTitle: 'توافق کنید چگونه با هم کار می‌کنید',
+  teamsLandingAgreementDescription: 'توافق کاری تیم را بنویسید و مطمئن شوید همه آخرین نسخه را خوانده‌اند.',
+  teamsLandingAgreementFeature1:
+    '<strong>نوشته‌شده توسط تیم:</strong> هر کس می‌تواند تغییری پیشنهاد دهد، دسته‌بندی‌شده در جلسه‌ها، ارتباط، کار، کیفیت و تصمیم‌ها',
+  teamsLandingAgreementFeature2:
+    '<strong>تأییدشده توسط همه:</strong> هر نسخه جدید از تیم می‌خواهد آن را تأیید کند و نشان می‌دهد چه کسی هنوز تأیید نکرده',
+  teamsLandingAgreementFeature3:
+    '<strong>بازبینی برنامه‌ریزی‌شده:</strong> هر چند ماه یک بازبینی تعیین کنید و همه نسخه‌های قبلی را نگه دارید',
+  teamsLandingAgreementAlt: 'یک توافق کاری همراه با افرادی که آن را تأیید کرده‌اند',
+  teamsLandingOnboardingTitle: 'همکاران جدید را همیشه یکسان خوشامد بگویید',
+  teamsLandingOnboardingDescription:
+    'آنچه یک نفر تازه‌وارد باید بخواند و راه‌اندازی کند را به فهرستی تبدیل کنید که خودش شروع می‌شود.',
+  teamsLandingOnboardingFeature1:
+    '<strong>قالب‌های فهرست:</strong> گام‌ها را یک بار برای یک سازمان، بخش یا تیم بنویسید، هرکدام با مهلتی پس از شروع',
+  teamsLandingOnboardingFeature2:
+    '<strong>یک همراه و نوار پیشرفت:</strong> عضو جدید، همراهش و مدیران تیم می‌بینند کدام گام‌ها انجام شده‌اند',
+  teamsLandingOnboardingFeature3:
+    '<strong>خودکار شروع می‌شود:</strong> وقتی کسی به تیمی می‌پیوندد فهرست را خودکار آغاز کنید',
+  teamsLandingOnboardingAlt: 'فهرست آشنایی در حال انجام برای یک همکار جدید',
+  teamsLandingAvailabilityTitle: 'با ظرفیتی که واقعاً دارید برنامه بریزید',
+  teamsLandingAvailabilityDescription:
+    'بگذارید روزهای کاری، زمان تمرکز، مرخصی‌ها و تعطیلات تعیین کنند یک اسپرینت چقدر جا دارد.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>روزهای کاری و تمرکز:</strong> روزهایی را که هر نفر کار می‌کند و سهمی از آن زمان را که صرف کار برنامه‌ریزی‌شده می‌شود تعیین کنید',
+  teamsLandingAvailabilityFeature2:
+    '<strong>مرخصی و تعطیلات:</strong> تاریخ‌ها را به اشتراک بگذارید اما هرگز دلیل‌ها را، و تعطیلات مرتبط را اضافه کنید',
+  teamsLandingAvailabilityFeature3:
+    '<strong>ظرفیت در هر اسپرینت:</strong> برنامه‌ریزی اسپرینت در پروژه‌ها از آن استفاده می‌کند تا نشان دهد چه چیزی جا می‌شود',
+  teamsLandingAvailabilityAlt: 'روزهای کاری و درصد تمرکز هر نفر در تیم',
 };
 
 export default fa;

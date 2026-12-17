@@ -5590,53 +5590,12 @@ const pt: Translation = {
   teamsLandingNav: 'Para equipas',
   teamsLandingTitle: 'Thunderdome para equipas e organizações',
   teamsLandingHeroTitle: 'Uma arena para cada equipa da sua organização',
-  teamsLandingHeroSubtitle:
-    'Conduza as suas cerimónias, mantenha todos sincronizados e entregue o trabalho, de uma única equipa a uma organização com departamentos.',
   teamsLandingHeroPrimary: 'Criar a sua equipa',
   teamsLandingHeroPrimaryUser: 'Ir para as suas equipas',
   teamsLandingHeroSecondary: 'O que as equipas recebem',
   teamsLandingHighlightFree: 'Grátis para começar',
   teamsLandingHighlightOpen: 'Código aberto',
   teamsLandingHighlightScale: 'De uma equipa a várias',
-  teamsLandingCeremoniesTitle: 'Todas as cerimónias, juntos',
-  teamsLandingCeremoniesDescription:
-    'Estime, reflita e planeie com as mesmas pessoas e guarde o histórico com a equipa.',
-  teamsLandingCeremoniesPoker:
-    '<strong>Planning Poker:</strong> Estimem juntos, ao vivo ou ao vosso ritmo, com predefinições da equipa para cada novo jogo',
-  teamsLandingCeremoniesRetro:
-    '<strong>Retrospetivas:</strong> Transforme comentários sinceros em ações e acompanhe as tendências entre sprints',
-  teamsLandingCeremoniesStoryboard:
-    '<strong>Mapas de histórias:</strong> Planeie versões em torno do percurso do utilizador com objetivos, personas e colunas',
-  teamsLandingCeremoniesAlt: 'Resultados de uma retrospetiva com votos e ações',
-  teamsLandingSyncTitle: 'Sincronizados sem mais uma reunião',
-  teamsLandingSyncDescription: 'Mantenha uma equipa distribuída alinhada e cuide de como ela está.',
-  teamsLandingSyncCheckins:
-    '<strong>Check-ins:</strong> Reuniões diárias assíncronas que revelam bloqueios e reconhecem os colegas com kudos',
-  teamsLandingSyncHealth:
-    '<strong>Avaliações de saúde:</strong> Sondagens anónimas sobre como está a equipa e como isso muda ao longo do tempo',
-  teamsLandingSyncWiki:
-    '<strong>Wiki:</strong> Acordos de trabalho, decisões e guias para cada equipa, departamento e organização',
-  teamsLandingSyncAlt: 'Check-ins da equipa com participação, objetivos cumpridos e bloqueios',
-  teamsLandingDeliverTitle: 'Planeie e entregue o trabalho',
-  teamsLandingDeliverDescription:
-    'Ligue o plano ao próprio trabalho, de um único sprint a objetivos que envolvem várias equipas.',
-  teamsLandingDeliverProjects:
-    '<strong>Projetos:</strong> Quadros, backlogs e sprints para cada equipa, com relatórios tirados do próprio trabalho',
-  teamsLandingDeliverRoadmaps:
-    '<strong>Roteiros e iniciativas:</strong> Mostre o que aí vem e planeie iniciativas entre as suas equipas',
-  teamsLandingDeliverObjectives:
-    '<strong>Objetivos:</strong> Defina metas para uma equipa ou para a organização e acompanhe como o trabalho as faz avançar',
-  teamsLandingDeliverAlt: 'Uma linha cronológica de epics, versões e sprints desenhados como barras',
-  teamsLandingOrganizeTitle: 'Organize toda a organização',
-  teamsLandingOrganizeDescription:
-    'Agrupe equipas em departamentos, partilhe o que todos precisam e mantenha cada pessoa no lugar certo.',
-  teamsLandingOrganizeStructure:
-    '<strong>Organizações, departamentos e equipas:</strong> Convide pessoas ao nível certo e deixe o acesso seguir a estrutura',
-  teamsLandingOrganizeDirectory:
-    '<strong>Diretório e serviços:</strong> Mantenha um catálogo dos serviços das suas equipas e a quem perguntar sobre eles',
-  teamsLandingOrganizeDefaults:
-    '<strong>Predefinições partilhadas:</strong> Defina modelos e escalas uma só vez para todas as equipas da organização',
-  teamsLandingOrganizeAlt: 'Uma página da wiki da equipa com uma árvore de páginas e o texto de um acordo de trabalho',
   teamsLandingPlans: 'As equipas e organizações recebem ainda mais com um plano pago.',
   teamsLandingPricing: 'Ver preços',
   teamsLandingCtaTitle: 'Pronto para juntar as suas equipas?',
@@ -5646,6 +5605,78 @@ const pt: Translation = {
   teamsLandingCtaSecondary: 'Iniciar sessão',
   teamsLandingPromo: 'Trabalha com mais de uma equipa?',
   teamsLandingPromoLink: 'Conheça o Thunderdome para equipas e organizações',
+  teamsLandingHeroSubtitle:
+    'Vá além das cerimónias com objetivos, serviços, pessoas e a forma como trabalham juntos, de uma única equipa a uma organização com departamentos.',
+  teamsLandingGoalsTitle: 'Defina objetivos que toda a equipa pode acompanhar',
+  teamsLandingGoalsDescription:
+    'Escreva o que a equipa pretende neste trimestre e veja o quão perto está sem perguntar.',
+  teamsLandingGoalsFeature1:
+    '<strong>Objetivos e resultados-chave:</strong> Meça cada objetivo com números que começam, avançam e chegam ao fim, atualizados à mão ou a partir do próprio trabalho',
+  teamsLandingGoalsFeature2:
+    '<strong>Check-ins com histórico:</strong> Diga se um objetivo está no caminho certo, em risco ou fora do rumo, e guarde cada atualização',
+  teamsLandingGoalsFeature3:
+    '<strong>Da equipa à organização:</strong> Equipas, departamentos e a organização têm os seus próprios objetivos, e um objetivo pode alimentar outro',
+  teamsLandingGoalsAlt: 'Um objetivo com os seus resultados-chave e o histórico de check-ins',
+  teamsLandingInitiativesTitle: 'Planeie as grandes apostas entre equipas',
+  teamsLandingInitiativesDescription:
+    'Agrupe o trabalho por trás de um objetivo e veja em que ponto está e a quem cabe.',
+  teamsLandingInitiativesFeature1:
+    '<strong>Progresso a partir do trabalho:</strong> Uma iniciativa conta os epics e itens de trabalho que agrupa, por isso ninguém escreve o progresso à mão',
+  teamsLandingInitiativesFeature2:
+    '<strong>Um quadro de planeamento por equipa:</strong> Coloque cada iniciativa na coluna da equipa que a leva, ou veja todas num roteiro',
+  teamsLandingInitiativesFeature3:
+    '<strong>Responsável, estado e datas:</strong> Marque as iniciativas como planeadas, no caminho certo, em risco, fora do rumo ou concluídas, e filtre por período, responsável ou estado',
+  teamsLandingInitiativesAlt: 'Uma lista de iniciativas com o seu progresso e estado',
+  teamsLandingServicesTitle: 'Saiba o que opera e de quem é',
+  teamsLandingServicesDescription:
+    'Mantenha um catálogo dos seus serviços, para que ninguém tenha de perguntar no chat quem trata de quê.',
+  teamsLandingServicesFeature1:
+    '<strong>Um responsável por cada serviço:</strong> Registe a equipa e o nível, e se é experimental, está em produção ou foi descontinuado',
+  teamsLandingServicesFeature2:
+    '<strong>Ligações onde são precisas:</strong> Aponte para o repositório, o painel, a escala de prevenção e a documentação',
+  teamsLandingServicesFeature3:
+    '<strong>Veja as dependências:</strong> Anote de que depende cada serviço e encontre-os por nome, etiqueta, equipa ou nível',
+  teamsLandingServicesAlt: 'Um catálogo de serviços com ciclo de vida, nível e equipa responsável',
+  teamsLandingDirectoryTitle: 'Encontre depressa a pessoa certa',
+  teamsLandingDirectoryDescription:
+    'Ajude as pessoas de várias equipas a saber quem conhece um assunto e quando está disponível.',
+  teamsLandingDirectoryFeature1:
+    '<strong>Pesquise por nome, função ou competência:</strong> Pergunte quem sabe de Go ou de pagamentos e veja as pessoas com as suas equipas',
+  teamsLandingDirectoryFeature2:
+    '<strong>Pergunte-me sobre:</strong> Cada pessoa acrescenta os temas com que a podem procurar e o seu fuso horário',
+  teamsLandingDirectoryFeature3:
+    '<strong>Você escolhe o que mostrar:</strong> Cada pessoa decide se a função, as competências, o fuso horário e a linha «pergunte-me sobre» ficam visíveis',
+  teamsLandingDirectoryAlt: 'Um diretório de colegas com as suas competências, temas e fusos horários',
+  teamsLandingAgreementTitle: 'Combinem como trabalham juntos',
+  teamsLandingAgreementDescription:
+    'Escreva o acordo de trabalho da equipa e garanta que todos leram a versão mais recente.',
+  teamsLandingAgreementFeature1:
+    '<strong>Escrito pela equipa:</strong> Qualquer pessoa pode propor uma alteração, organizada em reuniões, comunicação, trabalho, qualidade e decisões',
+  teamsLandingAgreementFeature2:
+    '<strong>Reconhecido por todos:</strong> Cada nova versão pede à equipa que a reconheça e mostra quem ainda não o fez',
+  teamsLandingAgreementFeature3:
+    '<strong>Revisto com regularidade:</strong> Defina uma revisão de poucos em poucos meses e guarde todas as versões anteriores',
+  teamsLandingAgreementAlt: 'Um acordo de trabalho com as pessoas que o reconheceram',
+  teamsLandingOnboardingTitle: 'Receba os novos colegas sempre da mesma forma',
+  teamsLandingOnboardingDescription:
+    'Transforme o que uma pessoa nova precisa de ler e configurar numa lista que começa sozinha.',
+  teamsLandingOnboardingFeature1:
+    '<strong>Modelos de lista:</strong> Escreva os passos uma vez para uma organização, departamento ou equipa, cada um com um prazo após o início',
+  teamsLandingOnboardingFeature2:
+    '<strong>Um padrinho e uma barra de progresso:</strong> O novo membro, o seu padrinho e os administradores da equipa veem que passos estão feitos',
+  teamsLandingOnboardingFeature3:
+    '<strong>Começa sozinha:</strong> Inicie uma lista automaticamente quando alguém entra numa equipa',
+  teamsLandingOnboardingAlt: 'Uma lista de integração em curso para um novo colega',
+  teamsLandingAvailabilityTitle: 'Planeie com a capacidade que realmente tem',
+  teamsLandingAvailabilityDescription:
+    'Deixe os dias de trabalho, o tempo de foco, as ausências e os feriados definir o que cabe num sprint.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>Dias de trabalho e foco:</strong> Defina os dias de cada pessoa e a parte desse tempo que vai para o trabalho planeado',
+  teamsLandingAvailabilityFeature2:
+    '<strong>Ausências e feriados:</strong> Partilhe as datas mas nunca os motivos, e acrescente os feriados aplicáveis',
+  teamsLandingAvailabilityFeature3:
+    '<strong>Capacidade em cada sprint:</strong> O planeamento de sprints em Projetos usa-a para mostrar o que cabe',
+  teamsLandingAvailabilityAlt: 'Dias de trabalho e percentagem de foco de cada pessoa da equipa',
 };
 
 export default pt;

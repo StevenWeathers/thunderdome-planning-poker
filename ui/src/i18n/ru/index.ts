@@ -5569,53 +5569,12 @@ const ru: Translation = {
   teamsLandingNav: 'Для команд',
   teamsLandingTitle: 'Thunderdome для команд и организаций',
   teamsLandingHeroTitle: 'Одна арена для каждой команды вашей организации',
-  teamsLandingHeroSubtitle:
-    'Проводите церемонии, держите всех в одном ритме и доводите работу до результата: от одной команды до организации с отделами.',
   teamsLandingHeroPrimary: 'Создать команду',
   teamsLandingHeroPrimaryUser: 'К вашим командам',
   teamsLandingHeroSecondary: 'Что получают команды',
   teamsLandingHighlightFree: 'Бесплатно для начала',
   teamsLandingHighlightOpen: 'Открытый код',
   teamsLandingHighlightScale: 'От одной команды ко многим',
-  teamsLandingCeremoniesTitle: 'Все церемонии вместе',
-  teamsLandingCeremoniesDescription:
-    'Оценивайте, анализируйте и планируйте с теми же людьми и храните историю вместе с командой.',
-  teamsLandingCeremoniesPoker:
-    '<strong>Poker Planning:</strong> Оценивайте вместе, вживую или в удобное время, с настройками команды по умолчанию для каждой новой игры',
-  teamsLandingCeremoniesRetro:
-    '<strong>Ретроспективы:</strong> Превращайте честную обратную связь в задачи и следите за тенденциями от спринта к спринту',
-  teamsLandingCeremoniesStoryboard:
-    '<strong>Карты историй:</strong> Планируйте релизы вокруг пути пользователя с целями, персонажами и столбцами',
-  teamsLandingCeremoniesAlt: 'Итоги ретроспективы с голосами и задачами',
-  teamsLandingSyncTitle: 'Синхронно без лишних встреч',
-  teamsLandingSyncDescription: 'Держите распределённую команду в согласии и следите за её самочувствием.',
-  teamsLandingSyncCheckins:
-    '<strong>Чек-ины:</strong> Асинхронные стендапы, которые выявляют блокеры и отмечают коллег благодарностями',
-  teamsLandingSyncHealth:
-    '<strong>Проверки состояния:</strong> Анонимные опросы о самочувствии команды и о том, как оно меняется со временем',
-  teamsLandingSyncWiki:
-    '<strong>Вики:</strong> Рабочие соглашения, решения и инструкции для каждой команды, отдела и организации',
-  teamsLandingSyncAlt: 'Чек-ины команды с участием, достигнутыми целями и блокерами',
-  teamsLandingDeliverTitle: 'Планируйте и доставляйте работу',
-  teamsLandingDeliverDescription:
-    'Свяжите план с самой работой: от одного спринта до целей, охватывающих несколько команд.',
-  teamsLandingDeliverProjects:
-    '<strong>Проекты:</strong> Доски, бэклоги и спринты для каждой команды, с отчётами по самой работе',
-  teamsLandingDeliverRoadmaps:
-    '<strong>Дорожные карты и инициативы:</strong> Показывайте, что впереди, и планируйте инициативы между командами',
-  teamsLandingDeliverObjectives:
-    '<strong>Цели:</strong> Ставьте цели для команды или организации и следите, как работа их продвигает',
-  teamsLandingDeliverAlt: 'Шкала времени с эпиками, релизами и спринтами в виде полос',
-  teamsLandingOrganizeTitle: 'Упорядочьте всю организацию',
-  teamsLandingOrganizeDescription:
-    'Объединяйте команды в отделы, делитесь тем, что нужно всем, и держите людей на своих местах.',
-  teamsLandingOrganizeStructure:
-    '<strong>Организации, отделы и команды:</strong> Приглашайте людей на нужном уровне, а доступ пусть следует структуре',
-  teamsLandingOrganizeDirectory:
-    '<strong>Справочник и сервисы:</strong> Ведите каталог сервисов ваших команд и контактов, к кому с ними обращаться',
-  teamsLandingOrganizeDefaults:
-    '<strong>Общие настройки:</strong> Задайте шаблоны и шкалы один раз для всех команд организации',
-  teamsLandingOrganizeAlt: 'Страница вики команды с деревом страниц и текстом рабочего соглашения',
   teamsLandingPlans: 'С платным тарифом команды и организации получают ещё больше.',
   teamsLandingPricing: 'Посмотреть цены',
   teamsLandingCtaTitle: 'Готовы объединить свои команды?',
@@ -5625,6 +5584,77 @@ const ru: Translation = {
   teamsLandingCtaSecondary: 'Войти',
   teamsLandingPromo: 'Работаете с несколькими командами?',
   teamsLandingPromoLink: 'Узнайте о Thunderdome для команд и организаций',
+  teamsLandingHeroSubtitle:
+    'Выходите за рамки церемоний: цели, сервисы, люди и то, как вы работаете вместе, от одной команды до организации с отделами.',
+  teamsLandingGoalsTitle: 'Ставьте цели, за которыми следит вся команда',
+  teamsLandingGoalsDescription:
+    'Запишите, к чему команда стремится в этом квартале, и смотрите, как близко она, не задавая вопросов.',
+  teamsLandingGoalsFeature1:
+    '<strong>Цели и ключевые результаты:</strong> Измеряйте каждую цель числами, которые стартуют, меняются и достигают цели, обновляя их вручную или из самой работы',
+  teamsLandingGoalsFeature2:
+    '<strong>Чек-ины с историей:</strong> Отмечайте, идёт ли цель по плану, под угрозой или сорвана, и храните каждое обновление',
+  teamsLandingGoalsFeature3:
+    '<strong>От команды до организации:</strong> У команд, отделов и организации свои цели, а одна цель может входить в другую',
+  teamsLandingGoalsAlt: 'Цель с ключевыми результатами и историей чек-инов',
+  teamsLandingInitiativesTitle: 'Планируйте крупные ставки между командами',
+  teamsLandingInitiativesDescription:
+    'Объединяйте работу, стоящую за целью, и смотрите, как далеко она продвинулась и на кого ложится.',
+  teamsLandingInitiativesFeature1:
+    '<strong>Прогресс из самой работы:</strong> Инициатива считает объединённые эпики и рабочие элементы, поэтому прогресс никто не вводит вручную',
+  teamsLandingInitiativesFeature2:
+    '<strong>Доска планирования по командам:</strong> Помещайте каждую инициативу в столбец команды, которая её ведёт, или смотрите все на дорожной карте',
+  teamsLandingInitiativesFeature3:
+    '<strong>Ответственный, статус и сроки:</strong> Отмечайте инициативы как запланированные, по плану, под угрозой, сорванные или завершённые и фильтруйте по периоду, ответственному или статусу',
+  teamsLandingInitiativesAlt: 'Список инициатив с прогрессом и статусом',
+  teamsLandingServicesTitle: 'Знайте, чем вы управляете и кто за это отвечает',
+  teamsLandingServicesDescription:
+    'Ведите каталог сервисов, чтобы никому не приходилось спрашивать в чате, кто чем занимается.',
+  teamsLandingServicesFeature1:
+    '<strong>Владелец у каждого сервиса:</strong> Укажите команду и уровень, а также экспериментальный сервис, рабочий или устаревший',
+  teamsLandingServicesFeature2:
+    '<strong>Ссылки там, где они нужны:</strong> Укажите репозиторий, дашборд, график дежурств и документацию',
+  teamsLandingServicesFeature3:
+    '<strong>Видимые зависимости:</strong> Отмечайте, от чего зависит каждый сервис, и находите сервисы по названию, метке, команде или уровню',
+  teamsLandingServicesAlt: 'Каталог сервисов с жизненным циклом, уровнем и командой-владельцем',
+  teamsLandingDirectoryTitle: 'Быстро находите нужного человека',
+  teamsLandingDirectoryDescription: 'Помогайте людям из разных команд узнать, кто что знает и когда он на связи.',
+  teamsLandingDirectoryFeature1:
+    '<strong>Поиск по имени, роли или навыку:</strong> Спросите, кто знает Go или платежи, и увидите людей вместе с их командами',
+  teamsLandingDirectoryFeature2:
+    '<strong>Спросите меня о:</strong> Каждый указывает темы, с которыми к нему можно обратиться, и свой часовой пояс',
+  teamsLandingDirectoryFeature3:
+    '<strong>Вы решаете, что показывать:</strong> Каждый сам выбирает, видны ли его роль, навыки, часовой пояс и строка «спросите меня о»',
+  teamsLandingDirectoryAlt: 'Справочник коллег с навыками, темами и часовыми поясами',
+  teamsLandingAgreementTitle: 'Договоритесь, как вы работаете вместе',
+  teamsLandingAgreementDescription:
+    'Запишите рабочее соглашение команды и убедитесь, что все прочитали последнюю версию.',
+  teamsLandingAgreementFeature1:
+    '<strong>Пишет команда:</strong> Любой может предложить изменение; пункты разложены по встречам, общению, работе, качеству и решениям',
+  teamsLandingAgreementFeature2:
+    '<strong>Подтверждено всеми:</strong> Каждая новая версия просит команду подтвердить её и показывает, кто ещё не сделал этого',
+  teamsLandingAgreementFeature3:
+    '<strong>Пересмотр по расписанию:</strong> Назначьте пересмотр раз в несколько месяцев и храните все прежние версии',
+  teamsLandingAgreementAlt: 'Рабочее соглашение с теми, кто его подтвердил',
+  teamsLandingOnboardingTitle: 'Встречайте новых коллег всегда одинаково',
+  teamsLandingOnboardingDescription:
+    'Превратите то, что новому человеку нужно прочитать и настроить, в чек-лист, который запускается сам.',
+  teamsLandingOnboardingFeature1:
+    '<strong>Шаблоны чек-листов:</strong> Напишите шаги один раз для организации, отдела или команды, у каждого срок после начала',
+  teamsLandingOnboardingFeature2:
+    '<strong>Наставник и индикатор прогресса:</strong> Новый участник, его наставник и администраторы команды видят, какие шаги выполнены',
+  teamsLandingOnboardingFeature3:
+    '<strong>Запускается сам:</strong> Начинайте чек-лист автоматически, когда кто-то вступает в команду',
+  teamsLandingOnboardingAlt: 'Чек-лист адаптации нового коллеги в процессе',
+  teamsLandingAvailabilityTitle: 'Планируйте с той мощностью, которая у вас есть',
+  teamsLandingAvailabilityDescription:
+    'Пусть рабочие дни, время на фокус, отсутствия и праздники определяют, сколько вместится в спринт.',
+  teamsLandingAvailabilityFeature1:
+    '<strong>Рабочие дни и фокус:</strong> Задайте рабочие дни каждого и долю этого времени, идущую на плановую работу',
+  teamsLandingAvailabilityFeature2:
+    '<strong>Отсутствия и праздники:</strong> Делитесь датами, но не причинами, и добавляйте действующие праздники',
+  teamsLandingAvailabilityFeature3:
+    '<strong>Мощность в каждом спринте:</strong> Планирование спринтов в Проектах использует её, чтобы показать, что вместится',
+  teamsLandingAvailabilityAlt: 'Рабочие дни и процент фокуса каждого человека в команде',
 };
 
 export default ru;

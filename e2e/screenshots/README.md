@@ -56,6 +56,13 @@ The `retro trends` scene needs a history, so it inserts seven finished retros fo
 database, two weeks apart, with feedback, tags, ROTI scores and action items. It runs after `retrospectives`, whose
 retro is the latest point on the charts. Run `retrospectives` and `retro trends` together when retaking either.
 
+## Teams and organizations pictures
+
+[teams.capture.ts](teams.capture.ts) takes the pictures of the teams landing page (`team_objectives`,
+`team_initiatives`, `team_services`, `team_directory`, `team_agreement`, `team_onboarding` and `team_availability`). It
+seeds its own demo team, so it runs on its own, and `-g` retakes one scene. These features need a subscription where
+the instance asks for one, so run it against the instance described above, with subscriptions off.
+
 ## Share preview
 
 `og_main_preview_<date>.png` is the picture link previews show for the home page, exactly 1200 by 630 and with no theme
