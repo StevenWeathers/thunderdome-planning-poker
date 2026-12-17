@@ -18,6 +18,7 @@ dist/
 /release/
 swaggerdocs/
 ui/coverage
+ui/.vitest-reports
 # how static assets get bundled
 *-packr.go
 packrd/

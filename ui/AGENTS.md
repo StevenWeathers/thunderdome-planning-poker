@@ -18,6 +18,7 @@ npm run autobuild              # rebuild dist/ on change
 npm run format                 # oxfmt write
 npm run prettier               # oxfmt check (run by CI)
 npm test                       # all tests with coverage
+npm run test:fast              # all tests in parallel shards, no coverage
 npx vitest run src/components/team/UpdateUser.test.ts
 npx vitest run src/components/team/UpdateUser.test.ts -t "modal dialog"
 npm run locales                # regenerate i18n types

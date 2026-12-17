@@ -4,6 +4,8 @@ import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 
 export default defineConfig({
+  // set by scripts/test-parallel.mjs, one per shard
+  cacheDir: process.env.VITE_CACHE_DIR || undefined,
   plugins: [
     svelte({
       hot: !process.env.VITEST,

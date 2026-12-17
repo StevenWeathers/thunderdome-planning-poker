@@ -36,6 +36,15 @@ Then you can run tests
 task test-ui
 ```
 
+`npm test` in `ui/` runs the whole suite with coverage. Browser mode runs test files one at a time, so for a quicker
+full run use `test:fast`, which splits the suite into parallel shards without coverage. It defaults to one shard per
+4 CPUs, between 2 and 8.
+
+```bash
+npm run test:fast
+npm run test:fast -- --shards=4
+```
+
 ### Conventions for Frontend Unit Tests
 
 - Refer to [vitest-browser-svelte documentation](https://github.com/sanderdl/vitest-browser-svelte) for Svelte component testing patterns
