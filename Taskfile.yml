@@ -154,7 +154,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   # dev-go-full with organization SSO on: a server key that isn't the public default, and the loopback address allowed
   # as an identity provider's, for the Dex of docker-compose.sso.yml (see docs/DEVELOPING.md)
@@ -166,7 +166,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - CONFIG_AES_HASHKEY="local-dev-sso-aes-key-not-for-real-use" AUTH_ORG_SSO_ALLOWED_PRIVATE_NETWORKS="127.0.0.1/32" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - CONFIG_AES_HASHKEY="local-dev-sso-aes-key-not-for-real-use" AUTH_ORG_SSO_ALLOWED_PRIVATE_NETWORKS="127.0.0.1/32" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
 # dev-secure-go-s3 with everything on: email sent to the compose mail catcher (read it at http://localhost:8025)
   # and work item notification emails
@@ -178,7 +178,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - CONFIG_SUBSCRIPTIONS_ENABLED="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - CONFIG_SUBSCRIPTIONS_ENABLED="true" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   # the dev tasks with the websocket bus on a NATS server, started from docker-compose.nats.yml with the rest
   nats-up:
@@ -194,7 +194,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - WS_BUS_DRIVER="nats" WS_BUS_NATS_URLS="nats://localhost:4222" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - WS_BUS_DRIVER="nats" WS_BUS_NATS_URLS="nats://localhost:4222" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   # dev-go-full with the websocket bus on PostgreSQL LISTEN/NOTIFY, which needs nothing beyond the database
   dev-go-full-postgres:
@@ -205,7 +205,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - WS_BUS_DRIVER="postgres" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - WS_BUS_DRIVER="postgres" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   # the dev tasks with the websocket bus on a Redis server, started from docker-compose.redis.yml with the rest
   redis-up:
@@ -221,7 +221,7 @@ tasks:
       # fails when Caddy is still running from an earlier run, which can be reused
       - cmd: caddy start --config build/dev.caddyfile
         ignore_error: true
-      - WS_BUS_DRIVER="redis" WS_BUS_REDIS_URL="redis://localhost:6379/0" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" CONFIG_ITEM_EMAIL_NOTIFICATIONS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
+      - WS_BUS_DRIVER="redis" WS_BUS_REDIS_URL="redis://localhost:6379/0" FEATURE_USER_AVATAR_UPLOADS="true" FEATURE_PROJECT_ATTACHMENTS="true" SMTP_ENABLED="true" SMTP_HOST="localhost" SMTP_PORT="1025" SMTP_SECURE="false" DB_HOST="localhost" APP_DOMAIN="thunderdome.localhost" STORAGE_BACKEND="s3" STORAGE_S3_ENDPOINT="http://localhost:9000" STORAGE_S3_BUCKET="thunderdome" STORAGE_S3_ACCESS_KEY="thunderdome" STORAGE_S3_SECRET_KEY="thunderdome-dev-secret" STORAGE_S3_PATH_STYLE="true" ./{{.BINARY}} serve --live
 
   # moves the images of the dev database to the bucket of docker-compose.s3.yml, pass flags after --
   # such as: task migrate-images-s3 -- --dry-run

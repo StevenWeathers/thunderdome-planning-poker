@@ -82,7 +82,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("config.invite_resend_max_attempts", 5)
 	viper.SetDefault("config.invite_resend_retry_minutes", 15)
 	viper.SetDefault("config.invite_resend_batch_size", 10)
-	viper.SetDefault("config.item_email_notifications", false)
+	viper.SetDefault("config.item_email_notifications", true)
 	viper.SetDefault("config.feedback_post_limit", 5)
 	viper.SetDefault("config.feedback_vote_limit", 30)
 	viper.SetDefault("config.feedback_honeypot", true)
