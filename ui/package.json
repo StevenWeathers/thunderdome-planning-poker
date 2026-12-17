@@ -24,6 +24,7 @@
     "prettier:fix": "oxfmt --write \"**/*.{ts,json,css,html,svelte}\"",
     "format": "npm run prettier:fix",
     "test": "vitest run --coverage",
+    "test:fast": "node scripts/test-parallel.mjs",
     "test:watch": "vitest watch --coverage",
     "locales": "npx typesafe-i18n --no-watch",
     "locales:watch": "typesafe-i18n"

@@ -63,6 +63,7 @@ TEST_DB_HOST=localhost go test ./internal/db   # database tests, skipped without
 
 # UI tests (Chromium via Playwright)
 npm test --prefix ui               # full suite with coverage
+npm run test:fast --prefix ui      # full suite in parallel shards, no coverage
 cd ui && npx vitest run src/components/team/UpdateUser.test.ts
 cd ui && npx vitest run src/components/team/UpdateUser.test.ts -t "modal dialog"
 
