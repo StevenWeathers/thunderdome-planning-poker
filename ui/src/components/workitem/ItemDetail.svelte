@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createTypingTracker } from './typingTracker';
   import { featureEnabled, provideProjectFeatures } from '../project/projectFeatures';
   import type { ProjectFeature } from '../../types/project';
   import { onMount, tick, untrack } from 'svelte';
@@ -321,20 +322,13 @@
   const archived = $derived(Boolean(item?.archivedAt));
   const locked = $derived(archived || viewOnly);
 
-  const dirty = { title: false, description: false, comments: false };
   // counts the changes other people made, which the comments read again
   let remote = $state(0);
-  // other people changed the item while there was typing, which a fresh copy would replace
-  let stale = false;
-  function setDirty(part: keyof typeof dirty, value: boolean) {
-    dirty[part] = value;
-    const typing = Object.values(dirty).some(Boolean);
-    onDirty(typing);
-    if (!typing && stale) {
-      stale = false;
-      getItem();
-    }
-  }
+  const typing = createTypingTracker(['title', 'description', 'comments'] as const, ['title', 'description'], {
+    onTyping: typed => onDirty(typed),
+    refresh: () => getItem(),
+  });
+  const setDirty = (part: 'title' | 'description' | 'comments', value: boolean) => typing.set(part, value);
 
   // the page behind a dialog may have no live connection to its project, which polling stands in for
   const pollMs = 15000;
@@ -358,11 +352,7 @@
     if (!item) {
       return;
     }
-    if (dirty.title || dirty.description) {
-      stale = true;
-    } else {
-      getItem();
-    }
+    typing.remoteChanged();
   }
 
   function failure() {
