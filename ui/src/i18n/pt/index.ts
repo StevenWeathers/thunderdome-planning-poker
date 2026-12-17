@@ -3397,6 +3397,7 @@ const pt: Translation = {
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Controle de tempo',
   projectFeaturesSprintsHint: 'Os sprints são planejados a partir do backlog, por isso precisam dele.',
+  projectFeaturesReportsHint: 'Rastreabilidade e Incidentes fazem parte dos relatórios, por isso precisam deles.',
   projectFeaturesSaved: 'Recursos salvos.',
   projectFeaturesSaveError: 'Não foi possível salvar os recursos.',
   projectFeatureOff: 'Este recurso está desativado neste projeto.',

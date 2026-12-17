@@ -3364,6 +3364,7 @@ const fa: Translation = {
   projectFeatureSprints: 'اسپرینت‌ها',
   projectFeatureTimeTracking: 'ثبت زمان',
   projectFeaturesSprintsHint: 'اسپرینت‌ها از بک‌لاگ برنامه‌ریزی می‌شوند و به آن نیاز دارند.',
+  projectFeaturesReportsHint: 'ردیابی و رخدادها بخشی از گزارش‌ها هستند و به آن نیاز دارند.',
   projectFeaturesSaved: 'قابلیت‌ها ذخیره شدند.',
   projectFeaturesSaveError: 'ذخیره قابلیت‌ها ممکن نشد.',
   projectFeatureOff: 'این قابلیت برای این پروژه خاموش است.',

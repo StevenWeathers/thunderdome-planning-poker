@@ -2232,13 +2232,20 @@ than 200 posts wait for approval at a time. The limits can be changed, see [Conf
 ### Turn off features a Project doesn't use
 
 Under **Features** in the project's **Settings**, project admins can turn off the Board, Backlog, Sprints, Releases,
-Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros, Storyboards and Wiki. Everything is on to begin with.
+Timeline, Roadmaps, Reports, Time tracking, Poker Planning, Retros, Storyboards, Wiki, Traceability, Incidents, Services,
+Feedback and Dependencies. Everything is on to begin with.
 
 - A feature that is off loses its sidebar link and pages, and its fields elsewhere. For example, without Releases work
   items have no release field, and without Time tracking there is no logging work or original estimate.
 - Nothing is deleted. Everything comes back when the feature is turned on again.
 - Without Sprints the backlog lists all unfinished work, including what was left in a sprint.
 - Sprints are planned from the Backlog page, so turning off the Backlog turns off Sprints too.
+- Traceability and Incidents are pages of the Reports, so turning off Reports turns them off too. Turn them back on from
+  there, or leave Reports on and turn off just one of them.
+- Without Incidents, incident work items show no response section. Without Dependencies, work items don't link to the
+  dependency graph. Without Feedback, the project has no feedback page and work items no feedback section. Services,
+  Traceability and Dependencies each stand alone, and the links between work items stay as they are.
+- A project template, and so a project made from one, keeps its list of features that are off, as it does for the others.
 - This only tidies up the app: the [API](#api-access) for a feature that is off keeps working.
 
 ### Archive a Project

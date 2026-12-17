@@ -3381,6 +3381,7 @@ const en: BaseTranslation = {
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Time tracking',
   projectFeaturesSprintsHint: 'Sprints are planned from the backlog, so need it on.',
+  projectFeaturesReportsHint: 'Traceability and Incidents are part of the reports, so need them on.',
   projectFeaturesSaved: 'Features saved.',
   projectFeaturesSaveError: "The features couldn't be saved.",
   projectFeatureOff: 'This feature is turned off for this project.',

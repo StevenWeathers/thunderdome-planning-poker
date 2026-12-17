@@ -56383,7 +56383,9 @@ paths:
       - application/json
       description: |-
         sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
-        roadmaps, reports, timeTracking, poker, retros and storyboards. Turning off backlog turns off sprints.
+        roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback
+        and dependencies. Turning off backlog turns off sprints, and turning off reports turns off
+        traceability and incidents.
         This only hides them from the app, their data is kept and their endpoints keep working. The current
         list is in meta.disabledFeatures of the project. Project admins only.
       parameters:

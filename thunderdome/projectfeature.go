@@ -19,12 +19,27 @@ const (
 	ProjectFeatureRetros       = "retros"
 	ProjectFeatureStoryboards  = "storyboards"
 	ProjectFeatureWiki         = "wiki"
+	ProjectFeatureTraceability = "traceability"
+	ProjectFeatureIncidents    = "incidents"
+	ProjectFeatureServices     = "services"
+	ProjectFeatureFeedback     = "feedback"
+	ProjectFeatureDependencies = "dependencies"
 )
 
 var projectFeatures = []string{
 	ProjectFeatureBoard, ProjectFeatureBacklog, ProjectFeatureSprints, ProjectFeatureReleases, ProjectFeatureTimeline,
 	ProjectFeatureRoadmaps, ProjectFeatureReports, ProjectFeatureTimeTracking, ProjectFeaturePoker,
 	ProjectFeatureRetros, ProjectFeatureStoryboards, ProjectFeatureWiki,
+	ProjectFeatureTraceability, ProjectFeatureIncidents, ProjectFeatureServices, ProjectFeatureFeedback,
+	ProjectFeatureDependencies,
+}
+
+// projectFeatureParents are the features that can't be on without another: sprints are planned from the backlog, and
+// traceability and incidents were pages of the reports before they could be turned off on their own
+var projectFeatureParents = map[string]string{
+	ProjectFeatureSprints:      ProjectFeatureBacklog,
+	ProjectFeatureTraceability: ProjectFeatureReports,
+	ProjectFeatureIncidents:    ProjectFeatureReports,
 }
 
 var ErrProjectFeatureInvalid = errors.New("PROJECT_FEATURE_INVALID")
@@ -34,8 +49,8 @@ type ProjectFeatures struct {
 	Disabled []string `json:"disabled"`
 }
 
-// Normalize checks the features and puts them in a settled order. Sprints are planned from the backlog, so turning
-// the backlog off turns them off too.
+// Normalize checks the features and puts them in a settled order. Turning a feature off turns off those that need it,
+// such as sprints without the backlog.
 func (f *ProjectFeatures) Normalize() error {
 	if f.Disabled == nil {
 		return ErrProjectFeatureInvalid
@@ -47,7 +62,7 @@ func (f *ProjectFeatures) Normalize() error {
 	}
 	off := func(feature string) bool {
 		return slices.Contains(f.Disabled, feature) ||
-			(feature == ProjectFeatureSprints && slices.Contains(f.Disabled, ProjectFeatureBacklog))
+			slices.Contains(f.Disabled, projectFeatureParents[feature])
 	}
 
 	disabled := make([]string, 0, len(f.Disabled)+1)

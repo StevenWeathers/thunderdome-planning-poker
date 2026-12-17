@@ -3427,6 +3427,8 @@ const fr: Translation = {
   projectFeatureSprints: 'Sprints',
   projectFeatureTimeTracking: 'Suivi du temps',
   projectFeaturesSprintsHint: 'Les sprints se planifient depuis le backlog, il doit donc être activé.',
+  projectFeaturesReportsHint:
+    'La traçabilité et les incidents font partie des rapports, ils doivent donc être activés.',
   projectFeaturesSaved: 'Fonctionnalités enregistrées.',
   projectFeaturesSaveError: "Impossible d'enregistrer les fonctionnalités.",
   projectFeatureOff: 'Cette fonctionnalité est désactivée pour ce projet.',

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { offeredFeatures } from './projectFeatures';
+  import { featureParents, offeredFeatures } from './projectFeatures';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ProjectFeature } from '../../types/project';
@@ -25,10 +25,19 @@
     retros: () => $LL.retros(),
     storyboards: () => $LL.storyboards(),
     wiki: () => $LL.wiki(),
+    traceability: () => $LL.traceability(),
+    incidents: () => $LL.incidents(),
+    services: () => $LL.services(),
+    feedback: () => $LL.feedback(),
+    dependencies: () => $LL.dependencies(),
   };
 
-  // sprints are planned from the backlog, so can't be without it
-  const needsBacklog = (feature: ProjectFeature) => feature === 'sprints' && off.includes('backlog');
+  // some can't be on without another, such as sprints without the backlog
+  const needsParent = (feature: ProjectFeature) => {
+    const parent = featureParents[feature];
+
+    return !!parent && off.includes(parent);
+  };
 
   function toggle(feature: ProjectFeature, on: boolean) {
     off = on ? off.filter(other => other !== feature) : [...off, feature];
@@ -43,8 +52,8 @@
           type="checkbox"
           class="h-4 w-4"
           id={`${idPrefix}-${feature}`}
-          checked={!off.includes(feature) && !needsBacklog(feature)}
-          disabled={needsBacklog(feature)}
+          checked={!off.includes(feature) && !needsParent(feature)}
+          disabled={needsParent(feature)}
           onchange={event => toggle(feature, event.currentTarget.checked)}
         />
         {labels[feature]()}
@@ -54,4 +63,7 @@
 </ul>
 {#if off.includes('backlog')}
   <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesSprintsHint()}</p>
+{/if}
+{#if off.includes('reports')}
+  <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectFeaturesReportsHint()}</p>
 {/if}

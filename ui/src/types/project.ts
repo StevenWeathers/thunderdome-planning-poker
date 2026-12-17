@@ -33,7 +33,12 @@ export type ProjectFeature =
   | 'poker'
   | 'retros'
   | 'storyboards'
-  | 'wiki';
+  | 'wiki'
+  | 'traceability'
+  | 'incidents'
+  | 'services'
+  | 'feedback'
+  | 'dependencies';
 
 export type ProjectMeta = {
   disabledFeatures?: ProjectFeature[];

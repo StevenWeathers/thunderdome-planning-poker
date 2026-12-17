@@ -686,7 +686,7 @@
           {notifications}
         />
 
-        {#if lookups.types.find(entry => entry.id === item.typeId)?.isIncident}
+        {#if featureOn('incidents') && lookups.types.find(entry => entry.id === item.typeId)?.isIncident}
           <ItemIncident
             {xfetch}
             {notifications}
@@ -778,7 +778,7 @@
 
         <ItemInitiatives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
-        {#if AppConfig.FeatureFeedbackPortal}
+        {#if AppConfig.FeatureFeedbackPortal && featureOn('feedback')}
           <ItemFeedback {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
         {/if}
 

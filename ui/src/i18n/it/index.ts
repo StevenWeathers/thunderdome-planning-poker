@@ -3412,6 +3412,7 @@ const it: Translation = {
   projectFeatureSprints: 'Sprint',
   projectFeatureTimeTracking: 'Registrazione del tempo',
   projectFeaturesSprintsHint: 'Gli sprint si pianificano dal backlog, quindi deve essere attivo.',
+  projectFeaturesReportsHint: 'Tracciabilità e Incidenti fanno parte dei report, quindi devono essere attivi.',
   projectFeaturesSaved: 'Funzionalità salvate.',
   projectFeaturesSaveError: 'Impossibile salvare le funzionalità.',
   projectFeatureOff: 'Questa funzionalità è disattivata per questo progetto.',
