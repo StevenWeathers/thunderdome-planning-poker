@@ -462,6 +462,35 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 	router.Handle("GET "+prefix+"/api/teams/{teamId}/user-titles", a.userOnly(a.teamUserOnly(a.handleGetUserTitles())))
 
+	// organization roles
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationRoles()))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/roles", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleCreate()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/order", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleReorder()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleUpdate()))))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/roles/{roleId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationRoleDelete()))))
+
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/user-roles", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationUserRoles()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/roles", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationUserRolesSet()))))
+
+	// reporting lines
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/structure", a.userOnly(a.orgUserOnly(a.handleGetOrganizationStructure())))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/structure", a.userOnly(a.orgAdminOnly(a.handleSetOrganizationStructure())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/structure-log", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationStructureLog()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/reporting-links", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationReporting()))))
+	router.Handle("POST "+prefix+"/api/organizations/{orgId}/reporting-links", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingAdd()))))
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}/primary", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingPrimary()))))
+	router.Handle("DELETE "+prefix+"/api/organizations/{orgId}/reporting-links/{linkId}", a.userOnly(a.orgAdminOnly(a.orgStructureEnabled(a.handleOrganizationReportingEnd()))))
+
+	// org chart
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree/path", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/tree", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/tree/path", a.userOnly(a.departmentUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/tree/path", a.userOnly(a.teamUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))
+
 	// people directory
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))

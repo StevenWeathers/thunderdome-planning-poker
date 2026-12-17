@@ -73,6 +73,14 @@ WITH scope AS (
 		NULLIF($1::text, '')::uuid AS organization_id,
 		NULLIF($2::text, '')::uuid AS department_id,
 		NULLIF($3::text, '')::uuid AS team_id
+), scope_organization AS (
+	SELECT CASE WHEN s.team_id IS NULL THEN s.organization_id ELSE (
+		SELECT COALESCE(t.organization_id, od.organization_id)
+		FROM thunderdome.team t
+		LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
+		WHERE t.id = s.team_id
+	) END AS id
+	FROM scope s
 ), scope_teams AS (
 	SELECT t.id, t.name
 	FROM thunderdome.team t
@@ -105,6 +113,13 @@ WITH scope AS (
 	SELECT u.id, u.name, u.avatar, COALESCE(u.picture, '') AS picture, COALESCE(u.email, '') AS email,
 		CASE WHEN p.show_title THEN COALESCE((array_agg(m.title ORDER BY m.rank) FILTER (WHERE m.title <> ''))[1], '')
 			ELSE '' END AS title,
+		-- org roles can't be hidden
+		COALESCE((
+			SELECT r.name FROM thunderdome.organization_user_role ur
+			JOIN thunderdome.organization_role r ON r.id = ur.role_id
+			WHERE ur.organization_id = (SELECT id FROM scope_organization) AND ur.user_id = u.id AND ur.is_primary
+				AND EXISTS (SELECT 1 FROM thunderdome.organization o WHERE o.id = ur.organization_id AND o.structure_enabled)
+		), '') AS org_role,
 		CASE WHEN p.show_skills THEN p.skills ELSE '{}'::text[] END AS skills,
 		CASE WHEN p.show_timezone THEN p.timezone ELSE '' END AS timezone,
 		CASE WHEN p.show_ask_me_about THEN p.ask_me_about ELSE '' END AS ask_me_about,
@@ -128,18 +143,21 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 
 	rows, err := d.DB.QueryContext(ctx,
 		directoryEntriesSQL+`
-		SELECT e.id, e.name, e.avatar, e.picture, e.email, e.title, to_jsonb(e.skills), e.timezone, e.ask_me_about, e.teams
+		SELECT e.id, e.name, e.avatar, e.picture, e.email, e.title, e.org_role, to_jsonb(e.skills), e.timezone, e.ask_me_about, e.teams
 		FROM entries e
 		WHERE ($4::text = '' OR e.name ILIKE '%' || $4 || '%' ESCAPE '\'
 				OR e.title ILIKE '%' || $4 || '%' ESCAPE '\'
+				OR e.org_role ILIKE '%' || $4 || '%' ESCAPE '\'
 				OR e.ask_me_about ILIKE '%' || $4 || '%' ESCAPE '\'
 				OR EXISTS (SELECT 1 FROM unnest(e.skills) s WHERE s ILIKE '%' || $4 || '%' ESCAPE '\'))
 			AND ($5::text = '' OR EXISTS (SELECT 1 FROM unnest(e.skills) s WHERE lower(s) = lower($5)))
 			AND ($6::text = '' OR NULLIF($6, '')::uuid = ANY(e.team_ids))
+			AND (cardinality($8::text[]) = 0 OR e.id = ANY($8::text[]::uuid[]))
 		ORDER BY lower(e.name), e.id
 		LIMIT $7;`,
 		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
 		escapeLike(filter.Query), filter.Skill, filter.TeamID, thunderdome.DirectoryMaxEntries,
+		append([]string{}, filter.IDs...),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("directory list query error: %w", err)
@@ -150,7 +168,7 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 		e := &thunderdome.DirectoryEntry{Skills: make([]string, 0), Teams: make([]thunderdome.DirectoryTeam, 0)}
 		var email string
 		var skills, teams []byte
-		if err := rows.Scan(&e.ID, &e.Name, &e.Avatar, &e.PictureURL, &email, &e.Title,
+		if err := rows.Scan(&e.ID, &e.Name, &e.Avatar, &e.PictureURL, &email, &e.Title, &e.OrgRole,
 			&skills, &e.Timezone, &e.AskMeAbout, &teams); err != nil {
 			return nil, fmt.Errorf("directory list scan error: %w", err)
 		}

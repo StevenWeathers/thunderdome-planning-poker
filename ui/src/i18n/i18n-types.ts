@@ -22749,6 +22749,361 @@ type RootTranslation = {
 	 * Y​o​u​ ​w​i​l​l​ ​b​e​ ​s​e​n​t​ ​b​a​c​k​ ​t​o​ ​a​ ​p​r​o​g​r​a​m​ ​o​n​ ​t​h​i​s​ ​d​e​v​i​c​e​.​ ​A​l​l​o​w​ ​o​n​l​y​ ​i​f​ ​y​o​u​ ​j​u​s​t​ ​s​t​a​r​t​e​d​ ​c​o​n​n​e​c​t​i​n​g​ ​a​n​ ​a​p​p​ ​h​e​r​e​.
 	 */
 	authorizeAppOnDevice: string
+	/**
+	 * O​r​g​ ​R​o​l​e​s
+	 */
+	orgRoles: string
+	/**
+	 * P​o​s​i​t​i​o​n​s​ ​p​e​o​p​l​e​ ​h​o​l​d​ ​i​n​ ​y​o​u​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​.​ ​T​h​e​y​ ​a​r​e​ ​s​e​p​a​r​a​t​e​ ​f​r​o​m​ ​m​e​m​b​e​r​ ​t​i​t​l​e​s​ ​a​n​d​ ​f​r​o​m​ ​a​d​m​i​n​ ​a​c​c​e​s​s​.​ ​R​e​v​i​e​w​ ​s​e​t​t​i​n​g​s​ ​t​a​k​e​ ​e​f​f​e​c​t​ ​o​n​c​e​ ​p​e​r​f​o​r​m​a​n​c​e​ ​r​e​v​i​e​w​s​ ​a​r​e​ ​a​v​a​i​l​a​b​l​e​.
+	 */
+	orgRolesHelp: string
+	/**
+	 * A​d​d​ ​R​o​l​e
+	 */
+	orgRoleAdd: string
+	/**
+	 * E​d​i​t​ ​R​o​l​e
+	 */
+	orgRoleEdit: string
+	/**
+	 * R​o​l​e​ ​n​a​m​e
+	 */
+	orgRoleName: string
+	/**
+	 * G​r​o​u​p
+	 */
+	orgRoleGroup: string
+	/**
+	 * K​i​n​d
+	 */
+	orgRoleKind: string
+	/**
+	 * R​e​p​o​r​t​i​n​g
+	 */
+	orgRoleKindReporting: string
+	/**
+	 * S​u​p​p​o​r​t
+	 */
+	orgRoleKindSupport: string
+	/**
+	 * C​a​n​ ​r​e​q​u​e​s​t​ ​f​e​e​d​b​a​c​k
+	 */
+	orgRoleRequestFeedback: string
+	/**
+	 * C​a​n​ ​w​r​i​t​e​ ​r​e​v​i​e​w​s
+	 */
+	orgRoleWriteReviews: string
+	/**
+	 * S​e​e​s​ ​r​e​l​e​a​s​e​d​ ​r​e​v​i​e​w​s
+	 */
+	orgRoleReviewAccess: string
+	/**
+	 * N​o
+	 */
+	orgRoleAccessNone: string
+	/**
+	 * D​i​r​e​c​t​ ​r​e​p​o​r​t​s
+	 */
+	orgRoleAccessDirect: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​b​e​l​o​w
+	 */
+	orgRoleAccessAll: string
+	/**
+	 * M​o​v​e​ ​u​p
+	 */
+	orgRoleMoveUp: string
+	/**
+	 * M​o​v​e​ ​d​o​w​n
+	 */
+	orgRoleMoveDown: string
+	/**
+	 * S​a​v​e​ ​R​o​l​e
+	 */
+	orgRoleSave: string
+	/**
+	 * R​o​l​e​ ​s​a​v​e​d​.
+	 */
+	orgRoleSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​r​o​l​e​.
+	 */
+	orgRoleSaveError: string
+	/**
+	 * A​ ​r​o​l​e​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	orgRoleDuplicateError: string
+	/**
+	 * R​e​m​o​v​e​ ​R​o​l​e
+	 */
+	orgRoleDelete: string
+	/**
+	 * A​r​e​ ​y​o​u​ ​s​u​r​e​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​r​e​m​o​v​e​ ​t​h​i​s​ ​r​o​l​e​?
+	 */
+	orgRoleDeleteConfirm: string
+	/**
+	 * R​o​l​e​ ​r​e​m​o​v​e​d​.
+	 */
+	orgRoleDeleteSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​r​o​l​e​.
+	 */
+	orgRoleDeleteError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​t​h​e​ ​r​o​l​e​s​.
+	 */
+	orgRolesGetError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​r​e​o​r​d​e​r​ ​t​h​e​ ​r​o​l​e​s​.
+	 */
+	orgRoleReorderError: string
+	/**
+	 * M​e​m​b​e​r​s
+	 */
+	orgRoleMembers: string
+	/**
+	 * M​e​m​b​e​r​s​ ​h​o​l​d​i​n​g​ ​t​h​i​s​ ​r​o​l​e​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	orgRoleHeldBy: RequiredParams<'count'>
+	/**
+	 * G​i​v​e​ ​t​h​e​m​ ​t​h​i​s​ ​r​o​l​e​ ​i​n​s​t​e​a​d
+	 */
+	orgRoleReplaceWith: string
+	/**
+	 * N​o​ ​r​e​p​l​a​c​e​m​e​n​t​,​ ​j​u​s​t​ ​r​e​m​o​v​e​ ​i​t
+	 */
+	orgRoleNoReplacement: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​m​e​m​b​e​r​s​’​ ​r​o​l​e​s​.
+	 */
+	orgMemberRolesGetError: string
+	/**
+	 * P​r​i​m​a​r​y​ ​r​o​l​e
+	 */
+	orgMemberRolePrimary: string
+	/**
+	 * A​ ​t​i​t​l​e​ ​i​s​ ​s​h​o​w​n​ ​o​n​ ​a​ ​m​e​m​b​e​r​’​s​ ​p​r​o​f​i​l​e​.​ ​O​r​g​ ​r​o​l​e​s​ ​d​r​i​v​e​ ​r​e​p​o​r​t​i​n​g​ ​a​n​d​ ​r​e​v​i​e​w​s​.
+	 */
+	orgMemberRolesHelp: string
+	/**
+	 * U​s​e​ ​t​h​e​ ​p​r​i​m​a​r​y​ ​r​o​l​e​ ​a​s​ ​t​h​e​i​r​ ​t​i​t​l​e
+	 */
+	orgMemberRoleFillTitle: string
+	/**
+	 * S​a​v​e​ ​R​o​l​e​s
+	 */
+	orgMemberRolesSave: string
+	/**
+	 * R​o​l​e​s​ ​s​a​v​e​d​.
+	 */
+	orgMemberRolesSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​r​o​l​e​s​.
+	 */
+	orgMemberRolesSaveError: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​L​i​n​e​s
+	 */
+	orgReporting: string
+	/**
+	 * W​h​o​ ​r​e​p​o​r​t​s​ ​t​o​ ​w​h​o​m​.​ ​E​a​c​h​ ​p​e​r​s​o​n​ ​h​a​s​ ​o​n​e​ ​p​r​i​m​a​r​y​ ​l​e​a​d​;​ ​o​t​h​e​r​ ​l​e​a​d​s​ ​a​r​e​ ​s​e​c​o​n​d​a​r​y​.​ ​S​u​p​p​o​r​t​ ​l​i​n​k​s​,​ ​s​u​c​h​ ​a​s​ ​m​e​n​t​o​r​i​n​g​,​ ​a​r​e​ ​l​i​s​t​e​d​ ​s​e​p​a​r​a​t​e​l​y​.
+	 */
+	orgReportingHelp: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​n​a​m​e
+	 */
+	orgReportingSearch: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	orgReportingUnassigned: string
+	/**
+	 * S​e​t​ ​w​h​o​ ​t​h​e​y​ ​r​e​p​o​r​t​ ​t​o
+	 */
+	orgReportingSetLead: string
+	/**
+	 * R​e​p​o​r​t​s​ ​t​o
+	 */
+	orgReportingReportsTo: string
+	/**
+	 * S​u​p​p​o​r​t​e​d​ ​b​y
+	 */
+	orgReportingSupportedBy: string
+	/**
+	 * D​i​r​e​c​t​ ​r​e​p​o​r​t​s
+	 */
+	orgReportingDirect: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​b​e​l​o​w
+	 */
+	orgReportingBelow: string
+	/**
+	 * P​r​i​m​a​r​y
+	 */
+	orgReportingPrimary: string
+	/**
+	 * M​a​k​e​ ​p​r​i​m​a​r​y
+	 */
+	orgReportingMakePrimary: string
+	/**
+	 * E​n​d​ ​l​i​n​k
+	 */
+	orgReportingEnd: string
+	/**
+	 * S​i​n​c​e​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	orgReportingSince: RequiredParams<'date'>
+	/**
+	 * R​e​p​o​r​t​s​ ​t​o​ ​o​r​ ​i​s​ ​s​u​p​p​o​r​t​e​d​ ​b​y
+	 */
+	orgReportingLead: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​e​r​s​o​n
+	 */
+	orgReportingChooseLead: string
+	/**
+	 * U​n​d​e​r​ ​t​h​e​i​r​ ​r​o​l​e
+	 */
+	orgReportingUnderRole: string
+	/**
+	 * T​h​i​s​ ​i​s​ ​a​ ​s​u​p​p​o​r​t​ ​l​i​n​k​,​ ​i​t​ ​i​s​n​’​t​ ​p​a​r​t​ ​o​f​ ​t​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​.
+	 */
+	orgReportingSupportHelp: string
+	/**
+	 * N​o​ ​o​n​e​ ​e​l​s​e​ ​h​o​l​d​s​ ​a​n​ ​o​r​g​ ​r​o​l​e​ ​y​e​t​.​ ​G​i​v​e​ ​t​h​e​ ​l​e​a​d​ ​a​ ​r​o​l​e​ ​o​n​ ​t​h​e​ ​U​s​e​r​s​ ​p​a​g​e​ ​f​i​r​s​t​.
+	 */
+	orgReportingNoLeads: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​s​a​v​e​d​.
+	 */
+	orgReportingSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​.
+	 */
+	orgReportingSaveError: string
+	/**
+	 * T​h​a​t​ ​w​o​u​l​d​ ​m​a​k​e​ ​a​ ​l​o​o​p​:​ ​t​h​e​ ​l​e​a​d​ ​a​l​r​e​a​d​y​ ​r​e​p​o​r​t​s​ ​t​o​ ​t​h​i​s​ ​p​e​r​s​o​n​.
+	 */
+	orgReportingLoopError: string
+	/**
+	 * T​h​a​t​ ​l​i​n​k​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s​.
+	 */
+	orgReportingExistsError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​g​e​t​ ​t​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​.
+	 */
+	orgReportingGetError: string
+	/**
+	 * O​r​g​ ​S​t​r​u​c​t​u​r​e
+	 */
+	orgStructure: string
+	/**
+	 * O​r​g​ ​r​o​l​e​s​ ​a​n​d​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​.​ ​S​w​i​t​c​h​i​n​g​ ​t​h​e​m​ ​o​f​f​ ​h​i​d​e​s​ ​t​h​e​m​ ​a​n​d​ ​k​e​e​p​s​ ​w​h​a​t​ ​w​a​s​ ​r​e​c​o​r​d​e​d​.
+	 */
+	orgStructureHelp: string
+	/**
+	 * U​s​e​ ​o​r​g​ ​r​o​l​e​s​ ​a​n​d​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s
+	 */
+	orgStructureEnable: string
+	/**
+	 * S​e​t​t​i​n​g​ ​s​a​v​e​d​.
+	 */
+	orgStructureSaveSuccess: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​s​e​t​t​i​n​g​.
+	 */
+	orgStructureSaveError: string
+	/**
+	 * C​h​a​n​g​e​ ​L​o​g
+	 */
+	orgStructureLog: string
+	/**
+	 * R​o​l​e​ ​a​d​d​e​d
+	 */
+	orgLogRoleAdded: string
+	/**
+	 * R​o​l​e​ ​c​h​a​n​g​e​d
+	 */
+	orgLogRoleChanged: string
+	/**
+	 * R​o​l​e​ ​r​e​m​o​v​e​d
+	 */
+	orgLogRoleRemoved: string
+	/**
+	 * R​o​l​e​s​ ​r​e​o​r​d​e​r​e​d
+	 */
+	orgLogRolesReordered: string
+	/**
+	 * M​e​m​b​e​r​ ​r​o​l​e​s​ ​c​h​a​n​g​e​d
+	 */
+	orgLogMemberRolesChanged: string
+	/**
+	 * L​i​n​k​ ​a​d​d​e​d
+	 */
+	orgLogLinkAdded: string
+	/**
+	 * L​i​n​k​ ​e​n​d​e​d
+	 */
+	orgLogLinkEnded: string
+	/**
+	 * P​r​i​m​a​r​y​ ​l​i​n​k​ ​c​h​a​n​g​e​d
+	 */
+	orgLogLinkPrimary: string
+	/**
+	 * O​r​g​ ​s​t​r​u​c​t​u​r​e​ ​s​w​i​t​c​h​e​d​ ​o​n
+	 */
+	orgLogStructureEnabled: string
+	/**
+	 * O​r​g​ ​s​t​r​u​c​t​u​r​e​ ​s​w​i​t​c​h​e​d​ ​o​f​f
+	 */
+	orgLogStructureDisabled: string
+	/**
+	 * Y​o​u​r​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​c​h​a​n​g​e​d
+	 */
+	notificationOrgReportingChanged: string
+	/**
+	 * A​ ​l​e​a​d​ ​l​e​f​t​ ​a​n​d​ ​t​h​e​i​r​ ​r​e​p​o​r​t​s​ ​a​r​e​ ​u​n​a​s​s​i​g​n​e​d
+	 */
+	notificationOrgReportsUnassigned: string
+	/**
+	 * T​h​i​s​ ​r​o​l​e​ ​i​s​ ​u​s​e​d​ ​b​y​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​,​ ​s​o​ ​i​t​s​ ​k​i​n​d​ ​c​a​n​’​t​ ​c​h​a​n​g​e​.
+	 */
+	orgRoleInUse: string
+	/**
+	 * O​r​g​ ​C​h​a​r​t
+	 */
+	orgChart: string
+	/**
+	 * L​i​s​t
+	 */
+	orgChartList: string
+	/**
+	 * S​h​o​w​ ​m​e
+	 */
+	orgChartShowMe: string
+	/**
+	 * S​h​o​w​ ​m​o​r​e
+	 */
+	orgChartShowMore: string
+	/**
+	 * S​e​c​o​n​d​a​r​y
+	 */
+	orgChartSecondary: string
+	/**
+	 * D​i​r​e​c​t​ ​r​e​p​o​r​t​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	orgChartReports: RequiredParams<'count'>
+	/**
+	 * T​h​a​t​ ​p​e​r​s​o​n​ ​i​s​n​’​t​ ​i​n​ ​t​h​e​ ​c​h​a​r​t​ ​y​o​u​ ​c​a​n​ ​s​e​e​.
+	 */
+	orgChartNotShown: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​t​h​e​ ​w​h​o​l​e​ ​o​r​g​ ​c​h​a​r​t
+	 */
+	orgStructureTreeAdminsOnly: string
 }
 
 export type TranslationFunctions = {
@@ -44750,6 +45105,358 @@ export type TranslationFunctions = {
 	 * You will be sent back to a program on this device. Allow only if you just started connecting an app here.
 	 */
 	authorizeAppOnDevice: () => LocalizedString
+	/**
+	 * Org Roles
+	 */
+	orgRoles: () => LocalizedString
+	/**
+	 * Positions people hold in your organization. They are separate from member titles and from admin access. Review settings take effect once performance reviews are available.
+	 */
+	orgRolesHelp: () => LocalizedString
+	/**
+	 * Add Role
+	 */
+	orgRoleAdd: () => LocalizedString
+	/**
+	 * Edit Role
+	 */
+	orgRoleEdit: () => LocalizedString
+	/**
+	 * Role name
+	 */
+	orgRoleName: () => LocalizedString
+	/**
+	 * Group
+	 */
+	orgRoleGroup: () => LocalizedString
+	/**
+	 * Kind
+	 */
+	orgRoleKind: () => LocalizedString
+	/**
+	 * Reporting
+	 */
+	orgRoleKindReporting: () => LocalizedString
+	/**
+	 * Support
+	 */
+	orgRoleKindSupport: () => LocalizedString
+	/**
+	 * Can request feedback
+	 */
+	orgRoleRequestFeedback: () => LocalizedString
+	/**
+	 * Can write reviews
+	 */
+	orgRoleWriteReviews: () => LocalizedString
+	/**
+	 * Sees released reviews
+	 */
+	orgRoleReviewAccess: () => LocalizedString
+	/**
+	 * No
+	 */
+	orgRoleAccessNone: () => LocalizedString
+	/**
+	 * Direct reports
+	 */
+	orgRoleAccessDirect: () => LocalizedString
+	/**
+	 * Everyone below
+	 */
+	orgRoleAccessAll: () => LocalizedString
+	/**
+	 * Move up
+	 */
+	orgRoleMoveUp: () => LocalizedString
+	/**
+	 * Move down
+	 */
+	orgRoleMoveDown: () => LocalizedString
+	/**
+	 * Save Role
+	 */
+	orgRoleSave: () => LocalizedString
+	/**
+	 * Role saved.
+	 */
+	orgRoleSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the role.
+	 */
+	orgRoleSaveError: () => LocalizedString
+	/**
+	 * A role with that name already exists.
+	 */
+	orgRoleDuplicateError: () => LocalizedString
+	/**
+	 * Remove Role
+	 */
+	orgRoleDelete: () => LocalizedString
+	/**
+	 * Are you sure you want to remove this role?
+	 */
+	orgRoleDeleteConfirm: () => LocalizedString
+	/**
+	 * Role removed.
+	 */
+	orgRoleDeleteSuccess: () => LocalizedString
+	/**
+	 * Couldn’t remove the role.
+	 */
+	orgRoleDeleteError: () => LocalizedString
+	/**
+	 * Couldn’t get the roles.
+	 */
+	orgRolesGetError: () => LocalizedString
+	/**
+	 * Couldn’t reorder the roles.
+	 */
+	orgRoleReorderError: () => LocalizedString
+	/**
+	 * Members
+	 */
+	orgRoleMembers: () => LocalizedString
+	/**
+	 * Members holding this role: {count}
+	 */
+	orgRoleHeldBy: (arg: { count: number }) => LocalizedString
+	/**
+	 * Give them this role instead
+	 */
+	orgRoleReplaceWith: () => LocalizedString
+	/**
+	 * No replacement, just remove it
+	 */
+	orgRoleNoReplacement: () => LocalizedString
+	/**
+	 * Couldn’t get members’ roles.
+	 */
+	orgMemberRolesGetError: () => LocalizedString
+	/**
+	 * Primary role
+	 */
+	orgMemberRolePrimary: () => LocalizedString
+	/**
+	 * A title is shown on a member’s profile. Org roles drive reporting and reviews.
+	 */
+	orgMemberRolesHelp: () => LocalizedString
+	/**
+	 * Use the primary role as their title
+	 */
+	orgMemberRoleFillTitle: () => LocalizedString
+	/**
+	 * Save Roles
+	 */
+	orgMemberRolesSave: () => LocalizedString
+	/**
+	 * Roles saved.
+	 */
+	orgMemberRolesSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the roles.
+	 */
+	orgMemberRolesSaveError: () => LocalizedString
+	/**
+	 * Reporting Lines
+	 */
+	orgReporting: () => LocalizedString
+	/**
+	 * Who reports to whom. Each person has one primary lead; other leads are secondary. Support links, such as mentoring, are listed separately.
+	 */
+	orgReportingHelp: () => LocalizedString
+	/**
+	 * Search by name
+	 */
+	orgReportingSearch: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	orgReportingUnassigned: () => LocalizedString
+	/**
+	 * Set who they report to
+	 */
+	orgReportingSetLead: () => LocalizedString
+	/**
+	 * Reports to
+	 */
+	orgReportingReportsTo: () => LocalizedString
+	/**
+	 * Supported by
+	 */
+	orgReportingSupportedBy: () => LocalizedString
+	/**
+	 * Direct reports
+	 */
+	orgReportingDirect: () => LocalizedString
+	/**
+	 * Everyone below
+	 */
+	orgReportingBelow: () => LocalizedString
+	/**
+	 * Primary
+	 */
+	orgReportingPrimary: () => LocalizedString
+	/**
+	 * Make primary
+	 */
+	orgReportingMakePrimary: () => LocalizedString
+	/**
+	 * End link
+	 */
+	orgReportingEnd: () => LocalizedString
+	/**
+	 * Since {date}
+	 */
+	orgReportingSince: (arg: { date: string }) => LocalizedString
+	/**
+	 * Reports to or is supported by
+	 */
+	orgReportingLead: () => LocalizedString
+	/**
+	 * Choose a person
+	 */
+	orgReportingChooseLead: () => LocalizedString
+	/**
+	 * Under their role
+	 */
+	orgReportingUnderRole: () => LocalizedString
+	/**
+	 * This is a support link, it isn’t part of the reporting lines.
+	 */
+	orgReportingSupportHelp: () => LocalizedString
+	/**
+	 * No one else holds an org role yet. Give the lead a role on the Users page first.
+	 */
+	orgReportingNoLeads: () => LocalizedString
+	/**
+	 * Reporting lines saved.
+	 */
+	orgReportingSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the reporting line.
+	 */
+	orgReportingSaveError: () => LocalizedString
+	/**
+	 * That would make a loop: the lead already reports to this person.
+	 */
+	orgReportingLoopError: () => LocalizedString
+	/**
+	 * That link already exists.
+	 */
+	orgReportingExistsError: () => LocalizedString
+	/**
+	 * Couldn’t get the reporting lines.
+	 */
+	orgReportingGetError: () => LocalizedString
+	/**
+	 * Org Structure
+	 */
+	orgStructure: () => LocalizedString
+	/**
+	 * Org roles and reporting lines. Switching them off hides them and keeps what was recorded.
+	 */
+	orgStructureHelp: () => LocalizedString
+	/**
+	 * Use org roles and reporting lines
+	 */
+	orgStructureEnable: () => LocalizedString
+	/**
+	 * Setting saved.
+	 */
+	orgStructureSaveSuccess: () => LocalizedString
+	/**
+	 * Couldn’t save the setting.
+	 */
+	orgStructureSaveError: () => LocalizedString
+	/**
+	 * Change Log
+	 */
+	orgStructureLog: () => LocalizedString
+	/**
+	 * Role added
+	 */
+	orgLogRoleAdded: () => LocalizedString
+	/**
+	 * Role changed
+	 */
+	orgLogRoleChanged: () => LocalizedString
+	/**
+	 * Role removed
+	 */
+	orgLogRoleRemoved: () => LocalizedString
+	/**
+	 * Roles reordered
+	 */
+	orgLogRolesReordered: () => LocalizedString
+	/**
+	 * Member roles changed
+	 */
+	orgLogMemberRolesChanged: () => LocalizedString
+	/**
+	 * Link added
+	 */
+	orgLogLinkAdded: () => LocalizedString
+	/**
+	 * Link ended
+	 */
+	orgLogLinkEnded: () => LocalizedString
+	/**
+	 * Primary link changed
+	 */
+	orgLogLinkPrimary: () => LocalizedString
+	/**
+	 * Org structure switched on
+	 */
+	orgLogStructureEnabled: () => LocalizedString
+	/**
+	 * Org structure switched off
+	 */
+	orgLogStructureDisabled: () => LocalizedString
+	/**
+	 * Your reporting lines changed
+	 */
+	notificationOrgReportingChanged: () => LocalizedString
+	/**
+	 * A lead left and their reports are unassigned
+	 */
+	notificationOrgReportsUnassigned: () => LocalizedString
+	/**
+	 * This role is used by reporting lines, so its kind can’t change.
+	 */
+	orgRoleInUse: () => LocalizedString
+	/**
+	 * Org Chart
+	 */
+	orgChart: () => LocalizedString
+	/**
+	 * List
+	 */
+	orgChartList: () => LocalizedString
+	/**
+	 * Show me
+	 */
+	orgChartShowMe: () => LocalizedString
+	/**
+	 * Show more
+	 */
+	orgChartShowMore: () => LocalizedString
+	/**
+	 * Secondary
+	 */
+	orgChartSecondary: () => LocalizedString
+	/**
+	 * Direct reports: {count}
+	 */
+	orgChartReports: (arg: { count: number }) => LocalizedString
+	/**
+	 * That person isn’t in the chart you can see.
+	 */
+	orgChartNotShown: () => LocalizedString
+	/**
+	 * Only admins can see the whole org chart
+	 */
+	orgStructureTreeAdminsOnly: () => LocalizedString
 }
 
 export type Formatters = {}

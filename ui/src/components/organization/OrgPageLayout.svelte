@@ -4,7 +4,8 @@
   import FeatureHiddenNotice from '../settings/FeatureHiddenNotice.svelte';
   import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers } from '@lucide/svelte';
+  import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
+  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -15,6 +16,12 @@
   let { activePage = 'Organization', children, organizationId }: Props = $props();
 
   const visible = useScopeFeatures(() => scopeApiPrefix({ organizationId }));
+
+  const orgPrefix = $derived(scopeApiPrefix({ organizationId }));
+  $effect(() => {
+    void loadOrgStructure(orgPrefix);
+  });
+  const structure = $derived(orgStructureEnabled(orgPrefix));
 
   // the feature each page belongs to, where it is one that can be hidden
   const pageFeatures: Record<string, ScopeFeature> = {
@@ -76,6 +83,22 @@
             path: `${appRoutes.organization}/${organizationId}/directory`,
             icon: Contact,
             enabled: visible('directory'),
+          },
+          {
+            name: 'Roles',
+            section: 'people',
+            label: $LL.orgRoles(),
+            path: `${appRoutes.organization}/${organizationId}/roles`,
+            icon: BadgeCheck,
+            enabled: structure,
+          },
+          {
+            name: 'Reporting',
+            section: 'people',
+            label: $LL.orgReporting(),
+            path: `${appRoutes.organization}/${organizationId}/reporting`,
+            icon: GitFork,
+            enabled: structure,
           },
           {
             name: 'Onboarding',

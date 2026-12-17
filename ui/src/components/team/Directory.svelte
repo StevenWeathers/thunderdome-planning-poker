@@ -5,6 +5,8 @@
   import UserAvatar from '../user/UserAvatar.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import DirectoryTree from './DirectoryTree.svelte';
+  import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
 
@@ -23,6 +25,11 @@
   }
 
   let { xfetch, notifications, apiPrefix, teamRoutePrefix = '', showTeamFilter = false }: Props = $props();
+
+  // reporting lines belong to an organization, teams outside one have no chart
+  const orgPrefix = $derived(apiPrefix.match(/^\/api\/organizations\/[^/]+/)?.[0] ?? '');
+  const hasChart = $derived(orgPrefix !== '' && orgStructureEnabled(orgPrefix));
+  let view = $state<'list' | 'chart'>('list');
 
   let search = $state('');
   let skill = $state('');
@@ -90,6 +97,9 @@
   }
 
   onMount(() => {
+    if (orgPrefix) {
+      loadOrgStructure(orgPrefix, xfetch);
+    }
     getDirectory();
     getSkills();
   });
@@ -98,6 +108,26 @@
 </script>
 
 <div data-testid="directory">
+  {#if hasChart}
+    <div class="mb-4 inline-flex rounded-lg border border-gray-300 p-1 dark:border-gray-600" role="group">
+      {#each [{ value: 'list', label: $LL.orgChartList() }, { value: 'chart', label: $LL.orgChart() }] as option (option.value)}
+        <button
+          type="button"
+          class="rounded-md px-3 py-1 text-sm {view === option.value
+            ? 'bg-indigo-500 text-white dark:bg-yellow-400 dark:text-gray-900'
+            : 'text-gray-700 dark:text-gray-300'}"
+          aria-pressed={view === option.value}
+          onclick={() => (view = option.value as 'list' | 'chart')}
+        >
+          {option.label}
+        </button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if view === 'chart' && hasChart}
+    <DirectoryTree {xfetch} {notifications} {apiPrefix} />
+  {:else}
   <div class="flex flex-wrap gap-4 mb-4">
     <div class="grow md:max-w-md">
       <TextInput
@@ -185,6 +215,10 @@
               <div class="truncate text-sm text-gray-600 dark:text-gray-400" data-testid="directory-title">
                 {person.title}
               </div>
+            {:else if person.orgRole}
+              <div class="truncate text-sm text-gray-600 dark:text-gray-400" data-testid="directory-org-role">
+                {person.orgRole}
+              </div>
             {/if}
           </div>
         </div>
@@ -242,4 +276,5 @@
       </li>
     {/each}
   </ul>
+  {/if}
 </div>

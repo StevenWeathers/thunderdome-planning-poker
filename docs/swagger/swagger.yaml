@@ -1824,12 +1824,102 @@ definitions:
       teamRole:
         type: string
     type: object
+  http.organizationReportingRequestBody:
+    properties:
+      leadId:
+        type: string
+      primary:
+        description: Primary makes a reporting link the primary one, the first is
+          primary either way
+        type: boolean
+      roleId:
+        description: RoleID is a role the lead holds, whose kind makes the link a
+          reporting or a support one
+        type: string
+      userIds:
+        items:
+          type: string
+        maxItems: 200
+        minItems: 1
+        type: array
+        uniqueItems: true
+    required:
+    - leadId
+    - roleId
+    - userIds
+    type: object
   http.organizationResponse:
     properties:
       organization:
         $ref: '#/definitions/thunderdome.Organization'
       role:
         type: string
+    type: object
+  http.organizationRoleOrderRequestBody:
+    properties:
+      roleIds:
+        items:
+          type: string
+        maxItems: 200
+        minItems: 1
+        type: array
+        uniqueItems: true
+    required:
+    - roleIds
+    type: object
+  http.organizationRoleRequestBody:
+    properties:
+      canRequestFeedback:
+        type: boolean
+      canWriteReviews:
+        type: boolean
+      group:
+        maxLength: 64
+        type: string
+      kind:
+        enum:
+        - reporting
+        - support
+        type: string
+      name:
+        maxLength: 128
+        type: string
+      reviewAccess:
+        enum:
+        - none
+        - direct
+        - all
+        type: string
+    required:
+    - kind
+    - name
+    - reviewAccess
+    type: object
+  http.organizationStructureRequestBody:
+    properties:
+      enabled:
+        type: boolean
+      treeAdminsOnly:
+        description: TreeAdminsOnly is left as it is when not given
+        type: boolean
+    required:
+    - enabled
+    type: object
+  http.organizationUserRolesRequestBody:
+    properties:
+      fillTitle:
+        description: FillTitle gives a member without a title the name of their primary
+          role
+        type: boolean
+      primaryRoleId:
+        description: PrimaryRoleID is one of RoleIDs, the first of them when empty
+        type: string
+      roleIds:
+        items:
+          type: string
+        maxItems: 20
+        type: array
+        uniqueItems: true
     type: object
   http.pagination:
     properties:
@@ -4983,6 +5073,10 @@ definitions:
         type: string
       name:
         type: string
+      orgRole:
+        description: OrgRole is the person's primary organization role, which they
+          can't hide
+        type: string
       pictureUrl:
         type: string
       skills:
@@ -7961,6 +8055,161 @@ definitions:
       user_count:
         type: integer
     type: object
+  thunderdome.OrganizationReportingLink:
+    properties:
+      id:
+        type: string
+      isPrimary:
+        type: boolean
+      leadId:
+        type: string
+      leadName:
+        type: string
+      roleId:
+        type: string
+      roleKind:
+        type: string
+      roleName:
+        type: string
+      startedAt:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
+  thunderdome.OrganizationRole:
+    properties:
+      canRequestFeedback:
+        type: boolean
+      canWriteReviews:
+        type: boolean
+      createdAt:
+        type: string
+      group:
+        type: string
+      id:
+        type: string
+      kind:
+        type: string
+      memberCount:
+        description: MemberCount is how many members hold the role, filled in when
+          roles are listed
+        type: integer
+      name:
+        type: string
+      organizationId:
+        type: string
+      position:
+        type: integer
+      reviewAccess:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.OrganizationStructureLogEntry:
+    properties:
+      action:
+        type: string
+      actorName:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      leadName:
+        type: string
+      roleName:
+        type: string
+      userName:
+        type: string
+    type: object
+  thunderdome.OrganizationStructureSettings:
+    properties:
+      enabled:
+        type: boolean
+      treeAdminsOnly:
+        description: |-
+          TreeAdminsOnly limits the org chart to admins: members still see their own leads and direct reports, and
+          department admins their part of it
+        type: boolean
+    type: object
+  thunderdome.OrganizationTreeBranch:
+    properties:
+      nodes:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationTreeNode'
+        type: array
+      total:
+        type: integer
+      unassignedTotal:
+        description: UnassignedTotal is how many people have no reporting link, given
+          with the top of the chart
+        type: integer
+    type: object
+  thunderdome.OrganizationTreeLead:
+    properties:
+      id:
+        type: string
+      isPrimary:
+        type: boolean
+      name:
+        type: string
+      roleKind:
+        description: RoleKind is reporting or support
+        type: string
+      roleName:
+        type: string
+    type: object
+  thunderdome.OrganizationTreeNode:
+    properties:
+      askMeAbout:
+        type: string
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      leads:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationTreeLead'
+        type: array
+      name:
+        type: string
+      orgRole:
+        description: OrgRole is the person's primary organization role, which they
+          can't hide
+        type: string
+      pictureUrl:
+        type: string
+      reportCount:
+        description: ReportCount is how many people under them in the chart can be
+          opened
+        type: integer
+      roles:
+        description: Roles are the names of the person's org roles, the primary one
+          first
+        items:
+          type: string
+        type: array
+      secondary:
+        description: Secondary marks someone listed under a lead who isn't their primary
+          one
+        type: boolean
+      skills:
+        items:
+          type: string
+        type: array
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      timezone:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.OrganizationUserInvite:
     properties:
       created_date:
@@ -7980,6 +8229,17 @@ definitions:
       organization_name:
         type: string
       role:
+        type: string
+    type: object
+  thunderdome.OrganizationUserRole:
+    properties:
+      isPrimary:
+        type: boolean
+      name:
+        type: string
+      roleId:
+        type: string
+      userId:
         type: string
     type: object
   thunderdome.PageParent:
@@ -17769,6 +18029,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Directory Skills
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/tree:
+    get:
+      description: |-
+        get a page of one branch of the org chart: its top, the people without a reporting link, or the
+        reports of a person. Departments and teams show their own people and the line above them.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: a person's ID, or unassigned, the top of the chart when empty
+        in: query
+        name: parent
+        type: string
+      - description: how many people of the branch to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationTreeBranch'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Branch
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/tree/path:
+    get:
+      description: get the IDs from the top of the org chart down to a person, empty
+        when they aren't in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the person to find
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Path
       tags:
       - organization
   /organizations/{orgId}/departments/{departmentId}/holidays:
@@ -36055,6 +36409,100 @@ paths:
       summary: Get Directory Skills
       tags:
       - organization
+  /organizations/{orgId}/directory/tree:
+    get:
+      description: |-
+        get a page of one branch of the org chart: its top, the people without a reporting link, or the
+        reports of a person. Departments and teams show their own people and the line above them.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: a person's ID, or unassigned, the top of the chart when empty
+        in: query
+        name: parent
+        type: string
+      - description: how many people of the branch to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationTreeBranch'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Branch
+      tags:
+      - organization
+  /organizations/{orgId}/directory/tree/path:
+    get:
+      description: get the IDs from the top of the org chart down to a person, empty
+        when they aren't in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the person to find
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Path
+      tags:
+      - organization
   /organizations/{orgId}/estimation-scales:
     get:
       description: get list of estimation scales for a specific organization
@@ -38843,6 +39291,153 @@ paths:
       summary: Archive Organization Project
       tags:
       - project
+  /organizations/{orgId}/reporting-links:
+    get:
+      description: get who reports to, or is supported by, whom
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationReportingLink'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Reporting Links
+      tags:
+      - organization
+    post:
+      description: Links members to a lead under a role the lead holds, all of them
+        or none
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: who reports to whom
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationReportingRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Organization Reporting Links
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/{linkId}:
+    delete:
+      description: Ends a link, which stays in the history
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: End Organization Reporting Link
+      tags:
+      - organization
+  /organizations/{orgId}/reporting-links/{linkId}/primary:
+    put:
+      description: Makes a reporting link the member's primary one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Primary Reporting Link
+      tags:
+      - organization
   /organizations/{orgId}/retro-settings:
     get:
       description: get retro settings for a specific organization
@@ -40113,6 +40708,215 @@ paths:
       summary: Watch Roadmap
       tags:
       - roadmap
+  /organizations/{orgId}/roles:
+    get:
+      description: get the positions the organization describes its members with
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationRole'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Roles
+      tags:
+      - organization
+    post:
+      description: Adds a role to the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: new role object
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRole'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Organization Role
+      tags:
+      - organization
+  /organizations/{orgId}/roles/{roleId}:
+    delete:
+      description: Removes a role from the organization, its members get the replacement
+        role when one is given
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: the role given to the members instead
+        in: query
+        name: replacementRoleId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Organization Role
+      tags:
+      - organization
+    put:
+      description: Changes a role of the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the role ID
+        in: path
+        name: roleId
+        required: true
+        type: string
+      - description: updated role object
+        in: body
+        name: role
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationRole'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Organization Role
+      tags:
+      - organization
+  /organizations/{orgId}/roles/order:
+    put:
+      description: Puts the organization's roles in the order given
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: every role ID in order
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationRoleOrderRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reorder Organization Roles
+      tags:
+      - organization
   /organizations/{orgId}/services:
     get:
       description: get the services of a team, department or organization by name,
@@ -41034,6 +41838,118 @@ paths:
       summary: Delete Organization Storyboard Template
       tags:
       - storyboardTemplate
+  /organizations/{orgId}/structure:
+    get:
+      description: get whether the organization uses roles and reporting lines
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationStructureSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Structure Setting
+      tags:
+      - organization
+    put:
+      description: Switches the organization's roles and reporting lines on or off,
+        keeping what was recorded
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: whether they are used
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationStructureRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationStructureSettings'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Organization Structure Setting
+      tags:
+      - organization
+  /organizations/{orgId}/structure-log:
+    get:
+      description: |-
+        get the changes to roles and reporting lines: all for organization admins, those about their
+        department's people for department admins, and none for others
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationStructureLogEntry'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Structure Log
+      tags:
+      - organization
   /organizations/{orgId}/teams:
     get:
       description: Get a list of organization teams, non organization admins only
@@ -41606,6 +42522,100 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Directory Skills
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/tree:
+    get:
+      description: |-
+        get a page of one branch of the org chart: its top, the people without a reporting link, or the
+        reports of a person. Departments and teams show their own people and the line above them.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: a person's ID, or unassigned, the top of the chart when empty
+        in: query
+        name: parent
+        type: string
+      - description: how many people of the branch to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationTreeBranch'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Branch
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/tree/path:
+    get:
+      description: get the IDs from the top of the org chart down to a person, empty
+        when they aren't in it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the person to find
+        in: query
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    type: string
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Org Chart Path
       tags:
       - organization
   /organizations/{orgId}/teams/{teamId}/holidays:
@@ -49586,6 +50596,43 @@ paths:
       summary: Get Team Workload
       tags:
       - project
+  /organizations/{orgId}/user-roles:
+    get:
+      description: get the roles held by the organization's members, each member's
+        primary role first
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.OrganizationUserRole'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Member Roles
+      tags:
+      - organization
   /organizations/{orgId}/user-titles:
     get:
       description: get the organization's list of member titles, empty for teams not
@@ -49851,6 +50898,50 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Org User
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/roles:
+    put:
+      description: Replaces the roles held by a member of the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the roles the member holds
+        in: body
+        name: roles
+        required: true
+        schema:
+          $ref: '#/definitions/http.organizationUserRolesRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Organization Member Roles
       tags:
       - organization
   /organizations/{orgId}/wiki/attachments:

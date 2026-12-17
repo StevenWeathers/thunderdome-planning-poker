@@ -97,10 +97,27 @@ export type DirectoryEntry = {
   pictureUrl?: string;
   /** only the fields the person chose to share are filled in */
   title: string;
+  /** primary organization role, always shown */
+  orgRole: string;
   skills: string[];
   timezone: string;
   askMeAbout: string;
   teams: { id: string; name: string }[];
+};
+
+export type OrganizationTreeNode = DirectoryEntry & {
+  /** org role names, the primary one first */
+  roles: string[];
+  leads: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind; isPrimary: boolean }[];
+  reportCount: number;
+  /** listed under a lead who isn't their primary one */
+  secondary: boolean;
+};
+
+export type OrganizationTreeBranch = {
+  nodes: OrganizationTreeNode[];
+  total: number;
+  unassignedTotal: number;
 };
 
 export type DirectorySkill = {
@@ -153,4 +170,51 @@ export type TeamDigest = {
   itemsStarted: DigestItems;
   itemsBlocked: DigestItems;
   itemsAdded: DigestItems;
+};
+
+export type OrganizationRoleKind = 'reporting' | 'support';
+
+export type OrganizationRoleReviewAccess = 'none' | 'direct' | 'all';
+
+export type OrganizationRole = {
+  id: string;
+  organizationId: string;
+  name: string;
+  group: string;
+  kind: OrganizationRoleKind;
+  position: number;
+  canRequestFeedback: boolean;
+  canWriteReviews: boolean;
+  reviewAccess: OrganizationRoleReviewAccess;
+  memberCount: number;
+};
+
+export type OrganizationReportingLink = {
+  id: string;
+  userId: string;
+  userName: string;
+  leadId: string;
+  leadName: string;
+  roleId: string;
+  roleName: string;
+  roleKind: OrganizationRoleKind;
+  isPrimary: boolean;
+  startedAt: string;
+};
+
+export type OrganizationStructureLogEntry = {
+  id: string;
+  action: string;
+  actorName: string;
+  userName: string;
+  leadName: string;
+  roleName: string;
+  createdAt: string;
+};
+
+export type OrganizationUserRole = {
+  userId: string;
+  roleId: string;
+  name: string;
+  isPrimary: boolean;
 };

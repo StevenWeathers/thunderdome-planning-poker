@@ -1330,6 +1330,68 @@ as `admin_action`.
 
 ![Department](img/department.png)
 
+#### Org Roles
+
+![Org roles](img/org-roles.png)
+
+An organization's **Org Roles** page lists the positions its members can hold, such as CTO, Engineering Manager or
+Mentor. Roles are separate from member titles and from admin access. Members can see the list; organization admins add,
+edit, reorder and remove roles. Every organization starts with a default set that it can change freely.
+
+Each role has:
+
+- Name, shown as typed, and an optional group
+- Kind: **Reporting** roles form the organization's reporting lines, **Support** roles (such as Mentor) are
+  relationships outside them
+- Whether it can request feedback, can write reviews, and which released reviews it sees: none, those of direct
+  reports, or of everyone below (not available to support roles)
+
+The review settings take effect once performance reviews are available.
+
+![Choosing a member's org roles](img/org-member-roles.png)
+
+**Giving members roles.** On the organization's **Users** page, admins choose the **Org Roles** button beside a member
+and tick as many roles as apply. One is the primary role, shown beside the member's name in the users list and
+directories, where members can't hide it. A title is shown on a member's profile, while org roles drive reporting and
+reviews. When the member has no title, you can also use the primary role as their title; setting a title never gives
+anyone a role. Roles are removed when a person leaves the organization.
+
+Removing a role that members hold asks whether to give them another role instead.
+
+#### Reporting Lines
+
+![Reporting lines](img/org-reporting.png)
+
+The **Reporting Lines** page records who reports to whom. Organization admins select one or more members, choose who
+they report to and which of that person's org roles applies. Lines can cross departments and teams.
+
+- A **reporting** role makes a reporting line. Each person has one primary line, the first one by default, and any
+  others are secondary. Lines can't loop, and nobody can report to themselves
+- A **support** role, such as Mentor, makes a support link. These are listed separately and two people may support each
+  other
+- **Direct reports** counts everyone with a reporting line to a person, **Everyone below** follows primary lines only
+- A line ends when the lead no longer holds its role or either person leaves the organization. Removing a role with a
+  replacement of the same kind moves its lines to the replacement. A role with lines can't change kind
+- People at both ends of a change get a notification, and admins are told when a lead leaves
+- Every role and line change is logged. Organization admins see the whole log, department admins the changes about
+  people in their departments
+
+Ended lines are kept as history. In the organization's **Settings**, admins can switch **Org Structure** off, which
+hides roles and reporting lines and keeps what was recorded.
+
+#### Org Chart
+
+![Org chart](img/org-chart.png)
+
+In an organization's, department's or team's **Directory**, choose **Org Chart** to see the reporting lines as a tree.
+Open a person to see who reports to them, search for someone to jump to them, or choose **Show me**. Each person shows
+their roles, who they report to and who supports them. Secondary lines are marked, and people without any reporting
+line are listed under **Unassigned**. Department and team charts show their own people and the line above them.
+
+Everyone in the organization can see the chart. Admins can limit it in **Settings** under **Org Structure**: members
+then see their own leads and direct reports, and department admins their departments' people and the line above them.
+The limit applies to the **Reporting Lines** page too.
+
 #### Create Department
 
 - Name
@@ -1658,6 +1720,7 @@ a department's lists those of its teams and the department itself, and an organi
 Each person has a card with their name, their teams in that scope, and whatever else they chose to share:
 
 - Role or title, taken from the [title set for them](#add-user) in the team, department or organization
+- Their primary [org role](#org-roles), when no title is shown. Org roles can't be hidden
 - Skills and areas of expertise
 - Time zone, with the current time there
 - An "Ask me about" line

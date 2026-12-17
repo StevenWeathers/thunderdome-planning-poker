@@ -1,0 +1,249 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { X } from '@lucide/svelte';
+
+  import TableContainer from '../table/TableContainer.svelte';
+  import TableNav from '../table/TableNav.svelte';
+  import Table from '../table/Table.svelte';
+  import HeadCol from '../table/HeadCol.svelte';
+  import TableRow from '../table/TableRow.svelte';
+  import RowCol from '../table/RowCol.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import OrgReportingForm from './OrgReportingForm.svelte';
+  import { countBelow } from './reportsBelow';
+  import LL, { locale } from '../../i18n/i18n-svelte';
+
+  import type { NotificationService } from '../../types/notifications';
+  import type { ApiClient } from '../../types/apiclient';
+  import type {
+    OrganizationReportingLink,
+    OrganizationRole,
+    OrganizationStructureLogEntry,
+    OrganizationUserRole,
+  } from '../../types/team';
+
+  interface Props {
+    xfetch: ApiClient;
+    notifications: NotificationService;
+    apiPrefix: string;
+    canManage?: boolean;
+  }
+
+  let { xfetch, notifications, apiPrefix, canManage = false }: Props = $props();
+
+  let members = $state<{ id: string; name: string }[]>([]);
+  let links = $state<OrganizationReportingLink[]>([]);
+  let memberRoles = $state<OrganizationUserRole[]>([]);
+  let roles = $state<OrganizationRole[]>([]);
+  let log = $state<OrganizationStructureLogEntry[]>([]);
+  let search = $state('');
+  let unassignedOnly = $state(false);
+  let selected = $state<string[]>([]);
+  let assigning = $state<string[]>([]);
+  let limited = $state(false);
+
+  const linksOf = (userId: string, kind: string) => links.filter(l => l.userId === userId && l.roleKind === kind);
+  const below = $derived(countBelow(links));
+  const shown = $derived(
+    members.filter(
+      m =>
+        // where the chart is limited, others' places in it are unknown rather than unassigned
+        (!limited || canManage || links.some(l => l.userId === m.id || l.leadId === m.id)) &&
+        m.name.toLowerCase().includes(search.trim().toLowerCase()) &&
+        (!unassignedOnly || linksOf(m.id, 'reporting').length === 0),
+    ),
+  );
+
+  const actionLabels = $derived<Record<string, string>>({
+    ROLE_ADDED: $LL.orgLogRoleAdded(),
+    ROLE_CHANGED: $LL.orgLogRoleChanged(),
+    ROLE_REMOVED: $LL.orgLogRoleRemoved(),
+    ROLES_REORDERED: $LL.orgLogRolesReordered(),
+    MEMBER_ROLES_CHANGED: $LL.orgLogMemberRolesChanged(),
+    LINK_ADDED: $LL.orgLogLinkAdded(),
+    LINK_ENDED: $LL.orgLogLinkEnded(),
+    LINK_PRIMARY: $LL.orgLogLinkPrimary(),
+    STRUCTURE_ENABLED: $LL.orgLogStructureEnabled(),
+    STRUCTURE_DISABLED: $LL.orgLogStructureDisabled(),
+  });
+
+  const formatDate = (value: string) => new Date(value).toLocaleDateString($locale, { dateStyle: 'medium' });
+
+  const get = (path: string) =>
+    xfetch(`${apiPrefix}${path}`)
+      .then(res => res.json())
+      .then(result => result.data);
+
+  function load() {
+    Promise.all([get('/users?limit=1000&offset=0'), get('/reporting-links'), get('/user-roles'), get('/roles')])
+      .then(([users, reporting, held, all]) => {
+        members = users;
+        links = reporting;
+        memberRoles = held;
+        roles = all;
+      })
+      .catch(() => notifications.danger($LL.orgReportingGetError()));
+
+    get('/structure')
+      .then(settings => (limited = !!settings?.treeAdminsOnly))
+      .catch(() => notifications.danger($LL.orgReportingGetError()));
+
+    get('/structure-log')
+      .then(entries => (log = entries))
+      .catch(() => notifications.danger($LL.orgReportingGetError()));
+  }
+
+  function change(link: OrganizationReportingLink, method: 'PUT' | 'DELETE') {
+    const path = `${apiPrefix}/reporting-links/${link.id}${method === 'PUT' ? '/primary' : ''}`;
+
+    xfetch(path, { method })
+      .then(load)
+      .catch(() => notifications.danger($LL.orgReportingSaveError()));
+  }
+
+  onMount(load);
+</script>
+
+{#snippet chip(link: OrganizationReportingLink)}
+  <div class="flex flex-wrap items-center gap-2 whitespace-normal" data-testid="org-reporting-link">
+    <span title={$LL.orgReportingSince({ date: formatDate(link.startedAt) })}>
+      <span class="font-medium text-gray-900 dark:text-gray-200">{link.leadName}</span>
+      <span class="text-gray-500 dark:text-gray-400">({link.roleName})</span>
+    </span>
+    {#if link.isPrimary}
+      <span class="rounded-full bg-indigo-100 px-2 text-xs text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+        {$LL.orgReportingPrimary()}
+      </span>
+    {:else if canManage && link.roleKind === 'reporting'}
+      <button
+        type="button"
+        class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+        onclick={() => change(link, 'PUT')}
+      >
+        {$LL.orgReportingMakePrimary()}
+      </button>
+    {/if}
+    {#if canManage}
+      <button
+        type="button"
+        class="text-gray-400 hover:text-red-500"
+        onclick={() => change(link, 'DELETE')}
+        aria-label="{$LL.orgReportingEnd()}: {link.userName}, {link.leadName}"
+        title={$LL.orgReportingEnd()}
+      >
+        <X class="h-4 w-4" />
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
+<div class="w-full">
+  <TableContainer>
+    <TableNav title={$LL.orgReporting()} createBtnEnabled={false} />
+    <p class="px-4 pb-3 text-sm text-gray-500 dark:text-gray-400">{$LL.orgReportingHelp()}</p>
+    <div class="flex flex-wrap items-center gap-4 px-4 pb-4">
+      <input
+        type="search"
+        bind:value={search}
+        placeholder={$LL.orgReportingSearch()}
+        aria-label={$LL.orgReportingSearch()}
+        class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+      />
+      <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+        <input type="checkbox" bind:checked={unassignedOnly} class="rounded border-indigo-400" />
+        {$LL.orgReportingUnassigned()}
+      </label>
+      {#if canManage}
+        <div class="ms-auto">
+          <SolidButton
+            onClick={() => (assigning = [...selected])}
+            disabled={selected.length === 0}
+            testid="org-reporting-assign"
+          >
+            {$LL.orgReportingSetLead()}
+          </SolidButton>
+        </div>
+      {/if}
+    </div>
+    <Table>
+      {#snippet header()}
+        <tr>
+          <HeadCol>{$LL.name()}</HeadCol>
+          <HeadCol>{$LL.orgReportingReportsTo()}</HeadCol>
+          <HeadCol>{$LL.orgReportingSupportedBy()}</HeadCol>
+          <HeadCol>{$LL.orgReportingDirect()}</HeadCol>
+          <HeadCol>{$LL.orgReportingBelow()}</HeadCol>
+        </tr>
+      {/snippet}
+      {#snippet body({ class: className })}
+        <tbody class={className}>
+          {#each shown as member, i (member.id)}
+            <TableRow itemIndex={i}>
+              <RowCol>
+                <label class="flex items-center gap-3 font-medium text-gray-900 dark:text-gray-200">
+                  {#if canManage}
+                    <input type="checkbox" value={member.id} bind:group={selected} class="rounded border-indigo-400" />
+                  {/if}
+                  {member.name}
+                </label>
+              </RowCol>
+              <RowCol>
+                {#each linksOf(member.id, 'reporting') as link (link.id)}
+                  {@render chip(link)}
+                {:else}
+                  <span class="text-gray-400">{$LL.orgReportingUnassigned()}</span>
+                {/each}
+              </RowCol>
+              <RowCol>
+                {#each linksOf(member.id, 'support') as link (link.id)}
+                  {@render chip(link)}
+                {/each}
+              </RowCol>
+              <RowCol>{links.filter(l => l.leadId === member.id && l.roleKind === 'reporting').length}</RowCol>
+              <RowCol><span data-testid="org-reporting-below">{below(member.id)}</span></RowCol>
+            </TableRow>
+          {/each}
+        </tbody>
+      {/snippet}
+    </Table>
+  </TableContainer>
+
+  {#if log.length > 0}
+    <section class="mt-8 rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800">
+      <h2 class="mb-3 text-2xl font-semibold font-rajdhani dark:text-white">{$LL.orgStructureLog()}</h2>
+      <ul class="max-h-96 divide-y divide-gray-200 overflow-y-auto text-sm dark:divide-gray-700">
+        {#each log as entry (entry.id)}
+          <li class="flex flex-wrap gap-x-3 py-2 text-gray-700 dark:text-gray-300" data-testid="org-log-entry">
+            <span class="text-gray-500 dark:text-gray-400">{formatDate(entry.createdAt)}</span>
+            <span class="font-medium">{actionLabels[entry.action] ?? entry.action}</span>
+            <span>
+              {entry.userName}{#if entry.leadName}&nbsp;→ {entry.leadName}{/if}
+              {#if entry.roleName}({entry.roleName}){/if}
+            </span>
+            {#if entry.actorName}
+              <span class="ms-auto text-gray-500 dark:text-gray-400">{entry.actorName}</span>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
+  {#if assigning.length > 0}
+    <OrgReportingForm
+      {xfetch}
+      {notifications}
+      {apiPrefix}
+      {members}
+      {memberRoles}
+      {roles}
+      userIds={assigning}
+      toggleClose={() => (assigning = [])}
+      handleSaved={() => {
+        assigning = [];
+        selected = [];
+        load();
+      }}
+    />
+  {/if}
+</div>

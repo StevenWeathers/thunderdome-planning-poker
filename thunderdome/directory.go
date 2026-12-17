@@ -29,16 +29,18 @@ type DirectoryTeam struct {
 
 // DirectoryEntry is a person in a directory, holding only the fields they chose to share
 type DirectoryEntry struct {
-	ID           string          `json:"id"`
-	Name         string          `json:"name"`
-	Avatar       string          `json:"avatar"`
-	GravatarHash string          `json:"gravatarHash"`
-	PictureURL   string          `json:"pictureUrl"`
-	Title        string          `json:"title"`
-	Skills       []string        `json:"skills"`
-	Timezone     string          `json:"timezone"`
-	AskMeAbout   string          `json:"askMeAbout"`
-	Teams        []DirectoryTeam `json:"teams"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Avatar       string `json:"avatar"`
+	GravatarHash string `json:"gravatarHash"`
+	PictureURL   string `json:"pictureUrl"`
+	Title        string `json:"title"`
+	// OrgRole is the person's primary organization role, which they can't hide
+	OrgRole    string          `json:"orgRole"`
+	Skills     []string        `json:"skills"`
+	Timezone   string          `json:"timezone"`
+	AskMeAbout string          `json:"askMeAbout"`
+	Teams      []DirectoryTeam `json:"teams"`
 }
 
 // DirectorySkill is a skill shared by members of a directory and how many share it
@@ -62,4 +64,6 @@ type DirectoryFilter struct {
 	Skill string
 	// TeamID matches people on this team
 	TeamID string
+	// IDs narrows to these people when any are given
+	IDs []string
 }

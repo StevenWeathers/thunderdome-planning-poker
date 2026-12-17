@@ -14,6 +14,7 @@
   import LogoUpload from '../../components/global/LogoUpload.svelte';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import OrgSSOSettings from '../../components/organization/OrgSSOSettings.svelte';
+  import OrgStructureSettings from '../../components/organization/OrgStructureSettings.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -135,6 +136,10 @@
     />
 
   <ScopeFeatures {xfetch} {notifications} apiPrefix={orgPrefix} {isAdmin} />
+
+  {#if isAdmin}
+    <OrgStructureSettings {xfetch} {notifications} apiPrefix={orgPrefix} />
+  {/if}
 
   <ScopeSettings
     {xfetch}

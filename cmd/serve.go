@@ -571,6 +571,7 @@ func serve(embedUseOS bool) {
 		StoryboardTemplateDataSvc:  storyboardService,
 		RetroTagDataSvc:            retroService,
 		UserTitleDataSvc:           organizationService,
+		OrganizationRoleDataSvc:    organizationService,
 		DirectoryDataSvc:           teamService,
 		DigestDataSvc:              teamService,
 		AgreementDataSvc:           teamService,

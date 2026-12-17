@@ -13,10 +13,13 @@
   import TableContainer from '../table/TableContainer.svelte';
   import TableNav from '../table/TableNav.svelte';
   import CrudActions from '../table/CrudActions.svelte';
-  import { createEventDispatcher } from 'svelte';
+  import OrgMemberRolesForm from '../organization/OrgMemberRolesForm.svelte';
+  import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
+  import { createEventDispatcher, onMount } from 'svelte';
+  import { BadgeCheck } from '@lucide/svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
 
-  import type { AddUserRequest, InviteUserRequest, UserTitle } from '../../types/team';
+  import type { AddUserRequest, InviteUserRequest, OrganizationUserRole, UserTitle } from '../../types/team';
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
 
@@ -52,6 +55,32 @@
   let titleOptions = $state<string[]>([]);
   let showRemoveUser = $state(false);
   let removeUserId = $state<string | null>(null);
+  let memberRoles = $state<OrganizationUserRole[]>([]);
+  let rolesUser = $state<any>(null);
+
+  // org roles are held by members of the organization, so only its own list shows them
+  const showOrgRoles = $derived(pageType === 'organization' && orgStructureEnabled(teamPrefix));
+
+  function getMemberRoles() {
+    xfetch(`${teamPrefix}/user-roles`)
+      .then(res => res.json())
+      .then(function (result) {
+        memberRoles = result.data;
+      })
+      .catch(function () {
+        notifications.danger($LL.orgMemberRolesGetError());
+      });
+  }
+
+  onMount(() => {
+    if (pageType === 'organization') {
+      loadOrgStructure(teamPrefix, xfetch).then(enabled => {
+        if (enabled) {
+          getMemberRoles();
+        }
+      });
+    }
+  });
 
   function handleUserAdd(addUsers: AddUserRequest[]) {
     const requests = addUsers.map(u => {
@@ -225,6 +254,21 @@
                         <CountryFlag country={user.country} additionalClass="inline-block" width="32" height="24" />
                       {/if}
                     </div>
+                    {#if showOrgRoles}
+                      <div class="flex max-w-xs flex-wrap gap-1 whitespace-normal">
+                        {#each memberRoles.filter(r => r.userId === user.id) as held (held.roleId)}
+                          <span
+                            class="rounded-full px-2 text-xs {held.isPrimary
+                              ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
+                              : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'}"
+                            title={held.isPrimary ? $LL.orgMemberRolePrimary() : undefined}
+                            data-testid="user-org-role"
+                          >
+                            {held.name}
+                          </span>
+                        {/each}
+                      </div>
+                    {/if}
                   </div>
                 </div>
               </RowCol>
@@ -265,7 +309,20 @@
                   <CrudActions
                     editBtnClickHandler={() => openUpdateUser(user)}
                     deleteBtnClickHandler={toggleRemoveUser(user.id)}
-                  />
+                  >
+                    {#if showOrgRoles}
+                      <button
+                        type="button"
+                        class="hover:text-indigo-500"
+                        onclick={() => (rolesUser = user)}
+                        title={$LL.orgRoles()}
+                        aria-label="{$LL.orgRoles()}: {user.name}"
+                        data-testid="org-roles-assign"
+                      >
+                        <BadgeCheck />
+                      </button>
+                    {/if}
+                  </CrudActions>
                 {/if}
               </RowCol>
             </TableRow>
@@ -302,6 +359,22 @@
       inheritedTitle={updateUser.inheritedTitle || ''}
       {titleOptions}
       {showDetails}
+    />
+  {/if}
+
+  {#if rolesUser}
+    <OrgMemberRolesForm
+      {xfetch}
+      {notifications}
+      apiPrefix={teamPrefix}
+      member={rolesUser}
+      held={memberRoles.filter(r => r.userId === rolesUser.id)}
+      toggleClose={() => (rolesUser = null)}
+      handleSaved={() => {
+        rolesUser = null;
+        getMemberRoles();
+        getUsers();
+      }}
     />
   {/if}
 
