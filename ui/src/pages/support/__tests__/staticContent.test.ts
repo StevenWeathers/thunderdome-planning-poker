@@ -20,7 +20,7 @@ describe('static content pages under a path prefix', () => {
   it.each([
     ['PrivacyPolicy', PrivacyPolicy, 'privacy-policy'],
     ['TermsConditions', TermsConditions, 'terms-and-conditions'],
-    ['OpenSource', OpenSource, 'open-source'],
+    ['OpenSource', OpenSource, 'open-source_20261216'],
   ])('%s requests its content below the prefix', async (_name, component, file) => {
     const fetchSpy = vi.spyOn(window, 'fetch').mockResolvedValue(new Response('<p>Loaded content</p>'));
 
