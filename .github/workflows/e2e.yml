@@ -267,8 +267,6 @@ jobs:
           APP_DOMAIN: ".127.0.0.1"
           COOKIE_SECURE: "false"
           SMTP_ENABLED: "false"
-          FEATURE_PROJECT: "true"
-          FEATURE_WIKI: "true"
           CONFIG_AES_HASHKEY: "e2e-only-aes-key-not-for-real-use"
           WS_BUS_DRIVER: ${{ matrix.driver }}
           WS_BUS_NATS_URLS: nats://127.0.0.1:4222

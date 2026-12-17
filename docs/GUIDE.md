@@ -173,7 +173,7 @@ A notification stays unread until you open it or mark it read. Select one or mor
 dismiss them.
 
 Work item notifications (assigned, mentioned, replies and changes to items you watch), parking lot topics assigned to you, requests to acknowledge or review your team's [working agreement](#working-agreement), mentions and replies in storyboard story and team check-in comments, mentions and replies in retro comments, and status updates on roadmaps and projects you
-follow or administer, can also be emailed. An admin turns this on with `config.item_email_notifications` and SMTP, see
+follow or administer, can also be emailed where the server has SMTP on and `config.item_email_notifications` is not turned off, see
 [Configuration](CONFIGURATION.md). Then, on the **Notifications** tab of your [Profile](#profile), choose which of the
 kinds you want by email, among them changes to the [wiki](#wiki) pages you watch and the [team digests](#team-digest). They are all on until you turn them off. Only a verified email
 address is emailed, each email links to the work item and to those choices, and one that couldn't be sent is tried again
@@ -1632,7 +1632,7 @@ the directory never shows email addresses. Guests don't have a directory profile
 ## Projects
 
 Projects gather the games, retrospectives and storyboards for a piece of work, along with the work items they plan and
-track. They are off unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md).
+track. They are on unless the `feature.project` setting is turned off, see [Configuration](CONFIGURATION.md).
 
 ### Free and Subscribed Projects
 
@@ -1714,8 +1714,8 @@ project's **Settings**, name it and save. Saving needs a subscription of the tea
 ### Wiki
 
 A wiki is for writing that outlasts a sprint: decisions, how the team works, notes on the thing being built. Every
-organization, department, team and project has one of its own. It is new and still being built, so it is off unless the
-`feature.wiki` setting is enabled, see [Configuration](CONFIGURATION.md). It is free.
+organization, department, team and project has one of its own. It is on unless the
+`feature.wiki` setting is turned off, see [Configuration](CONFIGURATION.md). It is free.
 
 ![A project wiki page with its tree of pages and a decision](img/project-wiki.png)
 
@@ -3416,7 +3416,7 @@ shaded by progress and colored by status. A bar opens the initiative.
 
 ### Watching and Notifications
 
-Work item notices appear under the bell at the top of the page. Where the server has turned on email for them (see
+Work item notices appear under the bell at the top of the page. Where the server has email for them on (see
 `config.item_email_notifications` in [Configuration](CONFIGURATION.md)), they are also emailed, unless you turned that
 off on your profile. You are never told about your own changes.
 
