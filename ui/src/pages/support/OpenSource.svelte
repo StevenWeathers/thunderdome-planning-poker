@@ -9,13 +9,6 @@
   const { PathPrefix, RepoURL } = AppConfig;
   let htmlContent = $state('');
 
-  const stats = [
-    { value: '100%', label: 'of features, no paywalled edition' },
-    { value: '8', label: 'languages' },
-    { value: '1', label: 'binary, only PostgreSQL needed' },
-    { value: '$0', label: 'to self-host everything' },
-  ];
-
   onMount(() => {
     window.scrollTo(0, 0);
     fetch(`${PathPrefix}/content/open-source.html`)
@@ -40,19 +33,6 @@
     secondaryHref="https://github.com/StevenWeathers/thunderdome-planning-poker/blob/main/docs/INSTALLATION.md"
     highlights={['Every feature included', 'No vendor lock-in', 'Community driven']}
   />
-
-  <div class="container mx-auto px-4 pt-12">
-    <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-      {#each stats as stat (stat.label)}
-        <div
-          class="rounded-2xl border border-gray-200 bg-white p-5 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800"
-        >
-          <dt class="text-4xl font-semibold font-rajdhani text-indigo-700 dark:text-indigo-300">{stat.value}</dt>
-          <dd class="text-sm text-gray-600 dark:text-gray-400">{stat.label}</dd>
-        </div>
-      {/each}
-    </dl>
-  </div>
 
   <PageLayout>
     {@html htmlContent}
