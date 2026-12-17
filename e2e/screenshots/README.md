@@ -23,7 +23,7 @@ Then serve the build with every feature on, subscriptions off (so no plan notes 
 ```bash
 PORT=8090 DB_HOST=localhost DB_NAME=thunderdome_screenshots \
 APP_DOMAIN=localhost COOKIE_SECURE=false HTTP_SECURE_PROTOCOL=false SMTP_ENABLED=false \
-FEATURE_PROJECT=true FEATURE_WIKI=true FEATURE_HEALTH_CHECK=true \
+FEATURE_HEALTH_CHECK=true \
 CONFIG_SUBSCRIPTIONS_ENABLED=false CONFIG_SHOW_ACTIVE_COUNTRIES=false CONFIG_AVATAR_SERVICE=goadorable \
 ./thunderdome-planning-poker serve
 ```

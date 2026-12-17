@@ -1632,7 +1632,7 @@ the directory never shows email addresses. Guests don't have a directory profile
 ## Projects
 
 Projects gather the games, retrospectives and storyboards for a piece of work, along with the work items they plan and
-track. They are off unless the `feature.project` setting is enabled, see [Configuration](CONFIGURATION.md).
+track. They are on unless the `feature.project` setting is turned off, see [Configuration](CONFIGURATION.md).
 
 ### Free and Subscribed Projects
 
@@ -1714,8 +1714,8 @@ project's **Settings**, name it and save. Saving needs a subscription of the tea
 ### Wiki
 
 A wiki is for writing that outlasts a sprint: decisions, how the team works, notes on the thing being built. Every
-organization, department, team and project has one of its own. It is new and still being built, so it is off unless the
-`feature.wiki` setting is enabled, see [Configuration](CONFIGURATION.md). It is free.
+organization, department, team and project has one of its own. It is on unless the
+`feature.wiki` setting is turned off, see [Configuration](CONFIGURATION.md). It is free.
 
 ![A project wiki page with its tree of pages and a decision](img/project-wiki.png)
 

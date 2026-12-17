@@ -20,7 +20,6 @@ runs:
         APP_DOMAIN: ".127.0.0.1"
         COOKIE_SECURE: "false"
         SMTP_ENABLED: "false"
-        FEATURE_PROJECT: "true"
         # organization SSO stays off with the public default key
         CONFIG_AES_HASHKEY: "e2e-only-aes-key-not-for-real-use"
         # passkeys are bound to the address the browser uses, not the cookie domain above
@@ -29,9 +28,6 @@ runs:
         FEATURE_STORY_IMAGE_IMPORT: "true"
         FEATURE_PROJECT_IMAGE_UPLOADS: "true"
         FEATURE_PROJECT_ATTACHMENTS: "true"
-        FEATURE_PROJECT_OUTBOUND_WEBHOOKS: "true"
-        FEATURE_WIKI: "true"
-        FEATURE_WIKI_PUBLIC_LINKS: "true"
         FEATURE_USER_AVATAR_UPLOADS: "true"
         FEATURE_LOGO_UPLOADS: "true"
         AUTH_ORG_SSO_ENABLED: "true"
