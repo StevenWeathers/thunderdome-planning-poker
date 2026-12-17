@@ -54,8 +54,10 @@ func TestIncidents(t *testing.T) {
 
 		return incident
 	}
+	// One fixed instant, so a second ticking over mid-test can't skew exact durations.
+	base := time.Now().UTC().Truncate(time.Second)
 	ago := func(hours int) time.Time {
-		return time.Now().UTC().Add(-time.Duration(hours) * time.Hour).Truncate(time.Second)
+		return base.Add(-time.Duration(hours) * time.Hour)
 	}
 	set := func(item *thunderdome.Item, input thunderdome.IncidentInput) (*thunderdome.Incident, error) {
 		require.NoError(t, input.Normalize())
