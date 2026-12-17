@@ -98,8 +98,9 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true}
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "get_project",
-		Description: "Get a project with its members, the users who can be assigned to its work items, and its labels",
+		Name: "get_project",
+		Description: "Get one project with its members, the users who can be assigned to its work items, and its " +
+			"labels",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpGetProjectInput) (*mcp.CallToolResult, any, error) {
 		base := "/projects/" + url.PathEscape(in.ProjectID)
@@ -112,8 +113,9 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "list_project_updates",
-		Description: "List the status updates posted to a project",
+		Name: "list_project_updates",
+		Description: "List the status updates people posted to a project, such as whether it is on track. For figures " +
+			"use get_project_report",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpProjectInput) (*mcp.CallToolResult, any, error) {
 		return mcpText(c.call(ctx, http.MethodGet, "/projects/"+url.PathEscape(in.ProjectID)+"/updates", nil, nil))
@@ -121,8 +123,9 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "find_work_items",
-		Description: "Search the work items of every project the person can open by words, or without words list " +
-			"the person's own: those assigned to them, reported by them or watched by them",
+		Description: "Search work items (tickets) by words across every project the person can open, or without words " +
+			"list the person's own: assigned to them, reported by them or watched by them. To filter one " +
+			"project by status, type or priority use list_work_items",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpFindItemsInput) (*mcp.CallToolResult, any, error) {
 		base := "/users/" + url.PathEscape(c.userID)
@@ -146,8 +149,9 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "get_sprints",
-		Description: "Get a project's sprints with their progress, or one sprint",
+		Name: "get_sprints",
+		Description: "Get a project's sprints (iterations) with their progress, or one sprint. For a completed " +
+			"sprint's outcome or a burndown use get_project_report",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpSprintsInput) (*mcp.CallToolResult, any, error) {
 		path := "/projects/" + url.PathEscape(in.ProjectID) + "/sprints"
@@ -160,7 +164,7 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_releases",
-		Description: "Get a project's releases with their progress, or one release",
+		Description: "Get a project's releases (versions or milestones) with their progress, or one release",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpReleasesInput) (*mcp.CallToolResult, any, error) {
 		path := "/projects/" + url.PathEscape(in.ProjectID) + "/releases"
@@ -173,10 +177,10 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "get_project_report",
-		Description: "Get a report on how a project is going: velocity (the last completed sprints), cycle_time, " +
-			"card_ages (how long items in progress have been going), work_summary (active items by status category), " +
-			"epic_timeline (each epic's progress and what blocks it), sprint_report (a completed sprint, needs " +
-			"sprintId) or sprint_burndown (a started sprint, needs sprintId)",
+		Description: "Get figures on how a project is going: velocity (the last completed sprints), cycle_time, " +
+			"card_ages (how long items in progress have been going), work_summary (active items by status " +
+			"category), epic_timeline (each epic's progress and what blocks it), sprint_report (a completed " +
+			"sprint, needs sprintId) or sprint_burndown (a started sprint, needs sprintId)",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpProjectReportInput) (*mcp.CallToolResult, any, error) {
 		base := "/projects/" + url.PathEscape(in.ProjectID)
@@ -207,11 +211,25 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 	})
 }
 
+// teamReportDescription names the reports there are, and the tool for a project's where there are projects
+func (c *mcpCaller) teamReportDescription() string {
+	description := "Get figures on a team: metrics (how many members, poker games, retros, storyboards and check-ins " +
+		"it has)"
+	if c.config.FeatureRetro {
+		description += " or retro_trends (how its completed retros compare over time)"
+	}
+	if c.config.FeatureProject {
+		description += ". For a project's velocity or progress use get_project_report"
+	}
+
+	return description
+}
+
 // addTeamReportTool adds the read only tool for how a team is doing over time
 func (c *mcpCaller) addTeamReportTool(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_team_report",
-		Description: "Get a report on a team over time: metrics, or retro_trends across its completed retros when retros are on",
+		Description: c.teamReportDescription(),
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamReportInput) (*mcp.CallToolResult, any, error) {
 		base := "/teams/" + url.PathEscape(in.TeamID)
