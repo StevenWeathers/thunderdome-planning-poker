@@ -41,11 +41,15 @@ type mcpReleasesInput struct {
 
 type mcpProjectReportInput struct {
 	ProjectID string `json:"projectId" jsonschema:"the project ID"`
-	Report    string `json:"report" jsonschema:"velocity, cycle_time, card_ages, work_summary, epic_timeline, sprint_report or sprint_burndown"`
+	Report    string `json:"report" jsonschema:"velocity, cycle_time, card_ages, work_summary, epic_timeline, sprint_report, sprint_burndown, forecast, tech_debt, incidents, traceability or dependencies"`
 	SprintID  string `json:"sprintId,omitempty" jsonschema:"the sprint, needed by sprint_report and sprint_burndown"`
-	Days      int    `json:"days,omitempty" jsonschema:"for cycle_time, how far back to look: 30, 90 (default) or 180"`
+	Days      int    `json:"days,omitempty" jsonschema:"how far back to look: for cycle_time and forecast 30, 90 (default) or 180, for incidents up to 730"`
 	TypeID    string `json:"typeId,omitempty" jsonschema:"for cycle_time, only items of this type ID"`
 	UTCOffset int    `json:"utcOffsetMinutes,omitempty" jsonschema:"for sprint_burndown, minutes the person's days are ahead of UTC"`
+	ReleaseID string `json:"releaseId,omitempty" jsonschema:"for forecast and traceability, only this release"`
+	Date      string `json:"date,omitempty" jsonschema:"for forecast, how many items are finished by this day, YYYY-MM-DD"`
+	Items     int    `json:"items,omitempty" jsonschema:"for forecast, when this many items are finished"`
+	Months    int    `json:"months,omitempty" jsonschema:"for tech_debt, how far back to look: 3, 6 (default) or 12"`
 }
 
 type mcpTeamReportInput struct {
@@ -59,11 +63,17 @@ var (
 	mcpProjectExtras = []mcpExtra{
 		{"members", "/users"}, {"assignableUsers", "/assignable-users"}, {"labels", "/labels"},
 	}
-	mcpItemExtras = []mcpExtra{{"comments", "/comments"}, {"links", "/links"}, {"acceptanceCriteria", "/acceptance-criteria"}}
+	mcpItemExtras = []mcpExtra{
+		{"comments", "/comments"}, {"links", "/links"}, {"acceptanceCriteria", "/acceptance-criteria"},
+		// the goals the item serves
+		{"objectives", "/objectives"}, {"initiatives", "/initiatives"},
+	}
 	// the reports that need no more than the project
 	mcpProjectReports = map[string]string{
 		"velocity": "/velocity", "cycle_time": "/cycle-time", "card_ages": "/card-ages",
 		"work_summary": "/work-summary", "epic_timeline": "/epic-timeline",
+		"forecast": "/forecast", "tech_debt": "/tech-debt", "incidents": "/incidents/report",
+		"traceability": "/traceability", "dependencies": "/dependency-graph",
 	}
 )
 
@@ -179,8 +189,10 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 		Name: "get_project_report",
 		Description: "Get figures on how a project is going: velocity (the last completed sprints), cycle_time, " +
 			"card_ages (how long items in progress have been going), work_summary (active items by status " +
-			"category), epic_timeline (each epic's progress and what blocks it), sprint_report (a completed " +
-			"sprint, needs sprintId) or sprint_burndown (a started sprint, needs sprintId)",
+			"category), epic_timeline (each epic's progress and what blocks it), forecast (when work will be done), " +
+			"tech_debt, incidents (those of the project and how fast they were resolved), traceability " +
+			"(requirements and the work covering them), dependencies (which items block which), sprint_report (a " +
+			"completed sprint, needs sprintId) or sprint_burndown (a started sprint, needs sprintId)",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpProjectReportInput) (*mcp.CallToolResult, any, error) {
 		base := "/projects/" + url.PathEscape(in.ProjectID)
@@ -197,7 +209,19 @@ func (c *mcpCaller) addProjectInsightTools(server *mcp.Server) {
 			}
 		case !ok:
 			return nil, nil, errors.New("report is velocity, cycle_time, card_ages, work_summary, epic_timeline, " +
-				"sprint_report or sprint_burndown")
+				"sprint_report, sprint_burndown, forecast, tech_debt, incidents, traceability or dependencies")
+		case in.Report == "forecast":
+			setQuery(query, "releaseId", in.ReleaseID)
+			setQuery(query, "date", in.Date)
+			setQuery(query, "days", positive(in.Days))
+			setQuery(query, "items", positive(in.Items))
+			setQuery(query, "typeId", in.TypeID)
+		case in.Report == "tech_debt":
+			setQuery(query, "months", positive(in.Months))
+		case in.Report == "incidents":
+			setQuery(query, "days", positive(in.Days))
+		case in.Report == "traceability":
+			setQuery(query, "releaseId", in.ReleaseID)
 		case in.Report == "cycle_time":
 			if in.Days > 0 {
 				query.Set("days", strconv.Itoa(in.Days))
@@ -247,4 +271,20 @@ func (c *mcpCaller) addTeamReportTool(server *mcp.Server) {
 
 		return nil, nil, errors.New("report is metrics, or retro_trends when retros are on")
 	})
+}
+
+// setQuery sets a parameter that was given
+func setQuery(query url.Values, name string, value string) {
+	if value != "" {
+		query.Set(name, value)
+	}
+}
+
+// positive is a number that was given as a query parameter value
+func positive(n int) string {
+	if n <= 0 {
+		return ""
+	}
+
+	return strconv.Itoa(n)
 }

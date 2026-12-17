@@ -23,7 +23,8 @@ import (
 func mcpInstructionsFor(config *Config) string {
 	var areas, sessions []string
 	if config.FeatureProject {
-		areas = append(areas, "projects (work items, also called tickets or issues, sprints, releases and reports)")
+		areas = append(areas, "projects (work items, also called tickets or issues, sprints, releases and reports)",
+			"goals (objectives and key results, initiatives)", "services and incidents")
 	}
 	if config.FeatureWiki {
 		areas = append(areas, "wikis (documentation)")
@@ -53,7 +54,8 @@ func mcpInstructionsFor(config *Config) string {
 			"priority IDs a project uses, and ask the person before changing or creating anything. When the person " +
 			"names one by its key, such as PROJ-12, use get_work_item with itemKey. Use find_work_items to search " +
 			"every project or list the person's own items, and list_work_items to browse one project. For how things " +
-			"are going, use get_sprints, get_releases and get_project_report instead of adding items up yourself."
+			"are going, use get_sprints, get_releases and get_project_report instead of adding items up yourself. For " +
+			"goals use get_objectives and get_initiatives, and for systems and outages get_services and get_incident."
 	}
 	if config.FeatureWiki {
 		instructions += " For wikis, use search_wiki to find a page, or list_wiki_pages to browse one wiki, then " +
@@ -295,6 +297,7 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 	if c.config.FeatureProject {
 		c.addProjectTools(server)
 		c.addProjectInsightTools(server)
+		c.addDeliveryTools(server)
 	}
 	c.addCollaborationTools(server)
 	if c.config.FeatureWiki {
@@ -358,7 +361,7 @@ func (c *mcpCaller) addProjectTools(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "get_work_item",
 		Description: "Get one work item (ticket or issue) in full, by its ID or its key such as PROJ-12: description, " +
-			"comments, links to other items and acceptance criteria",
+			"comments, links to other items, acceptance criteria and the objectives and initiatives it serves",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpItemInput) (*mcp.CallToolResult, any, error) {
 		if (in.ItemID == "") == (in.ItemKey == "") {

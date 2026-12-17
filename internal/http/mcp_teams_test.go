@@ -134,6 +134,7 @@ func TestMCPToolsFollowFeatures(t *testing.T) {
 		"create_work_item", "get_project_options", "get_work_item", "list_projects", "list_work_items",
 		"update_work_item", "get_project", "find_work_items", "get_sprints", "get_releases", "get_project_report",
 		"get_work_item_history", "list_project_updates", "add_acceptance_criterion", "update_acceptance_criterion",
+		"get_objectives", "get_initiatives", "get_services", "get_incident",
 	}
 
 	assert.Equal(t, always, names(&Config{}))
@@ -282,6 +283,8 @@ func TestMCPGetWorkItemExtras(t *testing.T) {
 		item + "/comments":            `{"data":[{"comment":"hi"}]}`,
 		item + "/links":               `{"data":[]}`,
 		item + "/acceptance-criteria": `{"data":[{"text":"Works"}]}`,
+		item + "/objectives":          `{"data":[]}`,
+		item + "/initiatives":         `{"data":[]}`,
 	}
 
 	t.Run("follows a key to where the item is now, with its comments and links", func(t *testing.T) {
@@ -296,7 +299,7 @@ func TestMCPGetWorkItemExtras(t *testing.T) {
 		require.False(t, result.IsError, mcpText0(t, result))
 		assert.Equal(t, []string{
 			"/api/projects/" + projectID + "/item-keys/PROJ-12", item, item + "/comments", item + "/links",
-			item + "/acceptance-criteria",
+			item + "/acceptance-criteria", item + "/objectives", item + "/initiatives",
 		}, rec.paths)
 		text := mcpText0(t, result)
 		assert.Contains(t, text, `"item":{"data":{"title":"Fix login"}}`)
