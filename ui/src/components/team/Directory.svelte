@@ -312,6 +312,8 @@
 
   <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
     {#each entries as person (person.id)}
+      <!-- fields about the person are for their profile -->
+      {@const contacts = person.contacts?.filter(c => c.section !== 'about') ?? []}
       <li class="rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800" data-testid="directory-card">
         <div class="flex items-center">
           <UserAvatar
@@ -376,10 +378,9 @@
             {/if}
           </p>
         {/if}
-
-        {#if person.contacts?.length}
+        {#if contacts.length}
           <dl class="mt-3 text-sm" data-testid="directory-contacts">
-            {#each person.contacts as contact (contact.fieldId)}
+            {#each contacts as contact (contact.fieldId)}
               <div class="flex gap-1">
                 <dt class="shrink-0 font-semibold text-gray-700 dark:text-gray-300">{contact.name}:</dt>
                 <dd class="min-w-0 break-words text-gray-600 dark:text-gray-400">

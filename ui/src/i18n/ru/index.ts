@@ -5943,8 +5943,8 @@ const ru: Translation = {
   contactDetails: 'Контактные данные',
   contactDetailsEdit: 'Изменить контактные данные',
   contactDetailsEditFor: 'Изменить контактные данные: {name:string}',
-  contactFields: 'Поля контактов',
-  contactFieldsHelp: 'Контактные данные участников, которые хранит эта организация.',
+  contactFields: 'Поля контактов и сведений',
+  contactFieldsHelp: 'Что организация хранит о своих участниках: контактные данные или сведения в профиле.',
   contactFieldName: 'Название поля',
   contactFieldType: 'Тип поля',
   contactFieldTypeText: 'Текст',
@@ -6396,6 +6396,11 @@ const ru: Translation = {
   skillMatrixEmpty: 'Нет общедоступных навыков.',
   skillMatrixPrevious: 'Назад',
   skillMatrixNext: 'Далее',
+  contactSectionAbout: 'О себе',
+  contactAboutEdit: 'Изменить сведения о себе',
+  contactFieldSection: 'Где показывать',
+  contactFieldSensitive:
+    'Не собирайте чувствительные сведения: возраст, пол, этническую принадлежность, здоровье или религию.',
 };
 
 export default ru;

@@ -7704,7 +7704,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "Adds a kind of contact detail to the organization",
+                "description": "Adds a kind of contact detail, or a field about members, to the organization",
                 "produces": [
                     "application/json"
                 ],
@@ -132307,6 +132307,14 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 64
                 },
+                "section": {
+                    "description": "Section is contact or about, left as it is when not given",
+                    "type": "string",
+                    "enum": [
+                        "contact",
+                        "about"
+                    ]
+                },
                 "type": {
                     "type": "string",
                     "enum": [
@@ -138448,6 +138456,10 @@ const docTemplate = `{
                 "position": {
                     "type": "integer"
                 },
+                "section": {
+                    "description": "Section is contact or about. Saving without one keeps what a field has, a new field being a contact one.",
+                    "type": "string"
+                },
                 "type": {
                     "type": "string"
                 },
@@ -139220,6 +139232,9 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "section": {
+                    "type": "string"
+                },
                 "type": {
                     "type": "string"
                 },
@@ -139236,6 +139251,10 @@ const docTemplate = `{
                 },
                 "avatar": {
                     "type": "string"
+                },
+                "canEditAbout": {
+                    "description": "CanEditAbout is whether they may change some of the fields about the person",
+                    "type": "boolean"
                 },
                 "canEditContacts": {
                     "description": "CanEditContacts is whether the person looking may change some of them",
@@ -142680,6 +142699,10 @@ const docTemplate = `{
                 "position": {
                     "type": "integer"
                 },
+                "section": {
+                    "description": "Section is contact or about. Saving without one keeps what a field has, a new field being a contact one.",
+                    "type": "string"
+                },
                 "type": {
                     "type": "string"
                 },
@@ -142852,6 +142875,10 @@ const docTemplate = `{
                 },
                 "bio": {
                     "type": "string"
+                },
+                "canEditAbout": {
+                    "description": "CanEditAbout is whether they may change some of the fields about the person",
+                    "type": "boolean"
                 },
                 "canEditContacts": {
                     "description": "CanEditContacts is whether the person looking may change some of them",
@@ -144225,6 +144252,10 @@ const docTemplate = `{
                 },
                 "avatar": {
                     "type": "string"
+                },
+                "canEditAbout": {
+                    "description": "CanEditAbout is whether they may change some of the fields about the person",
+                    "type": "boolean"
                 },
                 "canEditContacts": {
                     "description": "CanEditContacts is whether the person looking may change some of them",

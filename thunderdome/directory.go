@@ -46,6 +46,8 @@ type DirectoryEntry struct {
 	Contacts []DirectoryContact `json:"contacts"`
 	// CanEditContacts is whether the person looking may change some of them
 	CanEditContacts bool `json:"canEditContacts"`
+	// CanEditAbout is whether they may change some of the fields about the person
+	CanEditAbout bool `json:"canEditAbout"`
 }
 
 // DirectorySkill is a skill shared by members of a directory and how many share it

@@ -2046,6 +2046,12 @@ choose:
 - Who sees it: members of the organization, or only admins and the person
 - Whether members may edit their own, which is off by default. A member can also hide a field they may edit
 
+Each field is shown under **Contact details** or **About**. About fields are for things such as languages spoken,
+pronouns or interests. They have their own card on the organization profile, not on directory cards, and follow every
+rule of contact fields: type, visibility, whether members may edit and hide their own, and CSV import and export. An
+organization has up to 30 fields across both. None of the starting fields are under About. Avoid collecting sensitive
+information such as age, gender, ethnicity, health or religion.
+
 A field's type decides what it takes:
 
 | Type  | Accepts                                                                                                    |
