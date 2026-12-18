@@ -15,6 +15,7 @@ const (
 	NotificationTypeTeamAdded             = "TEAM_ADDED"
 	NotificationTypeOrgProfileRemoved     = "ORG_PROFILE_REMOVED"
 	NotificationTypeOrgProfileReview      = "ORG_PROFILE_REVIEW"
+	NotificationTypeOrgSkillRejected      = "ORG_SKILL_REJECTED"
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"
 	NotificationTypeSupportTicketAssigned = "SUPPORT_TICKET_ASSIGNED"
 	NotificationTypeItemAssigned          = "ITEM_ASSIGNED"
