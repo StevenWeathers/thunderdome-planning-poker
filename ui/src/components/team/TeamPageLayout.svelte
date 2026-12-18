@@ -25,6 +25,7 @@
     Kanban,
     PartyPopper,
     ClipboardList,
+    CalendarCheck,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -58,6 +59,7 @@
     'health-checks': 'healthCheck',
     shoutouts: 'shoutouts',
     reviewtemplates: 'reviews',
+    reviewcycles: 'reviews',
   };
   const hiddenPage = $derived.by(() => {
     const feature = pageFeatures[activePage.toLowerCase()];
@@ -228,6 +230,15 @@
             path: `${routePrefix}/review-templates`,
             icon: ClipboardList,
             enabled: visible('reviews'),
+          },
+          {
+            name: 'ReviewCycles',
+            section: 'collaboration',
+            label: $LL.reviewCycles(),
+            path: `${routePrefix}/review-cycles`,
+            icon: CalendarCheck,
+            // reviews need an organization
+            enabled: !!organizationId && visible('reviews'),
           },
           {
             name: 'Settings',

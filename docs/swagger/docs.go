@@ -6457,6 +6457,52 @@ const docTemplate = `{
                 ]
             }
         },
+        "/my-review-cycles": {
+            "get": {
+                "description": "lists the review cycles one writes or is reviewed in, with when one's own reviews are due and the\nHR reviewers who can read them",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get My Review Cycles",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewParticipation"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/oauth-apps": {
             "get": {
                 "description": "Get the apps you connected to MCP with OAuth. Only for the signed in app, API keys are refused.\nNeeds feature.mcp_oauth.",
@@ -43831,6 +43877,489 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles": {
+            "get": {
+                "description": "lists the organization's review cycles, those of its departments and teams included. The same is\ndone at a department's path for its own cycles, and at a team's paths for the team's. A team outside\nan organization can't run cycles. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Review Cycles",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewCycle"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "sets up a review cycle for the organization, or at their paths a department or team, with who\nreviews whom taken from the reporting lines. The questions are copied from a saved template, which on\nthe hosted service takes a subscription, or from a starter, which is free. Admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Create Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the cycle",
+                        "name": "cycle",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewCycleCreateRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles/{cycleId}": {
+            "get": {
+                "description": "gets a review cycle with who reviews whom, and what else the reporting lines would allow. It holds\nnothing anyone has written. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReviewCycleDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "deletes a review cycle and who was to review whom in it. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Delete Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers": {
+            "put": {
+                "description": "replaces the HR reviewers of any cycle of the organization with the members named, who may include\noneself. Organization admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Set Review HR Reviewers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the HR reviewers",
+                        "name": "reviewers",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewHRReviewersRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles/{cycleId}/pairings": {
+            "post": {
+                "description": "adds pairings the reporting lines allow to a cycle, all or none of them. Upward reviews are added\nonly where at least 3 would review the person. Admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Add Review Pairings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the pairings",
+                        "name": "pairings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewPairingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}": {
+            "delete": {
+                "description": "removes a pairing from a cycle. When fewer than 3 upward reviews of someone would be left, all of\ntheirs are removed. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Remove Review Pairing",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -98742,6 +99271,54 @@ const docTemplate = `{
                 }
             }
         },
+        "/review-starters": {
+            "get": {
+                "description": "lists the review templates that come with the app, free to use, in the language asked for",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Review Starters",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the language, English by default",
+                        "name": "locale",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/reviewstarter.Starter"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/shared/feedback-unsubscribe": {
             "post": {
                 "description": "stops the emails about the status of posts of a feedback portal to the address the unsubscribe link in\none of them was sent to. Anyone who has the link may use it.",
@@ -133495,6 +134072,78 @@ const docTemplate = `{
                 }
             }
         },
+        "http.reviewCycleCreateRequestBody": {
+            "type": "object",
+            "properties": {
+                "dueDates": {
+                    "description": "DueDates is when each kind of review the cycle runs is due, by kind",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "locale": {
+                    "description": "Locale is the language a starter is taken in",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "periodKind": {
+                    "type": "string",
+                    "enum": [
+                        "quarter",
+                        "midYear",
+                        "annual",
+                        "custom"
+                    ]
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "starter": {
+                    "type": "string"
+                },
+                "templateId": {
+                    "description": "TemplateID is a saved template to copy the questions of, and Starter one that comes with the app. One is given.",
+                    "type": "string"
+                }
+            }
+        },
+        "http.reviewHRReviewersRequestBody": {
+            "type": "object",
+            "required": [
+                "userIds"
+            ],
+            "properties": {
+                "userIds": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.reviewPairingsRequestBody": {
+            "type": "object",
+            "required": [
+                "pairings"
+            ],
+            "properties": {
+                "pairings": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPairingKey"
+                    }
+                }
+            }
+        },
         "http.roadmapItemRequestBody": {
             "type": "object",
             "properties": {
@@ -135323,6 +135972,17 @@ const docTemplate = `{
                 "requiresHttps": {
                     "description": "RequiresHTTPS refuses plain HTTP addresses, for tools that are only served over HTTPS",
                     "type": "boolean"
+                }
+            }
+        },
+        "reviewstarter.Starter": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "$ref": "#/definitions/thunderdome.ReviewTemplateContent"
+                },
+                "key": {
+                    "type": "string"
                 }
             }
         },
@@ -144186,6 +144846,241 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewCycle": {
+            "type": "object",
+            "properties": {
+                "createdDate": {
+                    "type": "string"
+                },
+                "dueDates": {
+                    "description": "DueDates is when each kind of review the cycle runs is due, by kind",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "hrReviewers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPerson"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pairingCount": {
+                    "type": "integer"
+                },
+                "periodKind": {
+                    "type": "string",
+                    "enum": [
+                        "quarter",
+                        "midYear",
+                        "annual",
+                        "custom"
+                    ]
+                },
+                "scope": {
+                    "description": "Scope is the kind of what runs it. A cycle of a department or team since deleted is the organization's.",
+                    "enum": [
+                        "organization",
+                        "department",
+                        "team"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ScopeFeatureKind"
+                        }
+                    ]
+                },
+                "scopeName": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "templateName": {
+                    "description": "TemplateName is the name of the questions the cycle copied when it was set up",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewCycleDetail": {
+            "type": "object",
+            "properties": {
+                "available": {
+                    "description": "Available are the pairings the reporting lines allow that the cycle doesn't have",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPairing"
+                    }
+                },
+                "createdDate": {
+                    "type": "string"
+                },
+                "dueDates": {
+                    "description": "DueDates is when each kind of review the cycle runs is due, by kind",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "hrReviewers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPerson"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pairingCount": {
+                    "type": "integer"
+                },
+                "pairings": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPairing"
+                    }
+                },
+                "periodKind": {
+                    "type": "string",
+                    "enum": [
+                        "quarter",
+                        "midYear",
+                        "annual",
+                        "custom"
+                    ]
+                },
+                "scope": {
+                    "description": "Scope is the kind of what runs it. A cycle of a department or team since deleted is the organization's.",
+                    "enum": [
+                        "organization",
+                        "department",
+                        "team"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ScopeFeatureKind"
+                        }
+                    ]
+                },
+                "scopeName": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "templateName": {
+                    "description": "TemplateName is the name of the questions the cycle copied when it was set up",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewPairing": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "ID is empty for a pairing that could be added",
+                    "type": "string"
+                },
+                "reviewer": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "upward"
+                    ]
+                }
+            }
+        },
+        "thunderdome.ReviewPairingKey": {
+            "type": "object",
+            "required": [
+                "reviewerId",
+                "subjectId",
+                "type"
+            ],
+            "properties": {
+                "reviewerId": {
+                    "type": "string"
+                },
+                "subjectId": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "upward"
+                    ]
+                }
+            }
+        },
+        "thunderdome.ReviewParticipation": {
+            "type": "object",
+            "properties": {
+                "dueDates": {
+                    "description": "DueDates is when each kind of review they write is due",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "hrReviewers": {
+                    "description": "HRReviewers can read what is written in the cycle",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPerson"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewPerson": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }

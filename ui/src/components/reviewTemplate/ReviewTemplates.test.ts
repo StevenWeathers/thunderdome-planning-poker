@@ -36,8 +36,21 @@ const template = (name: string, own: boolean, scope = 'team') => ({
 });
 
 function setup({ templates = [] as unknown[], subscribed = true } = {}) {
+  const starter = (key: string, name: string, headings: string[]) => ({
+    key,
+    content: {
+      ...template(name, true),
+      reviewTypes: ['self', 'reporting', 'peer'],
+      questions: headings.map(heading => question(heading, ['self', 'reporting', 'peer'])),
+    },
+  });
+  const starters = [
+    starter('blank', '', ['']),
+    starter('soia', 'SOIA', ['Situation']),
+    starter('sbi', 'SBI', ['Situation', 'Behavior', 'Impact']),
+  ];
   const xfetch = vi.fn((url: string, options?: { method?: string }) =>
-    options?.method ? respond(null) : respond(templates),
+    options?.method ? respond(null) : respond(url.startsWith('/api/review-starters') ? starters : templates),
   );
   const notifications = { success: vi.fn(), danger: vi.fn() };
   render(ReviewTemplates, {

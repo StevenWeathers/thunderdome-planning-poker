@@ -252,6 +252,15 @@
         {$LL.reviewTemplates()}
       </a>
     {/if}
+    {#if isAdmin && visible('reviews')}
+      <a
+        class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+        href="{appRoutes.organization}/{organizationId}/department/{departmentId}/review-cycles"
+        data-testid="department-review-cycles-link"
+      >
+        {$LL.reviewCycles()}
+      </a>
+    {/if}
     {#if orgStructureEnabled(`/api/organizations/${organizationId}`)}
       <a
         class="me-4 text-xl font-semibold font-rajdhani uppercase text-blue-500 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"

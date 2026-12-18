@@ -195,6 +195,18 @@
   router.on(appRoutes.privateFeedback, () => {
     showPage(() => import('./pages/PrivateFeedback.svelte'), {}, 'private-feedback');
   });
+  router.on(`${appRoutes.organization}/:organizationId/review-cycles`, params => {
+    showPage(() => import('./pages/ReviewCycles.svelte'), params, 'review-cycles');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/review-cycles`, params => {
+    showPage(() => import('./pages/ReviewCycles.svelte'), params, 'review-cycles');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/review-cycles`, params => {
+    showPage(() => import('./pages/ReviewCycles.svelte'), params, 'review-cycles');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/review-cycles`, params => {
+    showPage(() => import('./pages/ReviewCycles.svelte'), params, 'review-cycles');
+  });
   router.on(`${appRoutes.organization}/:organizationId/review-templates`, params => {
     showPage(() => import('./pages/ReviewTemplates.svelte'), params, 'review-templates');
   });

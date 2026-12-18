@@ -1524,6 +1524,29 @@ Organization, department and team admins build the questions for reviews under *
 - On the hosted service saving your own templates needs a subscription. Without one they can still be read and deleted.
 - Turn **Reviews** off in an organization's, department's or team's settings to hide the templates.
 
+#### Review Cycles
+
+Organization, department and team admins run periodic reviews of their own people under **Review cycles**. Teams outside
+an organization can't run them. Cycles are free.
+
+- A cycle has a name, a period (quarter, mid-year, year or custom) with its dates, a template, and the reviews it runs
+  (self, reporting line, peer, upward), each with its own due date.
+- The questions are copied when the cycle is set up, so later template edits don't change them. Starters are free to
+  use; on the hosted service starting from your own saved template needs a subscription.
+- Who reviews whom comes from the reporting lines. Each person reviews themselves, leads review their reports where
+  their org role allows writing reviews, and people review the leads they report to. Support roles and department roles
+  write only if an organization admin allows it for the role. Viewers and guests are left out.
+- Upward reviews are only offered for leads with at least 3 reports in the cycle.
+- Peer reviewers are not set up with the cycle.
+- The pairings stay as they were when the cycle started. Whoever runs it can remove them, and add those the reporting
+  lines allow.
+- Organization admins name each cycle's HR reviewers, who may include themselves. People taking part see the names,
+  and their own due dates, under **My work**.
+- A cycle shows who reviews whom, never what anyone wrote. A cycle of a department or team that is deleted stays with
+  the organization.
+- Turning **Reviews** off stops new cycles there. A department with reviews off is left out of the organization's new
+  cycles.
+
 #### Private Feedback
 
 Named notes to a colleague, asked for or not, that only the two of you can see unless the sender shares it further. It is free, and works for teams outside an

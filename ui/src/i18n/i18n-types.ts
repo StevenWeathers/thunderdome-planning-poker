@@ -24611,145 +24611,231 @@ type RootTranslation = {
 	 */
 	reviewStarterBlank: string
 	/**
-	 * S​t​a​r​t​,​ ​s​t​o​p​,​ ​c​o​n​t​i​n​u​e
+	 * R​e​v​i​e​w​ ​c​y​c​l​e​s
 	 */
-	reviewStarterStartStopContinue: string
+	reviewCycles: string
 	/**
-	 * S​e​l​f​ ​r​e​v​i​e​w
+	 * P​e​r​i​o​d​i​c​ ​r​e​v​i​e​w​s​,​ ​a​n​d​ ​w​h​o​ ​w​r​i​t​e​s​ ​e​a​c​h​ ​o​n​e​.
 	 */
-	reviewStarterSelf: string
+	reviewCyclesAbout: string
 	/**
-	 * U​p​w​a​r​d​ ​r​e​v​i​e​w
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​a​n​d​ ​s​e​t​ ​u​p​ ​r​e​v​i​e​w​ ​c​y​c​l​e​s​.
 	 */
-	reviewStarterUpward: string
+	reviewCyclesAdminsOnly: string
 	/**
-	 * U​s​e​ ​e​x​a​m​p​l​e​s​ ​f​r​o​m​ ​t​h​i​s​ ​p​e​r​i​o​d​.​ ​W​r​i​t​e​ ​a​b​o​u​t​ ​w​o​r​k​ ​a​n​d​ ​b​e​h​a​v​i​o​r​,​ ​n​o​t​ ​p​e​r​s​o​n​a​l​i​t​y​.
+	 * N​o​ ​r​e​v​i​e​w​ ​c​y​c​l​e​s​ ​y​e​t​.
 	 */
-	reviewStarterInstructions: string
+	reviewCyclesEmpty: string
 	/**
-	 * N​e​e​d​s​ ​s​u​p​p​o​r​t
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​r​e​v​i​e​w​ ​c​y​c​l​e​s
 	 */
-	reviewScaleLow: string
+	reviewCyclesLoadError: string
 	/**
-	 * M​e​e​t​s​ ​e​x​p​e​c​t​a​t​i​o​n​s
+	 * M​y​ ​r​e​v​i​e​w​ ​c​y​c​l​e​s
 	 */
-	reviewScaleMid: string
+	reviewCyclesMine: string
 	/**
-	 * E​x​c​e​e​d​s​ ​e​x​p​e​c​t​a​t​i​o​n​s
+	 * H​R​ ​r​e​v​i​e​w​e​r​s​ ​w​h​o​ ​c​a​n​ ​r​e​a​d​ ​w​h​a​t​ ​i​s​ ​w​r​i​t​t​e​n​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
 	 */
-	reviewScaleHigh: string
+	reviewCyclesMineHR: RequiredParams<'names'>
 	/**
-	 * S​i​t​u​a​t​i​o​n
+	 * N​e​w​ ​c​y​c​l​e
 	 */
-	reviewSituation: string
+	reviewCycleNew: string
 	/**
-	 * W​h​e​n​ ​a​n​d​ ​w​h​e​r​e​ ​d​i​d​ ​i​t​ ​h​a​p​p​e​n​?
+	 * C​y​c​l​e​ ​n​a​m​e
 	 */
-	reviewSituationStatement: string
+	reviewCycleName: string
 	/**
-	 * O​b​s​e​r​v​a​t​i​o​n
+	 * P​e​r​i​o​d
 	 */
-	reviewObservation: string
+	reviewCyclePeriod: string
 	/**
-	 * W​h​a​t​ ​d​i​d​ ​y​o​u​ ​s​e​e​ ​o​r​ ​h​e​a​r​?
+	 * Q​u​a​r​t​e​r
 	 */
-	reviewObservationStatement: string
+	reviewPeriodQuarter: string
 	/**
-	 * B​e​h​a​v​i​o​r
+	 * M​i​d​-​y​e​a​r
 	 */
-	reviewBehavior: string
+	reviewPeriodMidYear: string
 	/**
-	 * W​h​a​t​ ​d​i​d​ ​t​h​e​y​ ​d​o​?
+	 * Y​e​a​r
 	 */
-	reviewBehaviorStatement: string
+	reviewPeriodAnnual: string
 	/**
-	 * I​m​p​a​c​t
+	 * C​u​s​t​o​m
 	 */
-	reviewImpact: string
+	reviewPeriodCustom: string
 	/**
-	 * W​h​a​t​ ​e​f​f​e​c​t​ ​d​i​d​ ​i​t​ ​h​a​v​e​?
+	 * P​e​r​i​o​d​ ​s​t​a​r​t
 	 */
-	reviewImpactStatement: string
+	reviewCycleStart: string
 	/**
-	 * A​c​t​i​o​n
+	 * P​e​r​i​o​d​ ​e​n​d
 	 */
-	reviewAction: string
+	reviewCycleEnd: string
 	/**
-	 * W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​n​e​x​t​?
+	 * T​e​m​p​l​a​t​e
 	 */
-	reviewActionStatement: string
+	reviewCycleTemplate: string
 	/**
-	 * S​t​a​r​t
+	 * C​h​o​o​s​e​ ​a​ ​t​e​m​p​l​a​t​e
 	 */
-	reviewStart: string
+	reviewCycleChooseTemplate: string
 	/**
-	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​s​t​a​r​t​ ​d​o​i​n​g​?
+	 * S​t​a​r​t​e​r​s
 	 */
-	reviewStartStatement: string
+	reviewCycleStarters: string
 	/**
-	 * S​t​o​p
+	 * R​e​v​i​e​w​ ​t​y​p​e​s
 	 */
-	reviewStop: string
+	reviewCycleTypes: string
 	/**
-	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​s​t​o​p​ ​d​o​i​n​g​?
+	 * A​ ​k​i​n​d​ ​c​a​n​ ​b​e​ ​c​h​o​s​e​n​ ​w​h​e​n​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​a​s​k​s​ ​s​o​m​e​t​h​i​n​g​ ​f​o​r​ ​i​t​.
 	 */
-	reviewStopStatement: string
+	reviewCycleTypesAbout: string
 	/**
-	 * C​o​n​t​i​n​u​e
+	 * D​u​e
 	 */
-	reviewContinue: string
+	reviewCycleDue: string
 	/**
-	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​k​e​e​p​ ​d​o​i​n​g​?
+	 * D​u​e​ ​d​a​t​e​ ​f​o​r​ ​{​t​y​p​e​}
+	 * @param {string} type
 	 */
-	reviewContinueStatement: string
+	reviewCycleDueFor: RequiredParams<'type'>
 	/**
-	 * A​c​c​o​m​p​l​i​s​h​m​e​n​t​s
+	 * D​u​e​ ​{​d​a​t​e​}
+	 * @param {string} date
 	 */
-	reviewAccomplishments: string
+	reviewCycleDueOn: RequiredParams<'date'>
 	/**
-	 * W​h​a​t​ ​a​r​e​ ​y​o​u​ ​m​o​s​t​ ​p​r​o​u​d​ ​o​f​ ​f​r​o​m​ ​t​h​i​s​ ​p​e​r​i​o​d​?
+	 * F​i​l​l​ ​i​n​ ​t​h​e​ ​n​a​m​e​,​ ​t​h​e​ ​p​e​r​i​o​d​,​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​a​n​d​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​r​e​v​i​e​w​ ​t​y​p​e​ ​w​i​t​h​ ​i​t​s​ ​d​u​e​ ​d​a​t​e​.
 	 */
-	reviewAccomplishmentsStatement: string
+	reviewCycleIncomplete: string
 	/**
-	 * G​r​o​w​t​h
+	 * T​h​e​ ​p​e​r​i​o​d​ ​m​u​s​t​ ​e​n​d​ ​a​f​t​e​r​ ​i​t​ ​s​t​a​r​t​s​,​ ​a​n​d​ ​d​u​e​ ​d​a​t​e​s​ ​c​a​n​’​t​ ​b​e​ ​b​e​f​o​r​e​ ​i​t​ ​s​t​a​r​t​s​.
 	 */
-	reviewGrowth: string
+	reviewCycleDatesWrong: string
 	/**
-	 * W​h​e​r​e​ ​d​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​g​r​o​w​ ​n​e​x​t​?
+	 * S​e​t​ ​u​p​ ​c​y​c​l​e
 	 */
-	reviewGrowthStatement: string
+	reviewCycleCreate: string
 	/**
-	 * O​v​e​r​a​l​l
+	 * R​e​v​i​e​w​ ​c​y​c​l​e​ ​s​e​t​ ​u​p
 	 */
-	reviewOverall: string
+	reviewCycleCreated: string
 	/**
-	 * H​o​w​ ​d​o​ ​y​o​u​ ​r​a​t​e​ ​t​h​i​s​ ​p​e​r​i​o​d​ ​o​v​e​r​a​l​l​?
+	 * E​r​r​o​r​ ​s​e​t​t​i​n​g​ ​u​p​ ​t​h​e​ ​r​e​v​i​e​w​ ​c​y​c​l​e
 	 */
-	reviewOverallStatement: string
+	reviewCycleCreateError: string
 	/**
-	 * S​u​p​p​o​r​t
+	 * E​r​r​o​r​ ​c​h​a​n​g​i​n​g​ ​t​h​e​ ​r​e​v​i​e​w​ ​c​y​c​l​e
 	 */
-	reviewSupport: string
+	reviewCycleSaveError: string
 	/**
-	 * H​o​w​ ​w​e​l​l​ ​d​o​e​s​ ​y​o​u​r​ ​l​e​a​d​ ​s​u​p​p​o​r​t​ ​y​o​u​?
+	 * T​h​o​s​e​ ​r​e​v​i​e​w​s​ ​c​a​n​’​t​ ​b​e​ ​a​d​d​e​d​.​ ​U​p​w​a​r​d​ ​r​e​v​i​e​w​s​ ​n​e​e​d​ ​a​t​ ​l​e​a​s​t​ ​3​ ​f​o​r​ ​t​h​e​ ​s​a​m​e​ ​p​e​r​s​o​n​.
 	 */
-	reviewSupportStatement: string
+	reviewCyclePairingError: string
 	/**
-	 * C​o​m​m​u​n​i​c​a​t​i​o​n
+	 * R​e​v​i​e​w​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
 	 */
-	reviewCommunication: string
+	reviewCycleCount: RequiredParams<'count'>
 	/**
-	 * H​o​w​ ​c​l​e​a​r​l​y​ ​d​o​e​s​ ​y​o​u​r​ ​l​e​a​d​ ​c​o​m​m​u​n​i​c​a​t​e​?
+	 * O​p​e​n
 	 */
-	reviewCommunicationStatement: string
+	reviewCycleOpen: string
 	/**
-	 * O​n​e​ ​c​h​a​n​g​e
+	 * O​p​e​n​ ​{​n​a​m​e​}
+	 * @param {string} name
 	 */
-	reviewChange: string
+	reviewCycleOpenNamed: RequiredParams<'name'>
 	/**
-	 * W​h​a​t​ ​o​n​e​ ​t​h​i​n​g​ ​w​o​u​l​d​ ​y​o​u​ ​c​h​a​n​g​e​?
+	 * B​a​c​k​ ​t​o​ ​c​y​c​l​e​s
 	 */
-	reviewChangeStatement: string
+	reviewCycleBack: string
+	/**
+	 * D​e​l​e​t​e​ ​c​y​c​l​e
+	 */
+	reviewCycleDelete: string
+	/**
+	 * D​e​l​e​t​e​ ​{​n​a​m​e​}​ ​a​n​d​ ​w​h​o​ ​w​a​s​ ​t​o​ ​r​e​v​i​e​w​ ​w​h​o​m​ ​i​n​ ​i​t​?
+	 * @param {string} name
+	 */
+	reviewCycleDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * Q​u​e​s​t​i​o​n​s​ ​f​r​o​m​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewCycleQuestionsFrom: RequiredParams<'name'>
+	/**
+	 * H​R​ ​r​e​v​i​e​w​e​r​s
+	 */
+	reviewCycleHR: string
+	/**
+	 * T​h​e​y​ ​c​a​n​ ​r​e​a​d​ ​w​h​a​t​ ​i​s​ ​w​r​i​t​t​e​n​ ​i​n​ ​t​h​i​s​ ​c​y​c​l​e​.​ ​P​e​o​p​l​e​ ​t​a​k​i​n​g​ ​p​a​r​t​ ​s​e​e​ ​t​h​e​i​r​ ​n​a​m​e​s​ ​b​e​f​o​r​e​ ​w​r​i​t​i​n​g​.
+	 */
+	reviewCycleHRAbout: string
+	/**
+	 * N​o​ ​H​R​ ​r​e​v​i​e​w​e​r​ ​i​s​ ​n​a​m​e​d​.
+	 */
+	reviewCycleHRNone: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​m​e​m​b​e​r
+	 */
+	reviewCycleHRChoose: string
+	/**
+	 * A​d​d​ ​H​R​ ​r​e​v​i​e​w​e​r
+	 */
+	reviewCycleHRAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​H​R​ ​r​e​v​i​e​w​e​r​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewCycleRemoveHR: RequiredParams<'name'>
+	/**
+	 * W​h​o​ ​r​e​v​i​e​w​s​ ​w​h​o​m
+	 */
+	reviewCyclePairings: string
+	/**
+	 * T​a​k​e​n​ ​f​r​o​m​ ​t​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​w​h​e​n​ ​t​h​e​ ​c​y​c​l​e​ ​w​a​s​ ​s​e​t​ ​u​p​.​ ​L​a​t​e​r​ ​c​h​a​n​g​e​s​ ​t​o​ ​t​h​e​m​ ​d​o​n​’​t​ ​c​h​a​n​g​e​ ​t​h​i​s​ ​l​i​s​t​.
+	 */
+	reviewCyclePairingsAbout: string
+	/**
+	 * P​e​e​r​ ​r​e​v​i​e​w​e​r​s​ ​a​r​e​ ​n​o​m​i​n​a​t​e​d​ ​s​e​p​a​r​a​t​e​l​y​.
+	 */
+	reviewCyclePeerNote: string
+	/**
+	 * N​o​ ​r​e​v​i​e​w​s​ ​y​e​t​.
+	 */
+	reviewCycleNoPairings: string
+	/**
+	 * {​t​y​p​e​}​:​ ​{​r​e​v​i​e​w​e​r​}​ ​r​e​v​i​e​w​s​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} reviewer
+	 * @param {string} subject
+	 * @param {string} type
+	 */
+	reviewCyclePairing: RequiredParams<'reviewer' | 'subject' | 'type'>
+	/**
+	 * R​e​m​o​v​e​ ​{​t​y​p​e​}​ ​r​e​v​i​e​w​ ​o​f​ ​{​s​u​b​j​e​c​t​}​ ​b​y​ ​{​r​e​v​i​e​w​e​r​}
+	 * @param {string} reviewer
+	 * @param {string} subject
+	 * @param {string} type
+	 */
+	reviewCycleRemovePairing: RequiredParams<'reviewer' | 'subject' | 'type'>
+	/**
+	 * N​o​t​ ​i​n​ ​t​h​i​s​ ​c​y​c​l​e
+	 */
+	reviewCycleAvailable: string
+	/**
+	 * T​h​e​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e​s​ ​a​l​l​o​w​ ​t​h​e​s​e​ ​t​o​o​.​ ​U​p​w​a​r​d​ ​r​e​v​i​e​w​s​ ​n​e​e​d​ ​a​t​ ​l​e​a​s​t​ ​3​ ​f​o​r​ ​t​h​e​ ​s​a​m​e​ ​p​e​r​s​o​n​.
+	 */
+	reviewCycleAvailableAbout: string
+	/**
+	 * A​d​d​ ​s​e​l​e​c​t​e​d
+	 */
+	reviewCycleAddSelected: string
 }
 
 export type TranslationFunctions = {
@@ -48536,145 +48622,217 @@ export type TranslationFunctions = {
 	 */
 	reviewStarterBlank: () => LocalizedString
 	/**
-	 * Start, stop, continue
+	 * Review cycles
 	 */
-	reviewStarterStartStopContinue: () => LocalizedString
+	reviewCycles: () => LocalizedString
 	/**
-	 * Self review
+	 * Periodic reviews, and who writes each one.
 	 */
-	reviewStarterSelf: () => LocalizedString
+	reviewCyclesAbout: () => LocalizedString
 	/**
-	 * Upward review
+	 * Only admins can see and set up review cycles.
 	 */
-	reviewStarterUpward: () => LocalizedString
+	reviewCyclesAdminsOnly: () => LocalizedString
 	/**
-	 * Use examples from this period. Write about work and behavior, not personality.
+	 * No review cycles yet.
 	 */
-	reviewStarterInstructions: () => LocalizedString
+	reviewCyclesEmpty: () => LocalizedString
 	/**
-	 * Needs support
+	 * Error getting review cycles
 	 */
-	reviewScaleLow: () => LocalizedString
+	reviewCyclesLoadError: () => LocalizedString
 	/**
-	 * Meets expectations
+	 * My review cycles
 	 */
-	reviewScaleMid: () => LocalizedString
+	reviewCyclesMine: () => LocalizedString
 	/**
-	 * Exceeds expectations
+	 * HR reviewers who can read what is written: {names}
 	 */
-	reviewScaleHigh: () => LocalizedString
+	reviewCyclesMineHR: (arg: { names: string }) => LocalizedString
 	/**
-	 * Situation
+	 * New cycle
 	 */
-	reviewSituation: () => LocalizedString
+	reviewCycleNew: () => LocalizedString
 	/**
-	 * When and where did it happen?
+	 * Cycle name
 	 */
-	reviewSituationStatement: () => LocalizedString
+	reviewCycleName: () => LocalizedString
 	/**
-	 * Observation
+	 * Period
 	 */
-	reviewObservation: () => LocalizedString
+	reviewCyclePeriod: () => LocalizedString
 	/**
-	 * What did you see or hear?
+	 * Quarter
 	 */
-	reviewObservationStatement: () => LocalizedString
+	reviewPeriodQuarter: () => LocalizedString
 	/**
-	 * Behavior
+	 * Mid-year
 	 */
-	reviewBehavior: () => LocalizedString
+	reviewPeriodMidYear: () => LocalizedString
 	/**
-	 * What did they do?
+	 * Year
 	 */
-	reviewBehaviorStatement: () => LocalizedString
+	reviewPeriodAnnual: () => LocalizedString
 	/**
-	 * Impact
+	 * Custom
 	 */
-	reviewImpact: () => LocalizedString
+	reviewPeriodCustom: () => LocalizedString
 	/**
-	 * What effect did it have?
+	 * Period start
 	 */
-	reviewImpactStatement: () => LocalizedString
+	reviewCycleStart: () => LocalizedString
 	/**
-	 * Action
+	 * Period end
 	 */
-	reviewAction: () => LocalizedString
+	reviewCycleEnd: () => LocalizedString
 	/**
-	 * What should happen next?
+	 * Template
 	 */
-	reviewActionStatement: () => LocalizedString
+	reviewCycleTemplate: () => LocalizedString
 	/**
-	 * Start
+	 * Choose a template
 	 */
-	reviewStart: () => LocalizedString
+	reviewCycleChooseTemplate: () => LocalizedString
 	/**
-	 * What should they start doing?
+	 * Starters
 	 */
-	reviewStartStatement: () => LocalizedString
+	reviewCycleStarters: () => LocalizedString
 	/**
-	 * Stop
+	 * Review types
 	 */
-	reviewStop: () => LocalizedString
+	reviewCycleTypes: () => LocalizedString
 	/**
-	 * What should they stop doing?
+	 * A kind can be chosen when the template asks something for it.
 	 */
-	reviewStopStatement: () => LocalizedString
+	reviewCycleTypesAbout: () => LocalizedString
 	/**
-	 * Continue
+	 * Due
 	 */
-	reviewContinue: () => LocalizedString
+	reviewCycleDue: () => LocalizedString
 	/**
-	 * What should they keep doing?
+	 * Due date for {type}
 	 */
-	reviewContinueStatement: () => LocalizedString
+	reviewCycleDueFor: (arg: { type: string }) => LocalizedString
 	/**
-	 * Accomplishments
+	 * Due {date}
 	 */
-	reviewAccomplishments: () => LocalizedString
+	reviewCycleDueOn: (arg: { date: string }) => LocalizedString
 	/**
-	 * What are you most proud of from this period?
+	 * Fill in the name, the period, the template and at least one review type with its due date.
 	 */
-	reviewAccomplishmentsStatement: () => LocalizedString
+	reviewCycleIncomplete: () => LocalizedString
 	/**
-	 * Growth
+	 * The period must end after it starts, and due dates can’t be before it starts.
 	 */
-	reviewGrowth: () => LocalizedString
+	reviewCycleDatesWrong: () => LocalizedString
 	/**
-	 * Where do you want to grow next?
+	 * Set up cycle
 	 */
-	reviewGrowthStatement: () => LocalizedString
+	reviewCycleCreate: () => LocalizedString
 	/**
-	 * Overall
+	 * Review cycle set up
 	 */
-	reviewOverall: () => LocalizedString
+	reviewCycleCreated: () => LocalizedString
 	/**
-	 * How do you rate this period overall?
+	 * Error setting up the review cycle
 	 */
-	reviewOverallStatement: () => LocalizedString
+	reviewCycleCreateError: () => LocalizedString
 	/**
-	 * Support
+	 * Error changing the review cycle
 	 */
-	reviewSupport: () => LocalizedString
+	reviewCycleSaveError: () => LocalizedString
 	/**
-	 * How well does your lead support you?
+	 * Those reviews can’t be added. Upward reviews need at least 3 for the same person.
 	 */
-	reviewSupportStatement: () => LocalizedString
+	reviewCyclePairingError: () => LocalizedString
 	/**
-	 * Communication
+	 * Reviews: {count}
 	 */
-	reviewCommunication: () => LocalizedString
+	reviewCycleCount: (arg: { count: number }) => LocalizedString
 	/**
-	 * How clearly does your lead communicate?
+	 * Open
 	 */
-	reviewCommunicationStatement: () => LocalizedString
+	reviewCycleOpen: () => LocalizedString
 	/**
-	 * One change
+	 * Open {name}
 	 */
-	reviewChange: () => LocalizedString
+	reviewCycleOpenNamed: (arg: { name: string }) => LocalizedString
 	/**
-	 * What one thing would you change?
+	 * Back to cycles
 	 */
-	reviewChangeStatement: () => LocalizedString
+	reviewCycleBack: () => LocalizedString
+	/**
+	 * Delete cycle
+	 */
+	reviewCycleDelete: () => LocalizedString
+	/**
+	 * Delete {name} and who was to review whom in it?
+	 */
+	reviewCycleDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Questions from {name}
+	 */
+	reviewCycleQuestionsFrom: (arg: { name: string }) => LocalizedString
+	/**
+	 * HR reviewers
+	 */
+	reviewCycleHR: () => LocalizedString
+	/**
+	 * They can read what is written in this cycle. People taking part see their names before writing.
+	 */
+	reviewCycleHRAbout: () => LocalizedString
+	/**
+	 * No HR reviewer is named.
+	 */
+	reviewCycleHRNone: () => LocalizedString
+	/**
+	 * Choose a member
+	 */
+	reviewCycleHRChoose: () => LocalizedString
+	/**
+	 * Add HR reviewer
+	 */
+	reviewCycleHRAdd: () => LocalizedString
+	/**
+	 * Remove HR reviewer {name}
+	 */
+	reviewCycleRemoveHR: (arg: { name: string }) => LocalizedString
+	/**
+	 * Who reviews whom
+	 */
+	reviewCyclePairings: () => LocalizedString
+	/**
+	 * Taken from the reporting lines when the cycle was set up. Later changes to them don’t change this list.
+	 */
+	reviewCyclePairingsAbout: () => LocalizedString
+	/**
+	 * Peer reviewers are nominated separately.
+	 */
+	reviewCyclePeerNote: () => LocalizedString
+	/**
+	 * No reviews yet.
+	 */
+	reviewCycleNoPairings: () => LocalizedString
+	/**
+	 * {type}: {reviewer} reviews {subject}
+	 */
+	reviewCyclePairing: (arg: { reviewer: string, subject: string, type: string }) => LocalizedString
+	/**
+	 * Remove {type} review of {subject} by {reviewer}
+	 */
+	reviewCycleRemovePairing: (arg: { reviewer: string, subject: string, type: string }) => LocalizedString
+	/**
+	 * Not in this cycle
+	 */
+	reviewCycleAvailable: () => LocalizedString
+	/**
+	 * The reporting lines allow these too. Upward reviews need at least 3 for the same person.
+	 */
+	reviewCycleAvailableAbout: () => LocalizedString
+	/**
+	 * Add selected
+	 */
+	reviewCycleAddSelected: () => LocalizedString
 }
 
 export type Formatters = {}

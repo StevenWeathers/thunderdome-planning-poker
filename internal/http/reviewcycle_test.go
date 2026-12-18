@@ -1,0 +1,162 @@
+package http
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/fstest"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type reviewCycleStub struct {
+	ReviewCycleDataSvc
+	err   error
+	calls []any
+}
+
+func (s *reviewCycleStub) record(call ...any) error {
+	s.calls = call
+	return s.err
+}
+
+func (s *reviewCycleStub) ReviewCycles(_ context.Context, kind thunderdome.ScopeFeatureKind, id string) ([]*thunderdome.ReviewCycle, error) {
+	return []*thunderdome.ReviewCycle{}, s.record("list", kind, id)
+}
+
+func (s *reviewCycleStub) ReviewCycle(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) (*thunderdome.ReviewCycleDetail, error) {
+	return &thunderdome.ReviewCycleDetail{}, s.record("get", kind, id, cycleID)
+}
+
+func (s *reviewCycleStub) ReviewCycleCreate(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, userID string, settings thunderdome.ReviewCycleSettings, content thunderdome.ReviewTemplateContent, templateID string, version int) (string, error) {
+	return childID, s.record("create", kind, settings.Name, content.Name, templateID, version)
+}
+
+func (s *reviewCycleStub) ReviewCycleDelete(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) error {
+	return s.record("delete", kind, cycleID)
+}
+
+func (s *reviewCycleStub) ReviewCycleAddPairings(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, keys []thunderdome.ReviewPairingKey) error {
+	return s.record("add", kind, cycleID, len(keys))
+}
+
+func (s *reviewCycleStub) ReviewCycleRemovePairing(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, pairingID string) error {
+	return s.record("remove", kind, cycleID, pairingID)
+}
+
+func (s *reviewCycleStub) ReviewCycleSetHRReviewers(_ context.Context, organizationID string, cycleID string, userIDs []string) error {
+	return s.record("hr", organizationID, cycleID, userIDs)
+}
+
+func (s *reviewCycleStub) ReviewParticipations(_ context.Context, userID string) ([]*thunderdome.ReviewParticipation, error) {
+	return []*thunderdome.ReviewParticipation{}, s.record("mine", userID)
+}
+
+type cycleTemplateStub struct {
+	ReviewTemplateDataSvc
+}
+
+func (cycleTemplateStub) ReviewTemplates(context.Context, thunderdome.ScopeFeatureKind, string) ([]*thunderdome.ReviewTemplate, error) {
+	return []*thunderdome.ReviewTemplate{{ID: childID, Version: 3, ReviewTemplateContent: thunderdome.ReviewTemplateContent{
+		Name: "Ours", ReviewTypes: []string{"self", "peer"},
+		Questions: []*thunderdome.ReviewQuestion{{ReviewTypes: []string{"self"}}},
+	}}}, nil
+}
+
+func TestReviewCycleRoutes(t *testing.T) {
+	registered := &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType}
+	settings := `"name":"Q1","periodKind":"quarter","startDate":"2027-01-01","endDate":"2027-03-31"`
+	starter := `{` + settings + `,"dueDates":{"self":"2027-04-09"},"starter":"sbi","locale":"en"}`
+	saved := `{` + settings + `,"dueDates":{"self":"2027-04-09"},"templateId":"` + childID + `"}`
+	orgPath := "/api/organizations/" + logoTeamID + "/review-cycles"
+	teamPath := "/api/teams/" + logoTeamID + "/review-cycles"
+	one := orgPath + "/" + childID
+	admin := logoOrgStub{role: "ADMIN", subscribed: true}
+	lapsed := logoOrgStub{role: "ADMIN"}
+	member := logoOrgStub{role: "MEMBER"}
+	const org, team = thunderdome.ScopeFeatureOrganization, thunderdome.ScopeFeatureTeam
+
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		org    logoOrgStub
+		team   logoTeamStub
+		err    error
+		status int
+		calls  []any
+	}{
+		{name: "starters", method: "GET", path: "/api/review-starters?locale=de", status: 200},
+		{name: "one's own", method: "GET", path: "/api/my-review-cycles", status: 200, calls: []any{"mine", ownerUserID}},
+		{name: "lists", method: "GET", path: orgPath, org: admin, status: 200, calls: []any{"list", org, logoTeamID}},
+		{name: "members can't list", method: "GET", path: orgPath, org: member, status: 403},
+		{name: "a team without an organization", method: "GET", path: teamPath,
+			team: logoTeamStub{member: true, teamRole: "ADMIN"}, err: thunderdome.ErrReviewCycleNoOrganization,
+			status: 400, calls: []any{"list", team, logoTeamID}},
+		{name: "team member can't", method: "GET", path: teamPath, team: logoTeamStub{member: true, teamRole: "MEMBER"},
+			status: 403},
+		{name: "a starter is free", method: "POST", path: orgPath, body: starter, org: lapsed, status: 200,
+			calls: []any{"create", org, "Q1", "SBI", "", 0}},
+		{name: "a saved template", method: "POST", path: orgPath, body: saved, org: admin, status: 200,
+			calls: []any{"create", org, "Q1", "Ours", childID, 3}},
+		{name: "a saved template without a subscription", method: "POST", path: orgPath, body: saved, org: lapsed, status: 403},
+		{name: "neither", method: "POST", path: orgPath, body: `{` + settings + `,"dueDates":{"self":"2027-04-09"}}`,
+			org: admin, status: 400},
+		{name: "nothing asked of peers", method: "POST", path: orgPath, org: admin, status: 400,
+			body: `{` + settings + `,"dueDates":{"peer":"2027-04-09"},"templateId":"` + childID + `"}`},
+		{name: "a kind the starter isn't for", method: "POST", path: orgPath, org: admin, status: 400,
+			body: `{` + settings + `,"dueDates":{"upward":"2027-04-09"},"starter":"sbi"}`},
+		{name: "no due dates", method: "POST", path: orgPath, org: admin, status: 400,
+			body: `{` + settings + `,"starter":"sbi"}`},
+		{name: "gets", method: "GET", path: one, org: admin, status: 200, calls: []any{"get", org, logoTeamID, childID}},
+		{name: "deletes", method: "DELETE", path: one, org: admin, status: 200, calls: []any{"delete", org, childID}},
+		{name: "adds pairings", method: "POST", path: one + "/pairings", org: admin, status: 200,
+			body:  `{"pairings":[{"type":"self","reviewerId":"` + otherUserID + `","subjectId":"` + otherUserID + `"}]}`,
+			calls: []any{"add", org, childID, 1}},
+		{name: "peers are not added", method: "POST", path: one + "/pairings", org: admin, status: 400,
+			body: `{"pairings":[{"type":"peer","reviewerId":"` + otherUserID + `","subjectId":"` + ownerUserID + `"}]}`},
+		{name: "removes a pairing", method: "DELETE", path: one + "/pairings/" + childID, org: admin, status: 200,
+			calls: []any{"remove", org, childID, childID}},
+		{name: "names HR reviewers", method: "PUT", path: one + "/hr-reviewers", org: admin, status: 200,
+			body: `{"userIds":["` + ownerUserID + `"]}`, calls: []any{"hr", logoTeamID, childID, []string{ownerUserID}}},
+		{name: "members name none", method: "PUT", path: one + "/hr-reviewers", org: member, status: 403,
+			body: `{"userIds":[]}`},
+		{name: "a team admin names none", method: "PUT", path: teamPath + "/" + childID + "/hr-reviewers",
+			team: logoTeamStub{member: true, teamRole: "ADMIN"}, status: 404, body: `{"userIds":[]}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &reviewCycleStub{err: tt.err}
+			router := New(Service{
+				Config:                &Config{SubscriptionsEnabled: true},
+				ReviewCycleDataSvc:    stub,
+				ReviewTemplateDataSvc: cycleTemplateStub{},
+				TeamDataSvc:           tt.team,
+				OrganizationDataSvc:   scopeOrgStub{tt.org},
+				Logger:                otelzap.New(zap.NewNop()),
+				Cookie:                routeCookieStub{},
+				AuthDataSvc:           avatarAuthStub{user: registered},
+				AlertDataSvc:          routeAlertStub{},
+				PokerDataSvc:          routePokerStub{},
+				RetroDataSvc:          routeRetroStub{},
+				StoryboardDataSvc:     routeStoryboardStub{},
+			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			router.ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.calls, stub.calls)
+		})
+	}
+}

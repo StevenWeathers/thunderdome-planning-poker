@@ -2685,6 +2685,58 @@ definitions:
     - format
     - name
     type: object
+  http.reviewCycleCreateRequestBody:
+    properties:
+      dueDates:
+        additionalProperties:
+          type: string
+        description: DueDates is when each kind of review the cycle runs is due, by
+          kind
+        type: object
+      endDate:
+        type: string
+      locale:
+        description: Locale is the language a starter is taken in
+        type: string
+      name:
+        type: string
+      periodKind:
+        enum:
+        - quarter
+        - midYear
+        - annual
+        - custom
+        type: string
+      startDate:
+        type: string
+      starter:
+        type: string
+      templateId:
+        description: TemplateID is a saved template to copy the questions of, and
+          Starter one that comes with the app. One is given.
+        type: string
+    type: object
+  http.reviewHRReviewersRequestBody:
+    properties:
+      userIds:
+        items:
+          type: string
+        maxItems: 20
+        type: array
+    required:
+    - userIds
+    type: object
+  http.reviewPairingsRequestBody:
+    properties:
+      pairings:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPairingKey'
+        maxItems: 200
+        minItems: 1
+        type: array
+    required:
+    - pairings
+    type: object
   http.roadmapItemRequestBody:
     properties:
       itemId:
@@ -3998,6 +4050,13 @@ definitions:
         description: RequiresHTTPS refuses plain HTTP addresses, for tools that are
           only served over HTTPS
         type: boolean
+    type: object
+  reviewstarter.Starter:
+    properties:
+      content:
+        $ref: '#/definitions/thunderdome.ReviewTemplateContent'
+      key:
+        type: string
     type: object
   thunderdome.APIKey:
     properties:
@@ -10283,6 +10342,173 @@ definitions:
       groupId:
         type: string
       userId:
+        type: string
+    type: object
+  thunderdome.ReviewCycle:
+    properties:
+      createdDate:
+        type: string
+      dueDates:
+        additionalProperties:
+          type: string
+        description: DueDates is when each kind of review the cycle runs is due, by
+          kind
+        type: object
+      endDate:
+        type: string
+      hrReviewers:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPerson'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      pairingCount:
+        type: integer
+      periodKind:
+        enum:
+        - quarter
+        - midYear
+        - annual
+        - custom
+        type: string
+      scope:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ScopeFeatureKind'
+        description: Scope is the kind of what runs it. A cycle of a department or
+          team since deleted is the organization's.
+        enum:
+        - organization
+        - department
+        - team
+      scopeName:
+        type: string
+      startDate:
+        type: string
+      templateName:
+        description: TemplateName is the name of the questions the cycle copied when
+          it was set up
+        type: string
+    type: object
+  thunderdome.ReviewCycleDetail:
+    properties:
+      available:
+        description: Available are the pairings the reporting lines allow that the
+          cycle doesn't have
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPairing'
+        type: array
+      createdDate:
+        type: string
+      dueDates:
+        additionalProperties:
+          type: string
+        description: DueDates is when each kind of review the cycle runs is due, by
+          kind
+        type: object
+      endDate:
+        type: string
+      hrReviewers:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPerson'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      pairingCount:
+        type: integer
+      pairings:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPairing'
+        type: array
+      periodKind:
+        enum:
+        - quarter
+        - midYear
+        - annual
+        - custom
+        type: string
+      scope:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ScopeFeatureKind'
+        description: Scope is the kind of what runs it. A cycle of a department or
+          team since deleted is the organization's.
+        enum:
+        - organization
+        - department
+        - team
+      scopeName:
+        type: string
+      startDate:
+        type: string
+      templateName:
+        description: TemplateName is the name of the questions the cycle copied when
+          it was set up
+        type: string
+    type: object
+  thunderdome.ReviewPairing:
+    properties:
+      id:
+        description: ID is empty for a pairing that could be added
+        type: string
+      reviewer:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+      type:
+        enum:
+        - self
+        - reporting
+        - upward
+        type: string
+    type: object
+  thunderdome.ReviewPairingKey:
+    properties:
+      reviewerId:
+        type: string
+      subjectId:
+        type: string
+      type:
+        enum:
+        - self
+        - reporting
+        - upward
+        type: string
+    required:
+    - reviewerId
+    - subjectId
+    - type
+    type: object
+  thunderdome.ReviewParticipation:
+    properties:
+      dueDates:
+        additionalProperties:
+          type: string
+        description: DueDates is when each kind of review they write is due
+        type: object
+      endDate:
+        type: string
+      hrReviewers:
+        description: HRReviewers can read what is written in the cycle
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPerson'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+      organizationName:
+        type: string
+      startDate:
+        type: string
+    type: object
+  thunderdome.ReviewPerson:
+    properties:
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.ReviewQuestion:
@@ -18130,6 +18356,34 @@ paths:
       summary: MCP Server
       tags:
       - mcp
+  /my-review-cycles:
+    get:
+      description: |-
+        lists the review cycles one writes or is reviewed in, with when one's own reviews are due and the
+        HR reviewers who can read them
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ReviewParticipation'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get My Review Cycles
+      tags:
+      - review-cycles
   /oauth-apps:
     get:
       description: |-
@@ -42065,6 +42319,328 @@ paths:
       summary: Delete Organization Retro Template
       tags:
       - retroTemplate
+  /organizations/{orgId}/review-cycles:
+    get:
+      description: |-
+        lists the organization's review cycles, those of its departments and teams included. The same is
+        done at a department's path for its own cycles, and at a team's paths for the team's. A team outside
+        an organization can't run cycles. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ReviewCycle'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Cycles
+      tags:
+      - review-cycles
+    post:
+      consumes:
+      - application/json
+      description: |-
+        sets up a review cycle for the organization, or at their paths a department or team, with who
+        reviews whom taken from the reporting lines. The questions are copied from a saved template, which on
+        the hosted service takes a subscription, or from a starter, which is free. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle
+        in: body
+        name: cycle
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewCycleCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Review Cycle
+      tags:
+      - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}:
+    delete:
+      description: deletes a review cycle and who was to review whom in it. Admins
+        only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Review Cycle
+      tags:
+      - review-cycles
+    get:
+      description: |-
+        gets a review cycle with who reviews whom, and what else the reporting lines would allow. It holds
+        nothing anyone has written. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReviewCycleDetail'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Cycle
+      tags:
+      - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        replaces the HR reviewers of any cycle of the organization with the members named, who may include
+        oneself. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the HR reviewers
+        in: body
+        name: reviewers
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewHRReviewersRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Review HR Reviewers
+      tags:
+      - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/pairings:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds pairings the reporting lines allow to a cycle, all or none of them. Upward reviews are added
+        only where at least 3 would review the person. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the pairings
+        in: body
+        name: pairings
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewPairingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Review Pairings
+      tags:
+      - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}:
+    delete:
+      description: |-
+        removes a pairing from a cycle. When fewer than 3 upward reviews of someone would be left, all of
+        theirs are removed. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Review Pairing
+      tags:
+      - review-cycles
   /organizations/{orgId}/review-templates:
     get:
       description: |-
@@ -77437,6 +78013,34 @@ paths:
       summary: Get Session Work Items
       tags:
       - workItem
+  /review-starters:
+    get:
+      description: lists the review templates that come with the app, free to use,
+        in the language asked for
+      parameters:
+      - description: the language, English by default
+        in: query
+        name: locale
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/reviewstarter.Starter'
+                  type: array
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Starters
+      tags:
+      - review-cycles
   /shared/feedback-unsubscribe:
     post:
       consumes:
