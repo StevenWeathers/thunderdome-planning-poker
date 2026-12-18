@@ -5907,8 +5907,8 @@ const en: BaseTranslation = {
   contactDetails: 'Contact details',
   contactDetailsEdit: 'Edit contact details',
   contactDetailsEditFor: 'Edit contact details of {name:string}',
-  contactFields: 'Contact fields',
-  contactFieldsHelp: 'The contact details this organization holds for its members.',
+  contactFields: 'Contact and about fields',
+  contactFieldsHelp: 'What this organization holds about its members, as contact details or on their profile.',
   contactFieldName: 'Field name',
   contactFieldType: 'Field type',
   contactFieldTypeText: 'Text',
@@ -6329,6 +6329,10 @@ const en: BaseTranslation = {
   skillMatrixEmpty: 'No shared skills to show.',
   skillMatrixPrevious: 'Previous',
   skillMatrixNext: 'Next',
+  contactSectionAbout: 'About',
+  contactAboutEdit: 'Edit about details',
+  contactFieldSection: 'Shown under',
+  contactFieldSensitive: 'Avoid collecting sensitive information such as age, gender, ethnicity, health or religion.',
 };
 
 export default en;

@@ -422,6 +422,12 @@ definitions:
       name:
         maxLength: 64
         type: string
+      section:
+        description: Section is contact or about, left as it is when not given
+        enum:
+        - contact
+        - about
+        type: string
       type:
         enum:
         - text
@@ -4804,6 +4810,10 @@ definitions:
         type: string
       position:
         type: integer
+      section:
+        description: Section is contact or about. Saving without one keeps what a
+          field has, a new field being a contact one.
+        type: string
       type:
         type: string
       visibility:
@@ -5363,6 +5373,8 @@ definitions:
         type: string
       name:
         type: string
+      section:
+        type: string
       type:
         type: string
       value:
@@ -5374,6 +5386,10 @@ definitions:
         type: string
       avatar:
         type: string
+      canEditAbout:
+        description: CanEditAbout is whether they may change some of the fields about
+          the person
+        type: boolean
       canEditContacts:
         description: CanEditContacts is whether the person looking may change some
           of them
@@ -7857,6 +7873,10 @@ definitions:
         type: string
       position:
         type: integer
+      section:
+        description: Section is contact or about. Saving without one keeps what a
+          field has, a new field being a contact one.
+        type: string
       type:
         type: string
       updatedAt:
@@ -7976,6 +7996,10 @@ definitions:
         type: string
       bio:
         type: string
+      canEditAbout:
+        description: CanEditAbout is whether they may change some of the fields about
+          the person
+        type: boolean
       canEditContacts:
         description: CanEditContacts is whether the person looking may change some
           of them
@@ -8953,6 +8977,10 @@ definitions:
         type: string
       avatar:
         type: string
+      canEditAbout:
+        description: CanEditAbout is whether they may change some of the fields about
+          the person
+        type: boolean
       canEditContacts:
         description: CanEditContacts is whether the person looking may change some
           of them
@@ -19167,7 +19195,8 @@ paths:
       tags:
       - organization
     post:
-      description: Adds a kind of contact detail to the organization
+      description: Adds a kind of contact detail, or a field about members, to the
+        organization
       parameters:
       - description: the organization ID
         in: path

@@ -30,7 +30,7 @@ func (d *OrganizationService) OrganizationContactFieldList(ctx context.Context, 
 	fields := make([]*thunderdome.ContactField, 0)
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT id, organization_id, name, type, position, visibility, member_editable
+		`SELECT id, organization_id, name, type, position, visibility, member_editable, section
 		FROM thunderdome.organization_contact_field WHERE organization_id = $1
 		ORDER BY position, lower(name);`,
 		organizationID,
@@ -42,7 +42,7 @@ func (d *OrganizationService) OrganizationContactFieldList(ctx context.Context, 
 
 	for rows.Next() {
 		f := &thunderdome.ContactField{}
-		if err := rows.Scan(&f.ID, &f.OrganizationID, &f.Name, &f.Type, &f.Position, &f.Visibility, &f.MemberEditable); err != nil {
+		if err := rows.Scan(&f.ID, &f.OrganizationID, &f.Name, &f.Type, &f.Position, &f.Visibility, &f.MemberEditable, &f.Section); err != nil {
 			return nil, fmt.Errorf("organization contact field list scan error: %v", err)
 		}
 		fields = append(fields, f)
@@ -80,10 +80,12 @@ func (d *OrganizationService) OrganizationContactFieldSave(ctx context.Context, 
 		if field.ID != "" {
 			err := tx.QueryRowContext(ctx,
 				`UPDATE thunderdome.organization_contact_field
-				SET name = $3, type = $4, visibility = $5, member_editable = $6, updated_at = CURRENT_TIMESTAMP
-				WHERE organization_id = $1 AND id = $2 RETURNING position;`,
+				SET name = $3, type = $4, visibility = $5, member_editable = $6,
+					section = COALESCE(NULLIF($7, ''), section), updated_at = CURRENT_TIMESTAMP
+				WHERE organization_id = $1 AND id = $2 RETURNING position, section;`,
 				field.OrganizationID, field.ID, field.Name, field.Type, field.Visibility, field.MemberEditable,
-			).Scan(&field.Position)
+				field.Section,
+			).Scan(&field.Position, &field.Section)
 			if err != nil {
 				return contactFieldWriteError("organization contact field update", err)
 			}
@@ -103,10 +105,11 @@ func (d *OrganizationService) OrganizationContactFieldSave(ctx context.Context, 
 		field.Position = last + 1
 		err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.organization_contact_field
-				(organization_id, name, type, position, visibility, member_editable)
-			VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;`,
+				(organization_id, name, type, position, visibility, member_editable, section)
+			VALUES ($1, $2, $3, $4, $5, $6, COALESCE(NULLIF($7, ''), 'contact')) RETURNING id, section;`,
 			field.OrganizationID, field.Name, field.Type, field.Position, field.Visibility, field.MemberEditable,
-		).Scan(&field.ID)
+			field.Section,
+		).Scan(&field.ID, &field.Section)
 		if err != nil {
 			return contactFieldWriteError("organization contact field create", err)
 		}
@@ -161,7 +164,7 @@ func (d *OrganizationService) OrganizationMemberContacts(ctx context.Context, or
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
-		`SELECT f.id, f.organization_id, f.name, f.type, f.position, f.visibility, f.member_editable,
+		`SELECT f.id, f.organization_id, f.name, f.type, f.position, f.visibility, f.member_editable, f.section,
 			COALESCE(c.value, ''), COALESCE(c.hidden, FALSE), COALESCE(u.name, ''), c.updated_at
 		FROM thunderdome.organization_contact_field f
 		LEFT JOIN thunderdome.organization_user_contact c ON c.organization_id = f.organization_id
@@ -180,7 +183,7 @@ func (d *OrganizationService) OrganizationMemberContacts(ctx context.Context, or
 		var c thunderdome.MemberContact
 		var updatedAt sql.NullTime
 		if err := rows.Scan(&c.ID, &c.OrganizationID, &c.Name, &c.Type, &c.Position, &c.Visibility, &c.MemberEditable,
-			&c.Value, &c.Hidden, &c.UpdatedByName, &updatedAt); err != nil {
+			&c.Section, &c.Value, &c.Hidden, &c.UpdatedByName, &updatedAt); err != nil {
 			return nil, fmt.Errorf("organization member contacts scan error: %v", err)
 		}
 		if updatedAt.Valid {
@@ -301,11 +304,15 @@ func saveExternalID(ctx context.Context, tx *sql.Tx, organizationID string, user
 // organization of the scope, and never to a guest
 func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, entries []*thunderdome.DirectoryEntry) error {
 	var organizationID string
-	var member, admin, editable bool
+	var member, admin, editable, about, aboutEditable bool
 	err := db.QueryRowContext(ctx,
 		`SELECT o.id, COALESCE(ou.user_id IS NOT NULL AND u.type <> 'GUEST', FALSE), COALESCE(ou.role = 'ADMIN', FALSE),
 			EXISTS (SELECT 1 FROM thunderdome.organization_contact_field f
-				WHERE f.organization_id = o.id AND f.member_editable)
+				WHERE f.organization_id = o.id AND f.member_editable AND f.section = 'contact'),
+			EXISTS (SELECT 1 FROM thunderdome.organization_contact_field f
+				WHERE f.organization_id = o.id AND f.section = 'about'),
+			EXISTS (SELECT 1 FROM thunderdome.organization_contact_field f
+				WHERE f.organization_id = o.id AND f.member_editable AND f.section = 'about')
 		FROM thunderdome.organization o
 		LEFT JOIN thunderdome.organization_user ou ON ou.organization_id = o.id AND ou.user_id = $3
 		LEFT JOIN thunderdome.users u ON u.id = ou.user_id
@@ -316,7 +323,7 @@ func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.Dir
 			WHERE t.id = NULLIF($2, '')::uuid
 		) END;`,
 		scope.OrganizationID, scope.TeamID, viewerID,
-	).Scan(&organizationID, &member, &admin, &editable)
+	).Scan(&organizationID, &member, &admin, &editable, &about, &aboutEditable)
 	// a team outside an organization has no contact details
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !member && !globalAdmin) {
 		return nil
@@ -332,7 +339,8 @@ func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.Dir
 		byID[e.ID] = e
 	}
 	rows, err := db.QueryContext(ctx,
-		`SELECT ou.user_id, COALESCE(f.id::text, ''), COALESCE(f.name, ''), COALESCE(f.type, ''), COALESCE(c.value, '')
+		`SELECT ou.user_id, COALESCE(f.id::text, ''), COALESCE(f.name, ''), COALESCE(f.type, ''), COALESCE(c.value, ''),
+			COALESCE(f.section, '')
 		FROM thunderdome.organization_user ou
 		LEFT JOIN thunderdome.organization_user_contact c ON c.organization_id = ou.organization_id
 			AND c.user_id = ou.user_id AND c.value <> ''
@@ -350,7 +358,7 @@ func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.Dir
 	for rows.Next() {
 		var userID string
 		var c thunderdome.DirectoryContact
-		if err := rows.Scan(&userID, &c.FieldID, &c.Name, &c.Type, &c.Value); err != nil {
+		if err := rows.Scan(&userID, &c.FieldID, &c.Name, &c.Type, &c.Value, &c.Section); err != nil {
 			return fmt.Errorf("directory contacts scan error: %w", err)
 		}
 		e := byID[userID]
@@ -358,6 +366,7 @@ func addDirectoryContacts(ctx context.Context, db *sql.DB, scope thunderdome.Dir
 			continue
 		}
 		e.CanEditContacts = admin || (userID == viewerID && editable)
+		e.CanEditAbout = about && (admin || (userID == viewerID && aboutEditable))
 		if c.FieldID != "" {
 			e.Contacts = append(e.Contacts, c)
 		}

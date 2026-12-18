@@ -5990,8 +5990,8 @@ const it: Translation = {
   contactDetails: 'Recapiti',
   contactDetailsEdit: 'Modifica recapiti',
   contactDetailsEditFor: 'Modifica i recapiti di {name:string}',
-  contactFields: 'Campi di contatto',
-  contactFieldsHelp: 'I recapiti che questa organizzazione conserva per i suoi membri.',
+  contactFields: 'Campi di contatto e informazioni',
+  contactFieldsHelp: 'Ciò che questa organizzazione conserva sui suoi membri, come recapiti o nel loro profilo.',
   contactFieldName: 'Nome del campo',
   contactFieldType: 'Tipo di campo',
   contactFieldTypeText: 'Testo',
@@ -6419,6 +6419,10 @@ const it: Translation = {
   skillMatrixEmpty: 'Nessuna competenza condivisa da mostrare.',
   skillMatrixPrevious: 'Precedente',
   skillMatrixNext: 'Successivo',
+  contactSectionAbout: 'Informazioni',
+  contactAboutEdit: 'Modifica le informazioni personali',
+  contactFieldSection: 'Mostrato in',
+  contactFieldSensitive: 'Evita di raccogliere informazioni sensibili come età, genere, etnia, salute o religione.',
 };
 
 export default it;

@@ -23227,11 +23227,11 @@ type RootTranslation = {
 	 */
 	contactDetailsEditFor: RequiredParams<'name'>
 	/**
-	 * C​o​n​t​a​c​t​ ​f​i​e​l​d​s
+	 * C​o​n​t​a​c​t​ ​a​n​d​ ​a​b​o​u​t​ ​f​i​e​l​d​s
 	 */
 	contactFields: string
 	/**
-	 * T​h​e​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​o​l​d​s​ ​f​o​r​ ​i​t​s​ ​m​e​m​b​e​r​s​.
+	 * W​h​a​t​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​o​l​d​s​ ​a​b​o​u​t​ ​i​t​s​ ​m​e​m​b​e​r​s​,​ ​a​s​ ​c​o​n​t​a​c​t​ ​d​e​t​a​i​l​s​ ​o​r​ ​o​n​ ​t​h​e​i​r​ ​p​r​o​f​i​l​e​.
 	 */
 	contactFieldsHelp: string
 	/**
@@ -24948,7 +24948,7 @@ type RootTranslation = {
 	 */
 	skillMatrixWanted: string
 	/**
-	 * {​h​o​l​d​e​r​s​}​ ​h​a​v​e​ ​i​t​ ​·​ ​{​l​e​a​r​n​e​r​s​}​ ​l​e​a​r​n​i​n​g
+	 * H​a​v​e​ ​i​t​:​ ​{​h​o​l​d​e​r​s​}​ ​·​ ​L​e​a​r​n​i​n​g​:​ ​{​l​e​a​r​n​e​r​s​}
 	 * @param {number} holders
 	 * @param {number} learners
 	 */
@@ -24969,6 +24969,22 @@ type RootTranslation = {
 	 * N​e​x​t
 	 */
 	skillMatrixNext: string
+	/**
+	 * A​b​o​u​t
+	 */
+	contactSectionAbout: string
+	/**
+	 * E​d​i​t​ ​a​b​o​u​t​ ​d​e​t​a​i​l​s
+	 */
+	contactAboutEdit: string
+	/**
+	 * S​h​o​w​n​ ​u​n​d​e​r
+	 */
+	contactFieldSection: string
+	/**
+	 * A​v​o​i​d​ ​c​o​l​l​e​c​t​i​n​g​ ​s​e​n​s​i​t​i​v​e​ ​i​n​f​o​r​m​a​t​i​o​n​ ​s​u​c​h​ ​a​s​ ​a​g​e​,​ ​g​e​n​d​e​r​,​ ​e​t​h​n​i​c​i​t​y​,​ ​h​e​a​l​t​h​ ​o​r​ ​r​e​l​i​g​i​o​n​.
+	 */
+	contactFieldSensitive: string
 }
 
 export type TranslationFunctions = {
@@ -47439,11 +47455,11 @@ export type TranslationFunctions = {
 	 */
 	contactDetailsEditFor: (arg: { name: string }) => LocalizedString
 	/**
-	 * Contact fields
+	 * Contact and about fields
 	 */
 	contactFields: () => LocalizedString
 	/**
-	 * The contact details this organization holds for its members.
+	 * What this organization holds about its members, as contact details or on their profile.
 	 */
 	contactFieldsHelp: () => LocalizedString
 	/**
@@ -49071,7 +49087,7 @@ export type TranslationFunctions = {
 	 */
 	skillMatrixWanted: () => LocalizedString
 	/**
-	 * {holders} have it · {learners} learning
+	 * Have it: {holders} · Learning: {learners}
 	 */
 	skillMatrixCounts: (arg: { holders: number, learners: number }) => LocalizedString
 	/**
@@ -49090,6 +49106,22 @@ export type TranslationFunctions = {
 	 * Next
 	 */
 	skillMatrixNext: () => LocalizedString
+	/**
+	 * About
+	 */
+	contactSectionAbout: () => LocalizedString
+	/**
+	 * Edit about details
+	 */
+	contactAboutEdit: () => LocalizedString
+	/**
+	 * Shown under
+	 */
+	contactFieldSection: () => LocalizedString
+	/**
+	 * Avoid collecting sensitive information such as age, gender, ethnicity, health or religion.
+	 */
+	contactFieldSensitive: () => LocalizedString
 }
 
 export type Formatters = {}

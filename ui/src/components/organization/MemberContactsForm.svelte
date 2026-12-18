@@ -10,7 +10,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { ContactFieldType, MemberContacts } from '../../types/team';
+  import type { ContactFieldType, ContactSection, MemberContacts } from '../../types/team';
 
   interface Props {
     xfetch: ApiClient;
@@ -21,6 +21,8 @@
     name: string;
     /** hiding a value is the person's own choice */
     isSelf?: boolean;
+    /** which of the organization's fields to edit */
+    section?: ContactSection;
     toggleClose?: () => void;
     handleSaved?: () => void;
   }
@@ -32,6 +34,7 @@
     userId,
     name,
     isSelf = false,
+    section = 'contact',
     toggleClose = () => {},
     handleSaved = () => {},
   }: Props = $props();
@@ -42,6 +45,8 @@
   let loaded: Record<string, string> = {};
   let errors = $state<Record<string, string>>({});
 
+  const title = $derived(section === 'about' ? $LL.contactSectionAbout() : $LL.contactDetails());
+  const fields = $derived(contacts?.fields.filter(field => (field.section ?? 'contact') === section) ?? []);
   const url = $derived(`${apiPrefix}/users/${userId}/contacts`);
   const inputTypes = { text: 'text', phone: 'tel', email: 'email', link: 'url' };
 
@@ -87,7 +92,7 @@
   function save(event: Event) {
     event.preventDefault();
     if (!contacts) return;
-    const wrong = contacts.fields.filter(field => field.editable && !check(field));
+    const wrong = fields.filter(field => field.editable && !check(field));
     if (wrong.length > 0) {
       document.getElementById(`contact-${wrong[0].id}`)?.focus();
       return;
@@ -95,10 +100,10 @@
     busy = true;
 
     const body = {
-      fields: contacts.fields
+      fields: fields
         .filter(field => field.editable)
         .map(field => ({ fieldId: field.id, value: field.value, hidden: field.hidden })),
-      ...(contacts.isAdmin ? { externalId: contacts.externalId } : {}),
+      ...(contacts.isAdmin && section === 'contact' ? { externalId: contacts.externalId } : {}),
     };
     xfetch(url, { method: 'PUT', body })
       .then(() => {
@@ -115,13 +120,13 @@
   }
 </script>
 
-<Modal closeModal={toggleClose} ariaLabel={$LL.contactDetails()}>
+<Modal closeModal={toggleClose} ariaLabel={title}>
   <!-- the browser's own checks refuse addresses and links the server takes -->
   <form class="space-y-4" novalidate onsubmit={save} data-testid="member-contacts-form">
-    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100">{$LL.contactDetails()}: {name}</h3>
+    <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100">{title}: {name}</h3>
 
     {#if contacts}
-      {#each contacts.fields as field (field.id)}
+      {#each fields as field (field.id)}
         <div>
           <label class="mb-1 block font-bold text-gray-700 dark:text-gray-400" for="contact-{field.id}">
             {field.name}
@@ -166,7 +171,7 @@
         </div>
       {/each}
 
-      {#if contacts.isAdmin}
+      {#if contacts.isAdmin && section === 'contact'}
         <div>
           <label class="mb-1 block font-bold text-gray-700 dark:text-gray-400" for="contactExternalId">
             {$LL.contactExternalId()}

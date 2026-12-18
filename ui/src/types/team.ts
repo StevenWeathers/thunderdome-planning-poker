@@ -104,11 +104,15 @@ export type DirectoryEntry = {
   askMeAbout: string;
   teams: { id: string; name: string }[];
   /** the contact details the person looking may see */
-  contacts?: { fieldId: string; name: string; type: ContactFieldType; value: string }[];
+  contacts?: { fieldId: string; name: string; type: ContactFieldType; value: string; section?: ContactSection }[];
   canEditContacts?: boolean;
+  canEditAbout?: boolean;
 };
 
 export type ContactFieldType = 'text' | 'phone' | 'email' | 'link';
+
+/** where a field shows on a profile */
+export type ContactSection = 'contact' | 'about';
 
 export type ContactField = {
   id: string;
@@ -116,6 +120,7 @@ export type ContactField = {
   type: ContactFieldType;
   visibility: 'members' | 'admins';
   memberEditable: boolean;
+  section: ContactSection;
 };
 
 export type MemberContacts = {

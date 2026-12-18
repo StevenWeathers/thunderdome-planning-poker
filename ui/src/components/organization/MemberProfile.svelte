@@ -19,7 +19,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { MemberProfile } from '../../types/team';
+  import type { ContactSection, MemberProfile } from '../../types/team';
 
   interface Props {
     xfetch: ApiClient;
@@ -37,7 +37,7 @@
   let profile = $state<MemberProfile>();
   let missing = $state(false);
   let editing = $state(false);
-  let editingContacts = $state(false);
+  let editingContacts = $state<ContactSection>();
   let removing = $state('');
   let busy = $state(false);
   let bio = $state('');
@@ -47,6 +47,8 @@
   let startDate = $state('');
 
   const reporting = $derived(profile?.leads.filter(l => l.roleKind === 'reporting') ?? []);
+  const contactValues = $derived(profile?.contacts?.filter(c => c.section !== 'about') ?? []);
+  const aboutValues = $derived(profile?.contacts?.filter(c => c.section === 'about') ?? []);
   const supporting = $derived(profile?.leads.filter(l => l.roleKind === 'support') ?? []);
 
   function load() {
@@ -158,8 +160,9 @@
           skills: skills.map(s => s.name),
         })),
         updatedAt,
-        contacts: contacts.fields.map((f: { name: string; value: string; hidden: boolean }) => ({
+        contacts: contacts.fields.map((f: { name: string; section: string; value: string; hidden: boolean }) => ({
           name: f.name,
+          section: f.section,
           value: f.value,
           hidden: f.hidden,
         })),
@@ -297,10 +300,10 @@
   {/if}
 {/snippet}
 
-{#snippet contactContent()}
-  {#if profile?.contacts?.length}
+{#snippet values(list: NonNullable<MemberProfile['contacts']>)}
+  {#if list.length > 0}
     <dl class="text-sm">
-      {#each profile.contacts as contact (contact.fieldId)}
+      {#each list as contact (contact.fieldId)}
         <div class="flex gap-1">
           <dt class="shrink-0 font-semibold text-gray-700 dark:text-gray-300">{contact.name}:</dt>
           <dd class="min-w-0 break-words text-gray-600 dark:text-gray-400">
@@ -321,14 +324,32 @@
   {:else}
     <p class="text-gray-500 dark:text-gray-400">{$LL.memberProfileNothing()}</p>
   {/if}
+{/snippet}
+
+{#snippet contactContent()}
+  {@render values(contactValues)}
   {#if profile?.canEditContacts}
     <button
       type="button"
       class="mt-2 text-sm text-blue-600 hover:underline dark:text-sky-400"
       data-testid="member-profile-edit-contacts"
-      onclick={() => (editingContacts = true)}
+      onclick={() => (editingContacts = 'contact')}
     >
       {$LL.contactDetailsEdit()}
+    </button>
+  {/if}
+{/snippet}
+
+{#snippet aboutContent()}
+  {@render values(aboutValues)}
+  {#if profile?.canEditAbout}
+    <button
+      type="button"
+      class="mt-2 text-sm text-blue-600 hover:underline dark:text-sky-400"
+      data-testid="member-profile-edit-about"
+      onclick={() => (editingContacts = 'about')}
+    >
+      {$LL.contactAboutEdit()}
     </button>
   {/if}
 {/snippet}
@@ -438,6 +459,10 @@
           {@render card($LL.memberProfileBio(), 'member-profile-bio', bioContent)}
           {@render card($LL.directoryAskMeAbout(), 'member-profile-ask', askContent)}
         {/if}
+        <!-- only organizations with fields about people have something to show -->
+        {#if aboutValues.length > 0 || profile.canEditAbout}
+          {@render card($LL.contactSectionAbout(), 'member-profile-about', aboutContent)}
+        {/if}
         <MemberSkills {xfetch} {notifications} {orgPrefix} {profile} handleChanged={load} handleShow={showSkills} />
         <MemberCredentials
           {xfetch}
@@ -466,7 +491,8 @@
     userId={profile.id}
     name={profile.name}
     isSelf={profile.isSelf}
-    toggleClose={() => (editingContacts = false)}
+    section={editingContacts}
+    toggleClose={() => (editingContacts = undefined)}
     handleSaved={load}
   />
 {/if}

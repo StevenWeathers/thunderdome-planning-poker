@@ -29,6 +29,12 @@ const (
 	ContactFieldLink  = "link"
 )
 
+// Where a field belongs on a profile
+const (
+	ContactSectionContact = "contact"
+	ContactSectionAbout   = "about"
+)
+
 // Who sees a contact field: the organization's members, or only its admins and the person
 const (
 	ContactVisibleMembers = "members"
@@ -57,6 +63,8 @@ type ContactField struct {
 	Visibility     string `json:"visibility"`
 	// MemberEditable lets members change their own value and hide it
 	MemberEditable bool `json:"memberEditable"`
+	// Section is contact or about. Saving without one keeps what a field has, a new field being a contact one.
+	Section string `json:"section"`
 }
 
 // DirectoryContact is a contact detail shown in the directory
@@ -65,6 +73,7 @@ type DirectoryContact struct {
 	Name    string `json:"name"`
 	Type    string `json:"type"`
 	Value   string `json:"value"`
+	Section string `json:"section"`
 }
 
 // MemberContact is a field as it stands for one member
