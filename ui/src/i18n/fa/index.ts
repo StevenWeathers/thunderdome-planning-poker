@@ -6239,6 +6239,7 @@ const fa: Translation = {
   reviewCycleTypes: 'انواع ارزیابی',
   reviewCycleTypesAbout: 'هر نوع زمانی قابل انتخاب است که الگو برای آن پرسشی داشته باشد.',
   reviewCycleDue: 'مهلت',
+  reviewCycleUpwardStarter: 'ارزیابی‌های رو به بالا از پرسش‌های الگوی آمادهٔ رو به بالا استفاده می‌کنند.',
   reviewCycleDueFor: 'مهلت {type:string}',
   reviewCycleDueOn: 'مهلت {date:string}',
   reviewCycleIncomplete: 'نام، بازه، الگو و دست‌کم یک نوع ارزیابی همراه با مهلت آن را وارد کنید.',

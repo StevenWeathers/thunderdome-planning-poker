@@ -5,6 +5,7 @@ package reviewstarter
 import (
 	"embed"
 	"encoding/json"
+	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -112,11 +113,24 @@ func All(locale string) []Starter {
 	return all
 }
 
-// Content is what a starter asks in a language. It tells whether there is one of the key that asks anything.
-func Content(key string, locale string) (thunderdome.ReviewTemplateContent, bool) {
+// Content is what a starter asks in a language, for a cycle running the kinds of review given. A cycle running upward
+// reviews with a starter that asks nothing of them gets the upward starter's questions for those. It tells whether
+// there is a starter of the key that asks anything.
+func Content(key string, locale string, kinds []string) (thunderdome.ReviewTemplateContent, bool) {
 	for _, s := range starters {
 		if s.key == key && key != Blank {
-			return s.content(words(locale)), true
+			said := words(locale)
+			content := s.content(said)
+			if slices.Contains(kinds, thunderdome.ReviewTypeUpward) &&
+				!slices.Contains(content.ReviewTypes, thunderdome.ReviewTypeUpward) {
+				upward := starters[slices.IndexFunc(starters, func(s starter) bool {
+					return s.key == thunderdome.ReviewTypeUpward
+				})].content(said)
+				content.ReviewTypes = append(content.ReviewTypes, upward.ReviewTypes...)
+				content.Questions = append(content.Questions, upward.Questions...)
+			}
+
+			return content, true
 		}
 	}
 

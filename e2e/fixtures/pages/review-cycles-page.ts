@@ -22,7 +22,7 @@ export class ReviewCyclesPage {
     await this.page.getByLabel("Period end").fill("2027-03-31");
     await this.page.getByLabel("Template").selectOption(`starter:${starter}`);
     for (const [type, date] of Object.entries(due)) {
-      await this.page.getByRole("checkbox", { name: type }).check();
+      await this.page.getByText(type, { exact: true }).click();
       await this.page.getByLabel(`Due date for ${type}`).fill(date);
     }
     await this.page.getByRole("button", { name: "Set up cycle" }).click();

@@ -6386,6 +6386,7 @@ const de: Translation = {
   reviewCycleTypes: 'Beurteilungsarten',
   reviewCycleTypesAbout: 'Eine Art kann gewählt werden, wenn die Vorlage dafür Fragen enthält.',
   reviewCycleDue: 'Fällig',
+  reviewCycleUpwardStarter: 'Beurteilungen nach oben verwenden die Fragen der Startvorlage für Aufwärtsbeurteilungen.',
   reviewCycleDueFor: 'Fälligkeitsdatum für {type:string}',
   reviewCycleDueOn: 'Fällig am {date:string}',
   reviewCycleIncomplete: 'Gib Name, Zeitraum, Vorlage und mindestens eine Beurteilungsart mit Fälligkeitsdatum an.',

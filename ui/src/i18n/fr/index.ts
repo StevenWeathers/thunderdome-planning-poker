@@ -6383,6 +6383,7 @@ const fr: Translation = {
   reviewCycleTypes: 'Types d’évaluation',
   reviewCycleTypesAbout: 'Un type peut être choisi quand le modèle contient des questions pour lui.',
   reviewCycleDue: 'Échéance',
+  reviewCycleUpwardStarter: 'Les évaluations ascendantes reprendront les questions du modèle de départ ascendant.',
   reviewCycleDueFor: 'Échéance pour {type:string}',
   reviewCycleDueOn: 'Échéance le {date:string}',
   reviewCycleIncomplete: 'Renseignez le nom, la période, le modèle et au moins un type d’évaluation avec son échéance.',

@@ -81,8 +81,9 @@ describe('ReviewCycles', () => {
     await userEvent.fill(page.getByLabelText('Period start'), '2027-04-01');
     await userEvent.fill(page.getByLabelText('Period end'), '2027-06-30');
     await userEvent.selectOptions(page.getByLabelText('Template'), 'starter:sbi');
-    await expect.element(page.getByRole('checkbox', { name: 'Upward' })).toBeDisabled();
-    await userEvent.click(page.getByRole('checkbox', { name: 'Self' }));
+    await expect.element(page.getByRole('checkbox', { name: 'Upward' })).toBeEnabled();
+    await expect.element(page.getByRole('checkbox', { name: 'Reporting line' })).toBeDisabled();
+    await userEvent.click(page.getByText('Self', { exact: true }));
     await userEvent.fill(page.getByLabelText('Due date for Self'), '2027-07-09');
     await userEvent.click(page.getByRole('button', { name: 'Set up cycle' }));
 
@@ -119,7 +120,7 @@ describe('ReviewCycles', () => {
 
     await userEvent.click(page.getByRole('button', { name: 'Open Q1 check-in' }));
     await userEvent.click(page.getByRole('button', { name: 'Remove Self review of Ann by Ann' }));
-    await userEvent.click(page.getByRole('checkbox', { name: 'Reporting line: Bo reviews Ann' }));
+    await userEvent.click(page.getByText('Reporting line: Bo reviews Ann'));
     await userEvent.click(page.getByRole('button', { name: 'Add selected' }));
     await userEvent.selectOptions(page.getByLabelText('Choose a member'), 'Hana');
     await userEvent.click(page.getByRole('button', { name: 'Add HR reviewer' }));

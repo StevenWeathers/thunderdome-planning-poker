@@ -94,7 +94,7 @@ func (f *cycleFixture) create(kind thunderdome.ScopeFeatureKind, id string, type
 }
 
 func (f *cycleFixture) detail(kind thunderdome.ScopeFeatureKind, id string, cycleID string) *thunderdome.ReviewCycleDetail {
-	detail, err := f.s.ReviewCycle(context.Background(), kind, id, cycleID)
+	detail, err := f.s.ReviewCycle(context.Background(), kind, id, cycleID, "00000000-0000-0000-0000-000000000000")
 	require.NoError(f.t, err)
 
 	return detail
@@ -180,10 +180,10 @@ func TestReviewCycleOwnerChangesPairings(t *testing.T) {
 		return ""
 	}
 	add := func(keys ...thunderdome.ReviewPairingKey) error {
-		return f.s.ReviewCycleAddPairings(ctx, orgScope, f.org, id, keys)
+		return f.s.ReviewCycleAddPairings(ctx, orgScope, f.org, id, f.ids["viewer"], keys)
 	}
 
-	require.NoError(t, f.s.ReviewCycleRemovePairing(ctx, orgScope, f.org, id, find("reporting", "boss", "bob")))
+	require.NoError(t, f.s.ReviewCycleRemovePairing(ctx, orgScope, f.org, id, f.ids["viewer"], find("reporting", "boss", "bob")))
 	require.NoError(t, add(f.key("reporting", "boss", "bob")))
 	require.NoError(t, add(f.key("reporting", "boss", "bob")), "adding twice changes nothing")
 
@@ -201,7 +201,7 @@ func TestReviewCycleOwnerChangesPairings(t *testing.T) {
 	assert.Len(t, pairNames(f.detail(orgScope, f.org, id).Pairings, "reporting"), 5)
 
 	// upward reviews go together once fewer than three would be left
-	require.NoError(t, f.s.ReviewCycleRemovePairing(ctx, orgScope, f.org, id, find("upward", "dan", "ann")))
+	require.NoError(t, f.s.ReviewCycleRemovePairing(ctx, orgScope, f.org, id, f.ids["viewer"], find("upward", "dan", "ann")))
 	assert.Empty(t, pairNames(f.detail(orgScope, f.org, id).Pairings, "upward"))
 	assert.ErrorIs(t, add(f.key("upward", "dan", "ann")), thunderdome.ErrReviewCyclePairingInvalid)
 	require.NoError(t, add(f.key("upward", "dan", "ann"), f.key("upward", "eve", "ann"), f.key("upward", "fay", "ann")))
@@ -234,16 +234,16 @@ func TestReviewCycleAccess(t *testing.T) {
 		kind thunderdome.ScopeFeatureKind
 		id   string
 	}{"department": {deptScope, f.dept}, "team": {teamScope, f.team}} {
-		_, err := f.s.ReviewCycle(ctx, scope.kind, scope.id, orgCycle)
+		_, err := f.s.ReviewCycle(ctx, scope.kind, scope.id, orgCycle, f.ids["viewer"])
 		assert.ErrorIs(t, err, thunderdome.ErrReviewCycleNotFound, name)
 		assert.ErrorIs(t, f.s.ReviewCycleDelete(ctx, scope.kind, scope.id, orgCycle), thunderdome.ErrReviewCycleNotFound, name)
-		assert.ErrorIs(t, f.s.ReviewCycleAddPairings(ctx, scope.kind, scope.id, orgCycle,
+		assert.ErrorIs(t, f.s.ReviewCycleAddPairings(ctx, scope.kind, scope.id, orgCycle, f.ids["viewer"],
 			[]thunderdome.ReviewPairingKey{f.key("self", "ann", "ann")}), thunderdome.ErrReviewCycleNotFound, name)
-		assert.ErrorIs(t, f.s.ReviewCycleRemovePairing(ctx, scope.kind, scope.id, orgCycle,
+		assert.ErrorIs(t, f.s.ReviewCycleRemovePairing(ctx, scope.kind, scope.id, orgCycle, f.ids["viewer"],
 			f.detail(orgScope, f.org, orgCycle).Pairings[0].ID), thunderdome.ErrReviewCycleNotFound, name)
 	}
 	// nor can a pairing of another cycle be removed through one's own
-	assert.ErrorIs(t, f.s.ReviewCycleRemovePairing(ctx, teamScope, f.team, teamCycle,
+	assert.ErrorIs(t, f.s.ReviewCycleRemovePairing(ctx, teamScope, f.team, teamCycle, f.ids["viewer"],
 		f.detail(orgScope, f.org, orgCycle).Pairings[0].ID), thunderdome.ErrReviewCycleNotFound)
 
 	require.NoError(t, f.s.ReviewCycleSetHRReviewers(ctx, f.org, teamCycle, []string{f.ids["cat"], f.ids["boss"]}))
@@ -292,6 +292,52 @@ func TestReviewParticipantsSeeHRReviewers(t *testing.T) {
 	assert.Empty(t, mine("bob"), "turned off")
 }
 
+func TestReviewCycleOwnerGetsNothingAboutThemselves(t *testing.T) {
+	f := newCycleFixture(t)
+	ctx := context.Background()
+	id, err := f.create(orgScope, f.org, "self", "reporting", "upward")
+	require.NoError(t, err)
+
+	mine, err := f.s.ReviewCycle(ctx, orgScope, f.org, id, f.ids["ann"])
+	require.NoError(t, err)
+	assert.Empty(t, pairNames(mine.Pairings, "upward"), "ann isn't told who reviews ann upward")
+	for _, p := range mine.Pairings {
+		if p.Subject.Name == "ann" {
+			assert.ErrorIs(t, f.s.ReviewCycleRemovePairing(ctx, orgScope, f.org, id, f.ids["ann"], p.ID),
+				thunderdome.ErrReviewCycleOwnReview)
+		}
+	}
+	assert.ErrorIs(t, f.s.ReviewCycleAddPairings(ctx, orgScope, f.org, id, f.ids["ann"],
+		[]thunderdome.ReviewPairingKey{f.key("self", "ann", "ann")}), thunderdome.ErrReviewCycleOwnReview)
+	assert.Len(t, pairNames(f.detail(orgScope, f.org, id).Pairings, "upward"), 3, "nothing was removed")
+}
+
+func TestReviewCycleOfADeletedTeamDoesNotWiden(t *testing.T) {
+	f := newCycleFixture(t)
+	id, err := f.create(teamScope, f.team, "self")
+	require.NoError(t, err)
+	f.exec(`DELETE FROM thunderdome.team WHERE id = $1`, f.team)
+
+	detail := f.detail(orgScope, f.org, id)
+	assert.Len(t, detail.Pairings, 2, "keeps what it had")
+	assert.Empty(t, detail.Available)
+	assert.ErrorIs(t, f.s.ReviewCycleAddPairings(context.Background(), orgScope, f.org, id, f.ids["viewer"],
+		[]thunderdome.ReviewPairingKey{f.key("self", "boss", "boss")}), thunderdome.ErrReviewCyclePairingInvalid)
+}
+
+func TestReviewCycleDepartedHRReviewers(t *testing.T) {
+	f := newCycleFixture(t)
+	ctx := context.Background()
+	id, err := f.create(orgScope, f.org, "self")
+	require.NoError(t, err)
+	require.NoError(t, f.s.ReviewCycleSetHRReviewers(ctx, f.org, id, []string{f.ids["cat"], f.ids["boss"]}))
+	f.exec(`DELETE FROM thunderdome.organization_user WHERE user_id = $1`, f.ids["cat"])
+
+	reviewers := f.detail(orgScope, f.org, id).HRReviewers
+	require.Len(t, reviewers, 1, "someone who left is no longer one")
+	assert.Equal(t, "boss", reviewers[0].Name)
+}
+
 func insertOtherOrganization(f *cycleFixture) string {
 	var id string
 	require.NoError(f.t, f.s.DB.QueryRow(`INSERT INTO thunderdome.organization (name) VALUES ('Other') RETURNING id`).Scan(&id))
@@ -322,4 +368,8 @@ func TestReviewCycleSwitches(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"boss>boss", "cat>cat"}, pairNames(f.detail(orgScope, f.org, id).Pairings, "self"),
 		"its people are left out of the organization's")
+	id, err = f.create(orgScope, f.org, "reporting")
+	require.NoError(t, err)
+	assert.Empty(t, pairNames(f.detail(orgScope, f.org, id).Pairings, "reporting"),
+		"nor do they review others: the boss's reports and ann's are all in it")
 }

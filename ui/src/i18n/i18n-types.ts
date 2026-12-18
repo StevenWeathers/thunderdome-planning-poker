@@ -24700,6 +24700,10 @@ type RootTranslation = {
 	 */
 	reviewCycleDue: string
 	/**
+	 * U​p​w​a​r​d​ ​r​e​v​i​e​w​s​ ​w​i​l​l​ ​a​s​k​ ​t​h​e​ ​u​p​w​a​r​d​ ​r​e​v​i​e​w​ ​s​t​a​r​t​e​r​’​s​ ​q​u​e​s​t​i​o​n​s​.
+	 */
+	reviewCycleUpwardStarter: string
+	/**
 	 * D​u​e​ ​d​a​t​e​ ​f​o​r​ ​{​t​y​p​e​}
 	 * @param {string} type
 	 */
@@ -48709,6 +48713,10 @@ export type TranslationFunctions = {
 	 * Due
 	 */
 	reviewCycleDue: () => LocalizedString
+	/**
+	 * Upward reviews will ask the upward review starter’s questions.
+	 */
+	reviewCycleUpwardStarter: () => LocalizedString
 	/**
 	 * Due date for {type}
 	 */

@@ -6343,6 +6343,7 @@ const es: Translation = {
   reviewCycleTypes: 'Tipos de evaluación',
   reviewCycleTypesAbout: 'Se puede elegir un tipo cuando la plantilla tiene preguntas para él.',
   reviewCycleDue: 'Vence',
+  reviewCycleUpwardStarter: 'Las evaluaciones ascendentes usarán las preguntas de la plantilla inicial ascendente.',
   reviewCycleDueFor: 'Fecha límite de {type:string}',
   reviewCycleDueOn: 'Vence el {date:string}',
   reviewCycleIncomplete:

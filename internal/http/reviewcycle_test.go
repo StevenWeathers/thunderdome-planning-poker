@@ -30,7 +30,7 @@ func (s *reviewCycleStub) ReviewCycles(_ context.Context, kind thunderdome.Scope
 	return []*thunderdome.ReviewCycle{}, s.record("list", kind, id)
 }
 
-func (s *reviewCycleStub) ReviewCycle(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) (*thunderdome.ReviewCycleDetail, error) {
+func (s *reviewCycleStub) ReviewCycle(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, readerID string) (*thunderdome.ReviewCycleDetail, error) {
 	return &thunderdome.ReviewCycleDetail{}, s.record("get", kind, id, cycleID)
 }
 
@@ -42,12 +42,12 @@ func (s *reviewCycleStub) ReviewCycleDelete(_ context.Context, kind thunderdome.
 	return s.record("delete", kind, cycleID)
 }
 
-func (s *reviewCycleStub) ReviewCycleAddPairings(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, keys []thunderdome.ReviewPairingKey) error {
-	return s.record("add", kind, cycleID, len(keys))
+func (s *reviewCycleStub) ReviewCycleAddPairings(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, keys []thunderdome.ReviewPairingKey) error {
+	return s.record("add", kind, cycleID, actorID, len(keys))
 }
 
-func (s *reviewCycleStub) ReviewCycleRemovePairing(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, pairingID string) error {
-	return s.record("remove", kind, cycleID, pairingID)
+func (s *reviewCycleStub) ReviewCycleRemovePairing(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string) error {
+	return s.record("remove", kind, cycleID, actorID, pairingID)
 }
 
 func (s *reviewCycleStub) ReviewCycleSetHRReviewers(_ context.Context, organizationID string, cycleID string, userIDs []string) error {
@@ -111,19 +111,22 @@ func TestReviewCycleRoutes(t *testing.T) {
 			org: admin, status: 400},
 		{name: "nothing asked of peers", method: "POST", path: orgPath, org: admin, status: 400,
 			body: `{` + settings + `,"dueDates":{"peer":"2027-04-09"},"templateId":"` + childID + `"}`},
+		{name: "upward with another starter", method: "POST", path: orgPath, org: lapsed, status: 200,
+			body:  `{` + settings + `,"dueDates":{"upward":"2027-04-09"},"starter":"sbi"}`,
+			calls: []any{"create", org, "Q1", "SBI", "", 0}},
 		{name: "a kind the starter isn't for", method: "POST", path: orgPath, org: admin, status: 400,
-			body: `{` + settings + `,"dueDates":{"upward":"2027-04-09"},"starter":"sbi"}`},
+			body: `{` + settings + `,"dueDates":{"peer":"2027-04-09"},"starter":"upward"}`},
 		{name: "no due dates", method: "POST", path: orgPath, org: admin, status: 400,
 			body: `{` + settings + `,"starter":"sbi"}`},
 		{name: "gets", method: "GET", path: one, org: admin, status: 200, calls: []any{"get", org, logoTeamID, childID}},
 		{name: "deletes", method: "DELETE", path: one, org: admin, status: 200, calls: []any{"delete", org, childID}},
 		{name: "adds pairings", method: "POST", path: one + "/pairings", org: admin, status: 200,
 			body:  `{"pairings":[{"type":"self","reviewerId":"` + otherUserID + `","subjectId":"` + otherUserID + `"}]}`,
-			calls: []any{"add", org, childID, 1}},
+			calls: []any{"add", org, childID, ownerUserID, 1}},
 		{name: "peers are not added", method: "POST", path: one + "/pairings", org: admin, status: 400,
 			body: `{"pairings":[{"type":"peer","reviewerId":"` + otherUserID + `","subjectId":"` + ownerUserID + `"}]}`},
 		{name: "removes a pairing", method: "DELETE", path: one + "/pairings/" + childID, org: admin, status: 200,
-			calls: []any{"remove", org, childID, childID}},
+			calls: []any{"remove", org, childID, ownerUserID, childID}},
 		{name: "names HR reviewers", method: "PUT", path: one + "/hr-reviewers", org: admin, status: 200,
 			body: `{"userIds":["` + ownerUserID + `"]}`, calls: []any{"hr", logoTeamID, childID, []string{ownerUserID}}},
 		{name: "members name none", method: "PUT", path: one + "/hr-reviewers", org: member, status: 403,

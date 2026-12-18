@@ -6348,6 +6348,7 @@ const it: Translation = {
   reviewCycleTypes: 'Tipi di valutazione',
   reviewCycleTypesAbout: 'Un tipo si può scegliere quando il modello ha domande per esso.',
   reviewCycleDue: 'Scadenza',
+  reviewCycleUpwardStarter: 'Le valutazioni dal basso useranno le domande del modello iniziale dal basso.',
   reviewCycleDueFor: 'Scadenza per {type:string}',
   reviewCycleDueOn: 'Scadenza il {date:string}',
   reviewCycleIncomplete: 'Compila nome, periodo, modello e almeno un tipo di valutazione con la sua scadenza.',

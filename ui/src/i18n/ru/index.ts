@@ -6299,6 +6299,7 @@ const ru: Translation = {
   reviewCycleTypes: 'Виды оценки',
   reviewCycleTypesAbout: 'Вид можно выбрать, если в шаблоне есть вопросы для него.',
   reviewCycleDue: 'Срок',
+  reviewCycleUpwardStarter: 'Для оценки руководителя будут использованы вопросы готового шаблона оценки снизу.',
   reviewCycleDueFor: 'Срок для «{type:string}»',
   reviewCycleDueOn: 'Срок: {date:string}',
   reviewCycleIncomplete: 'Укажите название, период, шаблон и хотя бы один вид оценки со сроком.',

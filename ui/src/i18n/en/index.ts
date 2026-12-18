@@ -6263,6 +6263,7 @@ const en: BaseTranslation = {
   reviewCycleTypes: 'Review types',
   reviewCycleTypesAbout: 'A kind can be chosen when the template asks something for it.',
   reviewCycleDue: 'Due',
+  reviewCycleUpwardStarter: 'Upward reviews will ask the upward review starter’s questions.',
   reviewCycleDueFor: 'Due date for {type:string}',
   reviewCycleDueOn: 'Due {date:string}',
   reviewCycleIncomplete: 'Fill in the name, the period, the template and at least one review type with its due date.',

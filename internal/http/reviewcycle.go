@@ -33,7 +33,7 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 	switch {
 	case errors.Is(err, thunderdome.ErrReviewCycleInvalid), errors.Is(err, thunderdome.ErrReviewCycleNoOrganization),
 		errors.Is(err, thunderdome.ErrReviewCycleOff), errors.Is(err, thunderdome.ErrReviewCyclePairingInvalid),
-		errors.Is(err, thunderdome.ErrReviewCycleHRInvalid):
+		errors.Is(err, thunderdome.ErrReviewCycleHRInvalid), errors.Is(err, thunderdome.ErrReviewCycleOwnReview):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
@@ -46,19 +46,15 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 
 // reviewSubscribed tells whether saved templates can be used to start a cycle, which on the hosted service takes a
 // subscription
-func (s *Service) reviewSubscribed(ctx context.Context, r *http.Request, kind thunderdome.ScopeFeatureKind, id string) bool {
+func (s *Service) reviewSubscribed(ctx context.Context, r *http.Request, kind thunderdome.ScopeFeatureKind, id string) (bool, error) {
 	if !s.Config.SubscriptionsEnabled || r.Context().Value(contextKeyUserType) == thunderdome.AdminUserType {
-		return true
+		return true, nil
 	}
-	var subscribed bool
-	var err error
 	if kind == thunderdome.ScopeFeatureTeam {
-		subscribed, err = s.TeamDataSvc.TeamIsSubscribed(ctx, id)
-	} else {
-		subscribed, err = s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
+		return s.TeamDataSvc.TeamIsSubscribed(ctx, id)
 	}
 
-	return err == nil && subscribed
+	return s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
 }
 
 // handleGetReviewStarters lists the templates that come with the app
@@ -114,7 +110,7 @@ func (s *Service) reviewCycleContent(w http.ResponseWriter, r *http.Request, kin
 	id string, body reviewCycleCreateRequestBody,
 ) (content thunderdome.ReviewTemplateContent, version int, ok bool) {
 	if body.TemplateID == "" {
-		content, ok = reviewstarter.Content(body.Starter, body.Locale)
+		content, ok = reviewstarter.Content(body.Starter, body.Locale, body.ReviewTypes())
 		// gives its questions their IDs
 		if ok {
 			ok = content.Normalize() == nil
@@ -127,7 +123,12 @@ func (s *Service) reviewCycleContent(w http.ResponseWriter, r *http.Request, kin
 	}
 
 	ctx := r.Context()
-	if !s.reviewSubscribed(ctx, r, kind, id) {
+	subscribed, err := s.reviewSubscribed(ctx, r, kind, id)
+	if err != nil {
+		s.reviewCycleFailure(w, r, "reviewCycleContent", err)
+		return content, 0, false
+	}
+	if !subscribed {
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "SUBSCRIPTION_REQUIRED"))
 		return content, 0, false
 	}
@@ -239,7 +240,7 @@ func (s *Service) handleGetReviewCycle(kind thunderdome.ScopeFeatureKind) http.H
 			return
 		}
 
-		cycle, err := s.ReviewCycleDataSvc.ReviewCycle(r.Context(), kind, ids[0], ids[1])
+		cycle, err := s.ReviewCycleDataSvc.ReviewCycle(r.Context(), kind, ids[0], ids[1], sessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewCycle", err)
 			return
@@ -312,7 +313,7 @@ func (s *Service) handleAddReviewPairings(kind thunderdome.ScopeFeatureKind) htt
 			return
 		}
 
-		err := s.ReviewCycleDataSvc.ReviewCycleAddPairings(r.Context(), kind, ids[0], ids[1], body.Pairings)
+		err := s.ReviewCycleDataSvc.ReviewCycleAddPairings(r.Context(), kind, ids[0], ids[1], sessionUserID(r), body.Pairings)
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleAddReviewPairings", err)
 			return
@@ -345,7 +346,7 @@ func (s *Service) handleRemoveReviewPairing(kind thunderdome.ScopeFeatureKind) h
 			return
 		}
 
-		err := s.ReviewCycleDataSvc.ReviewCycleRemovePairing(r.Context(), kind, ids[0], ids[1], ids[2])
+		err := s.ReviewCycleDataSvc.ReviewCycleRemovePairing(r.Context(), kind, ids[0], ids[1], sessionUserID(r), ids[2])
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleRemoveReviewPairing", err)
 			return

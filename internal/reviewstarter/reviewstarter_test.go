@@ -16,7 +16,7 @@ func TestEveryStarterIsCompleteInEveryLanguage(t *testing.T) {
 				if starter.Key == Blank {
 					continue
 				}
-				content, ok := Content(starter.Key, locale)
+				content, ok := Content(starter.Key, locale, []string{"upward"})
 				require.True(t, ok)
 				require.NoError(t, content.Normalize(), starter.Key)
 				for _, q := range content.Questions {
@@ -28,11 +28,15 @@ func TestEveryStarterIsCompleteInEveryLanguage(t *testing.T) {
 }
 
 func TestStarterContent(t *testing.T) {
-	_, ok := Content(Blank, "en")
+	_, ok := Content(Blank, "en", nil)
 	assert.False(t, ok)
-	_, ok = Content("nope", "en")
+	_, ok = Content("nope", "en", nil)
 	assert.False(t, ok)
-	content, ok := Content("sbi", "zz")
+	content, ok := Content("sbi", "zz", nil)
 	require.True(t, ok)
 	assert.Equal(t, "Situation", content.Questions[0].Heading, "English stands in")
+	assert.Len(t, content.Questions, 3)
+	both, _ := Content("sbi", "en", []string{"self", "upward"})
+	assert.Len(t, both.Questions, 6, "with the upward starter's")
+	assert.Contains(t, both.ReviewTypes, "upward")
 }

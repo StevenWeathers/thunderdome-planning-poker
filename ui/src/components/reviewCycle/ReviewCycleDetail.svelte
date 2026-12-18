@@ -1,5 +1,7 @@
 <script lang="ts">
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import { user } from '../../stores';
+  import Checkbox from '../forms/Checkbox.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
@@ -19,7 +21,7 @@
   let { cycle, members, onRemove, onAdd, onSetHR }: Props = $props();
 
   let hr = $state('');
-  let selected = $state<string[]>([]);
+  let selected = $state<Record<string, boolean>>({});
 
   const key = (p: ReviewPairing) => `${p.type} ${p.reviewer.id} ${p.subject.id}`;
   const describe = (p: ReviewPairing) => ({
@@ -40,9 +42,11 @@
   const nameable = $derived((members ?? []).filter(m => !cycle.hrReviewers.some(r => r.id === m.id)));
   const hrIds = $derived(cycle.hrReviewers.map(r => r.id));
 
+  const chosen = $derived(cycle.available.filter(p => selected[key(p)]));
+
   function add() {
-    onAdd(cycle.available.filter(p => selected.includes(key(p))));
-    selected = [];
+    onAdd(chosen);
+    selected = {};
   }
 
   const card = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
@@ -125,14 +129,17 @@
             {#each pairings as pairing (pairing.id)}
               <li class="flex flex-wrap items-center gap-3 text-gray-700 dark:text-gray-300">
                 <span>{reviewTypeName($LL, pairing.type)}: {pairing.reviewer.name}</span>
-                <button
-                  type="button"
-                  class="text-sm text-red-600 underline dark:text-red-400"
-                  aria-label={$LL.reviewCycleRemovePairing(describe(pairing))}
-                  onclick={() => onRemove(pairing)}
-                >
-                  {$LL.remove()}
-                </button>
+                <!-- nobody changes who reviews themselves -->
+                {#if pairing.subject.id !== $user.id}
+                  <HollowButton
+                    color="red"
+                    size="small"
+                    options={{ 'aria-label': $LL.reviewCycleRemovePairing(describe(pairing)) }}
+                    onClick={() => onRemove(pairing)}
+                  >
+                    {$LL.remove()}
+                  </HollowButton>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -150,14 +157,11 @@
       <ul class="my-3 space-y-1">
         {#each cycle.available as pairing (key(pairing))}
           <li>
-            <label class="flex items-center gap-2 text-gray-800 dark:text-gray-200">
-              <input type="checkbox" value={key(pairing)} bind:group={selected} />
-              {$LL.reviewCyclePairing(describe(pairing))}
-            </label>
+            <Checkbox bind:checked={selected[key(pairing)]} label={$LL.reviewCyclePairing(describe(pairing))} />
           </li>
         {/each}
       </ul>
-      <HollowButton disabled={!selected.length} onClick={add}>{$LL.reviewCycleAddSelected()}</HollowButton>
+      <HollowButton disabled={!chosen.length} onClick={add}>{$LL.reviewCycleAddSelected()}</HollowButton>
     </section>
   {/if}
 </div>

@@ -6323,6 +6323,7 @@ const pt: Translation = {
   reviewCycleTypes: 'Tipos de avaliação',
   reviewCycleTypesAbout: 'Um tipo pode ser escolhido quando o modelo tem perguntas para ele.',
   reviewCycleDue: 'Prazo',
+  reviewCycleUpwardStarter: 'As avaliações ascendentes usarão as perguntas do modelo inicial ascendente.',
   reviewCycleDueFor: 'Prazo de {type:string}',
   reviewCycleDueOn: 'Prazo {date:string}',
   reviewCycleIncomplete: 'Preencha o nome, o período, o modelo e pelo menos um tipo de avaliação com o prazo.',

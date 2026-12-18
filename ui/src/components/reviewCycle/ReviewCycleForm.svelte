@@ -2,6 +2,7 @@
   import LL from '../../i18n/i18n-svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
@@ -37,7 +38,9 @@
       ? starters.find(s => `starter:${s.key}` === chosen)?.content
       : templates.find(t => `template:${t.id}` === chosen),
   );
-  const asked = $derived(content ? askedTypes(content) : []);
+  /** a starter that asks nothing upward takes the upward starter's questions for it */
+  const addsUpward = $derived(chosen.startsWith('starter:') && !!content && !askedTypes(content).includes('upward'));
+  const asked = $derived<ReviewType[]>(content ? [...askedTypes(content), ...(addsUpward ? (['upward'] as const) : [])] : []);
   const running = $derived(cycleTypes.filter(type => types[type] && asked.includes(type)));
 
   function submit(e: Event) {
@@ -118,24 +121,25 @@
     <ul class="space-y-2">
       {#each cycleTypes as type (type)}
         <li class="flex flex-wrap items-center gap-3">
-          <label class="flex w-40 items-center gap-2 text-gray-800 dark:text-gray-200">
-            <input type="checkbox" bind:checked={types[type]} disabled={!asked.includes(type)} />
-            {reviewTypeName($LL, type)}
-          </label>
+          <div class="w-40">
+            <Checkbox bind:checked={types[type]} disabled={!asked.includes(type)} label={reviewTypeName($LL, type)} />
+          </div>
           {#if running.includes(type)}
-            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-              {$LL.reviewCycleDue()}
-              <input
+            <div class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <span aria-hidden="true">{$LL.reviewCycleDue()}</span>
+              <TextInput
                 type="date"
-                class="rounded border border-gray-300 px-2 py-1 dark:border-gray-700 dark:bg-gray-900"
                 aria-label={$LL.reviewCycleDueFor({ type: reviewTypeName($LL, type) })}
                 bind:value={due[type]}
               />
-            </label>
+            </div>
           {/if}
         </li>
       {/each}
     </ul>
+    {#if addsUpward && running.includes('upward')}
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleUpwardStarter()}</p>
+    {/if}
   </fieldset>
 
   <p class="text-sm text-red-600 dark:text-red-400" role="status">{problem}</p>

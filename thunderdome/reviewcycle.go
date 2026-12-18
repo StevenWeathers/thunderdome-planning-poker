@@ -18,6 +18,8 @@ var (
 	ErrReviewCycleOff = errors.New("REVIEW_CYCLES_TURNED_OFF")
 	// ErrReviewCyclePairingInvalid is returned for a pairing the reporting lines don't allow
 	ErrReviewCyclePairingInvalid = errors.New("REVIEW_CYCLE_PAIRING_INVALID")
+	// ErrReviewCycleOwnReview is returned for a change to who reviews the person making it
+	ErrReviewCycleOwnReview = errors.New("REVIEW_CYCLE_OWN_REVIEW")
 	// ErrReviewCycleHRInvalid is returned when an HR reviewer isn't a member of the organization
 	ErrReviewCycleHRInvalid = errors.New("REVIEW_CYCLE_HR_REVIEWER_INVALID")
 )
@@ -67,7 +69,7 @@ func (s *ReviewCycleSettings) Normalize() error {
 	}
 	start, startErr := time.Parse(time.DateOnly, strings.TrimSpace(s.StartDate))
 	end, endErr := time.Parse(time.DateOnly, strings.TrimSpace(s.EndDate))
-	if startErr != nil || endErr != nil || end.Before(start) {
+	if startErr != nil || endErr != nil || start.Year() < 1 || end.Before(start) {
 		return ErrReviewCycleInvalid
 	}
 	// every entry is one of the kinds, and there is at least one
