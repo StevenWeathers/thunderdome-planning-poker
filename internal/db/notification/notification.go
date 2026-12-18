@@ -202,7 +202,8 @@ func (s *Service) GetUserNotifications(
 		thunderdome.WikiNotificationTypes, thunderdome.WikiQuestionNotificationTypes,
 		thunderdome.NotificationTypeOrgReportingChanged, thunderdome.NotificationTypeOrgReportsUnassigned,
 		[]string{thunderdome.NotificationTypeOrgProfileRemoved, thunderdome.NotificationTypeOrgProfileReview,
-			thunderdome.NotificationTypeOrgSkillRejected},
+			thunderdome.NotificationTypeOrgSkillRejected, thunderdome.NotificationTypeOrgCredentialAdded,
+			thunderdome.NotificationTypeOrgCredentialRemoved, thunderdome.NotificationTypeOrgCredentialChanged},
 		thunderdome.NotificationTypePrivateFeedbackReceived, thunderdome.NotificationTypePrivateFeedbackRequested,
 		thunderdome.NotificationTypePrivateFeedbackShared,
 	)

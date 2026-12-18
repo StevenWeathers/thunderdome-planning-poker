@@ -203,6 +203,7 @@ func directoryPage(r *http.Request, most int) (int, int) {
 //	@Param			role	query	string	false	"matches people with this organization role ID"
 //	@Param			level	query	string	false	"beginner, intermediate, advanced or expert: that level or higher, in skill when given"
 //	@Param			mentor	query	bool	false	"matches people happy to mentor, in skill when given"
+//	@Param			certification	query	string	false	"matches people with an unexpired certification of this name"
 //	@Param			limit	query	int		false	"most people to return, 1000 by default and at most"
 //	@Param			offset	query	int		false	"people to skip"
 //	@Success		200		object	standardJsonResponse{data=[]thunderdome.DirectoryEntry}
@@ -237,12 +238,14 @@ func (s *Service) handleGetDirectory() http.HandlerFunc {
 				return
 			}
 		}
+		filter.Certification = strings.TrimSpace(query.Get("certification"))
 		filter.Mentor = query.Get("mentor") == "true"
 		filter.Level = slices.Index(thunderdome.MemberSkillLevels, query.Get("level"))
 		filter.Limit, filter.Offset = directoryPage(r, thunderdome.DirectoryMaxEntries)
 		// organization skills can have longer names than account ones
 		if filter.Level < 0 || utf8.RuneCountInString(filter.Query) > thunderdome.DirectorySearchMaxLength ||
-			utf8.RuneCountInString(filter.Skill) > thunderdome.OrganizationSkillNameMaxLength {
+			utf8.RuneCountInString(filter.Skill) > thunderdome.OrganizationSkillNameMaxLength ||
+			utf8.RuneCountInString(filter.Certification) > thunderdome.CredentialNameMaxLength {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_DIRECTORY_SEARCH"))
 			return
 		}
@@ -327,7 +330,7 @@ func (s *Service) handleGetDirectoryFilters() http.HandlerFunc {
 			return
 		}
 
-		options, err := s.DirectoryDataSvc.DirectoryFilterOptions(r.Context(), scope)
+		options, err := s.DirectoryDataSvc.DirectoryFilterOptions(r.Context(), scope, requestActorID(r), requestIsGlobalAdmin(r))
 		if err != nil {
 			s.Logger.Ctx(r.Context()).Error("handleGetDirectoryFilters error", zap.Error(err),
 				zap.String("organization_id", scope.OrganizationID),

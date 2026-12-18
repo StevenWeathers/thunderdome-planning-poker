@@ -70,7 +70,7 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		Reports: make([]thunderdome.MemberProfileReport, 0), AccountSkills: make([]string, 0),
 	}
 	var bio, askMeAbout, accountAskMeAbout string
-	var showBio, showAskMeAbout, showSkills, viewerMember bool
+	var showBio, showAskMeAbout, showSkills, showCredentials, viewerMember bool
 	var accountSkills []byte
 	var updatedAt sql.NullTime
 	err := d.DB.QueryRowContext(ctx,
@@ -80,7 +80,8 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 			EXISTS (SELECT 1 FROM thunderdome.organization_user v JOIN thunderdome.users vu ON vu.id = v.user_id
 				WHERE v.organization_id = ou.organization_id AND v.user_id = $3 AND vu.type <> 'GUEST'),
 			EXISTS (SELECT 1 FROM thunderdome.organization_user v
-				WHERE v.organization_id = ou.organization_id AND v.user_id = $3 AND v.role = 'ADMIN')
+				WHERE v.organization_id = ou.organization_id AND v.user_id = $3 AND v.role = 'ADMIN'),
+			COALESCE(p.show_credentials, TRUE)
 		FROM thunderdome.organization_user ou
 		LEFT JOIN thunderdome.organization_member_profile p
 			ON p.organization_id = ou.organization_id AND p.user_id = ou.user_id
@@ -88,7 +89,7 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		WHERE ou.organization_id = $1 AND ou.user_id = $2;`,
 		organizationID, userID, viewerID,
 	).Scan(&bio, &askMeAbout, &p.StartDate, &showBio, &showAskMeAbout, &updatedAt, &accountAskMeAbout,
-		&showSkills, &accountSkills, &viewerMember, &p.IsAdmin)
+		&showSkills, &accountSkills, &viewerMember, &p.IsAdmin, &showCredentials)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !viewerMember && !globalAdmin) {
 		return nil, thunderdome.ErrOrganizationMemberNotFound
 	} else if err != nil {
@@ -115,6 +116,7 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		p.ShowBio, p.ShowAskMeAbout = showBio, showAskMeAbout
 		p.AccountAskMeAbout = accountAskMeAbout
 		p.ShowSkills = showSkills
+		p.ShowCredentials = showCredentials
 		if err := json.Unmarshal(accountSkills, &p.AccountSkills); err != nil {
 			return nil, fmt.Errorf("member profile account skills error: %w", err)
 		}
@@ -125,6 +127,10 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		if err != nil {
 			return nil, err
 		}
+	}
+	p.Credentials, err = d.memberCredentials(ctx, organizationID, userID, p.IsSelf || showCredentials, p.IsAdmin)
+	if err != nil {
+		return nil, err
 	}
 	if updatedAt.Valid {
 		p.UpdatedAt = &updatedAt.Time
@@ -161,15 +167,18 @@ func (d *Service) MemberProfileSave(ctx context.Context, organizationID string, 
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
 		result, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.organization_member_profile
-				(organization_id, user_id, bio, ask_me_about, show_bio, show_ask_me_about, show_skills, updated_at)
-			SELECT organization_id, user_id, $3, $4, $5, $6, COALESCE($7, TRUE), NOW() FROM thunderdome.organization_user
+				(organization_id, user_id, bio, ask_me_about, show_bio, show_ask_me_about, show_skills, show_credentials,
+				updated_at)
+			SELECT organization_id, user_id, $3, $4, $5, $6, COALESCE($7, TRUE), COALESCE($8, TRUE), NOW() FROM thunderdome.organization_user
 			WHERE organization_id = $1 AND user_id = $2
 			ON CONFLICT (organization_id, user_id) DO UPDATE SET
 				bio = EXCLUDED.bio, ask_me_about = EXCLUDED.ask_me_about, show_bio = EXCLUDED.show_bio,
 				show_ask_me_about = EXCLUDED.show_ask_me_about,
 				show_skills = COALESCE($7, organization_member_profile.show_skills),
+				show_credentials = COALESCE($8, organization_member_profile.show_credentials),
 				updated_at = NOW(), reminded_at = NULL;`,
 			organizationID, userID, update.Bio, update.AskMeAbout, update.ShowBio, update.ShowAskMeAbout, update.ShowSkills,
+			update.ShowCredentials,
 		)
 		if err != nil {
 			return fmt.Errorf("member profile save query error: %w", err)

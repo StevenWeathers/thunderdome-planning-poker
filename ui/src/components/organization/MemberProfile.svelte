@@ -10,6 +10,7 @@
   import Checkbox from '../forms/Checkbox.svelte';
   import MemberContactsForm from './MemberContactsForm.svelte';
   import MemberSkills from './MemberSkills.svelte';
+  import MemberCredentials from './MemberCredentials.svelte';
   import { contactLinks } from './contactLinks';
   import { linkify } from './linkify';
   import { loadOrgProfiles } from './orgProfiles.svelte';
@@ -100,6 +101,17 @@
     void change('', 'PUT', { bio, askMeAbout, showBio, showAskMeAbout, showSkills: show }, $LL.memberProfileSaved());
   }
 
+  function showCredentials(show: boolean) {
+    if (!profile) return;
+    const { bio, askMeAbout, showBio, showAskMeAbout } = profile;
+    void change(
+      '',
+      'PUT',
+      { bio, askMeAbout, showBio, showAskMeAbout, showCredentials: show },
+      $LL.memberProfileSaved(),
+    );
+  }
+
   // whether the account has something this profile lacks
   const canCopy = $derived(
     !!profile?.isSelf &&
@@ -121,7 +133,7 @@
     try {
       const contacts = (await (await xfetch(`${orgPrefix}/users/${userId}/contacts`)).json()).data;
       const { name, title, roles, teams, startDate, bio, askMeAbout, showBio, showAskMeAbout, updatedAt } = profile!;
-      const { showSkills, skillEntries } = profile!;
+      const { showSkills, skillEntries, showCredentials, credentials } = profile!;
       const data = {
         name,
         title,
@@ -139,6 +151,11 @@
           learning,
           level,
           mentor,
+        })),
+        showCredentials,
+        credentials: credentials.map(({ id, adminVisible, addedByAdmin, expired, skills, ...record }) => ({
+          ...record,
+          skills: skills.map(s => s.name),
         })),
         updatedAt,
         contacts: contacts.fields.map((f: { name: string; value: string; hidden: boolean }) => ({
@@ -422,6 +439,14 @@
           {@render card($LL.directoryAskMeAbout(), 'member-profile-ask', askContent)}
         {/if}
         <MemberSkills {xfetch} {notifications} {orgPrefix} {profile} handleChanged={load} handleShow={showSkills} />
+        <MemberCredentials
+          {xfetch}
+          {notifications}
+          {orgPrefix}
+          {profile}
+          handleChanged={load}
+          handleShow={showCredentials}
+        />
       </div>
       <div class="space-y-4">
         {@render card($LL.memberProfileWork(), 'member-profile-work', workContent)}

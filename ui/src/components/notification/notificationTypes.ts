@@ -148,6 +148,24 @@ export const notificationTypes: Record<string, NotificationType> = {
     namesSubject: true,
     href: ({ referenceId }) => `${appRoutes.organization}/${referenceId}/skills`,
   },
+  // an admin added or removed one of the person's certifications
+  ORG_CREDENTIAL_ADDED: {
+    message: (LL, name, data) => LL.notificationOrgCredentialAdded({ name, credential: data.credential }),
+    namesSubject: true,
+    href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
+  },
+  ORG_CREDENTIAL_REMOVED: {
+    message: (LL, name, data) => LL.notificationOrgCredentialRemoved({ name, credential: data.credential }),
+    namesSubject: true,
+    href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
+  },
+  // a member changed a verified record, which admins may verify again
+  ORG_CREDENTIAL_CHANGED: {
+    message: (LL, name, data) =>
+      LL.notificationOrgCredentialChanged({ name, user: data.userName, credential: data.credential }),
+    namesSubject: true,
+    href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
+  },
   TEAM_ADDED: {
     message: (LL, name) => LL.notificationAddedToTeam({ name }),
     namesSubject: true,

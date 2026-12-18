@@ -77,6 +77,9 @@ type MemberProfile struct {
 	ShowAskMeAbout bool       `json:"showAskMeAbout"`
 	ShowSkills     bool       `json:"showSkills"`
 	UpdatedAt      *time.Time `json:"updatedAt"`
+	// ShowCredentials is only given to the person themselves
+	ShowCredentials bool                `json:"showCredentials"`
+	Credentials     []*MemberCredential `json:"credentials"`
 	// SkillEntries are the skills on the profile
 	SkillEntries []*MemberSkill `json:"skillEntries"`
 	// AccountSkills are those on the account, given to the person themselves so they can copy them
@@ -100,6 +103,8 @@ type MemberProfileUpdate struct {
 	ShowAskMeAbout bool   `json:"showAskMeAbout"`
 	// ShowSkills is left as it is when not given
 	ShowSkills *bool `json:"showSkills"`
+	// ShowCredentials is left as it is when not given
+	ShowCredentials *bool `json:"showCredentials"`
 }
 
 // OrganizationProfileSettings is how an organization uses profiles

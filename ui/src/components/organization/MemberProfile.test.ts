@@ -31,6 +31,8 @@ const base = {
   showSkills: true,
   skillEntries: [],
   accountSkills: [],
+  showCredentials: true,
+  credentials: [],
 };
 
 function setup(profile: Record<string, unknown> = {}) {

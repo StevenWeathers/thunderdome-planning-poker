@@ -50,6 +50,7 @@ function setup(props: Record<string, unknown> = {}) {
               ],
               departments: [{ id: 'd1', name: 'Research' }],
               roles: [{ id: 'r1', name: 'Architect' }],
+              certifications: ['CKA'],
             },
           }),
         ),
@@ -137,6 +138,14 @@ describe('Directory', () => {
     );
     // levels and mentoring belong to organization profiles
     expect(page.getByTestId('directory-level-filter').elements()).toHaveLength(0);
+  });
+
+  it('filters by certification', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('directory-certification-filter').selectOptions('CKA');
+
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?certification=CKA&limit=30'));
   });
 
   it('adds the next page to those already listed', async () => {

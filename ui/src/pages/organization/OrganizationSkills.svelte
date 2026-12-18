@@ -8,6 +8,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import OrgSkillCatalog from '../../components/organization/OrgSkillCatalog.svelte';
+  import OrgCredentialCatalog from '../../components/organization/OrgCredentialCatalog.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -56,4 +57,5 @@
   </h1>
 
   <OrgSkillCatalog {xfetch} {notifications} apiPrefix={orgPrefix} />
+  <OrgCredentialCatalog {xfetch} {notifications} apiPrefix={orgPrefix} />
 </OrgPageLayout>
