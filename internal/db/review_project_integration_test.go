@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -96,6 +97,19 @@ func TestProjectReviewPairsThoseOnTheProject(t *testing.T) {
 	assert.ErrorIs(t, add("ann", "eve"), thunderdome.ErrReviewCyclePairingInvalid)
 	assert.ErrorIs(t, add("viewer", "eve"), thunderdome.ErrReviewCyclePairingInvalid)
 
+	// only peer pairs are trimmed
+	assert.ErrorIs(t, f.s.ReviewCycleRemovePairing(ctx, thunderdome.ReviewScopeProject, f.project, f.id,
+		f.ids["boss"], f.pairing(f.id, "self", "dan", "dan")), thunderdome.ErrReviewCyclePairingInvalid)
+	people, err := f.s.ProjectReviewParticipants(ctx, f.project)
+	require.NoError(t, err)
+	assert.Equal(t, 4, people)
+	// a team that no longer takes part brings no one
+	var stale string
+	require.NoError(t, f.s.DB.QueryRow(`INSERT INTO thunderdome.team (name) VALUES ('Left') RETURNING id`).Scan(&stale))
+	f.exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, stale, f.ids["ann"])
+	f.exec(`INSERT INTO thunderdome.project_team (project_id, team_id) VALUES ($1, $2)`, f.project, stale)
+	assert.ErrorIs(t, add("ann", "eve"), thunderdome.ErrReviewCyclePairingInvalid)
+
 	f.exec(`INSERT INTO thunderdome.team_hidden_feature (team_id, feature) VALUES ($1, 'reviews')`, f.team)
 	assert.ErrorIs(t, add("dan", "eve"), thunderdome.ErrReviewCycleOff)
 }
@@ -165,4 +179,31 @@ func TestNamedProjectReviewOutsideAnOrganization(t *testing.T) {
 	cycles, err = f.s.ReviewParticipations(ctx, f.ids["dan"])
 	require.NoError(t, err)
 	assert.Empty(t, cycles)
+}
+
+func TestDeletingAProjectTakesItsUnreachableReviews(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		outside, released bool
+		kept              int
+	}{
+		{name: "unreleased", kept: 0},
+		{name: "released in an organization", released: true, kept: 1},
+		{name: "released outside one", outside: true, released: true, kept: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newProjectReviewFixture(t, tc.outside)
+			f.start(false)
+			if tc.released {
+				f.release()
+			}
+			projects := &project.Service{DB: f.s.DB}
+			assert.ErrorIs(t, projects.DeleteTeamProject(context.Background(), f.org, f.project), thunderdome.ErrProjectNotFound)
+			require.NoError(t, projects.DeleteTeamProject(context.Background(), f.team, f.project))
+			var kept int
+			require.NoError(t, f.s.DB.QueryRow(`SELECT count(*) FROM thunderdome.review_cycle WHERE id = $1`,
+				f.id).Scan(&kept))
+			assert.Equal(t, tc.kept, kept)
+		})
+	}
 }

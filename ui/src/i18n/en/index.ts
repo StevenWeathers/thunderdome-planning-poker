@@ -6443,6 +6443,7 @@ const en: BaseTranslation = {
   projectReviewAnonymousAbout:
     "People see their peers' answers combined, without names, from 3 responses. Their reporting lead still sees names. This can't be changed later.",
   projectReviewDue: 'Due date',
+  projectReviewFewParticipants: "Fewer than 4 people would take part, so anonymous peer reviews won't be shown.",
   projectReviewFewPeers: "Fewer than 3 peers, so their peer reviews won't be shown: {names:string}",
   projectReviewPairingsAbout: "Everyone reviews everyone. Remove the pairs that don't make sense.",
   projectReviewAvailableAbout: 'Pairs you removed can be added back until results are released.',

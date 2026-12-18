@@ -8,7 +8,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
-  import { askedTypes, cycleTypes, periodName, periods } from './reviewCycles';
+  import { anonymousMinimum, askedTypes, cycleTypes, periodName, periods } from './reviewCycles';
 
   import type { ReviewPeriod, ReviewStarter } from '../../types/reviewCycle';
   import type { ReviewTemplate, ReviewType } from '../../types/reviewTemplate';
@@ -23,9 +23,11 @@
     /** a project peer review asks only for its name, template, due date and whether it is anonymous */
     project?: boolean;
     initialName?: string;
+    /** how many a project review would include, when known */
+    participants?: number;
   }
 
-  let { starters, templates, canUseSaved, onCreate, onCancel, project = false, initialName = '' }: Props = $props();
+  let { starters, templates, canUseSaved, onCreate, onCancel, project = false, initialName = '', participants }: Props = $props();
 
   // only where the name starts, which is then the reader's to change
   let name = $state(untrack(() => initialName));
@@ -114,24 +116,24 @@
   </div>
 
   {#if !project}
-  <div class="grid gap-4 sm:grid-cols-3">
-    <div>
-      <label class={label} for="cycle-period">{$LL.reviewCyclePeriod()}</label>
-      <SelectInput id="cycle-period" bind:value={periodKind}>
-        {#each periods as period (period)}
-          <option value={period}>{periodName($LL, period)}</option>
-        {/each}
-      </SelectInput>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label class={label} for="cycle-period">{$LL.reviewCyclePeriod()}</label>
+        <SelectInput id="cycle-period" bind:value={periodKind}>
+          {#each periods as period (period)}
+            <option value={period}>{periodName($LL, period)}</option>
+          {/each}
+        </SelectInput>
+      </div>
+      <div>
+        <label class={label} for="cycle-start">{$LL.reviewCycleStart()}</label>
+        <TextInput id="cycle-start" type="date" bind:value={startDate} />
+      </div>
+      <div>
+        <label class={label} for="cycle-end">{$LL.reviewCycleEnd()}</label>
+        <TextInput id="cycle-end" type="date" bind:value={endDate} />
+      </div>
     </div>
-    <div>
-      <label class={label} for="cycle-start">{$LL.reviewCycleStart()}</label>
-      <TextInput id="cycle-start" type="date" bind:value={startDate} />
-    </div>
-    <div>
-      <label class={label} for="cycle-end">{$LL.reviewCycleEnd()}</label>
-      <TextInput id="cycle-end" type="date" bind:value={endDate} />
-    </div>
-  </div>
   {/if}
 
   <div>
@@ -161,46 +163,51 @@
     <div>
       <Checkbox bind:checked={anonymous} label={$LL.projectReviewAnonymous()} />
       <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectReviewAnonymousAbout()}</p>
+      {#if anonymous && participants !== undefined && participants <= anonymousMinimum}
+        <p class="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300" role="status">
+          {$LL.projectReviewFewParticipants()}
+        </p>
+      {/if}
     </div>
   {:else}
-  <fieldset>
-    <legend class={label}>{$LL.reviewCycleTypes()}</legend>
-    <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleTypesAbout()}</p>
-    <ul class="space-y-2">
-      {#each cycleTypes as type (type)}
-        <li class="flex flex-wrap items-center gap-3">
-          <div class="w-40">
-            <Checkbox bind:checked={types[type]} disabled={!asked.includes(type)} label={reviewTypeName($LL, type)} />
-          </div>
-          {#if running.includes(type)}
-            <div class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-              <span aria-hidden="true">{$LL.reviewCycleDue()}</span>
-              <TextInput
-                type="date"
-                aria-label={$LL.reviewCycleDueFor({ type: reviewTypeName($LL, type) })}
-                bind:value={due[type]}
-              />
+    <fieldset>
+      <legend class={label}>{$LL.reviewCycleTypes()}</legend>
+      <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleTypesAbout()}</p>
+      <ul class="space-y-2">
+        {#each cycleTypes as type (type)}
+          <li class="flex flex-wrap items-center gap-3">
+            <div class="w-40">
+              <Checkbox bind:checked={types[type]} disabled={!asked.includes(type)} label={reviewTypeName($LL, type)} />
             </div>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-    {#if running.includes('peer')}
-      <div class="mt-3 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label class={label} for="cycle-peer-count">{$LL.reviewPeerCount()}</label>
-          <TextInput id="cycle-peer-count" type="number" min="1" max="20" bind:value={peerCount} />
+            {#if running.includes(type)}
+              <div class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <span aria-hidden="true">{$LL.reviewCycleDue()}</span>
+                <TextInput
+                  type="date"
+                  aria-label={$LL.reviewCycleDueFor({ type: reviewTypeName($LL, type) })}
+                  bind:value={due[type]}
+                />
+              </div>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+      {#if running.includes('peer')}
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class={label} for="cycle-peer-count">{$LL.reviewPeerCount()}</label>
+            <TextInput id="cycle-peer-count" type="number" min="1" max="20" bind:value={peerCount} />
+          </div>
+          <div>
+            <label class={label} for="cycle-peer-cap">{$LL.reviewPeerCap()}</label>
+            <TextInput id="cycle-peer-cap" type="number" min="1" max="20" bind:value={peerCap} />
+          </div>
         </div>
-        <div>
-          <label class={label} for="cycle-peer-cap">{$LL.reviewPeerCap()}</label>
-          <TextInput id="cycle-peer-cap" type="number" min="1" max="20" bind:value={peerCap} />
-        </div>
-      </div>
-    {/if}
-    {#if addsUpward && running.includes('upward')}
-      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleUpwardStarter()}</p>
-    {/if}
-  </fieldset>
+      {/if}
+      {#if addsUpward && running.includes('upward')}
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleUpwardStarter()}</p>
+      {/if}
+    </fieldset>
   {/if}
 
   <p class="text-sm text-red-600 dark:text-red-400" role="status">{problem}</p>

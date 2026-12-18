@@ -102,7 +102,7 @@
     {/if}
 
     {#if ready}
-      {#if meta.archivedAt && (meta.canManage || isAdmin)}
+      {#if meta.archivedAt && (meta.canManage || isAdmin) && featureEnabled(meta.disabledFeatures, 'reviews')}
         <ProjectReviewPrompt {xfetch} {projectId} />
       {/if}
       <ProjectHealth {projectId} {xfetch} {notifications} canManage={(meta.canManage || isAdmin) && !meta.archivedAt} />

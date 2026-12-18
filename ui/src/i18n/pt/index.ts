@@ -6503,6 +6503,7 @@ const pt: Translation = {
   projectReviewAnonymousAbout:
     'Cada pessoa vê as respostas dos colegas combinadas e sem nomes, a partir de 3 respostas. O líder continua vendo os nomes. Não é possível mudar depois.',
   projectReviewDue: 'Prazo',
+  projectReviewFewParticipants: 'Menos de 4 pessoas participariam, então as avaliações anônimas não serão exibidas.',
   projectReviewFewPeers: 'Menos de 3 pares, então as avaliações de pares não serão exibidas: {names:string}',
   projectReviewPairingsAbout: 'Todos avaliam todos. Remova os pares que não fazem sentido.',
   projectReviewAvailableAbout: 'Os pares removidos podem ser adicionados de volta até a liberação dos resultados.',

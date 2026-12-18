@@ -104,26 +104,42 @@ func (s *Service) ProjectReviewCreate(ctx context.Context, projectID string, use
 		return "", fmt.Errorf("create project review error: %w", err)
 	}
 
-	result, err := tx.ExecContext(ctx, projectCandidates+`
-		INSERT INTO thunderdome.review_pairing (cycle_id, review_type, reviewer_id, subject_id)
-		SELECT $1, review_type, reviewer_id, subject_id FROM candidate`, cycleID)
-	if err != nil {
-		return "", fmt.Errorf("create project review pairings error: %w", err)
+	// counted first, as the pairings are the people squared
+	var people int
+	if err := tx.QueryRowContext(ctx, projectCandidates+` SELECT count(*) FROM people`, cycleID).Scan(&people); err != nil {
+		return "", fmt.Errorf("create project review count error: %w", err)
 	}
-	paired, err := result.RowsAffected()
-	if err != nil {
-		return "", fmt.Errorf("create project review result error: %w", err)
-	}
-	// everyone with everyone, so as many as the people squared
-	if paired > thunderdome.ReviewProjectMaximum*thunderdome.ReviewProjectMaximum {
+	if people > thunderdome.ReviewProjectMaximum {
 		return "", thunderdome.ErrReviewProjectSize
 	}
-
+	if _, err := tx.ExecContext(ctx, projectCandidates+`
+		INSERT INTO thunderdome.review_pairing (cycle_id, review_type, reviewer_id, subject_id)
+		SELECT $1, review_type, reviewer_id, subject_id FROM candidate`, cycleID); err != nil {
+		return "", fmt.Errorf("create project review pairings error: %w", err)
+	}
 	if err := tx.Commit(); err != nil {
 		return "", fmt.Errorf("create project review commit error: %w", err)
 	}
 
 	return cycleID, nil
+}
+
+// ProjectReviewParticipants counts those a review started now would include
+func (s *Service) ProjectReviewParticipants(ctx context.Context, projectID string) (int, error) {
+	scope, err := openProject(ctx, s.DB, projectID)
+	if err != nil {
+		return 0, err
+	}
+	var count int
+	if err := s.DB.QueryRowContext(ctx, `SELECT count(*) FROM (SELECT $1::uuid AS project_id,
+			$2::uuid AS organization_id, $3::uuid AS department_id, $4::uuid AS team_id) c
+		JOIN thunderdome.users u ON `+participant("u.id"),
+		projectID, scope.organizationID, scope.departmentID, scope.teamID,
+	).Scan(&count); err != nil {
+		return 0, fmt.Errorf("project review participants error: %w", err)
+	}
+
+	return count, nil
 }
 
 // ProjectReviews lists the project's peer reviews, newest first

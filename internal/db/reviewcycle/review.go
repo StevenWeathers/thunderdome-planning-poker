@@ -37,7 +37,13 @@ func awaiting(user string) string {
 // the list.
 func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 ) ([]*thunderdome.ReviewParticipation, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), c.start_date::text, c.end_date::text,
+	tx, err := s.listing(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	rows, err := tx.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), c.start_date::text, c.end_date::text,
 			c.closed_date IS NOT NULL,
 			`+db.ReviewPeerSubject("c", "$1")+`, `+awaiting("$1")+`, c.scope = 'project'
 		FROM thunderdome.review_cycle c
@@ -82,7 +88,7 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 		p.HRReviewers = cycles[i].HRReviewers
 	}
 
-	tasks, err := s.DB.QueryContext(ctx, `SELECT c.id, p.id, p.review_type, su.id, su.name, `+dueOf+`, `+statusOf+`,
+	tasks, err := tx.QueryContext(ctx, `SELECT c.id, p.id, p.review_type, su.id, su.name, `+dueOf+`, `+statusOf+`,
 			`+overdue+`
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id

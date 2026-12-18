@@ -71807,6 +71807,43 @@ paths:
       tags:
       - projects
       - retro
+  /projects/{projectId}/review-participants:
+    get:
+      description: counts those a peer review started now would include. Project admins
+        only.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: integer
+                  type: object
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Review Participants
+      tags:
+      - review-cycles
   /projects/{projectId}/review-templates:
     get:
       description: lists the saved templates a project review can start from, none
@@ -71935,6 +71972,39 @@ paths:
       tags:
       - review-cycles
   /projects/{projectId}/reviews/{cycleId}:
+    delete:
+      description: deletes a review cycle and who was to review whom in it. Admins
+        only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Review Cycle
+      tags:
+      - review-cycles
     get:
       description: gets a project's peer review with who reviews whom and how far
         along they are, never what was written. Project admins only.
@@ -71976,6 +72046,73 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Project Review
+      tags:
+      - review-cycles
+  /projects/{projectId}/reviews/{cycleId}/closed:
+    delete:
+      description: closes a cycle to further drafts and submissions. DELETE opens
+        it again. Admins only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Review Cycle
+      tags:
+      - review-cycles
+    put:
+      description: closes a cycle to further drafts and submissions. DELETE opens
+        it again. Admins only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Review Cycle
       tags:
       - review-cycles
   /projects/{projectId}/reviews/{cycleId}/pairings:
@@ -72027,6 +72164,125 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Add Project Review Pairings
+      tags:
+      - review-cycles
+  /projects/{projectId}/reviews/{cycleId}/pairings/{pairingId}:
+    delete:
+      description: |-
+        removes a pairing from a cycle. When fewer than 3 upward reviews of someone would be left, all of
+        theirs are removed. Admins only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Review Pairing
+      tags:
+      - review-cycles
+  /projects/{projectId}/reviews/{cycleId}/pairings/{pairingId}/reopened:
+    put:
+      description: unlocks a submitted review for its author to change, in an open
+        cycle. It answers the same whether or not it was submitted. What was released
+        without names doesn't change. Admins only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reopen Review
+      tags:
+      - review-cycles
+  /projects/{projectId}/reviews/{cycleId}/release:
+    post:
+      description: opens a cycle for reporting leads to share results, keeping the
+        anonymous answers as they stand. Those with no lead get theirs at once. It
+        cannot be undone. Admins only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Release Review Cycle
       tags:
       - review-cycles
   /projects/{projectId}/roadmaps:

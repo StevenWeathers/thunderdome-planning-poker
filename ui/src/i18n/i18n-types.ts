@@ -25442,6 +25442,10 @@ type RootTranslation = {
 	 */
 	projectReviewDue: string
 	/**
+	 * F​e​w​e​r​ ​t​h​a​n​ ​4​ ​p​e​o​p​l​e​ ​w​o​u​l​d​ ​t​a​k​e​ ​p​a​r​t​,​ ​s​o​ ​a​n​o​n​y​m​o​u​s​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​w​o​n​'​t​ ​b​e​ ​s​h​o​w​n​.
+	 */
+	projectReviewFewParticipants: string
+	/**
 	 * F​e​w​e​r​ ​t​h​a​n​ ​3​ ​p​e​e​r​s​,​ ​s​o​ ​t​h​e​i​r​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​w​o​n​'​t​ ​b​e​ ​s​h​o​w​n​:​ ​{​n​a​m​e​s​}
 	 * @param {string} names
 	 */
@@ -50037,6 +50041,10 @@ export type TranslationFunctions = {
 	 * Due date
 	 */
 	projectReviewDue: () => LocalizedString
+	/**
+	 * Fewer than 4 people would take part, so anonymous peer reviews won't be shown.
+	 */
+	projectReviewFewParticipants: () => LocalizedString
 	/**
 	 * Fewer than 3 peers, so their peer reviews won't be shown: {names}
 	 */

@@ -88736,6 +88736,67 @@
                 ]
             }
         },
+        "/projects/{projectId}/review-participants": {
+            "get": {
+                "description": "counts those a peer review started now would include. Project admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Project Review Participants",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/review-templates": {
             "get": {
                 "description": "lists the saved templates a project review can start from, none without a subscription. Starters are listed at /review-starters. Project admins only.",
@@ -89010,6 +89071,158 @@
                         "ApiKeyAuth": []
                     }
                 ]
+            },
+            "delete": {
+                "description": "deletes a review cycle and who was to review whom in it. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Delete Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews/{cycleId}/closed": {
+            "put": {
+                "description": "closes a cycle to further drafts and submissions. DELETE opens it again. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Close Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "closes a cycle to further drafts and submissions. DELETE opens it again. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Close Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/projects/{projectId}/reviews/{cycleId}/pairings": {
@@ -89059,6 +89272,182 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews/{cycleId}/pairings/{pairingId}": {
+            "delete": {
+                "description": "removes a pairing from a cycle. When fewer than 3 upward reviews of someone would be left, all of\ntheirs are removed. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Remove Review Pairing",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews/{cycleId}/pairings/{pairingId}/reopened": {
+            "put": {
+                "description": "unlocks a submitted review for its author to change, in an open cycle. It answers the same whether or not it was submitted. What was released without names doesn't change. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Reopen Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews/{cycleId}/release": {
+            "post": {
+                "description": "opens a cycle for reporting leads to share results, keeping the anonymous answers as they stand. Those with no lead get theirs at once. It cannot be undone. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Release Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }

@@ -36,6 +36,7 @@
   let members = $state.raw<ReviewPerson[] | null>(null);
   let open = $state.raw<ReviewCycleDetail | null>(null);
   let creating = $state(false);
+  let participants = $state<number>();
   let deleting = $state.raw<ReviewCycle | null>(null);
   /** a change that would discard what someone has drafted, waiting to be confirmed */
   let discarding = $state.raw<{ button: string; run: () => void } | null>(null);
@@ -80,8 +81,10 @@
     Promise.all([
       get(`/api/review-starters?locale=${$locale}`),
       canUseSaved ? get(`${apiPrefix}/review-templates`) : Promise.resolve([]),
+      project ? get(`${apiPrefix}/review-participants`) : Promise.resolve(undefined),
     ])
-      .then(([allStarters, saved]) => {
+      .then(([allStarters, saved, people]) => {
+        participants = people?.count;
         // the blank one asks nothing
         starters = allStarters.filter((s: ReviewStarter) => s.key !== 'blank');
         templates = saved;
@@ -190,6 +193,7 @@
     {canUseSaved}
     {project}
     {initialName}
+    {participants}
     onCreate={create}
     onCancel={() => (creating = false)}
   />

@@ -6483,6 +6483,7 @@ const ru: Translation = {
   projectReviewAnonymousAbout:
     'Каждый видит ответы коллег вместе и без имён, начиная с 3 ответов. Руководитель по-прежнему видит имена. Позже изменить нельзя.',
   projectReviewDue: 'Срок',
+  projectReviewFewParticipants: 'Участников меньше 4, поэтому анонимные оценки не будут показаны.',
   projectReviewFewPeers: 'Менее 3 коллег, поэтому их оценки не будут показаны: {names:string}',
   projectReviewPairingsAbout: 'Все оценивают всех. Уберите лишние пары.',
   projectReviewAvailableAbout: 'Убранные пары можно вернуть, пока результаты не открыты.',

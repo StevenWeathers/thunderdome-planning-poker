@@ -382,6 +382,12 @@ func (s *Service) cycleDetail(ctx context.Context, cycleID string, readerID stri
 		if detail.Sharing, err = s.sharing(ctx, cycleID); err != nil {
 			return nil, err
 		}
+		// leads share nothing in a project review, so who they are is not told
+		if detail.Scope == thunderdome.ReviewScopeProject {
+			for _, shared := range detail.Sharing {
+				shared.Leads = []*thunderdome.ReviewPerson{}
+			}
+		}
 	}
 	detail.Available = []*thunderdome.ReviewPairing{}
 
@@ -646,6 +652,10 @@ func (s *Service) ReviewCycleRemovePairing(ctx context.Context, kind thunderdome
 	}
 	if err != nil {
 		return fmt.Errorf("remove review pairing error: %w", err)
+	}
+	// rolled back: in a project review only peer pairings are trimmed
+	if kind == thunderdome.ReviewScopeProject && reviewType == thunderdome.ReviewTypeSelf {
+		return thunderdome.ErrReviewCyclePairingInvalid
 	}
 	// rolled back, being the actor's own
 	if subjectID == actorID {

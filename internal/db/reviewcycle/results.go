@@ -67,7 +67,7 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 
 	// a project's reviews have no leads to pass them on, so everyone is given theirs at once
 	project := row.kind == thunderdome.ReviewScopeProject
-	given, err := shareLeaderless(ctx, tx, cycleID, project)
+	given, err := shareResults(ctx, tx, cycleID, project)
 	if err != nil {
 		return err
 	}
@@ -90,9 +90,9 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 	return nil
 }
 
-// shareLeaderless gives those with no one to share their results them at once, or everyone theirs, and says who
+// shareResults gives those with no one to share their results them at once, or everyone theirs, and says who
 // they were
-func shareLeaderless(ctx context.Context, q querier, cycleID string, everyone bool) ([]string, error) {
+func shareResults(ctx context.Context, q querier, cycleID string, everyone bool) ([]string, error) {
 	rows, err := q.QueryContext(ctx, `INSERT INTO thunderdome.review_share (cycle_id, subject_id)
 		SELECT c.id, s.subject_id FROM thunderdome.review_cycle c, LATERAL `+reviewed+`
 		WHERE c.id = $1 AND ($2 OR NOT `+db.ReviewHasLead("c", "s.subject_id")+`)
@@ -161,7 +161,13 @@ func (s *Service) sharing(ctx context.Context, cycleID string) ([]*thunderdome.R
 
 // ReviewResultsList lists, by cycle, whose results someone can open or has yet to share
 func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thunderdome.ReviewResultCycle, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), su.id, su.name, su.id = $1,
+	tx, err := s.listing(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	rows, err := tx.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), su.id, su.name, su.id = $1,
 			sh.subject_id IS NOT NULL, sh.acknowledged_date IS NOT NULL,
 			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`
 		FROM thunderdome.review_cycle c

@@ -6,7 +6,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
-  import { cycleTypes, formatDay, periodName, statusName } from './reviewCycles';
+  import { anonymousMinimum, cycleTypes, formatDay, periodName, statusName } from './reviewCycles';
 
   import type { ReviewCycleDetail, ReviewPairing, ReviewPerson, ReviewSharing } from '../../types/reviewCycle';
 
@@ -98,7 +98,7 @@
   /** those whose peer reviews would be too few to show without telling whose they are */
   const fewPeers = $derived(
     cycle.anonymous && !cycle.releasedDate
-      ? subjects.filter(s => s.pairings.filter(p => p.type === 'peer').length < 3).map(s => s.person.name)
+      ? subjects.filter(s => s.pairings.filter(p => p.type === 'peer').length < anonymousMinimum).map(s => s.person.name)
       : [],
   );
 
@@ -119,7 +119,8 @@
       {#if project}
         {cycle.anonymous ? $LL.projectReviewAnonymous() : $LL.projectReviewNamed()}
       {:else}
-        {periodName($LL, cycle.periodKind)} · {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}
+        {periodName($LL, cycle.periodKind)} ·
+        {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}
       {/if}
       · {$LL.reviewCycleQuestionsFrom({ name: cycle.templateName })}
     </p>
@@ -184,51 +185,51 @@
   {/if}
 
   {#if !project}
-  <section class={card} aria-labelledby="cycle-hr">
-    <h3 id="cycle-hr" class={heading}>{$LL.reviewCycleHR()}</h3>
-    <p class={muted}>{$LL.reviewCycleHRAbout()}</p>
-    <ul class="my-2 space-y-1">
-      {#each cycle.hrReviewers as person (person.id)}
-        <li class="flex items-center gap-3 text-gray-800 dark:text-gray-200">
-          {person.name}
-          {#if members}
-            <HollowButton
-              color="red"
-              options={{ 'aria-label': $LL.reviewCycleRemoveHR({ name: person.name }) }}
-              onClick={() => onSetHR(hrIds.filter(id => id !== person.id))}
-            >
-              {$LL.remove()}
-            </HollowButton>
-          {/if}
-        </li>
-      {:else}
-        <li class={muted}>{$LL.reviewCycleHRNone()}</li>
-      {/each}
-    </ul>
-    {#if members && cycle.submittedCount}
-      <p class={muted}>{$LL.reviewCycleHRLate()}</p>
-    {:else if members}
-      <div class="flex max-w-md flex-wrap items-center gap-2">
-        <div class="min-w-48 grow">
-          <SelectInput bind:value={hr} aria-label={$LL.reviewCycleHRChoose()}>
-            <option value="">{$LL.reviewCycleHRChoose()}</option>
-            {#each nameable as person (person.id)}
-              <option value={person.id}>{person.name}</option>
-            {/each}
-          </SelectInput>
+    <section class={card} aria-labelledby="cycle-hr">
+      <h3 id="cycle-hr" class={heading}>{$LL.reviewCycleHR()}</h3>
+      <p class={muted}>{$LL.reviewCycleHRAbout()}</p>
+      <ul class="my-2 space-y-1">
+        {#each cycle.hrReviewers as person (person.id)}
+          <li class="flex items-center gap-3 text-gray-800 dark:text-gray-200">
+            {person.name}
+            {#if members}
+              <HollowButton
+                color="red"
+                options={{ 'aria-label': $LL.reviewCycleRemoveHR({ name: person.name }) }}
+                onClick={() => onSetHR(hrIds.filter(id => id !== person.id))}
+              >
+                {$LL.remove()}
+              </HollowButton>
+            {/if}
+          </li>
+        {:else}
+          <li class={muted}>{$LL.reviewCycleHRNone()}</li>
+        {/each}
+      </ul>
+      {#if members && cycle.submittedCount}
+        <p class={muted}>{$LL.reviewCycleHRLate()}</p>
+      {:else if members}
+        <div class="flex max-w-md flex-wrap items-center gap-2">
+          <div class="min-w-48 grow">
+            <SelectInput bind:value={hr} aria-label={$LL.reviewCycleHRChoose()}>
+              <option value="">{$LL.reviewCycleHRChoose()}</option>
+              {#each nameable as person (person.id)}
+                <option value={person.id}>{person.name}</option>
+              {/each}
+            </SelectInput>
+          </div>
+          <HollowButton
+            disabled={!hr}
+            onClick={() => {
+              onSetHR([...hrIds, hr]);
+              hr = '';
+            }}
+          >
+            {$LL.reviewCycleHRAdd()}
+          </HollowButton>
         </div>
-        <HollowButton
-          disabled={!hr}
-          onClick={() => {
-            onSetHR([...hrIds, hr]);
-            hr = '';
-          }}
-        >
-          {$LL.reviewCycleHRAdd()}
-        </HollowButton>
-      </div>
-    {/if}
-  </section>
+      {/if}
+    </section>
 
   {/if}
 
@@ -282,7 +283,7 @@
                   </HollowButton>
                 {/if}
                 <!-- nobody changes who reviews themselves, and submitted reviews stay -->
-                {#if !cycle.closedDate && pairing.subject.id !== $user.id && pairing.status !== 'submitted'}
+                {#if !cycle.closedDate && pairing.subject.id !== $user.id && pairing.status !== 'submitted' && !(project && pairing.type === 'self')}
                   <HollowButton
                     color="red"
                     size="small"

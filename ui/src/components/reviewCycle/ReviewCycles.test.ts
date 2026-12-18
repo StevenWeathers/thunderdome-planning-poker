@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 
 import ReviewCycles from './ReviewCycles.svelte';
 import MyReviews from './MyReviews.svelte';
+import ProjectReviewPrompt from './ProjectReviewPrompt.svelte';
 import ReviewWriter from './ReviewWriter.svelte';
 import PeerNomination from './PeerNomination.svelte';
 import ReviewResults from './ReviewResults.svelte';
@@ -423,6 +424,7 @@ describe('Project peer reviews', () => {
         return respond([asks('self', 'Self only', ['self']), asks('sbi', 'SBI', ['self', 'peer'])]);
       }
       if (url.endsWith('/c1')) return respond({ ...detail, anonymous: true, available: [] });
+      if (url.endsWith('/review-participants')) return respond({ count: 3 });
 
       return respond([]);
     });
@@ -442,6 +444,7 @@ describe('Project peer reviews', () => {
     await userEvent.selectOptions(page.getByLabelText('Template'), 'starter:sbi');
     await userEvent.fill(page.getByLabelText('Due date'), '2027-02-01');
     await userEvent.click(page.getByText('Anonymous', { exact: true }));
+    await expect.element(page.getByText(/Fewer than 4 people/)).toBeVisible();
     await userEvent.click(page.getByRole('button', { name: 'Set up cycle' }));
 
     await vi.waitFor(() =>
@@ -480,5 +483,17 @@ describe('Project peer reviews', () => {
     render(ReviewWriter, { props: { xfetch: xfetch as any, notifications: {} as any, pairingId: 'p1' } });
 
     await expect.element(page.getByTestId('review-named')).toHaveTextContent('without your name');
+  });
+});
+
+describe('Project review prompt', () => {
+  it('suggests a review only while there is none', async () => {
+    const view = (found: unknown[]) =>
+      render(ProjectReviewPrompt, { props: { xfetch: (() => respond(found)) as any, projectId: 'p1' } });
+
+    view([]);
+    await expect
+      .element(page.getByRole('link', { name: 'Start a peer review' }))
+      .toHaveAttribute('href', '/projects/p1/peer-reviews');
   });
 });

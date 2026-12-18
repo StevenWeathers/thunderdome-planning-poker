@@ -241,7 +241,7 @@
             label: $LL.projectReviews(),
             path: `${appRoutes.projects}/${projectId}/peer-reviews`,
             icon: ClipboardCheck,
-            enabled: canManage,
+            enabled: canManage && featureEnabled(disabledFeatures, 'reviews'),
           },
           {
             name: 'Users',

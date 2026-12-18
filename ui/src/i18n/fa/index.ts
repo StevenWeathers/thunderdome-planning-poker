@@ -6420,6 +6420,7 @@ const fa: Translation = {
   projectReviewAnonymousAbout:
     'هر فرد پاسخ‌های همتایان را ترکیبی و بدون نام، از ۳ پاسخ به بالا می‌بیند. سرپرست او همچنان نام‌ها را می‌بیند. بعداً قابل تغییر نیست.',
   projectReviewDue: 'مهلت',
+  projectReviewFewParticipants: 'کمتر از ۴ نفر شرکت می‌کنند، بنابراین ارزیابی‌های ناشناس همتایان نمایش داده نمی‌شوند.',
   projectReviewFewPeers: 'کمتر از ۳ همتا، بنابراین ارزیابی همتایان نمایش داده نمی‌شود: {names:string}',
   projectReviewPairingsAbout: 'همه همه را ارزیابی می‌کنند. جفت‌های بی‌مورد را حذف کنید.',
   projectReviewAvailableAbout: 'جفت‌های حذف‌شده تا پیش از انتشار نتایج قابل افزودن دوباره‌اند.',

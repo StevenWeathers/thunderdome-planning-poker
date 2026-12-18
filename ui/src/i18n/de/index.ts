@@ -6572,6 +6572,8 @@ const de: Translation = {
   projectReviewAnonymousAbout:
     'Jede Person sieht die Antworten der anderen zusammengefasst und ohne Namen, ab 3 Antworten. Berichtsvorgesetzte sehen die Namen weiterhin. Das lässt sich später nicht ändern.',
   projectReviewDue: 'Fällig am',
+  projectReviewFewParticipants:
+    'Weniger als 4 Personen würden teilnehmen, daher werden anonyme Peer-Beurteilungen nicht angezeigt.',
   projectReviewFewPeers: 'Weniger als 3 Peers, daher werden ihre Peer-Beurteilungen nicht angezeigt: {names:string}',
   projectReviewPairingsAbout: 'Alle beurteilen alle. Entferne Paarungen, die nicht sinnvoll sind.',
   projectReviewAvailableAbout: 'Entfernte Paarungen können bis zur Freigabe wieder hinzugefügt werden.',

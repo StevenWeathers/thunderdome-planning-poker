@@ -137,6 +137,35 @@ func (s *Service) handleGetProjectReviewTemplates() http.HandlerFunc {
 	}
 }
 
+// handleGetProjectReviewParticipants counts who a review would include
+//
+//	@Summary		Get Project Review Participants
+//	@Description	counts those a peer review started now would include. Project admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			projectId	path		string	true	"the project ID"
+//	@Success		200			{object}	standardJsonResponse{data=map[string]int}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/review-participants [get]
+func (s *Service) handleGetProjectReviewParticipants() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "projectId")
+		if !ok {
+			return
+		}
+
+		count, err := s.ReviewCycleDataSvc.ProjectReviewParticipants(r.Context(), ids[0])
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetProjectReviewParticipants", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, map[string]int{"count": count}, nil)
+	}
+}
+
 // handleCreateProjectReview create project review
 //
 //	@Summary		Create Project Review
@@ -163,6 +192,8 @@ func (s *Service) handleCreateProjectReview() http.HandlerFunc {
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
+		body.Name, body.DueDate, body.Starter = strings.TrimSpace(body.Name), strings.TrimSpace(body.DueDate),
+			strings.TrimSpace(body.Starter)
 		today := time.Now().UTC().Format(time.DateOnly)
 		settings := thunderdome.ReviewCycleSettings{Name: body.Name, PeriodKind: thunderdome.ReviewPeriodCustom,
 			StartDate: today, EndDate: today,
@@ -289,6 +320,7 @@ func (s *Service) handleAddProjectReviewPairings() http.HandlerFunc {
 func (s *Service) registerProjectReviewRoutes(router *http.ServeMux, prefix string) {
 	const kind = thunderdome.ReviewScopeProject
 	for route, h := range map[string]http.HandlerFunc{
+		"GET /review-participants":                             s.handleGetProjectReviewParticipants(),
 		"GET /review-templates":                                s.handleGetProjectReviewTemplates(),
 		"GET /reviews":                                         s.handleGetProjectReviews(),
 		"POST /reviews":                                        s.handleCreateProjectReview(),

@@ -20,6 +20,7 @@ func ReviewProjectMember(project string, user string) string {
 		OR EXISTS (SELECT 1 FROM thunderdome.team_user pt
 			WHERE pt.team_id = pm.team_id AND pt.user_id = ` + user + ` AND pt.role <> 'VIEWER')
 		OR EXISTS (SELECT 1 FROM thunderdome.project_team jt
+			JOIN thunderdome.team jm ON jm.id = jt.team_id AND ` + ProjectTeamEligible("pm", "jm") + `
 			JOIN thunderdome.team_user ju ON ju.team_id = jt.team_id AND ju.user_id = ` + user + ` AND ju.role <> 'VIEWER'
 			WHERE jt.project_id = pm.id)))`
 }
@@ -29,7 +30,12 @@ func ReviewProjectMember(project string, user string) string {
 func ReviewMember(c string, user string) string {
 	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user wm
 			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
-		OR (` + c + `.organization_id IS NULL AND ` + ReviewProjectMember(c+".project_id", user) + `))`
+		OR (` + c + `.organization_id IS NULL AND (
+			EXISTS (SELECT 1 FROM thunderdome.project_user ou
+				WHERE ou.project_id = ` + c + `.project_id AND ou.user_id = ` + user + ` AND ou.role <> 'VIEWER')
+			OR EXISTS (SELECT 1 FROM thunderdome.project op
+				JOIN thunderdome.team_user ot ON ot.team_id = op.team_id
+				WHERE op.id = ` + c + `.project_id AND ot.user_id = ` + user + ` AND ot.role <> 'VIEWER'))))`
 }
 
 // ReviewWriterCurrent is true while the user, named by an SQL expression, may take part in the review cycle c: still
@@ -45,4 +51,14 @@ func ReviewWriterCurrent(c string, user string) string {
 				AND wo.organization_id = ` + c + `.organization_id
 			JOIN thunderdome.department_hidden_feature wh ON wh.department_id = wo.id AND wh.feature = 'reviews'
 			WHERE wd.user_id = ` + user + `))`
+}
+
+// ProjectTeamEligible is the condition for team t to take part in project p: an organization project takes any team of
+// the organization, with or without a department, and a department project takes the department's teams.
+func ProjectTeamEligible(p string, t string) string {
+	return `(` + p + `.team_id IS NULL AND (
+		(` + p + `.department_id IS NOT NULL AND ` + t + `.department_id = ` + p + `.department_id)
+		OR (` + p + `.department_id IS NULL AND ` + p + `.organization_id = COALESCE(` + t + `.organization_id,
+			(SELECT organization_id FROM thunderdome.organization_department WHERE id = ` + t + `.department_id)))
+	))`
 }

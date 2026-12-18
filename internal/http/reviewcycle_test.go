@@ -116,6 +116,10 @@ func (s *reviewCycleStub) ReviewCycleReopen(_ context.Context, kind thunderdome.
 	return s.record("reopen", kind, cycleID, actorID, pairingID)
 }
 
+func (s *reviewCycleStub) ProjectReviewParticipants(_ context.Context, projectID string) (int, error) {
+	return 2, s.record("projectPeople", projectID)
+}
+
 func (s *reviewCycleStub) ProjectReviews(_ context.Context, projectID string, _ string) ([]*thunderdome.ReviewCycle, error) {
 	return []*thunderdome.ReviewCycle{}, s.record("projectList", projectID)
 }
@@ -156,6 +160,8 @@ func TestProjectReviewRoutes(t *testing.T) {
 		status int
 		calls  []any
 	}{
+		{name: "counts who would take part", method: "GET", path: "/api/projects/" + logoTeamID + "/review-participants", status: 200,
+			calls: []any{"projectPeople", logoTeamID}},
 		{name: "lists", method: "GET", path: path, status: 200, calls: []any{"projectList", logoTeamID}},
 		{name: "members can't list", method: "GET", path: path, role: "MEMBER", status: 403},
 		{name: "starts", method: "POST", path: path, body: start, status: 200,
@@ -187,7 +193,7 @@ func TestProjectReviewRoutes(t *testing.T) {
 				role = "ADMIN"
 			}
 			router := New(Service{
-				Config:             &Config{SubscriptionsEnabled: true},
+				Config:             &Config{SubscriptionsEnabled: true, FeatureProject: true},
 				ReviewCycleDataSvc: stub,
 				ProjectDataSvc:     projectReviewProjectStub{role: role},
 				Logger:             otelzap.New(zap.NewNop()),
