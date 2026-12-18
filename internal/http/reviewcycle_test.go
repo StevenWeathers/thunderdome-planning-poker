@@ -76,6 +76,22 @@ func (s *reviewCycleStub) ReviewSave(_ context.Context, userID string, pairingID
 	return revision + 1, s.record("save", userID, pairingID, answers["q"].Text, submit, revision)
 }
 
+func (s *reviewCycleStub) ReviewPeers(_ context.Context, userID string, cycleID string) (*thunderdome.ReviewPeers, error) {
+	return &thunderdome.ReviewPeers{}, s.record("peers", userID, cycleID)
+}
+
+func (s *reviewCycleStub) ReviewPeerName(_ context.Context, userID string, cycleID string, peerID string) error {
+	return s.record("name", userID, cycleID, peerID)
+}
+
+func (s *reviewCycleStub) ReviewPeersApprove(_ context.Context, userID string, cycleID string, subjectID string, peerIDs []string) error {
+	return s.record("approve", userID, subjectID, peerIDs)
+}
+
+func (s *reviewCycleStub) ReviewPeerWithdraw(_ context.Context, userID string, cycleID string, subjectID string, peerID string) error {
+	return s.record("withdraw", userID, subjectID, peerID)
+}
+
 type cycleTemplateStub struct {
 	ReviewTemplateDataSvc
 }
@@ -113,6 +129,22 @@ func TestReviewCycleRoutes(t *testing.T) {
 	}{
 		{name: "starters", method: "GET", path: "/api/review-starters?locale=de", status: 200},
 		{name: "one's own", method: "GET", path: "/api/my-review-cycles", status: 200, calls: []any{"mine", ownerUserID}},
+		{name: "one's peers", method: "GET", path: "/api/my-review-cycles/" + childID + "/peers", status: 200,
+			calls: []any{"peers", ownerUserID, childID}},
+		{name: "names a peer", method: "PUT", path: "/api/my-review-cycles/" + childID + "/peers/" + otherUserID, status: 200,
+			calls: []any{"name", ownerUserID, childID, otherUserID}},
+		{name: "a peer at the cap", method: "PUT", path: "/api/my-review-cycles/" + childID + "/peers/" + otherUserID,
+			err: thunderdome.ErrReviewPeerUnavailable, status: 400, calls: []any{"name", ownerUserID, childID, otherUserID}},
+		{name: "withdraws only one's own", method: "DELETE", path: "/api/my-review-cycles/" + childID + "/peers/" + otherUserID, status: 200,
+			calls: []any{"withdraw", ownerUserID, ownerUserID, otherUserID}},
+		{name: "approves", method: "POST", path: "/api/my-review-cycles/" + childID + "/approvals/" + otherUserID, status: 200,
+			body: `{"peerIds":["` + childID + `"]}`, calls: []any{"approve", ownerUserID, otherUserID, []string{childID}}},
+		{name: "approves no one", method: "POST", path: "/api/my-review-cycles/" + childID + "/approvals/" + otherUserID, status: 400,
+			body: `{"peerIds":[]}`},
+		{name: "declines", method: "DELETE", path: "/api/my-review-cycles/" + childID + "/approvals/" + otherUserID + "/" + childID, status: 200,
+			calls: []any{"withdraw", ownerUserID, otherUserID, childID}},
+		{name: "not one's to approve", method: "DELETE", path: "/api/my-review-cycles/" + childID + "/approvals/" + otherUserID + "/" + childID,
+			err: thunderdome.ErrReviewCycleNotFound, status: 404, calls: []any{"withdraw", ownerUserID, otherUserID, childID}},
 		{name: "gets a review", method: "GET", path: "/api/my-reviews/" + childID, status: 200},
 		{name: "someone else's review", method: "GET", path: "/api/my-reviews/" + childID,
 			err: thunderdome.ErrReviewNotFound, status: 404},
@@ -163,8 +195,8 @@ func TestReviewCycleRoutes(t *testing.T) {
 		{name: "adds pairings", method: "POST", path: one + "/pairings", org: admin, status: 200,
 			body:  `{"pairings":[{"type":"self","reviewerId":"` + otherUserID + `","subjectId":"` + otherUserID + `"}]}`,
 			calls: []any{"add", org, childID, ownerUserID, 1}},
-		{name: "peers are not added", method: "POST", path: one + "/pairings", org: admin, status: 400,
-			body: `{"pairings":[{"type":"peer","reviewerId":"` + otherUserID + `","subjectId":"` + ownerUserID + `"}]}`},
+		{name: "an unknown kind of review is not added", method: "POST", path: one + "/pairings", org: admin, status: 400,
+			body: `{"pairings":[{"type":"crowd","reviewerId":"` + otherUserID + `","subjectId":"` + ownerUserID + `"}]}`},
 		{name: "removes a pairing", method: "DELETE", path: one + "/pairings/" + childID, org: admin, status: 200,
 			calls: []any{"remove", org, childID, ownerUserID, childID}},
 		{name: "names HR reviewers", method: "PUT", path: one + "/hr-reviewers", org: admin, status: 200,

@@ -24798,7 +24798,7 @@ type RootTranslation = {
 	 */
 	reviewCyclePairingsAbout: string
 	/**
-	 * P​e​e​r​ ​r​e​v​i​e​w​e​r​s​ ​a​r​e​ ​n​o​m​i​n​a​t​e​d​ ​s​e​p​a​r​a​t​e​l​y​.
+	 * E​a​c​h​ ​p​e​r​s​o​n​ ​n​a​m​e​s​ ​p​e​e​r​s​,​ ​a​n​d​ ​t​h​e​i​r​ ​r​e​p​o​r​t​i​n​g​ ​l​e​a​d​ ​a​p​p​r​o​v​e​s​ ​t​h​e​m​.​ ​Y​o​u​ ​c​a​n​ ​a​d​d​ ​o​n​e​ ​y​o​u​r​s​e​l​f​,​ ​p​a​s​t​ ​t​h​e​ ​l​i​m​i​t​s​.
 	 */
 	reviewCyclePeerNote: string
 	/**
@@ -24835,6 +24835,131 @@ type RootTranslation = {
 	 * M​y​ ​r​e​v​i​e​w​s
 	 */
 	reviewsMine: string
+	/**
+	 * P​e​e​r​ ​r​e​v​i​e​w​e​r​s
+	 */
+	reviewPeersTitle: string
+	/**
+	 * P​e​e​r​ ​r​e​v​i​e​w​e​r​s​ ​f​o​r​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewPeersOpen: RequiredParams<'name'>
+	/**
+	 * P​e​e​r​s​ ​w​a​i​t​i​n​g​ ​f​o​r​ ​y​o​u​r​ ​a​p​p​r​o​v​a​l​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	reviewPeersToApprove: RequiredParams<'count'>
+	/**
+	 * Y​o​u​r​ ​p​e​e​r​s
+	 */
+	reviewPeersMine: string
+	/**
+	 * N​a​m​e​ ​u​p​ ​t​o​ ​{​c​o​u​n​t​}​ ​p​e​o​p​l​e​ ​t​o​ ​r​e​v​i​e​w​ ​y​o​u​.​ ​Y​o​u​r​ ​r​e​p​o​r​t​i​n​g​ ​l​e​a​d​ ​a​p​p​r​o​v​e​s​ ​t​h​e​m​.
+	 * @param {number} count
+	 */
+	reviewPeersAbout: RequiredParams<'count'>
+	/**
+	 * {​l​o​a​d​}​ ​o​f​ ​{​c​a​p​}​ ​p​e​e​r​ ​r​e​v​i​e​w​s
+	 * @param {number} cap
+	 * @param {number} load
+	 */
+	reviewPeersLoad: RequiredParams<'cap' | 'load'>
+	/**
+	 * A​w​a​i​t​i​n​g​ ​a​p​p​r​o​v​a​l
+	 */
+	reviewPeersPending: string
+	/**
+	 * A​p​p​r​o​v​e​d
+	 */
+	reviewPeersApproved: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​n​’​t​ ​n​a​m​e​d​ ​a​n​y​o​n​e​ ​y​e​t​.
+	 */
+	reviewPeersNone: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​e​r​s​o​n
+	 */
+	reviewPeersChooseSomeone: string
+	/**
+	 * A​d​d​ ​p​e​e​r
+	 */
+	reviewPeersAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewPeersRemoveNamed: RequiredParams<'name'>
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​y​o​u​r​ ​a​p​p​r​o​v​a​l
+	 */
+	reviewPeersApproveHeading: string
+	/**
+	 * P​e​e​r​s​ ​n​a​m​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewPeersFor: RequiredParams<'name'>
+	/**
+	 * A​p​p​r​o​v​e
+	 */
+	reviewPeersApprove: string
+	/**
+	 * A​p​p​r​o​v​e​ ​t​h​e​ ​p​e​e​r​s​ ​n​a​m​e​d​ ​b​y​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewPeersApproveFor: RequiredParams<'name'>
+	/**
+	 * D​e​c​l​i​n​e
+	 */
+	reviewPeersDecline: string
+	/**
+	 * D​e​c​l​i​n​e​ ​{​n​a​m​e​}​ ​f​o​r​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} name
+	 * @param {string} subject
+	 */
+	reviewPeersDeclineNamed: RequiredParams<'name' | 'subject'>
+	/**
+	 * T​h​a​t​ ​c​h​a​n​g​e​ ​c​o​u​l​d​n​’​t​ ​b​e​ ​m​a​d​e​.
+	 */
+	reviewPeersError: string
+	/**
+	 * P​e​e​r​s​ ​c​o​u​l​d​n​’​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	reviewPeersLoadError: string
+	/**
+	 * P​e​e​r​s​ ​e​a​c​h​ ​p​e​r​s​o​n​ ​n​a​m​e​s
+	 */
+	reviewPeerCount: string
+	/**
+	 * M​o​s​t​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​o​n​e​ ​p​e​r​s​o​n​ ​w​r​i​t​e​s
+	 */
+	reviewPeerCap: string
+	/**
+	 * P​e​e​r​ ​l​i​m​i​t​s​ ​m​u​s​t​ ​b​e​ ​w​h​o​l​e​ ​n​u​m​b​e​r​s​ ​f​r​o​m​ ​1​ ​t​o​ ​2​0​.
+	 */
+	reviewCyclePeerLimitsWrong: string
+	/**
+	 * P​e​r​s​o​n​ ​r​e​v​i​e​w​e​d
+	 */
+	reviewCyclePeerSubject: string
+	/**
+	 * P​e​e​r​ ​r​e​v​i​e​w​e​r
+	 */
+	reviewCyclePeerReviewer: string
+	/**
+	 * A​d​d​ ​a​ ​p​e​e​r​ ​r​e​v​i​e​w​e​r
+	 */
+	reviewCyclePeerAdd: string
+	/**
+	 * A​p​p​r​o​v​e​ ​{​r​e​v​i​e​w​e​r​}​ ​t​o​ ​r​e​v​i​e​w​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} reviewer
+	 * @param {string} subject
+	 */
+	reviewCyclePeerApprove: RequiredParams<'reviewer' | 'subject'>
+	/**
+	 * P​e​e​r​s​ ​t​o​ ​a​p​p​r​o​v​e​ ​i​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	notificationReviewPeers: RequiredParams<'name'>
 	/**
 	 * O​v​e​r​d​u​e​ ​r​e​v​i​e​w​s
 	 */
@@ -49068,7 +49193,7 @@ export type TranslationFunctions = {
 	 */
 	reviewCyclePairingsAbout: () => LocalizedString
 	/**
-	 * Peer reviewers are nominated separately.
+	 * Each person names peers, and their reporting lead approves them. You can add one yourself, past the limits.
 	 */
 	reviewCyclePeerNote: () => LocalizedString
 	/**
@@ -49099,6 +49224,118 @@ export type TranslationFunctions = {
 	 * My reviews
 	 */
 	reviewsMine: () => LocalizedString
+	/**
+	 * Peer reviewers
+	 */
+	reviewPeersTitle: () => LocalizedString
+	/**
+	 * Peer reviewers for {name}
+	 */
+	reviewPeersOpen: (arg: { name: string }) => LocalizedString
+	/**
+	 * Peers waiting for your approval: {count}
+	 */
+	reviewPeersToApprove: (arg: { count: number }) => LocalizedString
+	/**
+	 * Your peers
+	 */
+	reviewPeersMine: () => LocalizedString
+	/**
+	 * Name up to {count} people to review you. Your reporting lead approves them.
+	 */
+	reviewPeersAbout: (arg: { count: number }) => LocalizedString
+	/**
+	 * {load} of {cap} peer reviews
+	 */
+	reviewPeersLoad: (arg: { cap: number, load: number }) => LocalizedString
+	/**
+	 * Awaiting approval
+	 */
+	reviewPeersPending: () => LocalizedString
+	/**
+	 * Approved
+	 */
+	reviewPeersApproved: () => LocalizedString
+	/**
+	 * You haven’t named anyone yet.
+	 */
+	reviewPeersNone: () => LocalizedString
+	/**
+	 * Choose a person
+	 */
+	reviewPeersChooseSomeone: () => LocalizedString
+	/**
+	 * Add peer
+	 */
+	reviewPeersAdd: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	reviewPeersRemoveNamed: (arg: { name: string }) => LocalizedString
+	/**
+	 * Waiting for your approval
+	 */
+	reviewPeersApproveHeading: () => LocalizedString
+	/**
+	 * Peers named by {name}
+	 */
+	reviewPeersFor: (arg: { name: string }) => LocalizedString
+	/**
+	 * Approve
+	 */
+	reviewPeersApprove: () => LocalizedString
+	/**
+	 * Approve the peers named by {name}
+	 */
+	reviewPeersApproveFor: (arg: { name: string }) => LocalizedString
+	/**
+	 * Decline
+	 */
+	reviewPeersDecline: () => LocalizedString
+	/**
+	 * Decline {name} for {subject}
+	 */
+	reviewPeersDeclineNamed: (arg: { name: string, subject: string }) => LocalizedString
+	/**
+	 * That change couldn’t be made.
+	 */
+	reviewPeersError: () => LocalizedString
+	/**
+	 * Peers couldn’t be loaded.
+	 */
+	reviewPeersLoadError: () => LocalizedString
+	/**
+	 * Peers each person names
+	 */
+	reviewPeerCount: () => LocalizedString
+	/**
+	 * Most peer reviews one person writes
+	 */
+	reviewPeerCap: () => LocalizedString
+	/**
+	 * Peer limits must be whole numbers from 1 to 20.
+	 */
+	reviewCyclePeerLimitsWrong: () => LocalizedString
+	/**
+	 * Person reviewed
+	 */
+	reviewCyclePeerSubject: () => LocalizedString
+	/**
+	 * Peer reviewer
+	 */
+	reviewCyclePeerReviewer: () => LocalizedString
+	/**
+	 * Add a peer reviewer
+	 */
+	reviewCyclePeerAdd: () => LocalizedString
+	/**
+	 * Approve {reviewer} to review {subject}
+	 */
+	reviewCyclePeerApprove: (arg: { reviewer: string, subject: string }) => LocalizedString
+	/**
+	 * Peers to approve in {name}
+	 */
+	notificationReviewPeers: (arg: { name: string }) => LocalizedString
 	/**
 	 * Overdue reviews
 	 */

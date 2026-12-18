@@ -56,6 +56,7 @@ const appRoutes = {
   shoutouts: `${PathPrefix}/shoutouts`,
   privateFeedback: `${PathPrefix}/private-feedback`,
   myReviews: `${PathPrefix}/my-reviews`,
+  reviewPeers: `${PathPrefix}/review-peers`,
   organization: `${PathPrefix}/organization`,
   team: `${PathPrefix}/team`,
   admin: adminPrefix,

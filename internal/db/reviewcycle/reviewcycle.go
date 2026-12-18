@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
@@ -140,8 +141,8 @@ const cycleColumns = `c.id,
 	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id
 		AND NOT (a.review_type = 'upward' AND a.subject_id = $2)),
 	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id AND a.submitted_date IS NOT NULL
-		AND NOT (a.review_type = 'upward' AND a.subject_id = $2)),
-	c.closed_date`
+		AND NOT (a.review_type IN ('upward', 'peer') AND a.subject_id = $2)),
+	c.closed_date, c.peer_count, c.peer_cap`
 
 const cycleJoins = `thunderdome.review_cycle c
 	JOIN thunderdome.organization o ON o.id = c.organization_id
@@ -153,7 +154,7 @@ func scanCycle(row interface{ Scan(...any) error }) (*thunderdome.ReviewCycle, e
 	var due []byte
 	if err := row.Scan(&cycle.ID, &cycle.Scope, &cycle.ScopeName, &cycle.Name, &cycle.PeriodKind, &cycle.StartDate,
 		&cycle.EndDate, &due, &cycle.TemplateName, &cycle.CreatedDate, &cycle.PairingCount,
-		&cycle.SubmittedCount, &cycle.ClosedDate); err != nil {
+		&cycle.SubmittedCount, &cycle.ClosedDate, &cycle.PeerCount, &cycle.PeerCap); err != nil {
 		return nil, err
 	}
 
@@ -317,8 +318,9 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 	detail := &thunderdome.ReviewCycleDetail{ReviewCycle: *cycle}
 	detail.Pairings, err = pairings(ctx, s.DB,
 		`SELECT p.id, p.review_type, COALESCE(rv.id::text, ''), COALESCE(rv.name, ''), su.id, su.name,
-			CASE WHEN p.review_type = 'upward' THEN '' ELSE `+statusOf+` END,
-			p.review_type <> 'upward' AND `+overdue+`
+			CASE WHEN p.review_type = 'upward' OR (p.review_type = 'peer' AND p.subject_id = $2) THEN ''
+				ELSE `+statusOf+` END,
+			p.review_type <> 'upward' AND NOT (p.review_type = 'peer' AND p.subject_id = $2) AND `+overdue+`
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
 		LEFT JOIN thunderdome.users rv ON rv.id = p.reviewer_id
@@ -337,6 +339,16 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 		row.scope.organizationID, row.scope.within, row.types, thunderdome.ReviewUpwardMinimum, cycleID, readerID)
 	if err != nil {
 		return nil, err
+	}
+	detail.PeerSubjects, detail.PeerChoices = []*thunderdome.ReviewPerson{}, []*thunderdome.ReviewPeer{}
+	detail.PeerPending = []*thunderdome.ReviewPairing{}
+	if slices.Contains(row.types, thunderdome.ReviewTypePeer) && !row.closed {
+		if err := s.peerOptions(ctx, cycleID, readerID, detail); err != nil {
+			return nil, err
+		}
+		if detail.PeerPending, err = s.pendingPeers(ctx, cycleID, readerID); err != nil {
+			return nil, err
+		}
 	}
 
 	return detail, nil
@@ -381,10 +393,12 @@ func (s *Service) ReviewCycleCreate(ctx context.Context, kind thunderdome.ScopeF
 
 	var cycleID string
 	if err := tx.QueryRowContext(ctx, `INSERT INTO thunderdome.review_cycle (organization_id, department_id, team_id,
-			name, period_kind, start_date, end_date, due_dates, template_id, template_version, content, created_by, scope)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, '')::uuid, NULLIF($10, 0), $11, $12, $13) RETURNING id`,
+			name, period_kind, start_date, end_date, due_dates, template_id, template_version, content, created_by, scope,
+			peer_count, peer_cap)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, '')::uuid, NULLIF($10, 0), $11, $12, $13, $14, $15)
+		RETURNING id`,
 		scope.organizationID, departmentID, teamID, settings.Name, settings.PeriodKind, settings.StartDate,
-		settings.EndDate, string(due), templateID, templateVersion, string(encoded), userID, string(kind),
+		settings.EndDate, string(due), templateID, templateVersion, string(encoded), userID, string(kind), settings.PeerCount, settings.PeerCap,
 	).Scan(&cycleID); err != nil {
 		return "", fmt.Errorf("create review cycle error: %w", err)
 	}
@@ -494,6 +508,15 @@ func (s *Service) ReviewCycleAddPairings(ctx context.Context, kind thunderdome.S
 	}
 
 	for _, key := range keys {
+		if key.Type == thunderdome.ReviewTypePeer {
+			if !slices.Contains(row.types, thunderdome.ReviewTypePeer) {
+				return thunderdome.ErrReviewCyclePairingInvalid
+			}
+			if err := addPeer(ctx, tx, cycleID, key.ReviewerID, key.SubjectID); err != nil {
+				return err
+			}
+			continue
+		}
 		var allowed bool
 		if err := tx.QueryRowContext(ctx, candidates(row.kind)+`, added AS (
 			INSERT INTO thunderdome.review_pairing (cycle_id, review_type, reviewer_id, subject_id)

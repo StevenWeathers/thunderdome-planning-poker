@@ -80,6 +80,7 @@ func newCycleFixture(t *testing.T) *cycleFixture {
 func cycleSettings(types ...string) thunderdome.ReviewCycleSettings {
 	settings := thunderdome.ReviewCycleSettings{
 		Name: "Q1", PeriodKind: "quarter", StartDate: "2027-01-01", EndDate: "2027-03-31", DueDates: map[string]string{},
+		PeerCount: thunderdome.ReviewPeerCountDefault, PeerCap: thunderdome.ReviewPeerCapDefault,
 	}
 	for _, kind := range types {
 		settings.DueDates[kind] = "2027-04-09"

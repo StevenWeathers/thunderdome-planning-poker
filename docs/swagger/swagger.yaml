@@ -2706,6 +2706,13 @@ definitions:
         type: string
       name:
         type: string
+      peerCap:
+        type: integer
+      peerCount:
+        description: |-
+          PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only
+          to a cycle that runs peer reviews.
+        type: integer
       periodKind:
         enum:
         - quarter
@@ -2742,6 +2749,17 @@ definitions:
         type: array
     required:
     - pairings
+    type: object
+  http.reviewPeersRequestBody:
+    properties:
+      peerIds:
+        items:
+          type: string
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - peerIds
     type: object
   http.reviewReassignRequestBody:
     properties:
@@ -10470,6 +10488,13 @@ definitions:
         type: string
       pairingCount:
         type: integer
+      peerCap:
+        type: integer
+      peerCount:
+        description: |-
+          PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only
+          to a cycle that runs peer reviews.
+        type: integer
       periodKind:
         enum:
         - quarter
@@ -10531,6 +10556,30 @@ definitions:
       pairings:
         items:
           $ref: '#/definitions/thunderdome.ReviewPairing'
+        type: array
+      peerCap:
+        type: integer
+      peerChoices:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPeer'
+        type: array
+      peerCount:
+        description: |-
+          PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only
+          to a cycle that runs peer reviews.
+        type: integer
+      peerPending:
+        description: PeerPending are the named peers awaiting approval, which the
+          owner can add in the lead's place
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPairing'
+        type: array
+      peerSubjects:
+        description: |-
+          PeerSubjects and PeerChoices are who can be given a peer reviewer and who can be one, the cap aside, while a
+          cycle that runs peer reviews takes pairings
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPerson'
         type: array
       periodKind:
         enum:
@@ -10638,6 +10687,7 @@ definitions:
         enum:
         - self
         - reporting
+        - peer
         - upward
         type: string
     type: object
@@ -10651,6 +10701,7 @@ definitions:
         enum:
         - self
         - reporting
+        - peer
         - upward
         type: string
     required:
@@ -10675,6 +10726,13 @@ definitions:
         type: string
       organizationName:
         type: string
+      peers:
+        description: Peers tells that one names peers in the cycle, or approves the
+          peers others named
+        type: boolean
+      peersToApprove:
+        description: PeersToApprove is how many named peers await one's approval
+        type: integer
       reviews:
         description: Reviews are those they write
         items:
@@ -10682,6 +10740,59 @@ definitions:
         type: array
       startDate:
         type: string
+    type: object
+  thunderdome.ReviewPeer:
+    properties:
+      approved:
+        description: Approved is set once the reporting lead has agreed, which makes
+          it a review to write
+        type: boolean
+      id:
+        type: string
+      load:
+        description: Load is how many peer reviews they are named or set to write
+          in the cycle
+        type: integer
+      name:
+        type: string
+    type: object
+  thunderdome.ReviewPeerList:
+    properties:
+      peers:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPeer'
+        type: array
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+    type: object
+  thunderdome.ReviewPeers:
+    properties:
+      canName:
+        description: CanName tells whether one is reviewed by peers in the cycle
+        type: boolean
+      cap:
+        type: integer
+      choices:
+        description: Choices are those one could name, those at the cap included
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPeer'
+        type: array
+      closed:
+        type: boolean
+      count:
+        description: Count is how many peers each person names, and Cap the most peer
+          reviews anyone writes
+        type: integer
+      cycleName:
+        type: string
+      named:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPeer'
+        type: array
+      toApprove:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPeerList'
+        type: array
     type: object
   thunderdome.ReviewPerson:
     properties:
@@ -18652,6 +18763,205 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get My Review Cycles
+      tags:
+      - review-cycles
+  /my-review-cycles/{cycleId}/approvals/{subjectId}:
+    post:
+      description: approves peers named by someone whose reporting lead one is, all
+        or none
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the user ID of who named the peer
+        in: path
+        name: subjectId
+        required: true
+        type: string
+      - description: the peers
+        in: body
+        name: peers
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewPeersRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Approve Review Peers
+      tags:
+      - review-cycles
+  /my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId}:
+    delete:
+      description: turns down a peer named by someone whose reporting lead one is
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the user ID of who named the peer
+        in: path
+        name: subjectId
+        required: true
+        type: string
+      - description: the peer's user ID
+        in: path
+        name: peerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Decline Review Peer
+      tags:
+      - review-cycles
+  /my-review-cycles/{cycleId}/peers:
+    get:
+      description: gets one's own named peers in a cycle and who one could name, and
+        the peers awaiting one's approval
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReviewPeers'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Peers
+      tags:
+      - review-cycles
+  /my-review-cycles/{cycleId}/peers/{peerId}:
+    delete:
+      description: takes back a peer one named that is yet to be approved
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the peer's user ID
+        in: path
+        name: peerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Withdraw Review Peer
+      tags:
+      - review-cycles
+    put:
+      description: names a peer to review oneself, to be approved by one's reporting
+        lead, and approved at once where there is none
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the peer's user ID
+        in: path
+        name: peerId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Name Review Peer
       tags:
       - review-cycles
   /my-reviews/{pairingId}:

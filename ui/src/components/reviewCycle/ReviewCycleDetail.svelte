@@ -26,6 +26,22 @@
   let selected = $state<Record<string, boolean>>({});
   let next = $state<Record<string, string>>({});
 
+  let peerSubject = $state('');
+  let peerReviewer = $state('');
+
+  function addPeer(e: Event) {
+    e.preventDefault();
+    const find = (people: ReviewPerson[], id: string) => people.find(p => p.id === id)!;
+    onAdd([
+      {
+        type: 'peer',
+        reviewer: find(cycle.peerChoices, peerReviewer),
+        subject: find(cycle.peerSubjects, peerSubject),
+      },
+    ]);
+    peerReviewer = '';
+  }
+
   const key = (p: ReviewPairing) => `${p.type} ${p.reviewer.id} ${p.subject.id}`;
   const describe = (p: ReviewPairing) => ({
     type: reviewTypeName($LL, p.type),
@@ -142,9 +158,6 @@
   <section class={card} aria-labelledby="cycle-pairings">
     <h3 id="cycle-pairings" class={heading}>{$LL.reviewCyclePairings()}</h3>
     <p class={muted}>{$LL.reviewCyclePairingsAbout()}</p>
-    {#if cycle.dueDates.peer}
-      <p class={muted}>{$LL.reviewCyclePeerNote()}</p>
-    {/if}
     <ul class="mt-3 space-y-3">
       {#each subjects as { person, pairings } (person.id)}
         <li data-testid="review-subject">
@@ -197,6 +210,53 @@
       {/each}
     </ul>
   </section>
+
+  {#if cycle.peerSubjects.length}
+    <section class={card} aria-labelledby="cycle-peers">
+      <h3 id="cycle-peers" class={heading}>{$LL.reviewCyclePeerAdd()}</h3>
+      <p class={muted}>{$LL.reviewCyclePeerNote()}</p>
+      <form class="mt-3 flex flex-wrap items-center gap-2" onsubmit={addPeer}>
+        <div class="min-w-48">
+          <SelectInput bind:value={peerSubject} aria-label={$LL.reviewCyclePeerSubject()}>
+            <option value="">{$LL.reviewCyclePeerSubject()}</option>
+            {#each cycle.peerSubjects as person (person.id)}
+              <option value={person.id}>{person.name}</option>
+            {/each}
+          </SelectInput>
+        </div>
+        <div class="min-w-48">
+          <SelectInput bind:value={peerReviewer} aria-label={$LL.reviewCyclePeerReviewer()}>
+            <option value="">{$LL.reviewCyclePeerReviewer()}</option>
+            {#each cycle.peerChoices.filter(p => p.id !== peerSubject) as person (person.id)}
+              <option value={person.id}>
+                {person.name} ({$LL.reviewPeersLoad({ load: person.load, cap: cycle.peerCap })})
+              </option>
+            {/each}
+          </SelectInput>
+        </div>
+        <HollowButton type="submit" disabled={!peerSubject || !peerReviewer || peerSubject === peerReviewer}>
+          {$LL.reviewPeersAdd()}
+        </HollowButton>
+      </form>
+      {#if cycle.peerPending.length}
+        <h4 class="mt-4 font-semibold text-gray-900 dark:text-white">{$LL.reviewPeersPending()}</h4>
+        <ul class="my-2 space-y-1">
+          {#each cycle.peerPending as pairing (key(pairing))}
+            <li class="flex flex-wrap items-center gap-3 text-gray-700 dark:text-gray-300" data-testid="pending-peer">
+              {$LL.reviewCyclePairing(describe(pairing))}
+              <HollowButton
+                size="small"
+                options={{ 'aria-label': $LL.reviewCyclePeerApprove(describe(pairing)) }}
+                onClick={() => onAdd([pairing])}
+              >
+                {$LL.reviewPeersApprove()}
+              </HollowButton>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </section>
+  {/if}
 
   {#if cycle.available.length && !cycle.closedDate}
     <section class={card} aria-labelledby="cycle-available">

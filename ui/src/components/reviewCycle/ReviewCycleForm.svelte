@@ -30,6 +30,8 @@
   let chosen = $state('');
   let types = $state<Partial<Record<ReviewType, boolean>>>({});
   let due = $state<Partial<Record<ReviewType, string>>>({});
+  let peerCount = $state('3');
+  let peerCap = $state('5');
   let problem = $state('');
   let saving = $state(false);
 
@@ -53,6 +55,11 @@
       problem = $LL.reviewCycleDatesWrong();
       return;
     }
+    const limits = { peerCount: Number(peerCount), peerCap: Number(peerCap) };
+    if (running.includes('peer') && !Object.values(limits).every(n => Number.isInteger(n) && n >= 1 && n <= 20)) {
+      problem = $LL.reviewCyclePeerLimitsWrong();
+      return;
+    }
     problem = '';
     saving = true;
     const [source, key] = chosen.split(':');
@@ -62,6 +69,7 @@
       startDate,
       endDate,
       dueDates: Object.fromEntries(running.map(type => [type, due[type]])),
+      ...(running.includes('peer') ? limits : {}),
       ...(source === 'starter' ? { starter: key } : { templateId: key }),
     }).finally(() => (saving = false));
   }
@@ -137,6 +145,18 @@
         </li>
       {/each}
     </ul>
+    {#if running.includes('peer')}
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class={label} for="cycle-peer-count">{$LL.reviewPeerCount()}</label>
+          <TextInput id="cycle-peer-count" type="number" min="1" max="20" bind:value={peerCount} />
+        </div>
+        <div>
+          <label class={label} for="cycle-peer-cap">{$LL.reviewPeerCap()}</label>
+          <TextInput id="cycle-peer-cap" type="number" min="1" max="20" bind:value={peerCap} />
+        </div>
+      </div>
+    {/if}
     {#if addsUpward && running.includes('upward')}
       <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleUpwardStarter()}</p>
     {/if}

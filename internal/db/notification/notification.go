@@ -145,6 +145,13 @@ func (s *Service) GetUserNotifications(
 				JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
 				WHERE c.id = n.reference_id AND p.reviewer_id = n.user_id AND p.submitted_date IS NULL
 					AND c.closed_date IS NULL AND `+db.ReviewWriterCurrent("c", "n.user_id")+`)
+			-- named peers await their lead until approved or turned down
+			WHEN n.type = ANY($27::text[]) THEN EXISTS (
+				SELECT 1 FROM thunderdome.review_peer_nomination m
+				JOIN thunderdome.review_cycle c ON c.id = m.cycle_id
+				WHERE c.id = n.reference_id AND c.closed_date IS NULL
+					AND `+db.ReviewPeerApprover("c", "n.user_id", "m.subject_id")+`
+					AND `+db.ReviewPeerPending("c", "m.subject_id", "m.peer_id")+`)
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -214,6 +221,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypePrivateFeedbackReceived, thunderdome.NotificationTypePrivateFeedbackRequested,
 		thunderdome.NotificationTypePrivateFeedbackShared,
 		[]string{thunderdome.NotificationTypeReviewDue, thunderdome.NotificationTypeReviewOverdue},
+		[]string{thunderdome.NotificationTypeReviewPeers},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

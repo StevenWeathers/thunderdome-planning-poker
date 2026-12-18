@@ -42,6 +42,13 @@ export class ReviewCyclesPage {
     await this.page.getByRole("button", { name: "Submit now" }).click();
   }
 
+  async namePeer(name: string) {
+    const choose = this.page.getByLabel("Choose a person");
+    const option = choose.locator("option", { hasText: name });
+    await choose.selectOption((await option.getAttribute("value")) as string);
+    await this.page.getByRole("button", { name: "Add peer" }).click();
+  }
+
   async addHRReviewer(name: string) {
     await this.page.getByLabel("Choose a member").selectOption({ label: name });
     await this.page.getByRole("button", { name: "Add HR reviewer" }).click();
