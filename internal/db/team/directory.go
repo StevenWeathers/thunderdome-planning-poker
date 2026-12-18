@@ -111,7 +111,7 @@ WITH scope AS (
 	WHERE s.team_id IS NULL AND s.department_id IS NULL AND ou.organization_id = s.organization_id
 ), entries AS (
 	SELECT u.id, u.name, u.avatar, COALESCE(u.picture, '') AS picture, COALESCE(u.email, '') AS email,
-		CASE WHEN p.show_title THEN COALESCE((array_agg(m.title ORDER BY m.rank) FILTER (WHERE m.title <> ''))[1], '')
+		CASE WHEN p.show_title AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN COALESCE((array_agg(m.title ORDER BY m.rank) FILTER (WHERE m.title <> ''))[1], '')
 			ELSE '' END AS title,
 		-- org roles can't be hidden
 		COALESCE((
@@ -120,16 +120,28 @@ WITH scope AS (
 			WHERE ur.organization_id = (SELECT id FROM scope_organization) AND ur.user_id = u.id AND ur.is_primary
 				AND EXISTS (SELECT 1 FROM thunderdome.organization o WHERE o.id = ur.organization_id AND o.structure_enabled)
 		), '') AS org_role,
-		CASE WHEN p.show_skills THEN p.skills ELSE '{}'::text[] END AS skills,
-		CASE WHEN p.show_timezone THEN p.timezone ELSE '' END AS timezone,
-		CASE WHEN p.show_ask_me_about THEN p.ask_me_about ELSE '' END AS ask_me_about,
+		CASE WHEN p.show_skills AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN p.skills
+			ELSE '{}'::text[] END AS skills,
+		CASE WHEN p.show_timezone AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN p.timezone ELSE '' END AS timezone,
+		-- within an organization it comes from their profile there, outside one from their account
+		CASE
+			WHEN so.id IS NULL THEN CASE WHEN p.show_ask_me_about THEN p.ask_me_about ELSE '' END
+			WHEN o.profiles_enabled AND mp.show_ask_me_about THEN mp.ask_me_about
+			ELSE ''
+		END AS ask_me_about,
 		COALESCE(jsonb_agg(DISTINCT jsonb_build_object('id', m.team_id, 'name', m.team_name))
 			FILTER (WHERE m.team_id IS NOT NULL), '[]'::jsonb) AS teams,
 		COALESCE(array_agg(DISTINCT m.team_id) FILTER (WHERE m.team_id IS NOT NULL), '{}'::uuid[]) AS team_ids
 	FROM members m
 	JOIN thunderdome.users u ON u.id = m.user_id
 	LEFT JOIN thunderdome.user_directory_profile p ON p.user_id = u.id
-	GROUP BY u.id, p.user_id
+	CROSS JOIN scope_organization so
+	-- someone on an organization's team without belonging to it shows only their name and avatar
+	LEFT JOIN thunderdome.organization_user om ON om.organization_id = so.id AND om.user_id = u.id
+	LEFT JOIN thunderdome.organization o ON o.id = om.organization_id
+	LEFT JOIN thunderdome.organization_member_profile mp
+		ON mp.organization_id = om.organization_id AND mp.user_id = om.user_id
+	GROUP BY u.id, p.user_id, so.id, om.organization_id, om.user_id, o.id, mp.organization_id, mp.user_id
 )`
 
 // escapeLike escapes LIKE wildcards so a search term matches literally

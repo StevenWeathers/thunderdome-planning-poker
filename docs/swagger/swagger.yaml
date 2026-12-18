@@ -569,6 +569,34 @@ definitions:
       timezone:
         type: string
     type: object
+  http.directoryProfileResponse:
+    properties:
+      askMeAbout:
+        type: string
+      hasOutsideOrgTeam:
+        description: HasOutsideOrgTeam is whether they are on a team that belongs
+          to no organization
+        type: boolean
+      organizations:
+        description: Organizations are those they have a profile in
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      showAskMeAbout:
+        type: boolean
+      showSkills:
+        type: boolean
+      showTimezone:
+        type: boolean
+      showTitle:
+        type: boolean
+      skills:
+        items:
+          type: string
+        type: array
+      timezone:
+        type: string
+    type: object
   http.endGameRequestBody:
     properties:
       endReason:
@@ -2207,6 +2235,23 @@ definitions:
     required:
     - format
     - name
+    type: object
+  http.profileSettingsRequestBody:
+    properties:
+      enabled:
+        type: boolean
+      reviewMonths:
+        enum:
+        - 0
+        - 3
+        - 6
+        - 12
+        type: integer
+    type: object
+  http.profileStartDateRequestBody:
+    properties:
+      startDate:
+        type: string
     type: object
   http.projectAddUserRequestBody:
     properties:
@@ -7626,6 +7671,105 @@ definitions:
         description: IsAdmin is whether the person looking administers the organization
         type: boolean
     type: object
+  thunderdome.MemberProfile:
+    properties:
+      accountAskMeAbout:
+        description: AccountAskMeAbout is what the person has on their account, given
+          to them so they can copy it
+        type: string
+      askMeAbout:
+        type: string
+      avatar:
+        type: string
+      bio:
+        type: string
+      canEditContacts:
+        description: CanEditContacts is whether the person looking may change some
+          of them
+        type: boolean
+      contacts:
+        description: Contacts are those of the organization's contact details the
+          person looking may see
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryContact'
+        type: array
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      isAdmin:
+        description: IsAdmin is whether the person looking administers the organization
+        type: boolean
+      isSelf:
+        type: boolean
+      leads:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationTreeLead'
+        type: array
+      name:
+        type: string
+      orgRole:
+        description: OrgRole is the person's primary organization role, which they
+          can't hide
+        type: string
+      pictureUrl:
+        type: string
+      reports:
+        items:
+          $ref: '#/definitions/thunderdome.MemberProfileReport'
+        type: array
+      roles:
+        description: Roles are the names of their organization roles, the primary
+          one first
+        items:
+          type: string
+        type: array
+      showAskMeAbout:
+        type: boolean
+      showBio:
+        description: ShowBio and ShowAskMeAbout are only given to the person themselves
+        type: boolean
+      skills:
+        items:
+          type: string
+        type: array
+      startDate:
+        description: StartDate is when they joined, as YYYY-MM-DD, empty when not
+          recorded
+        type: string
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      timezone:
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.MemberProfileReport:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      roleKind:
+        type: string
+      roleName:
+        type: string
+    type: object
+  thunderdome.MemberProfileUpdate:
+    properties:
+      askMeAbout:
+        type: string
+      bio:
+        type: string
+      showAskMeAbout:
+        type: boolean
+      showBio:
+        type: boolean
+    type: object
   thunderdome.Notification:
     properties:
       createdDate:
@@ -8238,6 +8382,30 @@ definitions:
       team_count:
         type: integer
       user_count:
+        type: integer
+    type: object
+  thunderdome.OrganizationProfileCompletion:
+    properties:
+      filledIn:
+        type: integer
+      members:
+        type: integer
+      withAskMeAbout:
+        type: integer
+      withBio:
+        type: integer
+    type: object
+  thunderdome.OrganizationProfileSettings:
+    properties:
+      enabled:
+        type: boolean
+      prompt:
+        description: Prompt is whether the person looking is a member who has yet
+          to fill theirs in
+        type: boolean
+      reviewMonths:
+        description: ReviewMonths is how long a profile may go unchanged before its
+          member is reminded, 0 never reminds
         type: integer
     type: object
   thunderdome.OrganizationReportingLink:
@@ -39807,6 +39975,115 @@ paths:
       summary: Update Organization Poker Settings
       tags:
       - poker-settings
+  /organizations/{orgId}/profile-completion:
+    get:
+      description: count the members who filled in their profile, without naming anyone,
+        for organization admins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationProfileCompletion'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Profile Completion
+      tags:
+      - organization
+  /organizations/{orgId}/profile-settings:
+    get:
+      description: get whether the organization uses profiles, and whether you have
+        yet to fill yours in
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationProfileSettings'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Profile Settings
+      tags:
+      - organization
+    put:
+      description: switch profiles on or off, and set after how many months members
+        are reminded to review theirs
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the settings
+        in: body
+        name: settings
+        required: true
+        schema:
+          $ref: '#/definitions/http.profileSettingsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Profile Settings
+      tags:
+      - organization
   /organizations/{orgId}/project-templates:
     get:
       description: gets the project templates available to a new project of the organization
@@ -52053,6 +52330,227 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Set Member Contact Details
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/profile:
+    get:
+      description: get a member's organization profile as you may see it, for members
+        of the organization
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.MemberProfile'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Member Profile
+      tags:
+      - organization
+    put:
+      description: save your own organization profile, no one else can write it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: your user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the profile
+        in: body
+        name: profile
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.MemberProfileUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Member Profile
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/profile/{section}:
+    delete:
+      description: remove a member's bio or "ask me about" and tell them, for organization
+        admins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the section
+        enum:
+        - bio
+        - ask-me-about
+        in: path
+        name: section
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Member Profile Section
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/profile/copy-account:
+    post:
+      description: copy the "ask me about" of your account into your organization
+        profile, shown or hidden as there
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: your user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Copy Account Profile
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/profile/start-date:
+    put:
+      description: set or clear when a member joined, for organization admins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: YYYY-MM-DD, or empty to clear
+        in: body
+        name: startDate
+        required: true
+        schema:
+          $ref: '#/definitions/http.profileStartDateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Member Start Date
       tags:
       - organization
   /organizations/{orgId}/users/{userId}/roles:
@@ -91196,7 +91694,7 @@ paths:
             - $ref: '#/definitions/http.standardJsonResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/thunderdome.DirectoryProfile'
+                  $ref: '#/definitions/http.directoryProfileResponse'
               type: object
         "500":
           description: Internal Server Error

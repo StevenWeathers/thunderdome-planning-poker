@@ -44,6 +44,11 @@ func cleanSkills(skills []string) ([]string, bool) {
 	return clean, len(clean) <= thunderdome.DirectoryMaxSkills
 }
 
+type directoryProfileResponse struct {
+	thunderdome.DirectoryProfile
+	thunderdome.DirectoryProfileContext
+}
+
 // handleDirectoryProfileGet gets what the user shares in directories
 //
 //	@Summary		Get Directory Profile
@@ -51,7 +56,7 @@ func cleanSkills(skills []string) ([]string, bool) {
 //	@Tags			user
 //	@Produce		json
 //	@Param			userId	path	string	true	"the user ID"
-//	@Success		200		object	standardJsonResponse{data=thunderdome.DirectoryProfile}
+//	@Success		200		object	standardJsonResponse{data=directoryProfileResponse}
 //	@Failure		500		object	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/users/{userId}/directory-profile [get]
@@ -70,7 +75,14 @@ func (s *Service) handleDirectoryProfileGet() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, profile, nil)
+		used, err := s.DirectoryDataSvc.DirectoryProfileContext(r.Context(), userID)
+		if err != nil {
+			s.Logger.Ctx(r.Context()).Error("handleDirectoryProfileGet context error", zap.Error(err), zap.String("user_id", userID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, directoryProfileResponse{DirectoryProfile: *profile, DirectoryProfileContext: *used}, nil)
 	}
 }
 

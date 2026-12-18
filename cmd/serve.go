@@ -69,6 +69,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/invitesender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itemautomation"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/memberprofilereminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/teamdigest"
@@ -727,6 +728,7 @@ func serve(embedUseOS bool) {
 
 	// asks team members to acknowledge their working agreement, and tells them when it is due for review
 	go (&agreementreminder.Runner{Store: teamService, Logger: logger}).Run(context.Background())
+	go (&memberprofilereminder.Runner{Store: teamService, Logger: logger}).Run(context.Background())
 
 	// archives the work of projects that asked for it once it has been done for a while
 	go (&itemautomation.Runner{Store: workItemDataSvc, Logger: logger}).Run(context.Background())

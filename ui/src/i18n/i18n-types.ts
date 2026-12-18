@@ -23451,6 +23451,154 @@ type RootTranslation = {
 	 * S​e​v​e​r​a​l​ ​d​e​p​a​r​t​m​e​n​t​s​ ​h​a​v​e​ ​a​ ​r​o​l​e​ ​b​y​ ​t​h​a​t​ ​n​a​m​e
 	 */
 	orgImportAmbiguousRole: string
+	/**
+	 * P​r​o​f​i​l​e
+	 */
+	memberProfile: string
+	/**
+	 * B​i​o
+	 */
+	memberProfileBio: string
+	/**
+	 * W​o​r​k
+	 */
+	memberProfileWork: string
+	/**
+	 * C​o​n​t​a​c​t
+	 */
+	memberProfileContact: string
+	/**
+	 * D​i​r​e​c​t​ ​r​e​p​o​r​t​s
+	 */
+	memberProfileReports: string
+	/**
+	 * S​t​a​r​t​ ​d​a​t​e
+	 */
+	memberProfileStartDate: string
+	/**
+	 * L​a​s​t​ ​u​p​d​a​t​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	memberProfileUpdated: RequiredParams<'date'>
+	/**
+	 * N​o​t​h​i​n​g​ ​h​e​r​e​ ​y​e​t​.
+	 */
+	memberProfileNothing: string
+	/**
+	 * O​n​l​y​ ​y​o​u​ ​c​a​n​ ​s​e​e​ ​t​h​i​s
+	 */
+	memberProfileHidden: string
+	/**
+	 * E​d​i​t​ ​p​r​o​f​i​l​e
+	 */
+	memberProfileEdit: string
+	/**
+	 * D​o​w​n​l​o​a​d
+	 */
+	memberProfileDownload: string
+	/**
+	 * M​e​m​b​e​r​s​ ​o​f​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​s​e​e​ ​w​h​a​t​ ​y​o​u​ ​w​r​i​t​e​ ​h​e​r​e​ ​u​n​l​e​s​s​ ​y​o​u​ ​h​i​d​e​ ​i​t​.
+	 */
+	memberProfileVisibility: string
+	/**
+	 * S​h​o​w​ ​m​y​ ​b​i​o
+	 */
+	memberProfileShowBio: string
+	/**
+	 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​n​ ​“​a​s​k​ ​m​e​ ​a​b​o​u​t​”​ ​l​i​n​e​.
+	 */
+	memberProfileCopyHelp: string
+	/**
+	 * C​o​p​y​ ​f​r​o​m​ ​m​y​ ​a​c​c​o​u​n​t
+	 */
+	memberProfileCopy: string
+	/**
+	 * P​r​o​f​i​l​e​ ​s​a​v​e​d​.
+	 */
+	memberProfileSaved: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​p​r​o​f​i​l​e​.
+	 */
+	memberProfileSaveError: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​l​o​a​d​ ​t​h​e​ ​p​r​o​f​i​l​e​.
+	 */
+	memberProfileGetError: string
+	/**
+	 * R​e​m​o​v​e
+	 */
+	memberProfileRemove: string
+	/**
+	 * R​e​m​o​v​e​ ​t​h​i​s​ ​t​e​x​t​?​ ​T​h​e​ ​p​e​r​s​o​n​ ​w​i​l​l​ ​b​e​ ​t​o​l​d​.
+	 */
+	memberProfileRemoveConfirm: string
+	/**
+	 * R​e​m​o​v​e​d​.
+	 */
+	memberProfileRemoved: string
+	/**
+	 * T​e​l​l​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​a​ ​l​i​t​t​l​e​ ​a​b​o​u​t​ ​y​o​u​r​s​e​l​f​.
+	 */
+	memberProfilePrompt: string
+	/**
+	 * F​i​l​l​ ​i​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e
+	 */
+	memberProfilePromptLink: string
+	/**
+	 * P​r​o​f​i​l​e​s
+	 */
+	profileSettings: string
+	/**
+	 * W​h​a​t​ ​m​e​m​b​e​r​s​ ​s​h​a​r​e​ ​a​b​o​u​t​ ​t​h​e​m​s​e​l​v​e​s​ ​w​i​t​h​i​n​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​.
+	 */
+	profileSettingsHelp: string
+	/**
+	 * U​s​e​ ​p​r​o​f​i​l​e​s
+	 */
+	profileSettingsEnable: string
+	/**
+	 * R​e​m​i​n​d​ ​m​e​m​b​e​r​s​ ​t​o​ ​r​e​v​i​e​w​ ​t​h​e​i​r​s
+	 */
+	profileSettingsReminder: string
+	/**
+	 * N​e​v​e​r
+	 */
+	profileSettingsReminderOff: string
+	/**
+	 * A​f​t​e​r​ ​{​m​o​n​t​h​s​}​ ​m​o​n​t​h​s​ ​u​n​c​h​a​n​g​e​d
+	 * @param {number} months
+	 */
+	profileSettingsReminderMonths: RequiredParams<'months'>
+	/**
+	 * F​i​l​l​e​d​ ​i​n​:​ ​{​f​i​l​l​e​d​I​n​}​ ​o​f​ ​{​m​e​m​b​e​r​s​}​ ​(​{​b​i​o​}​ ​w​i​t​h​ ​a​ ​b​i​o​,​ ​{​a​s​k​M​e​A​b​o​u​t​}​ ​w​i​t​h​ ​“​a​s​k​ ​m​e​ ​a​b​o​u​t​”​)
+	 * @param {number} askMeAbout
+	 * @param {number} bio
+	 * @param {number} filledIn
+	 * @param {number} members
+	 */
+	profileSettingsCompletion: RequiredParams<'askMeAbout' | 'bio' | 'filledIn' | 'members'>
+	/**
+	 * S​e​t​t​i​n​g​ ​s​a​v​e​d​.
+	 */
+	profileSettingsSaved: string
+	/**
+	 * C​o​u​l​d​n​’​t​ ​s​a​v​e​ ​t​h​e​ ​s​e​t​t​i​n​g​.
+	 */
+	profileSettingsSaveError: string
+	/**
+	 * Y​o​u​r​ ​p​r​o​f​i​l​e​s​ ​i​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​s​:
+	 */
+	directoryProfileOrganizations: string
+	/**
+	 * A​n​ ​a​d​m​i​n​ ​r​e​m​o​v​e​d​ ​p​a​r​t​ ​o​f​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​i​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	notificationOrgProfileRemoved: RequiredParams<'name'>
+	/**
+	 * C​h​e​c​k​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​i​n​ ​{​n​a​m​e​}​ ​i​s​ ​s​t​i​l​l​ ​u​p​ ​t​o​ ​d​a​t​e
+	 * @param {string} name
+	 */
+	notificationOrgProfileReview: RequiredParams<'name'>
 }
 
 export type TranslationFunctions = {
@@ -46136,6 +46284,146 @@ export type TranslationFunctions = {
 	 * Several departments have a role by that name
 	 */
 	orgImportAmbiguousRole: () => LocalizedString
+	/**
+	 * Profile
+	 */
+	memberProfile: () => LocalizedString
+	/**
+	 * Bio
+	 */
+	memberProfileBio: () => LocalizedString
+	/**
+	 * Work
+	 */
+	memberProfileWork: () => LocalizedString
+	/**
+	 * Contact
+	 */
+	memberProfileContact: () => LocalizedString
+	/**
+	 * Direct reports
+	 */
+	memberProfileReports: () => LocalizedString
+	/**
+	 * Start date
+	 */
+	memberProfileStartDate: () => LocalizedString
+	/**
+	 * Last updated {date}
+	 */
+	memberProfileUpdated: (arg: { date: string }) => LocalizedString
+	/**
+	 * Nothing here yet.
+	 */
+	memberProfileNothing: () => LocalizedString
+	/**
+	 * Only you can see this
+	 */
+	memberProfileHidden: () => LocalizedString
+	/**
+	 * Edit profile
+	 */
+	memberProfileEdit: () => LocalizedString
+	/**
+	 * Download
+	 */
+	memberProfileDownload: () => LocalizedString
+	/**
+	 * Members of this organization can see what you write here unless you hide it.
+	 */
+	memberProfileVisibility: () => LocalizedString
+	/**
+	 * Show my bio
+	 */
+	memberProfileShowBio: () => LocalizedString
+	/**
+	 * Your account already has an “ask me about” line.
+	 */
+	memberProfileCopyHelp: () => LocalizedString
+	/**
+	 * Copy from my account
+	 */
+	memberProfileCopy: () => LocalizedString
+	/**
+	 * Profile saved.
+	 */
+	memberProfileSaved: () => LocalizedString
+	/**
+	 * Couldn’t save the profile.
+	 */
+	memberProfileSaveError: () => LocalizedString
+	/**
+	 * Couldn’t load the profile.
+	 */
+	memberProfileGetError: () => LocalizedString
+	/**
+	 * Remove
+	 */
+	memberProfileRemove: () => LocalizedString
+	/**
+	 * Remove this text? The person will be told.
+	 */
+	memberProfileRemoveConfirm: () => LocalizedString
+	/**
+	 * Removed.
+	 */
+	memberProfileRemoved: () => LocalizedString
+	/**
+	 * Tell this organization a little about yourself.
+	 */
+	memberProfilePrompt: () => LocalizedString
+	/**
+	 * Fill in your profile
+	 */
+	memberProfilePromptLink: () => LocalizedString
+	/**
+	 * Profiles
+	 */
+	profileSettings: () => LocalizedString
+	/**
+	 * What members share about themselves within this organization.
+	 */
+	profileSettingsHelp: () => LocalizedString
+	/**
+	 * Use profiles
+	 */
+	profileSettingsEnable: () => LocalizedString
+	/**
+	 * Remind members to review theirs
+	 */
+	profileSettingsReminder: () => LocalizedString
+	/**
+	 * Never
+	 */
+	profileSettingsReminderOff: () => LocalizedString
+	/**
+	 * After {months} months unchanged
+	 */
+	profileSettingsReminderMonths: (arg: { months: number }) => LocalizedString
+	/**
+	 * Filled in: {filledIn} of {members} ({bio} with a bio, {askMeAbout} with “ask me about”)
+	 */
+	profileSettingsCompletion: (arg: { askMeAbout: number, bio: number, filledIn: number, members: number }) => LocalizedString
+	/**
+	 * Setting saved.
+	 */
+	profileSettingsSaved: () => LocalizedString
+	/**
+	 * Couldn’t save the setting.
+	 */
+	profileSettingsSaveError: () => LocalizedString
+	/**
+	 * Your profiles in organizations:
+	 */
+	directoryProfileOrganizations: () => LocalizedString
+	/**
+	 * An admin removed part of your profile in {name}
+	 */
+	notificationOrgProfileRemoved: (arg: { name: string }) => LocalizedString
+	/**
+	 * Check your profile in {name} is still up to date
+	 */
+	notificationOrgProfileReview: (arg: { name: string }) => LocalizedString
 }
 
 export type Formatters = {}

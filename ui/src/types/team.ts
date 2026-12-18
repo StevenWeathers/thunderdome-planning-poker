@@ -272,3 +272,28 @@ export type OrganizationUserRole = {
   isPrimary: boolean;
   departmentId?: string;
 };
+
+export type MemberProfile = DirectoryEntry & {
+  bio: string;
+  /** YYYY-MM-DD, empty when not recorded */
+  startDate: string;
+  /** these two are only filled in for the person themselves */
+  showBio: boolean;
+  showAskMeAbout: boolean;
+  updatedAt: string | null;
+  roles: string[];
+  leads: OrganizationTreeNode['leads'];
+  reports: { id: string; name: string; roleName: string; roleKind: OrganizationRoleKind }[];
+  isSelf: boolean;
+  isAdmin: boolean;
+  accountAskMeAbout: string;
+};
+
+export type OrganizationProfileSettings = { enabled: boolean; reviewMonths: number; prompt: boolean };
+
+export type OrganizationProfileCompletion = {
+  members: number;
+  filledIn: number;
+  withBio: number;
+  withAskMeAbout: number;
+};
