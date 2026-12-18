@@ -114,7 +114,8 @@ func inLinkScope(user string) string {
 // else reports to, in an organization of theirs
 var shareable = db.FeedbackLinkCurrent + ` AND l.role_kind = 'reporting' AND l.lead_id <> $1 AND l.user_id <> $1
 	AND EXISTS (SELECT 1 FROM thunderdome.organization_user mine
-		WHERE mine.organization_id = l.organization_id AND mine.user_id = $1)`
+		WHERE mine.organization_id = l.organization_id AND mine.user_id = $1
+			AND (mine.role = 'ADMIN' OR NOT lo.structure_tree_admins_only))`
 
 // leads are who feedback to each person can be shared with, by their ID
 func (s *Service) leads(ctx context.Context, userID string) (map[string][]*thunderdome.PrivateFeedbackUser, error) {
@@ -316,10 +317,9 @@ func (s *Service) PrivateFeedbackSend(ctx context.Context, userID string, recipi
 // shareWithLeads gives feedback to who its recipient reports to, and tells them
 func shareWithLeads(ctx context.Context, tx *sql.Tx, userID string, recipientID string, feedbackID string) error {
 	rows, err := tx.QueryContext(ctx, `INSERT INTO thunderdome.private_feedback_share (feedback_id, user_id, organization_id)
-		SELECT DISTINCT ON (l.lead_id) $3::uuid, l.lead_id, l.organization_id
+		SELECT DISTINCT $3::uuid, l.lead_id, l.organization_id
 		FROM `+db.FeedbackLinks+`
 		WHERE `+shareable+` AND l.user_id = $2
-		ORDER BY l.lead_id, l.organization_id
 		RETURNING user_id`, userID, recipientID, feedbackID)
 	if err != nil {
 		return fmt.Errorf("feedback share error: %w", err)
@@ -340,7 +340,8 @@ func shareWithLeads(ctx context.Context, tx *sql.Tx, userID string, recipientID 
 	if len(leads) == 0 {
 		return thunderdome.ErrPrivateFeedbackNoLead
 	}
-	for _, lead := range leads {
+	slices.Sort(leads)
+	for _, lead := range slices.Compact(leads) {
 		if err := notify(ctx, tx, lead, thunderdome.NotificationTypePrivateFeedbackShared, feedbackID, userID); err != nil {
 			return err
 		}
@@ -366,17 +367,12 @@ var boxes = map[string]struct{ condition, read string }{
 	},
 	// what is about someone is only for as long as the user leads them
 	thunderdome.PrivateFeedbackReceived: {
-		condition: `f.recipient_id = $1 AND (f.about_id IS NULL OR EXISTS (SELECT 1 FROM ` + db.FeedbackLinks + `
-			WHERE ` + db.FeedbackLinkCurrent + ` AND l.lead_id = $1 AND l.user_id = f.about_id
-				AND l.organization_id = f.about_organization_id))`,
-		read: `f.read_date IS NOT NULL`,
+		condition: `f.recipient_id = $1 AND ` + db.AboutFeedbackCurrent("f", "$1"),
+		read:      `f.read_date IS NOT NULL`,
 	},
 	// and what was shared only for as long as the recipient reports to them
 	thunderdome.PrivateFeedbackShared: {
-		condition: `EXISTS (SELECT 1 FROM thunderdome.private_feedback_share sh
-			JOIN ` + db.FeedbackLinks + ` ON l.organization_id = sh.organization_id AND l.lead_id = sh.user_id
-			WHERE sh.feedback_id = f.id AND sh.user_id = $1 AND l.user_id = f.recipient_id
-				AND l.role_kind = 'reporting' AND ` + db.FeedbackLinkCurrent + `)`,
+		condition: db.SharedFeedbackCurrent("f", "$1"),
 		read: `EXISTS (SELECT 1 FROM thunderdome.private_feedback_share sr
 			WHERE sr.feedback_id = f.id AND sr.user_id = $1 AND sr.read_date IS NOT NULL)`,
 	},
@@ -396,27 +392,30 @@ func scanFeedback(row interface{ Scan(...any) error }) (*thunderdome.PrivateFeed
 }
 
 // addSharedWith fills in who each entry was shared with
-func (s *Service) addSharedWith(ctx context.Context, entries []*thunderdome.PrivateFeedback) error {
+func (s *Service) addSharedWith(ctx context.Context, userID string, entries []*thunderdome.PrivateFeedback) error {
 	found := map[string]*thunderdome.PrivateFeedback{}
 	ids := []string{}
 	for _, entry := range entries {
 		found[entry.ID] = entry
 		ids = append(ids, entry.ID)
 	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT sh.feedback_id, `+userColumns+`
+	rows, err := s.DB.QueryContext(ctx, `SELECT DISTINCT sh.feedback_id, lower(u.name), `+userColumns+`
 		FROM thunderdome.private_feedback_share sh
+		JOIN thunderdome.private_feedback f ON f.id = sh.feedback_id
 		JOIN thunderdome.users u ON u.id = sh.user_id
 		WHERE sh.feedback_id = ANY($1::text[]::uuid[])
-		ORDER BY lower(u.name), u.id`, ids)
+			AND (f.author_id = $2 OR f.recipient_id = $2 OR EXISTS (SELECT 1 FROM thunderdome.organization_user ou
+				WHERE ou.organization_id = sh.organization_id AND ou.user_id = $2))
+		ORDER BY lower(u.name), u.id`, ids, userID)
 	if err != nil {
 		return fmt.Errorf("feedback shares query error: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var id string
+		var id, sortName string
 		person := &nullUser{}
-		if err := rows.Scan(append([]any{&id}, person.fields()...)...); err != nil {
+		if err := rows.Scan(append([]any{&id, &sortName}, person.fields()...)...); err != nil {
 			return fmt.Errorf("feedback shares scan error: %w", err)
 		}
 		found[id].SharedWith = append(found[id].SharedWith, person.user())
@@ -465,7 +464,7 @@ func (s *Service) PrivateFeedbackList(ctx context.Context, userID string, box st
 	if err := rows.Err(); err != nil {
 		return nil, 0, fmt.Errorf("feedback list rows error: %w", err)
 	}
-	if err := s.addSharedWith(ctx, entries); err != nil {
+	if err := s.addSharedWith(ctx, userID, entries); err != nil {
 		return nil, 0, err
 	}
 
@@ -526,7 +525,7 @@ func (s *Service) PrivateFeedbackRead(ctx context.Context, userID string, feedba
 	if err != nil {
 		return nil, fmt.Errorf("feedback query error: %w", err)
 	}
-	if err := s.addSharedWith(ctx, []*thunderdome.PrivateFeedback{entry}); err != nil {
+	if err := s.addSharedWith(ctx, userID, []*thunderdome.PrivateFeedback{entry}); err != nil {
 		return nil, err
 	}
 
@@ -660,7 +659,7 @@ func (s *Service) PrivateFeedbackRequests(ctx context.Context, userID string) (*
 		JOIN thunderdome.users a ON a.id = fr.requester_id
 		JOIN thunderdome.users r ON r.id = fr.responder_id
 		LEFT JOIN thunderdome.users ab ON ab.id = fr.about_id
-		WHERE fr.requester_id = $1 OR fr.responder_id = $1
+		WHERE (fr.requester_id = $1 OR fr.responder_id = $1) AND `+db.AboutFeedbackCurrent("fr", "fr.requester_id")+`
 		ORDER BY fr.created_date DESC, fr.id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("feedback requests query error: %w", err)

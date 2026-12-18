@@ -79,13 +79,7 @@ test.describe("Private feedback", { tag: ["@team", "@registered"] }, () => {
 
     const asker = new PrivateFeedbackPage(lead.page);
     await asker.goto();
-    await asker.form.getByRole("button", { name: "Ask for feedback" }).click();
-    await asker.form
-      .getByLabel("About", { exact: true })
-      .selectOption(`${orgId}:${report.user.id}`);
-    await asker.form.getByLabel("Ask", { exact: true }).selectOption(peer.user.id);
-    await asker.form.locator("textarea").fill(about);
-    await asker.form.getByTestId("private-feedback-submit").click();
+    await asker.askAbout(`${orgId}:${report.user.id}`, peer.user.id, about);
     await expect(asker.form.locator("textarea")).toHaveValue("");
 
     const giver = new PrivateFeedbackPage(peer.page);
@@ -98,9 +92,7 @@ test.describe("Private feedback", { tag: ["@team", "@registered"] }, () => {
     await expect(giver.requests.filter({ hasText: about })).toHaveCount(0);
 
     // and then, unasked, to the report, shared with their lead
-    await giver.form.locator("select").selectOption(report.user.id);
-    await giver.form.getByTestId("private-feedback-share").check();
-    await giver.send(praise);
+    await giver.sendShared(report.user.id, praise);
 
     await asker.goto("?tab=shared");
     const shared = asker.entries.filter({ hasText: report.user.name });

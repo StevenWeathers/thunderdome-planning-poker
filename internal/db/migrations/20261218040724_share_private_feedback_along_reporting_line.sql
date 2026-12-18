@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS thunderdome.private_feedback_share (
     user_id UUID NOT NULL REFERENCES thunderdome.users(id) ON DELETE CASCADE,
     organization_id UUID NOT NULL REFERENCES thunderdome.organization(id) ON DELETE CASCADE,
     read_date TIMESTAMPTZ,
-    PRIMARY KEY (feedback_id, user_id)
+    PRIMARY KEY (feedback_id, user_id, organization_id)
 );
 CREATE INDEX IF NOT EXISTS private_feedback_share_user_idx ON thunderdome.private_feedback_share (user_id);
 

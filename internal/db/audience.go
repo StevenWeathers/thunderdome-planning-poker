@@ -67,3 +67,39 @@ const FeedbackLinkCurrent = `l.ended_at IS NULL
 		WHERE h.organization_id = l.organization_id AND h.feature = '` + thunderdome.ScopeFeaturePrivateFeedback + `')
 	AND NOT EXISTS (SELECT 1 FROM thunderdome.department_hidden_feature h
 		WHERE h.department_id = ro.department_id AND h.feature = '` + thunderdome.ScopeFeaturePrivateFeedback + `')`
+
+// unbroken is true of a link l when the two it joins have been linked without a break since the time, so that one
+// made again doesn't bring back what ending it took away. A link replaced as its role changes is not a break.
+func unbroken(since string, kind string) string {
+	same := func(other string) string {
+		condition := other + `.organization_id = l.organization_id AND ` + other + `.user_id = l.user_id AND ` +
+			other + `.lead_id = l.lead_id`
+		if kind != "" {
+			condition += ` AND ` + other + `.role_kind = '` + kind + `'`
+		}
+
+		return condition
+	}
+
+	return `NOT EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link e
+		WHERE ` + same("e") + ` AND e.ended_at > ` + since + `
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link n
+				WHERE ` + same("n") + ` AND n.started_at <= e.ended_at AND (n.ended_at IS NULL OR n.ended_at > e.ended_at)))`
+}
+
+// SharedFeedbackCurrent is true when the feedback f was shared with the user, named by an SQL expression, and its
+// recipient has reported to them without a break since
+func SharedFeedbackCurrent(f string, user string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.private_feedback_share sh
+		JOIN ` + FeedbackLinks + ` ON l.organization_id = sh.organization_id AND l.lead_id = sh.user_id
+		WHERE sh.feedback_id = ` + f + `.id AND sh.user_id = ` + user + ` AND l.user_id = ` + f + `.recipient_id
+			AND l.role_kind = 'reporting' AND ` + FeedbackLinkCurrent + ` AND ` + unbroken(f+".created_date", "reporting") + `)`
+}
+
+// AboutFeedbackCurrent is true when the feedback or request t is not about someone else, or when the lead, named by
+// an SQL expression, has been linked to who it is about without a break since it was made
+func AboutFeedbackCurrent(t string, lead string) string {
+	return `(` + t + `.about_id IS NULL OR EXISTS (SELECT 1 FROM ` + FeedbackLinks + `
+		WHERE ` + FeedbackLinkCurrent + ` AND l.lead_id = ` + lead + ` AND l.user_id = ` + t + `.about_id
+			AND l.organization_id = ` + t + `.about_organization_id AND ` + unbroken(t+".created_date", "") + `))`
+}

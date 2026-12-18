@@ -417,6 +417,9 @@ func TestPrivateFeedbackAboutSomeone(t *testing.T) {
 	assert.ErrorIs(t, err, thunderdome.ErrPrivateFeedbackNotFound)
 
 	require.NoError(t, ask(f.lead, f.orgOnly, f.ann))
+	asked, err := f.fb.PrivateFeedbackRequests(ctx, f.orgOnly)
+	require.NoError(t, err)
+	pending := asked.Incoming[0].ID
 	f.end(t, allLinks)
 	assert.Empty(t, f.list(t, f.lead, thunderdome.PrivateFeedbackReceived), "a former lead loses it")
 	assert.Len(t, f.list(t, f.bob, thunderdome.PrivateFeedbackSent), 1, "its author doesn't")
@@ -424,8 +427,8 @@ func TestPrivateFeedbackAboutSomeone(t *testing.T) {
 	assert.ErrorIs(t, err, thunderdome.ErrPrivateFeedbackNotFound)
 	stale, err := f.fb.PrivateFeedbackRequests(ctx, f.orgOnly)
 	require.NoError(t, err)
-	assert.False(t, stale.Incoming[0].CanAnswer)
-	_, err = f.fb.PrivateFeedbackSend(ctx, f.orgOnly, f.lead, "late", stale.Incoming[0].ID, false)
+	assert.Empty(t, stale.Incoming, "nor is who it was about still shown")
+	_, err = f.fb.PrivateFeedbackSend(ctx, f.orgOnly, f.lead, "late", pending, false)
 	assert.ErrorIs(t, err, thunderdome.ErrPrivateFeedbackNotFound)
 }
 
@@ -464,4 +467,106 @@ func TestPrivateFeedbackLineRespectsRolesAndSwitches(t *testing.T) {
 	assert.Empty(t, f.list(t, f.lead, thunderdome.PrivateFeedbackShared))
 	_, err = f.fb.PrivateFeedbackSend(ctx, f.orgOnly, f.ann, "hi", "", true)
 	assert.ErrorIs(t, err, thunderdome.ErrPrivateFeedbackNoLead)
+}
+
+// TestPrivateFeedbackLostStaysLost checks that a link made again doesn't bring back what ending it took away, while
+// one replaced without a break, as when roles change, keeps it
+func TestPrivateFeedbackLostStaysLost(t *testing.T) {
+	f := newReportingFixture(t)
+	ctx := context.Background()
+	_, err := f.fb.PrivateFeedbackSend(ctx, f.bob, f.ann, "Great demo", "", true)
+	require.NoError(t, err)
+
+	tx, err := f.d.DB.Begin()
+	require.NoError(t, err)
+	_, err = tx.Exec(`UPDATE thunderdome.organization_reporting_link SET ended_at = NOW() WHERE ended_at IS NULL`)
+	require.NoError(t, err)
+	_, err = tx.Exec(`INSERT INTO thunderdome.organization_reporting_link
+		(organization_id, user_id, lead_id, role_id, role_name, role_kind, started_at)
+		SELECT organization_id, user_id, lead_id, role_id, role_name, role_kind, NOW()
+		FROM thunderdome.organization_reporting_link`)
+	require.NoError(t, err)
+	require.NoError(t, tx.Commit())
+	assert.Len(t, f.list(t, f.lead, thunderdome.PrivateFeedbackShared), 1, "replaced without a break")
+
+	f.end(t, allLinks)
+	f.link(t, f.ann, f.lead, "Manager", "reporting", true, "")
+	assert.Empty(t, f.list(t, f.lead, thunderdome.PrivateFeedbackShared))
+	assert.Empty(t, f.notices(t, f.lead))
+}
+
+func TestPrivateFeedbackRestrictedTreeAndTwoOrganizations(t *testing.T) {
+	f := newReportingFixture(t)
+	ctx := context.Background()
+
+	_, err := f.d.DB.Exec(`UPDATE thunderdome.organization SET structure_tree_admins_only = TRUE WHERE id = $1`, f.org.ID)
+	require.NoError(t, err)
+	_, err = f.fb.PrivateFeedbackSend(ctx, f.bob, f.ann, "hi", "", true)
+	assert.ErrorIs(t, err, thunderdome.ErrPrivateFeedbackNoLead, "members aren't told who others report to")
+	people, err := f.fb.PrivateFeedbackPeople(ctx, f.bob)
+	require.NoError(t, err)
+	for _, person := range people {
+		assert.Empty(t, person.Leads, person.Name)
+	}
+	_, err = f.fb.PrivateFeedbackSend(ctx, f.orgAdmin, f.ann, "hi", "", true)
+	require.NoError(t, err, "its admins see the tree")
+	_, err = f.d.DB.Exec(`UPDATE thunderdome.organization SET structure_tree_admins_only = FALSE WHERE id = $1`, f.org.ID)
+	require.NoError(t, err)
+
+	// a second organization, where Bob isn't, in which Ann reports to Lead and to Stranger
+	other := insertID(t, f.d, `INSERT INTO thunderdome.organization (name) VALUES ('Other') RETURNING id`)
+	for _, userID := range []string{f.ann, f.lead, f.stranger, f.orgOnly} {
+		_, err := f.d.DB.Exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role)
+			VALUES ($1, $2, 'MEMBER')`, other, userID)
+		require.NoError(t, err)
+	}
+	for _, leadID := range []string{f.lead, f.stranger} {
+		roleID := insertID(t, f.d, `INSERT INTO thunderdome.organization_role (organization_id, name, kind)
+			VALUES ($1, 'Lead ' || gen_random_uuid()::text, 'reporting') RETURNING id`, other)
+		_, err := f.d.DB.Exec(`INSERT INTO thunderdome.organization_reporting_link
+			(organization_id, user_id, lead_id, role_id, role_name, role_kind)
+			VALUES ($1, $2, $3, $4, 'Lead', 'reporting')`, other, f.ann, leadID, roleID)
+		require.NoError(t, err)
+	}
+	_, err = f.fb.PrivateFeedbackSend(ctx, f.orgOnly, f.ann, "both", "", true)
+	require.NoError(t, err)
+	_, err = f.d.DB.Exec(`DELETE FROM thunderdome.organization_user WHERE organization_id = $1 AND user_id = $2`,
+		other, f.orgOnly)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"Lead", "Stranger"},
+		personNames(f.list(t, f.ann, thunderdome.PrivateFeedbackReceived)[0].SharedWith), "each once")
+	assert.Equal(t, []string{"Lead", "Stranger"},
+		personNames(f.list(t, f.stranger, thunderdome.PrivateFeedbackShared)[0].SharedWith))
+	_, err = f.d.DB.Exec(`UPDATE thunderdome.organization_reporting_link SET ended_at = NOW()
+		WHERE organization_id = $1 AND lead_id = $2`, f.org.ID, f.lead)
+	require.NoError(t, err)
+	assert.NotEmpty(t, f.list(t, f.lead, thunderdome.PrivateFeedbackShared), "still their lead in the other")
+}
+
+// TestPrivateFeedbackSharedWithStaysInOrganization checks that a lead isn't told of leads in organizations they're
+// not in
+func TestPrivateFeedbackSharedWithStaysInOrganization(t *testing.T) {
+	f := newReportingFixture(t)
+	ctx := context.Background()
+	other := insertID(t, f.d, `INSERT INTO thunderdome.organization (name) VALUES ('Other') RETURNING id`)
+	for _, userID := range []string{f.ann, f.stranger, f.orgOnly} {
+		_, err := f.d.DB.Exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role)
+			VALUES ($1, $2, 'MEMBER')`, other, userID)
+		require.NoError(t, err)
+	}
+	roleID := insertID(t, f.d, `INSERT INTO thunderdome.organization_role (organization_id, name, kind)
+		VALUES ($1, 'Lead', 'reporting') RETURNING id`, other)
+	_, err := f.d.DB.Exec(`INSERT INTO thunderdome.organization_reporting_link
+		(organization_id, user_id, lead_id, role_id, role_name, role_kind)
+		VALUES ($1, $2, $3, $4, 'Lead', 'reporting')`, other, f.ann, f.stranger, roleID)
+	require.NoError(t, err)
+	_, err = f.fb.PrivateFeedbackSend(ctx, f.orgOnly, f.ann, "both", "", true)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"Lead"}, personNames(f.list(t, f.lead, thunderdome.PrivateFeedbackShared)[0].SharedWith))
+	assert.Equal(t, []string{"Stranger"},
+		personNames(f.list(t, f.stranger, thunderdome.PrivateFeedbackShared)[0].SharedWith))
+	assert.Equal(t, []string{"Lead", "Stranger"},
+		personNames(f.list(t, f.orgOnly, thunderdome.PrivateFeedbackSent)[0].SharedWith))
 }

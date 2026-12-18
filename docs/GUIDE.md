@@ -1523,7 +1523,8 @@ organization too.
   again. Sending feedback to someone who asked for it answers their request.
 - **Also share with who they report to** appears when the person has a reporting line in an
   [organization](#organizations) you are both in. Those people see it under **Shared with me**, and the recipient sees
-  who that is. It is shared with who they report to when you send it: a later lead doesn't get it, and a former one
+  who that is. An organization that keeps its reporting tree to admins offers this only to them. It is shared with who
+  they report to when you send it: a later lead doesn't get it, and a former one
   loses it.
 - If your org role allows it, you can **Ask for feedback** **About** someone who reports to you or whom you support.
   You ask other members of the organization, or of the department for a department role. Only you and each author see

@@ -175,16 +175,15 @@ func (s *Service) GetUserNotifications(
 				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.structure_enabled
 					AND ou.role = 'ADMIN')
 			WHEN $23 THEN EXISTS (
-				SELECT 1 FROM thunderdome.private_feedback f WHERE f.id = n.reference_id AND f.recipient_id = n.user_id)
+				SELECT 1 FROM thunderdome.private_feedback f WHERE f.id = n.reference_id AND f.recipient_id = n.user_id
+					AND `+db.AboutFeedbackCurrent("f", "n.user_id")+`)
 			WHEN $24 THEN EXISTS (
 				SELECT 1 FROM thunderdome.private_feedback_request fr
-				WHERE fr.id = n.reference_id AND fr.responder_id = n.user_id)
+				WHERE fr.id = n.reference_id AND fr.responder_id = n.user_id
+					AND `+db.AboutFeedbackCurrent("fr", "fr.requester_id")+`)
 			WHEN $25 THEN EXISTS (
-				SELECT 1 FROM thunderdome.private_feedback_share sh
-				JOIN thunderdome.private_feedback f ON f.id = sh.feedback_id
-				JOIN `+db.FeedbackLinks+` ON l.organization_id = sh.organization_id AND l.lead_id = sh.user_id
-				WHERE f.id = n.reference_id AND sh.user_id = n.user_id AND l.user_id = f.recipient_id
-					AND l.role_kind = 'reporting' AND `+db.FeedbackLinkCurrent+`)
+				SELECT 1 FROM thunderdome.private_feedback f
+				WHERE f.id = n.reference_id AND `+db.SharedFeedbackCurrent("f", "n.user_id")+`)
 			ELSE TRUE
 			END
 			END

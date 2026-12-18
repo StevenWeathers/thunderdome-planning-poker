@@ -24,6 +24,18 @@ export class PrivateFeedbackPage {
     await this.form.getByTestId("private-feedback-submit").click();
   }
 
+  async askAbout(subjectKey: string, userId: string, about: string) {
+    await this.form.getByRole("button", { name: "Ask for feedback" }).click();
+    await this.form.getByLabel("About", { exact: true }).selectOption(subjectKey);
+    await this.ask(userId, about);
+  }
+
+  async sendShared(userId: string, message: string) {
+    await this.form.getByLabel("To", { exact: true }).selectOption(userId);
+    await this.form.getByTestId("private-feedback-share").check();
+    await this.send(message);
+  }
+
   async send(message: string) {
     await this.form.locator("textarea").fill(message);
     await this.form.getByTestId("private-feedback-submit").click();
