@@ -302,6 +302,8 @@ type Service struct {
 	ScopeFeatureDataSvc ScopeFeatureDataSvc
 	// ShoutoutDataSvc keeps shoutouts and their feed
 	ShoutoutDataSvc ShoutoutDataSvc
+	// ReviewTemplateDataSvc keeps the question templates reviews are written from
+	ReviewTemplateDataSvc ReviewTemplateDataSvc
 	// PrivateFeedbackDataSvc keeps the notes people send each other
 	PrivateFeedbackDataSvc PrivateFeedbackDataSvc
 }
@@ -586,6 +588,14 @@ type ShoutoutDataSvc interface {
 	ShoutoutSetHidden(ctx context.Context, userID string, shoutoutID string, hidden bool) error
 	ShoutoutReact(ctx context.Context, userID string, shoutoutID string, reaction string) error
 	ShoutoutUnreact(ctx context.Context, userID string, shoutoutID string, reactionID string) error
+}
+
+// ReviewTemplateDataSvc keeps the review templates of organizations, departments and teams
+type ReviewTemplateDataSvc interface {
+	ReviewTemplates(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string) ([]*thunderdome.ReviewTemplate, error)
+	ReviewTemplateCreate(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, userID string, content thunderdome.ReviewTemplateContent) (string, error)
+	ReviewTemplateUpdate(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, templateID string, userID string, content thunderdome.ReviewTemplateContent) error
+	ReviewTemplateDelete(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, templateID string) error
 }
 
 // ScopeFeatureDataSvc keeps the features organizations, departments and teams hide

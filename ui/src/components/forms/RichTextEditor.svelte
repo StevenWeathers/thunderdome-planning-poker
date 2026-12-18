@@ -63,6 +63,8 @@
     onBusy?: (busy: boolean) => void;
     /** moves the cursor into the editor once it appears */
     autofocus?: boolean;
+    /** offers text formatting only: no checklists, code, tables, dividers, colors or / commands */
+    formattingOnly?: boolean;
     /** drops the border and rounded corners, for an editor that fills the card around it */
     flush?: boolean;
     /** who can be mentioned by typing @ */
@@ -84,7 +86,7 @@
     labelNames?: string[];
   }
 
-  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks }: Props = $props();
+  let { content = '', label, id = undefined, onChange = () => {}, uploadImage, uploadFile, onBusy = () => {}, autofocus = false, flush = false, people = [], pageLinks = [], fullPage = false, collab, onWorkItems, onEmbed, labelNames = [], findLinks, formattingOnly = false }: Props = $props();
 
   function chooseWorkItems() {
     onWorkItems?.(editor?.workItemsText() ?? null, text => editor?.setWorkItems(text));
@@ -559,7 +561,7 @@
       onFiles: takeFiles,
       onPasteLink: link => !!onEmbed && !current.inTable && embeddableLink(link) !== null,
       onMention: query => (mention = track(query, mention)),
-      onCommand: query => (command = track(query, command)),
+      onCommand: query => (command = track(formattingOnly ? null : query, command)),
       onPageLink: query => (pageQuery = track(query, pageQuery)),
       onItemLink: query => (itemQuery = track(query, itemQuery)),
       onMentionKey: handleSuggestionKey,
@@ -745,10 +747,12 @@
           <option value={callout.type}>{callout.label}</option>
         {/each}
       {/if}
-      <option value="code">{$LL.richTextCode()}</option>
+      {#if !formattingOnly}
+        <option value="code">{$LL.richTextCode()}</option>
+      {/if}
     </select>
 
-    {#each toggles as toggle (toggle.name)}
+    {#each toggles.filter(toggle => !formattingOnly || toggle.name !== 'check') as toggle (toggle.name)}
       {@const Icon = toggle.icon}
       <button
         type="button"
@@ -769,7 +773,7 @@
       </button>
     {/each}
 
-    {#each colorPickers as picker (picker.property)}
+    {#each formattingOnly ? [] : colorPickers as picker (picker.property)}
       <select
         class="rounded border border-gray-300 bg-white py-1 pe-8 ps-2 text-sm dark:border-gray-600 dark:bg-gray-900"
         aria-label={picker.label}
@@ -784,6 +788,7 @@
     {/each}
 
     <!-- a table can't hold another one -->
+    {#if !formattingOnly}
     <button
       type="button"
       class="{buttonClass} disabled:cursor-not-allowed disabled:opacity-40"
@@ -803,6 +808,7 @@
     >
       <Minus class="h-4 w-4" aria-hidden="true" />
     </button>
+    {/if}
 
     {#if fullPage}
       <button

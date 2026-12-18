@@ -7,7 +7,7 @@
   import OrgProfilePrompt from './OrgProfilePrompt.svelte';
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
   import { loadOrgProfiles, orgProfilesEnabled } from './orgProfiles.svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, Sparkles, PartyPopper } from '@lucide/svelte';
+  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, Sparkles, PartyPopper, ClipboardList } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -38,6 +38,7 @@
     holidays: 'availability',
     wiki: 'wiki',
     shoutouts: 'shoutouts',
+    reviewtemplates: 'reviews',
   };
   const hiddenPage = $derived.by(() => {
     const feature = pageFeatures[activePage.toLowerCase()];
@@ -184,6 +185,14 @@
             path: `${appRoutes.organization}/${organizationId}/shoutouts`,
             icon: PartyPopper,
             enabled: visible('shoutouts'),
+          },
+          {
+            name: 'ReviewTemplates',
+            section: 'collaboration',
+            label: $LL.reviewTemplates(),
+            path: `${appRoutes.organization}/${organizationId}/review-templates`,
+            icon: ClipboardList,
+            enabled: visible('reviews'),
           },
           {
             name: 'Settings',
