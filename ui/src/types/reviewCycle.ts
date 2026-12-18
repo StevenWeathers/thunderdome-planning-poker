@@ -64,4 +64,5 @@ export type ReviewForm = ReviewTask & {
   answers: Record<string, ReviewAnswer>;
   hrReviewers: ReviewPerson[];
   closed: boolean;
+  revision: number;
 };

@@ -65,17 +65,16 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await expect(mine).toContainText("HR reviewers who can read what is written: E2E Cycle Report");
     await mine.getByRole("link", { name: "Reporting line: E2E Cycle Report" }).click();
 
-    const answers = page.getByTestId("review-question").getByRole("textbox");
+    const answers = cycles.answers();
     await expect(answers).toHaveCount(3);
     await answers.first().fill("Led the release");
-    await page.getByRole("button", { name: "Save draft" }).click();
+    await cycles.saveDraft();
     await page.reload();
     await expect(answers.first()).toContainText("Led the release");
     for (const answer of await answers.all()) {
       await answer.fill("Led the release");
     }
-    await page.getByRole("button", { name: "Submit review" }).click();
-    await page.getByRole("button", { name: "Submit now" }).click();
+    await cycles.submitReview();
     await expect(page.getByText("Submitted. It can no longer be changed.")).toBeVisible();
 
     await cycles.goto(`/organization/${orgId}`);

@@ -123,6 +123,8 @@ describe('ReviewCycles', () => {
 
     await userEvent.click(page.getByRole('button', { name: 'Open Q1 check-in' }));
     await userEvent.click(page.getByRole('button', { name: 'Remove Self review of Ann by Ann' }));
+    // its progress isn't known here, so it may have a draft
+    await userEvent.click(page.getByRole('button', { name: 'Remove', exact: true }).last());
     await userEvent.click(page.getByText('Reporting line: Bo reviews Ann'));
     await userEvent.click(page.getByRole('button', { name: 'Add selected' }));
     await userEvent.selectOptions(page.getByLabelText('Choose a member'), 'Hana');
@@ -195,7 +197,7 @@ describe('ReviewCycles', () => {
 
   it('saves a draft, and submits only once everything required is answered and confirmed', async () => {
     const xfetch = vi.fn((_: string, options?: { method?: string; body?: any }) =>
-      respond(options?.method ? null : form()),
+      respond(options?.method ? { revision: 1 } : form()),
     );
     const notifications = { success: vi.fn(), danger: vi.fn() };
     render(ReviewWriter, {

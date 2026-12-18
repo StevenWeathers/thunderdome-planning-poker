@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
 
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
@@ -29,6 +29,10 @@
   let missing = $state(false);
   let confirming = $state(false);
   let saving = $state(false);
+  let submitting = $state(false);
+  /** the answers as last saved, and the revision they were saved as */
+  let saved = '';
+  let revision = 0;
   let notFound = $state(false);
 
   const path = $derived(`/api/my-reviews/${pairingId}`);
@@ -42,6 +46,8 @@
         answers = Object.fromEntries(
           loaded.questions.map(q => [q.id, { rating: 0, text: '', choices: [], ...loaded.answers[q.id] }]),
         );
+        saved = JSON.stringify(answers);
+        revision = loaded.revision;
         form = loaded;
       })
       .catch(error => {
@@ -65,21 +71,46 @@
     );
   }
 
+  const dirty = () => !locked && JSON.stringify(answers) !== saved;
+
+  function send(submit: boolean) {
+    const sent = JSON.stringify(answers);
+
+    return xfetch(path, { method: 'PUT', body: { answers: JSON.parse(sent), submit, revision } })
+      .then(res => res.json())
+      .then(result => {
+        saved = sent;
+        revision = result.data.revision;
+        notifications.success(submit ? $LL.reviewSubmitted() : $LL.reviewDraftSaved());
+      })
+      .catch(error => {
+        notifications.danger(error?.[1]?.status === 409 ? $LL.reviewChanged() : $LL.reviewSaveError());
+        throw error;
+      });
+  }
+
   function save(submit: boolean) {
     saving = true;
-    xfetch(path, { method: 'PUT', body: { answers: $state.snapshot(answers), submit } })
-      .then(() => {
-        notifications.success(submit ? $LL.reviewSubmitted() : $LL.reviewDraftSaved());
-        return load();
-      })
-      .catch(() => {
-        notifications.danger($LL.reviewSaveError());
-      })
+    submitting = submit;
+    send(submit)
+      // a draft stays as it is on screen, which may be ahead of what was sent
+      .then(() => (submit ? load() : undefined))
+      .catch(() => {})
       .finally(() => {
         saving = false;
+        submitting = false;
         confirming = false;
       });
   }
+
+  function warn(e: BeforeUnloadEvent) {
+    if (dirty()) e.preventDefault();
+  }
+
+  // leaving for another page keeps what was typed
+  onDestroy(() => {
+    if (!saving && dirty()) send(false).catch(() => {});
+  });
 
   function askToSubmit() {
     missing = form!.questions.some(q => q.required && unanswered(q));
@@ -96,6 +127,8 @@
   const card = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
   const muted = 'text-sm text-gray-600 dark:text-gray-400';
 </script>
+
+<svelte:window onbeforeunload={warn} />
 
 <a class="text-blue-600 hover:underline dark:text-sky-400" href={appRoutes.myWork}>{$LL.reviewBackToMine()}</a>
 
@@ -125,7 +158,7 @@
     {/if}
   </header>
 
-  <ol class="space-y-4">
+  <ol class="space-y-4" inert={submitting}>
     {#each form.questions as question (question.id)}
       <li class={card} data-testid="review-question">
         <fieldset disabled={locked}>

@@ -24932,6 +24932,22 @@ type RootTranslation = {
 	 */
 	reviewCycleReassignTo: string
 	/**
+	 * R​e​a​s​s​i​g​n
+	 */
+	reviewCycleReassignButton: string
+	/**
+	 * A​n​y​ ​d​r​a​f​t​ ​o​f​ ​t​h​i​s​ ​r​e​v​i​e​w​ ​i​s​ ​d​i​s​c​a​r​d​e​d​.​ ​C​o​n​t​i​n​u​e​?
+	 */
+	reviewDiscardConfirm: string
+	/**
+	 * N​o​ ​o​n​e​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​ ​o​n​c​e​ ​a​ ​r​e​v​i​e​w​ ​h​a​s​ ​b​e​e​n​ ​s​u​b​m​i​t​t​e​d​.
+	 */
+	reviewCycleHRLate: string
+	/**
+	 * T​h​i​s​ ​r​e​v​i​e​w​ ​w​a​s​ ​c​h​a​n​g​e​d​ ​e​l​s​e​w​h​e​r​e​.​ ​C​o​p​y​ ​w​h​a​t​ ​y​o​u​ ​n​e​e​d​,​ ​t​h​e​n​ ​r​e​l​o​a​d​.
+	 */
+	reviewChanged: string
+	/**
 	 * R​e​v​i​e​w​s​ ​a​r​e​ ​d​u​e​ ​s​o​o​n​ ​i​n​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
@@ -49104,6 +49120,22 @@ export type TranslationFunctions = {
 	 * Reassign to…
 	 */
 	reviewCycleReassignTo: () => LocalizedString
+	/**
+	 * Reassign
+	 */
+	reviewCycleReassignButton: () => LocalizedString
+	/**
+	 * Any draft of this review is discarded. Continue?
+	 */
+	reviewDiscardConfirm: () => LocalizedString
+	/**
+	 * No one can be added once a review has been submitted.
+	 */
+	reviewCycleHRLate: () => LocalizedString
+	/**
+	 * This review was changed elsewhere. Copy what you need, then reload.
+	 */
+	reviewChanged: () => LocalizedString
 	/**
 	 * Reviews are due soon in {name}
 	 */

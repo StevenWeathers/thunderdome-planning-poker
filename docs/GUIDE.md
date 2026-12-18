@@ -1529,11 +1529,13 @@ Organization, department and team admins build the questions for reviews under *
 **My reviews**, under **My work**, lists the reviews you write with their due dates, and the overdue ones first.
 
 - Answers allow text formatting only, with no images or uploads.
-- **Save draft** keeps your answers for later. Only you can read them.
+- **Save draft** keeps your answers for later. Only you can read them. Leaving the page saves what you typed, and an
+  older copy open elsewhere can't overwrite a newer one.
 - **Submit** needs every required question answered, and locks the review.
 - Late reviews are accepted until the cycle is closed. Nothing else in the app is blocked.
 - You are reminded by notification 3 days before a review is due, and once when it is overdue.
-- When an account is deleted, its submitted reviews of others are kept without the author's name.
+- When an account is deleted, its submitted reviews of others are kept without the author's name, and its
+  unfinished ones are removed or left empty to be reassigned.
 
 #### Review Cycles
 
@@ -1558,7 +1560,8 @@ an organization can't run them. Cycles are free.
   reviews isn't shown.
 - Whoever runs a cycle can give an unsubmitted reporting line review to another lead the reporting lines allow, who
   starts it afresh.
-- Closing a cycle stops all writing in it, and it can be reopened. A cycle with a submitted review can't be deleted,
+- No HR reviewer can be added once a review has been submitted.
+- Closing a cycle stops all writing and changes to who reviews whom, and it can be reopened. A cycle with a submitted review can't be deleted,
   nor can a submitted review be removed. Removing an unsubmitted one discards its draft. A cycle of a department or team that is deleted stays with
   the organization.
 - Turning **Reviews** off stops new cycles there. People in a department with reviews off are left out of new cycles,

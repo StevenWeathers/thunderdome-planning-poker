@@ -143,9 +143,8 @@ func (s *Service) GetUserNotifications(
 			WHEN n.type = ANY($26::text[]) THEN EXISTS (
 				SELECT 1 FROM thunderdome.review_pairing p
 				JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
-				JOIN thunderdome.organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = p.reviewer_id
 				WHERE c.id = n.reference_id AND p.reviewer_id = n.user_id AND p.submitted_date IS NULL
-					AND c.closed_date IS NULL)
+					AND c.closed_date IS NULL AND `+db.ReviewWriterCurrent("c", "n.user_id")+`)
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i

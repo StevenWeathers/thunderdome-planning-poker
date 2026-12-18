@@ -10,6 +10,7 @@ import (
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -39,23 +40,14 @@ var owned = map[thunderdome.ScopeFeatureKind]string{
 // organizationOf finds the organization of what would run a cycle, and whether reviews are turned off there, $1 being
 // its ID
 var organizationOf = map[thunderdome.ScopeFeatureKind]string{
-	thunderdome.ScopeFeatureOrganization: `SELECT o.id, ` + offFor("o.id", "NULL::uuid", "NULL::uuid") + `
+	thunderdome.ScopeFeatureOrganization: `SELECT o.id, ` + db.ReviewsHidden("o.id", "NULL::uuid", "NULL::uuid") + `
 		FROM thunderdome.organization o WHERE o.id = $1`,
-	thunderdome.ScopeFeatureDepartment: `SELECT od.organization_id, ` + offFor("od.organization_id", "od.id", "NULL::uuid") + `
+	thunderdome.ScopeFeatureDepartment: `SELECT od.organization_id, ` + db.ReviewsHidden("od.organization_id", "od.id", "NULL::uuid") + `
 		FROM thunderdome.organization_department od WHERE od.id = $1`,
 	thunderdome.ScopeFeatureTeam: `SELECT COALESCE(t.organization_id, od.organization_id), ` +
-		offFor("COALESCE(t.organization_id, od.organization_id)", "t.department_id", "t.id") + `
+		db.ReviewsHidden("COALESCE(t.organization_id, od.organization_id)", "t.department_id", "t.id") + `
 		FROM thunderdome.team t LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
 		WHERE t.id = $1`,
-}
-
-func offFor(organization string, department string, team string) string {
-	return `(EXISTS (SELECT 1 FROM thunderdome.organization_hidden_feature
-			WHERE organization_id = ` + organization + ` AND feature = 'reviews')
-		OR EXISTS (SELECT 1 FROM thunderdome.department_hidden_feature
-			WHERE department_id = ` + department + ` AND feature = 'reviews')
-		OR EXISTS (SELECT 1 FROM thunderdome.team_hidden_feature
-			WHERE team_id = ` + team + ` AND feature = 'reviews'))`
 }
 
 // participants are the people a cycle reviews, $1 being its organization and $2 its department or team. Viewers only
@@ -145,8 +137,10 @@ const cycleColumns = `c.id,
 		ELSE 'organization' END,
 	COALESCE(t.name, d.name, o.name), c.name, c.period_kind, c.start_date::text, c.end_date::text, c.due_dates,
 	c.content->>'name', c.created_date,
-	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id),
-	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id AND a.submitted_date IS NOT NULL),
+	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id
+		AND NOT (a.review_type = 'upward' AND a.subject_id = $2)),
+	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id AND a.submitted_date IS NOT NULL
+		AND NOT (a.review_type = 'upward' AND a.subject_id = $2)),
 	c.closed_date`
 
 const cycleJoins = `thunderdome.review_cycle c
@@ -203,6 +197,7 @@ func (s *Service) addHRReviewers(ctx context.Context, cycles ...*thunderdome.Rev
 
 // ReviewCycles lists the cycles the organization, department or team manages, newest first
 func (s *Service) ReviewCycles(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string,
+	readerID string,
 ) ([]*thunderdome.ReviewCycle, error) {
 	condition, ok := owned[kind]
 	if !ok {
@@ -214,7 +209,7 @@ func (s *Service) ReviewCycles(ctx context.Context, kind thunderdome.ScopeFeatur
 	}
 
 	rows, err := s.DB.QueryContext(ctx, `SELECT `+cycleColumns+` FROM `+cycleJoins+`
-		WHERE `+condition+` ORDER BY c.created_date DESC, c.id`, id)
+		WHERE `+condition+` ORDER BY c.created_date DESC, c.id`, id, readerID)
 	if err != nil {
 		return nil, fmt.Errorf("list review cycles error: %w", err)
 	}
@@ -240,6 +235,8 @@ type cycleRow struct {
 	kind  thunderdome.ScopeFeatureKind
 	scope cycleScope
 	types []string
+	// closed takes no more writing, so nothing is taken from it either
+	closed bool
 }
 
 // managed finds a cycle the organization, department or team manages
@@ -252,9 +249,10 @@ func managed(ctx context.Context, q querier, kind thunderdome.ScopeFeatureKind, 
 		return row, fmt.Errorf("no review cycles are run by %q", kind)
 	}
 	var due []byte
-	err := q.QueryRowContext(ctx, `SELECT c.organization_id, c.scope, COALESCE(c.team_id, c.department_id), c.due_dates
+	err := q.QueryRowContext(ctx, `SELECT c.organization_id, c.scope, COALESCE(c.team_id, c.department_id), c.due_dates,
+			c.closed_date IS NOT NULL
 		FROM thunderdome.review_cycle c WHERE `+condition+` AND c.id = $2 `+lock, id, cycleID,
-	).Scan(&row.scope.organizationID, &row.kind, &row.scope.within, &due)
+	).Scan(&row.scope.organizationID, &row.kind, &row.scope.within, &due, &row.closed)
 	if errors.Is(err, sql.ErrNoRows) {
 		return row, thunderdome.ErrReviewCycleNotFound
 	}
@@ -308,7 +306,7 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 		return nil, err
 	}
 	cycle, err := scanCycle(s.DB.QueryRowContext(ctx,
-		`SELECT `+cycleColumns+` FROM `+cycleJoins+` WHERE c.id = $1`, cycleID))
+		`SELECT `+cycleColumns+` FROM `+cycleJoins+` WHERE c.id = $1`, cycleID, readerID))
 	if err != nil {
 		return nil, fmt.Errorf("get review cycle error: %w", err)
 	}
@@ -462,7 +460,8 @@ func pruneUpward(ctx context.Context, q querier, cycleID string) error {
 	_, err := q.ExecContext(ctx, `DELETE FROM thunderdome.review_pairing
 		WHERE cycle_id = $1 AND review_type = 'upward' AND subject_id IN (
 			SELECT subject_id FROM thunderdome.review_pairing WHERE cycle_id = $1 AND review_type = 'upward'
-			GROUP BY subject_id HAVING COUNT(*) < $2)`, cycleID, thunderdome.ReviewUpwardMinimum)
+			GROUP BY subject_id HAVING COUNT(*) FILTER (
+				WHERE reviewer_id IS NOT NULL OR submitted_date IS NOT NULL) < $2)`, cycleID, thunderdome.ReviewUpwardMinimum)
 	if err != nil {
 		return fmt.Errorf("prune upward reviews error: %w", err)
 	}
@@ -537,6 +536,9 @@ func (s *Service) ReviewCycleAddPairings(ctx context.Context, kind thunderdome.S
 
 // takesPairings says why a cycle can't be paired any further
 func takesPairings(ctx context.Context, q querier, row cycleRow) error {
+	if row.closed {
+		return thunderdome.ErrReviewCycleClosed
+	}
 	scopeID := row.scope.organizationID
 	if row.kind != thunderdome.ScopeFeatureOrganization {
 		// what set it up is gone, so there is no one left to pair
@@ -567,8 +569,12 @@ func (s *Service) ReviewCycleRemovePairing(ctx context.Context, kind thunderdome
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if _, err := managed(ctx, tx, kind, id, cycleID, "FOR UPDATE"); err != nil {
+	row, err := managed(ctx, tx, kind, id, cycleID, "FOR UPDATE")
+	if err != nil {
 		return err
+	}
+	if row.closed {
+		return thunderdome.ErrReviewCycleClosed
 	}
 	var subjectID, reviewType string
 	var submitted bool
@@ -619,6 +625,17 @@ func (s *Service) ReviewCycleSetHRReviewers(ctx context.Context, organizationID 
 
 	if _, err := managed(ctx, tx, thunderdome.ScopeFeatureOrganization, organizationID, cycleID, "FOR UPDATE"); err != nil {
 		return err
+	}
+	var late bool
+	if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.review_pairing
+			WHERE cycle_id = $1 AND submitted_date IS NOT NULL)
+		AND EXISTS (SELECT 1 FROM unnest($2::text[]::uuid[]) AS named(id) WHERE NOT EXISTS
+			(SELECT 1 FROM thunderdome.review_cycle_hr_reviewer h WHERE h.cycle_id = $1 AND h.user_id = named.id))`,
+		cycleID, userIDs).Scan(&late); err != nil {
+		return fmt.Errorf("check HR reviewers error: %w", err)
+	}
+	if late {
+		return thunderdome.ErrReviewCycleHRLate
 	}
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM thunderdome.review_cycle_hr_reviewer WHERE cycle_id = $1`, cycleID); err != nil {

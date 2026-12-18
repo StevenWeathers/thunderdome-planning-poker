@@ -7,6 +7,8 @@ ALTER TABLE thunderdome.review_cycle ADD COLUMN closed_date TIMESTAMPTZ;
 ALTER TABLE thunderdome.review_pairing
     ADD COLUMN answers JSONB,
     ADD COLUMN saved_date TIMESTAMPTZ,
+    -- counts saves, so that an old copy of a draft can't replace a newer one
+    ADD COLUMN revision INTEGER NOT NULL DEFAULT 0,
     ADD COLUMN submitted_date TIMESTAMPTZ,
     ADD COLUMN due_reminded_date TIMESTAMPTZ,
     ADD COLUMN overdue_reminded_date TIMESTAMPTZ;
@@ -28,7 +30,7 @@ ALTER TABLE thunderdome.review_pairing ADD CONSTRAINT review_pairing_reviewer_id
     FOREIGN KEY (reviewer_id) REFERENCES thunderdome.users(id) ON DELETE CASCADE;
 ALTER TABLE thunderdome.review_pairing ALTER COLUMN reviewer_id SET NOT NULL;
 ALTER TABLE thunderdome.review_pairing
-    DROP COLUMN answers, DROP COLUMN saved_date, DROP COLUMN submitted_date,
+    DROP COLUMN answers, DROP COLUMN saved_date, DROP COLUMN revision, DROP COLUMN submitted_date,
     DROP COLUMN due_reminded_date, DROP COLUMN overdue_reminded_date;
 ALTER TABLE thunderdome.review_cycle DROP COLUMN closed_date;
 

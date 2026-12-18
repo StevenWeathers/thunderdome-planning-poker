@@ -160,7 +160,7 @@ func TestReviewCyclePairingsFollowTheReportingLines(t *testing.T) {
 
 	_, err = f.create(teamScope, f.loose, "self")
 	assert.ErrorIs(t, err, thunderdome.ErrReviewCycleNoOrganization)
-	_, err = f.s.ReviewCycles(context.Background(), teamScope, f.loose)
+	_, err = f.s.ReviewCycles(context.Background(), teamScope, f.loose, f.ids["viewer"])
 	assert.ErrorIs(t, err, thunderdome.ErrReviewCycleNoOrganization)
 }
 
@@ -217,7 +217,7 @@ func TestReviewCycleAccess(t *testing.T) {
 	require.NoError(t, err)
 
 	listed := func(kind thunderdome.ScopeFeatureKind, id string) []string {
-		cycles, err := f.s.ReviewCycles(ctx, kind, id)
+		cycles, err := f.s.ReviewCycles(ctx, kind, id, f.ids["viewer"])
 		require.NoError(t, err)
 		ids := make([]string, 0, len(cycles))
 		for _, cycle := range cycles {

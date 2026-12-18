@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"time"
+	"unicode/utf8"
 )
 
 var (
@@ -18,9 +18,14 @@ var (
 	ErrReviewCycleClosed = errors.New("REVIEW_CYCLE_CLOSED")
 	// ErrReviewAnswersInvalid is returned for answers that don't fit the questions
 	ErrReviewAnswersInvalid = errors.New("REVIEW_ANSWERS_INVALID")
+	// ErrReviewChanged is returned for saving over a newer copy of a review
+	ErrReviewChanged = errors.New("REVIEW_CHANGED_ELSEWHERE")
 	// ErrReviewIncomplete is returned for submitting with a required question unanswered
 	ErrReviewIncomplete = errors.New("REVIEW_INCOMPLETE")
 )
+
+// ReviewDueSoonDays is how long before a review is due its author is reminded
+const ReviewDueSoonDays = 3
 
 // ReviewAnswerTextMax is how long one written answer may be, its formatting included
 const ReviewAnswerTextMax = 20000
@@ -66,8 +71,9 @@ type ReviewForm struct {
 	// HRReviewers can read what is written
 	HRReviewers []*ReviewPerson `json:"hrReviewers"`
 	// Closed takes no more changes
-	Closed    bool       `json:"closed"`
-	SavedDate *time.Time `json:"savedDate"`
+	Closed bool `json:"closed"`
+	// Revision counts saves, and is sent back with the next
+	Revision int `json:"revision"`
 }
 
 var reviewMarkup = regexp.MustCompile(`<[^>]*>`)
@@ -89,7 +95,7 @@ func (f *ReviewForm) NormalizeAnswers(answers ReviewAnswers, submit bool, clean 
 
 	for id, a := range answers {
 		q, ok := questions[id]
-		if !ok || strings.ContainsRune(a.Text, 0) || len(a.Text) > ReviewAnswerTextMax {
+		if !ok || strings.ContainsRune(a.Text, 0) || utf8.RuneCountInString(a.Text) > ReviewAnswerTextMax {
 			return nil, ErrReviewAnswersInvalid
 		}
 		rated := q.AnswerType == ReviewAnswerRating || q.AnswerType == ReviewAnswerRatingText

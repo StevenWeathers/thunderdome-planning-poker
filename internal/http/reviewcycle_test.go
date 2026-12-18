@@ -26,7 +26,7 @@ func (s *reviewCycleStub) record(call ...any) error {
 	return s.err
 }
 
-func (s *reviewCycleStub) ReviewCycles(_ context.Context, kind thunderdome.ScopeFeatureKind, id string) ([]*thunderdome.ReviewCycle, error) {
+func (s *reviewCycleStub) ReviewCycles(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, _ string) ([]*thunderdome.ReviewCycle, error) {
 	return []*thunderdome.ReviewCycle{}, s.record("list", kind, id)
 }
 
@@ -72,8 +72,8 @@ func (s *reviewCycleStub) Review(context.Context, string, string) (*thunderdome.
 	}}, s.err
 }
 
-func (s *reviewCycleStub) ReviewSave(_ context.Context, userID string, pairingID string, answers thunderdome.ReviewAnswers, submit bool) error {
-	return s.record("save", userID, pairingID, answers["q"].Text, submit)
+func (s *reviewCycleStub) ReviewSave(_ context.Context, userID string, pairingID string, answers thunderdome.ReviewAnswers, submit bool, revision int) (int, error) {
+	return revision + 1, s.record("save", userID, pairingID, answers["q"].Text, submit, revision)
 }
 
 type cycleTemplateStub struct {
@@ -118,8 +118,13 @@ func TestReviewCycleRoutes(t *testing.T) {
 			err: thunderdome.ErrReviewNotFound, status: 404},
 		{name: "a bad id", method: "GET", path: "/api/my-reviews/nope", status: 400},
 		{name: "submits, keeping formatting only", method: "PUT", path: "/api/my-reviews/" + childID, status: 200,
-			body:  `{"answers":{"q":{"text":"<p onclick=\"x()\">Hi<img src=\"x\"></p>"}},"submit":true}`,
-			calls: []any{"save", ownerUserID, childID, "<p>Hi</p>", true}},
+			body:  `{"answers":{"q":{"text":"<p onclick=\"x()\">Hi<img src=\"x\"></p>"}},"submit":true,"revision":2}`,
+			calls: []any{"save", ownerUserID, childID, "<p>Hi</p>", true, 2}},
+		{name: "takes long answers", method: "PUT", path: "/api/my-reviews/" + childID, status: 200,
+			body:  `{"answers":{"q":{"text":"` + strings.Repeat("я", 40000/3) + `"}},"revision":0}`,
+			calls: []any{"save", ownerUserID, childID, strings.Repeat("я", 40000/3), false, 0}},
+		{name: "a long body elsewhere", method: "POST", path: orgPath, org: admin, status: 413,
+			body: strings.Repeat(" ", 70000)},
 		{name: "submits nothing", method: "PUT", path: "/api/my-reviews/" + childID, status: 400,
 			body: `{"answers":{},"submit":true}`},
 		{name: "closes", method: "PUT", path: one + "/closed", org: admin, status: 200,

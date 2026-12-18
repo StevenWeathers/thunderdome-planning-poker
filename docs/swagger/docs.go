@@ -134838,6 +134838,10 @@ const docTemplate = `{
                 "answers": {
                     "$ref": "#/definitions/thunderdome.ReviewAnswers"
                 },
+                "revision": {
+                    "description": "Revision is that of the review the answers were written on",
+                    "type": "integer"
+                },
                 "submit": {
                     "description": "Submit locks the review",
                     "type": "boolean"
@@ -145837,8 +145841,9 @@ const docTemplate = `{
                         "type": "string"
                     }
                 },
-                "savedDate": {
-                    "type": "string"
+                "revision": {
+                    "description": "Revision counts saves, and is sent back with the next",
+                    "type": "integer"
                 },
                 "status": {
                     "type": "string",

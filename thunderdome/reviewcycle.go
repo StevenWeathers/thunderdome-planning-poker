@@ -18,6 +18,8 @@ var (
 	ErrReviewCycleOff = errors.New("REVIEW_CYCLES_TURNED_OFF")
 	// ErrReviewCyclePairingInvalid is returned for a pairing the reporting lines don't allow
 	ErrReviewCyclePairingInvalid = errors.New("REVIEW_CYCLE_PAIRING_INVALID")
+	// ErrReviewCycleHRLate is returned for naming another HR reviewer once reviews have been submitted
+	ErrReviewCycleHRLate = errors.New("REVIEW_CYCLE_HR_REVIEWER_TOO_LATE")
 	// ErrReviewCycleHasReviews is returned for deleting a cycle that has submitted reviews
 	ErrReviewCycleHasReviews = errors.New("REVIEW_CYCLE_HAS_SUBMITTED_REVIEWS")
 	// ErrReviewCycleOwnReview is returned for a change to who reviews the person making it

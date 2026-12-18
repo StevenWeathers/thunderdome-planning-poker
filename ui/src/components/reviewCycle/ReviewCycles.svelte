@@ -35,6 +35,8 @@
   let open = $state.raw<ReviewCycleDetail | null>(null);
   let creating = $state(false);
   let deleting = $state.raw<ReviewCycle | null>(null);
+  /** a change that would discard what someone has drafted, waiting to be confirmed */
+  let discarding = $state.raw<{ button: string; run: () => void } | null>(null);
   let loaded = $state(false);
   let forbidden = $state(false);
 
@@ -105,8 +107,19 @@
       .then(() => show(id));
   }
 
+  function discard(mayHaveDraft: boolean, button: string, run: () => void) {
+    if (mayHaveDraft) {
+      discarding = { button, run };
+      return;
+    }
+    run();
+  }
+
+  // an upward review's progress isn't told, so it may have a draft
   const remove = (pairing: ReviewPairing) =>
-    change(`${path}/${open!.id}/pairings/${pairing.id}`, { method: 'DELETE' }, $LL.reviewCycleSaveError());
+    discard(pairing.status !== 'notStarted', $LL.remove(), () =>
+      change(`${path}/${open!.id}/pairings/${pairing.id}`, { method: 'DELETE' }, $LL.reviewCycleSaveError()),
+    );
   const add = (pairings: ReviewPairing[]) =>
     change(
       `${path}/${open!.id}/pairings`,
@@ -120,10 +133,12 @@
     change(`${path}/${open!.id}/hr-reviewers`, { method: 'PUT', body: { userIds } }, $LL.reviewCycleSaveError());
 
   const reassign = (pairing: ReviewPairing, reviewerId: string) =>
-    change(
-      `${path}/${open!.id}/pairings/${pairing.id}/reviewer`,
-      { method: 'PUT', body: { reviewerId } },
-      $LL.reviewCycleSaveError(),
+    discard(pairing.status === 'draft', $LL.reviewCycleReassignButton(), () =>
+      change(
+        `${path}/${open!.id}/pairings/${pairing.id}/reviewer`,
+        { method: 'PUT', body: { reviewerId } },
+        $LL.reviewCycleSaveError(),
+      ),
     );
   const setClosed = (closed: boolean) =>
     change(`${path}/${open!.id}/closed`, { method: closed ? 'PUT' : 'DELETE' }, $LL.reviewCycleSaveError());
@@ -214,6 +229,18 @@
       <li class="text-gray-600 dark:text-gray-400">{$LL.reviewCyclesEmpty()}</li>
     {/each}
   </ul>
+{/if}
+
+{#if discarding}
+  <DeleteConfirmation
+    toggleDelete={() => (discarding = null)}
+    handleDelete={() => {
+      discarding!.run();
+      discarding = null;
+    }}
+    confirmText={$LL.reviewDiscardConfirm()}
+    confirmBtnText={discarding.button}
+  />
 {/if}
 
 {#if deleting}

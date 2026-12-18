@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"slices"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -34,6 +35,8 @@ type reviewSaveRequestBody struct {
 	Answers thunderdome.ReviewAnswers `json:"answers" validate:"max=50"`
 	// Submit locks the review
 	Submit bool `json:"submit"`
+	// Revision is that of the review the answers were written on
+	Revision int `json:"revision"`
 }
 
 type reviewHRReviewersRequestBody struct {
@@ -42,12 +45,14 @@ type reviewHRReviewersRequestBody struct {
 
 func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
+	case errors.Is(err, thunderdome.ErrReviewChanged):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleInvalid), errors.Is(err, thunderdome.ErrReviewCycleNoOrganization),
 		errors.Is(err, thunderdome.ErrReviewCycleOff), errors.Is(err, thunderdome.ErrReviewCyclePairingInvalid),
 		errors.Is(err, thunderdome.ErrReviewCycleHRInvalid), errors.Is(err, thunderdome.ErrReviewCycleOwnReview),
 		errors.Is(err, thunderdome.ErrReviewSubmitted), errors.Is(err, thunderdome.ErrReviewCycleClosed),
 		errors.Is(err, thunderdome.ErrReviewCycleHasReviews), errors.Is(err, thunderdome.ErrReviewAnswersInvalid),
-		errors.Is(err, thunderdome.ErrReviewIncomplete):
+		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound),
 		errors.Is(err, thunderdome.ErrReviewNotFound):
@@ -110,7 +115,7 @@ func (s *Service) handleGetReviewCycles(kind thunderdome.ScopeFeatureKind) http.
 			return
 		}
 
-		cycles, err := s.ReviewCycleDataSvc.ReviewCycles(r.Context(), kind, ids[0])
+		cycles, err := s.ReviewCycleDataSvc.ReviewCycles(r.Context(), kind, ids[0], sessionUserID(r))
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleGetReviewCycles", err)
 			return
@@ -504,15 +509,17 @@ func (s *Service) handleSaveMyReview() http.HandlerFunc {
 			return
 		}
 		answers, err := form.NormalizeAnswers(body.Answers, body.Submit, policy.Sanitize)
+		var revision int
 		if err == nil {
-			err = s.ReviewCycleDataSvc.ReviewSave(r.Context(), sessionUserID(r), ids[0], answers, body.Submit)
+			revision, err = s.ReviewCycleDataSvc.ReviewSave(r.Context(), sessionUserID(r), ids[0], answers, body.Submit,
+				body.Revision)
 		}
 		if err != nil {
 			s.reviewCycleFailure(w, r, "handleSaveMyReview", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, nil, nil)
+		s.Success(w, r, http.StatusOK, map[string]int{"revision": revision}, nil)
 	}
 }
 
@@ -577,6 +584,7 @@ func (s *Service) handleReassignReview(kind thunderdome.ScopeFeatureKind) http.H
 		if !s.decodeBody(w, r, &body) {
 			return
 		}
+		body.ReviewerID = strings.TrimSpace(body.ReviewerID)
 		if err := validate.Struct(body); err != nil {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 			return

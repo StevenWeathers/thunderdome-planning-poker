@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // statusOf is how far along the review of pairing p is
-const statusOf = `CASE WHEN p.submitted_date IS NOT NULL THEN 'submitted' WHEN p.saved_date IS NOT NULL THEN 'draft'
-	ELSE 'notStarted' END`
+const statusOf = `CASE WHEN p.submitted_date IS NOT NULL THEN '` + thunderdome.ReviewStatusSubmitted +
+	`' WHEN p.saved_date IS NOT NULL THEN '` + thunderdome.ReviewStatusDraft +
+	`' ELSE '` + thunderdome.ReviewStatusNotStarted + `' END`
 
 // dueOf is the day the review of pairing p in cycle c is due
 const dueOf = `(c.due_dates->>p.review_type)`
@@ -22,9 +24,6 @@ const today = `(NOW() AT TIME ZONE 'UTC')::date`
 
 // overdue is past due and unsubmitted with the cycle still open
 const overdue = `(p.submitted_date IS NULL AND c.closed_date IS NULL AND ` + dueOf + `::date < ` + today + `)`
-
-// reviewsOn is true where reviews are on for cycle c, t being its team
-var reviewsOn = `NOT ` + offFor("c.organization_id", "COALESCE(c.department_id, t.department_id)", "c.team_id")
 
 // ReviewParticipations lists the cycles someone writes or is reviewed in, open ones first and then the latest ending,
 // with the reviews they write. Leaving the organization, or turning reviews off where the cycle runs, takes them off
@@ -40,7 +39,7 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 		LEFT JOIN thunderdome.team t ON t.id = c.team_id
 		WHERE EXISTS (SELECT 1 FROM thunderdome.review_pairing a
 				WHERE a.cycle_id = c.id AND (a.reviewer_id = $1 OR a.subject_id = $1))
-			AND `+reviewsOn+`
+			AND NOT `+db.ReviewsHidden("c.organization_id", "COALESCE(c.department_id, t.department_id)", "c.team_id")+`
 		ORDER BY c.closed_date IS NOT NULL, c.end_date DESC, c.id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list review participations error: %w", err)
@@ -77,7 +76,7 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
 		JOIN thunderdome.users su ON su.id = p.subject_id
-		WHERE p.reviewer_id = $1 AND c.id = ANY($2::text[]::uuid[])
+		WHERE p.reviewer_id = $1 AND c.id = ANY($2::text[]::uuid[]) AND `+db.ReviewWriterCurrent("c", "$1")+`
 		ORDER BY `+dueOf+`, p.review_type <> 'self', lower(su.name), p.id`, userID, ids)
 	if err != nil {
 		return nil, fmt.Errorf("list review tasks error: %w", err)
@@ -100,11 +99,8 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 	return found, nil
 }
 
-// authored is true of pairing p in cycle c, t its team, that $1 writes, $2 being the pairing. Its author must still
-// belong to the organization, with reviews on.
-var authored = `p.reviewer_id = $1 AND p.id = $2 AND ` + reviewsOn + `
-	AND EXISTS (SELECT 1 FROM thunderdome.organization_user ou
-		WHERE ou.organization_id = c.organization_id AND ou.user_id = $1 AND ou.role <> 'VIEWER')`
+// authored is true of pairing p in cycle c that $1 writes, $2 being the pairing, while they still may
+var authored = `p.reviewer_id = $1 AND p.id = $2 AND ` + db.ReviewWriterCurrent("c", "$1")
 
 // Review gets a review for its author to write or read back. Nobody else gets it.
 func (s *Service) Review(ctx context.Context, userID string, pairingID string) (*thunderdome.ReviewForm, error) {
@@ -112,15 +108,14 @@ func (s *Service) Review(ctx context.Context, userID string, pairingID string) (
 	var content, answers []byte
 	var cycleID string
 	err := s.DB.QueryRowContext(ctx, `SELECT c.id, p.id, p.review_type, su.id, su.name, `+dueOf+`, `+statusOf+`,
-			`+overdue+`, c.name, o.name, c.content, p.answers, p.saved_date, c.closed_date IS NOT NULL
+			`+overdue+`, c.name, o.name, c.content, p.answers, p.revision, c.closed_date IS NOT NULL
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
 		JOIN thunderdome.organization o ON o.id = c.organization_id
 		JOIN thunderdome.users su ON su.id = p.subject_id
-		LEFT JOIN thunderdome.team t ON t.id = c.team_id
 		WHERE `+authored, userID, pairingID,
 	).Scan(&cycleID, &form.ID, &form.Type, &form.Subject.ID, &form.Subject.Name, &form.DueDate, &form.Status,
-		&form.Overdue, &form.CycleName, &form.OrganizationName, &content, &answers, &form.SavedDate, &form.Closed)
+		&form.Overdue, &form.CycleName, &form.OrganizationName, &content, &answers, &form.Revision, &form.Closed)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrReviewNotFound
 	}
@@ -151,55 +146,60 @@ func (s *Service) Review(ctx context.Context, userID string, pairingID string) (
 	return form, nil
 }
 
-// ReviewSave keeps the author's draft, or submits it, which locks it. The answers must be normalized.
+// ReviewSave keeps the author's draft, or submits it, which locks it. The answers must be normalized. revision is the
+// one the author started from, and the one the review is then at is given back.
 func (s *Service) ReviewSave(ctx context.Context, userID string, pairingID string, answers thunderdome.ReviewAnswers,
-	submit bool,
-) error {
+	submit bool, revision int,
+) (int, error) {
 	encoded, err := json.Marshal(answers)
 	if err != nil {
-		return fmt.Errorf("review answers error: %w", err)
+		return 0, fmt.Errorf("review answers error: %w", err)
 	}
 
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("save review begin error: %w", err)
+		return 0, fmt.Errorf("save review begin error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 
 	// the cycle is locked first, as everything that changes it does
 	if _, err := tx.ExecContext(ctx, `SELECT 1 FROM thunderdome.review_cycle WHERE id =
 		(SELECT cycle_id FROM thunderdome.review_pairing WHERE id = $1) FOR SHARE`, pairingID); err != nil {
-		return fmt.Errorf("save review lock error: %w", err)
+		return 0, fmt.Errorf("save review lock error: %w", err)
 	}
 
 	var closed, submitted bool
-	err = tx.QueryRowContext(ctx, `SELECT c.closed_date IS NOT NULL, p.submitted_date IS NOT NULL
+	var current int
+	err = tx.QueryRowContext(ctx, `SELECT c.closed_date IS NOT NULL, p.submitted_date IS NOT NULL, p.revision
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
-		LEFT JOIN thunderdome.team t ON t.id = c.team_id
-		WHERE `+authored+` FOR UPDATE OF p`, userID, pairingID).Scan(&closed, &submitted)
+		WHERE `+authored+` FOR UPDATE OF p`, userID, pairingID).Scan(&closed, &submitted, &current)
 	if errors.Is(err, sql.ErrNoRows) {
-		return thunderdome.ErrReviewNotFound
+		return 0, thunderdome.ErrReviewNotFound
 	}
 	if err != nil {
-		return fmt.Errorf("save review error: %w", err)
+		return 0, fmt.Errorf("save review error: %w", err)
 	}
 	if submitted {
-		return thunderdome.ErrReviewSubmitted
+		return 0, thunderdome.ErrReviewSubmitted
 	}
 	if closed {
-		return thunderdome.ErrReviewCycleClosed
+		return 0, thunderdome.ErrReviewCycleClosed
+	}
+	if current != revision {
+		return 0, thunderdome.ErrReviewChanged
 	}
 
 	if _, err := tx.ExecContext(ctx, `UPDATE thunderdome.review_pairing SET answers = $2, saved_date = NOW(),
+		revision = revision + 1,
 		submitted_date = CASE WHEN $3 THEN NOW() END WHERE id = $1`, pairingID, string(encoded), submit); err != nil {
-		return fmt.Errorf("save review error: %w", err)
+		return 0, fmt.Errorf("save review error: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("save review commit error: %w", err)
+		return 0, fmt.Errorf("save review commit error: %w", err)
 	}
 
-	return nil
+	return current + 1, nil
 }
 
 // ReviewCycleSetClosed closes a cycle to further writing, or opens it again
@@ -281,27 +281,21 @@ func (s *Service) ReviewCycleReassign(ctx context.Context, kind thunderdome.Scop
 	return nil
 }
 
-// ReviewDueSoonDays is how long before a review is due its author is reminded
-const ReviewDueSoonDays = 3
-
 // ReviewNotifyDue reminds authors of reviews due soon, and once of those overdue, with one notification for each
 // cycle. It gives how many were sent.
 func (s *Service) ReviewNotifyDue(ctx context.Context) (int, error) {
 	total := 0
 	for _, reminder := range []struct{ kind, column, when string }{
 		{thunderdome.NotificationTypeReviewDue, "due_reminded_date",
-			fmt.Sprintf("%s::date BETWEEN %s AND %s + %d", dueOf, today, today, ReviewDueSoonDays)},
+			fmt.Sprintf("%s::date BETWEEN %s AND %s + %d", dueOf, today, today, thunderdome.ReviewDueSoonDays)},
 		{thunderdome.NotificationTypeReviewOverdue, "overdue_reminded_date", dueOf + "::date < " + today},
 	} {
 		// only the constants above are put in the statement
 		result, err := s.DB.ExecContext(ctx, `WITH due AS (
 				UPDATE thunderdome.review_pairing p SET `+reminder.column+` = NOW()
 				FROM thunderdome.review_cycle c
-				LEFT JOIN thunderdome.team t ON t.id = c.team_id
 				WHERE c.id = p.cycle_id AND c.closed_date IS NULL AND p.submitted_date IS NULL
-					AND p.`+reminder.column+` IS NULL AND `+reminder.when+` AND `+reviewsOn+`
-					AND EXISTS (SELECT 1 FROM thunderdome.organization_user ou
-						WHERE ou.organization_id = c.organization_id AND ou.user_id = p.reviewer_id AND ou.role <> 'VIEWER')
+					AND p.`+reminder.column+` IS NULL AND `+reminder.when+` AND `+db.ReviewWriterCurrent("c", "p.reviewer_id")+`
 				RETURNING p.reviewer_id AS user_id, c.id AS cycle_id, c.name
 			)
 			INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
