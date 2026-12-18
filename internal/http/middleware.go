@@ -15,6 +15,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// written reviews run to many long answers
+const maxReviewRequestBodyBytes = int64(4 << 20)
+
 const maxJSONRequestBodyBytes = int64(65536)
 
 func (s *Service) panicRecovery(h http.Handler) http.Handler {
@@ -43,7 +46,11 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 			return
 		}
 
-		limitedBody := http.MaxBytesReader(w, r.Body, maxJSONRequestBodyBytes)
+		limit := maxJSONRequestBodyBytes
+		if r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, prefix+"/api/my-reviews/") {
+			limit = maxReviewRequestBodyBytes
+		}
+		limitedBody := http.MaxBytesReader(w, r.Body, limit)
 		defer limitedBody.Close()
 
 		body, err := io.ReadAll(limitedBody)

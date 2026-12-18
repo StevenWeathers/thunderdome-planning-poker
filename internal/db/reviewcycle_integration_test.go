@@ -160,7 +160,7 @@ func TestReviewCyclePairingsFollowTheReportingLines(t *testing.T) {
 
 	_, err = f.create(teamScope, f.loose, "self")
 	assert.ErrorIs(t, err, thunderdome.ErrReviewCycleNoOrganization)
-	_, err = f.s.ReviewCycles(context.Background(), teamScope, f.loose)
+	_, err = f.s.ReviewCycles(context.Background(), teamScope, f.loose, f.ids["viewer"])
 	assert.ErrorIs(t, err, thunderdome.ErrReviewCycleNoOrganization)
 }
 
@@ -217,7 +217,7 @@ func TestReviewCycleAccess(t *testing.T) {
 	require.NoError(t, err)
 
 	listed := func(kind thunderdome.ScopeFeatureKind, id string) []string {
-		cycles, err := f.s.ReviewCycles(ctx, kind, id)
+		cycles, err := f.s.ReviewCycles(ctx, kind, id, f.ids["viewer"])
 		require.NoError(t, err)
 		ids := make([]string, 0, len(cycles))
 		for _, cycle := range cycles {
@@ -279,10 +279,12 @@ func TestReviewParticipantsSeeHRReviewers(t *testing.T) {
 	}
 	dan := mine("dan")
 	require.Len(t, dan, 1)
-	assert.Equal(t, map[string]string{"upward": "2027-04-09"}, dan[0].DueDates, "only what dan writes")
+	require.Len(t, dan[0].Reviews, 1, "only what dan writes")
+	assert.Equal(t, "upward", dan[0].Reviews[0].Type)
+	assert.Equal(t, "2027-04-09", dan[0].Reviews[0].DueDate)
 	assert.Equal(t, "cat", dan[0].HRReviewers[0].Name)
 	require.Len(t, mine("bob"), 1, "reviewed, though bob writes nothing")
-	assert.Empty(t, mine("bob")[0].DueDates)
+	assert.Empty(t, mine("bob")[0].Reviews)
 	assert.Empty(t, mine("cat"), "naming someone for HR doesn't make them a participant")
 	assert.Empty(t, mine("outsider"))
 

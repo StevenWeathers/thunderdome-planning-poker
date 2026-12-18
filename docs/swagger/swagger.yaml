@@ -2737,6 +2737,24 @@ definitions:
     required:
     - pairings
     type: object
+  http.reviewReassignRequestBody:
+    properties:
+      reviewerId:
+        type: string
+    required:
+    - reviewerId
+    type: object
+  http.reviewSaveRequestBody:
+    properties:
+      answers:
+        $ref: '#/definitions/thunderdome.ReviewAnswers'
+      revision:
+        description: Revision is that of the review the answers were written on
+        type: integer
+      submit:
+        description: Submit locks the review
+        type: boolean
+    type: object
   http.roadmapItemRequestBody:
     properties:
       itemId:
@@ -10384,8 +10402,26 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.ReviewAnswer:
+    properties:
+      choices:
+        items:
+          type: string
+        type: array
+      rating:
+        description: Rating is the point of the scale chosen, the lowest being 1
+        type: integer
+      text:
+        type: string
+    type: object
+  thunderdome.ReviewAnswers:
+    additionalProperties:
+      $ref: '#/definitions/thunderdome.ReviewAnswer'
+    type: object
   thunderdome.ReviewCycle:
     properties:
+      closedDate:
+        type: string
       createdDate:
         type: string
       dueDates:
@@ -10426,6 +10462,9 @@ definitions:
         type: string
       startDate:
         type: string
+      submittedCount:
+        description: SubmittedCount is how many of them have been submitted
+        type: integer
       templateName:
         description: TemplateName is the name of the questions the cycle copied when
           it was set up
@@ -10439,6 +10478,8 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.ReviewPairing'
         type: array
+      closedDate:
+        type: string
       createdDate:
         type: string
       dueDates:
@@ -10483,9 +10524,65 @@ definitions:
         type: string
       startDate:
         type: string
+      submittedCount:
+        description: SubmittedCount is how many of them have been submitted
+        type: integer
       templateName:
         description: TemplateName is the name of the questions the cycle copied when
           it was set up
+        type: string
+    type: object
+  thunderdome.ReviewForm:
+    properties:
+      answers:
+        $ref: '#/definitions/thunderdome.ReviewAnswers'
+      closed:
+        description: Closed takes no more changes
+        type: boolean
+      cycleName:
+        type: string
+      dueDate:
+        type: string
+      hrReviewers:
+        description: HRReviewers can read what is written
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPerson'
+        type: array
+      id:
+        type: string
+      instructions:
+        type: string
+      organizationName:
+        type: string
+      overdue:
+        description: Overdue is past its due date, unsubmitted, with the cycle still
+          open
+        type: boolean
+      questions:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewQuestion'
+        type: array
+      ratingScale:
+        items:
+          type: string
+        type: array
+      revision:
+        description: Revision counts saves, and is sent back with the next
+        type: integer
+      status:
+        enum:
+        - notStarted
+        - draft
+        - submitted
+        type: string
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+      type:
+        enum:
+        - self
+        - reporting
+        - peer
+        - upward
         type: string
     type: object
   thunderdome.ReviewPairing:
@@ -10493,8 +10590,20 @@ definitions:
       id:
         description: ID is empty for a pairing that could be added
         type: string
+      overdue:
+        type: boolean
       reviewer:
-        $ref: '#/definitions/thunderdome.ReviewPerson'
+        allOf:
+        - $ref: '#/definitions/thunderdome.ReviewPerson'
+        description: Reviewer has no ID or name once their account is deleted
+      status:
+        description: Status is not told for upward reviews, whose authors aren't to
+          be picked out
+        enum:
+        - notStarted
+        - draft
+        - submitted
+        type: string
       subject:
         $ref: '#/definitions/thunderdome.ReviewPerson'
       type:
@@ -10523,11 +10632,8 @@ definitions:
     type: object
   thunderdome.ReviewParticipation:
     properties:
-      dueDates:
-        additionalProperties:
-          type: string
-        description: DueDates is when each kind of review they write is due
-        type: object
+      closed:
+        type: boolean
       endDate:
         type: string
       hrReviewers:
@@ -10541,6 +10647,11 @@ definitions:
         type: string
       organizationName:
         type: string
+      reviews:
+        description: Reviews are those they write
+        items:
+          $ref: '#/definitions/thunderdome.ReviewTask'
+        type: array
       startDate:
         type: string
     type: object
@@ -10585,6 +10696,32 @@ definitions:
         type: array
       statement:
         description: Statement is shown above the answer
+        type: string
+    type: object
+  thunderdome.ReviewTask:
+    properties:
+      dueDate:
+        type: string
+      id:
+        type: string
+      overdue:
+        description: Overdue is past its due date, unsubmitted, with the cycle still
+          open
+        type: boolean
+      status:
+        enum:
+        - notStarted
+        - draft
+        - submitted
+        type: string
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+      type:
+        enum:
+        - self
+        - reporting
+        - peer
+        - upward
         type: string
     type: object
   thunderdome.ReviewTemplate:
@@ -18464,8 +18601,8 @@ paths:
   /my-review-cycles:
     get:
       description: |-
-        lists the review cycles one writes or is reviewed in, with when one's own reviews are due and the
-        HR reviewers who can read them
+        lists the review cycles one writes or is reviewed in, with the reviews one writes, when they are due
+        and the HR reviewers who can read them
       produces:
       - application/json
       responses:
@@ -18487,6 +18624,83 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get My Review Cycles
+      tags:
+      - review-cycles
+  /my-reviews/{pairingId}:
+    get:
+      description: gets the questions and one's own answers of a review one writes.
+        Nobody else can get them.
+      parameters:
+      - description: the review's pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReviewForm'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get My Review
+      tags:
+      - review-cycles
+    put:
+      consumes:
+      - application/json
+      description: |-
+        keeps a draft of a review one writes, or submits it, which locks it. Text answers allow formatting
+        only. Late reviews are accepted until the cycle is closed.
+      parameters:
+      - description: the review's pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      - description: the answers
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewSaveRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save My Review
       tags:
       - review-cycles
   /oauth-apps:
@@ -43079,6 +43293,83 @@ paths:
       summary: Get Review Cycle
       tags:
       - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/closed:
+    delete:
+      description: closes a cycle to further drafts and submissions. DELETE opens
+        it again. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Review Cycle
+      tags:
+      - review-cycles
+    put:
+      description: closes a cycle to further drafts and submissions. DELETE opens
+        it again. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Close Review Cycle
+      tags:
+      - review-cycles
   /organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers:
     put:
       consumes:
@@ -43226,6 +43517,63 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Review Pairing
+      tags:
+      - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reviewer:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        gives an unsubmitted reporting line review to another lead the reporting lines allow, who starts it
+        afresh. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      - description: the new reviewer
+        in: body
+        name: reviewer
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewReassignRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reassign Review
       tags:
       - review-cycles
   /organizations/{orgId}/review-templates:

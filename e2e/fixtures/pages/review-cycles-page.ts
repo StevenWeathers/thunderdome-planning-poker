@@ -28,6 +28,20 @@ export class ReviewCyclesPage {
     await this.page.getByRole("button", { name: "Set up cycle" }).click();
   }
 
+  answers() {
+    return this.page.getByTestId("review-question").getByRole("textbox");
+  }
+
+  async saveDraft() {
+    await this.page.getByRole("button", { name: "Save draft" }).click();
+    await this.page.getByText("Draft saved").waitFor();
+  }
+
+  async submitReview() {
+    await this.page.getByRole("button", { name: "Submit review" }).click();
+    await this.page.getByRole("button", { name: "Submit now" }).click();
+  }
+
   async addHRReviewer(name: string) {
     await this.page.getByLabel("Choose a member").selectOption({ label: name });
     await this.page.getByRole("button", { name: "Add HR reviewer" }).click();

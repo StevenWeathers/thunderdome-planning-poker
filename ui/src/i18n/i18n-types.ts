@@ -24631,10 +24631,6 @@ type RootTranslation = {
 	 */
 	reviewCyclesLoadError: string
 	/**
-	 * M​y​ ​r​e​v​i​e​w​ ​c​y​c​l​e​s
-	 */
-	reviewCyclesMine: string
-	/**
 	 * H​R​ ​r​e​v​i​e​w​e​r​s​ ​w​h​o​ ​c​a​n​ ​r​e​a​d​ ​w​h​a​t​ ​i​s​ ​w​r​i​t​t​e​n​:​ ​{​n​a​m​e​s​}
 	 * @param {string} names
 	 */
@@ -24742,11 +24738,6 @@ type RootTranslation = {
 	 */
 	reviewCyclePairingError: string
 	/**
-	 * R​e​v​i​e​w​s​:​ ​{​c​o​u​n​t​}
-	 * @param {number} count
-	 */
-	reviewCycleCount: RequiredParams<'count'>
-	/**
 	 * O​p​e​n
 	 */
 	reviewCycleOpen: string
@@ -24840,6 +24831,132 @@ type RootTranslation = {
 	 * A​d​d​ ​s​e​l​e​c​t​e​d
 	 */
 	reviewCycleAddSelected: string
+	/**
+	 * M​y​ ​r​e​v​i​e​w​s
+	 */
+	reviewsMine: string
+	/**
+	 * O​v​e​r​d​u​e​ ​r​e​v​i​e​w​s
+	 */
+	reviewsOverdue: string
+	/**
+	 * O​v​e​r​d​u​e
+	 */
+	reviewOverdueLabel: string
+	/**
+	 * N​o​t​ ​s​t​a​r​t​e​d
+	 */
+	reviewStatusNotStarted: string
+	/**
+	 * D​r​a​f​t
+	 */
+	reviewStatusDraft: string
+	/**
+	 * S​u​b​m​i​t​t​e​d
+	 */
+	reviewStatusSubmitted: string
+	/**
+	 * B​a​c​k​ ​t​o​ ​M​y​ ​w​o​r​k
+	 */
+	reviewBackToMine: string
+	/**
+	 * T​h​i​s​ ​r​e​v​i​e​w​ ​i​s​n​’​t​ ​y​o​u​r​s​ ​t​o​ ​w​r​i​t​e​,​ ​o​r​ ​i​t​ ​n​o​ ​l​o​n​g​e​r​ ​e​x​i​s​t​s​.
+	 */
+	reviewNotFound: string
+	/**
+	 * S​u​b​m​i​t​t​e​d​.​ ​I​t​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	reviewLocked: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	reviewCycleClosed: string
+	/**
+	 * T​h​i​s​ ​c​y​c​l​e​ ​i​s​ ​c​l​o​s​e​d​ ​a​n​d​ ​t​a​k​e​s​ ​n​o​ ​m​o​r​e​ ​c​h​a​n​g​e​s​.
+	 */
+	reviewCycleClosedAbout: string
+	/**
+	 * S​a​v​e​ ​d​r​a​f​t
+	 */
+	reviewSaveDraft: string
+	/**
+	 * S​u​b​m​i​t​ ​r​e​v​i​e​w
+	 */
+	reviewSubmit: string
+	/**
+	 * A​ ​s​u​b​m​i​t​t​e​d​ ​r​e​v​i​e​w​ ​c​a​n​’​t​ ​b​e​ ​c​h​a​n​g​e​d​.​ ​S​u​b​m​i​t​ ​i​t​ ​n​o​w​?
+	 */
+	reviewSubmitConfirm: string
+	/**
+	 * S​u​b​m​i​t​ ​n​o​w
+	 */
+	reviewSubmitNow: string
+	/**
+	 * R​e​v​i​e​w​ ​s​u​b​m​i​t​t​e​d
+	 */
+	reviewSubmitted: string
+	/**
+	 * D​r​a​f​t​ ​s​a​v​e​d
+	 */
+	reviewDraftSaved: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​r​e​v​i​e​w
+	 */
+	reviewSaveError: string
+	/**
+	 * A​n​s​w​e​r​ ​e​v​e​r​y​ ​r​e​q​u​i​r​e​d​ ​q​u​e​s​t​i​o​n​ ​b​e​f​o​r​e​ ​s​u​b​m​i​t​t​i​n​g​.
+	 */
+	reviewIncomplete: string
+	/**
+	 * {​s​u​b​m​i​t​t​e​d​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​r​e​v​i​e​w​s​ ​s​u​b​m​i​t​t​e​d
+	 * @param {number} submitted
+	 * @param {number} total
+	 */
+	reviewCycleProgress: RequiredParams<'submitted' | 'total'>
+	/**
+	 * C​l​o​s​e​ ​c​y​c​l​e
+	 */
+	reviewCycleClose: string
+	/**
+	 * R​e​o​p​e​n​ ​c​y​c​l​e
+	 */
+	reviewCycleReopen: string
+	/**
+	 * R​e​a​s​s​i​g​n​ ​{​r​e​v​i​e​w​e​r​}​’​s​ ​r​e​v​i​e​w​ ​o​f​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} reviewer
+	 * @param {string} subject
+	 */
+	reviewCycleReassign: RequiredParams<'reviewer' | 'subject'>
+	/**
+	 * R​e​a​s​s​i​g​n​ ​t​o​…
+	 */
+	reviewCycleReassignTo: string
+	/**
+	 * R​e​a​s​s​i​g​n
+	 */
+	reviewCycleReassignButton: string
+	/**
+	 * A​n​y​ ​d​r​a​f​t​ ​o​f​ ​t​h​i​s​ ​r​e​v​i​e​w​ ​i​s​ ​d​i​s​c​a​r​d​e​d​.​ ​C​o​n​t​i​n​u​e​?
+	 */
+	reviewDiscardConfirm: string
+	/**
+	 * N​o​ ​o​n​e​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​ ​o​n​c​e​ ​a​ ​r​e​v​i​e​w​ ​h​a​s​ ​b​e​e​n​ ​s​u​b​m​i​t​t​e​d​.
+	 */
+	reviewCycleHRLate: string
+	/**
+	 * T​h​i​s​ ​r​e​v​i​e​w​ ​w​a​s​ ​c​h​a​n​g​e​d​ ​e​l​s​e​w​h​e​r​e​.​ ​C​o​p​y​ ​w​h​a​t​ ​y​o​u​ ​n​e​e​d​,​ ​t​h​e​n​ ​r​e​l​o​a​d​.
+	 */
+	reviewChanged: string
+	/**
+	 * R​e​v​i​e​w​s​ ​a​r​e​ ​d​u​e​ ​s​o​o​n​ ​i​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	notificationReviewDue: RequiredParams<'name'>
+	/**
+	 * R​e​v​i​e​w​s​ ​a​r​e​ ​o​v​e​r​d​u​e​ ​i​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	notificationReviewOverdue: RequiredParams<'name'>
 	/**
 	 * E​x​p​o​r​t​ ​C​S​V
 	 */
@@ -24948,7 +25065,7 @@ type RootTranslation = {
 	 */
 	skillMatrixWanted: string
 	/**
-	 * {​h​o​l​d​e​r​s​}​ ​h​a​v​e​ ​i​t​ ​·​ ​{​l​e​a​r​n​e​r​s​}​ ​l​e​a​r​n​i​n​g
+	 * H​a​v​e​ ​i​t​:​ ​{​h​o​l​d​e​r​s​}​ ​·​ ​L​e​a​r​n​i​n​g​:​ ​{​l​e​a​r​n​e​r​s​}
 	 * @param {number} holders
 	 * @param {number} learners
 	 */
@@ -48775,10 +48892,6 @@ export type TranslationFunctions = {
 	 */
 	reviewCyclesLoadError: () => LocalizedString
 	/**
-	 * My review cycles
-	 */
-	reviewCyclesMine: () => LocalizedString
-	/**
 	 * HR reviewers who can read what is written: {names}
 	 */
 	reviewCyclesMineHR: (arg: { names: string }) => LocalizedString
@@ -48883,10 +48996,6 @@ export type TranslationFunctions = {
 	 */
 	reviewCyclePairingError: () => LocalizedString
 	/**
-	 * Reviews: {count}
-	 */
-	reviewCycleCount: (arg: { count: number }) => LocalizedString
-	/**
 	 * Open
 	 */
 	reviewCycleOpen: () => LocalizedString
@@ -48970,6 +49079,126 @@ export type TranslationFunctions = {
 	 * Add selected
 	 */
 	reviewCycleAddSelected: () => LocalizedString
+	/**
+	 * My reviews
+	 */
+	reviewsMine: () => LocalizedString
+	/**
+	 * Overdue reviews
+	 */
+	reviewsOverdue: () => LocalizedString
+	/**
+	 * Overdue
+	 */
+	reviewOverdueLabel: () => LocalizedString
+	/**
+	 * Not started
+	 */
+	reviewStatusNotStarted: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	reviewStatusDraft: () => LocalizedString
+	/**
+	 * Submitted
+	 */
+	reviewStatusSubmitted: () => LocalizedString
+	/**
+	 * Back to My work
+	 */
+	reviewBackToMine: () => LocalizedString
+	/**
+	 * This review isn’t yours to write, or it no longer exists.
+	 */
+	reviewNotFound: () => LocalizedString
+	/**
+	 * Submitted. It can no longer be changed.
+	 */
+	reviewLocked: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	reviewCycleClosed: () => LocalizedString
+	/**
+	 * This cycle is closed and takes no more changes.
+	 */
+	reviewCycleClosedAbout: () => LocalizedString
+	/**
+	 * Save draft
+	 */
+	reviewSaveDraft: () => LocalizedString
+	/**
+	 * Submit review
+	 */
+	reviewSubmit: () => LocalizedString
+	/**
+	 * A submitted review can’t be changed. Submit it now?
+	 */
+	reviewSubmitConfirm: () => LocalizedString
+	/**
+	 * Submit now
+	 */
+	reviewSubmitNow: () => LocalizedString
+	/**
+	 * Review submitted
+	 */
+	reviewSubmitted: () => LocalizedString
+	/**
+	 * Draft saved
+	 */
+	reviewDraftSaved: () => LocalizedString
+	/**
+	 * Error saving the review
+	 */
+	reviewSaveError: () => LocalizedString
+	/**
+	 * Answer every required question before submitting.
+	 */
+	reviewIncomplete: () => LocalizedString
+	/**
+	 * {submitted} of {total} reviews submitted
+	 */
+	reviewCycleProgress: (arg: { submitted: number, total: number }) => LocalizedString
+	/**
+	 * Close cycle
+	 */
+	reviewCycleClose: () => LocalizedString
+	/**
+	 * Reopen cycle
+	 */
+	reviewCycleReopen: () => LocalizedString
+	/**
+	 * Reassign {reviewer}’s review of {subject}
+	 */
+	reviewCycleReassign: (arg: { reviewer: string, subject: string }) => LocalizedString
+	/**
+	 * Reassign to…
+	 */
+	reviewCycleReassignTo: () => LocalizedString
+	/**
+	 * Reassign
+	 */
+	reviewCycleReassignButton: () => LocalizedString
+	/**
+	 * Any draft of this review is discarded. Continue?
+	 */
+	reviewDiscardConfirm: () => LocalizedString
+	/**
+	 * No one can be added once a review has been submitted.
+	 */
+	reviewCycleHRLate: () => LocalizedString
+	/**
+	 * This review was changed elsewhere. Copy what you need, then reload.
+	 */
+	reviewChanged: () => LocalizedString
+	/**
+	 * Reviews are due soon in {name}
+	 */
+	notificationReviewDue: (arg: { name: string }) => LocalizedString
+	/**
+	 * Reviews are overdue in {name}
+	 */
+	notificationReviewOverdue: (arg: { name: string }) => LocalizedString
 	/**
 	 * Export CSV
 	 */
@@ -49071,7 +49300,7 @@ export type TranslationFunctions = {
 	 */
 	skillMatrixWanted: () => LocalizedString
 	/**
-	 * {holders} have it · {learners} learning
+	 * Have it: {holders} · Learning: {learners}
 	 */
 	skillMatrixCounts: (arg: { holders: number, learners: number }) => LocalizedString
 	/**

@@ -139,6 +139,12 @@ func (s *Service) GetUserNotifications(
 				SELECT 1 FROM thunderdome.organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
 				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.profiles_enabled)
+			-- a reminder of reviews lasts while there is one in the cycle left to write
+			WHEN n.type = ANY($26::text[]) THEN EXISTS (
+				SELECT 1 FROM thunderdome.review_pairing p
+				JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
+				WHERE c.id = n.reference_id AND p.reviewer_id = n.user_id AND p.submitted_date IS NULL
+					AND c.closed_date IS NULL AND `+db.ReviewWriterCurrent("c", "n.user_id")+`)
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -207,6 +213,7 @@ func (s *Service) GetUserNotifications(
 			thunderdome.NotificationTypeOrgCredentialExpiring},
 		thunderdome.NotificationTypePrivateFeedbackReceived, thunderdome.NotificationTypePrivateFeedbackRequested,
 		thunderdome.NotificationTypePrivateFeedbackShared,
+		[]string{thunderdome.NotificationTypeReviewDue, thunderdome.NotificationTypeReviewOverdue},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

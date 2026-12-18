@@ -449,12 +449,28 @@ func (d *Service) UpdateUserAccount(ctx context.Context, userID string, userName
 
 // DeleteUser deletes a user
 func (d *Service) DeleteUser(ctx context.Context, userID string) error {
-	if _, err := d.DB.ExecContext(ctx,
+	tx, err := d.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("delete user begin error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// submitted reviews outlive their author without a name, unfinished ones go. A reporting line review is left to be
+	// given to someone else, with nothing in it.
+	for _, query := range []string{
+		`DELETE FROM thunderdome.review_pairing
+			WHERE reviewer_id = $1 AND submitted_date IS NULL AND review_type <> 'reporting';`,
+		`UPDATE thunderdome.review_pairing SET answers = NULL, saved_date = NULL
+			WHERE reviewer_id = $1 AND submitted_date IS NULL;`,
 		`DELETE FROM thunderdome.users WHERE id = $1;`,
-		userID,
-	); err != nil {
-		d.Logger.Ctx(ctx).Error("delete_user query error", zap.Error(err))
-		return fmt.Errorf("delete user query error: %v", err)
+	} {
+		if _, err := tx.ExecContext(ctx, query, userID); err != nil {
+			d.Logger.Ctx(ctx).Error("delete_user query error", zap.Error(err))
+			return fmt.Errorf("delete user query error: %v", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("delete user commit error: %w", err)
 	}
 
 	return nil

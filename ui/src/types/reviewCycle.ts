@@ -1,4 +1,4 @@
-import type { ReviewTemplateContent, ReviewType } from './reviewTemplate';
+import type { ReviewQuestion, ReviewTemplateContent, ReviewType } from './reviewTemplate';
 
 export type ReviewStarter = { key: string; content: ReviewTemplateContent };
 
@@ -18,6 +18,8 @@ export type ReviewCycle = {
   templateName: string;
   hrReviewers: ReviewPerson[];
   pairingCount: number;
+  submittedCount: number;
+  closedDate: string | null;
   createdDate: string;
 };
 
@@ -27,11 +29,40 @@ export type ReviewPairing = {
   type: ReviewType;
   reviewer: ReviewPerson;
   subject: ReviewPerson;
+  /** not told for upward reviews */
+  status?: ReviewStatus;
+  overdue?: boolean;
 };
 
 export type ReviewCycleDetail = ReviewCycle & { pairings: ReviewPairing[]; available: ReviewPairing[] };
 
-export type ReviewParticipation = Pick<
-  ReviewCycle,
-  'id' | 'name' | 'startDate' | 'endDate' | 'dueDates' | 'hrReviewers'
-> & { organizationName: string };
+export type ReviewStatus = 'notStarted' | 'draft' | 'submitted';
+
+export type ReviewTask = {
+  id: string;
+  type: ReviewType;
+  subject: ReviewPerson;
+  dueDate: string;
+  status: ReviewStatus;
+  overdue: boolean;
+};
+
+export type ReviewParticipation = Pick<ReviewCycle, 'id' | 'name' | 'startDate' | 'endDate' | 'hrReviewers'> & {
+  organizationName: string;
+  closed: boolean;
+  reviews: ReviewTask[];
+};
+
+export type ReviewAnswer = { rating?: number; text?: string; choices?: string[] };
+
+export type ReviewForm = ReviewTask & {
+  cycleName: string;
+  organizationName: string;
+  instructions: string;
+  ratingScale: string[];
+  questions: ReviewQuestion[];
+  answers: Record<string, ReviewAnswer>;
+  hrReviewers: ReviewPerson[];
+  closed: boolean;
+  revision: number;
+};

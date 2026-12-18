@@ -5,7 +5,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
-  import { cycleTypes, formatDay, periodName } from './reviewCycles';
+  import { cycleTypes, formatDay, periodName, statusName } from './reviewCycles';
 
   import type { ReviewCycleDetail, ReviewPairing, ReviewPerson } from '../../types/reviewCycle';
 
@@ -16,12 +16,15 @@
     onRemove: (pairing: ReviewPairing) => void;
     onAdd: (pairings: ReviewPairing[]) => void;
     onSetHR: (userIds: string[]) => void;
+    onReassign: (pairing: ReviewPairing, reviewerId: string) => void;
+    onSetClosed: (closed: boolean) => void;
   }
 
-  let { cycle, members, onRemove, onAdd, onSetHR }: Props = $props();
+  let { cycle, members, onRemove, onAdd, onSetHR, onReassign, onSetClosed }: Props = $props();
 
   let hr = $state('');
   let selected = $state<Record<string, boolean>>({});
+  let next = $state<Record<string, string>>({});
 
   const key = (p: ReviewPairing) => `${p.type} ${p.reviewer.id} ${p.subject.id}`;
   const describe = (p: ReviewPairing) => ({
@@ -43,6 +46,16 @@
   const hrIds = $derived(cycle.hrReviewers.map(r => r.id));
 
   const chosen = $derived(cycle.available.filter(p => selected[key(p)]));
+
+  /** the leads a reporting line review not yet submitted can go to */
+  const successors = (pairing: ReviewPairing) =>
+    !cycle.closedDate &&
+    pairing.type === 'reporting' &&
+    pairing.status !== 'submitted' &&
+    pairing.subject.id !== $user.id
+      ? cycle.available.filter(p => p.type === 'reporting' && p.subject.id === pairing.subject.id)
+      : [];
+  const reviewerName = (p: ReviewPairing) => p.reviewer.name || $LL.commentDeletedUser();
 
   function add() {
     onAdd(chosen);
@@ -69,6 +82,15 @@
         </div>
       {/each}
     </dl>
+    <p class="mt-3 text-gray-800 dark:text-gray-200">
+      {$LL.reviewCycleProgress({ submitted: cycle.submittedCount, total: cycle.pairingCount })}
+      {#if cycle.closedDate}· {$LL.reviewCycleClosed()}{/if}
+    </p>
+    <div class="mt-2">
+      <HollowButton onClick={() => onSetClosed(!cycle.closedDate)}>
+        {cycle.closedDate ? $LL.reviewCycleReopen() : $LL.reviewCycleClose()}
+      </HollowButton>
+    </div>
   </section>
 
   <section class={card} aria-labelledby="cycle-hr">
@@ -92,7 +114,9 @@
         <li class={muted}>{$LL.reviewCycleHRNone()}</li>
       {/each}
     </ul>
-    {#if members}
+    {#if members && cycle.submittedCount}
+      <p class={muted}>{$LL.reviewCycleHRLate()}</p>
+    {:else if members}
       <div class="flex max-w-md flex-wrap items-center gap-2">
         <div class="min-w-48 grow">
           <SelectInput bind:value={hr} aria-label={$LL.reviewCycleHRChoose()}>
@@ -128,9 +152,33 @@
           <ul class="space-y-1">
             {#each pairings as pairing (pairing.id)}
               <li class="flex flex-wrap items-center gap-3 text-gray-700 dark:text-gray-300">
-                <span>{reviewTypeName($LL, pairing.type)}: {pairing.reviewer.name}</span>
-                <!-- nobody changes who reviews themselves -->
-                {#if pairing.subject.id !== $user.id}
+                <span>{reviewTypeName($LL, pairing.type)}: {reviewerName(pairing)}</span>
+                {#if pairing.status}
+                  <span class={muted}>{statusName($LL, pairing.status)}</span>
+                {/if}
+                {#if pairing.overdue}
+                  <span class="text-sm font-semibold text-red-600 dark:text-red-400">{$LL.reviewOverdueLabel()}</span>
+                {/if}
+                {#if successors(pairing).length}
+                  <SelectInput
+                    aria-label={$LL.reviewCycleReassign({ reviewer: reviewerName(pairing), subject: person.name })}
+                    bind:value={next[pairing.id!]}
+                  >
+                    <option value={undefined} disabled>{$LL.reviewCycleReassignTo()}</option>
+                    {#each successors(pairing) as successor (successor.reviewer.id)}
+                      <option value={successor.reviewer.id}>{successor.reviewer.name}</option>
+                    {/each}
+                  </SelectInput>
+                  <HollowButton
+                    size="small"
+                    disabled={!next[pairing.id!]}
+                    onClick={() => onReassign(pairing, next[pairing.id!])}
+                  >
+                    {$LL.reviewCycleReassignButton()}
+                  </HollowButton>
+                {/if}
+                <!-- nobody changes who reviews themselves, and submitted reviews stay -->
+                {#if !cycle.closedDate && pairing.subject.id !== $user.id && pairing.status !== 'submitted'}
                   <HollowButton
                     color="red"
                     size="small"
@@ -150,7 +198,7 @@
     </ul>
   </section>
 
-  {#if cycle.available.length}
+  {#if cycle.available.length && !cycle.closedDate}
     <section class={card} aria-labelledby="cycle-available">
       <h3 id="cycle-available" class={heading}>{$LL.reviewCycleAvailable()}</h3>
       <p class={muted}>{$LL.reviewCycleAvailableAbout()}</p>

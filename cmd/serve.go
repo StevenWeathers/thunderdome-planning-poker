@@ -75,6 +75,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/itememailsender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/memberprofilereminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/reviewreminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/teamdigest"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikireview"
@@ -336,6 +337,7 @@ func serve(embedUseOS bool) {
 		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey,
 		HTMLSanitizerPolicy: richTextPolicy, Storage: blobs,
 	}
+	reviewCycleService := &reviewcycle.Service{DB: d.DB, Logger: logger}
 	teamService := &team.Service{DB: d.DB, Logger: logger}
 	organizationService := &team.OrganizationService{DB: d.DB, Logger: logger}
 	adminService := &admin.Service{DB: d.DB, Logger: logger}
@@ -590,7 +592,7 @@ func serve(embedUseOS bool) {
 		ShoutoutDataSvc:            &shoutout.Service{DB: d.DB, Logger: logger},
 		PrivateFeedbackDataSvc:     &privatefeedback.Service{DB: d.DB, Logger: logger},
 		ReviewTemplateDataSvc:      &reviewtemplate.Service{DB: d.DB, Logger: logger},
-		ReviewCycleDataSvc:         &reviewcycle.Service{DB: d.DB, Logger: logger},
+		ReviewCycleDataSvc:         reviewCycleService,
 		WikiDataSvc:                wikiService,
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,
@@ -739,6 +741,8 @@ func serve(embedUseOS bool) {
 	// asks team members to acknowledge their working agreement, and tells them when it is due for review
 	go (&agreementreminder.Runner{Store: teamService, Logger: logger}).Run(context.Background())
 	go (&memberprofilereminder.Runner{Store: teamService, Logger: logger}).Run(context.Background())
+	// reminds people of reviews due soon or overdue
+	go (&reviewreminder.Runner{Store: reviewCycleService, Logger: logger}).Run(context.Background())
 
 	// archives the work of projects that asked for it once it has been done for a while
 	go (&itemautomation.Runner{Store: workItemDataSvc, Logger: logger}).Run(context.Background())

@@ -6459,7 +6459,7 @@ const docTemplate = `{
         },
         "/my-review-cycles": {
             "get": {
-                "description": "lists the review cycles one writes or is reviewed in, with when one's own reviews are due and the\nHR reviewers who can read them",
+                "description": "lists the review cycles one writes or is reviewed in, with the reviews one writes, when they are due\nand the HR reviewers who can read them",
                 "produces": [
                     "application/json"
                 ],
@@ -6487,6 +6487,126 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-reviews/{pairingId}": {
+            "get": {
+                "description": "gets the questions and one's own answers of a review one writes. Nobody else can get them.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get My Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the review's pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReviewForm"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "keeps a draft of a review one writes, or submits it, which locks it. Text answers allow formatting\nonly. Late reviews are accepted until the cycle is closed.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Save My Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the review's pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the answers",
+                        "name": "review",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewSaveRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "500": {
@@ -44897,6 +45017,122 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/review-cycles/{cycleId}/closed": {
+            "put": {
+                "description": "closes a cycle to further drafts and submissions. DELETE opens it again. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Close Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "closes a cycle to further drafts and submissions. DELETE opens it again. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Close Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers": {
             "put": {
                 "description": "replaces the HR reviewers of any cycle of the organization with the members named, who may include\noneself. Organization admins only.",
@@ -45087,6 +45323,90 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reviewer": {
+            "put": {
+                "description": "gives an unsubmitted reporting line review to another lead the reporting lines allow, who starts it\nafresh. Admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Reassign Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the new reviewer",
+                        "name": "reviewer",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewReassignRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -135189,6 +135509,33 @@ const docTemplate = `{
                 }
             }
         },
+        "http.reviewReassignRequestBody": {
+            "type": "object",
+            "required": [
+                "reviewerId"
+            ],
+            "properties": {
+                "reviewerId": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.reviewSaveRequestBody": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "$ref": "#/definitions/thunderdome.ReviewAnswers"
+                },
+                "revision": {
+                    "description": "Revision is that of the review the answers were written on",
+                    "type": "integer"
+                },
+                "submit": {
+                    "description": "Submit locks the review",
+                    "type": "boolean"
+                }
+            }
+        },
         "http.roadmapItemRequestBody": {
             "type": "object",
             "properties": {
@@ -145953,9 +146300,36 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ReviewAnswer": {
+            "type": "object",
+            "properties": {
+                "choices": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "rating": {
+                    "description": "Rating is the point of the scale chosen, the lowest being 1",
+                    "type": "integer"
+                },
+                "text": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewAnswers": {
+            "type": "object",
+            "additionalProperties": {
+                "$ref": "#/definitions/thunderdome.ReviewAnswer"
+            }
+        },
         "thunderdome.ReviewCycle": {
             "type": "object",
             "properties": {
+                "closedDate": {
+                    "type": "string"
+                },
                 "createdDate": {
                     "type": "string"
                 },
@@ -146012,6 +146386,10 @@ const docTemplate = `{
                 "startDate": {
                     "type": "string"
                 },
+                "submittedCount": {
+                    "description": "SubmittedCount is how many of them have been submitted",
+                    "type": "integer"
+                },
                 "templateName": {
                     "description": "TemplateName is the name of the questions the cycle copied when it was set up",
                     "type": "string"
@@ -146027,6 +146405,9 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/thunderdome.ReviewPairing"
                     }
+                },
+                "closedDate": {
+                    "type": "string"
                 },
                 "createdDate": {
                     "type": "string"
@@ -146090,9 +146471,87 @@ const docTemplate = `{
                 "startDate": {
                     "type": "string"
                 },
+                "submittedCount": {
+                    "description": "SubmittedCount is how many of them have been submitted",
+                    "type": "integer"
+                },
                 "templateName": {
                     "description": "TemplateName is the name of the questions the cycle copied when it was set up",
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewForm": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "$ref": "#/definitions/thunderdome.ReviewAnswers"
+                },
+                "closed": {
+                    "description": "Closed takes no more changes",
+                    "type": "boolean"
+                },
+                "cycleName": {
+                    "type": "string"
+                },
+                "dueDate": {
+                    "type": "string"
+                },
+                "hrReviewers": {
+                    "description": "HRReviewers can read what is written",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPerson"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "instructions": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "overdue": {
+                    "description": "Overdue is past its due date, unsubmitted, with the cycle still open",
+                    "type": "boolean"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewQuestion"
+                    }
+                },
+                "ratingScale": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "revision": {
+                    "description": "Revision counts saves, and is sent back with the next",
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "notStarted",
+                        "draft",
+                        "submitted"
+                    ]
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "peer",
+                        "upward"
+                    ]
                 }
             }
         },
@@ -146103,8 +146562,25 @@ const docTemplate = `{
                     "description": "ID is empty for a pairing that could be added",
                     "type": "string"
                 },
+                "overdue": {
+                    "type": "boolean"
+                },
                 "reviewer": {
-                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                    "description": "Reviewer has no ID or name once their account is deleted",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ReviewPerson"
+                        }
+                    ]
+                },
+                "status": {
+                    "description": "Status is not told for upward reviews, whose authors aren't to be picked out",
+                    "type": "string",
+                    "enum": [
+                        "notStarted",
+                        "draft",
+                        "submitted"
+                    ]
                 },
                 "subject": {
                     "$ref": "#/definitions/thunderdome.ReviewPerson"
@@ -146146,12 +146622,8 @@ const docTemplate = `{
         "thunderdome.ReviewParticipation": {
             "type": "object",
             "properties": {
-                "dueDates": {
-                    "description": "DueDates is when each kind of review they write is due",
-                    "type": "object",
-                    "additionalProperties": {
-                        "type": "string"
-                    }
+                "closed": {
+                    "type": "boolean"
                 },
                 "endDate": {
                     "type": "string"
@@ -146171,6 +146643,13 @@ const docTemplate = `{
                 },
                 "organizationName": {
                     "type": "string"
+                },
+                "reviews": {
+                    "description": "Reviews are those they write",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewTask"
+                    }
                 },
                 "startDate": {
                     "type": "string"
@@ -146234,6 +146713,41 @@ const docTemplate = `{
                 "statement": {
                     "description": "Statement is shown above the answer",
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewTask": {
+            "type": "object",
+            "properties": {
+                "dueDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "overdue": {
+                    "description": "Overdue is past its due date, unsubmitted, with the cycle still open",
+                    "type": "boolean"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "notStarted",
+                        "draft",
+                        "submitted"
+                    ]
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "peer",
+                        "upward"
+                    ]
                 }
             }
         },

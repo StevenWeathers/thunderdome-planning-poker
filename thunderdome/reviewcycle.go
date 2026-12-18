@@ -18,6 +18,10 @@ var (
 	ErrReviewCycleOff = errors.New("REVIEW_CYCLES_TURNED_OFF")
 	// ErrReviewCyclePairingInvalid is returned for a pairing the reporting lines don't allow
 	ErrReviewCyclePairingInvalid = errors.New("REVIEW_CYCLE_PAIRING_INVALID")
+	// ErrReviewCycleHRLate is returned for naming another HR reviewer once reviews have been submitted
+	ErrReviewCycleHRLate = errors.New("REVIEW_CYCLE_HR_REVIEWER_TOO_LATE")
+	// ErrReviewCycleHasReviews is returned for deleting a cycle that has submitted reviews
+	ErrReviewCycleHasReviews = errors.New("REVIEW_CYCLE_HAS_SUBMITTED_REVIEWS")
 	// ErrReviewCycleOwnReview is returned for a change to who reviews the person making it
 	ErrReviewCycleOwnReview = errors.New("REVIEW_CYCLE_OWN_REVIEW")
 	// ErrReviewCycleHRInvalid is returned when an HR reviewer isn't a member of the organization
@@ -95,10 +99,14 @@ type ReviewPerson struct {
 // ReviewPairing is one review to be written
 type ReviewPairing struct {
 	// ID is empty for a pairing that could be added
-	ID       string       `json:"id,omitempty"`
-	Type     string       `json:"type" enums:"self,reporting,upward"`
+	ID   string `json:"id,omitempty"`
+	Type string `json:"type" enums:"self,reporting,upward"`
+	// Reviewer has no ID or name once their account is deleted
 	Reviewer ReviewPerson `json:"reviewer"`
 	Subject  ReviewPerson `json:"subject"`
+	// Status is not told for upward reviews, whose authors aren't to be picked out
+	Status  string `json:"status,omitempty" enums:"notStarted,draft,submitted"`
+	Overdue bool   `json:"overdue,omitempty"`
 }
 
 // ReviewPairingKey names a pairing to add
@@ -119,7 +127,10 @@ type ReviewCycle struct {
 	TemplateName string          `json:"templateName"`
 	HRReviewers  []*ReviewPerson `json:"hrReviewers"`
 	PairingCount int             `json:"pairingCount"`
-	CreatedDate  time.Time       `json:"createdDate"`
+	// SubmittedCount is how many of them have been submitted
+	SubmittedCount int        `json:"submittedCount"`
+	ClosedDate     *time.Time `json:"closedDate"`
+	CreatedDate    time.Time  `json:"createdDate"`
 }
 
 // ReviewParticipation is a cycle as someone taking part in it sees it, without who reviews them
@@ -129,8 +140,9 @@ type ReviewParticipation struct {
 	OrganizationName string `json:"organizationName"`
 	StartDate        string `json:"startDate"`
 	EndDate          string `json:"endDate"`
-	// DueDates is when each kind of review they write is due
-	DueDates map[string]string `json:"dueDates"`
+	Closed           bool   `json:"closed"`
+	// Reviews are those they write
+	Reviews []*ReviewTask `json:"reviews"`
 	// HRReviewers can read what is written in the cycle
 	HRReviewers []*ReviewPerson `json:"hrReviewers"`
 }

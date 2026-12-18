@@ -603,13 +603,17 @@ type ReviewTemplateDataSvc interface {
 
 // ReviewCycleDataSvc keeps review cycles, and checks who they may pair
 type ReviewCycleDataSvc interface {
-	ReviewCycles(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string) ([]*thunderdome.ReviewCycle, error)
+	ReviewCycles(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, readerID string) ([]*thunderdome.ReviewCycle, error)
 	ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, readerID string) (*thunderdome.ReviewCycleDetail, error)
 	ReviewCycleCreate(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, userID string, settings thunderdome.ReviewCycleSettings, content thunderdome.ReviewTemplateContent, templateID string, templateVersion int) (string, error)
 	ReviewCycleDelete(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) error
 	ReviewCycleAddPairings(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, keys []thunderdome.ReviewPairingKey) error
 	ReviewCycleRemovePairing(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string) error
 	ReviewParticipations(ctx context.Context, userID string) ([]*thunderdome.ReviewParticipation, error)
+	ReviewCycleSetClosed(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, closed bool) error
+	ReviewCycleReassign(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string, reviewerID string) error
+	Review(ctx context.Context, userID string, pairingID string) (*thunderdome.ReviewForm, error)
+	ReviewSave(ctx context.Context, userID string, pairingID string, answers thunderdome.ReviewAnswers, submit bool, revision int) (int, error)
 	ReviewCycleSetHRReviewers(ctx context.Context, organizationID string, cycleID string, userIDs []string) error
 }
 
