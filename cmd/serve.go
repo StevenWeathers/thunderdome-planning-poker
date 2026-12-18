@@ -602,6 +602,7 @@ func serve(embedUseOS bool) {
 		RoadmapDataSvc:             roadmapDataSvc,
 		CatalogDataSvc:             catalogDataSvc,
 		ObjectiveDataSvc:           objectiveDataSvc,
+		GoalDataSvc:                objectiveDataSvc,
 		InitiativeDataSvc:          objectiveDataSvc,
 		FeedbackDataSvc:            feedbackDataSvc,
 		UIConfig: thunderdome.UIConfig{

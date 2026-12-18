@@ -1654,9 +1654,11 @@ status, key results moved by hand and check-ins. Progress is the average of its 
 - **Reviews:** someone writing a review of you sees the goals of the review's period beside the questions, if they can
   see those goals.
 - Each organization, department or team can turn **Goals** off, which hides them until turned on again. Leaving the
-  organization ends your access to them.
+  organization ends your access to them. A viewer of the organization can read their goals but not change them.
 
 ![Personal goals](img/personal-goals.png)
+
+![Goals beside a review](img/personal-goals-review.png)
 
 #### Private Feedback
 

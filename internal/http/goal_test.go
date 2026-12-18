@@ -16,8 +16,13 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+const (
+	orgObjectiveID  = "3f0e3b8a-52d4-4b6e-9d55-3a1f6a3c1a01"
+	teamObjectiveID = "3f0e3b8a-52d4-4b6e-9d55-3a1f6a3c1a02"
+)
+
 type goalDataStub struct {
-	ObjectiveDataSvc
+	GoalDataSvc
 	mayLink *bool
 	input   *thunderdome.GoalInput
 	err     error
@@ -34,7 +39,8 @@ func (s goalDataStub) Goal(context.Context, string, string, string) (*thunderdom
 }
 
 func (s goalDataStub) GoalObjectives(context.Context, string, string) ([]*thunderdome.GoalObjective, error) {
-	return []*thunderdome.GoalObjective{{Title: "Company"}}, nil
+	return []*thunderdome.GoalObjective{{ID: orgObjectiveID, Title: "Company"},
+		{ID: teamObjectiveID, Title: "Squad", TeamID: logoTeamID}}, nil
 }
 
 func goalRouter(user *thunderdome.User, goals goalDataStub, subscriptions bool, subscribed bool) http.Handler {
@@ -42,7 +48,8 @@ func goalRouter(user *thunderdome.User, goals goalDataStub, subscriptions bool, 
 
 	return New(Service{
 		Config:              &Config{SubscriptionsEnabled: subscriptions},
-		ObjectiveDataSvc:    goals,
+		GoalDataSvc:         goals,
+		TeamDataSvc:         logoTeamStub{subscribed: true},
 		OrganizationDataSvc: scopeOrgStub{logoOrgStub{role: "MEMBER", subscribed: subscribed}},
 		Logger:              otelzap.New(zap.NewNop()),
 		Cookie:              routeCookieStub{},
@@ -101,7 +108,20 @@ func TestGoalRoutes(t *testing.T) {
 		})
 	}
 
-	t.Run("nothing to roll up to without OKRs", func(t *testing.T) {
+	t.Run("a team's own subscription allows rolling up to its objective", func(t *testing.T) {
+		var mayLink bool
+		var input thunderdome.GoalInput
+		req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(
+			`{"title":"a","periodStart":"2027-01-01","periodEnd":"2027-03-31","objectiveId":"`+teamObjectiveID+`"}`))
+		req.AddCookie(&http.Cookie{Name: "session", Value: "x"})
+		res := httptest.NewRecorder()
+		goalRouter(member, goalDataStub{mayLink: &mayLink, input: &input}, true, false).ServeHTTP(res, req)
+
+		assert.Equal(t, http.StatusOK, res.Code)
+		assert.True(t, mayLink)
+	})
+
+	t.Run("nothing of the organization's to roll up to without OKRs", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/api/organizations/"+scopeOrgID+"/goal-objectives", nil)
 		req.AddCookie(&http.Cookie{Name: "session", Value: "x"})
 		res := httptest.NewRecorder()
@@ -109,5 +129,6 @@ func TestGoalRoutes(t *testing.T) {
 
 		assert.Equal(t, http.StatusOK, res.Code)
 		assert.NotContains(t, res.Body.String(), "Company")
+		assert.Contains(t, res.Body.String(), "Squad")
 	})
 }

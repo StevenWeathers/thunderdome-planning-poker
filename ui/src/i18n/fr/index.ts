@@ -6617,6 +6617,9 @@ const fr: Translation = {
   goalLoadError: 'Impossible de charger les objectifs',
   goalDeleteConfirm: 'Supprimer cet objectif avec ses résultats clés et points d’avancement ?',
   goalsOfPeriod: 'Objectifs de cette période',
+  goalFull: 'Vous avez atteint le nombre maximal d’objectifs ici.',
+  goalRollUpUnavailable: 'L’objectif ne peut pas contribuer à cet objectif-là.',
+  goalKeyResultDeleteConfirm: 'Supprimer ce résultat clé ?',
 };
 
 export default fr;

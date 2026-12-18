@@ -6549,6 +6549,9 @@ const pt: Translation = {
   goalLoadError: 'Não foi possível carregar as metas',
   goalDeleteConfirm: 'Excluir esta meta com seus resultados-chave e check-ins?',
   goalsOfPeriod: 'Metas deste período',
+  goalFull: 'Você atingiu o número máximo de metas aqui.',
+  goalRollUpUnavailable: 'A meta não pode contribuir para esse objetivo.',
+  goalKeyResultDeleteConfirm: 'Excluir este resultado-chave?',
 };
 
 export default pt;

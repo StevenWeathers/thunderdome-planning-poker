@@ -65,7 +65,12 @@
         </div>
       {/if}
       {#key organizationId}
-        <GoalList {xfetch} {notifications} {organizationId} own />
+        <GoalList
+          {xfetch}
+          {notifications}
+          {organizationId}
+          own={organizations.find(o => o.id === organizationId)?.canWrite}
+        />
       {/key}
     {/if}
   </div>

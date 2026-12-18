@@ -39,6 +39,8 @@
   let checkingIn = $state.raw<GoalDetail | null>(null);
   let keyResultOf = $state.raw<{ goal: GoalDetail; keyResult: KeyResult | null } | null>(null);
 
+  let removingResult = $state.raw<{ goalId: string; keyResult: KeyResult } | null>(null);
+
   const path = $derived(`/api/organizations/${organizationId}/goals`);
 
   function load() {
@@ -68,7 +70,7 @@
     if (id) open(id);
   }
 
-  function send(url: string, then: () => void) {
+  function remove(url: string, then: () => void) {
     xfetch(url, { method: 'DELETE' })
       .then(then)
       .catch(() => notifications.danger($LL.goalSaveError()));
@@ -133,8 +135,7 @@
                       >
                       <HollowButton
                         color="red"
-                        onClick={() =>
-                          send(`${path}/${goal.id}/key-results/${keyResult.id}`, () => changed(goal.id))}
+                        onClick={() => (removingResult = { goalId: goal.id, keyResult })}
                         options={{ 'aria-label': `${$LL.delete()} ${keyResult.title}` }}>{$LL.delete()}</HollowButton
                       >
                     {/if}
@@ -192,7 +193,7 @@
   <ObjectiveCheckIn
     {xfetch}
     {notifications}
-    objective={checkingIn as unknown as ObjectiveDetail}
+    objective={checkingIn as GoalDetail & Pick<ObjectiveDetail, 'keyResults'>}
     objectivePrefix="{path}/{checkingIn.id}"
     toggleClose={() => (checkingIn = null)}
     handleSaved={() => {
@@ -219,6 +220,19 @@
   />
 {/if}
 
+{#if removingResult}
+  <DeleteConfirmation
+    confirmText={$LL.goalKeyResultDeleteConfirm()}
+    confirmBtnText={$LL.delete()}
+    toggleDelete={() => (removingResult = null)}
+    handleDelete={() => {
+      const { goalId, keyResult } = removingResult!;
+      removingResult = null;
+      remove(`${path}/${goalId}/key-results/${keyResult.id}`, () => changed(goalId));
+    }}
+  />
+{/if}
+
 {#if removing}
   <DeleteConfirmation
     confirmText={$LL.goalDeleteConfirm()}
@@ -227,7 +241,7 @@
     handleDelete={() => {
       const id = removing!.id;
       removing = null;
-      send(`${path}/${id}`, () => {
+      remove(`${path}/${id}`, () => {
         details.delete(id);
         load();
       });

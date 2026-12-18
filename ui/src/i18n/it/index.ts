@@ -6580,6 +6580,9 @@ const it: Translation = {
   goalLoadError: 'Impossibile caricare gli obiettivi',
   goalDeleteConfirm: 'Eliminare questo obiettivo con i risultati chiave e gli aggiornamenti?',
   goalsOfPeriod: 'Obiettivi di questo periodo',
+  goalFull: 'Hai raggiunto il numero massimo di obiettivi qui.',
+  goalRollUpUnavailable: 'L’obiettivo non può contribuire a quell’obiettivo.',
+  goalKeyResultDeleteConfirm: 'Eliminare questo risultato chiave?',
 };
 
 export default it;

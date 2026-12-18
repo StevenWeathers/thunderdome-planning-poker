@@ -6528,6 +6528,9 @@ const ru: Translation = {
   goalLoadError: 'Не удалось загрузить цели',
   goalDeleteConfirm: 'Удалить эту цель вместе с ключевыми результатами и отметками?',
   goalsOfPeriod: 'Цели этого периода',
+  goalFull: 'Достигнуто максимальное число целей.',
+  goalRollUpUnavailable: 'Цель нельзя связать с этим objective.',
+  goalKeyResultDeleteConfirm: 'Удалить этот ключевой результат?',
 };
 
 export default ru;

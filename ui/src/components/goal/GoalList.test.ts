@@ -63,8 +63,8 @@ describe('GoalList', () => {
     await expect.element(page.getByRole('button', { name: goal.title })).toHaveAttribute('aria-expanded', 'true');
 
     expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/goals?userId=u1');
-    expect(page.getByRole('button', { name: 'Add goal' }).elements()).toHaveLength(0);
-    expect(page.getByRole('button', { name: 'Edit goal' }).elements()).toHaveLength(0);
+    expect(page.getByRole('button', { name: 'Add goal' }).query()).toBeNull();
+    expect(page.getByRole('button', { name: 'Edit goal' }).query()).toBeNull();
   });
 
   it('shows nothing about someone with no goals to see', async () => {

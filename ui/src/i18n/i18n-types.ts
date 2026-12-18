@@ -25616,6 +25616,18 @@ type RootTranslation = {
 	 * G​o​a​l​s​ ​o​f​ ​t​h​i​s​ ​p​e​r​i​o​d
 	 */
 	goalsOfPeriod: string
+	/**
+	 * Y​o​u​ ​h​a​v​e​ ​a​s​ ​m​a​n​y​ ​g​o​a​l​s​ ​a​s​ ​y​o​u​ ​c​a​n​ ​k​e​e​p​ ​h​e​r​e​.
+	 */
+	goalFull: string
+	/**
+	 * T​h​e​ ​g​o​a​l​ ​c​a​n​’​t​ ​r​o​l​l​ ​u​p​ ​t​o​ ​t​h​a​t​ ​o​b​j​e​c​t​i​v​e​.
+	 */
+	goalRollUpUnavailable: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​k​e​y​ ​r​e​s​u​l​t​?
+	 */
+	goalKeyResultDeleteConfirm: string
 }
 
 export type TranslationFunctions = {
@@ -50345,6 +50357,18 @@ export type TranslationFunctions = {
 	 * Goals of this period
 	 */
 	goalsOfPeriod: () => LocalizedString
+	/**
+	 * You have as many goals as you can keep here.
+	 */
+	goalFull: () => LocalizedString
+	/**
+	 * The goal can’t roll up to that objective.
+	 */
+	goalRollUpUnavailable: () => LocalizedString
+	/**
+	 * Delete this key result?
+	 */
+	goalKeyResultDeleteConfirm: () => LocalizedString
 }
 
 export type Formatters = {}

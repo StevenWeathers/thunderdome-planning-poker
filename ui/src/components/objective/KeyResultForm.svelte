@@ -83,7 +83,8 @@
       <label class={labelClass} for="keyResultTitle">{$LL.keyResultTitle()}</label>
       <TextInput bind:value={title} bind:this={focusInput} id="keyResultTitle" maxlength={200} required />
     </div>
-    <div hidden={manualOnly}>
+    {#if !manualOnly}
+    <div>
       <label class={labelClass} for="keyResultSource">{$LL.keyResultSource()}</label>
       <SelectInput bind:value={source} id="keyResultSource">
         {#each keyResultSources as option (option)}
@@ -94,6 +95,7 @@
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.keyResultComputedHint()}</p>
       {/if}
     </div>
+    {/if}
     {#if manual}
       <div class="grid gap-4 md:grid-cols-4">
         <div>

@@ -103,6 +103,32 @@ func (s *Service) objectiveInput(w http.ResponseWriter, r *http.Request) (thunde
 	return input, true
 }
 
+// checkInInput reads and validates the check-in in the request body
+func (s *Service) checkInInput(w http.ResponseWriter, r *http.Request) (thunderdome.ObjectiveCheckIn, bool) {
+	var checkIn thunderdome.ObjectiveCheckIn
+	var body objectiveCheckInRequestBody
+	if !s.decodeBody(w, r, &body) {
+		return checkIn, false
+	}
+	if err := validate.Struct(body); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return checkIn, false
+	}
+
+	checkIn = thunderdome.ObjectiveCheckIn{Status: body.Status, Note: body.Note}
+	for _, value := range body.KeyResults {
+		checkIn.Values = append(checkIn.Values, thunderdome.ObjectiveCheckInValue{
+			KeyResultID: value.KeyResultID, Value: value.Value,
+		})
+	}
+	if err := checkIn.Normalize(); err != nil {
+		s.objectiveFailure(w, r, "validate objective check-in", err)
+		return checkIn, false
+	}
+
+	return checkIn, true
+}
+
 // keyResultInput reads and validates the key result in the request body
 func (s *Service) keyResultInput(w http.ResponseWriter, r *http.Request) (thunderdome.KeyResultInput, bool) {
 	var input thunderdome.KeyResultInput
@@ -410,23 +436,8 @@ func (s *Service) handleObjectiveCheckIn(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		var body objectiveCheckInRequestBody
-		if !s.decodeBody(w, r, &body) {
-			return
-		}
-		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-			return
-		}
-
-		checkIn := thunderdome.ObjectiveCheckIn{Status: body.Status, Note: body.Note}
-		for _, value := range body.KeyResults {
-			checkIn.Values = append(checkIn.Values, thunderdome.ObjectiveCheckInValue{
-				KeyResultID: value.KeyResultID, Value: value.Value,
-			})
-		}
-		if err := checkIn.Normalize(); err != nil {
-			s.objectiveFailure(w, r, "validate objective check-in", err)
+		checkIn, ok := s.checkInInput(w, r)
+		if !ok {
 			return
 		}
 

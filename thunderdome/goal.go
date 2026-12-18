@@ -64,6 +64,8 @@ type GoalDetail struct {
 type GoalOrganization struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
+	// CanWrite is false for someone who only looks on, who still sees the goals they have
+	CanWrite bool `json:"canWrite"`
 }
 
 // GoalObjective is an objective a goal can roll up to
@@ -71,6 +73,8 @@ type GoalObjective struct {
 	ID        string `json:"id"`
 	Title     string `json:"title"`
 	ScopeName string `json:"scopeName"`
+	// TeamID is set for a team's objective, whose own subscription then counts
+	TeamID string `json:"teamId,omitempty"`
 }
 
 // GoalInput holds the values a goal is created or replaced with

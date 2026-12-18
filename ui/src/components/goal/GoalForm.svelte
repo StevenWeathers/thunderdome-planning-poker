@@ -75,7 +75,12 @@
       .catch(async error => {
         saving = false;
         const code = await apiErrorCode(error);
-        notifications.danger(code === 'GOAL_INVALID' ? $LL.goalInvalid() : $LL.goalSaveError());
+        const problems: Record<string, () => string> = {
+          GOAL_INVALID: $LL.goalInvalid,
+          GOAL_FULL: $LL.goalFull,
+          GOAL_ROLL_UP_UNAVAILABLE: $LL.goalRollUpUnavailable,
+        };
+        notifications.danger((problems[code] ?? $LL.goalSaveError)());
       });
   }
 

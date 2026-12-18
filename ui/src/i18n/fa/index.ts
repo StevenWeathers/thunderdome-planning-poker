@@ -6465,6 +6465,9 @@ const fa: Translation = {
   goalLoadError: 'بارگذاری اهداف ممکن نشد',
   goalDeleteConfirm: 'این هدف با نتایج کلیدی و گزارش‌هایش حذف شود؟',
   goalsOfPeriod: 'اهداف این دوره',
+  goalFull: 'به حداکثر تعداد اهداف در اینجا رسیده‌اید.',
+  goalRollUpUnavailable: 'این هدف نمی‌تواند به آن هدف کلان متصل شود.',
+  goalKeyResultDeleteConfirm: 'این نتیجه کلیدی حذف شود؟',
 };
 
 export default fa;

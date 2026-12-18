@@ -2,6 +2,7 @@ package http
 
 import (
 	"net/http"
+	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -48,8 +49,52 @@ func sessionUser(r *http.Request) string {
 	return id
 }
 
-// mayRollUp says whether OKRs are available to the organization, which rolling a goal up to an objective needs
-func (s *Service) mayRollUp(r *http.Request, orgID string) bool {
+// rollUpObjectives keeps those of the objectives that OKRs are available for: all with the organization's
+// subscription, otherwise those of teams with their own
+func (s *Service) rollUpObjectives(r *http.Request, orgID string, objectives []*thunderdome.GoalObjective,
+) []*thunderdome.GoalObjective {
+	if s.orgHasOKRs(r, orgID) {
+		return objectives
+	}
+	kept := make([]*thunderdome.GoalObjective, 0)
+	subscribed := map[string]bool{}
+	for _, o := range objectives {
+		if o.TeamID == "" {
+			continue
+		}
+		has, known := subscribed[o.TeamID]
+		if !known {
+			found, err := s.TeamDataSvc.TeamIsSubscribed(r.Context(), o.TeamID)
+			has = err == nil && found
+			subscribed[o.TeamID] = has
+		}
+		if has {
+			kept = append(kept, o)
+		}
+	}
+
+	return kept
+}
+
+// mayRollUp says whether a goal may newly roll up to the objective
+func (s *Service) mayRollUp(r *http.Request, orgID string, objectiveID string) bool {
+	if s.orgHasOKRs(r, orgID) {
+		return true
+	}
+	if objectiveID == "" {
+		return false
+	}
+	objectives, err := s.GoalDataSvc.GoalObjectives(r.Context(), sessionUser(r), orgID)
+	if err != nil {
+		return false
+	}
+
+	return slices.ContainsFunc(s.rollUpObjectives(r, orgID, objectives),
+		func(o *thunderdome.GoalObjective) bool { return o.ID == objectiveID })
+}
+
+// orgHasOKRs says whether OKRs are available across the organization
+func (s *Service) orgHasOKRs(r *http.Request, orgID string) bool {
 	if userType, _ := r.Context().Value(contextKeyUserType).(string); !s.Config.SubscriptionsEnabled ||
 		userType == thunderdome.AdminUserType {
 		return true
@@ -96,7 +141,7 @@ func (s *Service) goalInput(w http.ResponseWriter, r *http.Request) (thunderdome
 //	@Router			/goal-organizations [get]
 func (s *Service) handleGetGoalOrganizations() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		found, err := s.ObjectiveDataSvc.GoalOrganizations(r.Context(), sessionUser(r))
+		found, err := s.GoalDataSvc.GoalOrganizations(r.Context(), sessionUser(r))
 		if err != nil {
 			s.workItemFailure(w, r, "list goal organizations", err)
 			return
@@ -135,7 +180,7 @@ func (s *Service) handleGetGoals() http.HandlerFunc {
 			return
 		}
 
-		found, err := s.ObjectiveDataSvc.Goals(r.Context(), sessionUser(r), ids[0], userID)
+		found, err := s.GoalDataSvc.Goals(r.Context(), sessionUser(r), ids[0], userID)
 		if err != nil {
 			s.workItemFailure(w, r, "list goals", err)
 			return
@@ -167,7 +212,7 @@ func (s *Service) handleGetGoal() http.HandlerFunc {
 			return
 		}
 
-		found, err := s.ObjectiveDataSvc.Goal(r.Context(), sessionUser(r), ids[0], ids[1])
+		found, err := s.GoalDataSvc.Goal(r.Context(), sessionUser(r), ids[0], ids[1])
 		if err != nil {
 			s.workItemFailure(w, r, "get goal", err)
 			return
@@ -203,7 +248,8 @@ func (s *Service) handleCreateGoal() http.HandlerFunc {
 			return
 		}
 
-		id, err := s.ObjectiveDataSvc.CreateGoal(r.Context(), sessionUser(r), ids[0], input, s.mayRollUp(r, ids[0]))
+		id, err := s.GoalDataSvc.CreateGoal(r.Context(), sessionUser(r), ids[0], input,
+			s.mayRollUp(r, ids[0], input.ObjectiveID))
 		if err != nil {
 			s.workItemFailure(w, r, "create goal", err)
 			return
@@ -214,7 +260,7 @@ func (s *Service) handleCreateGoal() http.HandlerFunc {
 
 // respondGoal answers a change with the goal as it now is
 func (s *Service) respondGoal(w http.ResponseWriter, r *http.Request, orgID string, goalID string) {
-	found, err := s.ObjectiveDataSvc.Goal(r.Context(), sessionUser(r), orgID, goalID)
+	found, err := s.GoalDataSvc.Goal(r.Context(), sessionUser(r), orgID, goalID)
 	if err != nil {
 		s.workItemFailure(w, r, "get goal", err)
 		return
@@ -250,8 +296,8 @@ func (s *Service) handleUpdateGoal() http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.UpdateGoal(r.Context(), sessionUser(r), ids[0], ids[1], input,
-			s.mayRollUp(r, ids[0])); err != nil {
+		if err := s.GoalDataSvc.UpdateGoal(r.Context(), sessionUser(r), ids[0], ids[1], input,
+			s.mayRollUp(r, ids[0], input.ObjectiveID)); err != nil {
 			s.workItemFailure(w, r, "update goal", err)
 			return
 		}
@@ -281,7 +327,7 @@ func (s *Service) handleDeleteGoal() http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.DeleteGoal(r.Context(), sessionUser(r), ids[0], ids[1]); err != nil {
+		if err := s.GoalDataSvc.DeleteGoal(r.Context(), sessionUser(r), ids[0], ids[1]); err != nil {
 			s.workItemFailure(w, r, "delete goal", err)
 			return
 		}
@@ -312,25 +358,12 @@ func (s *Service) handleGoalCheckIn() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		var body objectiveCheckInRequestBody
-		if !s.decodeBody(w, r, &body) {
-			return
-		}
-		if err := validate.Struct(body); err != nil {
-			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-			return
-		}
-		checkIn := thunderdome.ObjectiveCheckIn{Status: body.Status, Note: body.Note}
-		for _, value := range body.KeyResults {
-			checkIn.Values = append(checkIn.Values,
-				thunderdome.ObjectiveCheckInValue{KeyResultID: value.KeyResultID, Value: value.Value})
-		}
-		if err := checkIn.Normalize(); err != nil {
-			s.workItemFailure(w, r, "validate goal check-in", thunderdome.ErrGoalInvalid)
+		checkIn, ok := s.checkInInput(w, r)
+		if !ok {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.CheckInGoal(r.Context(), sessionUser(r), ids[0], ids[1], checkIn); err != nil {
+		if err := s.GoalDataSvc.CheckInGoal(r.Context(), sessionUser(r), ids[0], ids[1], checkIn); err != nil {
 			s.workItemFailure(w, r, "check in to goal", err)
 			return
 		}
@@ -373,7 +406,7 @@ func (s *Service) handleSaveGoalKeyResult() http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.SaveGoalKeyResult(r.Context(), sessionUser(r), ids[0], ids[1], keyResultID,
+		if err := s.GoalDataSvc.SaveGoalKeyResult(r.Context(), sessionUser(r), ids[0], ids[1], keyResultID,
 			input); err != nil {
 			s.workItemFailure(w, r, "save goal key result", err)
 			return
@@ -405,7 +438,7 @@ func (s *Service) handleDeleteGoalKeyResult() http.HandlerFunc {
 			return
 		}
 
-		if err := s.ObjectiveDataSvc.DeleteGoalKeyResult(r.Context(), sessionUser(r), ids[0], ids[1],
+		if err := s.GoalDataSvc.DeleteGoalKeyResult(r.Context(), sessionUser(r), ids[0], ids[1],
 			ids[2]); err != nil {
 			s.workItemFailure(w, r, "delete goal key result", err)
 			return
@@ -434,18 +467,13 @@ func (s *Service) handleGetGoalObjectives() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if !s.mayRollUp(r, ids[0]) {
-			s.Success(w, r, http.StatusOK, []*thunderdome.GoalObjective{}, nil)
-			return
-		}
-
-		found, err := s.ObjectiveDataSvc.GoalObjectives(r.Context(), sessionUser(r), ids[0])
+		found, err := s.GoalDataSvc.GoalObjectives(r.Context(), sessionUser(r), ids[0])
 		if err != nil {
 			s.workItemFailure(w, r, "list goal objectives", err)
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, found, nil)
+		s.Success(w, r, http.StatusOK, s.rollUpObjectives(r, ids[0], found), nil)
 	}
 }
 
@@ -470,7 +498,7 @@ func (s *Service) handleGetReviewGoals() http.HandlerFunc {
 			return
 		}
 
-		found, err := s.ObjectiveDataSvc.ReviewGoals(r.Context(), sessionUser(r), ids[0])
+		found, err := s.GoalDataSvc.ReviewGoals(r.Context(), sessionUser(r), ids[0])
 		if err != nil {
 			s.workItemFailure(w, r, "list review goals", err)
 			return

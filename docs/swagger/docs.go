@@ -143023,6 +143023,10 @@ const docTemplate = `{
                 "scopeName": {
                     "type": "string"
                 },
+                "teamId": {
+                    "description": "TeamID is set for a team's objective, whose own subscription then counts",
+                    "type": "string"
+                },
                 "title": {
                     "type": "string"
                 }
@@ -143031,6 +143035,10 @@ const docTemplate = `{
         "thunderdome.GoalOrganization": {
             "type": "object",
             "properties": {
+                "canWrite": {
+                    "description": "CanWrite is false for someone who only looks on, who still sees the goals they have",
+                    "type": "boolean"
+                },
                 "id": {
                     "type": "string"
                 },
@@ -150472,16 +150480,16 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
+                "project",
                 "organization",
                 "department",
-                "team",
-                "project"
+                "team"
             ],
             "x-enum-varnames": [
+                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
-                "ScopeFeatureTeam",
-                "ReviewScopeProject"
+                "ScopeFeatureTeam"
             ]
         },
         "thunderdome.ScopeFeatureSettings": {

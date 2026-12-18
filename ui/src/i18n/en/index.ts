@@ -6488,6 +6488,9 @@ const en: BaseTranslation = {
   goalLoadError: 'Could not load goals',
   goalDeleteConfirm: 'Delete this goal with its key results and check-ins?',
   goalsOfPeriod: 'Goals of this period',
+  goalFull: 'You have as many goals as you can keep here.',
+  goalRollUpUnavailable: 'The goal can’t roll up to that objective.',
+  goalKeyResultDeleteConfirm: 'Delete this key result?',
 };
 
 export default en;

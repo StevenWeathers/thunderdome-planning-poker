@@ -30,6 +30,7 @@ export type GoalDetail = Goal & {
   updates: ObjectiveUpdate[];
 };
 
-export type GoalOrganization = { id: string; name: string };
+/** canWrite is false for someone who only looks on */
+export type GoalOrganization = { id: string; name: string; canWrite: boolean };
 
 export type GoalObjective = { id: string; title: string; scopeName: string };

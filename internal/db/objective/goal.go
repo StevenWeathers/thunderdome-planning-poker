@@ -59,11 +59,25 @@ func goalReadable(g string, user string) string {
 					AND mine.team_id IN (` + teamsIn(g+".user_id", g+".organization_id") + `)))))`
 }
 
+// objectiveShown is true of the objective o where objectives are on for it: in the organization, and in the
+// department or team it belongs to
+func objectiveShown(o string, org string) string {
+	off := func(table string, column string, owner string) string {
+		return `NOT EXISTS (SELECT 1 FROM thunderdome.` + table + ` oh WHERE oh.feature = '` +
+			thunderdome.ScopeFeatureObjectives + `' AND oh.` + column + ` = ` + owner + `)`
+	}
+	department := `COALESCE(` + o + `.department_id,
+		(SELECT department_id FROM thunderdome.team WHERE id = ` + o + `.team_id))`
+
+	return `(` + off("organization_hidden_feature", "organization_id", org) + `
+		AND ` + off("department_hidden_feature", "department_id", department) + `
+		AND ` + off("team_hidden_feature", "team_id", o+".team_id") + `)`
+}
+
 // rollUp is true of the objective o that a goal of the user in the organization can roll up to: one of the
 // organization, or of a department or team of theirs in it
 func rollUp(o string, user string, org string) string {
-	return `(NOT EXISTS (SELECT 1 FROM thunderdome.organization_hidden_feature oh
-			WHERE oh.organization_id = ` + org + ` AND oh.feature = '` + thunderdome.ScopeFeatureObjectives + `')
+	return `(` + objectiveShown(o, org) + `
 		AND (` + o + `.organization_id = ` + org + `
 			OR ` + o + `.department_id IN (` + departmentsIn(user, org) + `)
 			OR ` + o + `.team_id IN (` + teamsIn(user, org) + `)))`
@@ -71,12 +85,13 @@ func rollUp(o string, user string, org string) string {
 
 // goalSelect reads goals as the reader $1
 func goalSelect() string {
-	opens := `po.id IS NOT NULL AND ` + readable("po", "$1")
+	opens := `po.id IS NOT NULL AND ` + objectiveShown("po", "g.organization_id") + ` AND ` + readable("po", "$1")
 
 	return `SELECT g.id, g.organization_id, g.user_id, COALESCE(u.name, ''), g.title, g.description,
 		CASE WHEN ` + opens + ` THEN po.id::text ELSE '' END, CASE WHEN ` + opens + ` THEN po.title ELSE '' END,
 		g.period_kind, to_char(g.period_start, 'YYYY-MM-DD'), to_char(g.period_end, 'YYYY-MM-DD'), g.status,
-		g.status_note, g.visibility, g.user_id = $1::uuid
+		g.status_note, g.visibility, g.user_id = $1::uuid AND EXISTS (SELECT 1 FROM thunderdome.organization_user gw
+			WHERE gw.organization_id = g.organization_id AND gw.user_id = g.user_id AND gw.role <> 'VIEWER')
 	FROM thunderdome.goal g
 	JOIN thunderdome.users u ON u.id = g.user_id
 	LEFT JOIN thunderdome.objective po ON po.id = g.objective_id`
@@ -149,8 +164,8 @@ func goalKeyResults(ctx context.Context, q queryer, goalIDs []string) ([]*thunde
 
 // GoalOrganizations lists the organizations the user can keep goals in
 func (s *Service) GoalOrganizations(ctx context.Context, userID string) ([]*thunderdome.GoalOrganization, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, COALESCE(o.name, '') FROM thunderdome.organization o
-		JOIN thunderdome.organization_user m ON m.organization_id = o.id AND m.user_id = $1 AND m.role <> 'VIEWER'
+	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, COALESCE(o.name, ''), m.role <> 'VIEWER' FROM thunderdome.organization o
+		JOIN thunderdome.organization_user m ON m.organization_id = o.id AND m.user_id = $1
 		WHERE `+goalsOn("$1::uuid", "o.id")+` ORDER BY lower(o.name), o.id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list goal organizations error: %w", err)
@@ -160,7 +175,7 @@ func (s *Service) GoalOrganizations(ctx context.Context, userID string) ([]*thun
 	found := make([]*thunderdome.GoalOrganization, 0)
 	for rows.Next() {
 		o := &thunderdome.GoalOrganization{}
-		if err := rows.Scan(&o.ID, &o.Name); err != nil {
+		if err := rows.Scan(&o.ID, &o.Name, &o.CanWrite); err != nil {
 			return nil, fmt.Errorf("scan goal organization error: %w", err)
 		}
 		found = append(found, o)
@@ -262,7 +277,8 @@ func (s *Service) GoalObjectives(ctx context.Context, userID string, orgID strin
 	if err := keepsGoals(ctx, s.DB, userID, orgID); err != nil {
 		return nil, err
 	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, o.title, COALESCE(t.name, d.name, org.name, '')
+	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, o.title, COALESCE(t.name, d.name, org.name, ''),
+			COALESCE(o.team_id::text, '')
 		FROM `+objectiveFrom+` WHERE `+rollUp("o", "$1::uuid", "$2::uuid")+`
 		ORDER BY o.period_start DESC, lower(o.title), o.id`, userID, orgID)
 	if err != nil {
@@ -273,7 +289,7 @@ func (s *Service) GoalObjectives(ctx context.Context, userID string, orgID strin
 	found := make([]*thunderdome.GoalObjective, 0)
 	for rows.Next() {
 		o := &thunderdome.GoalObjective{}
-		if err := rows.Scan(&o.ID, &o.Title, &o.ScopeName); err != nil {
+		if err := rows.Scan(&o.ID, &o.Title, &o.ScopeName, &o.TeamID); err != nil {
 			return nil, fmt.Errorf("scan goal objective error: %w", err)
 		}
 		found = append(found, o)
@@ -384,7 +400,8 @@ func (s *Service) UpdateGoal(ctx context.Context, userID string, orgID string, g
 		if objectiveID == "" && current != "" {
 			var shown bool
 			if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.objective po
-				WHERE po.id = $2 AND `+readable("po", "$1")+`)`, userID, current).Scan(&shown); err != nil {
+				WHERE po.id = $2 AND `+objectiveShown("po", "$3::uuid")+` AND `+readable("po", "$1")+`)`, userID, current,
+				orgID).Scan(&shown); err != nil {
 				return fmt.Errorf("check goal roll up error: %w", err)
 			}
 			if !shown {

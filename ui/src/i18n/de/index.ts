@@ -6619,6 +6619,9 @@ const de: Translation = {
   goalLoadError: 'Ziele konnten nicht geladen werden',
   goalDeleteConfirm: 'Dieses Ziel mit seinen Schlüsselergebnissen und Check-ins löschen?',
   goalsOfPeriod: 'Ziele dieses Zeitraums',
+  goalFull: 'Du hast hier die maximale Anzahl an Zielen erreicht.',
+  goalRollUpUnavailable: 'Das Ziel kann nicht in dieses Objective einfließen.',
+  goalKeyResultDeleteConfirm: 'Dieses Schlüsselergebnis löschen?',
 };
 
 export default de;

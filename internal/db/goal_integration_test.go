@@ -165,3 +165,52 @@ func TestPersonalGoalsBesideAReview(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, found)
 }
+
+func TestPersonalGoalBoundaries(t *testing.T) {
+	f := newCycleFixture(t)
+	ctx := context.Background()
+	goals := &objective.Service{DB: f.s.DB}
+	dan := f.ids["dan"]
+	admin := thunderdome.ItemViewer{UserID: f.ids["boss"]}
+	teamObjective, err := goals.CreateObjective(ctx, thunderdome.ObjectiveScope{TeamID: f.team}, admin,
+		goalInput(t, "Squad", "").ObjectiveInput)
+	require.NoError(t, err)
+	input := goalInput(t, "Mine", "")
+	input.ObjectiveID = teamObjective.ID
+	id, err := goals.CreateGoal(ctx, dan, f.org, input, true)
+	require.NoError(t, err)
+
+	// with the team's objectives off its title isn't shown or offered, and saving keeps the link
+	f.exec(`INSERT INTO thunderdome.team_hidden_feature (team_id, feature) VALUES ($1, 'objectives')`, f.team)
+	detail, err := goals.Goal(ctx, dan, f.org, id)
+	require.NoError(t, err)
+	assert.Empty(t, detail.ObjectiveTitle)
+	offered, err := goals.GoalObjectives(ctx, dan, f.org)
+	require.NoError(t, err)
+	assert.Empty(t, offered)
+	require.NoError(t, goals.UpdateGoal(ctx, dan, f.org, id, goalInput(t, "Mine still", ""), false))
+	f.exec(`DELETE FROM thunderdome.team_hidden_feature WHERE team_id = $1`, f.team)
+	detail, err = goals.Goal(ctx, dan, f.org, id)
+	require.NoError(t, err)
+	assert.Equal(t, "Squad", detail.ObjectiveTitle)
+
+	// a goal is only reached through its own organization
+	var other string
+	require.NoError(t, f.s.DB.QueryRow(`INSERT INTO thunderdome.organization (name) VALUES ('Other') RETURNING id`).Scan(&other))
+	f.exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'MEMBER')`, other, dan)
+	_, err = goals.Goal(ctx, dan, other, id)
+	assert.ErrorIs(t, err, thunderdome.ErrGoalNotFound)
+	assert.ErrorIs(t, goals.UpdateGoal(ctx, dan, other, id, input, true), thunderdome.ErrGoalNotFound)
+
+	// someone who now only looks on still sees their goals, and can't change them
+	f.exec(`UPDATE thunderdome.organization_user SET role = 'VIEWER' WHERE user_id = $1 AND organization_id = $2`, dan, f.org)
+	mine, err := goals.Goals(ctx, dan, f.org, dan)
+	require.NoError(t, err)
+	require.Len(t, mine, 1)
+	assert.False(t, mine[0].CanEdit)
+	organizations, err := goals.GoalOrganizations(ctx, dan)
+	require.NoError(t, err)
+	for _, o := range organizations {
+		assert.Equal(t, o.ID != f.org, o.CanWrite)
+	}
+}
