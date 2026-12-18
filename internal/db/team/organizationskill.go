@@ -33,6 +33,9 @@ func (d *Service) OrganizationSkillCatalog(ctx context.Context, organizationID s
 		LEFT JOIN thunderdome.users u ON u.id = s.suggested_by
 		WHERE s.organization_id = $1
 			AND ($3 OR s.status = 'active' OR (s.status = 'pending' AND s.suggested_by = $2))
+			-- what only hidden profiles brought to the catalog is kept from admins too
+			AND (NOT s.unlisted OR EXISTS (SELECT 1 FROM thunderdome.organization_member_skill m
+				WHERE m.skill_id = s.id AND (m.user_id = $2 OR `+memberSkillShown+`)))
 		ORDER BY lower(s.category), lower(s.name), s.id;`,
 		organizationID, viewerID, c.IsAdmin,
 	)
@@ -100,16 +103,35 @@ func (d *Service) OrganizationSkillCreate(ctx context.Context, organizationID st
 			return thunderdome.ErrOrganizationSkillLimit
 		}
 
-		var taken string
+		var taken, takenID string
+		var unlisted bool
 		err := tx.QueryRowContext(ctx,
-			`SELECT status FROM thunderdome.organization_skill
-			WHERE organization_id = $1 AND lower(name) = lower($2) AND status <> 'pending';`,
+			`SELECT s.id, s.status, s.unlisted AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_member_skill m
+				WHERE m.skill_id = s.id AND `+memberSkillShown+`)
+			FROM thunderdome.organization_skill s
+			WHERE s.organization_id = $1 AND lower(s.name) = lower($2) AND s.status <> 'pending';`,
 			organizationID, skill.Name,
-		).Scan(&taken)
+		).Scan(&takenID, &taken, &unlisted)
 		switch {
 		case errors.Is(err, sql.ErrNoRows):
 		case err != nil:
 			return fmt.Errorf("organization skill name query error: %w", err)
+		case taken == thunderdome.OrganizationSkillActive && unlisted:
+			// it is new to whoever adds it, so it is added for them as any other would be
+			skill.ID = takenID
+			if err := matchSkillCategory(ctx, tx, organizationID, &skill.Category); err != nil {
+				return err
+			}
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.organization_skill
+				SET unlisted = FALSE, name = $2, category = $3, status = $4, suggested_by = $5, updated_at = NOW()
+				WHERE id = $1;`,
+				takenID, skill.Name, skill.Category, skill.Status, userID,
+			); err != nil {
+				return organizationSkillWriteError("organization skill list", err)
+			}
+
+			return nil
 		case taken == thunderdome.OrganizationSkillRetired && !admin:
 			return thunderdome.ErrOrganizationSkillRetired
 		default:
@@ -222,6 +244,21 @@ func (d *Service) OrganizationSkillMerge(ctx context.Context, organizationID str
 			return thunderdome.ErrOrganizationSkillInvalid
 		}
 
+		// someone with both keeps one, with the higher level, mentoring from either, and having it over learning it
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.organization_member_skill AS kept
+				(organization_id, user_id, skill_id, learning, level, mentor)
+			SELECT organization_id, user_id, $3, learning, level, mentor FROM thunderdome.organization_member_skill
+			WHERE organization_id = $1 AND skill_id = $2
+			ON CONFLICT (organization_id, user_id, skill_id) DO UPDATE SET
+				learning = kept.learning AND EXCLUDED.learning,
+				level = GREATEST(kept.level, EXCLUDED.level),
+				mentor = kept.mentor OR EXCLUDED.mentor;`,
+			organizationID, skillID, intoID,
+		); err != nil {
+			return fmt.Errorf("organization skill merge move query error: %w", err)
+		}
+
 		result, err := tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.organization_skill WHERE organization_id = $1 AND id = $2;`,
 			organizationID, skillID,
@@ -277,6 +314,14 @@ func (d *Service) OrganizationSkillStarterAdd(ctx context.Context, organizationI
 				organizationID, skill.Name, category, thunderdome.OrganizationSkillMaxPerOrganization,
 			); err != nil {
 				return fmt.Errorf("organization skill starter query error: %w", err)
+			}
+			// one only a hidden profile had is in the catalog now that an admin adds it
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.organization_skill SET unlisted = FALSE, updated_at = NOW()
+				WHERE organization_id = $1 AND lower(name) = lower($2) AND unlisted;`,
+				organizationID, skill.Name,
+			); err != nil {
+				return fmt.Errorf("organization skill starter list query error: %w", err)
 			}
 		}
 

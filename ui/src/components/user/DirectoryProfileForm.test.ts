@@ -92,6 +92,7 @@ describe('DirectoryProfileForm "ask me about"', () => {
 
     await expect.element(page.getByRole('link', { name: 'Acme' })).toBeVisible();
     expect(document.querySelector('input[name="askMeAbout"]')).toBeNull();
+    expect(document.querySelector('input[name="showSkills"]')).toBeNull();
   });
 
   it('is asked of someone on a team outside any', async () => {

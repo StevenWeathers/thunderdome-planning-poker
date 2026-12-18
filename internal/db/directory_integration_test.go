@@ -57,6 +57,14 @@ func TestDirectoryOnlyShowsWhatPeopleShare(t *testing.T) {
 		Skills: []string{"Go"}, Timezone: "Asia/Tokyo", AskMeAbout: "Secrets",
 	}))
 
+	// within an organization skills come from the profile there
+	for _, id := range []string{sharer, hider} {
+		require.NoError(t, teams.MemberSkillSet(ctx, orgID, id, thunderdome.MemberSkillUpdate{Name: "Go"}))
+	}
+	require.NoError(t, teams.MemberSkillSet(ctx, orgID, sharer, thunderdome.MemberSkillUpdate{Name: "PostgreSQL"}))
+	_, err = d.DB.Exec(`UPDATE thunderdome.organization_member_profile SET show_skills = FALSE WHERE user_id = $1`, hider)
+	require.NoError(t, err)
+
 	got, err := teams.DirectoryProfileGet(ctx, sharer)
 	require.NoError(t, err)
 	assert.Equal(t, profile, got)

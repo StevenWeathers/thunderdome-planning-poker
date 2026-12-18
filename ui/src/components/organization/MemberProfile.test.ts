@@ -28,6 +28,9 @@ const base = {
   isSelf: false,
   isAdmin: false,
   accountAskMeAbout: '',
+  showSkills: true,
+  skillEntries: [],
+  accountSkills: [],
 };
 
 function setup(profile: Record<string, unknown> = {}) {

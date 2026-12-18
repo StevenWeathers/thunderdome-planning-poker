@@ -1877,6 +1877,21 @@ Only organization admins can:
 - **Approve** a suggested skill, merge it, or **Reject** it, which removes it and notifies whoever suggested it
 - **Add starter catalog**, a set of common skills. It is never added automatically and skips names already there
 
+#### Skills on Profiles
+
+Members list the skills they have and those they want to learn on their organization profile, picked from the Skill
+Catalog or added to it, following its open catalog setting. A skill they have can carry a level (Beginner,
+Intermediate, Advanced or Expert, always self reported) and "happy to mentor". A profile holds up to 50 skills.
+
+Skills are visible to the organization by default. Members can hide the whole section, which hides it from admins and
+team leads too, and keeps skills nobody else shows out of the catalog. The directory searches and filters only skills
+people show and hold, not ones they want to learn. Admins can remove a skill from a profile, and the person is told;
+they can't add or edit anyone's skills. Skills are removed when someone leaves the organization or deletes their
+account, and are included in the profile download.
+
+On upgrade, account skills are copied into each organization the person belongs to, shown or hidden as they were. The
+account skills field remains only for people on a team outside any organization.
+
 #### Contact Details
 
 ![Contact details](img/directory-contacts.png)

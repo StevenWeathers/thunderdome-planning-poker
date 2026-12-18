@@ -23505,7 +23505,7 @@ type RootTranslation = {
 	 */
 	memberProfileShowBio: string
 	/**
-	 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​n​ ​“​a​s​k​ ​m​e​ ​a​b​o​u​t​”​ ​l​i​n​e​.
+	 * Y​o​u​r​ ​a​c​c​o​u​n​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​d​e​t​a​i​l​s​ ​y​o​u​ ​c​a​n​ ​u​s​e​ ​h​e​r​e​.
 	 */
 	memberProfileCopyHelp: string
 	/**
@@ -23677,6 +23677,59 @@ type RootTranslation = {
 	 * @param {string} skill
 	 */
 	notificationOrgSkillRejected: RequiredParams<'name' | 'skill'>
+	/**
+	 * I​ ​h​a​v​e​ ​t​h​i​s
+	 */
+	memberSkillHave: string
+	/**
+	 * W​a​n​t​ ​t​o​ ​l​e​a​r​n
+	 */
+	memberSkillWantsToLearn: string
+	/**
+	 * T​y​p​e
+	 */
+	memberSkillType: string
+	/**
+	 * L​e​v​e​l
+	 */
+	memberSkillLevel: string
+	/**
+	 * N​o​t​ ​g​i​v​e​n
+	 */
+	memberSkillLevelNone: string
+	/**
+	 * B​e​g​i​n​n​e​r
+	 */
+	skillLevelBeginner: string
+	/**
+	 * I​n​t​e​r​m​e​d​i​a​t​e
+	 */
+	skillLevelIntermediate: string
+	/**
+	 * A​d​v​a​n​c​e​d
+	 */
+	skillLevelAdvanced: string
+	/**
+	 * E​x​p​e​r​t
+	 */
+	skillLevelExpert: string
+	/**
+	 * H​a​p​p​y​ ​t​o​ ​m​e​n​t​o​r
+	 */
+	memberSkillMentor: string
+	/**
+	 * L​e​v​e​l​s​ ​a​r​e​ ​s​e​l​f​-​r​e​p​o​r​t​e​d​.
+	 */
+	memberSkillSelfReported: string
+	/**
+	 * R​e​m​o​v​e​ ​“​{​s​k​i​l​l​}​”​ ​f​r​o​m​ ​t​h​i​s​ ​p​r​o​f​i​l​e​?​ ​T​h​e​ ​p​e​r​s​o​n​ ​i​s​ ​t​o​l​d​.
+	 * @param {string} skill
+	 */
+	memberSkillRemoveConfirm: RequiredParams<'skill'>
+	/**
+	 * Y​o​u​r​ ​p​r​o​f​i​l​e​ ​c​a​n​’​t​ ​t​a​k​e​ ​m​o​r​e​ ​s​k​i​l​l​s​.
+	 */
+	memberSkillLimit: string
 	/**
 	 * P​r​o​f​i​l​e​s​ ​a​n​d​ ​s​k​i​l​l​s
 	 */
@@ -46750,7 +46803,7 @@ export type TranslationFunctions = {
 	 */
 	memberProfileShowBio: () => LocalizedString
 	/**
-	 * Your account already has an “ask me about” line.
+	 * Your account already has details you can use here.
 	 */
 	memberProfileCopyHelp: () => LocalizedString
 	/**
@@ -46917,6 +46970,58 @@ export type TranslationFunctions = {
 	 * {name} rejected the skill you suggested, “{skill}”
 	 */
 	notificationOrgSkillRejected: (arg: { name: string, skill: string }) => LocalizedString
+	/**
+	 * I have this
+	 */
+	memberSkillHave: () => LocalizedString
+	/**
+	 * Want to learn
+	 */
+	memberSkillWantsToLearn: () => LocalizedString
+	/**
+	 * Type
+	 */
+	memberSkillType: () => LocalizedString
+	/**
+	 * Level
+	 */
+	memberSkillLevel: () => LocalizedString
+	/**
+	 * Not given
+	 */
+	memberSkillLevelNone: () => LocalizedString
+	/**
+	 * Beginner
+	 */
+	skillLevelBeginner: () => LocalizedString
+	/**
+	 * Intermediate
+	 */
+	skillLevelIntermediate: () => LocalizedString
+	/**
+	 * Advanced
+	 */
+	skillLevelAdvanced: () => LocalizedString
+	/**
+	 * Expert
+	 */
+	skillLevelExpert: () => LocalizedString
+	/**
+	 * Happy to mentor
+	 */
+	memberSkillMentor: () => LocalizedString
+	/**
+	 * Levels are self-reported.
+	 */
+	memberSkillSelfReported: () => LocalizedString
+	/**
+	 * Remove “{skill}” from this profile? The person is told.
+	 */
+	memberSkillRemoveConfirm: (arg: { skill: string }) => LocalizedString
+	/**
+	 * Your profile can’t take more skills.
+	 */
+	memberSkillLimit: () => LocalizedString
 	/**
 	 * Profiles and skills
 	 */
