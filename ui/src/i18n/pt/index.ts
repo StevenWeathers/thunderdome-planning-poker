@@ -6655,6 +6655,7 @@ const pt: Translation = {
   reviewExport: 'Exportar minhas avaliações',
   reviewExportError: 'Não foi possível exportar suas avaliações',
   reviewExportCycle: 'Ciclo',
+  reviewExportScope: 'Organização ou projeto',
   reviewExportFrom: 'De',
   reviewExportTo: 'Até',
   reviewExportType: 'Tipo de avaliação',

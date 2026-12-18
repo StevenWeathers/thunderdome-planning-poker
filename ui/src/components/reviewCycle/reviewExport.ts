@@ -4,12 +4,29 @@ import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { ReviewAnswer, ReviewExport } from '../../types/reviewCycle';
 import type { ReviewQuestion } from '../../types/reviewTemplate';
 
-/** formatted text as plain, a line for each block */
-export function plainText(html: string): string {
+/** formatted text as plain, a line for each block and each link's address after it */
+export function textLines(html: string): string {
   const broken = html.replace(/<\/(p|li|h[1-6]|pre|blockquote|tr)>|<br\s*\/?>/g, '$&\n');
-
   // a parsed document runs and loads nothing
-  return (new DOMParser().parseFromString(broken, 'text/html').body.textContent ?? '').replace(/\n{2,}/g, '\n').trim();
+  const { body } = new DOMParser().parseFromString(broken, 'text/html');
+  body.querySelectorAll('a[href]').forEach(link => {
+    const href = link.getAttribute('href')!;
+    if (link.textContent !== href) link.append(` (${href})`);
+  });
+
+  return (body.textContent ?? '').replace(/\n{2,}/g, '\n').trim();
+}
+
+/** a rating in words: the competency's level, or the point of the scale */
+export function ratingLabel(
+  LL: TranslationFunctions,
+  question: ReviewQuestion,
+  rating: number,
+  scale: string[],
+): string {
+  return question.answerType === 'competency'
+    ? `${LL.competencyLevel()} ${rating}: ${question.choices[rating - 1]}`
+    : (scale[rating - 1] ?? '');
 }
 
 /** one's own reviews as rows of a CSV, the first being the headings */
@@ -17,7 +34,7 @@ export function reviewExportRows(LL: TranslationFunctions, exported: ReviewExpor
   const rows: string[][] = [
     [
       LL.reviewExportCycle(),
-      LL.organization(),
+      LL.reviewExportScope(),
       LL.reviewExportFrom(),
       LL.reviewExportTo(),
       LL.reviewExportType(),
@@ -30,21 +47,15 @@ export function reviewExportRows(LL: TranslationFunctions, exported: ReviewExpor
 
   for (const review of exported) {
     const cycle = [review.cycleName, review.organizationName, review.periodStart, review.periodEnd];
-    const rating = (question: ReviewQuestion, answer: ReviewAnswer) => {
-      if (!answer.rating) return '';
-
-      return question.answerType === 'competency'
-        ? `${LL.competencyLevel()} ${answer.rating}: ${question.choices[answer.rating - 1]}`
-        : (review.ratingScale[answer.rating - 1] ?? '');
-    };
+    const asked = (question: ReviewQuestion) => [question.heading, question.statement].filter(Boolean).join('\n');
     const add = (type: string, reviewer: string, question: ReviewQuestion, answer: ReviewAnswer) =>
       rows.push([
         ...cycle,
         type,
         reviewer,
-        question.heading,
-        rating(question, answer),
-        [answer.choices?.join(', '), answer.text && plainText(answer.text)].filter(Boolean).join('\n'),
+        asked(question),
+        answer.rating ? ratingLabel(LL, question, answer.rating, review.ratingScale) : '',
+        [answer.choices?.join(', '), answer.text && textLines(answer.text)].filter(Boolean).join('\n'),
       ]);
 
     for (const question of review.questions) {
@@ -58,17 +69,17 @@ export function reviewExportRows(LL: TranslationFunctions, exported: ReviewExpor
         const type = reviewTypeName(LL, group.type);
         if (group.withheld) {
           const withheld = LL.reviewResultsWithheld({ type, minimum: review.minimum });
-          rows.push([...cycle, type, '', question.heading, '', withheld]);
+          rows.push([...cycle, type, '', asked(question), '', withheld]);
           continue;
         }
         for (const answer of group.answers[question.id] ?? []) {
-          add(type, '', question, answer);
+          add(LL.reviewResultsCombined({ type, count: group.count }), '', question, answer);
         }
       }
     }
-    if (review.response) {
-      const heading = LL.reviewResultsResponse({ name: review.subject.name });
-      rows.push([...cycle, '', review.subject.name, heading, '', plainText(review.response)]);
+    if (review.acknowledgedDate) {
+      const heading = LL.reviewResultsAcknowledgedOn({ date: review.acknowledgedDate.slice(0, 10) });
+      rows.push([...cycle, '', review.subject.name, heading, '', textLines(review.response)]);
     }
   }
 

@@ -3,7 +3,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 
 import MyReviewResults from './MyReviewResults.svelte';
-import { plainText, reviewExportRows } from './reviewExport';
+import { reviewExportRows, textLines } from './reviewExport';
 import { i18nObject } from '../../i18n/i18n-util';
 
 const person = (id: string, name: string, own = false) => ({
@@ -66,6 +66,7 @@ describe('MyReviewResults', () => {
       ['Deleted user', 'Delivery', 'High', 'a\nb'],
       ['', 'Delivery', 'Low', ''],
     ]);
-    expect(plainText('<img src="x" onerror="alert(1)">ok')).toBe('ok');
+    expect(textLines('<img src="x" onerror="alert(1)">ok')).toBe('ok');
+    expect(textLines('<a href="https://example.com">doc</a>')).toBe('doc (https://example.com)');
   });
 });

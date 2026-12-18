@@ -31,14 +31,12 @@
       (a, b) => Number(b.own) - Number(a.own) || a.name.localeCompare(b.name),
     ),
   );
+  // a history reads by the time covered, newest first
   const shown = $derived(
-    personId
-      ? cycles
-          .map(c => ({ ...c, people: c.people.filter(p => p.id === personId) }))
-          .filter(c => c.people.length)
-          // a history reads by the time it covers, newest first
-          .sort((a, b) => b.periodEnd.localeCompare(a.periodEnd))
-      : cycles,
+    cycles
+      .map(c => (personId ? { ...c, people: c.people.filter(p => p.id === personId) } : c))
+      .filter(c => c.people.length)
+      .sort((a, b) => b.periodEnd.localeCompare(a.periodEnd)),
   );
   const canExport = $derived(cycles.some(c => c.people.some(p => p.own && p.shared)));
 

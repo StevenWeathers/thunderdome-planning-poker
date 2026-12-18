@@ -6593,6 +6593,7 @@ const en: BaseTranslation = {
   reviewExport: 'Export my reviews',
   reviewExportError: 'Could not export your reviews',
   reviewExportCycle: 'Cycle',
+  reviewExportScope: 'Organization or project',
   reviewExportFrom: 'From',
   reviewExportTo: 'To',
   reviewExportType: 'Review type',

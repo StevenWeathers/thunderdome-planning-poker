@@ -6726,6 +6726,7 @@ const de: Translation = {
   reviewExport: 'Meine Beurteilungen exportieren',
   reviewExportError: 'Deine Beurteilungen konnten nicht exportiert werden',
   reviewExportCycle: 'Zyklus',
+  reviewExportScope: 'Organisation oder Projekt',
   reviewExportFrom: 'Von',
   reviewExportTo: 'Bis',
   reviewExportType: 'Art der Beurteilung',

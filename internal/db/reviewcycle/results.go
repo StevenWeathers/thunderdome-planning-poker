@@ -257,6 +257,10 @@ func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID st
 		return nil, fmt.Errorf("get review results begin error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+	// as for the listings, compiling the access rules costs far more than running them, and an export reads many
+	if _, err := tx.ExecContext(ctx, `SET LOCAL jit = off`); err != nil {
+		return nil, fmt.Errorf("get review results settings error: %w", err)
+	}
 
 	err = tx.QueryRowContext(ctx, `SELECT c.name, c.content, su.id, su.name, su.id = $1, c.released_date IS NOT NULL,
 			sh.subject_id IS NOT NULL, sh.acknowledged_date, COALESCE(sh.response, ''),

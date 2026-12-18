@@ -409,6 +409,20 @@ func TestReviewHistoryAndExport(t *testing.T) {
 		assert.Equal(t, f.ids["ann"], found.Subject.ID)
 	}
 
+	// a reviewer since deleted is kept without a name
+	users := &user.Service{DB: f.s.DB, Logger: f.s.Logger}
+	require.NoError(t, users.DeleteUser(ctx, f.ids["ann"]))
+	for _, review := range export("dan")[0].Reviews {
+		if review.Type == thunderdome.ReviewTypeReporting {
+			assert.Empty(t, review.Reviewer.Name)
+		}
+	}
+
+	f.exec(`INSERT INTO thunderdome.organization_hidden_feature (organization_id, feature) VALUES ($1, 'reviews')`,
+		f.org)
+	assert.Empty(t, export("dan"), "nothing while reviews are off")
+	f.exec(`DELETE FROM thunderdome.organization_hidden_feature`)
+
 	f.exec(`DELETE FROM thunderdome.organization_user WHERE user_id = $1`, f.ids["dan"])
 	assert.Empty(t, export("dan"), "leaving ends it")
 }

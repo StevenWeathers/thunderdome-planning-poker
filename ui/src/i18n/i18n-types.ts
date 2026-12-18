@@ -26033,6 +26033,10 @@ type RootTranslation = {
 	 */
 	reviewExportCycle: string
 	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​o​r​ ​p​r​o​j​e​c​t
+	 */
+	reviewExportScope: string
+	/**
 	 * F​r​o​m
 	 */
 	reviewExportFrom: string
@@ -51205,6 +51209,10 @@ export type TranslationFunctions = {
 	 * Cycle
 	 */
 	reviewExportCycle: () => LocalizedString
+	/**
+	 * Organization or project
+	 */
+	reviewExportScope: () => LocalizedString
 	/**
 	 * From
 	 */

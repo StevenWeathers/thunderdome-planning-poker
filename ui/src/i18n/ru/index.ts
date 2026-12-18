@@ -6632,6 +6632,7 @@ const ru: Translation = {
   reviewExport: 'Экспортировать мои отзывы',
   reviewExportError: 'Не удалось экспортировать ваши отзывы',
   reviewExportCycle: 'Цикл',
+  reviewExportScope: 'Организация или проект',
   reviewExportFrom: 'С',
   reviewExportTo: 'По',
   reviewExportType: 'Тип отзыва',

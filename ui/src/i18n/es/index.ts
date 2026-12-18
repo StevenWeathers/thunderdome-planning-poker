@@ -6680,6 +6680,7 @@ const es: Translation = {
   reviewExport: 'Exportar mis evaluaciones',
   reviewExportError: 'No se pudieron exportar tus evaluaciones',
   reviewExportCycle: 'Ciclo',
+  reviewExportScope: 'Organización o proyecto',
   reviewExportFrom: 'Desde',
   reviewExportTo: 'Hasta',
   reviewExportType: 'Tipo de evaluación',

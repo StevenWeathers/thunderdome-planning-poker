@@ -6569,6 +6569,7 @@ const fa: Translation = {
   reviewExport: 'برون‌بری ارزیابی‌های من',
   reviewExportError: 'برون‌بری ارزیابی‌های شما ممکن نشد',
   reviewExportCycle: 'دوره',
+  reviewExportScope: 'سازمان یا پروژه',
   reviewExportFrom: 'از',
   reviewExportTo: 'تا',
   reviewExportType: 'نوع ارزیابی',

@@ -8,6 +8,7 @@
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import RichText from '../workitem/RichText.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
+  import { ratingLabel } from './reviewExport';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -78,9 +79,7 @@
   <div class="text-gray-800 dark:text-gray-200">
     {#if answer.rating}
       <p>
-        {question.answerType === 'competency'
-          ? `${$LL.competencyLevel()} ${answer.rating}: ${question.choices[answer.rating - 1]}`
-          : results!.ratingScale[answer.rating - 1]}
+        {ratingLabel($LL, question, answer.rating, results!.ratingScale)}
       </p>
     {/if}
     {#if answer.choices?.length}<p>{answer.choices.join(', ')}</p>{/if}
