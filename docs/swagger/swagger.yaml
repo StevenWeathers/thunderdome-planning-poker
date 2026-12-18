@@ -2723,6 +2723,45 @@ definitions:
         description: Ranked is how many items of the backlog were put in order
         type: integer
     type: object
+  http.shoutoutCreateRequestBody:
+    properties:
+      audienceId:
+        type: string
+      audienceType:
+        enum:
+        - team
+        - department
+        - organization
+        type: string
+      message:
+        description: Message is plain text of up to 500 characters
+        type: string
+      recipientIds:
+        items:
+          type: string
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - audienceId
+    - audienceType
+    - message
+    - recipientIds
+    type: object
+  http.shoutoutHiddenRequestBody:
+    properties:
+      hidden:
+        type: boolean
+    required:
+    - hidden
+    type: object
+  http.shoutoutReactionRequestBody:
+    properties:
+      reaction:
+        type: string
+    required:
+    - reaction
+    type: object
   http.sprintCompleteRequestBody:
     properties:
       statusId:
@@ -10173,6 +10212,82 @@ definitions:
           it
         type: string
       title:
+        type: string
+    type: object
+  thunderdome.Shoutout:
+    properties:
+      audience:
+        $ref: '#/definitions/thunderdome.ShoutoutAudience'
+      author:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ShoutoutUser'
+        description: Author is nil once their account is gone
+      canDelete:
+        description: CanDelete is true for the author and admins of who it is shared
+          with
+        type: boolean
+      canReact:
+        description: CanReact is false for a viewer, and for kudos
+        type: boolean
+      createdDate:
+        type: string
+      hidden:
+        description: Hidden is true when the viewer has hidden their part in it from
+          others
+        type: boolean
+      id:
+        type: string
+      isRecipient:
+        description: IsRecipient is true when the viewer is praised, and so may hide
+          it
+        type: boolean
+      kind:
+        type: string
+      message:
+        description: Message is plain text for a shoutout, and sanitized HTML for
+          a kudo
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.ShoutoutReaction'
+        type: array
+      recipients:
+        items:
+          $ref: '#/definitions/thunderdome.ShoutoutUser'
+        type: array
+    type: object
+  thunderdome.ShoutoutAudience:
+    properties:
+      canPost:
+        description: CanPost is false for a viewer, set in the list of audiences
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+      type:
+        type: string
+    type: object
+  thunderdome.ShoutoutReaction:
+    properties:
+      id:
+        type: string
+      reaction:
+        type: string
+      userId:
+        type: string
+    type: object
+  thunderdome.ShoutoutUser:
+    properties:
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
         type: string
     type: object
   thunderdome.Sprint:
@@ -75573,6 +75688,333 @@ paths:
       summary: Get Shared Wiki Page Image
       tags:
       - wiki
+  /shoutouts:
+    get:
+      description: |-
+        lists the shoutouts shared with the teams, departments and organizations of the signed in user, and
+        their teams' check-in kudos, newest first. Name one of them to list only its own, which its admins
+        may too, though never kudos of a team they are not on. A kudo's message is sanitized HTML, a
+        shoutout's is plain text.
+      parameters:
+      - description: team, department or organization
+        in: query
+        name: audienceType
+        type: string
+      - description: the ID of it
+        in: query
+        name: audienceId
+        type: string
+      - description: Max number of results to return, up to 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Shoutout'
+                  type: array
+                meta:
+                  $ref: '#/definitions/http.pagination'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Shoutouts
+      tags:
+      - shoutout
+    post:
+      consumes:
+      - application/json
+      description: praises one or more others of a team, department or organization
+        the signed in user belongs to
+      parameters:
+      - description: the shoutout
+        in: body
+        name: shoutout
+        required: true
+        schema:
+          $ref: '#/definitions/http.shoutoutCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Shoutout
+      tags:
+      - shoutout
+  /shoutouts/{shoutoutId}:
+    delete:
+      description: deletes a shoutout, for its author or an admin of who it is shared
+        with
+      parameters:
+      - description: the shoutout ID
+        in: path
+        name: shoutoutId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Shoutout
+      tags:
+      - shoutout
+  /shoutouts/{shoutoutId}/hidden:
+    put:
+      consumes:
+      - application/json
+      description: |-
+        hides or shows again the signed in user's name on a shoutout praising them. Once everyone praised
+        has hidden it, only they and its author see it.
+      parameters:
+      - description: the shoutout ID
+        in: path
+        name: shoutoutId
+        required: true
+        type: string
+      - description: whether it is hidden
+        in: body
+        name: hidden
+        required: true
+        schema:
+          $ref: '#/definitions/http.shoutoutHiddenRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Hide Shoutout
+      tags:
+      - shoutout
+  /shoutouts/{shoutoutId}/reactions:
+    post:
+      consumes:
+      - application/json
+      description: adds the signed in user's emoji reaction to a shoutout they can
+        see
+      parameters:
+      - description: the shoutout ID
+        in: path
+        name: shoutoutId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/http.shoutoutReactionRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Shoutout Reaction
+      tags:
+      - shoutout
+  /shoutouts/{shoutoutId}/reactions/{reactionId}:
+    delete:
+      description: removes the signed in user's own reaction from a shoutout
+      parameters:
+      - description: the shoutout ID
+        in: path
+        name: shoutoutId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Shoutout Reaction
+      tags:
+      - shoutout
+  /shoutouts/audiences:
+    get:
+      description: lists the organizations, departments and teams the signed in user
+        belongs to that have shoutouts on
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ShoutoutAudience'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Shoutout Audiences
+      tags:
+      - shoutout
+  /shoutouts/audiences/{audienceType}/{audienceId}/people:
+    get:
+      description: lists who can be praised in a team, department or organization
+        the signed in user belongs to
+      parameters:
+      - description: team, department or organization
+        in: path
+        name: audienceType
+        required: true
+        type: string
+      - description: the ID of it
+        in: path
+        name: audienceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ShoutoutUser'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Shoutout People
+      tags:
+      - shoutout
   /storyboard-templates:
     get:
       description: get the storyboard templates everyone can start a storyboard from
@@ -79308,7 +79750,7 @@ paths:
         lists the features the team has hidden itself, and those it inherits hidden from its department and
         organization. Hiding only removes a feature from navigation, dashboard cards, create buttons and
         landing sections of the app. Its data is kept and its endpoints keep working, so the API does not
-        refuse a hidden feature. The same is done for an organization at `/organizations/{orgId}/features`, a
+        refuse a hidden feature, shoutouts aside, which it no longer serves or takes. The same is done for an organization at `/organizations/{orgId}/features`, a
         department at `/organizations/{orgId}/departments/{departmentId}/features`, and a team within an
         organization or department at their paths. Everything is visible until it is hidden. Users of the
         team, department or organization only.
@@ -79348,9 +79790,10 @@ paths:
       - application/json
       description: |-
         sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
-        workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki and
-        projects. What its department or organization hides stays hidden, whatever is set here. This only
-        hides them from the app, their data is kept and their endpoints keep working. The same is done for an
+        workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,
+        projects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only
+        hides them from the app, their data is kept and their endpoints keep working, shoutouts aside,
+        which are no longer served or taken there. The same is done for an
         organization and a department at their `/features` paths. Admins only.
       parameters:
       - description: the team ID

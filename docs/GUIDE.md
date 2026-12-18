@@ -52,6 +52,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Create Team](#create-team)
   - [People Directory](#people-directory)
   - [Add User](#add-user)
+  - [Shoutouts](#shoutouts)
   - [Checkins](#checkins)
     - [Check In](#check-in)
     - [Team digest](#team-digest)
@@ -1478,6 +1479,32 @@ taking part, such as stakeholders. A viewer sees what a member sees and can't cr
   that you don't view, such as another team's, stay open to you as before, and so do the ones you join signed out as a
   guest.
 
+#### Shoutouts
+
+Public praise for the people you work with, for every team, department and organization, teams outside an organization
+included. It is free.
+
+![Shoutouts](img/shoutouts.png)
+
+- **Shoutouts** in the menu under your picture shows everything from your own teams, departments and organizations, newest
+  first. Each team and organization also has a **Shoutouts** page in its side navigation, and a department links to
+  one from its page.
+- To give one, choose who to **Share with**, add one or more people from it, and say what they did, in up to 500
+  characters of plain text. You can praise anyone there but yourself. Everyone in that team, department or
+  organization sees it, and nobody else.
+- React with an emoji.
+- Daily [check-in](#checkins) kudos show in the feed too, marked **Check-in kudos**. They stay visible only to their
+  own team, and are changed on the check-in page.
+- The author and admins can delete a shoutout. Admins who aren't members find what to moderate on the team's,
+  department's or organization's Shoutouts page.
+- If you are praised, **Hide my name** removes your name from it for others, and **Show my name** puts it back. Once
+  everyone praised has hidden theirs, only they and the author still see it,
+  and admins on the team's, department's or organization's page so they can still delete it.
+- [Viewers](#viewer-role) can read shoutouts and hide their own name, but not give, react or delete.
+- To turn shoutouts off, uncheck them under [Visible Features](#hide-features-you-dont-use). Unlike other features,
+  nothing of them is then shown or accepted, the API included, for that level and everything under it. What was given
+  is kept and comes back when they are turned on again.
+
 #### Checkins
 
 Asynchronous daily standup tool to aid in speeding up standup or making standups completely async depending on team
@@ -1735,8 +1762,8 @@ organization is deleted from the organization's **Teams** page, or from its depa
 A team that only runs retros doesn't need to see Roadmaps, Services, Health Checks and the rest. Admins of an
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
 a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
-Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki** and
-**Projects**.
+Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
+**Projects** and **Shoutouts**.
 
 - Everything shows until it is unchecked, so existing instances see no change.
 - A department inherits what its organization hides, and a team what its department and organization hide. Each level
@@ -1745,7 +1772,8 @@ Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Init
   its page, if opened by its address, says the feature is hidden. The data is kept and comes back when the feature is
   shown again.
 - The API does not refuse a hidden feature. Its endpoints keep working, so API keys, integrations and the MCP server
-  are not cut off by a choice about what people see.
+  are not cut off by a choice about what people see. [Shoutouts](#shoutouts) are the exception, and are turned off
+  altogether.
 - A feature the instance has turned off, such as with `FEATURE_POKER=false`, stays off whatever is set here, and has no
   checkbox.
 
@@ -1753,7 +1781,7 @@ API clients use `GET` and `PUT` on `.../features` of an organization (`/api/orga
 department and team. `GET` returns `hidden`, what the level hides itself, and `inherited`, what it gets from above, and
 is for anyone in it. `PUT` takes `{"hidden": ["wiki", "objectives"]}`, with the names `poker`, `retro`, `storyboard`,
 `checkin`, `healthCheck`, `workingAgreement`, `directory`, `availability`, `roadmaps`, `services`, `initiatives`,
-`objectives`, `wiki` and `projects`, and is for admins.
+`objectives`, `wiki`, `projects` and `shoutouts`, and is for admins.
 
 ### People Directory
 

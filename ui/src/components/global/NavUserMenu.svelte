@@ -5,7 +5,7 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { Lock, LogOut, User, Vote } from '@lucide/svelte';
+  import { Lock, LogOut, PartyPopper, User, Vote } from '@lucide/svelte';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -28,6 +28,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.profile, true);
+    };
+  }
+
+  function goToShoutouts(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.shoutouts, true);
     };
   }
 
@@ -106,6 +113,16 @@
       label={$LL.profile()}
       active={currentPage === 'profile'}
     />
+
+    {#if $user.rank !== 'GUEST' && $user.rank !== 'PRIVATE'}
+      <SubMenuItem
+        onClickHandler={goToShoutouts(toggleSubmenu)}
+        testId="shoutouts-link"
+        icon={PartyPopper}
+        label={$LL.shoutouts()}
+        active={currentPage === 'shoutouts'}
+      />
+    {/if}
 
     {#if $user.rank === 'GUEST' && !AppConfig.OIDCAuthEnabled}
       <SubMenuItem

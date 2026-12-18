@@ -13,6 +13,17 @@ export type EmojiPickerItem = EmojiPickerOption & {
   selected?: boolean;
 };
 
+/** reactions to praise, without the critical ones */
+export const SHOUTOUT_REACTION_OPTIONS: EmojiPickerOption[] = [
+  { key: 'clap', value: '👏', label: 'clap' },
+  { key: 'hooray', value: '🎉', label: 'hooray' },
+  { key: 'heart', value: '❤️', label: 'heart' },
+  { key: 'thumbsup', value: '👍', label: 'thumbs up' },
+  { key: 'rocket', value: '🚀', label: 'rocket' },
+  { key: 'fire', value: '🔥', label: 'fire' },
+  { key: 'laugh', value: '😄', label: 'laugh' },
+];
+
 export const DEVELOPER_REACTION_OPTIONS: EmojiPickerOption[] = [
   { key: 'rocket', value: '🚀', label: 'rocket' },
   { key: 'fire', value: '🔥', label: 'fire' },
