@@ -3,6 +3,7 @@ package team
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -66,15 +67,16 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 	p := &thunderdome.MemberProfile{
 		IsSelf: userID == viewerID,
 		Roles:  make([]string, 0), Leads: make([]thunderdome.OrganizationTreeLead, 0),
-		Reports: make([]thunderdome.MemberProfileReport, 0),
+		Reports: make([]thunderdome.MemberProfileReport, 0), AccountSkills: make([]string, 0),
 	}
 	var bio, askMeAbout, accountAskMeAbout string
-	var showBio, showAskMeAbout, viewerMember bool
+	var showBio, showAskMeAbout, showSkills, viewerMember bool
+	var accountSkills []byte
 	var updatedAt sql.NullTime
 	err := d.DB.QueryRowContext(ctx,
 		`SELECT COALESCE(p.bio, ''), COALESCE(p.ask_me_about, ''), COALESCE(to_char(p.start_date, 'YYYY-MM-DD'), ''),
 			COALESCE(p.show_bio, TRUE), COALESCE(p.show_ask_me_about, TRUE), p.updated_at,
-			COALESCE(a.ask_me_about, ''),
+			COALESCE(a.ask_me_about, ''), COALESCE(p.show_skills, TRUE), COALESCE(to_jsonb(a.skills), '[]'::jsonb),
 			EXISTS (SELECT 1 FROM thunderdome.organization_user v JOIN thunderdome.users vu ON vu.id = v.user_id
 				WHERE v.organization_id = ou.organization_id AND v.user_id = $3 AND vu.type <> 'GUEST'),
 			EXISTS (SELECT 1 FROM thunderdome.organization_user v
@@ -86,7 +88,7 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		WHERE ou.organization_id = $1 AND ou.user_id = $2;`,
 		organizationID, userID, viewerID,
 	).Scan(&bio, &askMeAbout, &p.StartDate, &showBio, &showAskMeAbout, &updatedAt, &accountAskMeAbout,
-		&viewerMember, &p.IsAdmin)
+		&showSkills, &accountSkills, &viewerMember, &p.IsAdmin)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !viewerMember && !globalAdmin) {
 		return nil, thunderdome.ErrOrganizationMemberNotFound
 	} else if err != nil {
@@ -112,6 +114,17 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 		p.AskMeAbout = askMeAbout
 		p.ShowBio, p.ShowAskMeAbout = showBio, showAskMeAbout
 		p.AccountAskMeAbout = accountAskMeAbout
+		p.ShowSkills = showSkills
+		if err := json.Unmarshal(accountSkills, &p.AccountSkills); err != nil {
+			return nil, fmt.Errorf("member profile account skills error: %w", err)
+		}
+	}
+	p.SkillEntries = make([]*thunderdome.MemberSkill, 0)
+	if p.IsSelf || showSkills {
+		p.SkillEntries, err = d.memberSkills(ctx, organizationID, userID, p.IsSelf || p.IsAdmin)
+		if err != nil {
+			return nil, err
+		}
 	}
 	if updatedAt.Valid {
 		p.UpdatedAt = &updatedAt.Time
@@ -145,37 +158,62 @@ func (d *Service) MemberProfileGet(ctx context.Context, organizationID string, u
 
 // MemberProfileSave replaces what a member writes about themselves
 func (d *Service) MemberProfileSave(ctx context.Context, organizationID string, userID string, update thunderdome.MemberProfileUpdate) error {
-	return d.memberProfileWrite(ctx, "save",
-		`INSERT INTO thunderdome.organization_member_profile
-			(organization_id, user_id, bio, ask_me_about, show_bio, show_ask_me_about, updated_at)
-		SELECT organization_id, user_id, $3, $4, $5, $6, NOW() FROM thunderdome.organization_user
-		WHERE organization_id = $1 AND user_id = $2
-		ON CONFLICT (organization_id, user_id) DO UPDATE SET
-			bio = EXCLUDED.bio, ask_me_about = EXCLUDED.ask_me_about, show_bio = EXCLUDED.show_bio,
-			show_ask_me_about = EXCLUDED.show_ask_me_about, updated_at = NOW(), reminded_at = NULL;`,
-		organizationID, userID, update.Bio, update.AskMeAbout, update.ShowBio, update.ShowAskMeAbout,
-	)
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		result, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.organization_member_profile
+				(organization_id, user_id, bio, ask_me_about, show_bio, show_ask_me_about, show_skills, updated_at)
+			SELECT organization_id, user_id, $3, $4, $5, $6, COALESCE($7, TRUE), NOW() FROM thunderdome.organization_user
+			WHERE organization_id = $1 AND user_id = $2
+			ON CONFLICT (organization_id, user_id) DO UPDATE SET
+				bio = EXCLUDED.bio, ask_me_about = EXCLUDED.ask_me_about, show_bio = EXCLUDED.show_bio,
+				show_ask_me_about = EXCLUDED.show_ask_me_about,
+				show_skills = COALESCE($7, organization_member_profile.show_skills),
+				updated_at = NOW(), reminded_at = NULL;`,
+			organizationID, userID, update.Bio, update.AskMeAbout, update.ShowBio, update.ShowAskMeAbout, update.ShowSkills,
+		)
+		if err != nil {
+			return fmt.Errorf("member profile save query error: %w", err)
+		}
+		written, err := result.RowsAffected()
+		if err != nil {
+			return fmt.Errorf("member profile save result error: %w", err)
+		}
+		if written == 0 {
+			return thunderdome.ErrOrganizationMemberNotFound
+		}
+		if update.ShowSkills != nil && *update.ShowSkills {
+			return publishMemberSkills(ctx, tx, organizationID, userID)
+		}
+
+		return nil
+	})
 }
 
-// MemberProfileCopyAccount fills the "ask me about" of a member's profile from their account, shown or hidden as there
+// MemberProfileCopyAccount fills a member's profile from their account, shown or hidden as there
 func (d *Service) MemberProfileCopyAccount(ctx context.Context, organizationID string, userID string) error {
-	// an account with nothing to copy changes nothing
-	if _, err := d.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.organization_member_profile
-			(organization_id, user_id, ask_me_about, show_ask_me_about, updated_at)
-		SELECT ou.organization_id, ou.user_id, a.ask_me_about, a.show_ask_me_about, NOW()
-		FROM thunderdome.organization_user ou
-		JOIN thunderdome.user_directory_profile a ON a.user_id = ou.user_id AND a.ask_me_about <> ''
-		WHERE ou.organization_id = $1 AND ou.user_id = $2
-		ON CONFLICT (organization_id, user_id) DO UPDATE SET
-			ask_me_about = EXCLUDED.ask_me_about, show_ask_me_about = EXCLUDED.show_ask_me_about,
-			updated_at = NOW(), reminded_at = NULL;`,
-		organizationID, userID,
-	); err != nil {
-		return fmt.Errorf("member profile copy query error: %w", err)
-	}
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		if err := copyAccountSkills(ctx, tx, organizationID, userID); err != nil {
+			return err
+		}
+		// an account with nothing to copy changes nothing, and nothing written here is replaced
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.organization_member_profile
+				(organization_id, user_id, ask_me_about, show_ask_me_about, updated_at)
+			SELECT ou.organization_id, ou.user_id, a.ask_me_about, a.show_ask_me_about, NOW()
+			FROM thunderdome.organization_user ou
+			JOIN thunderdome.user_directory_profile a ON a.user_id = ou.user_id AND a.ask_me_about <> ''
+			WHERE ou.organization_id = $1 AND ou.user_id = $2
+			ON CONFLICT (organization_id, user_id) DO UPDATE SET
+				ask_me_about = EXCLUDED.ask_me_about, show_ask_me_about = EXCLUDED.show_ask_me_about,
+				updated_at = NOW(), reminded_at = NULL
+			WHERE organization_member_profile.ask_me_about = '';`,
+			organizationID, userID,
+		); err != nil {
+			return fmt.Errorf("member profile copy query error: %w", err)
+		}
 
-	return nil
+		return nil
+	})
 }
 
 // MemberProfileStartDateSet records when a member joined, an empty date clears it

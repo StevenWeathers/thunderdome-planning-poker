@@ -379,3 +379,88 @@ func (s *Service) handleRemoveProfileSection() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+// handleSetMemberSkill puts a skill on the requester's profile
+//
+//	@Summary		Set Member Skill
+//	@Description	add a skill to your own organization profile by name, or change the one you have by that name. A name not
+//	@Description	in the catalog is added to it, waiting for approval unless the catalog is open
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string							true	"the organization ID"
+//	@Param			userId	path	string							true	"your user ID"
+//	@Param			skill	body	thunderdome.MemberSkillUpdate	true	"level is empty, beginner, intermediate, advanced or expert"
+//	@Success		200		object	standardJsonResponse{}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		403		object	standardJsonResponse{}
+//	@Failure		404		object	standardJsonResponse{}
+//	@Failure		409		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/users/{userId}/profile/skills [post]
+func (s *Service) handleSetMemberSkill() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.ownProfileRequest(w, r)
+		if !ok {
+			return
+		}
+		update := thunderdome.MemberSkillUpdate{}
+		if !s.organizationRoleRequest(w, r, &update) {
+			return
+		}
+		name, fits := skillText(update.Name, thunderdome.OrganizationSkillNameMaxLength)
+		update.Name = name
+		if _, levelOK := update.LevelNumber(); name == "" || !fits || !levelOK {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrOrganizationSkillInvalid.Error()))
+			return
+		}
+		if err := s.SkillDataSvc.MemberSkillSet(r.Context(), ids[0], ids[1], update); err != nil {
+			s.memberSkillFailure(w, r, "handleSetMemberSkill", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleRemoveMemberSkill takes a skill off a profile
+//
+//	@Summary		Remove Member Skill
+//	@Description	take a skill off your own profile. Organization admins can take one off another member's, who is told
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Param			userId	path	string	true	"the member's user ID"
+//	@Param			skillId	path	string	true	"the skill ID"
+//	@Success		200		object	standardJsonResponse{}
+//	@Failure		403		object	standardJsonResponse{}
+//	@Failure		404		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/users/{userId}/profile/skills/{skillId} [delete]
+func (s *Service) handleRemoveMemberSkill() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "userId", "skillId")
+		if !ok {
+			return
+		}
+		err := s.SkillDataSvc.MemberSkillRemove(r.Context(), ids[0], requestActorID(r), ids[1], ids[2], requestIsGlobalAdmin(r))
+		if err != nil {
+			s.memberSkillFailure(w, r, "handleRemoveMemberSkill", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+func (s *Service) memberSkillFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
+	switch {
+	case errors.Is(err, thunderdome.ErrMemberSkillLimit):
+		s.Failure(w, r, http.StatusConflict, Errorf(ECONFLICT, err.Error()))
+	case errors.Is(err, thunderdome.ErrOrganizationMemberNotFound):
+		s.profileFailure(w, r, action, err)
+	default:
+		s.skillFailure(w, r, action, err)
+	}
+}

@@ -120,8 +120,17 @@ WITH scope AS (
 			WHERE ur.organization_id = (SELECT id FROM scope_organization) AND ur.user_id = u.id AND ur.is_primary
 				AND EXISTS (SELECT 1 FROM thunderdome.organization o WHERE o.id = ur.organization_id AND o.structure_enabled)
 		), '') AS org_role,
-		CASE WHEN p.show_skills AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN p.skills
-			ELSE '{}'::text[] END AS skills,
+		-- as with "ask me about" below, within an organization they come from their profile there
+		CASE
+			WHEN so.id IS NULL THEN CASE WHEN p.show_skills THEN p.skills ELSE '{}'::text[] END
+			WHEN o.profiles_enabled AND COALESCE(mp.show_skills, TRUE) THEN ARRAY(
+				SELECT s.name::text FROM thunderdome.organization_member_skill ms
+				JOIN thunderdome.organization_skill s ON s.id = ms.skill_id
+				WHERE ms.organization_id = om.organization_id AND ms.user_id = om.user_id
+					AND NOT ms.learning AND s.status <> 'pending'
+				ORDER BY ms.level DESC, lower(s.name))
+			ELSE '{}'::text[]
+		END AS skills,
 		CASE WHEN p.show_timezone AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN p.timezone ELSE '' END AS timezone,
 		-- within an organization it comes from their profile there, outside one from their account
 		CASE

@@ -1670,6 +1670,8 @@ type SkillDataSvc interface {
 	OrganizationSkillMerge(ctx context.Context, organizationID string, skillID string, intoID string) error
 	OrganizationSkillReject(ctx context.Context, organizationID string, actorID string, skillID string) error
 	OrganizationSkillStarterAdd(ctx context.Context, organizationID string) error
+	MemberSkillSet(ctx context.Context, organizationID string, userID string, update thunderdome.MemberSkillUpdate) error
+	MemberSkillRemove(ctx context.Context, organizationID string, actorID string, userID string, skillID string, globalAdmin bool) error
 }
 
 // DirectoryDataSvc serves the people directory of teams, departments and organizations

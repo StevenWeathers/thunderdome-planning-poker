@@ -287,6 +287,23 @@ export type MemberProfile = DirectoryEntry & {
   isSelf: boolean;
   isAdmin: boolean;
   accountAskMeAbout: string;
+  showSkills: boolean;
+  skillEntries: MemberSkill[];
+  accountSkills: string[];
+};
+
+export type MemberSkillLevel = '' | 'beginner' | 'intermediate' | 'advanced' | 'expert';
+
+export type MemberSkill = {
+  skillId: string;
+  name: string;
+  category: string;
+  /** wanted to be learned, not held */
+  learning: boolean;
+  level: MemberSkillLevel;
+  mentor: boolean;
+  pending: boolean;
+  retired: boolean;
 };
 
 export type OrganizationProfileSettings = { enabled: boolean; reviewMonths: number; prompt: boolean };

@@ -34,7 +34,7 @@
   let showSkills = $state(false);
   let showTimezone = $state(false);
   let showAskMeAbout = $state(false);
-  // "ask me about" is kept per organization, the one here is for teams outside any
+  // skills and "ask me about" are kept per organization, the ones here are for teams outside any
   let hasOutsideOrgTeam = $state(false);
   let organizations = $state<{ id: string; name: string }[]>([]);
 
@@ -115,6 +115,7 @@
 
   {#if loaded}
     <form onsubmit={onSubmit} aria-label={$LL.profileTabDirectory()} class="space-y-6">
+      {#if hasOutsideOrgTeam}
       <div>
         <label for="directory-skill-input" class="mb-2 block font-bold text-gray-700 dark:text-gray-400">
           {$LL.directoryProfileSkills()}
@@ -154,6 +155,7 @@
           {/each}
         </ul>
       </div>
+      {/if}
 
       <div>
         <label for="directory-timezone" class="mb-2 block font-bold text-gray-700 dark:text-gray-400">
@@ -184,7 +186,9 @@
 
       <div class="space-y-3">
         <Checkbox id="directory-show-title" name="showTitle" bind:checked={showTitle} label={$LL.directoryProfileShowTitle()} />
-        <Checkbox id="directory-show-skills" name="showSkills" bind:checked={showSkills} label={$LL.directoryProfileShowSkills()} />
+        {#if hasOutsideOrgTeam}
+          <Checkbox id="directory-show-skills" name="showSkills" bind:checked={showSkills} label={$LL.directoryProfileShowSkills()} />
+        {/if}
         <Checkbox
           id="directory-show-timezone"
           name="showTimezone"
