@@ -6553,6 +6553,27 @@ const es: Translation = {
   companyValueLoadError: 'No se pudieron cargar los valores',
   companyValueSaveError: 'No se pudieron guardar los valores',
   companyValueNameError: 'Ese nombre ya existe o la lista está llena (50)',
+  goals: 'Objetivos personales',
+  goalsMine: 'Mis objetivos personales',
+  goal: 'Objetivo personal',
+  goalsHelp:
+    'Aquello en lo que trabajas. Los ven tú y las personas a las que reportas; comparte un objetivo para que otros también lo vean.',
+  goalAdd: 'Añadir objetivo',
+  goalEdit: 'Editar objetivo',
+  goalSharedWith: 'Compartido con',
+  goalSharedLeads: 'Solo las personas a las que reporto',
+  goalSharedTeam: 'Mis equipos',
+  goalSharedOrganization: 'Toda la organización',
+  goalCheckIns: 'Seguimientos',
+  goalsEmpty: 'Aún no hay objetivos.',
+  goalsUnavailable:
+    'Los objetivos personales no están disponibles. Requieren pertenecer a una organización con los objetivos activados.',
+  goalSaved: 'Objetivo guardado',
+  goalInvalid: 'Revisa el título y el periodo del objetivo.',
+  goalSaveError: 'No se pudo guardar el objetivo',
+  goalLoadError: 'No se pudieron cargar los objetivos',
+  goalDeleteConfirm: '¿Eliminar este objetivo con sus resultados clave y seguimientos?',
+  goalsOfPeriod: 'Objetivos de este periodo',
 };
 
 export default es;

@@ -10,6 +10,7 @@
   import RichText from '../workitem/RichText.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
   import { formatDay } from './reviewCycles';
+  import ReviewGoals from '../goal/ReviewGoals.svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -165,6 +166,10 @@
       <p class="mt-2 font-semibold text-gray-900 dark:text-white">{$LL.reviewCycleClosedAbout()}</p>
     {/if}
   </header>
+
+  {#if !form.project}
+    <ReviewGoals {xfetch} {pairingId} />
+  {/if}
 
   <ol class="space-y-4" inert={submitting}>
     {#each form.questions as question (question.id)}

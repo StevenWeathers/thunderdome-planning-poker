@@ -717,6 +717,40 @@ definitions:
     required:
     - email
     type: object
+  http.goalRequestBody:
+    properties:
+      description:
+        type: string
+      objectiveId:
+        description: ObjectiveID is the objective the goal rolls up to, empty for
+          none
+        type: string
+      periodEnd:
+        type: string
+      periodKind:
+        description: PeriodKind is quarter, whose dates are those of a calendar quarter,
+          or custom
+        enum:
+        - quarter
+        - custom
+        type: string
+      periodStart:
+        type: string
+      title:
+        type: string
+      visibility:
+        description: Visibility is who besides the person and those they report to
+          sees it, leads when empty for no one else
+        enum:
+        - leads
+        - team
+        - organization
+        type: string
+    required:
+    - periodEnd
+    - periodStart
+    - title
+    type: object
   http.guestUserCreateRequestBody:
     properties:
       name:
@@ -6006,6 +6040,108 @@ definitions:
         items:
           $ref: '#/definitions/thunderdome.StoryEstimate'
         type: array
+    type: object
+  thunderdome.Goal:
+    properties:
+      canEdit:
+        description: CanEdit is true for the person whose goal it is
+        type: boolean
+      description:
+        type: string
+      id:
+        type: string
+      objectiveId:
+        description: ObjectiveID and ObjectiveTitle are what it rolls up to, empty
+          where the reader can't open that
+        type: string
+      objectiveTitle:
+        type: string
+      organizationId:
+        type: string
+      periodEnd:
+        type: string
+      periodKind:
+        type: string
+      periodStart:
+        type: string
+      progress:
+        description: Progress is the average of its key results, 0 to 1
+        type: number
+      status:
+        type: string
+      statusNote:
+        type: string
+      title:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+      visibility:
+        type: string
+    type: object
+  thunderdome.GoalDetail:
+    properties:
+      canEdit:
+        description: CanEdit is true for the person whose goal it is
+        type: boolean
+      description:
+        type: string
+      id:
+        type: string
+      keyResults:
+        items:
+          $ref: '#/definitions/thunderdome.ObjectiveKeyResult'
+        type: array
+      objectiveId:
+        description: ObjectiveID and ObjectiveTitle are what it rolls up to, empty
+          where the reader can't open that
+        type: string
+      objectiveTitle:
+        type: string
+      organizationId:
+        type: string
+      periodEnd:
+        type: string
+      periodKind:
+        type: string
+      periodStart:
+        type: string
+      progress:
+        description: Progress is the average of its key results, 0 to 1
+        type: number
+      status:
+        type: string
+      statusNote:
+        type: string
+      title:
+        type: string
+      updates:
+        items:
+          $ref: '#/definitions/thunderdome.ObjectiveUpdate'
+        type: array
+      userId:
+        type: string
+      userName:
+        type: string
+      visibility:
+        type: string
+    type: object
+  thunderdome.GoalObjective:
+    properties:
+      id:
+        type: string
+      scopeName:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.GoalOrganization:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
     type: object
   thunderdome.HealthCheck:
     properties:
@@ -18779,6 +18915,44 @@ paths:
       summary: Get Public Estimation Scale
       tags:
       - estimation-scale
+  /goal-organizations:
+    get:
+      description: the organizations the person can keep personal goals in
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.GoalOrganization'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Goal Organizations
+      tags:
+      - goal
   /integration-providers:
     get:
       description: list the tools that can be connected to
@@ -19414,6 +19588,51 @@ paths:
       summary: Save My Review
       tags:
       - review-cycles
+  /my-reviews/{pairingId}/goals:
+    get:
+      description: the goals, of the period of a review the person writes, of the
+        person reviewed that they can see
+      parameters:
+      - description: the pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Goal'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Goals
+      tags:
+      - goal
   /oauth-apps:
     get:
       description: |-
@@ -40534,6 +40753,501 @@ paths:
       summary: Create Organization Estimation Scale
       tags:
       - estimation-scale
+  /organizations/{orgId}/goal-objectives:
+    get:
+      description: the objectives of the organization, and of the person's departments
+        and teams in it, that a personal goal can roll up to. Empty without OKRs.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.GoalObjective'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Goal Roll Up Objectives
+      tags:
+      - goal
+  /organizations/{orgId}/goals:
+    get:
+      description: 'the personal goals of a member that the person can see: their
+        own, those of people who report to them and those shared with them'
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: whose goals, the person asking when left out
+        in: query
+        name: userId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Goal'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Personal Goals
+      tags:
+      - goal
+    post:
+      description: adds a personal goal. Rolling up to an objective needs OKRs.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal
+        in: body
+        name: goal
+        required: true
+        schema:
+          $ref: '#/definitions/http.goalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Personal Goal
+      tags:
+      - goal
+  /organizations/{orgId}/goals/{goalId}:
+    delete:
+      description: removes the person's own goal with its key results and check-ins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Personal Goal
+      tags:
+      - goal
+    get:
+      description: a personal goal with its key results and check-ins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Personal Goal
+      tags:
+      - goal
+    put:
+      description: replaces what the person's own goal says, keeping its key results
+        and check-ins
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      - description: the goal
+        in: body
+        name: goal
+        required: true
+        schema:
+          $ref: '#/definitions/http.goalRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Personal Goal
+      tags:
+      - goal
+  /organizations/{orgId}/goals/{goalId}/key-results:
+    post:
+      description: adds a key result to the person's own goal, or with an ID replaces
+        one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      - description: the key result, moved by hand
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Personal Goal Key Result
+      tags:
+      - goal
+  /organizations/{orgId}/goals/{goalId}/key-results/{keyResultId}:
+    delete:
+      description: removes a key result of the person's own goal
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      - description: the key result ID
+        in: path
+        name: keyResultId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Personal Goal Key Result
+      tags:
+      - goal
+    put:
+      description: adds a key result to the person's own goal, or with an ID replaces
+        one
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      - description: the key result, moved by hand
+        in: body
+        name: keyResult
+        required: true
+        schema:
+          $ref: '#/definitions/http.keyResultRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Save Personal Goal Key Result
+      tags:
+      - goal
+  /organizations/{orgId}/goals/{goalId}/updates:
+    post:
+      description: records how the person's own goal is going, with new values for
+        its key results
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the goal ID
+        in: path
+        name: goalId
+        required: true
+        type: string
+      - description: the check-in
+        in: body
+        name: checkIn
+        required: true
+        schema:
+          $ref: '#/definitions/http.objectiveCheckInRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.GoalDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Check In On Personal Goal
+      tags:
+      - goal
   /organizations/{orgId}/health-check-templates:
     get:
       description: Gets organization health check templates

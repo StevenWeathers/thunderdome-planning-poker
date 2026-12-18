@@ -6559,6 +6559,27 @@ const it: Translation = {
   companyValueLoadError: 'Impossibile caricare i valori',
   companyValueSaveError: 'Impossibile salvare i valori',
   companyValueNameError: "Il nome esiste già o l'elenco è pieno (50)",
+  goals: 'Obiettivi personali',
+  goalsMine: 'I miei obiettivi',
+  goal: 'Obiettivo personale',
+  goalsHelp:
+    'Ciò a cui stai lavorando. Li vedete tu e le persone a cui rispondi; condividi un obiettivo per mostrarlo anche ad altri.',
+  goalAdd: 'Aggiungi obiettivo',
+  goalEdit: 'Modifica obiettivo',
+  goalSharedWith: 'Condiviso con',
+  goalSharedLeads: 'Solo le persone a cui rispondo',
+  goalSharedTeam: 'I miei team',
+  goalSharedOrganization: 'Tutta l’organizzazione',
+  goalCheckIns: 'Aggiornamenti',
+  goalsEmpty: 'Ancora nessun obiettivo.',
+  goalsUnavailable:
+    'Gli obiettivi personali non sono disponibili. Richiedono l’appartenenza a un’organizzazione che li ha attivati.',
+  goalSaved: 'Obiettivo salvato',
+  goalInvalid: 'Controlla il titolo e il periodo dell’obiettivo.',
+  goalSaveError: 'Impossibile salvare l’obiettivo',
+  goalLoadError: 'Impossibile caricare gli obiettivi',
+  goalDeleteConfirm: 'Eliminare questo obiettivo con i risultati chiave e gli aggiornamenti?',
+  goalsOfPeriod: 'Obiettivi di questo periodo',
 };
 
 export default it;

@@ -25540,6 +25540,82 @@ type RootTranslation = {
 	 * T​h​a​t​ ​n​a​m​e​ ​i​s​ ​a​l​r​e​a​d​y​ ​l​i​s​t​e​d​,​ ​o​r​ ​t​h​e​ ​l​i​s​t​ ​i​s​ ​f​u​l​l​ ​(​5​0​)
 	 */
 	companyValueNameError: string
+	/**
+	 * G​o​a​l​s
+	 */
+	goals: string
+	/**
+	 * M​y​ ​g​o​a​l​s
+	 */
+	goalsMine: string
+	/**
+	 * G​o​a​l
+	 */
+	goal: string
+	/**
+	 * W​h​a​t​ ​y​o​u​ ​a​r​e​ ​w​o​r​k​i​n​g​ ​t​o​w​a​r​d​s​.​ ​Y​o​u​ ​a​n​d​ ​t​h​e​ ​p​e​o​p​l​e​ ​y​o​u​ ​r​e​p​o​r​t​ ​t​o​ ​s​e​e​ ​t​h​e​m​;​ ​s​h​a​r​e​ ​a​ ​g​o​a​l​ ​t​o​ ​l​e​t​ ​o​t​h​e​r​s​ ​s​e​e​ ​i​t​ ​t​o​o​.
+	 */
+	goalsHelp: string
+	/**
+	 * A​d​d​ ​g​o​a​l
+	 */
+	goalAdd: string
+	/**
+	 * E​d​i​t​ ​g​o​a​l
+	 */
+	goalEdit: string
+	/**
+	 * S​h​a​r​e​d​ ​w​i​t​h
+	 */
+	goalSharedWith: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​p​e​o​p​l​e​ ​I​ ​r​e​p​o​r​t​ ​t​o
+	 */
+	goalSharedLeads: string
+	/**
+	 * M​y​ ​t​e​a​m​s
+	 */
+	goalSharedTeam: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​i​n​ ​t​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n
+	 */
+	goalSharedOrganization: string
+	/**
+	 * C​h​e​c​k​-​i​n​s
+	 */
+	goalCheckIns: string
+	/**
+	 * N​o​ ​g​o​a​l​s​ ​y​e​t​.
+	 */
+	goalsEmpty: string
+	/**
+	 * P​e​r​s​o​n​a​l​ ​g​o​a​l​s​ ​a​r​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​.​ ​T​h​e​y​ ​n​e​e​d​ ​m​e​m​b​e​r​s​h​i​p​ ​o​f​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​w​i​t​h​ ​g​o​a​l​s​ ​t​u​r​n​e​d​ ​o​n​.
+	 */
+	goalsUnavailable: string
+	/**
+	 * G​o​a​l​ ​s​a​v​e​d
+	 */
+	goalSaved: string
+	/**
+	 * C​h​e​c​k​ ​t​h​e​ ​t​i​t​l​e​ ​a​n​d​ ​p​e​r​i​o​d​ ​o​f​ ​t​h​e​ ​g​o​a​l​.
+	 */
+	goalInvalid: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​g​o​a​l
+	 */
+	goalSaveError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​g​o​a​l​s
+	 */
+	goalLoadError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​g​o​a​l​ ​w​i​t​h​ ​i​t​s​ ​k​e​y​ ​r​e​s​u​l​t​s​ ​a​n​d​ ​c​h​e​c​k​-​i​n​s​?
+	 */
+	goalDeleteConfirm: string
+	/**
+	 * G​o​a​l​s​ ​o​f​ ​t​h​i​s​ ​p​e​r​i​o​d
+	 */
+	goalsOfPeriod: string
 }
 
 export type TranslationFunctions = {
@@ -50193,6 +50269,82 @@ export type TranslationFunctions = {
 	 * That name is already listed, or the list is full (50)
 	 */
 	companyValueNameError: () => LocalizedString
+	/**
+	 * Goals
+	 */
+	goals: () => LocalizedString
+	/**
+	 * My goals
+	 */
+	goalsMine: () => LocalizedString
+	/**
+	 * Goal
+	 */
+	goal: () => LocalizedString
+	/**
+	 * What you are working towards. You and the people you report to see them; share a goal to let others see it too.
+	 */
+	goalsHelp: () => LocalizedString
+	/**
+	 * Add goal
+	 */
+	goalAdd: () => LocalizedString
+	/**
+	 * Edit goal
+	 */
+	goalEdit: () => LocalizedString
+	/**
+	 * Shared with
+	 */
+	goalSharedWith: () => LocalizedString
+	/**
+	 * Only the people I report to
+	 */
+	goalSharedLeads: () => LocalizedString
+	/**
+	 * My teams
+	 */
+	goalSharedTeam: () => LocalizedString
+	/**
+	 * Everyone in the organization
+	 */
+	goalSharedOrganization: () => LocalizedString
+	/**
+	 * Check-ins
+	 */
+	goalCheckIns: () => LocalizedString
+	/**
+	 * No goals yet.
+	 */
+	goalsEmpty: () => LocalizedString
+	/**
+	 * Personal goals are not available. They need membership of an organization with goals turned on.
+	 */
+	goalsUnavailable: () => LocalizedString
+	/**
+	 * Goal saved
+	 */
+	goalSaved: () => LocalizedString
+	/**
+	 * Check the title and period of the goal.
+	 */
+	goalInvalid: () => LocalizedString
+	/**
+	 * Could not save the goal
+	 */
+	goalSaveError: () => LocalizedString
+	/**
+	 * Could not load goals
+	 */
+	goalLoadError: () => LocalizedString
+	/**
+	 * Delete this goal with its key results and check-ins?
+	 */
+	goalDeleteConfirm: () => LocalizedString
+	/**
+	 * Goals of this period
+	 */
+	goalsOfPeriod: () => LocalizedString
 }
 
 export type Formatters = {}

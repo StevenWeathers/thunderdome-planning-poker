@@ -1641,6 +1641,23 @@ organization, or one of its departments or teams, can carry up to five of them. 
 while shoutouts keep it, and adding the same name again brings it back. Values are free. Teams outside an organization
 have none, and each organization, department or team can turn **Company values** off, which hides them there.
 
+#### Personal Goals
+
+Members of an organization keep their own goals under **My goals** in the user menu. A goal has a period, a confidence
+status, key results moved by hand and check-ins. Progress is the average of its key results.
+
+- **Who sees a goal:** you, and the people you currently report to, on your organization profile. A new lead sees your
+  past and present goals, and a former one no longer does. **Shared with** widens this to your teams or the whole
+  organization. Being an admin does not show anyone's goals.
+- **Roll up:** where OKRs are available, a goal can roll up to an objective of your organization, or of a department or
+  team of yours. It does not change that objective's progress. Goals themselves are free.
+- **Reviews:** someone writing a review of you sees the goals of the review's period beside the questions, if they can
+  see those goals.
+- Each organization, department or team can turn **Goals** off, which hides them until turned on again. Leaving the
+  organization ends your access to them.
+
+![Personal goals](img/personal-goals.png)
+
 #### Private Feedback
 
 Named notes to a colleague, asked for or not, that only the two of you can see unless the sender shares it further. It is free, and works for teams outside an

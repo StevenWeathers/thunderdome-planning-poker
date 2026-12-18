@@ -7,6 +7,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import MemberProfile from '../../components/organization/MemberProfile.svelte';
+  import GoalList from '../../components/goal/GoalList.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -41,6 +42,8 @@
     <!-- following a link to another person starts the page afresh -->
     {#key userId}
       <MemberProfile {xfetch} {notifications} {organizationId} {userId} />
+      <!-- those they report to, and anyone a goal is shared with, see it here -->
+      <GoalList {xfetch} {notifications} {organizationId} {userId} hideWhenEmpty />
     {/key}
   {/if}
 </OrgPageLayout>

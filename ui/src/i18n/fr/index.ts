@@ -6596,6 +6596,27 @@ const fr: Translation = {
   companyValueLoadError: 'Impossible de charger les valeurs',
   companyValueSaveError: "Impossible d'enregistrer les valeurs",
   companyValueNameError: 'Ce nom existe déjà ou la liste est pleine (50)',
+  goals: 'Objectifs personnels',
+  goalsMine: 'Mes objectifs',
+  goal: 'Objectif personnel',
+  goalsHelp:
+    'Ce vers quoi vous travaillez. Vous et les personnes dont vous relevez les voyez ; partagez un objectif pour que d’autres le voient aussi.',
+  goalAdd: 'Ajouter un objectif',
+  goalEdit: 'Modifier l’objectif',
+  goalSharedWith: 'Partagé avec',
+  goalSharedLeads: 'Seulement les personnes dont je relève',
+  goalSharedTeam: 'Mes équipes',
+  goalSharedOrganization: 'Toute l’organisation',
+  goalCheckIns: 'Points d’avancement',
+  goalsEmpty: 'Aucun objectif pour l’instant.',
+  goalsUnavailable:
+    'Les objectifs personnels ne sont pas disponibles. Ils nécessitent d’appartenir à une organisation où ils sont activés.',
+  goalSaved: 'Objectif enregistré',
+  goalInvalid: 'Vérifiez le titre et la période de l’objectif.',
+  goalSaveError: 'Impossible d’enregistrer l’objectif',
+  goalLoadError: 'Impossible de charger les objectifs',
+  goalDeleteConfirm: 'Supprimer cet objectif avec ses résultats clés et points d’avancement ?',
+  goalsOfPeriod: 'Objectifs de cette période',
 };
 
 export default fr;
