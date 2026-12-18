@@ -23732,6 +23732,107 @@ type RootTranslation = {
 	 * @param {string} name
 	 */
 	notificationOrgProfileReview: RequiredParams<'name'>
+	/**
+	 * S​h​o​u​t​o​u​t​s
+	 */
+	shoutouts: string
+	/**
+	 * P​u​b​l​i​c​ ​p​r​a​i​s​e​ ​f​o​r​ ​t​h​e​ ​p​e​o​p​l​e​ ​y​o​u​ ​w​o​r​k​ ​w​i​t​h​.
+	 */
+	shoutoutDescription: string
+	/**
+	 * S​h​a​r​e​ ​w​i​t​h
+	 */
+	shoutoutShareWith: string
+	/**
+	 * T​o
+	 */
+	shoutoutTo: string
+	/**
+	 * A​d​d​ ​a​ ​p​e​r​s​o​n
+	 */
+	shoutoutAddPerson: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	shoutoutRemovePerson: RequiredParams<'name'>
+	/**
+	 * W​h​a​t​ ​d​i​d​ ​t​h​e​y​ ​d​o​?
+	 */
+	shoutoutMessage: string
+	/**
+	 * G​i​v​e​ ​s​h​o​u​t​o​u​t
+	 */
+	shoutoutGive: string
+	/**
+	 * S​h​o​u​t​o​u​t​ ​s​h​a​r​e​d
+	 */
+	shoutoutGiven: string
+	/**
+	 * S​h​o​w
+	 */
+	shoutoutShow: string
+	/**
+	 * A​l​l
+	 */
+	shoutoutAll: string
+	/**
+	 * N​o​ ​s​h​o​u​t​o​u​t​s​ ​y​e​t​.
+	 */
+	shoutoutEmpty: string
+	/**
+	 * L​o​a​d​ ​m​o​r​e
+	 */
+	shoutoutLoadMore: string
+	/**
+	 * C​h​e​c​k​-​i​n​ ​k​u​d​o​s
+	 */
+	shoutoutKudo: string
+	/**
+	 * F​o​r​m​e​r​ ​m​e​m​b​e​r
+	 */
+	shoutoutFormerMember: string
+	/**
+	 * N​a​m​e​ ​h​i​d​d​e​n​ ​b​y​ ​t​h​e​ ​r​e​c​i​p​i​e​n​t
+	 */
+	shoutoutRecipientHidden: string
+	/**
+	 * H​i​d​e​ ​m​y​ ​n​a​m​e
+	 */
+	shoutoutHide: string
+	/**
+	 * S​h​o​w​ ​m​y​ ​n​a​m​e
+	 */
+	shoutoutUnhide: string
+	/**
+	 * Y​o​u​r​ ​n​a​m​e​ ​i​s​ ​h​i​d​d​e​n​ ​f​r​o​m​ ​o​t​h​e​r​s
+	 */
+	shoutoutHiddenNote: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​s​h​o​u​t​o​u​t​ ​f​o​r​ ​e​v​e​r​y​o​n​e​?
+	 */
+	shoutoutDeleteConfirm: string
+	/**
+	 * A​d​d​ ​a​ ​r​e​a​c​t​i​o​n
+	 */
+	shoutoutReactionPicker: string
+	/**
+	 * S​h​o​u​t​o​u​t​s​ ​a​r​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​ ​h​e​r​e​.
+	 */
+	shoutoutUnavailable: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​s​h​o​u​t​o​u​t​s
+	 */
+	shoutoutLoadError: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​s​h​o​u​t​o​u​t
+	 */
+	shoutoutSaveError: string
+	/**
+	 * U​n​c​h​e​c​k​e​d​,​ ​t​h​e​y​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f​ ​a​l​t​o​g​e​t​h​e​r​,​ ​f​o​r​ ​e​v​e​r​y​t​h​i​n​g​ ​b​e​l​o​w​ ​t​o​o​.
+	 */
+	scopeFeaturesShoutoutsHint: string
 }
 
 export type TranslationFunctions = {
@@ -46685,6 +46786,106 @@ export type TranslationFunctions = {
 	 * Check your profile in {name} is still up to date
 	 */
 	notificationOrgProfileReview: (arg: { name: string }) => LocalizedString
+	/**
+	 * Shoutouts
+	 */
+	shoutouts: () => LocalizedString
+	/**
+	 * Public praise for the people you work with.
+	 */
+	shoutoutDescription: () => LocalizedString
+	/**
+	 * Share with
+	 */
+	shoutoutShareWith: () => LocalizedString
+	/**
+	 * To
+	 */
+	shoutoutTo: () => LocalizedString
+	/**
+	 * Add a person
+	 */
+	shoutoutAddPerson: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	shoutoutRemovePerson: (arg: { name: string }) => LocalizedString
+	/**
+	 * What did they do?
+	 */
+	shoutoutMessage: () => LocalizedString
+	/**
+	 * Give shoutout
+	 */
+	shoutoutGive: () => LocalizedString
+	/**
+	 * Shoutout shared
+	 */
+	shoutoutGiven: () => LocalizedString
+	/**
+	 * Show
+	 */
+	shoutoutShow: () => LocalizedString
+	/**
+	 * All
+	 */
+	shoutoutAll: () => LocalizedString
+	/**
+	 * No shoutouts yet.
+	 */
+	shoutoutEmpty: () => LocalizedString
+	/**
+	 * Load more
+	 */
+	shoutoutLoadMore: () => LocalizedString
+	/**
+	 * Check-in kudos
+	 */
+	shoutoutKudo: () => LocalizedString
+	/**
+	 * Former member
+	 */
+	shoutoutFormerMember: () => LocalizedString
+	/**
+	 * Name hidden by the recipient
+	 */
+	shoutoutRecipientHidden: () => LocalizedString
+	/**
+	 * Hide my name
+	 */
+	shoutoutHide: () => LocalizedString
+	/**
+	 * Show my name
+	 */
+	shoutoutUnhide: () => LocalizedString
+	/**
+	 * Your name is hidden from others
+	 */
+	shoutoutHiddenNote: () => LocalizedString
+	/**
+	 * Delete this shoutout for everyone?
+	 */
+	shoutoutDeleteConfirm: () => LocalizedString
+	/**
+	 * Add a reaction
+	 */
+	shoutoutReactionPicker: () => LocalizedString
+	/**
+	 * Shoutouts are not available here.
+	 */
+	shoutoutUnavailable: () => LocalizedString
+	/**
+	 * Error getting shoutouts
+	 */
+	shoutoutLoadError: () => LocalizedString
+	/**
+	 * Error saving the shoutout
+	 */
+	shoutoutSaveError: () => LocalizedString
+	/**
+	 * Unchecked, they are turned off altogether, for everything below too.
+	 */
+	scopeFeaturesShoutoutsHint: () => LocalizedString
 }
 
 export type Formatters = {}

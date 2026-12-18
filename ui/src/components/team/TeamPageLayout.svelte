@@ -23,6 +23,7 @@
     Dices,
     Repeat,
     Kanban,
+    PartyPopper,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -54,6 +55,7 @@
     availability: 'availability',
     wiki: 'wiki',
     'health-checks': 'healthCheck',
+    shoutouts: 'shoutouts',
   };
   const hiddenPage = $derived.by(() => {
     const feature = pageFeatures[activePage.toLowerCase()];
@@ -208,6 +210,14 @@
             path: `${routePrefix}/health-checks`,
             icon: HeartPulse,
             enabled: visible('healthCheck'),
+          },
+          {
+            name: 'Shoutouts',
+            section: 'collaboration',
+            label: $LL.shoutouts(),
+            path: `${routePrefix}/shoutouts`,
+            icon: PartyPopper,
+            enabled: visible('shoutouts'),
           },
           {
             name: 'Settings',

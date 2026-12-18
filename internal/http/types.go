@@ -300,6 +300,8 @@ type Service struct {
 	EntityLogoDataSvc EntityLogoDataSvc
 	// ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
 	ScopeFeatureDataSvc ScopeFeatureDataSvc
+	// ShoutoutDataSvc keeps shoutouts and their feed
+	ShoutoutDataSvc ShoutoutDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -557,6 +559,18 @@ type EntityLogoDataSvc interface {
 	SetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string, logo thunderdome.EntityLogo) (int64, error)
 	GetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) (*thunderdome.EntityLogo, error)
 	DeleteLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) error
+}
+
+// ShoutoutDataSvc keeps public praise, and checks who may see and change it
+type ShoutoutDataSvc interface {
+	ShoutoutAudiences(ctx context.Context, userID string) ([]*thunderdome.ShoutoutAudience, error)
+	ShoutoutPeople(ctx context.Context, userID string, audienceType string, audienceID string) ([]*thunderdome.ShoutoutUser, error)
+	ShoutoutFeed(ctx context.Context, userID string, audienceType string, audienceID string, limit int, offset int) ([]*thunderdome.Shoutout, int, error)
+	ShoutoutCreate(ctx context.Context, userID string, audienceType string, audienceID string, recipientIDs []string, message string) (string, error)
+	ShoutoutDelete(ctx context.Context, userID string, shoutoutID string) error
+	ShoutoutSetHidden(ctx context.Context, userID string, shoutoutID string, hidden bool) error
+	ShoutoutReact(ctx context.Context, userID string, shoutoutID string, reaction string) error
+	ShoutoutUnreact(ctx context.Context, userID string, shoutoutID string, reactionID string) error
 }
 
 // ScopeFeatureDataSvc keeps the features organizations, departments and teams hide
