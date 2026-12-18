@@ -53,6 +53,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/mcpoauth"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/objective"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/oneonone"
 	orgSSOData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/orgsso"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
@@ -603,6 +604,7 @@ func serve(embedUseOS bool) {
 		CatalogDataSvc:             catalogDataSvc,
 		ObjectiveDataSvc:           objectiveDataSvc,
 		GoalDataSvc:                objectiveDataSvc,
+		OneOnOneDataSvc:            &oneonone.Service{DB: d.DB, Logger: logger},
 		InitiativeDataSvc:          objectiveDataSvc,
 		FeedbackDataSvc:            feedbackDataSvc,
 		UIConfig: thunderdome.UIConfig{

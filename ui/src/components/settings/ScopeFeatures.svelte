@@ -52,6 +52,7 @@
     reviews: $LL.reviews(),
     companyValues: $LL.companyValues(),
     goals: $LL.goals(),
+    oneOnOnes: $LL.oneOnOnes(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

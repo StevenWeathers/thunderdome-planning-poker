@@ -13,52 +13,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// teamsIn is the teams of a user that are in an organization, both named by SQL expressions
-func teamsIn(user string, org string) string {
-	return `SELECT gt.id FROM thunderdome.team_user gu JOIN thunderdome.team gt ON gt.id = gu.team_id
-		LEFT JOIN thunderdome.organization_department gd ON gd.id = gt.department_id
-		WHERE gu.user_id = ` + user + ` AND COALESCE(gt.organization_id, gd.organization_id) = ` + org
-}
-
-// departmentsIn is the departments of a user that are in an organization
-func departmentsIn(user string, org string) string {
-	return `SELECT gd.id FROM thunderdome.department_user gu
-		JOIN thunderdome.organization_department gd ON gd.id = gu.department_id
-		WHERE gu.user_id = ` + user + ` AND gd.organization_id = ` + org
-}
-
-// goalsOn is true while the user keeps goals in the organization: a member of it, with goals turned off neither by it
-// nor by a department or team of theirs in it
-func goalsOn(user string, org string) string {
-	hidden := func(table string, column string, owners string) string {
-		return `NOT EXISTS (SELECT 1 FROM thunderdome.` + table + ` h WHERE h.feature = '` + thunderdome.ScopeFeatureGoals +
-			`' AND h.` + column + ` IN (` + owners + `))`
-	}
-
-	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user gm
-			WHERE gm.organization_id = ` + org + ` AND gm.user_id = ` + user + `)
-		AND ` + hidden("organization_hidden_feature", "organization_id", org) + `
-		AND ` + hidden("department_hidden_feature", "department_id", departmentsIn(user, org)+
-		` UNION SELECT gt.department_id FROM thunderdome.team gt WHERE gt.id IN (`+teamsIn(user, org)+`)`) + `
-		AND ` + hidden("team_hidden_feature", "team_id", teamsIn(user, org)) + `)`
-}
-
-// goalReadable is true of the goal g that the user can see: their own, one of someone who reports to them, or one
-// shared widely enough. Being an admin shows nothing.
-func goalReadable(g string, user string) string {
-	return `(` + goalsOn(g+".user_id", g+".organization_id") + `
-		AND EXISTS (SELECT 1 FROM thunderdome.organization_user gv
-			WHERE gv.organization_id = ` + g + `.organization_id AND gv.user_id = ` + user + `)
-		AND (` + g + `.user_id = ` + user + `
-			OR EXISTS (SELECT 1 FROM ` + db.FeedbackLinks + `
-				WHERE l.organization_id = ` + g + `.organization_id AND l.user_id = ` + g + `.user_id
-					AND l.lead_id = ` + user + ` AND l.role_kind = 'reporting' AND l.ended_at IS NULL)
-			OR ` + g + `.visibility = '` + thunderdome.GoalVisibleToOrganization + `'
-			OR (` + g + `.visibility = '` + thunderdome.GoalVisibleToTeam + `' AND EXISTS (
-				SELECT 1 FROM thunderdome.team_user mine WHERE mine.user_id = ` + user + `
-					AND mine.team_id IN (` + teamsIn(g+".user_id", g+".organization_id") + `)))))`
-}
-
 // objectiveShown is true of the objective o where objectives are on for it: in the organization, and in the
 // department or team it belongs to
 func objectiveShown(o string, org string) string {
@@ -79,8 +33,8 @@ func objectiveShown(o string, org string) string {
 func rollUp(o string, user string, org string) string {
 	return `(` + objectiveShown(o, org) + `
 		AND (` + o + `.organization_id = ` + org + `
-			OR ` + o + `.department_id IN (` + departmentsIn(user, org) + `)
-			OR ` + o + `.team_id IN (` + teamsIn(user, org) + `)))`
+			OR ` + o + `.department_id IN (` + db.MemberDepartments(user, org) + `)
+			OR ` + o + `.team_id IN (` + db.MemberTeams(user, org) + `)))`
 }
 
 // goalSelect reads goals as the reader $1
@@ -166,7 +120,7 @@ func goalKeyResults(ctx context.Context, q queryer, goalIDs []string) ([]*thunde
 func (s *Service) GoalOrganizations(ctx context.Context, userID string) ([]*thunderdome.GoalOrganization, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT o.id, COALESCE(o.name, ''), m.role <> 'VIEWER' FROM thunderdome.organization o
 		JOIN thunderdome.organization_user m ON m.organization_id = o.id AND m.user_id = $1
-		WHERE `+goalsOn("$1::uuid", "o.id")+` ORDER BY lower(o.name), o.id`, userID)
+		WHERE `+db.MemberHasFeature(thunderdome.ScopeFeatureGoals, "$1::uuid", "o.id")+` ORDER BY lower(o.name), o.id`, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list goal organizations error: %w", err)
 	}
@@ -190,13 +144,13 @@ func (s *Service) GoalOrganizations(ctx context.Context, userID string) ([]*thun
 // Goals lists the goals of someone in the organization that the reader can see
 func (s *Service) Goals(ctx context.Context, readerID string, orgID string, userID string,
 ) ([]*thunderdome.Goal, error) {
-	return s.goals(ctx, s.DB, `g.organization_id = $2 AND g.user_id = $3 AND `+goalReadable("g", "$1::uuid"),
+	return s.goals(ctx, s.DB, `g.organization_id = $2 AND g.user_id = $3 AND `+db.GoalReadable("g", "$1::uuid"),
 		readerID, orgID, userID)
 }
 
 func (s *Service) goal(ctx context.Context, q queryer, readerID string, orgID string, goalID string,
 ) (*thunderdome.Goal, error) {
-	found, err := s.goals(ctx, q, `g.organization_id = $2 AND g.id = $3 AND `+goalReadable("g", "$1::uuid"),
+	found, err := s.goals(ctx, q, `g.organization_id = $2 AND g.id = $3 AND `+db.GoalReadable("g", "$1::uuid"),
 		readerID, orgID, goalID)
 	if err != nil {
 		return nil, err
@@ -306,7 +260,7 @@ func (s *Service) GoalObjectives(ctx context.Context, userID string, orgID strin
 func keepsGoals(ctx context.Context, q queryer, userID string, orgID string) error {
 	var keeps bool
 	if err := q.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.organization_user
-			WHERE organization_id = $2 AND user_id = $1 AND role <> 'VIEWER') AND `+goalsOn("$1::uuid", "$2::uuid"),
+			WHERE organization_id = $2 AND user_id = $1 AND role <> 'VIEWER') AND `+db.MemberHasFeature(thunderdome.ScopeFeatureGoals, "$1::uuid", "$2::uuid"),
 		userID, orgID).Scan(&keeps); err != nil {
 		return fmt.Errorf("check goal keeper error: %w", err)
 	}
@@ -545,7 +499,7 @@ func (s *Service) CheckInGoal(ctx context.Context, userID string, orgID string, 
 
 // ReviewGoals lists the goals, of the period of a review the user writes, that they can see of the person reviewed
 func (s *Service) ReviewGoals(ctx context.Context, userID string, pairingID string) ([]*thunderdome.Goal, error) {
-	return s.goals(ctx, s.DB, goalReadable("g", "$1::uuid")+` AND EXISTS (SELECT 1 FROM thunderdome.review_pairing p
+	return s.goals(ctx, s.DB, db.GoalReadable("g", "$1::uuid")+` AND EXISTS (SELECT 1 FROM thunderdome.review_pairing p
 			JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
 			WHERE p.id = $2 AND p.reviewer_id = $1::uuid AND p.subject_id = g.user_id AND c.scope <> 'project'
 				AND c.organization_id = g.organization_id AND g.period_start <= c.end_date

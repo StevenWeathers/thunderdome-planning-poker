@@ -1641,6 +1641,26 @@ organization, or one of its departments or teams, can carry up to five of them. 
 while shoutouts keep it, and adding the same name again brings it back. Values are free. Teams outside an organization
 have none, and each organization, department or team can turn **Company values** off, which hides them there.
 
+#### 1:1s
+
+Members of an organization hold regular conversations under **1:1s** in the user menu. A 1:1 repeats weekly, every two
+weeks or monthly, or happens once.
+
+- **Starting one:** two people where one reports to, or is supported by, the other start at once. Anyone else in the
+  organization gets a request to accept.
+- **Meetings:** both add agenda topics and action items, and either can tick them. Marking a meeting **Held** plans the
+  next one of a repeating 1:1. Unfinished actions carry over. Each person also has a private note nobody else reads.
+- **Talking points:** bring a goal, shoutout or piece of private feedback that both of you can already read. Feedback
+  counts only once each of you has written or opened it.
+- **Privacy:** only the two people can read a 1:1. Admins and others up the reporting line cannot.
+- **Ending:** when a reporting link between you ends, even for a 1:1 you had agreed to, both can still read past meetings and neither can change them; a new lead
+  starts with a new 1:1. Leaving the organization ends your access.
+- 1:1s are free. Each organization, department or team can turn **1:1s** off, which hides them until turned on again.
+
+![1:1](img/one-on-one.png)
+
+![1:1 list](img/one-on-one-list.png)
+
 #### Personal Goals
 
 Members of an organization keep their own goals under **My goals** in the user menu. A goal has a period, a confidence

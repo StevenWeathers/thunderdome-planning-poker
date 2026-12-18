@@ -58,6 +58,10 @@ _Avoid_: Campaign, appraisal round
 **Company value**:
 Something an organization values, listed by its admins, which a **Shoutout** can carry.
 
+**1:1**:
+The regular conversation between two people of an organization, readable only by those two.
+_Avoid_: One-on-one meeting room, check-in
+
 **Personal goal**:
 A person's own objective in an organization, seen by them, the people they report to and whom they share it with.
 _Avoid_: Target, KPI
