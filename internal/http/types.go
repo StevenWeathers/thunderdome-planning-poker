@@ -302,6 +302,8 @@ type Service struct {
 	ScopeFeatureDataSvc ScopeFeatureDataSvc
 	// ShoutoutDataSvc keeps shoutouts and their feed
 	ShoutoutDataSvc ShoutoutDataSvc
+	// PrivateFeedbackDataSvc keeps the notes people send each other
+	PrivateFeedbackDataSvc PrivateFeedbackDataSvc
 }
 
 // standardJsonResponse structure used for all restful APIs response body
@@ -559,6 +561,18 @@ type EntityLogoDataSvc interface {
 	SetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string, logo thunderdome.EntityLogo) (int64, error)
 	GetLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) (*thunderdome.EntityLogo, error)
 	DeleteLogo(ctx context.Context, kind thunderdome.EntityLogoKind, ownerID string) error
+}
+
+// PrivateFeedbackDataSvc keeps private feedback and requests for it, and checks who may send and see them
+type PrivateFeedbackDataSvc interface {
+	PrivateFeedbackPeople(ctx context.Context, userID string) ([]*thunderdome.PrivateFeedbackUser, error)
+	PrivateFeedbackSend(ctx context.Context, userID string, recipientID string, message string, requestID string) (string, error)
+	PrivateFeedbackList(ctx context.Context, userID string, box string, limit int, offset int) ([]*thunderdome.PrivateFeedback, int, error)
+	PrivateFeedbackRead(ctx context.Context, userID string, feedbackID string) (*thunderdome.PrivateFeedback, error)
+	PrivateFeedbackWithdraw(ctx context.Context, userID string, feedbackID string) error
+	PrivateFeedbackRequestCreate(ctx context.Context, userID string, responderIDs []string, message string) error
+	PrivateFeedbackRequests(ctx context.Context, userID string) (*thunderdome.PrivateFeedbackRequests, error)
+	PrivateFeedbackRequestRemove(ctx context.Context, userID string, requestID string) error
 }
 
 // ShoutoutDataSvc keeps public praise, and checks who may see and change it

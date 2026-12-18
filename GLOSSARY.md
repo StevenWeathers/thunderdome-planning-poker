@@ -43,6 +43,11 @@ Public praise from one **User** to others, shared with a team, department or org
 daily check-in note that stays with its team.
 _Avoid_: Praise post, recognition
 
+**Private Feedback**:
+A named note from one **User** to another that only the two of them see, unprompted or answering a request. Distinct
+from the **Feedback Portal**, where the public posts about a product.
+_Avoid_: Peer review, anonymous message
+
 **Mention**:
 A reference to a **User** inside a **Comment**, which notifies them.
 _Avoid_: Tag, at

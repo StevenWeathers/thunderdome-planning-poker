@@ -5,7 +5,7 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { Lock, LogOut, PartyPopper, User, Vote } from '@lucide/svelte';
+  import { Lock, LogOut, PartyPopper, MessageSquareLock, User, Vote } from '@lucide/svelte';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -35,6 +35,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.shoutouts, true);
+    };
+  }
+
+  function goToPrivateFeedback(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.privateFeedback, true);
     };
   }
 
@@ -121,6 +128,13 @@
         icon={PartyPopper}
         label={$LL.shoutouts()}
         active={currentPage === 'shoutouts'}
+      />
+      <SubMenuItem
+        onClickHandler={goToPrivateFeedback(toggleSubmenu)}
+        testId="private-feedback-link"
+        icon={MessageSquareLock}
+        label={$LL.privateFeedback()}
+        active={currentPage === 'private-feedback'}
       />
     {/if}
 

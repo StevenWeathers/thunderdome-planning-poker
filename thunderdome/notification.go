@@ -65,6 +65,10 @@ const (
 	// NotificationTypeOrgReportsUnassigned tells admins that a lead left. The organization is the reference.
 	NotificationTypeOrgReportingChanged  = "ORG_REPORTING_CHANGED"
 	NotificationTypeOrgReportsUnassigned = "ORG_REPORTS_UNASSIGNED"
+	// NotificationTypePrivateFeedbackReceived and NotificationTypePrivateFeedbackRequested are about private feedback, whose ID, or
+	// that of the request, is the reference
+	NotificationTypePrivateFeedbackReceived  = "PRIVATE_FEEDBACK_RECEIVED"
+	NotificationTypePrivateFeedbackRequested = "PRIVATE_FEEDBACK_REQUESTED"
 )
 
 // The notifications about a question asked in a wiki, which its ID is the reference of: a new answer, told to those

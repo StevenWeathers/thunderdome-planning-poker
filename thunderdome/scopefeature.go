@@ -7,7 +7,8 @@ import (
 
 // The features an organization, department or team can hide. Hiding is presentation only: navigation, dashboard
 // cards, create buttons and landing sections go away, while the data and the API for them stay as they were.
-// Shoutouts are the exception: hidden, their data is kept but the API no longer serves or takes them there.
+// Shoutouts and private feedback are the exceptions. Hidden shoutouts are kept but no longer served or taken there, and
+// hidden private feedback can no longer be sent or asked for there, though what was sent stays with those it was between.
 const (
 	ScopeFeaturePoker            = "poker"
 	ScopeFeatureRetro            = "retro"
@@ -24,6 +25,7 @@ const (
 	ScopeFeatureWiki             = "wiki"
 	ScopeFeatureProjects         = "projects"
 	ScopeFeatureShoutouts        = "shoutouts"
+	ScopeFeaturePrivateFeedback  = "privateFeedback"
 )
 
 // ScopeFeatures are all the features that can be hidden, in the order they are listed
@@ -31,7 +33,7 @@ var ScopeFeatures = []string{
 	ScopeFeaturePoker, ScopeFeatureRetro, ScopeFeatureStoryboard, ScopeFeatureCheckin, ScopeFeatureHealthCheck,
 	ScopeFeatureWorkingAgreement, ScopeFeatureDirectory, ScopeFeatureAvailability, ScopeFeatureRoadmaps,
 	ScopeFeatureServices, ScopeFeatureInitiatives, ScopeFeatureObjectives, ScopeFeatureWiki, ScopeFeatureProjects,
-	ScopeFeatureShoutouts,
+	ScopeFeatureShoutouts, ScopeFeaturePrivateFeedback,
 }
 
 // ErrScopeFeatureInvalid is returned when a feature to hide is not one that can be

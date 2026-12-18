@@ -2222,6 +2222,36 @@ definitions:
     - name
     - values
     type: object
+  http.privateFeedbackAskRequestBody:
+    properties:
+      message:
+        description: Message is what to give feedback on, plain text of up to 500
+          characters
+        type: string
+      userIds:
+        items:
+          type: string
+        maxItems: 10
+        minItems: 1
+        type: array
+    required:
+    - userIds
+    type: object
+  http.privateFeedbackSendRequestBody:
+    properties:
+      message:
+        description: Message is plain text of up to 2000 characters
+        type: string
+      recipientId:
+        type: string
+      requestId:
+        description: RequestID is the request this answers, which the recipient made
+          of the sender
+        type: string
+    required:
+    - message
+    - recipientId
+    type: object
   http.privateRetroTemplateRequestBody:
     properties:
       defaultTemplate:
@@ -8977,6 +9007,76 @@ definitions:
         type: string
       spectator:
         type: boolean
+    type: object
+  thunderdome.PrivateFeedback:
+    properties:
+      author:
+        allOf:
+        - $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+        description: Author is nil once their account is deleted
+      createdDate:
+        type: string
+      id:
+        type: string
+      message:
+        description: Message is empty until the recipient has opened it, when they
+          are the one asking
+        type: string
+      prompt:
+        type: string
+      read:
+        type: boolean
+      recipient:
+        $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+      requested:
+        description: Requested is true when the recipient asked for it, Prompt being
+          what they asked about, if anything
+        type: boolean
+    type: object
+  thunderdome.PrivateFeedbackRequest:
+    properties:
+      canAnswer:
+        description: CanAnswer is false when the one asked can no longer send to the
+          one asking
+        type: boolean
+      createdDate:
+        type: string
+      id:
+        type: string
+      message:
+        type: string
+      requester:
+        $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+      responder:
+        $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+    type: object
+  thunderdome.PrivateFeedbackRequests:
+    properties:
+      incoming:
+        items:
+          $ref: '#/definitions/thunderdome.PrivateFeedbackRequest'
+        type: array
+      outgoing:
+        items:
+          $ref: '#/definitions/thunderdome.PrivateFeedbackRequest'
+        type: array
+    type: object
+  thunderdome.PrivateFeedbackUser:
+    properties:
+      avatar:
+        type: string
+      canAsk:
+        description: CanAsk is set in the list of people, false for those who couldn't
+          answer a request, being only viewers
+        type: boolean
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
     type: object
   thunderdome.Project:
     properties:
@@ -58250,6 +58350,286 @@ paths:
       summary: Get Organization Workload
       tags:
       - project
+  /private-feedback:
+    get:
+      description: |-
+        lists the private feedback the signed in user received or sent, newest first. Received feedback
+        that hasn't been opened comes without its message.
+      parameters:
+      - description: received or sent
+        in: query
+        name: box
+        required: true
+        type: string
+      - description: Max number of results to return, up to 100
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.PrivateFeedback'
+                  type: array
+                meta:
+                  $ref: '#/definitions/http.pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Private Feedback
+      tags:
+      - private-feedback
+    post:
+      consumes:
+      - application/json
+      description: |-
+        sends a private note to someone who shares a team, department or organization with the signed in
+        user. It can't be changed once sent.
+      parameters:
+      - description: the feedback
+        in: body
+        name: feedback
+        required: true
+        schema:
+          $ref: '#/definitions/http.privateFeedbackSendRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Send Private Feedback
+      tags:
+      - private-feedback
+  /private-feedback/{feedbackId}:
+    delete:
+      description: takes back feedback the signed in user sent, only until it has
+        been read
+      parameters:
+      - description: the feedback ID
+        in: path
+        name: feedbackId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Withdraw Private Feedback
+      tags:
+      - private-feedback
+  /private-feedback/{feedbackId}/read:
+    post:
+      description: opens feedback the signed in user received, after which its author
+        can't withdraw it
+      parameters:
+      - description: the feedback ID
+        in: path
+        name: feedbackId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.PrivateFeedback'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Read Private Feedback
+      tags:
+      - private-feedback
+  /private-feedback/people:
+    get:
+      description: lists who the signed in user can send feedback to and ask for it
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Private Feedback People
+      tags:
+      - private-feedback
+  /private-feedback/requests:
+    get:
+      description: lists the unanswered requests for feedback made of and by the signed
+        in user
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.PrivateFeedbackRequests'
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Private Feedback Requests
+      tags:
+      - private-feedback
+    post:
+      consumes:
+      - application/json
+      description: |-
+        asks up to 10 colleagues for feedback about the signed in user. Asking someone again replaces what
+        was asked.
+      parameters:
+      - description: who and about what
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/http.privateFeedbackAskRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Ask For Private Feedback
+      tags:
+      - private-feedback
+  /private-feedback/requests/{requestId}:
+    delete:
+      description: cancels a request the signed in user made, or declines one made
+        of them
+      parameters:
+      - description: the request ID
+        in: path
+        name: requestId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Private Feedback Request
+      tags:
+      - private-feedback
   /projects/{projectId}:
     get:
       description: |-
@@ -80294,9 +80674,9 @@ paths:
       description: |-
         sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
         workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,
-        projects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only
-        hides them from the app, their data is kept and their endpoints keep working, shoutouts aside,
-        which are no longer served or taken there. The same is done for an
+        projects, shoutouts and privateFeedback. What its department or organization hides stays hidden, whatever is set here. This only
+        hides them from the app, their data is kept and their endpoints keep working, shoutouts and private
+        feedback aside, which can no longer be given there. The same is done for an
         organization and a department at their `/features` paths. Admins only.
       parameters:
       - description: the team ID

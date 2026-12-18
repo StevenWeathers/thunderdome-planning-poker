@@ -23833,6 +23833,185 @@ type RootTranslation = {
 	 * U​n​c​h​e​c​k​e​d​,​ ​t​h​e​y​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f​ ​a​l​t​o​g​e​t​h​e​r​,​ ​f​o​r​ ​e​v​e​r​y​t​h​i​n​g​ ​b​e​l​o​w​ ​t​o​o​.
 	 */
 	scopeFeaturesShoutoutsHint: string
+	/**
+	 * P​r​i​v​a​t​e​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedback: string
+	/**
+	 * N​o​t​e​s​ ​b​e​t​w​e​e​n​ ​y​o​u​ ​a​n​d​ ​a​ ​c​o​l​l​e​a​g​u​e​ ​t​h​a​t​ ​o​n​l​y​ ​t​h​e​ ​t​w​o​ ​o​f​ ​y​o​u​ ​c​a​n​ ​s​e​e​.
+	 */
+	privateFeedbackDescription: string
+	/**
+	 * G​i​v​e​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackGive: string
+	/**
+	 * A​s​k​ ​f​o​r​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackAsk: string
+	/**
+	 * T​o
+	 */
+	privateFeedbackTo: string
+	/**
+	 * A​s​k
+	 */
+	privateFeedbackFrom: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​e​r​s​o​n
+	 */
+	privateFeedbackChoosePerson: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	privateFeedbackRemovePerson: RequiredParams<'name'>
+	/**
+	 * Y​o​u​r​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackMessage: string
+	/**
+	 * I​t​ ​c​a​r​r​i​e​s​ ​y​o​u​r​ ​n​a​m​e​ ​a​n​d​ ​c​a​n​’​t​ ​b​e​ ​e​d​i​t​e​d​.​ ​Y​o​u​ ​c​a​n​ ​w​i​t​h​d​r​a​w​ ​i​t​ ​u​n​t​i​l​ ​i​t​’​s​ ​r​e​a​d​.
+	 */
+	privateFeedbackSendHint: string
+	/**
+	 * A​b​o​u​t​ ​w​h​a​t​?​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	privateFeedbackPrompt: string
+	/**
+	 * S​e​n​d​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackSendButton: string
+	/**
+	 * S​e​n​d​ ​r​e​q​u​e​s​t
+	 */
+	privateFeedbackAskButton: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​s​e​n​t
+	 */
+	privateFeedbackSent: string
+	/**
+	 * R​e​q​u​e​s​t​ ​s​e​n​t
+	 */
+	privateFeedbackAsked: string
+	/**
+	 * A​n​s​w​e​r​i​n​g​ ​t​h​e​i​r​ ​r​e​q​u​e​s​t
+	 */
+	privateFeedbackAnswering: string
+	/**
+	 * R​e​c​e​i​v​e​d
+	 */
+	privateFeedbackReceived: string
+	/**
+	 * S​e​n​t
+	 */
+	privateFeedbackSentTab: string
+	/**
+	 * R​e​q​u​e​s​t​s
+	 */
+	privateFeedbackRequests: string
+	/**
+	 * N​o​ ​f​e​e​d​b​a​c​k​ ​y​e​t​.
+	 */
+	privateFeedbackEmpty: string
+	/**
+	 * N​o​ ​r​e​q​u​e​s​t​s​ ​w​a​i​t​i​n​g​.
+	 */
+	privateFeedbackNoRequests: string
+	/**
+	 * L​o​a​d​ ​m​o​r​e
+	 */
+	privateFeedbackLoadMore: string
+	/**
+	 * F​r​o​m​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	privateFeedbackFromName: RequiredParams<'name'>
+	/**
+	 * T​o​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	privateFeedbackToName: RequiredParams<'name'>
+	/**
+	 * F​o​r​m​e​r​ ​u​s​e​r
+	 */
+	privateFeedbackFormerUser: string
+	/**
+	 * R​e​q​u​e​s​t​e​d
+	 */
+	privateFeedbackRequested: string
+	/**
+	 * U​n​r​e​a​d
+	 */
+	privateFeedbackUnread: string
+	/**
+	 * R​e​a​d
+	 */
+	privateFeedbackRead: string
+	/**
+	 * O​p​e​n
+	 */
+	privateFeedbackOpen: string
+	/**
+	 * W​i​t​h​d​r​a​w
+	 */
+	privateFeedbackWithdraw: string
+	/**
+	 * W​i​t​h​d​r​a​w​ ​t​h​i​s​ ​f​e​e​d​b​a​c​k​?​ ​T​h​e​y​ ​w​i​l​l​ ​n​o​t​ ​s​e​e​ ​i​t​.
+	 */
+	privateFeedbackWithdrawConfirm: string
+	/**
+	 * I​t​ ​h​a​s​ ​b​e​e​n​ ​r​e​a​d​,​ ​s​o​ ​i​t​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​b​e​ ​w​i​t​h​d​r​a​w​n​.
+	 */
+	privateFeedbackAlreadyRead: string
+	/**
+	 * {​n​a​m​e​}​ ​a​s​k​s​ ​f​o​r​ ​y​o​u​r​ ​f​e​e​d​b​a​c​k
+	 * @param {string} name
+	 */
+	privateFeedbackAsksYou: RequiredParams<'name'>
+	/**
+	 * Y​o​u​ ​a​s​k​e​d​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	privateFeedbackYouAsked: RequiredParams<'name'>
+	/**
+	 * W​r​i​t​e​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackWrite: string
+	/**
+	 * D​e​c​l​i​n​e
+	 */
+	privateFeedbackDecline: string
+	/**
+	 * C​a​n​c​e​l​ ​r​e​q​u​e​s​t
+	 */
+	privateFeedbackCancelRequest: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackLoadError: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​f​e​e​d​b​a​c​k
+	 */
+	privateFeedbackSaveError: string
+	/**
+	 * U​n​c​h​e​c​k​e​d​,​ ​p​e​o​p​l​e​ ​h​e​r​e​ ​c​a​n​’​t​ ​s​e​n​d​ ​o​r​ ​a​s​k​ ​f​o​r​ ​n​e​w​ ​f​e​e​d​b​a​c​k​ ​t​h​r​o​u​g​h​ ​i​t​.
+	 */
+	scopeFeaturesPrivateFeedbackHint: string
+	/**
+	 * {​a​c​t​o​r​}​ ​s​e​n​t​ ​y​o​u​ ​p​r​i​v​a​t​e​ ​f​e​e​d​b​a​c​k
+	 * @param {string} actor
+	 */
+	notificationPrivateFeedbackReceived: RequiredParams<'actor'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​k​e​d​ ​y​o​u​ ​f​o​r​ ​f​e​e​d​b​a​c​k
+	 * @param {string} actor
+	 */
+	notificationPrivateFeedbackRequested: RequiredParams<'actor'>
+	/**
+	 * Y​o​u​ ​c​a​n​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​n​d​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​t​h​i​s​ ​p​e​r​s​o​n​.
+	 */
+	privateFeedbackCantAnswer: string
 }
 
 export type TranslationFunctions = {
@@ -46886,6 +47065,178 @@ export type TranslationFunctions = {
 	 * Unchecked, they are turned off altogether, for everything below too.
 	 */
 	scopeFeaturesShoutoutsHint: () => LocalizedString
+	/**
+	 * Private feedback
+	 */
+	privateFeedback: () => LocalizedString
+	/**
+	 * Notes between you and a colleague that only the two of you can see.
+	 */
+	privateFeedbackDescription: () => LocalizedString
+	/**
+	 * Give feedback
+	 */
+	privateFeedbackGive: () => LocalizedString
+	/**
+	 * Ask for feedback
+	 */
+	privateFeedbackAsk: () => LocalizedString
+	/**
+	 * To
+	 */
+	privateFeedbackTo: () => LocalizedString
+	/**
+	 * Ask
+	 */
+	privateFeedbackFrom: () => LocalizedString
+	/**
+	 * Choose a person
+	 */
+	privateFeedbackChoosePerson: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	privateFeedbackRemovePerson: (arg: { name: string }) => LocalizedString
+	/**
+	 * Your feedback
+	 */
+	privateFeedbackMessage: () => LocalizedString
+	/**
+	 * It carries your name and can’t be edited. You can withdraw it until it’s read.
+	 */
+	privateFeedbackSendHint: () => LocalizedString
+	/**
+	 * About what? (optional)
+	 */
+	privateFeedbackPrompt: () => LocalizedString
+	/**
+	 * Send feedback
+	 */
+	privateFeedbackSendButton: () => LocalizedString
+	/**
+	 * Send request
+	 */
+	privateFeedbackAskButton: () => LocalizedString
+	/**
+	 * Feedback sent
+	 */
+	privateFeedbackSent: () => LocalizedString
+	/**
+	 * Request sent
+	 */
+	privateFeedbackAsked: () => LocalizedString
+	/**
+	 * Answering their request
+	 */
+	privateFeedbackAnswering: () => LocalizedString
+	/**
+	 * Received
+	 */
+	privateFeedbackReceived: () => LocalizedString
+	/**
+	 * Sent
+	 */
+	privateFeedbackSentTab: () => LocalizedString
+	/**
+	 * Requests
+	 */
+	privateFeedbackRequests: () => LocalizedString
+	/**
+	 * No feedback yet.
+	 */
+	privateFeedbackEmpty: () => LocalizedString
+	/**
+	 * No requests waiting.
+	 */
+	privateFeedbackNoRequests: () => LocalizedString
+	/**
+	 * Load more
+	 */
+	privateFeedbackLoadMore: () => LocalizedString
+	/**
+	 * From {name}
+	 */
+	privateFeedbackFromName: (arg: { name: string }) => LocalizedString
+	/**
+	 * To {name}
+	 */
+	privateFeedbackToName: (arg: { name: string }) => LocalizedString
+	/**
+	 * Former user
+	 */
+	privateFeedbackFormerUser: () => LocalizedString
+	/**
+	 * Requested
+	 */
+	privateFeedbackRequested: () => LocalizedString
+	/**
+	 * Unread
+	 */
+	privateFeedbackUnread: () => LocalizedString
+	/**
+	 * Read
+	 */
+	privateFeedbackRead: () => LocalizedString
+	/**
+	 * Open
+	 */
+	privateFeedbackOpen: () => LocalizedString
+	/**
+	 * Withdraw
+	 */
+	privateFeedbackWithdraw: () => LocalizedString
+	/**
+	 * Withdraw this feedback? They will not see it.
+	 */
+	privateFeedbackWithdrawConfirm: () => LocalizedString
+	/**
+	 * It has been read, so it can no longer be withdrawn.
+	 */
+	privateFeedbackAlreadyRead: () => LocalizedString
+	/**
+	 * {name} asks for your feedback
+	 */
+	privateFeedbackAsksYou: (arg: { name: string }) => LocalizedString
+	/**
+	 * You asked {name}
+	 */
+	privateFeedbackYouAsked: (arg: { name: string }) => LocalizedString
+	/**
+	 * Write feedback
+	 */
+	privateFeedbackWrite: () => LocalizedString
+	/**
+	 * Decline
+	 */
+	privateFeedbackDecline: () => LocalizedString
+	/**
+	 * Cancel request
+	 */
+	privateFeedbackCancelRequest: () => LocalizedString
+	/**
+	 * Error getting feedback
+	 */
+	privateFeedbackLoadError: () => LocalizedString
+	/**
+	 * Error saving feedback
+	 */
+	privateFeedbackSaveError: () => LocalizedString
+	/**
+	 * Unchecked, people here can’t send or ask for new feedback through it.
+	 */
+	scopeFeaturesPrivateFeedbackHint: () => LocalizedString
+	/**
+	 * {actor} sent you private feedback
+	 */
+	notificationPrivateFeedbackReceived: (arg: { actor: string }) => LocalizedString
+	/**
+	 * {actor} asked you for feedback
+	 */
+	notificationPrivateFeedbackRequested: (arg: { actor: string }) => LocalizedString
+	/**
+	 * You can no longer send feedback to this person.
+	 */
+	privateFeedbackCantAnswer: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -13,6 +13,7 @@ import (
 
 	integrationData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/integration"
 	jiraData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/jira"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/privatefeedback"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/integration"
 	asanaProvider "github.com/StevenWeathers/thunderdome-planning-poker/internal/integration/asana"
@@ -584,6 +585,7 @@ func serve(embedUseOS bool) {
 		EntityLogoDataSvc:          &entitylogo.Service{DB: d.DB, Logger: logger, Storage: blobs},
 		ScopeFeatureDataSvc:        &scopefeature.Service{DB: d.DB, Logger: logger},
 		ShoutoutDataSvc:            &shoutout.Service{DB: d.DB, Logger: logger},
+		PrivateFeedbackDataSvc:     &privatefeedback.Service{DB: d.DB, Logger: logger},
 		WikiDataSvc:                wikiService,
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,

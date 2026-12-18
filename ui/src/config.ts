@@ -54,6 +54,7 @@ const appRoutes = {
   storyboard: `${PathPrefix}/storyboard`,
   teams: `${PathPrefix}/teams`,
   shoutouts: `${PathPrefix}/shoutouts`,
+  privateFeedback: `${PathPrefix}/private-feedback`,
   organization: `${PathPrefix}/organization`,
   team: `${PathPrefix}/team`,
   admin: adminPrefix,
