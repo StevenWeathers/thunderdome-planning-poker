@@ -25409,6 +25409,73 @@ type RootTranslation = {
 	 * @param {string} name
 	 */
 	notificationReviewReopened: RequiredParams<'name'>
+	/**
+	 * P​e​e​r​ ​r​e​v​i​e​w​s
+	 */
+	projectReviews: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​r​e​v​i​e​w​s​ ​t​h​e​m​s​e​l​v​e​s​ ​a​n​d​ ​e​a​c​h​ ​o​t​h​e​r​.​ ​Y​o​u​ ​s​e​e​ ​w​h​o​ ​h​a​s​ ​w​r​i​t​t​e​n​,​ ​n​e​v​e​r​ ​w​h​a​t​.
+	 */
+	projectReviewsAbout: string
+	/**
+	 * N​o​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​y​e​t​.
+	 */
+	projectReviewsEmpty: string
+	/**
+	 * N​e​w​ ​p​e​e​r​ ​r​e​v​i​e​w
+	 */
+	projectReviewNew: string
+	/**
+	 * A​n​o​n​y​m​o​u​s
+	 */
+	projectReviewAnonymous: string
+	/**
+	 * N​a​m​e​s​ ​a​r​e​ ​s​h​o​w​n
+	 */
+	projectReviewNamed: string
+	/**
+	 * P​e​o​p​l​e​ ​s​e​e​ ​t​h​e​i​r​ ​p​e​e​r​s​'​ ​a​n​s​w​e​r​s​ ​c​o​m​b​i​n​e​d​,​ ​w​i​t​h​o​u​t​ ​n​a​m​e​s​,​ ​f​r​o​m​ ​3​ ​r​e​s​p​o​n​s​e​s​.​ ​T​h​e​i​r​ ​r​e​p​o​r​t​i​n​g​ ​l​e​a​d​ ​s​t​i​l​l​ ​s​e​e​s​ ​n​a​m​e​s​.​ ​T​h​i​s​ ​c​a​n​'​t​ ​b​e​ ​c​h​a​n​g​e​d​ ​l​a​t​e​r​.
+	 */
+	projectReviewAnonymousAbout: string
+	/**
+	 * D​u​e​ ​d​a​t​e
+	 */
+	projectReviewDue: string
+	/**
+	 * F​e​w​e​r​ ​t​h​a​n​ ​3​ ​p​e​e​r​s​,​ ​s​o​ ​t​h​e​i​r​ ​p​e​e​r​ ​r​e​v​i​e​w​s​ ​w​o​n​'​t​ ​b​e​ ​s​h​o​w​n​:​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	projectReviewFewPeers: RequiredParams<'names'>
+	/**
+	 * E​v​e​r​y​o​n​e​ ​r​e​v​i​e​w​s​ ​e​v​e​r​y​o​n​e​.​ ​R​e​m​o​v​e​ ​t​h​e​ ​p​a​i​r​s​ ​t​h​a​t​ ​d​o​n​'​t​ ​m​a​k​e​ ​s​e​n​s​e​.
+	 */
+	projectReviewPairingsAbout: string
+	/**
+	 * P​a​i​r​s​ ​y​o​u​ ​r​e​m​o​v​e​d​ ​c​a​n​ ​b​e​ ​a​d​d​e​d​ ​b​a​c​k​ ​u​n​t​i​l​ ​r​e​s​u​l​t​s​ ​a​r​e​ ​r​e​l​e​a​s​e​d​.
+	 */
+	projectReviewAvailableAbout: string
+	/**
+	 * E​v​e​r​y​o​n​e​ ​g​e​t​s​ ​t​h​e​i​r​ ​r​e​s​u​l​t​s​ ​a​t​ ​o​n​c​e​,​ ​a​n​d​ ​a​n​o​n​y​m​o​u​s​ ​a​n​s​w​e​r​s​ ​a​r​e​ ​f​i​x​e​d​ ​a​s​ ​t​h​e​y​ ​a​r​e​ ​n​o​w​.​ ​T​h​i​s​ ​c​a​n​'​t​ ​b​e​ ​u​n​d​o​n​e​.
+	 */
+	projectReviewReleaseConfirm: string
+	/**
+	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​i​s​ ​c​l​o​s​e​d​.​ ​A​s​k​ ​t​h​o​s​e​ ​w​h​o​ ​w​o​r​k​e​d​ ​o​n​ ​i​t​ ​t​o​ ​r​e​v​i​e​w​ ​h​o​w​ ​t​h​e​y​ ​w​o​r​k​e​d​ ​t​o​g​e​t​h​e​r​.
+	 */
+	projectReviewPrompt: string
+	/**
+	 * S​t​a​r​t​ ​a​ ​p​e​e​r​ ​r​e​v​i​e​w
+	 */
+	projectReviewStart: string
+	/**
+	 * {​n​a​m​e​}​ ​s​e​e​s​ ​y​o​u​r​ ​a​n​s​w​e​r​s​ ​c​o​m​b​i​n​e​d​ ​w​i​t​h​ ​o​t​h​e​r​s​,​ ​w​i​t​h​o​u​t​ ​y​o​u​r​ ​n​a​m​e​.​ ​T​h​e​i​r​ ​r​e​p​o​r​t​i​n​g​ ​l​e​a​d​,​ ​i​f​ ​t​h​e​y​ ​h​a​v​e​ ​o​n​e​,​ ​s​e​e​s​ ​y​o​u​r​ ​n​a​m​e​.
+	 * @param {string} name
+	 */
+	reviewPeerAnonymous: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​s​e​e​s​ ​y​o​u​r​ ​a​n​s​w​e​r​s​ ​w​i​t​h​ ​y​o​u​r​ ​n​a​m​e​.
+	 * @param {string} name
+	 */
+	reviewPeerNamed: RequiredParams<'name'>
 }
 
 export type TranslationFunctions = {
@@ -49938,6 +50005,70 @@ export type TranslationFunctions = {
 	 * A review you wrote in {name} was reopened
 	 */
 	notificationReviewReopened: (arg: { name: string }) => LocalizedString
+	/**
+	 * Peer reviews
+	 */
+	projectReviews: () => LocalizedString
+	/**
+	 * Everyone on the project reviews themselves and each other. You see who has written, never what.
+	 */
+	projectReviewsAbout: () => LocalizedString
+	/**
+	 * No peer reviews yet.
+	 */
+	projectReviewsEmpty: () => LocalizedString
+	/**
+	 * New peer review
+	 */
+	projectReviewNew: () => LocalizedString
+	/**
+	 * Anonymous
+	 */
+	projectReviewAnonymous: () => LocalizedString
+	/**
+	 * Names are shown
+	 */
+	projectReviewNamed: () => LocalizedString
+	/**
+	 * People see their peers' answers combined, without names, from 3 responses. Their reporting lead still sees names. This can't be changed later.
+	 */
+	projectReviewAnonymousAbout: () => LocalizedString
+	/**
+	 * Due date
+	 */
+	projectReviewDue: () => LocalizedString
+	/**
+	 * Fewer than 3 peers, so their peer reviews won't be shown: {names}
+	 */
+	projectReviewFewPeers: (arg: { names: string }) => LocalizedString
+	/**
+	 * Everyone reviews everyone. Remove the pairs that don't make sense.
+	 */
+	projectReviewPairingsAbout: () => LocalizedString
+	/**
+	 * Pairs you removed can be added back until results are released.
+	 */
+	projectReviewAvailableAbout: () => LocalizedString
+	/**
+	 * Everyone gets their results at once, and anonymous answers are fixed as they are now. This can't be undone.
+	 */
+	projectReviewReleaseConfirm: () => LocalizedString
+	/**
+	 * This project is closed. Ask those who worked on it to review how they worked together.
+	 */
+	projectReviewPrompt: () => LocalizedString
+	/**
+	 * Start a peer review
+	 */
+	projectReviewStart: () => LocalizedString
+	/**
+	 * {name} sees your answers combined with others, without your name. Their reporting lead, if they have one, sees your name.
+	 */
+	reviewPeerAnonymous: (arg: { name: string }) => LocalizedString
+	/**
+	 * {name} sees your answers with your name.
+	 */
+	reviewPeerNamed: (arg: { name: string }) => LocalizedString
 }
 
 export type Formatters = {}

@@ -11,14 +11,34 @@ func ReviewsHidden(organization string, department string, team string) string {
 			WHERE team_id = ` + team + ` AND feature = 'reviews'))`
 }
 
-// ReviewWriterCurrent is true while the user, named by an SQL expression, may take part in the review cycle c: still a
-// member of its organization, with reviews on where it runs and in the departments they belong to
+// ReviewProjectMember is true of those on the project, each named by an SQL expression, who take part in its peer
+// reviews: its own users, its team, and the teams taking part in it. Viewers only look on.
+func ReviewProjectMember(project string, user string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.project pm WHERE pm.id = ` + project + ` AND (
+		EXISTS (SELECT 1 FROM thunderdome.project_user pu
+			WHERE pu.project_id = pm.id AND pu.user_id = ` + user + ` AND pu.role <> 'VIEWER')
+		OR EXISTS (SELECT 1 FROM thunderdome.team_user pt
+			WHERE pt.team_id = pm.team_id AND pt.user_id = ` + user + ` AND pt.role <> 'VIEWER')
+		OR EXISTS (SELECT 1 FROM thunderdome.project_team jt
+			JOIN thunderdome.team_user ju ON ju.team_id = jt.team_id AND ju.user_id = ` + user + ` AND ju.role <> 'VIEWER'
+			WHERE jt.project_id = pm.id)))`
+}
+
+// ReviewMember is true while the user, named by an SQL expression, belongs to where the review cycle c is: a member of
+// its organization, or for a project outside any organization, still on the project. Viewers only look on.
+func ReviewMember(c string, user string) string {
+	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user wm
+			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
+		OR (` + c + `.organization_id IS NULL AND ` + ReviewProjectMember(c+".project_id", user) + `))`
+}
+
+// ReviewWriterCurrent is true while the user, named by an SQL expression, may take part in the review cycle c: still
+// belonging there, with reviews on where it runs and in the departments they belong to
 func ReviewWriterCurrent(c string, user string) string {
 	department := `COALESCE(` + c + `.department_id,
 		(SELECT department_id FROM thunderdome.team WHERE id = ` + c + `.team_id))`
 
-	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user wm
-			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
+	return `(` + ReviewMember(c, user) + `
 		AND NOT ` + ReviewsHidden(c+".organization_id", department, c+".team_id") + `
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user wd
 			JOIN thunderdome.organization_department wo ON wo.id = wd.department_id

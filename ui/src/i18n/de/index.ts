@@ -6563,6 +6563,25 @@ const de: Translation = {
   notificationReviewToShare: 'Ergebnisse aus {name:string} warten darauf, von dir geteilt zu werden',
   notificationReviewShared: 'Deine Ergebnisse aus {name:string} wurden mit dir geteilt',
   notificationReviewReopened: 'Eine von dir geschriebene Beurteilung in {name:string} wurde wieder geöffnet',
+  projectReviews: 'Peer-Beurteilungen',
+  projectReviewsAbout: 'Alle im Projekt beurteilen sich selbst und einander. Du siehst, wer geschrieben hat, nie was.',
+  projectReviewsEmpty: 'Noch keine Peer-Beurteilungen.',
+  projectReviewNew: 'Neue Peer-Beurteilung',
+  projectReviewAnonymous: 'Anonym',
+  projectReviewNamed: 'Mit Namen',
+  projectReviewAnonymousAbout:
+    'Jede Person sieht die Antworten der anderen zusammengefasst und ohne Namen, ab 3 Antworten. Berichtsvorgesetzte sehen die Namen weiterhin. Das lässt sich später nicht ändern.',
+  projectReviewDue: 'Fällig am',
+  projectReviewFewPeers: 'Weniger als 3 Peers, daher werden ihre Peer-Beurteilungen nicht angezeigt: {names:string}',
+  projectReviewPairingsAbout: 'Alle beurteilen alle. Entferne Paarungen, die nicht sinnvoll sind.',
+  projectReviewAvailableAbout: 'Entfernte Paarungen können bis zur Freigabe wieder hinzugefügt werden.',
+  projectReviewReleaseConfirm:
+    'Alle erhalten ihre Ergebnisse sofort, und anonyme Antworten werden auf dem jetzigen Stand festgehalten. Das lässt sich nicht rückgängig machen.',
+  projectReviewPrompt: 'Dieses Projekt ist abgeschlossen. Bitte die Beteiligten, ihre Zusammenarbeit zu beurteilen.',
+  projectReviewStart: 'Peer-Beurteilung starten',
+  reviewPeerAnonymous:
+    '{name:string} sieht deine Antworten mit anderen zusammengefasst, ohne deinen Namen. Berichtsvorgesetzte sehen deinen Namen.',
+  reviewPeerNamed: '{name:string} sieht deine Antworten mit deinem Namen.',
 };
 
 export default de;

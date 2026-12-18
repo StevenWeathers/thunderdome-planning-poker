@@ -134,6 +134,46 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await expect(page.getByText(/Acknowledged on/)).toBeVisible();
   });
 
+  test("a project's members review each other", async ({ registeredPage }) => {
+    const pool = setupDB();
+    const insert = async (sql: string, values: string[]) =>
+      (await pool.query(sql, values)).rows[0]?.id as string;
+    const orgId = await insert(
+      `INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`,
+      [`E2E PROJECT REVIEW ORG ${Date.now()}`],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+      [orgId, registeredPage.user.id],
+    );
+    const projectId = await insert(
+      `INSERT INTO thunderdome.project (project_key, name, organization_id) VALUES ($1, 'E2E Release', $2) RETURNING id`,
+      [`R${Date.now() % 100000000}`, orgId],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.project_user (project_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+      [projectId, registeredPage.user.id],
+    );
+    await pool.end();
+
+    const page = registeredPage.page;
+    await page.goto(`/projects/${projectId}/peer-reviews`);
+    await page.getByRole("button", { name: "New peer review" }).click();
+    await page.getByLabel("Cycle name").fill("E2E Retrospective review");
+    await page.getByLabel("Template").selectOption("starter:sbi");
+    await page.getByLabel("Due date").fill("2027-02-01");
+    await page.getByRole("button", { name: "Set up cycle" }).click();
+    await expect(page.getByTestId("review-subject")).toHaveCount(1);
+    await page.getByRole("button", { name: "Release results" }).click();
+    await page.getByRole("button", { name: "Release now" }).click();
+    await expect(page.getByTestId("review-sharing")).toContainText("Shared");
+
+    await page.goto("/my-work");
+    await expect(
+      page.getByTestId("review-result-cycle").filter({ hasText: "E2E Retrospective review" }),
+    ).toContainText("Your results");
+  });
+
   test("a person names a peer, their lead approves, and the peer gets the review", async ({
     registeredPage,
   }) => {

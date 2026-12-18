@@ -88744,6 +88744,359 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/review-templates": {
+            "get": {
+                "description": "lists the saved templates a project review can start from, none without a subscription. Starters are listed at /review-starters. Project admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Project Review Templates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewTemplate"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews": {
+            "get": {
+                "description": "lists the project's peer reviews. Project admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Project Reviews",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewCycle"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "starts a peer review in which everyone on the project reviews themselves and each other. Whether it is anonymous is fixed from the start. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Create Project Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the review",
+                        "name": "review",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.projectReviewRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews/{cycleId}": {
+            "get": {
+                "description": "gets a project's peer review with who reviews whom and how far along they are, never what was written. Project admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Project Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the review ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReviewCycleDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/reviews/{cycleId}/pairings": {
+            "post": {
+                "description": "puts back pairings among those on the project, until the review is released. Project admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Add Project Review Pairings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the review ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "who reviews whom",
+                        "name": "pairings",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewPairingsRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/roadmaps": {
             "get": {
                 "description": "get the roadmaps of a project, team, department or organization by name",
@@ -135816,6 +136169,33 @@ const docTemplate = `{
                 }
             }
         },
+        "http.projectReviewRequestBody": {
+            "type": "object",
+            "properties": {
+                "anonymous": {
+                    "description": "Anonymous keeps the names of peers from the person reviewed",
+                    "type": "boolean"
+                },
+                "dueDate": {
+                    "description": "DueDate is the day, as YYYY-MM-DD, the reviews are due",
+                    "type": "string"
+                },
+                "locale": {
+                    "description": "Locale is the language a starter is taken in",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "starter": {
+                    "type": "string"
+                },
+                "templateId": {
+                    "description": "TemplateID is a saved project review template to copy the questions of, and Starter one that comes with the app.\nOne is given.",
+                    "type": "string"
+                }
+            }
+        },
         "http.projectUpdateRequestBody": {
             "type": "object",
             "required": [
@@ -147212,6 +147592,10 @@ const docTemplate = `{
         "thunderdome.ReviewCycle": {
             "type": "object",
             "properties": {
+                "anonymous": {
+                    "description": "Anonymous keeps the names of peers from the person reviewed",
+                    "type": "boolean"
+                },
                 "closedDate": {
                     "type": "string"
                 },
@@ -147295,6 +147679,10 @@ const docTemplate = `{
         "thunderdome.ReviewCycleDetail": {
             "type": "object",
             "properties": {
+                "anonymous": {
+                    "description": "Anonymous keeps the names of peers from the person reviewed",
+                    "type": "boolean"
+                },
                 "available": {
                     "description": "Available are the pairings the reporting lines allow that the cycle doesn't have",
                     "type": "array",
@@ -147418,6 +147806,9 @@ const docTemplate = `{
         "thunderdome.ReviewForm": {
             "type": "object",
             "properties": {
+                "anonymous": {
+                    "type": "boolean"
+                },
                 "answers": {
                     "$ref": "#/definitions/thunderdome.ReviewAnswers"
                 },
@@ -147449,6 +147840,10 @@ const docTemplate = `{
                 },
                 "overdue": {
                     "description": "Overdue is past its due date, unsubmitted, with the cycle still open",
+                    "type": "boolean"
+                },
+                "project": {
+                    "description": "Project marks a project peer review, and Anonymous one whose subject is not told who their peers were",
                     "type": "boolean"
                 },
                 "questions": {
@@ -147587,6 +147982,10 @@ const docTemplate = `{
                 "peersToApprove": {
                     "description": "PeersToApprove is how many named peers await one's approval",
                     "type": "integer"
+                },
+                "project": {
+                    "description": "Project marks a project peer review, whose OrganizationName is the project's",
+                    "type": "boolean"
                 },
                 "reviews": {
                     "description": "Reviews are those they write",
@@ -148256,11 +148655,13 @@ const docTemplate = `{
         "thunderdome.ScopeFeatureKind": {
             "type": "string",
             "enum": [
+                "project",
                 "organization",
                 "department",
                 "team"
             ],
             "x-enum-varnames": [
+                "ReviewScopeProject",
                 "ScopeFeatureOrganization",
                 "ScopeFeatureDepartment",
                 "ScopeFeatureTeam"

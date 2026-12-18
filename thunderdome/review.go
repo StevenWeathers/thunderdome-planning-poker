@@ -61,6 +61,9 @@ type ReviewTask struct {
 
 // ReviewForm is a review as its author writes it
 type ReviewForm struct {
+	// Project marks a project peer review, and Anonymous one whose subject is not told who their peers were
+	Project   bool `json:"project"`
+	Anonymous bool `json:"anonymous"`
 	ReviewTask
 	CycleName        string            `json:"cycleName"`
 	OrganizationName string            `json:"organizationName"`

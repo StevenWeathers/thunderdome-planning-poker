@@ -6474,6 +6474,25 @@ const ru: Translation = {
   notificationReviewToShare: 'Результаты «{name:string}» ждут, когда вы поделитесь',
   notificationReviewShared: 'Вам передали ваши результаты «{name:string}»',
   notificationReviewReopened: 'Оценку, написанную вами в «{name:string}», открыли снова',
+  projectReviews: 'Взаимные оценки',
+  projectReviewsAbout: 'Все участники проекта оценивают себя и друг друга. Вы видите, кто написал, но не что.',
+  projectReviewsEmpty: 'Взаимных оценок пока нет.',
+  projectReviewNew: 'Новая взаимная оценка',
+  projectReviewAnonymous: 'Анонимно',
+  projectReviewNamed: 'С именами',
+  projectReviewAnonymousAbout:
+    'Каждый видит ответы коллег вместе и без имён, начиная с 3 ответов. Руководитель по-прежнему видит имена. Позже изменить нельзя.',
+  projectReviewDue: 'Срок',
+  projectReviewFewPeers: 'Менее 3 коллег, поэтому их оценки не будут показаны: {names:string}',
+  projectReviewPairingsAbout: 'Все оценивают всех. Уберите лишние пары.',
+  projectReviewAvailableAbout: 'Убранные пары можно вернуть, пока результаты не открыты.',
+  projectReviewReleaseConfirm:
+    'Все сразу получат результаты, а анонимные ответы будут зафиксированы в текущем виде. Отменить это нельзя.',
+  projectReviewPrompt: 'Проект закрыт. Попросите участников оценить совместную работу.',
+  projectReviewStart: 'Начать взаимную оценку',
+  reviewPeerAnonymous:
+    '{name:string} видит ваши ответы вместе с другими, без вашего имени. Руководитель, если он есть, видит ваше имя.',
+  reviewPeerNamed: '{name:string} видит ваши ответы с вашим именем.',
 };
 
 export default ru;

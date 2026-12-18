@@ -24,16 +24,14 @@ func (f *cycleFixture) save(userID string, pairingID string, submit bool) error 
 	return err
 }
 
-// pairing finds who writes the kind of review about the subject
+// pairing finds who writes the kind of review about the subject, whatever runs the cycle
 func (f *cycleFixture) pairing(cycleID, kind, reviewer, subject string) string {
-	for _, p := range f.detail(orgScope, f.org, cycleID).Pairings {
-		if p.Type == kind && p.Reviewer.Name == reviewer && p.Subject.Name == subject {
-			return p.ID
-		}
-	}
-	f.t.Fatalf("no %s review of %s by %s", kind, subject, reviewer)
+	var id string
+	require.NoError(f.t, f.s.DB.QueryRow(`SELECT id FROM thunderdome.review_pairing
+		WHERE cycle_id = $1 AND review_type = $2 AND reviewer_id = $3 AND subject_id = $4`,
+		cycleID, kind, f.ids[reviewer], f.ids[subject]).Scan(&id), "no %s review of %s by %s", kind, subject, reviewer)
 
-	return ""
+	return id
 }
 
 func TestReviewsAreTheirAuthorsUntilSubmittedAndThenLocked(t *testing.T) {

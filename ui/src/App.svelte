@@ -703,6 +703,9 @@
         showPage(() => import('./pages/project/ProjectWiki.svelte'), params, 'project-wiki');
       });
     }
+    router.on(`${appRoutes.projects}/:projectId/peer-reviews`, params => {
+      showPage(() => import('./pages/project/ProjectPeerReviews.svelte'), params, 'project-peer-reviews');
+    });
     router.on(`${appRoutes.projects}/:projectId/releases`, params => {
       showPage(() => import('./pages/project/ProjectReleases.svelte'), params, 'project-releases');
     });

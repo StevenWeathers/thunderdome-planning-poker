@@ -7,7 +7,15 @@ import (
 	"time"
 )
 
+// ReviewScopeProject is what a project's peer review is run by, beside organizations, departments and teams
+const ReviewScopeProject ScopeFeatureKind = "project"
+
+// ReviewProjectMaximum is how many people a project peer review takes, as each reviews all the others
+const ReviewProjectMaximum = 50
+
 var (
+	// ErrReviewProjectSize is returned for a project with more on it than a peer review takes
+	ErrReviewProjectSize = errors.New("REVIEW_PROJECT_TOO_LARGE")
 	// ErrReviewCycleInvalid is returned when a cycle's name, period, review types or due dates aren't acceptable
 	ErrReviewCycleInvalid = errors.New("REVIEW_CYCLE_INVALID")
 	// ErrReviewCycleNotFound is returned when a cycle doesn't exist or isn't the requester's to manage
@@ -158,11 +166,15 @@ type ReviewCycle struct {
 	ClosedDate     *time.Time `json:"closedDate"`
 	// ReleasedDate is when results could first be shared
 	ReleasedDate *time.Time `json:"releasedDate"`
-	CreatedDate  time.Time  `json:"createdDate"`
+	// Anonymous keeps the names of peers from the person reviewed
+	Anonymous   bool      `json:"anonymous"`
+	CreatedDate time.Time `json:"createdDate"`
 }
 
 // ReviewParticipation is a cycle as someone taking part in it sees it, without who reviews them
 type ReviewParticipation struct {
+	// Project marks a project peer review, whose OrganizationName is the project's
+	Project          bool   `json:"project"`
 	ID               string `json:"id"`
 	Name             string `json:"name"`
 	OrganizationName string `json:"organizationName"`

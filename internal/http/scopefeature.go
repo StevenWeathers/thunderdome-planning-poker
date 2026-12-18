@@ -13,6 +13,8 @@ var scopeFeaturePathNames = map[thunderdome.ScopeFeatureKind]string{
 	thunderdome.ScopeFeatureOrganization: "orgId",
 	thunderdome.ScopeFeatureDepartment:   "departmentId",
 	thunderdome.ScopeFeatureTeam:         "teamId",
+	// projects run peer reviews, and hide no features this way
+	thunderdome.ReviewScopeProject: "projectId",
 }
 
 // handleGetScopeFeatures gets the features hidden for a team, department or organization

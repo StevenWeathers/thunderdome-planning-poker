@@ -6561,6 +6561,25 @@ const fr: Translation = {
   notificationReviewToShare: 'Des résultats de {name:string} attendent votre partage',
   notificationReviewShared: 'Vos résultats de {name:string} vous ont été partagés',
   notificationReviewReopened: 'Une évaluation que vous avez rédigée dans {name:string} a été rouverte',
+  projectReviews: 'Évaluations entre pairs',
+  projectReviewsAbout: "Chaque membre du projet s'évalue et évalue les autres. Vous voyez qui a écrit, jamais quoi.",
+  projectReviewsEmpty: 'Aucune évaluation entre pairs pour le moment.',
+  projectReviewNew: 'Nouvelle évaluation entre pairs',
+  projectReviewAnonymous: 'Anonyme',
+  projectReviewNamed: 'Avec les noms',
+  projectReviewAnonymousAbout:
+    "Chacun voit les réponses de ses pairs regroupées, sans noms, à partir de 3 réponses. Son responsable voit toujours les noms. Ce choix n'est pas modifiable ensuite.",
+  projectReviewDue: 'Échéance',
+  projectReviewFewPeers: 'Moins de 3 pairs : leurs évaluations par les pairs ne seront pas affichées : {names:string}',
+  projectReviewPairingsAbout: "Chacun évalue chacun. Retirez les paires qui n'ont pas de sens.",
+  projectReviewAvailableAbout: "Les paires retirées peuvent être rajoutées jusqu'à la publication des résultats.",
+  projectReviewReleaseConfirm:
+    'Chacun reçoit ses résultats immédiatement, et les réponses anonymes sont figées en leur état. Cette action est irréversible.',
+  projectReviewPrompt: 'Ce projet est clos. Demandez à ses membres d’évaluer leur collaboration.',
+  projectReviewStart: 'Lancer une évaluation entre pairs',
+  reviewPeerAnonymous:
+    "{name:string} voit vos réponses regroupées avec d'autres, sans votre nom. Son responsable, le cas échéant, voit votre nom.",
+  reviewPeerNamed: '{name:string} voit vos réponses avec votre nom.',
 };
 
 export default fr;

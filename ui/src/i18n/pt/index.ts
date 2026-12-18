@@ -6494,6 +6494,25 @@ const pt: Translation = {
   notificationReviewToShare: 'Há resultados de {name:string} para você compartilhar',
   notificationReviewShared: 'Seus resultados de {name:string} foram compartilhados com você',
   notificationReviewReopened: 'Uma avaliação que você escreveu em {name:string} foi reaberta',
+  projectReviews: 'Avaliações entre pares',
+  projectReviewsAbout: 'Todos no projeto avaliam a si mesmos e uns aos outros. Você vê quem escreveu, nunca o quê.',
+  projectReviewsEmpty: 'Ainda não há avaliações entre pares.',
+  projectReviewNew: 'Nova avaliação entre pares',
+  projectReviewAnonymous: 'Anônima',
+  projectReviewNamed: 'Com nomes',
+  projectReviewAnonymousAbout:
+    'Cada pessoa vê as respostas dos colegas combinadas e sem nomes, a partir de 3 respostas. O líder continua vendo os nomes. Não é possível mudar depois.',
+  projectReviewDue: 'Prazo',
+  projectReviewFewPeers: 'Menos de 3 pares, então as avaliações de pares não serão exibidas: {names:string}',
+  projectReviewPairingsAbout: 'Todos avaliam todos. Remova os pares que não fazem sentido.',
+  projectReviewAvailableAbout: 'Os pares removidos podem ser adicionados de volta até a liberação dos resultados.',
+  projectReviewReleaseConfirm:
+    'Todos recebem os resultados de uma vez, e as respostas anônimas ficam fixadas como estão. Isso não pode ser desfeito.',
+  projectReviewPrompt: 'Este projeto está encerrado. Peça a quem trabalhou nele que avalie a colaboração.',
+  projectReviewStart: 'Iniciar uma avaliação entre pares',
+  reviewPeerAnonymous:
+    '{name:string} vê suas respostas combinadas com outras, sem seu nome. O líder da pessoa, se houver, vê seu nome.',
+  reviewPeerNamed: '{name:string} vê suas respostas com seu nome.',
 };
 
 export default pt;

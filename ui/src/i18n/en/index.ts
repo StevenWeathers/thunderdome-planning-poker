@@ -6433,6 +6433,26 @@ const en: BaseTranslation = {
   notificationReviewToShare: 'Results are ready for you to share from {name:string}',
   notificationReviewShared: 'Your results from {name:string} were shared with you',
   notificationReviewReopened: 'A review you wrote in {name:string} was reopened',
+  projectReviews: 'Peer reviews',
+  projectReviewsAbout:
+    'Everyone on the project reviews themselves and each other. You see who has written, never what.',
+  projectReviewsEmpty: 'No peer reviews yet.',
+  projectReviewNew: 'New peer review',
+  projectReviewAnonymous: 'Anonymous',
+  projectReviewNamed: 'Names are shown',
+  projectReviewAnonymousAbout:
+    "People see their peers' answers combined, without names, from 3 responses. Their reporting lead still sees names. This can't be changed later.",
+  projectReviewDue: 'Due date',
+  projectReviewFewPeers: "Fewer than 3 peers, so their peer reviews won't be shown: {names:string}",
+  projectReviewPairingsAbout: "Everyone reviews everyone. Remove the pairs that don't make sense.",
+  projectReviewAvailableAbout: 'Pairs you removed can be added back until results are released.',
+  projectReviewReleaseConfirm:
+    "Everyone gets their results at once, and anonymous answers are fixed as they are now. This can't be undone.",
+  projectReviewPrompt: 'This project is closed. Ask those who worked on it to review how they worked together.',
+  projectReviewStart: 'Start a peer review',
+  reviewPeerAnonymous:
+    '{name:string} sees your answers combined with others, without your name. Their reporting lead, if they have one, sees your name.',
+  reviewPeerNamed: '{name:string} sees your answers with your name.',
 };
 
 export default en;

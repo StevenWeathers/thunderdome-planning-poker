@@ -37,15 +37,14 @@ func awaiting(user string) string {
 // the list.
 func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 ) ([]*thunderdome.ReviewParticipation, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT c.id, c.name, o.name, c.start_date::text, c.end_date::text,
+	rows, err := s.DB.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), c.start_date::text, c.end_date::text,
 			c.closed_date IS NOT NULL,
-			`+db.ReviewPeerSubject("c", "$1")+`, `+awaiting("$1")+`
+			`+db.ReviewPeerSubject("c", "$1")+`, `+awaiting("$1")+`, c.scope = 'project'
 		FROM thunderdome.review_cycle c
-		JOIN thunderdome.organization o ON o.id = c.organization_id
-		JOIN thunderdome.organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = $1
-			AND ou.role <> 'VIEWER'
+		LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
+		LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
 		LEFT JOIN thunderdome.team t ON t.id = c.team_id
-		WHERE (EXISTS (SELECT 1 FROM thunderdome.review_pairing a
+		WHERE `+db.ReviewMember("c", "$1")+` AND (EXISTS (SELECT 1 FROM thunderdome.review_pairing a
 				WHERE a.cycle_id = c.id AND (a.reviewer_id = $1 OR a.subject_id = $1))
 			OR `+db.ReviewPeerSubject("c", "$1")+`
 			OR `+awaiting("$1")+` > 0)
@@ -63,7 +62,7 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 	for rows.Next() {
 		p := &thunderdome.ReviewParticipation{Reviews: make([]*thunderdome.ReviewTask, 0)}
 		if err := rows.Scan(&p.ID, &p.Name, &p.OrganizationName, &p.StartDate, &p.EndDate, &p.Closed, &p.Peers,
-			&p.PeersToApprove); err != nil {
+			&p.PeersToApprove, &p.Project); err != nil {
 			return nil, fmt.Errorf("list review participations scan error: %w", err)
 		}
 		p.Peers = p.Peers || p.PeersToApprove > 0
@@ -120,14 +119,17 @@ func (s *Service) Review(ctx context.Context, userID string, pairingID string) (
 	var content, answers []byte
 	var cycleID string
 	err := s.DB.QueryRowContext(ctx, `SELECT c.id, p.id, p.review_type, su.id, su.name, `+dueOf+`, `+statusOf+`,
-			`+overdue+`, c.name, o.name, c.content, p.answers, p.revision, c.closed_date IS NOT NULL
+			`+overdue+`, c.name, COALESCE(pj.name, o.name, ''), c.content, p.answers, p.revision, c.closed_date IS NOT NULL,
+			c.scope = 'project', c.anonymous
 		FROM thunderdome.review_pairing p
 		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
-		JOIN thunderdome.organization o ON o.id = c.organization_id
+		LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
+		LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
 		JOIN thunderdome.users su ON su.id = p.subject_id
 		WHERE `+authored, userID, pairingID,
 	).Scan(&cycleID, &form.ID, &form.Type, &form.Subject.ID, &form.Subject.Name, &form.DueDate, &form.Status,
-		&form.Overdue, &form.CycleName, &form.OrganizationName, &content, &answers, &form.Revision, &form.Closed)
+		&form.Overdue, &form.CycleName, &form.OrganizationName, &content, &answers, &form.Revision, &form.Closed,
+		&form.Project, &form.Anonymous)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrReviewNotFound
 	}

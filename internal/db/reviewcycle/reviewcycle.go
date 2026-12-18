@@ -30,12 +30,13 @@ type querier interface {
 // owned is true of a cycle c that the organization, department or team, $1, manages. An organization's admins manage
 // every cycle in it. Only these are ever put in a statement.
 var owned = map[thunderdome.ScopeFeatureKind]string{
-	thunderdome.ScopeFeatureOrganization: `c.organization_id = $1`,
-	thunderdome.ScopeFeatureDepartment: `c.department_id = $1 AND c.organization_id =
+	thunderdome.ScopeFeatureOrganization: `c.organization_id = $1 AND c.scope <> 'project'`,
+	thunderdome.ScopeFeatureDepartment: `c.department_id = $1 AND c.scope <> 'project' AND c.organization_id =
 		(SELECT organization_id FROM thunderdome.organization_department WHERE id = $1)`,
-	thunderdome.ScopeFeatureTeam: `c.team_id = $1 AND c.organization_id =
+	thunderdome.ScopeFeatureTeam: `c.team_id = $1 AND c.scope <> 'project' AND c.organization_id =
 		(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t
 			LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id WHERE t.id = $1)`,
+	thunderdome.ReviewScopeProject: `c.project_id = $1 AND c.scope = 'project'`,
 }
 
 // organizationOf finds the organization of what would run a cycle, and whether reviews are turned off there, $1 being
@@ -134,19 +135,20 @@ func scopeFor(ctx context.Context, q querier, kind thunderdome.ScopeFeatureKind,
 
 // the cycle's kind of scope and what names it
 const cycleColumns = `c.id,
-	CASE WHEN c.team_id IS NOT NULL THEN 'team' WHEN c.department_id IS NOT NULL THEN 'department'
+	CASE WHEN c.scope = 'project' THEN 'project' WHEN c.team_id IS NOT NULL THEN 'team' WHEN c.department_id IS NOT NULL THEN 'department'
 		ELSE 'organization' END,
-	COALESCE(t.name, d.name, o.name), c.name, c.period_kind, c.start_date::text, c.end_date::text, c.due_dates,
+	COALESCE(pj.name, t.name, d.name, o.name, ''), c.name, c.period_kind, c.start_date::text, c.end_date::text, c.due_dates,
 	c.content->>'name', c.created_date,
 	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id
 		AND NOT (a.review_type = 'upward' AND a.subject_id = $2)),
 	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id
 		AND (a.submitted_date IS NOT NULL OR (a.review_type = 'upward' AND a.reopened_date IS NOT NULL))
 		AND NOT (a.review_type IN ('upward', 'peer') AND a.subject_id = $2)),
-	c.closed_date, c.peer_count, c.peer_cap, c.released_date`
+	c.closed_date, c.peer_count, c.peer_cap, c.released_date, c.anonymous`
 
 const cycleJoins = `thunderdome.review_cycle c
-	JOIN thunderdome.organization o ON o.id = c.organization_id
+	LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
+	LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
 	LEFT JOIN thunderdome.organization_department d ON d.id = c.department_id
 	LEFT JOIN thunderdome.team t ON t.id = c.team_id`
 
@@ -156,7 +158,7 @@ func scanCycle(row interface{ Scan(...any) error }) (*thunderdome.ReviewCycle, e
 	if err := row.Scan(&cycle.ID, &cycle.Scope, &cycle.ScopeName, &cycle.Name, &cycle.PeriodKind, &cycle.StartDate,
 		&cycle.EndDate, &due, &cycle.TemplateName, &cycle.CreatedDate, &cycle.PairingCount,
 		&cycle.SubmittedCount, &cycle.ClosedDate, &cycle.PeerCount, &cycle.PeerCap,
-		&cycle.ReleasedDate); err != nil {
+		&cycle.ReleasedDate, &cycle.Anonymous); err != nil {
 		return nil, err
 	}
 
@@ -211,6 +213,12 @@ func (s *Service) ReviewCycles(ctx context.Context, kind thunderdome.ScopeFeatur
 		return nil, err
 	}
 
+	return s.listCycles(ctx, condition, id, readerID)
+}
+
+// listCycles lists the cycles the condition selects, newest first
+func (s *Service) listCycles(ctx context.Context, condition string, id string, readerID string,
+) ([]*thunderdome.ReviewCycle, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT `+cycleColumns+` FROM `+cycleJoins+`
 		WHERE `+condition+` ORDER BY c.created_date DESC, c.id`, id, readerID)
 	if err != nil {
@@ -252,7 +260,7 @@ func managed(ctx context.Context, q querier, kind thunderdome.ScopeFeatureKind, 
 		return row, fmt.Errorf("no review cycles are run by %q", kind)
 	}
 	var due []byte
-	err := q.QueryRowContext(ctx, `SELECT c.organization_id, c.scope, COALESCE(c.team_id, c.department_id), c.due_dates,
+	err := q.QueryRowContext(ctx, `SELECT COALESCE(c.organization_id::text, ''), c.scope, COALESCE(c.team_id, c.department_id), c.due_dates,
 			c.closed_date IS NOT NULL
 		FROM thunderdome.review_cycle c WHERE `+condition+` AND c.id = $2 `+lock, id, cycleID,
 	).Scan(&row.scope.organizationID, &row.kind, &row.scope.within, &due, &row.closed)
@@ -308,27 +316,7 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 	if err != nil {
 		return nil, err
 	}
-	cycle, err := scanCycle(s.DB.QueryRowContext(ctx,
-		`SELECT `+cycleColumns+` FROM `+cycleJoins+` WHERE c.id = $1`, cycleID, readerID))
-	if err != nil {
-		return nil, fmt.Errorf("get review cycle error: %w", err)
-	}
-	if err := s.addHRReviewers(ctx, cycle); err != nil {
-		return nil, err
-	}
-
-	detail := &thunderdome.ReviewCycleDetail{ReviewCycle: *cycle}
-	detail.Pairings, err = pairings(ctx, s.DB,
-		`SELECT p.id, p.review_type, COALESCE(rv.id::text, ''), COALESCE(rv.name, ''), su.id, su.name,
-			CASE WHEN p.review_type = 'upward' OR (p.review_type = 'peer' AND p.subject_id = $2) THEN ''
-				ELSE `+statusOf+` END,
-			p.review_type <> 'upward' AND NOT (p.review_type = 'peer' AND p.subject_id = $2) AND `+overdue+`
-		FROM thunderdome.review_pairing p
-		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
-		LEFT JOIN thunderdome.users rv ON rv.id = p.reviewer_id
-		JOIN thunderdome.users su ON su.id = p.subject_id
-		WHERE p.cycle_id = $1
-			AND NOT (p.review_type = 'upward' AND p.subject_id = $2)`+pairingOrder, cycleID, readerID)
+	detail, err := s.cycleDetail(ctx, cycleID, readerID)
 	if err != nil {
 		return nil, err
 	}
@@ -342,14 +330,6 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 	if err != nil {
 		return nil, err
 	}
-	detail.PeerSubjects, detail.PeerChoices = []*thunderdome.ReviewPerson{}, []*thunderdome.ReviewPeer{}
-	detail.PeerPending = []*thunderdome.ReviewPairing{}
-	detail.Sharing = []*thunderdome.ReviewSharing{}
-	if detail.ReleasedDate != nil {
-		if detail.Sharing, err = s.sharing(ctx, cycleID); err != nil {
-			return nil, err
-		}
-	}
 	if slices.Contains(row.types, thunderdome.ReviewTypePeer) && !row.closed {
 		if err := s.peerOptions(ctx, cycleID, readerID, detail); err != nil {
 			return nil, err
@@ -358,6 +338,52 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 			return nil, err
 		}
 	}
+
+	return detail, nil
+}
+
+// cyclePairings lists who reviews whom, leaving out what the reader may not know about themselves
+func (s *Service) cyclePairings(ctx context.Context, cycleID string, readerID string,
+) ([]*thunderdome.ReviewPairing, error) {
+	return pairings(ctx, s.DB,
+		`SELECT p.id, p.review_type, COALESCE(rv.id::text, ''), COALESCE(rv.name, ''), su.id, su.name,
+			CASE WHEN p.review_type = 'upward' OR (p.review_type = 'peer' AND p.subject_id = $2) THEN ''
+				ELSE `+statusOf+` END,
+			p.review_type <> 'upward' AND NOT (p.review_type = 'peer' AND p.subject_id = $2) AND `+overdue+`
+		FROM thunderdome.review_pairing p
+		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
+		LEFT JOIN thunderdome.users rv ON rv.id = p.reviewer_id
+		JOIN thunderdome.users su ON su.id = p.subject_id
+		WHERE p.cycle_id = $1
+			AND NOT (p.review_type = 'upward' AND p.subject_id = $2)`+pairingOrder, cycleID, readerID)
+}
+
+// cycleDetail gets a managed cycle with its pairings, offering none to add
+func (s *Service) cycleDetail(ctx context.Context, cycleID string, readerID string,
+) (*thunderdome.ReviewCycleDetail, error) {
+	cycle, err := scanCycle(s.DB.QueryRowContext(ctx,
+		`SELECT `+cycleColumns+` FROM `+cycleJoins+` WHERE c.id = $1`, cycleID, readerID))
+	if err != nil {
+		return nil, fmt.Errorf("get review cycle error: %w", err)
+	}
+	if err := s.addHRReviewers(ctx, cycle); err != nil {
+		return nil, err
+	}
+
+	detail := &thunderdome.ReviewCycleDetail{ReviewCycle: *cycle}
+	detail.Pairings, err = s.cyclePairings(ctx, cycleID, readerID)
+	if err != nil {
+		return nil, err
+	}
+	detail.PeerSubjects, detail.PeerChoices = []*thunderdome.ReviewPerson{}, []*thunderdome.ReviewPeer{}
+	detail.PeerPending = []*thunderdome.ReviewPairing{}
+	detail.Sharing = []*thunderdome.ReviewSharing{}
+	if detail.ReleasedDate != nil {
+		if detail.Sharing, err = s.sharing(ctx, cycleID); err != nil {
+			return nil, err
+		}
+	}
+	detail.Available = []*thunderdome.ReviewPairing{}
 
 	return detail, nil
 }

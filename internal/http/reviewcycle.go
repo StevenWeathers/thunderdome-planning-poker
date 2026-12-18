@@ -64,7 +64,7 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 		errors.Is(err, thunderdome.ErrReviewCycleHasReviews), errors.Is(err, thunderdome.ErrReviewAnswersInvalid),
 		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate),
 		errors.Is(err, thunderdome.ErrReviewPeerUnavailable), errors.Is(err, thunderdome.ErrReviewPeerLimit),
-		errors.Is(err, thunderdome.ErrReviewNotReleased), errors.Is(err, thunderdome.ErrReviewAcknowledged):
+		errors.Is(err, thunderdome.ErrReviewProjectSize), errors.Is(err, thunderdome.ErrReviewNotReleased), errors.Is(err, thunderdome.ErrReviewAcknowledged):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound),
 		errors.Is(err, thunderdome.ErrReviewNotFound):
@@ -962,6 +962,7 @@ func (s *Service) handleReopenReview(kind thunderdome.ScopeFeatureKind) http.Han
 // registerReviewCycleRoutes serves review cycles to the admins of what runs them. They are free, save that starting
 // one from a saved template takes a subscription.
 func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string) {
+	s.registerProjectReviewRoutes(router, prefix)
 	router.Handle("GET "+prefix+"/api/review-starters", s.userOnly(s.handleGetReviewStarters()))
 	router.Handle("GET "+prefix+"/api/my-review-cycles",
 		s.userOnly(s.registeredUserOnly(s.handleGetMyReviewCycles())))

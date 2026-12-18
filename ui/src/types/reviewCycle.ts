@@ -8,7 +8,7 @@ export type ReviewPerson = { id: string; name: string };
 
 export type ReviewCycle = {
   id: string;
-  scope: 'organization' | 'department' | 'team';
+  scope: 'organization' | 'department' | 'team' | 'project';
   scopeName: string;
   name: string;
   periodKind: ReviewPeriod;
@@ -23,6 +23,8 @@ export type ReviewCycle = {
   submittedCount: number;
   closedDate: string | null;
   releasedDate: string | null;
+  /** keeps the names of peers from the person reviewed */
+  anonymous: boolean;
   createdDate: string;
 };
 
@@ -87,6 +89,7 @@ export type ReviewTask = {
 
 export type ReviewParticipation = Pick<ReviewCycle, 'id' | 'name' | 'startDate' | 'endDate' | 'hrReviewers'> & {
   organizationName: string;
+  project: boolean;
   closed: boolean;
   reviews: ReviewTask[];
   peers: boolean;
@@ -105,6 +108,8 @@ export type ReviewForm = ReviewTask & {
   hrReviewers: ReviewPerson[];
   closed: boolean;
   revision: number;
+  project: boolean;
+  anonymous: boolean;
 };
 
 export type ReviewResultRow = ReviewPerson & {

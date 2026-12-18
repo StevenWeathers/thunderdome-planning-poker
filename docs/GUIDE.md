@@ -1615,6 +1615,24 @@ or running a cycle shows no content.
 - Reviews stay with the organization. Someone who leaves can no longer read them, and deleting an account takes its
   name off what it wrote about others.
 
+#### Project Peer Reviews
+
+Project admins start a peer review under **Peer reviews** in the project's menu, at any time: at the end of the work,
+at a milestone or at a release. A closed (archived) project that has had none suggests it. Project reviews are free
+with the starter templates, and work for teams outside an organization. On the hosted service your own project review
+templates need a subscription.
+
+- Everyone on the project reviews themselves and everyone else: its own members, its team and the teams taking part,
+  up to 50 people. Viewers and guests are left out, as is anyone outside the organization that owns the project. The
+  project admin can remove pairs, and put them back until release.
+- **Anonymous** is chosen when it starts and can't be changed. The person reviewed then sees peers' answers combined,
+  without names, only from 3 responses; self reviews don't count and always carry a name. Their reporting lead still
+  sees names. Peers are told which applies before they write.
+- **Release results** gives everyone theirs at once. After that, results are read as in other reviews, by the person
+  reviewed and those whose org role allows it. There are no HR reviewers, and running the review shows no content.
+- Outside an organization, leaving the project's teams ends access. Turning **Reviews** off for the organization,
+  department or team stops new project reviews.
+
 #### Private Feedback
 
 Named notes to a colleague, asked for or not, that only the two of you can see unless the sender shares it further. It is free, and works for teams outside an

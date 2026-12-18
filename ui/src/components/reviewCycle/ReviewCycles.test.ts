@@ -34,6 +34,7 @@ const cycle = {
   submittedCount: 0,
   closedDate: null,
   releasedDate: null as string | null,
+  anonymous: false,
 };
 
 const detail = {
@@ -409,5 +410,75 @@ describe('Releasing a cycle', () => {
         ['/api/organizations/o1/review-cycles/c1/pairings/p1/reopened', { method: 'PUT' }],
       ]),
     );
+  });
+});
+
+describe('Project peer reviews', () => {
+  const asks = (key: string, name: string, reviewTypes: string[]) => starter(key, name, reviewTypes);
+
+  it('starts an anonymous review, offering only starters that ask peers', async () => {
+    const xfetch = vi.fn((url: string, options?: { method?: string; body?: any }) => {
+      if (options?.method) return respond({ id: 'c1' });
+      if (url.startsWith('/api/review-starters')) {
+        return respond([asks('self', 'Self only', ['self']), asks('sbi', 'SBI', ['self', 'peer'])]);
+      }
+      if (url.endsWith('/c1')) return respond({ ...detail, anonymous: true, available: [] });
+
+      return respond([]);
+    });
+    render(ReviewCycles, {
+      props: {
+        xfetch: xfetch as any,
+        notifications: { success: vi.fn(), danger: vi.fn() } as any,
+        apiPrefix: '/api/projects/p1',
+        scope: 'project' as const,
+        subscribed: true,
+        initialName: 'Release 1',
+      },
+    });
+
+    await userEvent.click(page.getByRole('button', { name: 'New peer review' }));
+    expect(page.getByRole('option', { name: 'Self only' }).query()).toBeNull();
+    await userEvent.selectOptions(page.getByLabelText('Template'), 'starter:sbi');
+    await userEvent.fill(page.getByLabelText('Due date'), '2027-02-01');
+    await userEvent.click(page.getByText('Anonymous', { exact: true }));
+    await userEvent.click(page.getByRole('button', { name: 'Set up cycle' }));
+
+    await vi.waitFor(() =>
+      expect(xfetch.mock.calls.filter(([, o]) => o?.method)).toEqual([
+        [
+          '/api/projects/p1/reviews',
+          {
+            method: 'POST',
+            body: { name: 'Release 1', dueDate: '2027-02-01', anonymous: true, starter: 'sbi', locale: 'en' },
+          },
+        ],
+      ]),
+    );
+    await expect.element(page.getByText(/Fewer than 3 peers.*Ann/)).toBeVisible();
+    expect(page.getByText('HR reviewers').query()).toBeNull();
+  });
+
+  it('tells a peer whether their name is shown', async () => {
+    const xfetch = vi.fn(() =>
+      respond({
+        id: 'p1',
+        type: 'peer',
+        subject: person('Ann'),
+        dueDate: '2027-02-01',
+        status: 'notStarted',
+        cycleName: 'Release 1',
+        organizationName: 'Release',
+        ratingScale: [],
+        questions: [],
+        answers: {},
+        hrReviewers: [],
+        project: true,
+        anonymous: true,
+      }),
+    );
+    render(ReviewWriter, { props: { xfetch: xfetch as any, notifications: {} as any, pairingId: 'p1' } });
+
+    await expect.element(page.getByTestId('review-named')).toHaveTextContent('without your name');
   });
 });

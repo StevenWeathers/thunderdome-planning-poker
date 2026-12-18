@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
+
   import LL from '../../i18n/i18n-svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -18,11 +20,17 @@
     canUseSaved: boolean;
     onCreate: (body: Record<string, unknown>) => Promise<unknown>;
     onCancel: () => void;
+    /** a project peer review asks only for its name, template, due date and whether it is anonymous */
+    project?: boolean;
+    initialName?: string;
   }
 
-  let { starters, templates, canUseSaved, onCreate, onCancel }: Props = $props();
+  let { starters, templates, canUseSaved, onCreate, onCancel, project = false, initialName = '' }: Props = $props();
 
-  let name = $state('');
+  // only where the name starts, which is then the reader's to change
+  let name = $state(untrack(() => initialName));
+  let dueDate = $state('');
+  let anonymous = $state(false);
   let periodKind = $state<ReviewPeriod>('quarter');
   let startDate = $state('');
   let endDate = $state('');
@@ -45,8 +53,26 @@
   const asked = $derived<ReviewType[]>(content ? [...askedTypes(content), ...(addsUpward ? (['upward'] as const) : [])] : []);
   const running = $derived(cycleTypes.filter(type => types[type] && asked.includes(type)));
 
+  const usable = $derived(
+    project ? starters.filter(s => ['self', 'peer'].every(t => askedTypes(s.content).includes(t as ReviewType))) : starters,
+  );
+
+  function submitProject() {
+    if (!name.trim() || !chosen || !dueDate) {
+      problem = $LL.reviewCycleIncomplete();
+      return;
+    }
+    problem = '';
+    saving = true;
+    const [source, key] = chosen.split(':');
+    onCreate({ name, dueDate, anonymous, ...(source === 'starter' ? { starter: key } : { templateId: key }) }).finally(
+      () => (saving = false),
+    );
+  }
+
   function submit(e: Event) {
     e.preventDefault();
+    if (project) return submitProject();
     if (!name.trim() || !startDate || !endDate || !running.length || running.some(type => !due[type])) {
       problem = $LL.reviewCycleIncomplete();
       return;
@@ -78,13 +104,16 @@
 </script>
 
 <form class="space-y-4 rounded-lg bg-white p-4 shadow dark:bg-gray-800" onsubmit={submit} novalidate>
-  <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{$LL.reviewCycleNew()}</h2>
+  <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+    {project ? $LL.projectReviewNew() : $LL.reviewCycleNew()}
+  </h2>
 
   <div>
     <label class={label} for="cycle-name">{$LL.reviewCycleName()}</label>
     <TextInput id="cycle-name" bind:value={name} maxlength="100" />
   </div>
 
+  {#if !project}
   <div class="grid gap-4 sm:grid-cols-3">
     <div>
       <label class={label} for="cycle-period">{$LL.reviewCyclePeriod()}</label>
@@ -103,13 +132,14 @@
       <TextInput id="cycle-end" type="date" bind:value={endDate} />
     </div>
   </div>
+  {/if}
 
   <div>
     <label class={label} for="cycle-template">{$LL.reviewCycleTemplate()}</label>
     <SelectInput id="cycle-template" bind:value={chosen}>
       <option value="">{$LL.reviewCycleChooseTemplate()}</option>
       <optgroup label={$LL.reviewCycleStarters()}>
-        {#each starters as starter (starter.key)}
+        {#each usable as starter (starter.key)}
           <option value="starter:{starter.key}">{starter.content.name}</option>
         {/each}
       </optgroup>
@@ -123,6 +153,16 @@
     </SelectInput>
   </div>
 
+  {#if project}
+    <div>
+      <label class={label} for="cycle-due">{$LL.projectReviewDue()}</label>
+      <TextInput id="cycle-due" type="date" bind:value={dueDate} />
+    </div>
+    <div>
+      <Checkbox bind:checked={anonymous} label={$LL.projectReviewAnonymous()} />
+      <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.projectReviewAnonymousAbout()}</p>
+    </div>
+  {:else}
   <fieldset>
     <legend class={label}>{$LL.reviewCycleTypes()}</legend>
     <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleTypesAbout()}</p>
@@ -161,6 +201,7 @@
       <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">{$LL.reviewCycleUpwardStarter()}</p>
     {/if}
   </fieldset>
+  {/if}
 
   <p class="text-sm text-red-600 dark:text-red-400" role="status">{problem}</p>
 
