@@ -58,6 +58,24 @@ func (s *reviewCycleStub) ReviewParticipations(_ context.Context, userID string)
 	return []*thunderdome.ReviewParticipation{}, s.record("mine", userID)
 }
 
+func (s *reviewCycleStub) ReviewCycleSetClosed(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, closed bool) error {
+	return s.record("closed", kind, cycleID, closed)
+}
+
+func (s *reviewCycleStub) ReviewCycleReassign(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string, reviewerID string) error {
+	return s.record("reassign", kind, cycleID, actorID, pairingID, reviewerID)
+}
+
+func (s *reviewCycleStub) Review(context.Context, string, string) (*thunderdome.ReviewForm, error) {
+	return &thunderdome.ReviewForm{Questions: []*thunderdome.ReviewQuestion{
+		{ID: "q", AnswerType: thunderdome.ReviewAnswerText, Required: true},
+	}}, s.err
+}
+
+func (s *reviewCycleStub) ReviewSave(_ context.Context, userID string, pairingID string, answers thunderdome.ReviewAnswers, submit bool) error {
+	return s.record("save", userID, pairingID, answers["q"].Text, submit)
+}
+
 type cycleTemplateStub struct {
 	ReviewTemplateDataSvc
 }
@@ -95,6 +113,23 @@ func TestReviewCycleRoutes(t *testing.T) {
 	}{
 		{name: "starters", method: "GET", path: "/api/review-starters?locale=de", status: 200},
 		{name: "one's own", method: "GET", path: "/api/my-review-cycles", status: 200, calls: []any{"mine", ownerUserID}},
+		{name: "gets a review", method: "GET", path: "/api/my-reviews/" + childID, status: 200},
+		{name: "someone else's review", method: "GET", path: "/api/my-reviews/" + childID,
+			err: thunderdome.ErrReviewNotFound, status: 404},
+		{name: "a bad id", method: "GET", path: "/api/my-reviews/nope", status: 400},
+		{name: "submits, keeping formatting only", method: "PUT", path: "/api/my-reviews/" + childID, status: 200,
+			body:  `{"answers":{"q":{"text":"<p onclick=\"x()\">Hi<img src=\"x\"></p>"}},"submit":true}`,
+			calls: []any{"save", ownerUserID, childID, "<p>Hi</p>", true}},
+		{name: "submits nothing", method: "PUT", path: "/api/my-reviews/" + childID, status: 400,
+			body: `{"answers":{},"submit":true}`},
+		{name: "closes", method: "PUT", path: one + "/closed", org: admin, status: 200,
+			calls: []any{"closed", org, childID, true}},
+		{name: "opens", method: "DELETE", path: one + "/closed", org: admin, status: 200,
+			calls: []any{"closed", org, childID, false}},
+		{name: "members can't close", method: "PUT", path: one + "/closed", org: member, status: 403},
+		{name: "reassigns", method: "PUT", path: one + "/pairings/" + childID + "/reviewer", org: admin, status: 200,
+			body:  `{"reviewerId":"` + otherUserID + `"}`,
+			calls: []any{"reassign", org, childID, ownerUserID, childID, otherUserID}},
 		{name: "lists", method: "GET", path: orgPath, org: admin, status: 200, calls: []any{"list", org, logoTeamID}},
 		{name: "members can't list", method: "GET", path: orgPath, org: member, status: 403},
 		{name: "a team without an organization", method: "GET", path: teamPath,

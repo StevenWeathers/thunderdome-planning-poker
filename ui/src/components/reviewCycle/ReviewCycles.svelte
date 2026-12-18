@@ -119,6 +119,15 @@
   const setHR = (userIds: string[]) =>
     change(`${path}/${open!.id}/hr-reviewers`, { method: 'PUT', body: { userIds } }, $LL.reviewCycleSaveError());
 
+  const reassign = (pairing: ReviewPairing, reviewerId: string) =>
+    change(
+      `${path}/${open!.id}/pairings/${pairing.id}/reviewer`,
+      { method: 'PUT', body: { reviewerId } },
+      $LL.reviewCycleSaveError(),
+    );
+  const setClosed = (closed: boolean) =>
+    change(`${path}/${open!.id}/closed`, { method: closed ? 'PUT' : 'DELETE' }, $LL.reviewCycleSaveError());
+
   function deleteCycle() {
     const cycle = deleting!;
     deleting = null;
@@ -157,10 +166,20 @@
     >
       {$LL.reviewCycleBack()}
     </HollowButton>
-    <HollowButton color="red" onClick={() => (deleting = open)}>{$LL.reviewCycleDelete()}</HollowButton>
+    {#if !open.submittedCount}
+      <HollowButton color="red" onClick={() => (deleting = open)}>{$LL.reviewCycleDelete()}</HollowButton>
+    {/if}
   </div>
   {#key open.id}
-    <ReviewCycleDetailView cycle={open} {members} onRemove={remove} onAdd={add} onSetHR={setHR} />
+    <ReviewCycleDetailView
+      cycle={open}
+      {members}
+      onRemove={remove}
+      onAdd={add}
+      onSetHR={setHR}
+      onReassign={reassign}
+      onSetClosed={setClosed}
+    />
   {/key}
 {:else if loaded}
   <p class="mb-4 text-gray-600 dark:text-gray-400">{$LL.reviewCyclesAbout()}</p>
@@ -182,7 +201,8 @@
             )}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400">
-            {$LL.reviewCycleCount({ count: cycle.pairingCount })}
+            {$LL.reviewCycleProgress({ submitted: cycle.submittedCount, total: cycle.pairingCount })}
+            {#if cycle.closedDate}· {$LL.reviewCycleClosed()}{/if}
             {#if cycle.scope !== scope}· {cycle.scopeName}{/if}
           </p>
         </div>

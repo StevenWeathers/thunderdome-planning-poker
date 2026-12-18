@@ -3,7 +3,8 @@ import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 
 import ReviewCycles from './ReviewCycles.svelte';
-import MyReviewCycles from './MyReviewCycles.svelte';
+import MyReviews from './MyReviews.svelte';
+import ReviewWriter from './ReviewWriter.svelte';
 import { AppConfig } from '../../config';
 
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
@@ -27,6 +28,8 @@ const cycle = {
   templateName: 'SBI',
   hrReviewers: [] as { id: string; name: string }[],
   pairingCount: 1,
+  submittedCount: 0,
+  closedDate: null,
 };
 
 const detail = {
@@ -145,13 +148,79 @@ describe('ReviewCycles', () => {
     expect(page.getByLabelText('Choose a member').query()).toBeNull();
   });
 
-  it('tells participants their due dates and the HR reviewers', async () => {
+  it('lists reviews to write, the overdue ones first, naming the HR reviewers', async () => {
+    const review = (id: string, overdue: boolean) => ({
+      id,
+      type: 'reporting',
+      subject: person(id),
+      dueDate: '2027-04-09',
+      status: 'draft',
+      overdue,
+    });
     const xfetch = vi.fn(() =>
-      respond([{ ...cycle, organizationName: 'Acme', hrReviewers: [person('Hana'), person('Jun')] }]),
+      respond([
+        {
+          ...cycle,
+          organizationName: 'Acme',
+          closed: false,
+          hrReviewers: [person('Hana'), person('Jun')],
+          reviews: [review('Ann', false), review('Bo', true)],
+        },
+      ]),
     );
-    render(MyReviewCycles, { props: { xfetch: xfetch as any, notifications: {} as any } });
+    render(MyReviews, { props: { xfetch: xfetch as any, notifications: {} as any } });
 
-    await expect.element(page.getByText('Self: Due Apr 9, 2027')).toBeVisible();
+    await expect.element(page.getByRole('region', { name: 'Overdue reviews' })).toHaveTextContent('Reporting line: Bo');
+    await expect.element(page.getByRole('link', { name: 'Reporting line: Ann' })).toBeVisible();
     await expect.element(page.getByText(/HR reviewers who can read what is written: Hana, Jun/)).toBeVisible();
+  });
+
+  const form = (fields = {}) => ({
+    id: 'p1',
+    type: 'reporting',
+    subject: person('Ann'),
+    dueDate: '2027-04-09',
+    status: 'notStarted',
+    overdue: false,
+    cycleName: 'Q1',
+    organizationName: 'Acme',
+    instructions: '',
+    ratingScale: ['Low', 'Mid', 'High'],
+    questions: [{ id: 'q1', heading: 'Overall', statement: '', answerType: 'rating', choices: [], required: true }],
+    answers: {},
+    hrReviewers: [],
+    closed: false,
+    ...fields,
+  });
+
+  it('saves a draft, and submits only once everything required is answered and confirmed', async () => {
+    const xfetch = vi.fn((_: string, options?: { method?: string; body?: any }) =>
+      respond(options?.method ? null : form()),
+    );
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    render(ReviewWriter, {
+      props: { xfetch: xfetch as any, notifications: notifications as any, pairingId: 'p1' },
+    });
+    const saved = () => xfetch.mock.calls.filter(([, o]) => o?.method).map(([, o]) => o!.body.submit);
+
+    await userEvent.click(page.getByRole('button', { name: 'Submit review' }));
+    await expect.element(page.getByRole('status')).toHaveTextContent('Answer every required question');
+    await userEvent.click(page.getByRole('button', { name: 'Save draft' }));
+    await vi.waitFor(() => expect(saved()).toEqual([false]));
+    await userEvent.click(page.getByRole('radio', { name: 'Mid' }));
+    await userEvent.click(page.getByRole('button', { name: 'Submit review' }));
+    expect(saved()).toEqual([false]);
+    await userEvent.click(page.getByRole('button', { name: 'Submit now' }));
+    await vi.waitFor(() => expect(saved()).toEqual([false, true]));
+    expect(xfetch.mock.calls.filter(([, o]) => o?.method)[1][1]!.body.answers.q1.rating).toBe(2);
+  });
+
+  it('shows a submitted review locked', async () => {
+    const xfetch = vi.fn(() => respond(form({ status: 'submitted', answers: { q1: { rating: 3 } } })));
+    render(ReviewWriter, { props: { xfetch: xfetch as any, notifications: {} as any, pairingId: 'p1' } });
+
+    await expect.element(page.getByRole('radio', { name: 'High' })).toBeChecked();
+    await expect.element(page.getByRole('radio', { name: 'High' })).toBeDisabled();
+    expect(page.getByRole('button', { name: 'Submit review' }).query()).toBeNull();
   });
 });

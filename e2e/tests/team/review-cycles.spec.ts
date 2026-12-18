@@ -56,11 +56,31 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     await expect(page.getByText("Self: E2E Cycle Report reviews E2E Cycle Report")).toBeVisible();
 
     await page.getByRole("button", { name: "Back to cycles" }).click();
-    await expect(cycles.cycles.filter({ hasText: "E2E Q1" })).toContainText("Reviews: 2");
+    await expect(cycles.cycles.filter({ hasText: "E2E Q1" })).toContainText(
+      "0 of 2 reviews submitted",
+    );
 
     await page.goto("/my-work");
-    const mine = page.getByRole("region", { name: "My review cycles" });
-    await expect(mine).toContainText("Reporting line: Due Apr 16, 2027");
+    const mine = page.getByRole("region", { name: "My reviews" });
     await expect(mine).toContainText("HR reviewers who can read what is written: E2E Cycle Report");
+    await mine.getByRole("link", { name: "Reporting line: E2E Cycle Report" }).click();
+
+    const answers = page.getByTestId("review-question").getByRole("textbox");
+    await expect(answers).toHaveCount(3);
+    await answers.first().fill("Led the release");
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await page.reload();
+    await expect(answers.first()).toContainText("Led the release");
+    for (const answer of await answers.all()) {
+      await answer.fill("Led the release");
+    }
+    await page.getByRole("button", { name: "Submit review" }).click();
+    await page.getByRole("button", { name: "Submit now" }).click();
+    await expect(page.getByText("Submitted. It can no longer be changed.")).toBeVisible();
+
+    await cycles.goto(`/organization/${orgId}`);
+    await expect(cycles.cycles.filter({ hasText: "E2E Q1" })).toContainText(
+      "1 of 2 reviews submitted",
+    );
   });
 });

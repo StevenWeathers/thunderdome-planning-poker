@@ -1,0 +1,212 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+
+  import LL, { locale } from '../../i18n/i18n-svelte';
+  import { appRoutes } from '../../config';
+  import HollowButton from '../global/HollowButton.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
+  import RichTextEditor from '../forms/RichTextEditor.svelte';
+  import RichText from '../workitem/RichText.svelte';
+  import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
+  import { formatDay } from './reviewCycles';
+
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
+  import type { ReviewAnswer, ReviewForm } from '../../types/reviewCycle';
+  import type { ReviewQuestion } from '../../types/reviewTemplate';
+
+  interface Props {
+    xfetch: ApiClient;
+    notifications: NotificationService;
+    pairingId: string;
+  }
+
+  let { xfetch, notifications, pairingId }: Props = $props();
+
+  let form = $state.raw<ReviewForm | null>(null);
+  let answers = $state<Record<string, ReviewAnswer>>({});
+  let missing = $state(false);
+  let confirming = $state(false);
+  let saving = $state(false);
+  let notFound = $state(false);
+
+  const path = $derived(`/api/my-reviews/${pairingId}`);
+  const locked = $derived(!form || form.closed || form.status === 'submitted');
+
+  function load() {
+    return xfetch(path)
+      .then(res => res.json())
+      .then(result => {
+        const loaded: ReviewForm = result.data;
+        answers = Object.fromEntries(
+          loaded.questions.map(q => [q.id, { rating: 0, text: '', choices: [], ...loaded.answers[q.id] }]),
+        );
+        form = loaded;
+      })
+      .catch(error => {
+        if (error?.[1]?.status === 404) {
+          notFound = true;
+          return;
+        }
+        notifications.danger($LL.reviewCyclesLoadError());
+      });
+  }
+
+  const empty = (html: string) => !new DOMParser().parseFromString(html, 'text/html').body.textContent?.trim();
+
+  function unanswered(q: ReviewQuestion) {
+    const a = answers[q.id];
+    const rated = q.answerType === 'rating' || q.answerType === 'ratingText';
+    const written = q.answerType === 'text' || q.answerType === 'ratingText';
+
+    return (
+      (rated && !a.rating) || (written && empty(a.text ?? '')) || (!rated && !written && !(a.choices ?? []).length)
+    );
+  }
+
+  function save(submit: boolean) {
+    saving = true;
+    xfetch(path, { method: 'PUT', body: { answers: $state.snapshot(answers), submit } })
+      .then(() => {
+        notifications.success(submit ? $LL.reviewSubmitted() : $LL.reviewDraftSaved());
+        return load();
+      })
+      .catch(() => {
+        notifications.danger($LL.reviewSaveError());
+      })
+      .finally(() => {
+        saving = false;
+        confirming = false;
+      });
+  }
+
+  function askToSubmit() {
+    missing = form!.questions.some(q => q.required && unanswered(q));
+    confirming = !missing;
+  }
+
+  const choose = (id: string, choice: string, on: boolean) => {
+    const others = (answers[id].choices ?? []).filter(c => c !== choice);
+    answers[id].choices = on ? [...others, choice] : others;
+  };
+
+  onMount(load);
+
+  const card = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
+  const muted = 'text-sm text-gray-600 dark:text-gray-400';
+</script>
+
+<a class="text-blue-600 hover:underline dark:text-sky-400" href={appRoutes.myWork}>{$LL.reviewBackToMine()}</a>
+
+{#if notFound}
+  <p class="mt-4 text-gray-600 dark:text-gray-400">{$LL.reviewNotFound()}</p>
+{:else if form}
+  <header class="my-4">
+    <h1 class="text-3xl font-semibold font-rajdhani break-words dark:text-white">
+      {reviewTypeName($LL, form.type)}: {form.subject.name}
+    </h1>
+    <p class={muted}>
+      {form.cycleName} · {form.organizationName} · {$LL.reviewCycleDueOn({ date: formatDay($locale, form.dueDate) })}
+      {#if form.overdue}· <span class="text-red-600 dark:text-red-400">{$LL.reviewOverdueLabel()}</span>{/if}
+    </p>
+    <p class={muted}>
+      {form.hrReviewers.length
+        ? $LL.reviewCyclesMineHR({ names: form.hrReviewers.map(r => r.name).join(', ') })
+        : $LL.reviewCycleHRNone()}
+    </p>
+    {#if form.instructions}
+      <p class="mt-2 whitespace-pre-line text-gray-800 dark:text-gray-200">{form.instructions}</p>
+    {/if}
+    {#if form.status === 'submitted'}
+      <p class="mt-2 font-semibold text-gray-900 dark:text-white">{$LL.reviewLocked()}</p>
+    {:else if form.closed}
+      <p class="mt-2 font-semibold text-gray-900 dark:text-white">{$LL.reviewCycleClosedAbout()}</p>
+    {/if}
+  </header>
+
+  <ol class="space-y-4">
+    {#each form.questions as question (question.id)}
+      <li class={card} data-testid="review-question">
+        <fieldset disabled={locked}>
+          <legend class="text-lg font-semibold text-gray-900 dark:text-white">
+            {question.heading}
+            {#if question.required}<span aria-hidden="true">*</span><span class="sr-only"
+                >({$LL.reviewRequired()})</span
+              >{/if}
+          </legend>
+          <p class="mb-2 text-gray-800 dark:text-gray-200">{question.statement}</p>
+          {#if question.example && !locked}
+            <p class="mb-2 {muted}">{question.example}</p>
+          {/if}
+
+          {#if question.answerType === 'rating' || question.answerType === 'ratingText'}
+            <div class="mb-2 flex flex-wrap gap-4">
+              {#each form.ratingScale as label, i (i)}
+                <label class="flex items-center gap-2 text-gray-800 dark:text-gray-200">
+                  <input type="radio" name="rating-{question.id}" value={i + 1} bind:group={answers[question.id].rating} />
+                  {label}
+                </label>
+              {/each}
+            </div>
+          {/if}
+
+          {#if question.answerType === 'singleChoice'}
+            <div class="space-y-1">
+              {#each question.choices as choice (choice)}
+                <label class="flex items-center gap-2 text-gray-800 dark:text-gray-200">
+                  <input
+                    type="radio"
+                    name="choice-{question.id}"
+                    checked={answers[question.id].choices?.[0] === choice}
+                    onchange={() => (answers[question.id].choices = [choice])}
+                  />
+                  {choice}
+                </label>
+              {/each}
+            </div>
+          {:else if question.answerType === 'multipleChoice'}
+            <div class="space-y-1">
+              {#each question.choices as choice (choice)}
+                <Checkbox
+                  label={choice}
+                  disabled={locked}
+                  bind:checked={
+                    () => !!answers[question.id].choices?.includes(choice), on => choose(question.id, choice, !!on)
+                  }
+                />
+              {/each}
+            </div>
+          {/if}
+
+          {#if question.answerType === 'text' || question.answerType === 'ratingText'}
+            {#if locked}
+              <RichText html={answers[question.id].text ?? ''} />
+            {:else}
+              <RichTextEditor
+                formattingOnly
+                label={question.heading || $LL.reviewAnswer()}
+                content={form.answers[question.id]?.text ?? ''}
+                onChange={(html: string) => (answers[question.id].text = html)}
+              />
+            {/if}
+          {/if}
+        </fieldset>
+      </li>
+    {/each}
+  </ol>
+
+  {#if !locked}
+    <p class="mt-2 text-sm text-red-600 dark:text-red-400" role="status">{missing ? $LL.reviewIncomplete() : ''}</p>
+    <div class="mt-2 flex flex-wrap items-center justify-end gap-2">
+      {#if confirming}
+        <p class="grow text-gray-900 dark:text-white">{$LL.reviewSubmitConfirm()}</p>
+        <HollowButton onClick={() => (confirming = false)}>{$LL.cancel()}</HollowButton>
+        <SolidButton disabled={saving} onClick={() => save(true)}>{$LL.reviewSubmitNow()}</SolidButton>
+      {:else}
+        <HollowButton disabled={saving} onClick={() => save(false)}>{$LL.reviewSaveDraft()}</HollowButton>
+        <SolidButton disabled={saving} onClick={askToSubmit}>{$LL.reviewSubmit()}</SolidButton>
+      {/if}
+    </div>
+  {/if}
+{/if}

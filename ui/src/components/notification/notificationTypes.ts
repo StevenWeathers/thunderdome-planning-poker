@@ -142,6 +142,17 @@ export const notificationTypes: Record<string, NotificationType> = {
     namesSubject: true,
     href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
   },
+  // reviews the person has yet to write
+  REVIEW_DUE: {
+    message: (LL, name) => LL.notificationReviewDue({ name }),
+    namesSubject: true,
+    href: () => appRoutes.myWork,
+  },
+  REVIEW_OVERDUE: {
+    message: (LL, name) => LL.notificationReviewOverdue({ name }),
+    namesSubject: true,
+    href: () => appRoutes.myWork,
+  },
   // an admin turned down a skill the person suggested for the catalog
   ORG_SKILL_REJECTED: {
     message: (LL, name, data) => LL.notificationOrgSkillRejected({ name, skill: data.skill }),

@@ -1,5 +1,5 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { ReviewPeriod } from '../../types/reviewCycle';
+import type { ReviewPeriod, ReviewStatus } from '../../types/reviewCycle';
 import type { ReviewTemplateContent, ReviewType } from '../../types/reviewTemplate';
 
 /** the kinds of review a periodic cycle can run */
@@ -14,6 +14,13 @@ export const periodName = (LL: TranslationFunctions, period: ReviewPeriod) =>
     annual: LL.reviewPeriodAnnual(),
     custom: LL.reviewPeriodCustom(),
   })[period];
+
+export const statusName = (LL: TranslationFunctions, status: ReviewStatus) =>
+  ({
+    notStarted: LL.reviewStatusNotStarted(),
+    draft: LL.reviewStatusDraft(),
+    submitted: LL.reviewStatusSubmitted(),
+  })[status];
 
 /** the kinds of review a template is meant for and asks something in */
 export const askedTypes = (content: ReviewTemplateContent) =>

@@ -1524,6 +1524,17 @@ Organization, department and team admins build the questions for reviews under *
 - On the hosted service saving your own templates needs a subscription. Without one they can still be read and deleted.
 - Turn **Reviews** off in an organization's, department's or team's settings to hide the templates.
 
+#### Writing Reviews
+
+**My reviews**, under **My work**, lists the reviews you write with their due dates, and the overdue ones first.
+
+- Answers allow text formatting only, with no images or uploads.
+- **Save draft** keeps your answers for later. Only you can read them.
+- **Submit** needs every required question answered, and locks the review.
+- Late reviews are accepted until the cycle is closed. Nothing else in the app is blocked.
+- You are reminded by notification 3 days before a review is due, and once when it is overdue.
+- When an account is deleted, its submitted reviews of others are kept without the author's name.
+
 #### Review Cycles
 
 Organization, department and team admins run periodic reviews of their own people under **Review cycles**. Teams outside
@@ -1541,9 +1552,14 @@ an organization can't run them. Cycles are free.
 - Peer reviewers are not set up with the cycle.
 - The pairings stay as they were when the cycle started. Whoever runs it can remove them, and add those the reporting
   lines allow. Nobody changes who reviews themselves, or is shown who reviews them upward.
-- Organization admins name each cycle's HR reviewers, who may include themselves. People taking part see the names,
-  and their own due dates, under **My work**.
-- A cycle shows who reviews whom, never what anyone wrote. A cycle of a department or team that is deleted stays with
+- Organization admins name each cycle's HR reviewers, who may include themselves. People taking part see the names
+  under **My work**.
+- A cycle shows who reviews whom and how far along they are, never what anyone wrote. Progress of single upward
+  reviews isn't shown.
+- Whoever runs a cycle can give an unsubmitted reporting line review to another lead the reporting lines allow, who
+  starts it afresh.
+- Closing a cycle stops all writing in it, and it can be reopened. A cycle with a submitted review can't be deleted,
+  nor can a submitted review be removed. Removing an unsubmitted one discards its draft. A cycle of a department or team that is deleted stays with
   the organization.
 - Turning **Reviews** off stops new cycles there. People in a department with reviews off are left out of new cycles,
   as reviewers and as the people reviewed.

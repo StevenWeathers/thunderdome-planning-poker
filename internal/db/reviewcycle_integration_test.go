@@ -279,10 +279,12 @@ func TestReviewParticipantsSeeHRReviewers(t *testing.T) {
 	}
 	dan := mine("dan")
 	require.Len(t, dan, 1)
-	assert.Equal(t, map[string]string{"upward": "2027-04-09"}, dan[0].DueDates, "only what dan writes")
+	require.Len(t, dan[0].Reviews, 1, "only what dan writes")
+	assert.Equal(t, "upward", dan[0].Reviews[0].Type)
+	assert.Equal(t, "2027-04-09", dan[0].Reviews[0].DueDate)
 	assert.Equal(t, "cat", dan[0].HRReviewers[0].Name)
 	require.Len(t, mine("bob"), 1, "reviewed, though bob writes nothing")
-	assert.Empty(t, mine("bob")[0].DueDates)
+	assert.Empty(t, mine("bob")[0].Reviews)
 	assert.Empty(t, mine("cat"), "naming someone for HR doesn't make them a participant")
 	assert.Empty(t, mine("outsider"))
 
