@@ -9,6 +9,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import MemberContactsForm from './MemberContactsForm.svelte';
+  import MemberSkills from './MemberSkills.svelte';
   import { contactLinks } from './contactLinks';
   import { linkify } from './linkify';
   import { loadOrgProfiles } from './orgProfiles.svelte';
@@ -92,6 +93,20 @@
     void change('', 'PUT', { bio, askMeAbout, showBio, showAskMeAbout }, $LL.memberProfileSaved());
   }
 
+  // shown or hidden is part of the profile, the rest of which is sent as it is
+  function showSkills(show: boolean) {
+    if (!profile) return;
+    const { bio, askMeAbout, showBio, showAskMeAbout } = profile;
+    void change('', 'PUT', { bio, askMeAbout, showBio, showAskMeAbout, showSkills: show }, $LL.memberProfileSaved());
+  }
+
+  // whether the account has something this profile lacks
+  const canCopy = $derived(
+    !!profile?.isSelf &&
+      ((!!profile.accountAskMeAbout && !profile.askMeAbout) ||
+        (profile.accountSkills.length > 0 && profile.skillEntries.length === 0)),
+  );
+
   function copyFromAccount() {
     void change('/copy-account', 'POST', {}, $LL.memberProfileSaved());
   }
@@ -106,6 +121,7 @@
     try {
       const contacts = (await (await xfetch(`${orgPrefix}/users/${userId}/contacts`)).json()).data;
       const { name, title, roles, teams, startDate, bio, askMeAbout, showBio, showAskMeAbout, updatedAt } = profile!;
+      const { showSkills, skillEntries } = profile!;
       const data = {
         name,
         title,
@@ -116,6 +132,14 @@
         askMeAbout,
         showBio,
         showAskMeAbout,
+        showSkills,
+        skills: skillEntries.map(({ name, category, learning, level, mentor }) => ({
+          name,
+          category,
+          learning,
+          level,
+          mentor,
+        })),
         updatedAt,
         contacts: contacts.fields.map((f: { name: string; value: string; hidden: boolean }) => ({
           name: f.name,
@@ -335,7 +359,7 @@
       {/if}
     </div>
 
-    {#if profile.isSelf && profile.accountAskMeAbout && !profile.askMeAbout && !editing}
+    {#if canCopy && !editing}
       <div class="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-indigo-50 p-4 dark:bg-gray-700">
         <p class="grow text-gray-700 dark:text-gray-200">{$LL.memberProfileCopyHelp()}</p>
         <HollowButton onClick={copyFromAccount} disabled={busy} testid="member-profile-copy">
@@ -397,6 +421,7 @@
           {@render card($LL.memberProfileBio(), 'member-profile-bio', bioContent)}
           {@render card($LL.directoryAskMeAbout(), 'member-profile-ask', askContent)}
         {/if}
+        <MemberSkills {xfetch} {notifications} {orgPrefix} {profile} handleChanged={load} handleShow={showSkills} />
       </div>
       <div class="space-y-4">
         {@render card($LL.memberProfileWork(), 'member-profile-work', workContent)}

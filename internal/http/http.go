@@ -530,6 +530,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("PUT "+profilePath, a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleSaveMemberProfile())))))
 	router.Handle("POST "+profilePath+"/copy-account", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleCopyAccountProfile())))))
 	router.Handle("PUT "+profilePath+"/start-date", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleSetProfileStartDate()))))
+	router.Handle("POST "+profilePath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleSetMemberSkill())))))
+	router.Handle("DELETE "+profilePath+"/skills/{skillId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleRemoveMemberSkill())))))
 	router.Handle("DELETE "+profilePath+"/{section}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRemoveProfileSection()))))
 
 	// org chart

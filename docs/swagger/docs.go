@@ -61782,6 +61782,152 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/users/{userId}/profile/skills": {
+            "post": {
+                "description": "add a skill to your own organization profile by name, or change the one you have by that name. A name not\nin the catalog is added to it, waiting for approval unless the catalog is open",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Set Member Skill",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "your user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "level is empty, beginner, intermediate, advanced or expert",
+                        "name": "skill",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.MemberSkillUpdate"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/users/{userId}/profile/skills/{skillId}": {
+            "delete": {
+                "description": "take a skill off your own profile. Organization admins can take one off another member's, who is told",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Remove Member Skill",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the member's user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the skill ID",
+                        "name": "skillId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/users/{userId}/profile/start-date": {
             "put": {
                 "description": "set or clear when a member joined, for organization admins",
@@ -138986,6 +139132,13 @@ const docTemplate = `{
                     "description": "AccountAskMeAbout is what the person has on their account, given to them so they can copy it",
                     "type": "string"
                 },
+                "accountSkills": {
+                    "description": "AccountSkills are those on the account, given to the person themselves so they can copy them",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
                 "askMeAbout": {
                     "type": "string"
                 },
@@ -139055,6 +139208,16 @@ const docTemplate = `{
                     "description": "ShowBio and ShowAskMeAbout are only given to the person themselves",
                     "type": "boolean"
                 },
+                "showSkills": {
+                    "type": "boolean"
+                },
+                "skillEntries": {
+                    "description": "SkillEntries are the skills on the profile",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.MemberSkill"
+                    }
+                },
                 "skills": {
                     "type": "array",
                     "items": {
@@ -139113,6 +139276,57 @@ const docTemplate = `{
                 },
                 "showBio": {
                     "type": "boolean"
+                },
+                "showSkills": {
+                    "description": "ShowSkills is left as it is when not given",
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.MemberSkill": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "learning": {
+                    "description": "Learning is a skill they want to learn, which isn't counted as holding it",
+                    "type": "boolean"
+                },
+                "level": {
+                    "type": "string"
+                },
+                "mentor": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pending": {
+                    "type": "boolean"
+                },
+                "retired": {
+                    "type": "boolean"
+                },
+                "skillId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.MemberSkillUpdate": {
+            "type": "object",
+            "properties": {
+                "learning": {
+                    "type": "boolean"
+                },
+                "level": {
+                    "type": "string"
+                },
+                "mentor": {
+                    "type": "boolean"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },

@@ -7783,6 +7783,12 @@ definitions:
         description: AccountAskMeAbout is what the person has on their account, given
           to them so they can copy it
         type: string
+      accountSkills:
+        description: AccountSkills are those on the account, given to the person themselves
+          so they can copy them
+        items:
+          type: string
+        type: array
       askMeAbout:
         type: string
       avatar:
@@ -7835,6 +7841,13 @@ definitions:
       showBio:
         description: ShowBio and ShowAskMeAbout are only given to the person themselves
         type: boolean
+      showSkills:
+        type: boolean
+      skillEntries:
+        description: SkillEntries are the skills on the profile
+        items:
+          $ref: '#/definitions/thunderdome.MemberSkill'
+        type: array
       skills:
         items:
           type: string
@@ -7875,6 +7888,41 @@ definitions:
         type: boolean
       showBio:
         type: boolean
+      showSkills:
+        description: ShowSkills is left as it is when not given
+        type: boolean
+    type: object
+  thunderdome.MemberSkill:
+    properties:
+      category:
+        type: string
+      learning:
+        description: Learning is a skill they want to learn, which isn't counted as
+          holding it
+        type: boolean
+      level:
+        type: string
+      mentor:
+        type: boolean
+      name:
+        type: string
+      pending:
+        type: boolean
+      retired:
+        type: boolean
+      skillId:
+        type: string
+    type: object
+  thunderdome.MemberSkillUpdate:
+    properties:
+      learning:
+        type: boolean
+      level:
+        type: string
+      mentor:
+        type: boolean
+      name:
+        type: string
     type: object
   thunderdome.Notification:
     properties:
@@ -53266,6 +53314,104 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Copy Account Profile
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/profile/skills:
+    post:
+      description: |-
+        add a skill to your own organization profile by name, or change the one you have by that name. A name not
+        in the catalog is added to it, waiting for approval unless the catalog is open
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: your user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: level is empty, beginner, intermediate, advanced or expert
+        in: body
+        name: skill
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.MemberSkillUpdate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Member Skill
+      tags:
+      - organization
+  /organizations/{orgId}/users/{userId}/profile/skills/{skillId}:
+    delete:
+      description: take a skill off your own profile. Organization admins can take
+        one off another member's, who is told
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the member's user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Member Skill
       tags:
       - organization
   /organizations/{orgId}/users/{userId}/profile/start-date:
