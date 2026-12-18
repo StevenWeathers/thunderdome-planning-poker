@@ -6175,7 +6175,8 @@ const fr: Translation = {
   shoutoutSaveError: 'Erreur lors de l’enregistrement des félicitations',
   scopeFeaturesShoutoutsHint: 'Décochées, elles sont entièrement désactivées, y compris pour tout ce qui en dépend.',
   privateFeedback: 'Retours privés',
-  privateFeedbackDescription: 'Des messages entre vous et un collègue, que vous seuls pouvez voir.',
+  privateFeedbackDescription:
+    'Des messages signés entre collègues. Vous seuls les voyez, sauf si l’expéditeur les partage aussi.',
   privateFeedbackGive: 'Donner un retour',
   privateFeedbackAsk: 'Demander un retour',
   privateFeedbackTo: 'À',
@@ -6218,6 +6219,19 @@ const fr: Translation = {
   notificationPrivateFeedbackReceived: '{actor:string} vous a envoyé un retour privé',
   notificationPrivateFeedbackRequested: '{actor:string} vous demande un retour',
   privateFeedbackCantAnswer: 'Vous ne pouvez plus envoyer de retour à cette personne.',
+  privateFeedbackShareWithLead: 'Partager aussi avec son responsable : {names:string}',
+  privateFeedbackSharedWith: 'Partagé avec {names:string}',
+  privateFeedbackSharedTab: 'Partagés avec moi',
+  privateFeedbackFromAbout: 'De {name:string} à {about:string}',
+  privateFeedbackAbout: 'Au sujet de',
+  privateFeedbackAboutMe: 'Moi',
+  privateFeedbackAboutHint: '{name:string} ne verra pas les réponses.',
+  privateFeedbackPromptAbout: 'Que voulez-vous savoir ? (facultatif)',
+  privateFeedbackAboutName: 'Au sujet de {name:string}',
+  privateFeedbackAnsweringAbout: 'En réponse à sa demande au sujet de {name:string}. Seule cette personne le verra.',
+  privateFeedbackAsksYouAbout: '{name:string} vous demande un retour sur {about:string}',
+  privateFeedbackYouAskedAbout: 'Vous avez interrogé {name:string} sur {about:string}',
+  notificationPrivateFeedbackShared: '{actor:string} a partagé un retour avec vous',
 };
 
 export default fr;

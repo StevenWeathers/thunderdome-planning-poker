@@ -1508,7 +1508,7 @@ included. It is free.
 
 #### Private Feedback
 
-Notes to a colleague that only the two of you can see, asked for or not. It is free, and works for teams outside an
+Named notes to a colleague, asked for or not, that only the two of you can see unless the sender shares it further. It is free, and works for teams outside an
 organization too.
 
 ![Private feedback](img/private-feedback.png)
@@ -1521,6 +1521,15 @@ organization too.
 - **Ask for feedback** about yourself from up to 10 people at once, saying what about if you like. Each of them can
   answer or decline, and you can cancel. Asking someone again replaces your earlier request, without telling them
   again. Sending feedback to someone who asked for it answers their request.
+- **Also share with who they report to** appears when the person has a reporting line in an
+  [organization](#organizations) you are both in. Those people see it under **Shared with me**, and the recipient sees
+  who that is. It is shared with who they report to when you send it: a later lead doesn't get it, and a former one
+  loses it.
+- If your org role allows it, you can **Ask for feedback** **About** someone who reports to you or whom you support.
+  You ask other members of the organization, or of the department for a department role. Only you and each author see
+  an answer, not the person it is about, and you lose it if the link between you ends.
+- Sharing and asking about others stop when the organization switches off its reporting structure, or when the
+  organization, or the department of the role, turns **Private feedback** off.
 - Those concerned are told in their notifications, not by email.
 - [Viewers](#viewer-role) of a team, department or organization can't give or ask for feedback through it, though
   others can send it to them.

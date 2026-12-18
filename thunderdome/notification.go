@@ -69,6 +69,8 @@ const (
 	// that of the request, is the reference
 	NotificationTypePrivateFeedbackReceived  = "PRIVATE_FEEDBACK_RECEIVED"
 	NotificationTypePrivateFeedbackRequested = "PRIVATE_FEEDBACK_REQUESTED"
+	// NotificationTypePrivateFeedbackShared is about feedback shared with who its recipient reports to
+	NotificationTypePrivateFeedbackShared = "PRIVATE_FEEDBACK_SHARED"
 )
 
 // The notifications about a question asked in a wiki, which its ID is the reference of: a new answer, told to those

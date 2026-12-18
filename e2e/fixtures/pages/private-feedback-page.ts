@@ -19,7 +19,7 @@ export class PrivateFeedbackPage {
 
   async ask(userId: string, about: string) {
     await this.form.getByRole("button", { name: "Ask for feedback" }).click();
-    await this.form.locator("select").selectOption(userId);
+    await this.form.getByLabel("Ask", { exact: true }).selectOption(userId);
     await this.form.locator("textarea").fill(about);
     await this.form.getByTestId("private-feedback-submit").click();
   }

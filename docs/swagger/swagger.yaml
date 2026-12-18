@@ -2224,9 +2224,15 @@ definitions:
     type: object
   http.privateFeedbackAskRequestBody:
     properties:
+      aboutId:
+        description: AboutID is someone the sender leads, to ask about them rather
+          than oneself, in the organization named
+        type: string
       message:
         description: Message is what to give feedback on, plain text of up to 500
           characters
+        type: string
+      organizationId:
         type: string
       userIds:
         items:
@@ -2248,6 +2254,9 @@ definitions:
         description: RequestID is the request this answers, which the recipient made
           of the sender
         type: string
+      shareWithLead:
+        description: ShareWithLead also gives it to who the recipient reports to
+        type: boolean
     required:
     - message
     - recipientId
@@ -9010,6 +9019,11 @@ definitions:
     type: object
   thunderdome.PrivateFeedback:
     properties:
+      about:
+        allOf:
+        - $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+        description: About is who it is about, when a lead asked for it about someone
+          linked to them
       author:
         allOf:
         - $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
@@ -9032,9 +9046,20 @@ definitions:
         description: Requested is true when the recipient asked for it, Prompt being
           what they asked about, if anything
         type: boolean
+      sharedWith:
+        description: SharedWith are those the recipient reports to that the sender
+          shared it with
+        items:
+          $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+        type: array
     type: object
   thunderdome.PrivateFeedbackRequest:
     properties:
+      about:
+        allOf:
+        - $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+        description: About is who the feedback asked for is about, when it isn't the
+          one asking
       canAnswer:
         description: CanAnswer is false when the one asked can no longer send to the
           one asking
@@ -9061,6 +9086,20 @@ definitions:
           $ref: '#/definitions/thunderdome.PrivateFeedbackRequest'
         type: array
     type: object
+  thunderdome.PrivateFeedbackSubject:
+    properties:
+      askIds:
+        description: AskIDs are who can be asked about them
+        items:
+          type: string
+        type: array
+      organizationId:
+        type: string
+      organizationName:
+        type: string
+      user:
+        $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+    type: object
   thunderdome.PrivateFeedbackUser:
     properties:
       avatar:
@@ -9073,6 +9112,12 @@ definitions:
         type: string
       id:
         type: string
+      leads:
+        description: Leads is set in the list of people, who feedback to them can
+          also be shared with
+        items:
+          $ref: '#/definitions/thunderdome.PrivateFeedbackUser'
+        type: array
       name:
         type: string
       pictureUrl:
@@ -58353,10 +58398,11 @@ paths:
   /private-feedback:
     get:
       description: |-
-        lists the private feedback the signed in user received or sent, newest first. Received feedback
-        that hasn't been opened comes without its message.
+        lists the private feedback the signed in user received, sent, or had shared with them as someone
+        the recipient reports to, newest first. Others' feedback that hasn't been opened comes without its
+        message.
       parameters:
-      - description: received or sent
+      - description: received, sent or shared
         in: query
         name: box
         required: true
@@ -58403,7 +58449,7 @@ paths:
       - application/json
       description: |-
         sends a private note to someone who shares a team, department or organization with the signed in
-        user. It can't be changed once sent.
+        user. It can't be changed once sent. It can also be shared with who the recipient reports to.
       parameters:
       - description: the feedback
         in: body
@@ -58475,8 +58521,8 @@ paths:
       - private-feedback
   /private-feedback/{feedbackId}/read:
     post:
-      description: opens feedback the signed in user received, after which its author
-        can't withdraw it
+      description: opens feedback the signed in user received or had shared with them,
+        after which its author can't withdraw it
       parameters:
       - description: the feedback ID
         in: path
@@ -58567,8 +58613,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        asks up to 10 colleagues for feedback about the signed in user. Asking someone again replaces what
-        was asked.
+        asks up to 10 colleagues for feedback about the signed in user, or about someone they lead under a
+        role that allows it. Asking someone again replaces what was asked.
       parameters:
       - description: who and about what
         in: body
@@ -58585,6 +58631,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "500":
@@ -58628,6 +58678,34 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Remove Private Feedback Request
+      tags:
+      - private-feedback
+  /private-feedback/subjects:
+    get:
+      description: |-
+        lists who the signed in user can ask others about, being their lead under a role that allows it,
+        and who can be asked about each
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.PrivateFeedbackSubject'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Private Feedback Subjects
       tags:
       - private-feedback
   /projects/{projectId}:

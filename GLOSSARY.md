@@ -44,7 +44,8 @@ daily check-in note that stays with its team.
 _Avoid_: Praise post, recognition
 
 **Private Feedback**:
-A named note from one **User** to another that only the two of them see, unprompted or answering a request. Distinct
+A named note from one **User** to another, unprompted or answering a request. Only the two of them see it, unless the
+sender also shares it with who the recipient reports to. Distinct
 from the **Feedback Portal**, where the public posts about a product.
 _Avoid_: Peer review, anonymous message
 

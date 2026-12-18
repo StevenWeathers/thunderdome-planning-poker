@@ -6137,7 +6137,8 @@ const es: Translation = {
   shoutoutSaveError: 'Error al guardar el reconocimiento',
   scopeFeaturesShoutoutsHint: 'Sin marcar, se desactivan por completo, también para todo lo que depende de este nivel.',
   privateFeedback: 'Comentarios privados',
-  privateFeedbackDescription: 'Notas entre tú y un colega que solo vosotros dos podéis ver.',
+  privateFeedbackDescription:
+    'Notas con nombre entre colegas. Solo las veis vosotros dos, salvo que quien la envía también la comparta.',
   privateFeedbackGive: 'Dar comentarios',
   privateFeedbackAsk: 'Pedir comentarios',
   privateFeedbackTo: 'Para',
@@ -6179,6 +6180,19 @@ const es: Translation = {
   notificationPrivateFeedbackReceived: '{actor:string} te envió comentarios privados',
   notificationPrivateFeedbackRequested: '{actor:string} te pidió comentarios',
   privateFeedbackCantAnswer: 'Ya no puedes enviar comentarios a esta persona.',
+  privateFeedbackShareWithLead: 'Compartir también con su responsable: {names:string}',
+  privateFeedbackSharedWith: 'Compartido con {names:string}',
+  privateFeedbackSharedTab: 'Compartidos conmigo',
+  privateFeedbackFromAbout: 'De {name:string} para {about:string}',
+  privateFeedbackAbout: 'Sobre',
+  privateFeedbackAboutMe: 'Mí',
+  privateFeedbackAboutHint: '{name:string} no verá las respuestas.',
+  privateFeedbackPromptAbout: '¿Qué te gustaría saber? (opcional)',
+  privateFeedbackAboutName: 'Sobre {name:string}',
+  privateFeedbackAnsweringAbout: 'Respondiendo a su solicitud sobre {name:string}. Solo esa persona lo verá.',
+  privateFeedbackAsksYouAbout: '{name:string} te pide comentarios sobre {about:string}',
+  privateFeedbackYouAskedAbout: 'Preguntaste a {name:string} sobre {about:string}',
+  notificationPrivateFeedbackShared: '{actor:string} compartió comentarios contigo',
 };
 
 export default es;

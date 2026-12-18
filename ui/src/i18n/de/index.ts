@@ -6178,7 +6178,8 @@ const de: Translation = {
   shoutoutSaveError: 'Fehler beim Speichern des Lobs',
   scopeFeaturesShoutoutsHint: 'Ohne Häkchen ist Lob ganz ausgeschaltet, auch für alles darunter.',
   privateFeedback: 'Privates Feedback',
-  privateFeedbackDescription: 'Notizen zwischen dir und einer Kollegin oder einem Kollegen, die nur ihr beide seht.',
+  privateFeedbackDescription:
+    'Notizen mit Namen zwischen Kolleginnen und Kollegen. Nur ihr beide seht sie, außer die absendende Person teilt sie auch.',
   privateFeedbackGive: 'Feedback geben',
   privateFeedbackAsk: 'Um Feedback bitten',
   privateFeedbackTo: 'An',
@@ -6221,6 +6222,19 @@ const de: Translation = {
   notificationPrivateFeedbackReceived: '{actor:string} hat dir privates Feedback gesendet',
   notificationPrivateFeedbackRequested: '{actor:string} bittet dich um Feedback',
   privateFeedbackCantAnswer: 'Du kannst dieser Person kein Feedback mehr senden.',
+  privateFeedbackShareWithLead: 'Auch mit der vorgesetzten Person teilen: {names:string}',
+  privateFeedbackSharedWith: 'Geteilt mit {names:string}',
+  privateFeedbackSharedTab: 'Mit mir geteilt',
+  privateFeedbackFromAbout: 'Von {name:string} an {about:string}',
+  privateFeedbackAbout: 'Über',
+  privateFeedbackAboutMe: 'Mich',
+  privateFeedbackAboutHint: '{name:string} sieht die Antworten nicht.',
+  privateFeedbackPromptAbout: 'Was möchtest du wissen? (optional)',
+  privateFeedbackAboutName: 'Über {name:string}',
+  privateFeedbackAnsweringAbout: 'Antwort auf die Anfrage über {name:string}. Nur die anfragende Person sieht sie.',
+  privateFeedbackAsksYouAbout: '{name:string} bittet um dein Feedback über {about:string}',
+  privateFeedbackYouAskedAbout: 'Du hast {name:string} nach {about:string} gefragt',
+  notificationPrivateFeedbackShared: '{actor:string} hat Feedback mit dir geteilt',
 };
 
 export default de;

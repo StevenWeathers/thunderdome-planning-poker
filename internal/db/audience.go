@@ -53,3 +53,17 @@ func FeatureAudiences(feature string) []AudienceRules {
 		},
 	}
 }
+
+// FeedbackLinks selects the reporting links that private feedback can follow, as l, with their role as ro. Those of
+// organizations with their structure switched off are left out.
+const FeedbackLinks = `thunderdome.organization_reporting_link l
+	JOIN thunderdome.organization lo ON lo.id = l.organization_id AND lo.structure_enabled
+	JOIN thunderdome.organization_role ro ON ro.id = l.role_id`
+
+// FeedbackLinkCurrent is true of those of FeedbackLinks that haven't ended, where neither the organization nor the
+// role's department has private feedback turned off
+const FeedbackLinkCurrent = `l.ended_at IS NULL
+	AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_hidden_feature h
+		WHERE h.organization_id = l.organization_id AND h.feature = '` + thunderdome.ScopeFeaturePrivateFeedback + `')
+	AND NOT EXISTS (SELECT 1 FROM thunderdome.department_hidden_feature h
+		WHERE h.department_id = ro.department_id AND h.feature = '` + thunderdome.ScopeFeaturePrivateFeedback + `')`

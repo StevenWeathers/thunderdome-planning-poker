@@ -16,6 +16,8 @@ const (
 	// PrivateFeedbackReceived and PrivateFeedbackSent are the two sides a user's feedback is listed by
 	PrivateFeedbackReceived = "received"
 	PrivateFeedbackSent     = "sent"
+	// PrivateFeedbackShared is what was shared with a user as someone the recipient reports to
+	PrivateFeedbackShared = "shared"
 )
 
 var (
@@ -27,6 +29,8 @@ var (
 	ErrPrivateFeedbackNotFound = errors.New("PRIVATE_FEEDBACK_NOT_FOUND")
 	// ErrPrivateFeedbackAlreadyRead is returned when withdrawing feedback that has been read
 	ErrPrivateFeedbackAlreadyRead = errors.New("PRIVATE_FEEDBACK_ALREADY_READ")
+	// ErrPrivateFeedbackNoLead is returned when sharing feedback about someone with nobody to share it with
+	ErrPrivateFeedbackNoLead = errors.New("PRIVATE_FEEDBACK_NO_LEAD")
 )
 
 // PrivateFeedbackUser is who feedback or a request is from or to
@@ -38,6 +42,8 @@ type PrivateFeedbackUser struct {
 	PictureURL   string `json:"pictureUrl"`
 	// CanAsk is set in the list of people, false for those who couldn't answer a request, being only viewers
 	CanAsk bool `json:"canAsk,omitempty"`
+	// Leads is set in the list of people, who feedback to them can also be shared with
+	Leads []*PrivateFeedbackUser `json:"leads,omitempty"`
 }
 
 // PrivateFeedback is a private note from one user to another
@@ -53,6 +59,10 @@ type PrivateFeedback struct {
 	Prompt      string    `json:"prompt"`
 	Read        bool      `json:"read"`
 	CreatedDate time.Time `json:"createdDate"`
+	// About is who it is about, when a lead asked for it about someone linked to them
+	About *PrivateFeedbackUser `json:"about,omitempty"`
+	// SharedWith are those the recipient reports to that the sender shared it with
+	SharedWith []*PrivateFeedbackUser `json:"sharedWith,omitempty"`
 }
 
 // PrivateFeedbackRequest is an unanswered request for feedback about the one asking
@@ -64,10 +74,21 @@ type PrivateFeedbackRequest struct {
 	CreatedDate time.Time            `json:"createdDate"`
 	// CanAnswer is false when the one asked can no longer send to the one asking
 	CanAnswer bool `json:"canAnswer"`
+	// About is who the feedback asked for is about, when it isn't the one asking
+	About *PrivateFeedbackUser `json:"about,omitempty"`
 }
 
 // PrivateFeedbackRequests are those a user has been sent and has sent, that are still waiting
 type PrivateFeedbackRequests struct {
 	Incoming []*PrivateFeedbackRequest `json:"incoming"`
 	Outgoing []*PrivateFeedbackRequest `json:"outgoing"`
+}
+
+// PrivateFeedbackSubject is someone a user can ask others about, being their lead under a role that allows it
+type PrivateFeedbackSubject struct {
+	User             *PrivateFeedbackUser `json:"user"`
+	OrganizationID   string               `json:"organizationId"`
+	OrganizationName string               `json:"organizationName"`
+	// AskIDs are who can be asked about them
+	AskIDs []string `json:"askIds"`
 }

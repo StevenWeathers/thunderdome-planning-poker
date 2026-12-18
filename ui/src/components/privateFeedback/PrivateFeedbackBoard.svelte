@@ -9,9 +9,15 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { PrivateFeedback, PrivateFeedbackRequests, PrivateFeedbackUser } from '../../types/privateFeedback';
+  import type {
+    PrivateFeedback,
+    PrivateFeedbackRequest,
+    PrivateFeedbackRequests,
+    PrivateFeedbackSubject,
+    PrivateFeedbackUser,
+  } from '../../types/privateFeedback';
 
-  type Tab = 'received' | 'sent' | 'requests';
+  type Tab = 'received' | 'sent' | 'shared' | 'requests';
 
   interface Props {
     xfetch: ApiClient;
@@ -40,13 +46,32 @@
   let message = $state('');
   let asked = $state<PrivateFeedbackUser[]>([]);
   let prompt = $state('');
+  let share = $state(false);
+  let subjects = $state<PrivateFeedbackSubject[]>([]);
+  /** who is asked about, empty being oneself */
+  let about = $state('');
+  /** the request about someone else that is being answered */
+  let answeringAbout = $state<PrivateFeedbackRequest | null>(null);
   let saving = $state(false);
 
   let form: HTMLFormElement | undefined = $state();
 
-  const askable = $derived(people.filter(person => person.canAsk && !asked.some(chosen => chosen.id === person.id)));
-  // what is sent to someone who has asked answers them, however they were chosen
-  const answering = $derived(requests.incoming.find(request => request.canAnswer && request.requester.id === recipient));
+  const subjectKey = (subject: PrivateFeedbackSubject) => `${subject.organizationId}:${subject.user.id}`;
+  const subject = $derived(subjects.find(listed => subjectKey(listed) === about));
+  const askable = $derived(
+    people.filter(
+      person =>
+        (subject ? subject.askIds.includes(person.id) : person.canAsk) && !asked.some(chosen => chosen.id === person.id),
+    ),
+  );
+  // what is sent to someone who has asked about themself answers them, however they were chosen
+  const answering = $derived(
+    answeringAbout?.requester.id === recipient
+      ? answeringAbout
+      : requests.incoming.find(request => request.canAnswer && !request.about && request.requester.id === recipient),
+  );
+  const leads = $derived(people.find(person => person.id === recipient)?.leads ?? []);
+  const canShare = $derived(leads.length > 0 && !answering?.about);
 
   const loadError = () => notifications.danger($LL.privateFeedbackLoadError());
   const saveError = () => notifications.danger($LL.privateFeedbackSaveError());
@@ -91,8 +116,9 @@
     else loadEntries();
   }
 
-  async function answer(request: { requester: PrivateFeedbackUser }) {
+  async function answer(request: PrivateFeedbackRequest) {
     mode = 'give';
+    answeringAbout = request.about ? request : null;
     recipient = request.requester.id;
     await tick();
     form?.querySelector('textarea')?.focus();
@@ -107,9 +133,11 @@
   function give() {
     return xfetch('/api/private-feedback', {
       method: 'POST',
-      body: { recipientId: recipient, message, requestId: answering?.id },
+      body: { recipientId: recipient, message, requestId: answering?.id, shareWithLead: canShare && share },
     }).then(() => {
       recipient = '';
+      share = false;
+      answeringAbout = null;
       message = '';
       notifications.success($LL.privateFeedbackSent());
     });
@@ -118,9 +146,15 @@
   function ask() {
     return xfetch('/api/private-feedback/requests', {
       method: 'POST',
-      body: { userIds: asked.map(person => person.id), message: prompt },
+      body: {
+        userIds: asked.map(person => person.id),
+        message: prompt,
+        aboutId: subject?.user.id,
+        organizationId: subject?.organizationId,
+      },
     }).then(() => {
       asked = [];
+      about = '';
       prompt = '';
       notifications.success($LL.privateFeedbackAsked());
     });
@@ -166,7 +200,10 @@
 
   function removeRequest(requestId: string) {
     xfetch(`/api/private-feedback/requests/${requestId}`, { method: 'DELETE' })
-      .then(loadRequests)
+      .then(() => {
+        if (answeringAbout?.id === requestId) answeringAbout = null;
+        loadRequests();
+      })
       .catch(() => {
         saveError();
         loadRequests();
@@ -178,6 +215,12 @@
       .then(res => res.json())
       .then(result => {
         people = result.data;
+      })
+      .catch(loadError);
+    xfetch('/api/private-feedback/subjects')
+      .then(res => res.json())
+      .then(result => {
+        subjects = result.data;
       })
       .catch(loadError);
     loadRequests();
@@ -217,7 +260,13 @@
       {#if mode === 'give'}
         <div class={labelClass}>
           <label for="{id}-to">{$LL.privateFeedbackTo()}</label>
-          <select id="{id}-to" class={inputClass} bind:value={recipient} required>
+          <select
+            id="{id}-to"
+            class={inputClass}
+            bind:value={recipient}
+            onchange={() => (answeringAbout = null)}
+            required
+          >
             <option value="">{$LL.privateFeedbackChoosePerson()}</option>
             {#each people as person (person.id)}
               <option value={person.id}>{person.name}</option>
@@ -226,7 +275,9 @@
         </div>
         {#if answering}
           <p class="mt-3 text-sm text-gray-600 dark:text-gray-300" data-testid="private-feedback-answering">
-            {$LL.privateFeedbackAnswering()}
+            {answering.about
+              ? $LL.privateFeedbackAnsweringAbout({ name: answering.about.name })
+              : $LL.privateFeedbackAnswering()}
             {#if answering.message}
               <span class="block whitespace-pre-wrap break-words italic">{answering.message}</span>
             {/if}
@@ -237,7 +288,29 @@
           <textarea id="{id}-message" class={inputClass} rows="5" maxlength={maxMessage} required bind:value={message}></textarea>
         </div>
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{$LL.privateFeedbackSendHint()}</p>
+        {#if canShare}
+          <label class="mt-3 flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+            <input type="checkbox" class="mt-1" bind:checked={share} data-testid="private-feedback-share" />
+            {$LL.privateFeedbackShareWithLead({ names: leads.map(lead => lead.name).join(', ') })}
+          </label>
+        {/if}
       {:else}
+        {#if subjects.length}
+          <div class="{labelClass} mb-4">
+            <label for="{id}-about">{$LL.privateFeedbackAbout()}</label>
+            <select id="{id}-about" class={inputClass} bind:value={about} onchange={() => (asked = [])}>
+              <option value="">{$LL.privateFeedbackAboutMe()}</option>
+              {#each subjects as listed (subjectKey(listed))}
+                <option value={subjectKey(listed)}>{listed.user.name} ({listed.organizationName})</option>
+              {/each}
+            </select>
+            {#if subject}
+              <p class="mt-1 text-sm font-normal text-gray-500 dark:text-gray-400">
+                {$LL.privateFeedbackAboutHint({ name: subject.user.name })}
+              </p>
+            {/if}
+          </div>
+        {/if}
         <div class={labelClass}>
           <label for="{id}-from">{$LL.privateFeedbackFrom()}</label>
           <select id="{id}-from" class={inputClass} onchange={addPerson} disabled={asked.length >= maxPeople || !askable.length}>
@@ -267,7 +340,7 @@
           </ul>
         {/if}
         <div class="{labelClass} mt-4">
-          <label for="{id}-prompt">{$LL.privateFeedbackPrompt()}</label>
+          <label for="{id}-prompt">{subject ? $LL.privateFeedbackPromptAbout() : $LL.privateFeedbackPrompt()}</label>
           <textarea id="{id}-prompt" class={inputClass} rows="3" maxlength={maxPrompt} bind:value={prompt}></textarea>
         </div>
       {/if}
@@ -287,6 +360,7 @@
   <div class="mb-4 flex flex-wrap gap-2">
     {@render toggle($LL.privateFeedbackReceived(), tab === 'received', () => show('received'))}
     {@render toggle($LL.privateFeedbackSentTab(), tab === 'sent', () => show('sent'))}
+    {@render toggle($LL.privateFeedbackSharedTab(), tab === 'shared', () => show('shared'))}
     {@render toggle(
       $LL.privateFeedbackRequests() + (requests.incoming.length ? ` (${requests.incoming.length})` : ''),
       tab === 'requests',
@@ -299,7 +373,9 @@
       {#each requests.incoming as request (request.id)}
         <article class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="private-feedback-request">
           <p class="font-semibold text-gray-900 dark:text-white">
-            {$LL.privateFeedbackAsksYou({ name: request.requester.name })}
+            {request.about
+              ? $LL.privateFeedbackAsksYouAbout({ name: request.requester.name, about: request.about.name })
+              : $LL.privateFeedbackAsksYou({ name: request.requester.name })}
           </p>
           {#if request.message}
             <p class="mt-2 whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">{request.message}</p>
@@ -318,7 +394,9 @@
       {#each requests.outgoing as request (request.id)}
         <article class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" data-testid="private-feedback-request">
           <p class="font-semibold text-gray-900 dark:text-white">
-            {$LL.privateFeedbackYouAsked({ name: request.responder.name })}
+            {request.about
+              ? $LL.privateFeedbackYouAskedAbout({ name: request.responder.name, about: request.about.name })
+              : $LL.privateFeedbackYouAsked({ name: request.responder.name })}
           </p>
           {#if request.message}
             <p class="mt-2 whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">{request.message}</p>
