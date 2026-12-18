@@ -6,6 +6,8 @@ import ReviewCycles from './ReviewCycles.svelte';
 import MyReviews from './MyReviews.svelte';
 import ReviewWriter from './ReviewWriter.svelte';
 import PeerNomination from './PeerNomination.svelte';
+import ReviewResults from './ReviewResults.svelte';
+import MyReviewResults from './MyReviewResults.svelte';
 import { AppConfig } from '../../config';
 
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
@@ -31,6 +33,7 @@ const cycle = {
   pairingCount: 1,
   submittedCount: 0,
   closedDate: null,
+  releasedDate: null as string | null,
 };
 
 const detail = {
@@ -40,6 +43,7 @@ const detail = {
   peerSubjects: [] as ReturnType<typeof person>[],
   peerChoices: [],
   peerPending: [],
+  sharing: [] as unknown[],
 };
 
 function setup({ scope = 'organization' as 'organization' | 'team', subscribed = true } = {}) {
@@ -266,5 +270,143 @@ describe('ReviewCycles', () => {
     await expect.element(page.getByRole('radio', { name: 'High' })).toBeChecked();
     await expect.element(page.getByRole('radio', { name: 'High' })).toBeDisabled();
     expect(page.getByRole('button', { name: 'Submit review' }).query()).toBeNull();
+  });
+});
+
+describe('Review results', () => {
+  const results = (fields = {}) => ({
+    cycleName: 'Q1',
+    subject: person('Ann'),
+    own: false,
+    released: true,
+    shared: false,
+    acknowledgedDate: null,
+    response: '',
+    canShare: false,
+    canAcknowledge: false,
+    canRead: true,
+    ratingScale: ['Low', 'Mid', 'High'],
+    questions: [{ id: 'q1', heading: 'Overall', statement: '', reviewTypes: ['reporting', 'peer', 'upward'] }],
+    reviews: [{ type: 'reporting', reviewer: { id: '', name: '' }, answers: { q1: { rating: 3 } } }],
+    combined: [
+      { type: 'peer', withheld: false, count: 3, answers: { q1: [{ rating: 1 }, { rating: 2 }] } },
+      { type: 'upward', withheld: true, count: 0, answers: {} },
+    ],
+    ...fields,
+  });
+
+  function open(fields = {}) {
+    const xfetch = vi.fn((_: string, options?: { method?: string; body?: any }) =>
+      respond(options?.method ? null : results(fields)),
+    );
+    render(ReviewResults, {
+      props: { xfetch: xfetch as any, notifications: { danger: vi.fn() } as any, cycleId: 'c1', subjectId: 'Ann' },
+    });
+
+    return () => xfetch.mock.calls.filter(([, o]) => o?.method);
+  }
+
+  it('shows named and combined answers, and shares only once confirmed', async () => {
+    const sent = open({ canShare: true });
+
+    await expect.element(page.getByTestId('review-answer')).toHaveTextContent('Reporting line: Deleted user High');
+    await expect.element(page.getByText('Peer reviews, without names (3 responses)')).toBeVisible();
+    await expect.element(page.getByText('Upward reviews are only shown from 3 responses.')).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Share with Ann' }));
+    expect(sent()).toHaveLength(0);
+    await userEvent.click(page.getByRole('button', { name: 'Share now' }));
+    await vi.waitFor(() =>
+      expect(sent()).toEqual([['/api/my-review-results/c1/Ann/share', { method: 'POST', body: undefined }]]),
+    );
+  });
+
+  it('lets the person reviewed acknowledge', async () => {
+    const sent = open({ own: true, shared: true, canAcknowledge: true });
+
+    await expect.element(page.getByText(/not that you agree/)).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Acknowledge' }));
+    await vi.waitFor(() =>
+      expect(sent()).toEqual([['/api/my-review-results/c1/acknowledge', { method: 'POST', body: { response: '' } }]]),
+    );
+  });
+
+  it('shows no answers to a lead who may only share', async () => {
+    open({ canRead: false, canShare: true, questions: [], reviews: [], combined: [] });
+
+    await expect.element(page.getByText(/share these results, but not read them/)).toBeVisible();
+  });
+
+  it('lists whose results can be opened and where each stands', async () => {
+    const row = (name: string, fields = {}) => ({
+      ...person(name),
+      own: false,
+      shared: false,
+      acknowledged: false,
+      canShare: false,
+      ...fields,
+    });
+    const xfetch = vi.fn(() =>
+      respond([
+        {
+          id: 'c1',
+          name: 'Q1',
+          organizationName: 'Acme',
+          people: [row('Me', { own: true, shared: true }), row('Ann', { canShare: true })],
+        },
+      ]),
+    );
+    render(MyReviewResults, { props: { xfetch: xfetch as any, notifications: {} as any } });
+
+    await expect.element(page.getByRole('link', { name: 'Your results' })).toBeVisible();
+    await expect.element(page.getByRole('link', { name: 'Ann' })).toHaveAttribute('href', '/review-results/c1/Ann');
+    await expect.element(page.getByText('Waiting for you to share')).toBeVisible();
+  });
+});
+
+describe('Releasing a cycle', () => {
+  it('asks before releasing', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByRole('button', { name: 'Open Q1 check-in' }));
+    await userEvent.click(page.getByRole('button', { name: 'Release results' }));
+    expect(sent(xfetch)).toHaveLength(0);
+    await userEvent.click(page.getByRole('button', { name: 'Release now' }));
+    await vi.waitFor(() =>
+      expect(sent(xfetch)).toEqual([['/api/organizations/o1/review-cycles/c1/release', { method: 'POST' }]]),
+    );
+  });
+
+  it('shows who has yet to share, and reopens a submitted review', async () => {
+    const released = {
+      ...detail,
+      releasedDate: '2027-04-10T00:00:00Z',
+      pairings: [{ ...detail.pairings[0], status: 'submitted' }],
+      sharing: [
+        { subject: person('Ann'), leads: [person('Bo')], shared: false, acknowledged: false },
+        { subject: person('Cy'), leads: [], shared: false, acknowledged: false },
+      ],
+    };
+    const xfetch = vi.fn((url: string, options?: { method?: string }) =>
+      respond(options?.method ? null : url.endsWith('/c1') ? released : url.includes('/users?') ? [] : [cycle]),
+    );
+    render(ReviewCycles, {
+      props: {
+        xfetch: xfetch as any,
+        notifications: { success: vi.fn(), danger: vi.fn() } as any,
+        apiPrefix: '/api/organizations/o1',
+        scope: 'organization' as const,
+        subscribed: true,
+      },
+    });
+
+    await userEvent.click(page.getByRole('button', { name: 'Open Q1 check-in' }));
+    await expect.element(page.getByText('To be shared by Bo')).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Share with those who have no lead' })).toBeVisible();
+    await userEvent.click(page.getByRole('button', { name: 'Reopen: Self: Ann reviews Ann' }));
+    await vi.waitFor(() =>
+      expect(xfetch.mock.calls.filter(([, o]) => o?.method)).toEqual([
+        ['/api/organizations/o1/review-cycles/c1/pairings/p1/reopened', { method: 'PUT' }],
+      ]),
+    );
   });
 });

@@ -152,6 +152,15 @@ func (s *Service) GetUserNotifications(
 				WHERE c.id = n.reference_id AND c.closed_date IS NULL
 					AND `+db.ReviewPeerApprover("c", "n.user_id", "m.subject_id")+`
 					AND `+db.ReviewPeerPending("c", "m.subject_id", "m.peer_id")+`)
+			WHEN n.type = ANY($28::text[]) THEN EXISTS (
+				SELECT 1 FROM thunderdome.review_cycle c
+				JOIN thunderdome.review_pairing p ON p.cycle_id = c.id
+				WHERE c.id = n.reference_id AND NOT `+db.ReviewShared("c", "p.subject_id")+`
+					AND `+db.ReviewSharer("c", "n.user_id", "p.subject_id")+`)
+			WHEN n.type = ANY($29::text[]) THEN EXISTS (
+				SELECT 1 FROM thunderdome.review_cycle c
+				WHERE c.id = n.reference_id AND `+db.ReviewWriterCurrent("c", "n.user_id")+`
+					AND `+db.ReviewShared("c", "n.user_id")+`)
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -220,8 +229,11 @@ func (s *Service) GetUserNotifications(
 			thunderdome.NotificationTypeOrgCredentialExpiring},
 		thunderdome.NotificationTypePrivateFeedbackReceived, thunderdome.NotificationTypePrivateFeedbackRequested,
 		thunderdome.NotificationTypePrivateFeedbackShared,
-		[]string{thunderdome.NotificationTypeReviewDue, thunderdome.NotificationTypeReviewOverdue},
+		[]string{thunderdome.NotificationTypeReviewDue, thunderdome.NotificationTypeReviewOverdue,
+			thunderdome.NotificationTypeReviewReopened},
 		[]string{thunderdome.NotificationTypeReviewPeers},
+		[]string{thunderdome.NotificationTypeReviewToShare},
+		[]string{thunderdome.NotificationTypeReviewShared},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

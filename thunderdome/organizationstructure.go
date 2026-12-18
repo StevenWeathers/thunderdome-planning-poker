@@ -49,6 +49,8 @@ type OrganizationReportingLink struct {
 	RoleKind  string    `json:"roleKind"`
 	IsPrimary bool      `json:"isPrimary"`
 	StartedAt time.Time `json:"startedAt"`
+	// ReviewHistory lets the lead read the reviews of cycles set up before the link
+	ReviewHistory bool `json:"reviewHistory"`
 }
 
 // OrganizationStructureLogEntry is a change to an organization's roles or reporting lines

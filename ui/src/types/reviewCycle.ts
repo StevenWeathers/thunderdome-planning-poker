@@ -22,6 +22,7 @@ export type ReviewCycle = {
   pairingCount: number;
   submittedCount: number;
   closedDate: string | null;
+  releasedDate: string | null;
   createdDate: string;
 };
 
@@ -44,6 +45,16 @@ export type ReviewCycleDetail = ReviewCycle & {
   peerChoices: ReviewPeer[];
   /** named peers awaiting approval */
   peerPending: ReviewPairing[];
+  /** who has been given their results, once released */
+  sharing: ReviewSharing[];
+};
+
+export type ReviewSharing = {
+  subject: ReviewPerson;
+  /** who can share them */
+  leads: ReviewPerson[];
+  shared: boolean;
+  acknowledged: boolean;
 };
 
 export type ReviewPeer = ReviewPerson & {
@@ -94,4 +105,44 @@ export type ReviewForm = ReviewTask & {
   hrReviewers: ReviewPerson[];
   closed: boolean;
   revision: number;
+};
+
+export type ReviewResultRow = ReviewPerson & {
+  own: boolean;
+  shared: boolean;
+  acknowledged: boolean;
+  canShare: boolean;
+};
+
+export type ReviewResultCycle = {
+  id: string;
+  name: string;
+  organizationName: string;
+  people: ReviewResultRow[];
+};
+
+export type ReviewWritten = { type: ReviewType; reviewer: ReviewPerson; answers: Record<string, ReviewAnswer> };
+
+export type ReviewCombined = {
+  type: ReviewType;
+  withheld: boolean;
+  count: number;
+  answers: Record<string, ReviewAnswer[]>;
+};
+
+export type ReviewResults = {
+  cycleName: string;
+  subject: ReviewPerson;
+  own: boolean;
+  released: boolean;
+  shared: boolean;
+  acknowledgedDate: string | null;
+  response: string;
+  canShare: boolean;
+  canAcknowledge: boolean;
+  canRead: boolean;
+  ratingScale: string[];
+  questions: ReviewQuestion[];
+  reviews: ReviewWritten[];
+  combined: ReviewCombined[];
 };

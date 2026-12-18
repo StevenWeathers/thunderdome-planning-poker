@@ -1579,11 +1579,40 @@ an organization can't run them. Cycles are free.
 - Whoever runs a cycle can give an unsubmitted reporting line review to another lead the reporting lines allow, who
   starts it afresh.
 - No HR reviewer can be added once a review has been submitted.
-- Closing a cycle stops all writing and changes to who reviews whom, and it can be reopened. A cycle with a submitted review can't be deleted,
-  nor can a submitted review be removed. Removing an unsubmitted one discards its draft. A cycle of a department or team that is deleted stays with
+- Closing a cycle stops all writing and changes to who reviews whom, and it can be reopened. A cycle with a submitted or released review can't be deleted,
+  nor can such a review be removed. Removing an unsubmitted one discards its draft. A cycle of a department or team that is deleted stays with
   the organization.
 - Turning **Reviews** off stops new cycles there. People in a department with reviews off are left out of new cycles,
   as reviewers and as the people reviewed.
+
+#### Review Results
+
+![Review results](img/review-results.png)
+
+Nothing written in a cycle can be read by the person it is about until they are given it. Being an organization admin
+or running a cycle shows no content.
+
+- Whoever runs a cycle chooses **Release results**, which can't be undone. Reporting leads can then share their own
+  people's results, one person at a time, and the cycle shows who hasn't. People with no reporting lead get theirs at
+  once.
+- **Review results** under **My work** lists whose results you can open. Who can:
+  - **The person reviewed**, once their results are shared. They see their self and reporting line reviews, without
+    questions marked as hidden from them, and peer and upward reviews without names.
+  - **Their reporting lead**, who sees who each peer was.
+  - **Others linked to them**, after release, where an organization admin lets their org role see released reviews, of
+    direct reports or of everyone below along primary reporting lines. A department's role reaches only its
+    department. Peer reviews have no names for them.
+  - **The cycle's HR reviewers**, at any time, about everyone but themselves. Each time they read is logged.
+- Upward reviews never carry names, for anyone.
+- Reviews without names are only shown from 3 responses, as they were at release, in no particular order. Later
+  answers are kept but not added.
+- The person reviewed can **Acknowledge** their results, which means they have read them, not that they agree, and can
+  attach a response that is kept with the review.
+- Whoever runs a cycle can **Reopen** a submitted review for its author to change, while the cycle is open.
+- Leads linked after a cycle was set up don't see its reviews unless an organization admin chooses **Allow earlier
+  reviews** on the **Reporting Lines** page. A former lead keeps only the reviews they wrote.
+- Reviews stay with the organization. Someone who leaves can no longer read them, and deleting an account takes its
+  name off what it wrote about others.
 
 #### Private Feedback
 

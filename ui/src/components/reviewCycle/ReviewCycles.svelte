@@ -143,6 +143,17 @@
   const setClosed = (closed: boolean) =>
     change(`${path}/${open!.id}/closed`, { method: closed ? 'PUT' : 'DELETE' }, $LL.reviewCycleSaveError());
 
+  const release = () =>
+    change(`${path}/${open!.id}/release`, { method: 'POST' }, $LL.reviewCycleSaveError());
+  const reopen = (pairing: ReviewPairing) => {
+    const id = open!.id;
+
+    xfetch(`${path}/${id}/pairings/${pairing.id}/reopened`, { method: 'PUT' })
+      .then(() => notifications.success($LL.reviewReopened()))
+      .catch(failed($LL.reviewCycleSaveError()))
+      .then(() => show(id));
+  };
+
   function deleteCycle() {
     const cycle = deleting!;
     deleting = null;
@@ -194,6 +205,8 @@
       onSetHR={setHR}
       onReassign={reassign}
       onSetClosed={setClosed}
+      onRelease={release}
+      onReopen={reopen}
     />
   {/key}
 {:else if loaded}

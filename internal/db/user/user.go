@@ -459,7 +459,7 @@ func (d *Service) DeleteUser(ctx context.Context, userID string) error {
 	// given to someone else, with nothing in it.
 	for _, query := range []string{
 		`DELETE FROM thunderdome.review_pairing
-			WHERE reviewer_id = $1 AND submitted_date IS NULL AND review_type <> 'reporting';`,
+			WHERE reviewer_id = $1 AND submitted_date IS NULL AND released_answers IS NULL AND review_type <> 'reporting';`,
 		`UPDATE thunderdome.review_pairing SET answers = NULL, saved_date = NULL
 			WHERE reviewer_id = $1 AND submitted_date IS NULL;`,
 		`DELETE FROM thunderdome.users WHERE id = $1;`,

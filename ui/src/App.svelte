@@ -198,6 +198,9 @@
   router.on(`${appRoutes.reviewPeers}/:cycleId`, params => {
     showPage(() => import('./pages/ReviewPeers.svelte'), params, 'review-peers');
   });
+  router.on(`${appRoutes.reviewResults}/:cycleId/:subjectId`, params => {
+    showPage(() => import('./pages/ReviewResults.svelte'), params, 'review-results');
+  });
   router.on(appRoutes.privateFeedback, () => {
     showPage(() => import('./pages/PrivateFeedback.svelte'), {}, 'private-feedback');
   });

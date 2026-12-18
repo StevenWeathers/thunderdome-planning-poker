@@ -92,6 +92,30 @@ func (s *reviewCycleStub) ReviewPeerWithdraw(_ context.Context, userID string, c
 	return s.record("withdraw", userID, subjectID, peerID)
 }
 
+func (s *reviewCycleStub) ReviewResultsList(_ context.Context, userID string) ([]*thunderdome.ReviewResultCycle, error) {
+	return []*thunderdome.ReviewResultCycle{}, s.record("results", userID)
+}
+
+func (s *reviewCycleStub) ReviewResults(_ context.Context, readerID string, cycleID string, subjectID string) (*thunderdome.ReviewResults, error) {
+	return &thunderdome.ReviewResults{}, s.record("read", readerID, cycleID, subjectID)
+}
+
+func (s *reviewCycleStub) ReviewShare(_ context.Context, userID string, cycleID string, subjectID string) error {
+	return s.record("share", userID, cycleID, subjectID)
+}
+
+func (s *reviewCycleStub) ReviewAcknowledge(_ context.Context, userID string, cycleID string, response string) error {
+	return s.record("acknowledge", userID, cycleID, response)
+}
+
+func (s *reviewCycleStub) ReviewCycleRelease(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) error {
+	return s.record("release", kind, cycleID)
+}
+
+func (s *reviewCycleStub) ReviewCycleReopen(_ context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string) error {
+	return s.record("reopen", kind, cycleID, actorID, pairingID)
+}
+
 type cycleTemplateStub struct {
 	ReviewTemplateDataSvc
 }
@@ -145,6 +169,25 @@ func TestReviewCycleRoutes(t *testing.T) {
 			calls: []any{"withdraw", ownerUserID, otherUserID, childID}},
 		{name: "not one's to approve", method: "DELETE", path: "/api/my-review-cycles/" + childID + "/approvals/" + otherUserID + "/" + childID,
 			err: thunderdome.ErrReviewCycleNotFound, status: 404, calls: []any{"withdraw", ownerUserID, otherUserID, childID}},
+		{name: "one's results", method: "GET", path: "/api/my-review-results", status: 200,
+			calls: []any{"results", ownerUserID}},
+		{name: "reads results", method: "GET", path: "/api/my-review-results/" + childID + "/" + otherUserID, status: 200,
+			calls: []any{"read", ownerUserID, childID, otherUserID}},
+		{name: "results one may not read", method: "GET", path: "/api/my-review-results/" + childID + "/" + otherUserID,
+			err: thunderdome.ErrReviewNotFound, status: 404, calls: []any{"read", ownerUserID, childID, otherUserID}},
+		{name: "shares", method: "POST", path: "/api/my-review-results/" + childID + "/" + otherUserID + "/share", status: 200,
+			calls: []any{"share", ownerUserID, childID, otherUserID}},
+		{name: "shares too early", method: "POST", path: "/api/my-review-results/" + childID + "/" + otherUserID + "/share",
+			err: thunderdome.ErrReviewNotReleased, status: 400, calls: []any{"share", ownerUserID, childID, otherUserID}},
+		{name: "acknowledges, keeping formatting only", method: "POST", path: "/api/my-review-results/" + childID + "/acknowledge", status: 200,
+			body: `{"response":"<p onclick=\"x()\">Ok<img src=\"x\"></p>"}`, calls: []any{"acknowledge", ownerUserID, childID, "<p>Ok</p>"}},
+		{name: "releases", method: "POST", path: one + "/release", org: admin, status: 200,
+			calls: []any{"release", org, childID}},
+		{name: "members can't release", method: "POST", path: one + "/release", org: member, status: 403},
+		{name: "reopens", method: "PUT", path: one + "/pairings/" + childID + "/reopened", org: admin, status: 200,
+			calls: []any{"reopen", org, childID, ownerUserID, childID}},
+		{name: "members can't reopen", method: "PUT", path: one + "/pairings/" + childID + "/reopened", org: member,
+			status: 403},
 		{name: "gets a review", method: "GET", path: "/api/my-reviews/" + childID, status: 200},
 		{name: "someone else's review", method: "GET", path: "/api/my-reviews/" + childID,
 			err: thunderdome.ErrReviewNotFound, status: 404},

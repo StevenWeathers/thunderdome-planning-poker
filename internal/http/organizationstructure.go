@@ -290,3 +290,33 @@ func (s *Service) handleGetOrganizationStructureLog() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, entries, nil)
 	}
 }
+
+// handleOrganizationReportingReviewHistory set review history access
+//
+//	@Summary		Set Review History Access
+//	@Description	lets the lead of a reporting line read the reviews of cycles set up before it, and with DELETE stops it. Organization admins only.
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Param			linkId	path		string	true	"the link ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/reporting-links/{linkId}/review-history [put]
+func (s *Service) handleOrganizationReportingReviewHistory() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "linkId")
+		if !ok {
+			return
+		}
+
+		if err := s.OrganizationRoleDataSvc.OrganizationReportingSetReviewHistory(r.Context(), ids[0], ids[1], r.Method == http.MethodPut); err != nil {
+			s.organizationReportingFailure(w, r, "handleOrganizationReportingReviewHistory", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}

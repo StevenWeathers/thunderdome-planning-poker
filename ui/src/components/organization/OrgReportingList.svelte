@@ -118,6 +118,15 @@
       });
   }
 
+  /** lets a lead read reviews from before their line, or stops it */
+  function setHistory(link: OrganizationReportingLink) {
+    xfetch(`${apiPrefix}/reporting-links/${link.id}/review-history`, {
+      method: link.reviewHistory ? 'DELETE' : 'PUT',
+    })
+      .then(load)
+      .catch(() => notifications.danger($LL.orgReportingSaveError()));
+  }
+
   onMount(load);
 </script>
 
@@ -138,6 +147,19 @@
         onclick={() => change(link, 'PUT')}
       >
         {$LL.orgReportingMakePrimary()}
+      </button>
+    {/if}
+    {#if canManage && !departmentId}
+      <button
+        type="button"
+        class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+        onclick={() => setHistory(link)}
+        aria-label="{link.reviewHistory
+          ? $LL.orgReportingHistoryStop()
+          : $LL.orgReportingHistoryAllow()}: {link.userName}, {link.leadName}"
+        title={$LL.orgReportingHistoryAbout()}
+      >
+        {link.reviewHistory ? $LL.orgReportingHistoryStop() : $LL.orgReportingHistoryAllow()}
       </button>
     {/if}
     {#if canManage}

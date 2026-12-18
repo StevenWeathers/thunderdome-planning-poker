@@ -75,7 +75,7 @@ func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*
 
 	rows, err := db.QueryContext(ctx,
 		`SELECT l.id, l.user_id, u.name, l.lead_id, lead.name, COALESCE(l.role_id::text, ''),
-			COALESCE(r.name, l.role_name), l.role_kind, l.is_primary, l.started_at
+			COALESCE(r.name, l.role_name), l.role_kind, l.is_primary, l.started_at, l.review_history
 		FROM thunderdome.organization_reporting_link l
 		JOIN thunderdome.users u ON u.id = l.user_id
 		JOIN thunderdome.users lead ON lead.id = l.lead_id
@@ -92,7 +92,7 @@ func reportingLinks(ctx context.Context, db *sql.DB, organizationID string) ([]*
 	for rows.Next() {
 		l := &thunderdome.OrganizationReportingLink{}
 		if err := rows.Scan(&l.ID, &l.UserID, &l.UserName, &l.LeadID, &l.LeadName, &l.RoleID,
-			&l.RoleName, &l.RoleKind, &l.IsPrimary, &l.StartedAt); err != nil {
+			&l.RoleName, &l.RoleKind, &l.IsPrimary, &l.StartedAt, &l.ReviewHistory); err != nil {
 			return nil, fmt.Errorf("organization reporting list scan error: %v", err)
 		}
 		links = append(links, l)
@@ -229,6 +229,26 @@ func reportsTo(ctx context.Context, tx *sql.Tx, organizationID string, userID st
 }
 
 // OrganizationReportingSetPrimary makes a reporting link the member's primary one
+// OrganizationReportingSetReviewHistory lets a lead read the reviews of cycles set up before their link, or stops it
+func (d *OrganizationService) OrganizationReportingSetReviewHistory(ctx context.Context, organizationID string,
+	linkID string, granted bool,
+) error {
+	result, err := d.DB.ExecContext(ctx, `UPDATE thunderdome.organization_reporting_link SET review_history = $3
+		WHERE organization_id = $1 AND id = $2 AND ended_at IS NULL`, organizationID, linkID, granted)
+	if err != nil {
+		return fmt.Errorf("organization reporting review history error: %w", err)
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("organization reporting review history result error: %w", err)
+	}
+	if rows == 0 {
+		return thunderdome.ErrOrganizationReportingNotFound
+	}
+
+	return nil
+}
+
 func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
 		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {

@@ -6811,6 +6811,240 @@ const docTemplate = `{
                 ]
             }
         },
+        "/my-review-results": {
+            "get": {
+                "description": "lists, by cycle, whose review results one can open: one's own once shared, and those one reads or has yet to share",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get My Review Results",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewResultCycle"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-review-results/{cycleId}/acknowledge": {
+            "post": {
+                "description": "says that one has read one's own shared results, which isn't agreeing with them, with an optional response kept with the review. Only once.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Acknowledge Review Results",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the response",
+                        "name": "response",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewAcknowledgeRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-review-results/{cycleId}/{subjectId}": {
+            "get": {
+                "description": "gets what was written about someone in a cycle, as far as one may see it. Being an admin or cycle owner shows nothing. Peers are put together without names for all but their direct reporting lead and HR reviewers, upward reviews for everyone, from 3 responses up. An HR reviewer's reading is logged.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Review Results",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the user ID of who the results are about",
+                        "name": "subjectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReviewResults"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-review-results/{cycleId}/{subjectId}/share": {
+            "post": {
+                "description": "gives someone their results, once the cycle owner has released them. Their reporting lead only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Share Review Results",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the user ID of who the results are about",
+                        "name": "subjectId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/my-reviews/{pairingId}": {
             "get": {
                 "description": "gets the questions and one's own answers of a review one writes. Nobody else can get them.",
@@ -44420,6 +44654,65 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/reporting-links/{linkId}/review-history": {
+            "put": {
+                "description": "lets the lead of a reporting line read the reviews of cycles set up before it, and with DELETE stops it. Organization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Set Review History Access",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/retro-settings": {
             "get": {
                 "description": "get retro settings for a specific organization",
@@ -45661,6 +45954,78 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reopened": {
+            "put": {
+                "description": "unlocks a submitted review for its author to change, in an open cycle. It answers the same whether or not it was submitted. What was released without names doesn't change. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Reopen Review",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the pairing ID",
+                        "name": "pairingId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reviewer": {
             "put": {
                 "description": "gives an unsubmitted reporting line review to another lead the reporting lines allow, who starts it\nafresh. Admins only.",
@@ -45715,6 +46080,65 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-cycles/{cycleId}/release": {
+            "post": {
+                "description": "opens a cycle for reporting leads to share results, keeping the anonymous answers as they stand. Those with no lead get theirs at once. It cannot be undone. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Release Review Cycle",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -135753,6 +136177,15 @@ const docTemplate = `{
                 }
             }
         },
+        "http.reviewAcknowledgeRequestBody": {
+            "type": "object",
+            "properties": {
+                "response": {
+                    "description": "Response is formatted text kept with the review",
+                    "type": "string"
+                }
+            }
+        },
         "http.reviewCycleCreateRequestBody": {
             "type": "object",
             "properties": {
@@ -144333,6 +144766,10 @@ const docTemplate = `{
                 "leadName": {
                     "type": "string"
                 },
+                "reviewHistory": {
+                    "description": "ReviewHistory lets the lead read the reviews of cycles set up before the link",
+                    "type": "boolean"
+                },
                 "roleId": {
                     "type": "string"
                 },
@@ -146686,6 +147123,35 @@ const docTemplate = `{
                 "$ref": "#/definitions/thunderdome.ReviewAnswer"
             }
         },
+        "thunderdome.ReviewCombined": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "description": "Answers lists what was answered to each question, in no order that joins one question's to another's",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/definitions/thunderdome.ReviewAnswer"
+                        }
+                    }
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "peer",
+                        "upward"
+                    ]
+                },
+                "withheld": {
+                    "description": "Withheld is set where there are too few to show without telling whose they are",
+                    "type": "boolean"
+                }
+            }
+        },
         "thunderdome.ReviewCycle": {
             "type": "object",
             "properties": {
@@ -146735,6 +147201,10 @@ const docTemplate = `{
                         "annual",
                         "custom"
                     ]
+                },
+                "releasedDate": {
+                    "description": "ReleasedDate is when results could first be shared",
+                    "type": "string"
                 },
                 "scope": {
                     "description": "Scope is the kind of what runs it. A cycle of a department or team since deleted is the organization's.",
@@ -146848,6 +147318,10 @@ const docTemplate = `{
                         "custom"
                     ]
                 },
+                "releasedDate": {
+                    "description": "ReleasedDate is when results could first be shared",
+                    "type": "string"
+                },
                 "scope": {
                     "description": "Scope is the kind of what runs it. A cycle of a department or team since deleted is the organization's.",
                     "enum": [
@@ -146863,6 +147337,13 @@ const docTemplate = `{
                 },
                 "scopeName": {
                     "type": "string"
+                },
+                "sharing": {
+                    "description": "Sharing is who has been given their results, once released",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewSharing"
+                    }
                 },
                 "startDate": {
                     "type": "string"
@@ -147196,6 +147677,135 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.ReviewResultCycle": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "organizationName": {
+                    "type": "string"
+                },
+                "people": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewResultRow"
+                    }
+                }
+            }
+        },
+        "thunderdome.ReviewResultRow": {
+            "type": "object",
+            "properties": {
+                "acknowledged": {
+                    "type": "boolean"
+                },
+                "canShare": {
+                    "description": "CanShare is set where one is the reporting lead who has yet to share them",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "own": {
+                    "description": "Own is one's own results",
+                    "type": "boolean"
+                },
+                "shared": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.ReviewResults": {
+            "type": "object",
+            "properties": {
+                "acknowledgedDate": {
+                    "type": "string"
+                },
+                "canAcknowledge": {
+                    "type": "boolean"
+                },
+                "canRead": {
+                    "description": "CanRead is false for a lead whose role only lets them share",
+                    "type": "boolean"
+                },
+                "canShare": {
+                    "description": "CanShare and CanAcknowledge say what the reader may do",
+                    "type": "boolean"
+                },
+                "combined": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewCombined"
+                    }
+                },
+                "cycleName": {
+                    "type": "string"
+                },
+                "own": {
+                    "type": "boolean"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewQuestion"
+                    }
+                },
+                "ratingScale": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "released": {
+                    "type": "boolean"
+                },
+                "response": {
+                    "description": "Response is what the subject attached on acknowledging",
+                    "type": "string"
+                },
+                "reviews": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewWritten"
+                    }
+                },
+                "shared": {
+                    "description": "Shared is set once the subject has been given the results",
+                    "type": "boolean"
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                }
+            }
+        },
+        "thunderdome.ReviewSharing": {
+            "type": "object",
+            "properties": {
+                "acknowledged": {
+                    "type": "boolean"
+                },
+                "leads": {
+                    "description": "Leads are who can share them",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPerson"
+                    }
+                },
+                "shared": {
+                    "type": "boolean"
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                }
+            }
+        },
         "thunderdome.ReviewTask": {
             "type": "object",
             "properties": {
@@ -147327,6 +147937,30 @@ const docTemplate = `{
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "thunderdome.ReviewWritten": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "$ref": "#/definitions/thunderdome.ReviewAnswers"
+                },
+                "reviewer": {
+                    "description": "Reviewer has no ID or name once their account is deleted",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ReviewPerson"
+                        }
+                    ]
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "self",
+                        "reporting",
+                        "peer"
+                    ]
                 }
             }
         },
