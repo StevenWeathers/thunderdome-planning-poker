@@ -16,6 +16,7 @@
   import { apiErrorCode } from '../workitem/itemLookups';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { PathPrefix } from '../../config';
+  import { user } from '../../stores';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -74,6 +75,8 @@
     LINK_ADDED: $LL.orgLogLinkAdded(),
     LINK_ENDED: $LL.orgLogLinkEnded(),
     LINK_PRIMARY: $LL.orgLogLinkPrimary(),
+    REVIEW_HISTORY_GRANTED: $LL.orgLogHistoryGranted(),
+    REVIEW_HISTORY_REVOKED: $LL.orgLogHistoryRevoked(),
     STRUCTURE_ENABLED: $LL.orgLogStructureEnabled(),
     STRUCTURE_DISABLED: $LL.orgLogStructureDisabled(),
   });
@@ -118,6 +121,15 @@
       });
   }
 
+  /** lets a lead read reviews from before their line, or stops it */
+  function setHistory(link: OrganizationReportingLink) {
+    xfetch(`${apiPrefix}/reporting-links/${link.id}/review-history`, {
+      method: link.reviewHistory ? 'DELETE' : 'PUT',
+    })
+      .then(load)
+      .catch(() => notifications.danger($LL.orgReportingSaveError()));
+  }
+
   onMount(load);
 </script>
 
@@ -138,6 +150,19 @@
         onclick={() => change(link, 'PUT')}
       >
         {$LL.orgReportingMakePrimary()}
+      </button>
+    {/if}
+    {#if canManage && !departmentId && (link.reviewHistory || link.leadId !== $user.id)}
+      <button
+        type="button"
+        class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+        onclick={() => setHistory(link)}
+        aria-label="{link.reviewHistory
+          ? $LL.orgReportingHistoryStop()
+          : $LL.orgReportingHistoryAllow()}: {link.userName}, {link.leadName}"
+        title={$LL.orgReportingHistoryAbout()}
+      >
+        {link.reviewHistory ? $LL.orgReportingHistoryStop() : $LL.orgReportingHistoryAllow()}
       </button>
     {/if}
     {#if canManage}

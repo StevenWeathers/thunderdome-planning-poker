@@ -148,6 +148,22 @@ export const notificationTypes: Record<string, NotificationType> = {
     namesSubject: true,
     href: ({ referenceId }) => `${appRoutes.reviewPeers}/${referenceId}`,
   },
+  // results to pass on, one's own being given, and a submitted review opened again
+  REVIEW_RESULTS_TO_SHARE: {
+    message: (LL, name) => LL.notificationReviewToShare({ name }),
+    namesSubject: true,
+    href: () => appRoutes.myWork,
+  },
+  REVIEW_RESULTS_SHARED: {
+    message: (LL, name) => LL.notificationReviewShared({ name }),
+    namesSubject: true,
+    href: () => appRoutes.myWork,
+  },
+  REVIEW_REOPENED: {
+    message: (LL, name) => LL.notificationReviewReopened({ name }),
+    namesSubject: true,
+    href: () => appRoutes.myWork,
+  },
   // reviews the person has yet to write
   REVIEW_DUE: {
     message: (LL, name) => LL.notificationReviewDue({ name }),

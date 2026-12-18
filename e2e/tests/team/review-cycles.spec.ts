@@ -83,6 +83,57 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
     );
   });
 
+  test("results are released, shared by the lead and acknowledged", async ({ registeredPage }) => {
+    const pool = setupDB();
+    const insert = async (sql: string, values: string[]) =>
+      (await pool.query(sql, values)).rows[0]?.id as string;
+    const orgId = await insert(
+      `INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`,
+      [`E2E RESULTS ORG ${Date.now()}`],
+    );
+    await pool.query(
+      `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+      [orgId, registeredPage.user.id],
+    );
+    await pool.end();
+
+    const page = registeredPage.page;
+    const cycles = new ReviewCyclesPage(page);
+    await cycles.goto(`/organization/${orgId}`);
+    await cycles.create("E2E Results", "sbi", { Self: "2027-04-09" });
+    await page.getByRole("button", { name: "Back to cycles" }).click();
+
+    await page.goto("/my-work");
+    await page
+      .getByTestId("my-review-cycle")
+      .filter({ hasText: "E2E Results" })
+      .getByRole("link", { name: `Self: ${registeredPage.user.name}` })
+      .click();
+    await expect(cycles.answers()).toHaveCount(3);
+    for (const answer of await cycles.answers().all()) {
+      await answer.fill("Led the release");
+    }
+    await cycles.submitReview();
+    await expect(page.getByText("Submitted. It can no longer be changed.")).toBeVisible();
+
+    // no one leads them, so releasing gives them their results
+    await cycles.goto(`/organization/${orgId}`);
+    await page.getByRole("button", { name: "Open E2E Results" }).click();
+    await page.getByRole("button", { name: "Release results" }).click();
+    await page.getByRole("button", { name: "Release now" }).click();
+    await expect(page.getByTestId("review-sharing")).toContainText("Shared");
+
+    await page.goto("/my-work");
+    await page
+      .getByTestId("review-result-cycle")
+      .filter({ hasText: "E2E Results" })
+      .getByRole("link", { name: "Your results" })
+      .click();
+    await expect(page.getByTestId("review-result").first()).toContainText("Led the release");
+    await page.getByRole("button", { name: "Acknowledge" }).click();
+    await expect(page.getByText(/Acknowledged on/)).toBeVisible();
+  });
+
   test("a person names a peer, their lead approves, and the peer gets the review", async ({
     registeredPage,
   }) => {

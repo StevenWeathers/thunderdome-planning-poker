@@ -16,13 +16,13 @@ describe('countBelow', () => {
   });
 });
 
-function renderList(canManage = true) {
+function renderList(canManage = true, links: unknown[] = []) {
   const data: Record<string, unknown> = {
     '/org/users?limit=1000&offset=0': [
       { id: 'a', name: 'Ada' },
       { id: 'b', name: 'Bo' },
     ],
-    '/org/reporting-links': [],
+    '/org/reporting-links': links,
     '/org/user-roles': [{ userId: 'a', roleId: 'r1', name: 'Manager', isPrimary: true }],
     '/org/roles': [{ id: 'r1', name: 'Manager', kind: 'reporting' }],
     '/org/structure-log': [],
@@ -56,6 +56,21 @@ describe('OrgReportingList', () => {
       expect(xfetch).toHaveBeenCalledWith('/org/reporting-links', {
         body: { userIds: ['b'], leadId: 'a', roleId: 'r1', primary: true },
       }),
+    );
+  });
+
+  it('grants a lead the reviews from before their line', async () => {
+    const xfetch = renderList(
+      true,
+      [
+        { id: 'l1', userId: 'b', userName: 'Bo', leadId: 'a', leadName: 'Ada', roleKind: 'reporting', isPrimary: true },
+      ].map(l => ({ ...l, startedAt: '2027-01-01T00:00:00Z', reviewHistory: false })),
+    );
+
+    await page.getByRole('button', { name: 'Allow earlier reviews: Bo, Ada' }).click();
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/org/reporting-links/l1/review-history', { method: 'PUT' }),
     );
   });
 

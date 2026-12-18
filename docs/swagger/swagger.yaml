@@ -2691,6 +2691,12 @@ definitions:
     - format
     - name
     type: object
+  http.reviewAcknowledgeRequestBody:
+    properties:
+      response:
+        description: Response is formatted text kept with the review
+        type: string
+    type: object
   http.reviewCycleCreateRequestBody:
     properties:
       dueDates:
@@ -8843,6 +8849,10 @@ definitions:
         type: string
       leadName:
         type: string
+      reviewHistory:
+        description: ReviewHistory lets the lead read the reviews of cycles set up
+          before the link
+        type: boolean
       roleId:
         type: string
       roleKind:
@@ -10464,6 +10474,28 @@ definitions:
     additionalProperties:
       $ref: '#/definitions/thunderdome.ReviewAnswer'
     type: object
+  thunderdome.ReviewCombined:
+    properties:
+      answers:
+        additionalProperties:
+          items:
+            $ref: '#/definitions/thunderdome.ReviewAnswer'
+          type: array
+        description: Answers lists what was answered to each question, in no order
+          that joins one question's to another's
+        type: object
+      count:
+        type: integer
+      type:
+        enum:
+        - peer
+        - upward
+        type: string
+      withheld:
+        description: Withheld is set where there are too few to show without telling
+          whose they are
+        type: boolean
+    type: object
   thunderdome.ReviewCycle:
     properties:
       closedDate:
@@ -10501,6 +10533,9 @@ definitions:
         - midYear
         - annual
         - custom
+        type: string
+      releasedDate:
+        description: ReleasedDate is when results could first be shared
         type: string
       scope:
         allOf:
@@ -10588,6 +10623,9 @@ definitions:
         - annual
         - custom
         type: string
+      releasedDate:
+        description: ReleasedDate is when results could first be shared
+        type: string
       scope:
         allOf:
         - $ref: '#/definitions/thunderdome.ScopeFeatureKind'
@@ -10599,6 +10637,11 @@ definitions:
         - team
       scopeName:
         type: string
+      sharing:
+        description: Sharing is who has been given their results, once released
+        items:
+          $ref: '#/definitions/thunderdome.ReviewSharing'
+        type: array
       startDate:
         type: string
       submittedCount:
@@ -10837,6 +10880,98 @@ definitions:
         description: Statement is shown above the answer
         type: string
     type: object
+  thunderdome.ReviewResultCycle:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      organizationName:
+        type: string
+      people:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewResultRow'
+        type: array
+    type: object
+  thunderdome.ReviewResultRow:
+    properties:
+      acknowledged:
+        type: boolean
+      canShare:
+        description: CanShare is set where one is the reporting lead who has yet to
+          share them
+        type: boolean
+      id:
+        type: string
+      name:
+        type: string
+      own:
+        description: Own is one's own results
+        type: boolean
+      shared:
+        type: boolean
+    type: object
+  thunderdome.ReviewResults:
+    properties:
+      acknowledgedDate:
+        type: string
+      canAcknowledge:
+        type: boolean
+      canRead:
+        description: CanRead is false for a lead whose role only lets them share
+        type: boolean
+      canShare:
+        description: CanShare and CanAcknowledge say what the reader may do
+        type: boolean
+      combined:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewCombined'
+        type: array
+      cycleName:
+        type: string
+      minimum:
+        description: Minimum is how many responses are needed before they are shown
+          without names
+        type: integer
+      own:
+        type: boolean
+      questions:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewQuestion'
+        type: array
+      ratingScale:
+        items:
+          type: string
+        type: array
+      released:
+        type: boolean
+      response:
+        description: Response is what the subject attached on acknowledging
+        type: string
+      reviews:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewWritten'
+        type: array
+      shared:
+        description: Shared is set once the subject has been given the results
+        type: boolean
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+    type: object
+  thunderdome.ReviewSharing:
+    properties:
+      acknowledged:
+        type: boolean
+      leads:
+        description: Leads are who can share them
+        items:
+          $ref: '#/definitions/thunderdome.ReviewPerson'
+        type: array
+      shared:
+        type: boolean
+      subject:
+        $ref: '#/definitions/thunderdome.ReviewPerson'
+    type: object
   thunderdome.ReviewTask:
     properties:
       dueDate:
@@ -10931,6 +11066,21 @@ definitions:
         items:
           type: string
         type: array
+    type: object
+  thunderdome.ReviewWritten:
+    properties:
+      answers:
+        $ref: '#/definitions/thunderdome.ReviewAnswers'
+      reviewer:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ReviewPerson'
+        description: Reviewer has no ID or name once their account is deleted
+      type:
+        enum:
+        - self
+        - reporting
+        - peer
+        type: string
     type: object
   thunderdome.Roadmap:
     properties:
@@ -18962,6 +19112,156 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Name Review Peer
+      tags:
+      - review-cycles
+  /my-review-results:
+    get:
+      description: 'lists, by cycle, whose review results one can open: one''s own
+        once shared, and those one reads or has yet to share'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ReviewResultCycle'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get My Review Results
+      tags:
+      - review-cycles
+  /my-review-results/{cycleId}/{subjectId}:
+    get:
+      description: gets what was written about someone in a cycle, as far as one may
+        see it. Being an admin or cycle owner shows nothing. Peers are put together
+        without names for all but their direct reporting lead and HR reviewers, upward
+        reviews for everyone, from 3 responses up. An HR reviewer's reading is logged.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the user ID of who the results are about
+        in: path
+        name: subjectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ReviewResults'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Results
+      tags:
+      - review-cycles
+  /my-review-results/{cycleId}/{subjectId}/share:
+    post:
+      description: gives someone their results, once the cycle owner has released
+        them. Their reporting lead only.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the user ID of who the results are about
+        in: path
+        name: subjectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Share Review Results
+      tags:
+      - review-cycles
+  /my-review-results/{cycleId}/acknowledge:
+    post:
+      consumes:
+      - application/json
+      description: says that one has read one's own shared results, which isn't agreeing
+        with them, with an optional response kept with the review. Only once.
+      parameters:
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the response
+        in: body
+        name: response
+        required: true
+        schema:
+          $ref: '#/definitions/http.reviewAcknowledgeRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Acknowledge Review Results
       tags:
       - review-cycles
   /my-reviews/{pairingId}:
@@ -42957,6 +43257,83 @@ paths:
       summary: Set Primary Reporting Link
       tags:
       - organization
+  /organizations/{orgId}/reporting-links/{linkId}/review-history:
+    delete:
+      description: lets the lead of a reporting line read the reviews of cycles set
+        up before it, and with DELETE stops it. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Review History Access
+      tags:
+      - organization
+    put:
+      description: lets the lead of a reporting line read the reviews of cycles set
+        up before it, and with DELETE stops it. Organization admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Review History Access
+      tags:
+      - organization
   /organizations/{orgId}/reporting-links/export:
     get:
       description: Every member with an email or external ID, one row for each of
@@ -43858,6 +44235,55 @@ paths:
       summary: Remove Review Pairing
       tags:
       - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reopened:
+    put:
+      description: unlocks a submitted review for its author to change, in an open
+        cycle. It answers the same whether or not it was submitted. What was released
+        without names doesn't change. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      - description: the pairing ID
+        in: path
+        name: pairingId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Reopen Review
+      tags:
+      - review-cycles
   /organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reviewer:
     put:
       consumes:
@@ -43913,6 +44339,46 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Reassign Review
+      tags:
+      - review-cycles
+  /organizations/{orgId}/review-cycles/{cycleId}/release:
+    post:
+      description: opens a cycle for reporting leads to share results, keeping the
+        anonymous answers as they stand. Those with no lead get theirs at once. It
+        cannot be undone. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the cycle ID
+        in: path
+        name: cycleId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Release Review Cycle
       tags:
       - review-cycles
   /organizations/{orgId}/review-templates:

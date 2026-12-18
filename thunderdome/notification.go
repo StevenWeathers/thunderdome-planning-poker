@@ -20,6 +20,11 @@ const (
 	NotificationTypeOrgCredentialRemoved  = "ORG_CREDENTIAL_REMOVED"
 	NotificationTypeOrgCredentialChanged  = "ORG_CREDENTIAL_CHANGED"
 	NotificationTypeOrgCredentialExpiring = "ORG_CREDENTIAL_EXPIRING"
+	// NotificationTypeReviewToShare tells a reporting lead that results await sharing, NotificationTypeReviewShared the
+	// subject that theirs were, and NotificationTypeReviewReopened an author that their review was reopened
+	NotificationTypeReviewToShare  = "REVIEW_RESULTS_TO_SHARE"
+	NotificationTypeReviewShared   = "REVIEW_RESULTS_SHARED"
+	NotificationTypeReviewReopened = "REVIEW_REOPENED"
 	// NotificationTypeReviewPeers tells a reporting lead that named peers await approval
 	NotificationTypeReviewPeers = "REVIEW_PEERS_NAMED"
 	// NotificationTypeReviewDue and NotificationTypeReviewOverdue remind of reviews to write, the cycle being the

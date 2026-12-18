@@ -3,11 +3,12 @@
   import { user } from '../../stores';
   import Checkbox from '../forms/Checkbox.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
   import { cycleTypes, formatDay, periodName, statusName } from './reviewCycles';
 
-  import type { ReviewCycleDetail, ReviewPairing, ReviewPerson } from '../../types/reviewCycle';
+  import type { ReviewCycleDetail, ReviewPairing, ReviewPerson, ReviewSharing } from '../../types/reviewCycle';
 
   interface Props {
     cycle: ReviewCycleDetail;
@@ -18,11 +19,14 @@
     onSetHR: (userIds: string[]) => void;
     onReassign: (pairing: ReviewPairing, reviewerId: string) => void;
     onSetClosed: (closed: boolean) => void;
+    onRelease: () => void;
+    onReopen: (pairing: ReviewPairing) => void;
   }
 
-  let { cycle, members, onRemove, onAdd, onSetHR, onReassign, onSetClosed }: Props = $props();
+  let { cycle, members, onRemove, onAdd, onSetHR, onReassign, onSetClosed, onRelease, onReopen }: Props = $props();
 
   let hr = $state('');
+  let releasing = $state(false);
   let selected = $state<Record<string, boolean>>({});
   let next = $state<Record<string, string>>({});
 
@@ -73,6 +77,22 @@
       : [];
   const reviewerName = (p: ReviewPairing) => p.reviewer.name || $LL.commentDeletedUser();
 
+  // an upward review's progress isn't told, so reopening is always offered
+  const reopenable = (p: ReviewPairing) =>
+    !cycle.closedDate &&
+    p.subject.id !== $user.id &&
+    Boolean(p.reviewer.id || p.type === 'upward') &&
+    (p.type === 'upward' || p.status === 'submitted');
+  const leaderless = $derived(cycle.sharing.some(s => !s.shared && !s.leads.length));
+  const sharingState = (s: ReviewSharing) => {
+    if (s.acknowledged) return $LL.reviewResultsAcknowledged();
+    if (s.shared) return $LL.reviewResultsShared();
+
+    return s.leads.length
+      ? $LL.reviewSharingBy({ names: s.leads.map(l => l.name).join(', ') })
+      : $LL.reviewSharingNoLead();
+  };
+
   function add() {
     onAdd(chosen);
     selected = {};
@@ -107,7 +127,48 @@
         {cycle.closedDate ? $LL.reviewCycleReopen() : $LL.reviewCycleClose()}
       </HollowButton>
     </div>
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-gray-800 dark:text-gray-200">
+      {#if cycle.releasedDate}
+        <p>
+          {$LL.reviewReleased({
+            date: new Date(cycle.releasedDate).toLocaleDateString($locale, { dateStyle: 'medium' }),
+          })}
+        </p>
+      {:else if releasing}
+        <p class="grow">{$LL.reviewReleaseConfirm()}</p>
+        <HollowButton onClick={() => (releasing = false)}>{$LL.cancel()}</HollowButton>
+        <SolidButton
+          onClick={() => {
+            releasing = false;
+            onRelease();
+          }}
+        >
+          {$LL.reviewReleaseNow()}
+        </SolidButton>
+      {:else}
+        <SolidButton onClick={() => (releasing = true)}>{$LL.reviewRelease()}</SolidButton>
+      {/if}
+    </div>
   </section>
+
+  {#if cycle.releasedDate}
+    <section class={card} aria-labelledby="cycle-sharing">
+      <h3 id="cycle-sharing" class={heading}>{$LL.reviewSharing()}</h3>
+      <ul class="space-y-1">
+        {#each cycle.sharing as row (row.subject.id)}
+          <li class="flex flex-wrap items-center gap-3 text-gray-800 dark:text-gray-200" data-testid="review-sharing">
+            <span class="font-semibold">{row.subject.name}</span>
+            <span class={muted}>{sharingState(row)}</span>
+          </li>
+        {/each}
+      </ul>
+      {#if leaderless}
+        <div class="mt-2">
+          <HollowButton onClick={onRelease}>{$LL.reviewReleaseLeaderless()}</HollowButton>
+        </div>
+      {/if}
+    </section>
+  {/if}
 
   <section class={card} aria-labelledby="cycle-hr">
     <h3 id="cycle-hr" class={heading}>{$LL.reviewCycleHR()}</h3>
@@ -171,6 +232,15 @@
                 {/if}
                 {#if pairing.overdue}
                   <span class="text-sm font-semibold text-red-600 dark:text-red-400">{$LL.reviewOverdueLabel()}</span>
+                {/if}
+                {#if reopenable(pairing)}
+                  <HollowButton
+                    size="small"
+                    options={{ 'aria-label': $LL.reviewReopenLabel({ pairing: $LL.reviewCyclePairing(describe(pairing)) }) }}
+                    onClick={() => onReopen(pairing)}
+                  >
+                    {$LL.reviewReopen()}
+                  </HollowButton>
                 {/if}
                 {#if successors(pairing).length}
                   <SelectInput

@@ -23052,6 +23052,14 @@ type RootTranslation = {
 	 */
 	orgLogLinkPrimary: string
 	/**
+	 * E​a​r​l​i​e​r​ ​r​e​v​i​e​w​s​ ​a​l​l​o​w​e​d
+	 */
+	orgLogHistoryGranted: string
+	/**
+	 * E​a​r​l​i​e​r​ ​r​e​v​i​e​w​s​ ​s​t​o​p​p​e​d
+	 */
+	orgLogHistoryRevoked: string
+	/**
 	 * O​r​g​ ​s​t​r​u​c​t​u​r​e​ ​s​w​i​t​c​h​e​d​ ​o​n
 	 */
 	orgLogStructureEnabled: string
@@ -25227,6 +25235,180 @@ type RootTranslation = {
 	 * A​v​o​i​d​ ​c​o​l​l​e​c​t​i​n​g​ ​s​e​n​s​i​t​i​v​e​ ​i​n​f​o​r​m​a​t​i​o​n​ ​s​u​c​h​ ​a​s​ ​a​g​e​,​ ​g​e​n​d​e​r​,​ ​e​t​h​n​i​c​i​t​y​,​ ​h​e​a​l​t​h​ ​o​r​ ​r​e​l​i​g​i​o​n​.
 	 */
 	contactFieldSensitive: string
+	/**
+	 * R​e​v​i​e​w​ ​r​e​s​u​l​t​s
+	 */
+	reviewResultsTitle: string
+	/**
+	 * R​e​v​i​e​w​ ​r​e​s​u​l​t​s​:​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewResultsFor: RequiredParams<'name'>
+	/**
+	 * Y​o​u​r​ ​r​e​s​u​l​t​s
+	 */
+	reviewResultsOwn: string
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​y​o​u​ ​t​o​ ​s​h​a​r​e
+	 */
+	reviewResultsToShare: string
+	/**
+	 * S​h​a​r​e​d
+	 */
+	reviewResultsShared: string
+	/**
+	 * N​o​t​ ​s​h​a​r​e​d
+	 */
+	reviewResultsNotShared: string
+	/**
+	 * A​c​k​n​o​w​l​e​d​g​e​d
+	 */
+	reviewResultsAcknowledged: string
+	/**
+	 * A​c​k​n​o​w​l​e​d​g​e​d​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	reviewResultsAcknowledgedOn: RequiredParams<'date'>
+	/**
+	 * T​h​e​s​e​ ​r​e​s​u​l​t​s​ ​a​r​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​ ​t​o​ ​y​o​u​.
+	 */
+	reviewResultsNotFound: string
+	/**
+	 * E​r​r​o​r​ ​l​o​a​d​i​n​g​ ​r​e​v​i​e​w​ ​r​e​s​u​l​t​s
+	 */
+	reviewResultsLoadError: string
+	/**
+	 * S​h​a​r​e​ ​w​i​t​h​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewResultsShare: RequiredParams<'name'>
+	/**
+	 * T​h​e​y​ ​w​i​l​l​ ​b​e​ ​a​b​l​e​ ​t​o​ ​r​e​a​d​ ​t​h​e​s​e​ ​r​e​s​u​l​t​s​.​ ​T​h​i​s​ ​c​a​n​'​t​ ​b​e​ ​u​n​d​o​n​e​.
+	 */
+	reviewResultsShareConfirm: string
+	/**
+	 * S​h​a​r​e​ ​n​o​w
+	 */
+	reviewResultsShareNow: string
+	/**
+	 * E​r​r​o​r​ ​s​h​a​r​i​n​g​ ​r​e​s​u​l​t​s
+	 */
+	reviewResultsShareError: string
+	/**
+	 * Y​o​u​ ​c​a​n​ ​s​h​a​r​e​ ​t​h​e​s​e​ ​r​e​s​u​l​t​s​,​ ​b​u​t​ ​n​o​t​ ​r​e​a​d​ ​t​h​e​m​.
+	 */
+	reviewResultsShareOnly: string
+	/**
+	 * N​o​ ​a​n​s​w​e​r​s​ ​y​e​t​.
+	 */
+	reviewResultsNoAnswers: string
+	/**
+	 * {​t​y​p​e​}​ ​r​e​v​i​e​w​s​,​ ​w​i​t​h​o​u​t​ ​n​a​m​e​s​ ​(​{​c​o​u​n​t​}​ ​r​e​s​p​o​n​s​e​s​)
+	 * @param {number} count
+	 * @param {string} type
+	 */
+	reviewResultsCombined: RequiredParams<'count' | 'type'>
+	/**
+	 * {​t​y​p​e​}​ ​r​e​v​i​e​w​s​ ​a​r​e​ ​o​n​l​y​ ​s​h​o​w​n​ ​f​r​o​m​ ​{​m​i​n​i​m​u​m​}​ ​r​e​s​p​o​n​s​e​s​.
+	 * @param {number} minimum
+	 * @param {string} type
+	 */
+	reviewResultsWithheld: RequiredParams<'minimum' | 'type'>
+	/**
+	 * R​e​s​p​o​n​s​e​ ​f​r​o​m​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	reviewResultsResponse: RequiredParams<'name'>
+	/**
+	 * A​c​k​n​o​w​l​e​d​g​e
+	 */
+	reviewResultsAcknowledge: string
+	/**
+	 * A​c​k​n​o​w​l​e​d​g​i​n​g​ ​m​e​a​n​s​ ​y​o​u​'​v​e​ ​r​e​a​d​ ​t​h​i​s​,​ ​n​o​t​ ​t​h​a​t​ ​y​o​u​ ​a​g​r​e​e​.​ ​I​t​ ​c​a​n​ ​o​n​l​y​ ​b​e​ ​d​o​n​e​ ​o​n​c​e​.
+	 */
+	reviewResultsAcknowledgeAbout: string
+	/**
+	 * Y​o​u​r​ ​r​e​s​p​o​n​s​e​ ​(​o​p​t​i​o​n​a​l​)
+	 */
+	reviewResultsYourResponse: string
+	/**
+	 * E​r​r​o​r​ ​a​c​k​n​o​w​l​e​d​g​i​n​g​ ​r​e​s​u​l​t​s
+	 */
+	reviewResultsAcknowledgeError: string
+	/**
+	 * R​e​l​e​a​s​e​ ​r​e​s​u​l​t​s
+	 */
+	reviewRelease: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​l​e​a​d​s​ ​c​a​n​ ​t​h​e​n​ ​s​h​a​r​e​ ​r​e​s​u​l​t​s​,​ ​a​n​d​ ​a​n​o​n​y​m​o​u​s​ ​a​n​s​w​e​r​s​ ​a​r​e​ ​f​i​x​e​d​ ​a​s​ ​t​h​e​y​ ​a​r​e​ ​n​o​w​.​ ​T​h​i​s​ ​c​a​n​'​t​ ​b​e​ ​u​n​d​o​n​e​.
+	 */
+	reviewReleaseConfirm: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​w
+	 */
+	reviewReleaseNow: string
+	/**
+	 * R​e​s​u​l​t​s​ ​r​e​l​e​a​s​e​d​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	reviewReleased: RequiredParams<'date'>
+	/**
+	 * S​h​a​r​e​ ​w​i​t​h​ ​t​h​o​s​e​ ​w​h​o​ ​h​a​v​e​ ​n​o​ ​l​e​a​d
+	 */
+	reviewReleaseLeaderless: string
+	/**
+	 * S​h​a​r​i​n​g
+	 */
+	reviewSharing: string
+	/**
+	 * T​o​ ​b​e​ ​s​h​a​r​e​d​ ​b​y​ ​{​n​a​m​e​s​}
+	 * @param {string} names
+	 */
+	reviewSharingBy: RequiredParams<'names'>
+	/**
+	 * N​o​ ​r​e​p​o​r​t​i​n​g​ ​l​e​a​d
+	 */
+	reviewSharingNoLead: string
+	/**
+	 * R​e​o​p​e​n​ ​r​e​v​i​e​w
+	 */
+	reviewReopen: string
+	/**
+	 * R​e​o​p​e​n​:​ ​{​p​a​i​r​i​n​g​}
+	 * @param {string} pairing
+	 */
+	reviewReopenLabel: RequiredParams<'pairing'>
+	/**
+	 * T​h​e​ ​r​e​v​i​e​w​ ​i​s​ ​o​p​e​n​ ​f​o​r​ ​i​t​s​ ​a​u​t​h​o​r​ ​t​o​ ​c​h​a​n​g​e​.
+	 */
+	reviewReopened: string
+	/**
+	 * A​l​l​o​w​ ​e​a​r​l​i​e​r​ ​r​e​v​i​e​w​s
+	 */
+	orgReportingHistoryAllow: string
+	/**
+	 * S​t​o​p​ ​e​a​r​l​i​e​r​ ​r​e​v​i​e​w​s
+	 */
+	orgReportingHistoryStop: string
+	/**
+	 * W​h​e​t​h​e​r​ ​t​h​i​s​ ​l​e​a​d​ ​c​a​n​ ​r​e​a​d​ ​r​e​v​i​e​w​s​ ​f​r​o​m​ ​b​e​f​o​r​e​ ​t​h​i​s​ ​r​e​p​o​r​t​i​n​g​ ​l​i​n​e
+	 */
+	orgReportingHistoryAbout: string
+	/**
+	 * R​e​s​u​l​t​s​ ​a​r​e​ ​r​e​a​d​y​ ​f​o​r​ ​y​o​u​ ​t​o​ ​s​h​a​r​e​ ​f​r​o​m​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	notificationReviewToShare: RequiredParams<'name'>
+	/**
+	 * Y​o​u​r​ ​r​e​s​u​l​t​s​ ​f​r​o​m​ ​{​n​a​m​e​}​ ​w​e​r​e​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​y​o​u
+	 * @param {string} name
+	 */
+	notificationReviewShared: RequiredParams<'name'>
+	/**
+	 * A​ ​r​e​v​i​e​w​ ​y​o​u​ ​w​r​o​t​e​ ​i​n​ ​{​n​a​m​e​}​ ​w​a​s​ ​r​e​o​p​e​n​e​d
+	 * @param {string} name
+	 */
+	notificationReviewReopened: RequiredParams<'name'>
 }
 
 export type TranslationFunctions = {
@@ -47529,6 +47711,14 @@ export type TranslationFunctions = {
 	 */
 	orgLogLinkPrimary: () => LocalizedString
 	/**
+	 * Earlier reviews allowed
+	 */
+	orgLogHistoryGranted: () => LocalizedString
+	/**
+	 * Earlier reviews stopped
+	 */
+	orgLogHistoryRevoked: () => LocalizedString
+	/**
 	 * Org structure switched on
 	 */
 	orgLogStructureEnabled: () => LocalizedString
@@ -49588,6 +49778,166 @@ export type TranslationFunctions = {
 	 * Avoid collecting sensitive information such as age, gender, ethnicity, health or religion.
 	 */
 	contactFieldSensitive: () => LocalizedString
+	/**
+	 * Review results
+	 */
+	reviewResultsTitle: () => LocalizedString
+	/**
+	 * Review results: {name}
+	 */
+	reviewResultsFor: (arg: { name: string }) => LocalizedString
+	/**
+	 * Your results
+	 */
+	reviewResultsOwn: () => LocalizedString
+	/**
+	 * Waiting for you to share
+	 */
+	reviewResultsToShare: () => LocalizedString
+	/**
+	 * Shared
+	 */
+	reviewResultsShared: () => LocalizedString
+	/**
+	 * Not shared
+	 */
+	reviewResultsNotShared: () => LocalizedString
+	/**
+	 * Acknowledged
+	 */
+	reviewResultsAcknowledged: () => LocalizedString
+	/**
+	 * Acknowledged on {date}
+	 */
+	reviewResultsAcknowledgedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * These results are not available to you.
+	 */
+	reviewResultsNotFound: () => LocalizedString
+	/**
+	 * Error loading review results
+	 */
+	reviewResultsLoadError: () => LocalizedString
+	/**
+	 * Share with {name}
+	 */
+	reviewResultsShare: (arg: { name: string }) => LocalizedString
+	/**
+	 * They will be able to read these results. This can't be undone.
+	 */
+	reviewResultsShareConfirm: () => LocalizedString
+	/**
+	 * Share now
+	 */
+	reviewResultsShareNow: () => LocalizedString
+	/**
+	 * Error sharing results
+	 */
+	reviewResultsShareError: () => LocalizedString
+	/**
+	 * You can share these results, but not read them.
+	 */
+	reviewResultsShareOnly: () => LocalizedString
+	/**
+	 * No answers yet.
+	 */
+	reviewResultsNoAnswers: () => LocalizedString
+	/**
+	 * {type} reviews, without names ({count} responses)
+	 */
+	reviewResultsCombined: (arg: { count: number, type: string }) => LocalizedString
+	/**
+	 * {type} reviews are only shown from {minimum} responses.
+	 */
+	reviewResultsWithheld: (arg: { minimum: number, type: string }) => LocalizedString
+	/**
+	 * Response from {name}
+	 */
+	reviewResultsResponse: (arg: { name: string }) => LocalizedString
+	/**
+	 * Acknowledge
+	 */
+	reviewResultsAcknowledge: () => LocalizedString
+	/**
+	 * Acknowledging means you've read this, not that you agree. It can only be done once.
+	 */
+	reviewResultsAcknowledgeAbout: () => LocalizedString
+	/**
+	 * Your response (optional)
+	 */
+	reviewResultsYourResponse: () => LocalizedString
+	/**
+	 * Error acknowledging results
+	 */
+	reviewResultsAcknowledgeError: () => LocalizedString
+	/**
+	 * Release results
+	 */
+	reviewRelease: () => LocalizedString
+	/**
+	 * Reporting leads can then share results, and anonymous answers are fixed as they are now. This can't be undone.
+	 */
+	reviewReleaseConfirm: () => LocalizedString
+	/**
+	 * Release now
+	 */
+	reviewReleaseNow: () => LocalizedString
+	/**
+	 * Results released on {date}
+	 */
+	reviewReleased: (arg: { date: string }) => LocalizedString
+	/**
+	 * Share with those who have no lead
+	 */
+	reviewReleaseLeaderless: () => LocalizedString
+	/**
+	 * Sharing
+	 */
+	reviewSharing: () => LocalizedString
+	/**
+	 * To be shared by {names}
+	 */
+	reviewSharingBy: (arg: { names: string }) => LocalizedString
+	/**
+	 * No reporting lead
+	 */
+	reviewSharingNoLead: () => LocalizedString
+	/**
+	 * Reopen review
+	 */
+	reviewReopen: () => LocalizedString
+	/**
+	 * Reopen: {pairing}
+	 */
+	reviewReopenLabel: (arg: { pairing: string }) => LocalizedString
+	/**
+	 * The review is open for its author to change.
+	 */
+	reviewReopened: () => LocalizedString
+	/**
+	 * Allow earlier reviews
+	 */
+	orgReportingHistoryAllow: () => LocalizedString
+	/**
+	 * Stop earlier reviews
+	 */
+	orgReportingHistoryStop: () => LocalizedString
+	/**
+	 * Whether this lead can read reviews from before this reporting line
+	 */
+	orgReportingHistoryAbout: () => LocalizedString
+	/**
+	 * Results are ready for you to share from {name}
+	 */
+	notificationReviewToShare: (arg: { name: string }) => LocalizedString
+	/**
+	 * Your results from {name} were shared with you
+	 */
+	notificationReviewShared: (arg: { name: string }) => LocalizedString
+	/**
+	 * A review you wrote in {name} was reopened
+	 */
+	notificationReviewReopened: (arg: { name: string }) => LocalizedString
 }
 
 export type Formatters = {}

@@ -260,6 +260,8 @@ export type OrganizationReportingLink = {
   roleKind: OrganizationRoleKind;
   isPrimary: boolean;
   startedAt: string;
+  /** the lead reads reviews from before the line too */
+  reviewHistory: boolean;
 };
 
 export type OrganizationStructureLogEntry = {

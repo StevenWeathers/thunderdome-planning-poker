@@ -618,6 +618,12 @@ type ReviewCycleDataSvc interface {
 	ReviewPeerName(ctx context.Context, userID string, cycleID string, peerID string) error
 	ReviewPeersApprove(ctx context.Context, userID string, cycleID string, subjectID string, peerIDs []string) error
 	ReviewPeerWithdraw(ctx context.Context, userID string, cycleID string, subjectID string, peerID string) error
+	ReviewResultsList(ctx context.Context, userID string) ([]*thunderdome.ReviewResultCycle, error)
+	ReviewResults(ctx context.Context, readerID string, cycleID string, subjectID string) (*thunderdome.ReviewResults, error)
+	ReviewShare(ctx context.Context, userID string, cycleID string, subjectID string) error
+	ReviewAcknowledge(ctx context.Context, userID string, cycleID string, response string) error
+	ReviewCycleRelease(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) error
+	ReviewCycleReopen(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string) error
 	ReviewCycleSetHRReviewers(ctx context.Context, organizationID string, cycleID string, userIDs []string) error
 }
 
@@ -1491,6 +1497,7 @@ type OrganizationRoleDataSvc interface {
 	OrganizationReportingList(ctx context.Context, organizationID string, viewerID string, globalAdmin bool) ([]*thunderdome.OrganizationReportingLink, error)
 	OrganizationReportingAdd(ctx context.Context, actorID string, organizationID string, userIDs []string, leadID string, roleID string, primary bool, scope ...string) error
 	OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error
+	OrganizationReportingSetReviewHistory(ctx context.Context, actorID string, organizationID string, linkID string, granted bool) error
 	OrganizationReportingEnd(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error
 	OrganizationUserRoleList(ctx context.Context, organizationID string, scope ...string) ([]*thunderdome.OrganizationUserRole, error)
 	OrganizationUserRoleSet(ctx context.Context, actorID string, organizationID string, userID string, roleIDs []string, primaryRoleID string, fillTitle bool) error

@@ -23,12 +23,16 @@ const (
 	StructureLinkAdded          = "LINK_ADDED"
 	StructureLinkEnded          = "LINK_ENDED"
 	StructureLinkPrimary        = "LINK_PRIMARY"
+	StructureHistoryGranted     = "REVIEW_HISTORY_GRANTED"
+	StructureHistoryRevoked     = "REVIEW_HISTORY_REVOKED"
 	StructureEnabled            = "STRUCTURE_ENABLED"
 	StructureDisabled           = "STRUCTURE_DISABLED"
 )
 
 var (
-	ErrOrganizationReportingSelf     = errors.New("ORGANIZATION_REPORTING_SELF")
+	ErrOrganizationReportingSelf = errors.New("ORGANIZATION_REPORTING_SELF")
+	// ErrOrganizationReviewHistorySelf is returned when a lead would give themselves the earlier reviews
+	ErrOrganizationReviewHistorySelf = errors.New("ORGANIZATION_REVIEW_HISTORY_SELF")
 	ErrOrganizationReportingLoop     = errors.New("ORGANIZATION_REPORTING_LOOP")
 	ErrOrganizationReportingExists   = errors.New("ORGANIZATION_REPORTING_EXISTS")
 	ErrOrganizationReportingNotFound = errors.New("ORGANIZATION_REPORTING_NOT_FOUND")
@@ -49,6 +53,8 @@ type OrganizationReportingLink struct {
 	RoleKind  string    `json:"roleKind"`
 	IsPrimary bool      `json:"isPrimary"`
 	StartedAt time.Time `json:"startedAt"`
+	// ReviewHistory lets the lead read the reviews of cycles set up before the link
+	ReviewHistory bool `json:"reviewHistory"`
 }
 
 // OrganizationStructureLogEntry is a change to an organization's roles or reporting lines

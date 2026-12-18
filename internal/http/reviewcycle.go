@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"go.uber.org/zap"
 
@@ -25,6 +26,11 @@ type reviewCycleCreateRequestBody struct {
 
 type reviewPairingsRequestBody struct {
 	Pairings []thunderdome.ReviewPairingKey `json:"pairings" validate:"required,min=1,max=200,dive"`
+}
+
+type reviewAcknowledgeRequestBody struct {
+	// Response is formatted text kept with the review
+	Response string `json:"response"`
 }
 
 type reviewPeersRequestBody struct {
@@ -57,7 +63,8 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 		errors.Is(err, thunderdome.ErrReviewSubmitted), errors.Is(err, thunderdome.ErrReviewCycleClosed),
 		errors.Is(err, thunderdome.ErrReviewCycleHasReviews), errors.Is(err, thunderdome.ErrReviewAnswersInvalid),
 		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate),
-		errors.Is(err, thunderdome.ErrReviewPeerUnavailable), errors.Is(err, thunderdome.ErrReviewPeerLimit):
+		errors.Is(err, thunderdome.ErrReviewPeerUnavailable), errors.Is(err, thunderdome.ErrReviewPeerLimit),
+		errors.Is(err, thunderdome.ErrReviewNotReleased), errors.Is(err, thunderdome.ErrReviewAcknowledged):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound),
 		errors.Is(err, thunderdome.ErrReviewNotFound):
@@ -765,6 +772,193 @@ func (s *Service) handleDeclineReviewPeer() http.HandlerFunc {
 	}
 }
 
+// handleGetMyReviewResults get my review results
+//
+//	@Summary		Get My Review Results
+//	@Description	lists, by cycle, whose review results one can open: one's own once shared, and those one reads or has yet to share
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ReviewResultCycle}
+//	@Failure		500	{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-results [get]
+func (s *Service) handleGetMyReviewResults() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		found, err := s.ReviewCycleDataSvc.ReviewResultsList(r.Context(), sessionUserID(r))
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetMyReviewResults", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, found, nil)
+	}
+}
+
+// handleGetReviewResults get review results
+//
+//	@Summary		Get Review Results
+//	@Description	gets what was written about someone in a cycle, as far as one may see it. Being an admin or cycle owner shows nothing. Peers are put together without names for all but their direct reporting lead and HR reviewers, upward reviews for everyone, from 3 responses up. An HR reviewer's reading is logged.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId		path		string	true	"the cycle ID"
+//	@Param			subjectId	path		string	true	"the user ID of who the results are about"
+//	@Success		200			{object}	standardJsonResponse{data=thunderdome.ReviewResults}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-results/{cycleId}/{subjectId} [get]
+func (s *Service) handleGetReviewResults() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId")
+		if !ok {
+			return
+		}
+
+		found, err := s.ReviewCycleDataSvc.ReviewResults(r.Context(), sessionUserID(r), ids[0], ids[1])
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetReviewResults", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, found, nil)
+	}
+}
+
+// handleShareReviewResults share review results
+//
+//	@Summary		Share Review Results
+//	@Description	gives someone their results, once the cycle owner has released them. Their reporting lead only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId		path		string	true	"the cycle ID"
+//	@Param			subjectId	path		string	true	"the user ID of who the results are about"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-results/{cycleId}/{subjectId}/share [post]
+func (s *Service) handleShareReviewResults() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewShare(r.Context(), sessionUserID(r), ids[0], ids[1]); err != nil {
+			s.reviewCycleFailure(w, r, "handleShareReviewResults", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleAcknowledgeReviewResults acknowledge review results
+//
+//	@Summary		Acknowledge Review Results
+//	@Description	says that one has read one's own shared results, which isn't agreeing with them, with an optional response kept with the review. Only once.
+//	@Tags			review-cycles
+//	@Accept			json
+//	@Produce		json
+//	@Param			cycleId		path		string							true	"the cycle ID"
+//	@Param			response	body		reviewAcknowledgeRequestBody	true	"the response"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-results/{cycleId}/acknowledge [post]
+func (s *Service) handleAcknowledgeReviewResults() http.HandlerFunc {
+	policy := sanitize.FormattingPolicy()
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId")
+		if !ok {
+			return
+		}
+		body := reviewAcknowledgeRequestBody{}
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		response := policy.Sanitize(body.Response)
+		if utf8.RuneCountInString(response) > thunderdome.ReviewAnswerTextMax {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewAnswersInvalid.Error()))
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewAcknowledge(r.Context(), sessionUserID(r), ids[0], response); err != nil {
+			s.reviewCycleFailure(w, r, "handleAcknowledgeReviewResults", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleReleaseReviewCycle release review cycle
+//
+//	@Summary		Release Review Cycle
+//	@Description	opens a cycle for reporting leads to share results, keeping the anonymous answers as they stand. Those with no lead get theirs at once. It cannot be undone. Admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId}/release [post]
+func (s *Service) handleReleaseReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewCycleRelease(r.Context(), kind, ids[0], ids[1]); err != nil {
+			s.reviewCycleFailure(w, r, "handleReleaseReviewCycle", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleReopenReview reopen review
+//
+//	@Summary		Reopen Review
+//	@Description	unlocks a submitted review for its author to change, in an open cycle. It answers the same whether or not it was submitted. What was released without names doesn't change. Admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			orgId		path		string	true	"the organization ID"
+//	@Param			cycleId		path		string	true	"the cycle ID"
+//	@Param			pairingId	path		string	true	"the pairing ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reopened [put]
+func (s *Service) handleReopenReview(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewCycleReopen(r.Context(), kind, ids[0], ids[1], sessionUserID(r), ids[2]); err != nil {
+			s.reviewCycleFailure(w, r, "handleReopenReview", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
 // registerReviewCycleRoutes serves review cycles to the admins of what runs them. They are free, save that starting
 // one from a saved template takes a subscription.
 func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string) {
@@ -787,6 +981,16 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 	router.Handle("DELETE "+prefix+"/api/my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId}",
 		s.userOnly(s.registeredUserOnly(s.handleDeclineReviewPeer())))
 
+	for route, h := range map[string]http.HandlerFunc{
+		"GET /api/my-review-results":                              s.handleGetMyReviewResults(),
+		"GET /api/my-review-results/{cycleId}/{subjectId}":        s.handleGetReviewResults(),
+		"POST /api/my-review-results/{cycleId}/{subjectId}/share": s.handleShareReviewResults(),
+		"POST /api/my-review-results/{cycleId}/acknowledge":       s.handleAcknowledgeReviewResults(),
+	} {
+		method, path, _ := strings.Cut(route, " ")
+		router.Handle(method+" "+prefix+path, s.userOnly(s.registeredUserOnly(h)))
+	}
+
 	type wrap = func(http.HandlerFunc) http.HandlerFunc
 	register := func(path string, kind thunderdome.ScopeFeatureKind, admin wrap) {
 		path = prefix + path + "/review-cycles"
@@ -800,6 +1004,8 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 		handle("POST", "/{cycleId}/pairings", s.handleAddReviewPairings(kind))
 		handle("DELETE", "/{cycleId}/pairings/{pairingId}", s.handleRemoveReviewPairing(kind))
 		handle("PUT", "/{cycleId}/pairings/{pairingId}/reviewer", s.handleReassignReview(kind))
+		handle("POST", "/{cycleId}/release", s.handleReleaseReviewCycle(kind))
+		handle("PUT", "/{cycleId}/pairings/{pairingId}/reopened", s.handleReopenReview(kind))
 		handle("PUT", "/{cycleId}/closed", s.handleSetReviewCycleClosed(kind))
 		handle("DELETE", "/{cycleId}/closed", s.handleSetReviewCycleClosed(kind))
 	}

@@ -458,8 +458,11 @@ func (d *Service) DeleteUser(ctx context.Context, userID string) error {
 	// submitted reviews outlive their author without a name, unfinished ones go. A reporting line review is left to be
 	// given to someone else, with nothing in it.
 	for _, query := range []string{
+		// one reopened was submitted before, so it stays as it now stands
+		`UPDATE thunderdome.review_pairing SET submitted_date = reopened_date
+			WHERE reviewer_id = $1 AND submitted_date IS NULL AND reopened_date IS NOT NULL;`,
 		`DELETE FROM thunderdome.review_pairing
-			WHERE reviewer_id = $1 AND submitted_date IS NULL AND review_type <> 'reporting';`,
+			WHERE reviewer_id = $1 AND submitted_date IS NULL AND released_answers IS NULL AND review_type <> 'reporting';`,
 		`UPDATE thunderdome.review_pairing SET answers = NULL, saved_date = NULL
 			WHERE reviewer_id = $1 AND submitted_date IS NULL;`,
 		`DELETE FROM thunderdome.users WHERE id = $1;`,

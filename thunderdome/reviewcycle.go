@@ -156,7 +156,9 @@ type ReviewCycle struct {
 	// SubmittedCount is how many of them have been submitted
 	SubmittedCount int        `json:"submittedCount"`
 	ClosedDate     *time.Time `json:"closedDate"`
-	CreatedDate    time.Time  `json:"createdDate"`
+	// ReleasedDate is when results could first be shared
+	ReleasedDate *time.Time `json:"releasedDate"`
+	CreatedDate  time.Time  `json:"createdDate"`
 }
 
 // ReviewParticipation is a cycle as someone taking part in it sees it, without who reviews them
@@ -219,4 +221,6 @@ type ReviewCycleDetail struct {
 	PeerChoices  []*ReviewPeer   `json:"peerChoices"`
 	// PeerPending are the named peers awaiting approval, which the owner can add in the lead's place
 	PeerPending []*ReviewPairing `json:"peerPending"`
+	// Sharing is who has been given their results, once released
+	Sharing []*ReviewSharing `json:"sharing"`
 }
