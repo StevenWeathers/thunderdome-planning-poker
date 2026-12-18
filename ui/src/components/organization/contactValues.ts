@@ -2,8 +2,8 @@
 // thunderdome/testdata/contact_values.json holds the cases both must pass.
 import type { ContactFieldType } from '../../types/team';
 
-const phonePattern = /^(\+ ?)?(\([0-9]|\(|[0-9])([0-9 ()./-]*[0-9])?( ?(x|ext\.?|#) ?[0-9]{1,8})?$/;
-const phoneBracketPattern = /^[^()]*(\([^()]*[0-9][^()]*\)[^()]*)*$/;
+const phonePattern = /^(\+ ?)?[(0-9]([0-9 ()./-]*[0-9])?( ?(x|ext\.?|#) ?[0-9]{1,8})?$/;
+const phoneBracketPattern = /^[^()]*(\([^()0-9]*[0-9][^()]*\)[^()]*)*$/;
 const emailLocalPattern = /^[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+(\.[\p{L}\p{M}\p{N}!#$%&'*+/=?^_`{|}~-]+)*$/u;
 const hostLabelPattern = /^[\p{L}\p{N}]([\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?$/u;
 const topLevelPattern = /^(\p{L}[\p{L}\p{M}]+|xn--[a-zA-Z0-9-]{2,})$/u;
@@ -32,7 +32,7 @@ export function normalizeContactValue(type: ContactFieldType, value: string) {
   }
   if (type === 'link' && trimmed) {
     // a port, not a scheme, follows the colon of "example.com:8080"
-    const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^[^/:]+\.[^/:]+:[0-9]+(\/|$)/.test(trimmed);
+    const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^[^/:.]+\.[^/:]+:[0-9]+(\/|$)/.test(trimmed);
     if (!hasScheme) return `https://${trimmed}`;
   }
   return trimmed;

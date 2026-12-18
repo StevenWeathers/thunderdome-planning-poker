@@ -104,16 +104,16 @@ type MemberContactUpdate struct {
 // The UI checks values with the same rules, testdata/contact_values.json holds the cases both must pass
 var (
 	// an optional +, then digits with separators between them, and an optional extension
-	phonePattern = regexp.MustCompile(`^(\+ ?)?(\([0-9]|\(|[0-9])([0-9 ()./\-]*[0-9])?( ?(x|ext\.?|#) ?[0-9]{1,8})?$`)
+	phonePattern = regexp.MustCompile(`^(\+ ?)?[(0-9]([0-9 ()./\-]*[0-9])?( ?(x|ext\.?|#) ?[0-9]{1,8})?$`)
 	// one level of brackets, around something that holds a digit
-	phoneBracketPattern = regexp.MustCompile(`^[^()]*(\([^()]*[0-9][^()]*\)[^()]*)*$`)
+	phoneBracketPattern = regexp.MustCompile(`^[^()]*(\([^()0-9]*[0-9][^()]*\)[^()]*)*$`)
 	phoneExtension      = regexp.MustCompile(`(x|ext\.?|#) ?[0-9]+$`)
 	emailLocalPattern   = regexp.MustCompile("^[\\p{L}\\p{M}\\p{N}!#$%&'*+/=?^_`{|}~-]+(\\.[\\p{L}\\p{M}\\p{N}!#$%&'*+/=?^_`{|}~-]+)*$")
 	hostLabelPattern    = regexp.MustCompile(`^[\p{L}\p{N}]([\p{L}\p{M}\p{N}-]{0,61}[\p{L}\p{M}\p{N}])?$`)
 	topLevelPattern     = regexp.MustCompile(`^(\p{L}[\p{L}\p{M}]+|xn--[a-zA-Z0-9-]{2,})$`)
 	linkSchemePattern   = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9+.-]*:`)
 	// a port, not a scheme, follows the colon of "example.com:8080"
-	hostPortPattern = regexp.MustCompile(`^[^/:]+\.[^/:]+:[0-9]+(/|$)`)
+	hostPortPattern = regexp.MustCompile(`^[^/:.]+\.[^/:]+:[0-9]+(/|$)`)
 )
 
 // unsafeContactRune is a control character, or one that reorders the text around it
