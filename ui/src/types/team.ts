@@ -292,6 +292,32 @@ export type MemberProfile = DirectoryEntry & {
   showSkills: boolean;
   skillEntries: MemberSkill[];
   accountSkills: string[];
+  showCredentials: boolean;
+  credentials: MemberCredential[];
+};
+
+export type CredentialKind = 'certification' | 'course' | 'other';
+
+export type CredentialSkill = { id: string; name: string };
+
+export type OrganizationCredential = { id: string; kind: CredentialKind; name: string; issuer: string };
+
+export type MemberCredential = {
+  id: string;
+  kind: CredentialKind;
+  name: string;
+  issuer: string;
+  /** dates are YYYY-MM-DD, empty when not recorded */
+  earnedDate: string;
+  expiryDate: string;
+  credentialNumber: string;
+  url: string;
+  skills: CredentialSkill[];
+  expired: boolean;
+  verifiedAt: string | null;
+  addedByAdmin: boolean;
+  /** admins see it even while the section is hidden */
+  adminVisible: boolean;
 };
 
 export type DirectoryOption = { id: string; name: string };
@@ -300,6 +326,7 @@ export type DirectoryFilterOptions = {
   teams: DirectoryOption[];
   departments: DirectoryOption[];
   roles: DirectoryOption[];
+  certifications: string[];
 };
 
 export type SkillPerson = {

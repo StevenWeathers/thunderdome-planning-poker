@@ -47,11 +47,12 @@
   let role = $state('');
   let level = $state('');
   let mentor = $state(false);
+  let certification = $state('');
   let entries = $state<DirectoryEntry[]>([]);
   let total = $state(0);
   let skills = $state<DirectorySkill[]>([]);
   let skillTotal = $state(0);
-  let options = $state<DirectoryFilterOptions>({ teams: [], departments: [], roles: [] });
+  let options = $state<DirectoryFilterOptions>({ teams: [], departments: [], roles: [], certifications: [] });
   let loaded = $state(false);
   let loadingMore = $state(false);
   const pageSize = 30;
@@ -76,6 +77,7 @@
     if (role) params.set('role', role);
     if (level) params.set('level', level);
     if (mentor) params.set('mentor', 'true');
+    if (certification) params.set('certification', certification);
     params.set('limit', String(pageSize));
     if (offset) params.set('offset', String(offset));
     const request = ++latest;
@@ -116,7 +118,7 @@
     xfetch(`${apiPrefix}/directory/filters`)
       .then(res => res.json())
       .then(result => {
-        options = { teams: [], departments: [], roles: [], ...result.data };
+        options = { teams: [], departments: [], roles: [], certifications: [], ...result.data };
       })
       .catch(() => {
         notifications.danger($LL.directoryGetError());
@@ -224,6 +226,9 @@
     {/if}
     {#if options.roles.length > 0}
       {@render filter(role, v => (role = v), $LL.directoryRoleFilter(), $LL.directoryAllRoles(), options.roles.map(toChoice), 'directory-role-filter')}
+    {/if}
+    {#if options.certifications.length > 0}
+      {@render filter(certification, v => (certification = v), $LL.directoryCertificationFilter(), $LL.directoryAnyCertification(), options.certifications.map(name => ({ value: name, label: name })), 'directory-certification-filter')}
     {/if}
     <!-- levels and mentoring are only kept on organization profiles -->
     {#if hasProfiles}

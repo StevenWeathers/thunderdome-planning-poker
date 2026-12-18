@@ -133,6 +133,8 @@ WITH scope AS (
 		END AS skills,
 		so.id AS organization_id,
 		(COALESCE(o.profiles_enabled, FALSE) AND COALESCE(mp.show_skills, TRUE)) AS skills_shown,
+		COALESCE(o.profiles_enabled, FALSE) AS profiles_on,
+		COALESCE(mp.show_credentials, TRUE) AS credentials_shown,
 		CASE WHEN p.show_timezone AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN p.timezone ELSE '' END AS timezone,
 		-- within an organization it comes from their profile there, outside one from their account
 		CASE
@@ -154,6 +156,16 @@ WITH scope AS (
 		ON mp.organization_id = om.organization_id AND mp.user_id = om.user_id
 	GROUP BY u.id, p.user_id, so.id, om.organization_id, om.user_id, o.id, mp.organization_id, mp.user_id
 )`
+
+// directoryCredentialsSQL is the unexpired records c of the entry e that a viewer can see, given the arguments that hold
+// the viewer's ID and whether they are a global admin
+const directoryCredentialsSQL = `
+	thunderdome.organization_member_credential c
+	WHERE c.organization_id = e.organization_id AND c.user_id = e.id AND e.profiles_on
+		AND (c.expiry_date IS NULL OR c.expiry_date >= CURRENT_DATE)
+		AND (e.credentials_shown OR c.user_id = NULLIF($%[1]d::text, '')::uuid OR (c.admin_record AND ($%[2]d::boolean
+			OR EXISTS (SELECT 1 FROM thunderdome.organization_user a WHERE a.organization_id = c.organization_id
+				AND a.user_id = NULLIF($%[1]d::text, '')::uuid AND a.role = 'ADMIN'))))`
 
 // escapeLike escapes LIKE wildcards so a search term matches literally
 func escapeLike(s string) string {
@@ -205,11 +217,14 @@ func (d *Service) DirectoryPage(ctx context.Context, scope thunderdome.Directory
 					EXISTS (SELECT 1 FROM thunderdome.department_user du WHERE du.department_id = od.id AND du.user_id = e.id)
 					OR EXISTS (SELECT 1 FROM thunderdome.team_user tu JOIN thunderdome.team t ON t.id = tu.team_id
 						WHERE t.department_id = od.id AND tu.user_id = e.id))))
+			AND ($14::text = '' OR EXISTS (SELECT 1 FROM `+fmt.Sprintf(directoryCredentialsSQL, 15, 16)+`
+				AND lower(c.name) = lower($14)))
 		ORDER BY lower(e.name), e.id
 		LIMIT $7 OFFSET $13;`,
 		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
 		escapeLike(filter.Query), filter.Skill, filter.TeamID, limit,
 		append([]string{}, filter.IDs...), filter.Level, filter.Mentor, filter.RoleID, filter.DepartmentID, filter.Offset,
+		filter.Certification, filter.ViewerID, filter.ViewerGlobalAdmin,
 	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("directory list query error: %w", err)
@@ -290,25 +305,30 @@ func (d *Service) DirectorySkills(ctx context.Context, scope thunderdome.Directo
 }
 
 // DirectoryFilterOptions lists what the directory of a scope can be filtered by
-func (d *Service) DirectoryFilterOptions(ctx context.Context, scope thunderdome.DirectoryScope) (*thunderdome.DirectoryFilterOptions, error) {
+func (d *Service) DirectoryFilterOptions(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool) (*thunderdome.DirectoryFilterOptions, error) {
 	options := &thunderdome.DirectoryFilterOptions{
 		Teams: make([]thunderdome.DirectoryTeam, 0), Departments: make([]thunderdome.DirectoryTeam, 0),
-		Roles: make([]thunderdome.DirectoryTeam, 0),
+		Roles: make([]thunderdome.DirectoryTeam, 0), Certifications: make([]string, 0),
 	}
 
 	rows, err := d.DB.QueryContext(ctx,
 		directoryEntriesSQL+`
-		SELECT 'team', t.id, t.name FROM scope_teams t
+		SELECT 'team', t.id::text, t.name FROM scope_teams t
 		UNION ALL
 		-- a department or team directory is already within one
-		SELECT 'department', od.id, od.name FROM thunderdome.organization_department od, scope_organization so, scope s
+		SELECT 'department', od.id::text, od.name FROM thunderdome.organization_department od, scope_organization so, scope s
 		WHERE od.organization_id = so.id AND s.department_id IS NULL AND s.team_id IS NULL
 		UNION ALL
-		SELECT 'role', r.id, r.name FROM thunderdome.organization_role r
+		SELECT 'role', r.id::text, r.name FROM thunderdome.organization_role r
 		JOIN scope_organization so ON so.id = r.organization_id
 		JOIN thunderdome.organization o ON o.id = r.organization_id AND o.structure_enabled
+		UNION ALL
+		-- the most held names, when there are too many to list
+		(SELECT 'certification', '', min(records.name) FROM entries e
+		CROSS JOIN LATERAL (SELECT c.name FROM `+fmt.Sprintf(directoryCredentialsSQL, 4, 5)+`) records
+		GROUP BY lower(records.name) ORDER BY count(*) DESC, lower(records.name) LIMIT 200)
 		ORDER BY 1, 3, 2;`,
-		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
+		scope.OrganizationID, scope.DepartmentID, scope.TeamID, viewerID, globalAdmin,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("directory filter options query error: %w", err)
@@ -324,6 +344,8 @@ func (d *Service) DirectoryFilterOptions(ctx context.Context, scope thunderdome.
 		switch kind {
 		case "team":
 			options.Teams = append(options.Teams, option)
+		case "certification":
+			options.Certifications = append(options.Certifications, option.Name)
 		case "department":
 			options.Departments = append(options.Departments, option)
 		default:

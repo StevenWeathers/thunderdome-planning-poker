@@ -100,7 +100,7 @@ func TestDirectoryFiltersAndSkillPage(t *testing.T) {
 	})
 
 	t.Run("filter options", func(t *testing.T) {
-		options, err := teams.DirectoryFilterOptions(ctx, scope)
+		options, err := teams.DirectoryFilterOptions(ctx, scope, "", false)
 		require.NoError(t, err)
 		assert.Equal(t, []thunderdome.DirectoryTeam{{ID: teamID, Name: "alpha"}}, options.Teams)
 		assert.Equal(t, []thunderdome.DirectoryTeam{{ID: deptID, Name: "Research"}}, options.Departments)

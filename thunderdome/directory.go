@@ -68,6 +68,8 @@ type DirectoryFilterOptions struct {
 	Teams       []DirectoryTeam `json:"teams"`
 	Departments []DirectoryTeam `json:"departments"`
 	Roles       []DirectoryTeam `json:"roles"`
+	// Certifications are the names on unexpired records the viewer can see
+	Certifications []string `json:"certifications"`
 }
 
 // SkillPerson is someone who has, or wants to learn, a skill of the organization
@@ -105,6 +107,8 @@ type DirectoryFilter struct {
 	Mentor bool
 	// RoleID matches people holding this organization role
 	RoleID string
+	// Certification matches people with an unexpired record of this name, ignoring case
+	Certification string
 	// DepartmentID matches people in this department or one of its teams
 	DepartmentID string
 	// Limit is the most people to list, DirectoryMaxEntries when not given

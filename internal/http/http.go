@@ -518,6 +518,15 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// the skill catalog is behind the same switch as profiles
 	router.Handle("GET "+orgPath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkills())))))
 	router.Handle("POST "+orgPath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleCreateOrganizationSkill())))))
+	// certifications and training are behind the same switch
+	router.Handle("GET "+orgPath+"/credentials", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationCredentials())))))
+	router.Handle("POST "+orgPath+"/credentials", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleCreateOrganizationCredential()))))
+	router.Handle("PUT "+orgPath+"/credentials/{credentialId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleUpdateOrganizationCredential()))))
+	router.Handle("DELETE "+orgPath+"/credentials/{credentialId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleDeleteOrganizationCredential()))))
+	router.Handle("POST "+profilePath+"/credentials", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleAddMemberCredential())))))
+	router.Handle("PUT "+profilePath+"/credentials/{recordId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleUpdateMemberCredential())))))
+	router.Handle("DELETE "+profilePath+"/credentials/{recordId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleDeleteMemberCredential())))))
+	router.Handle("PUT "+profilePath+"/credentials/{recordId}/verification", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleVerifyMemberCredential()))))
 	router.Handle("PUT "+orgPath+"/skill-settings", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleSetSkillSettings()))))
 	router.Handle("GET "+orgPath+"/skills/{skillId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkill())))))
 	router.Handle("GET "+orgPath+"/skills/{skillId}/people", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkillPeople())))))

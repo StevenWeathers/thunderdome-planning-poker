@@ -23751,6 +23751,191 @@ type RootTranslation = {
 	 */
 	directoryAnyLevel: string
 	/**
+	 * C​e​r​t​i​f​i​c​a​t​i​o​n​s​ ​a​n​d​ ​t​r​a​i​n​i​n​g
+	 */
+	credentials: string
+	/**
+	 * A​d​d​ ​r​e​c​o​r​d
+	 */
+	credentialAdd: string
+	/**
+	 * E​d​i​t​ ​r​e​c​o​r​d
+	 */
+	credentialEdit: string
+	/**
+	 * D​e​l​e​t​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	credentialDelete: RequiredParams<'name'>
+	/**
+	 * D​e​l​e​t​e​ ​“​{​n​a​m​e​}​”​?
+	 * @param {string} name
+	 */
+	credentialDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * S​h​o​w​ ​m​y​ ​c​e​r​t​i​f​i​c​a​t​i​o​n​s​ ​a​n​d​ ​t​r​a​i​n​i​n​g
+	 */
+	credentialShow: string
+	/**
+	 * T​y​p​e
+	 */
+	credentialKind: string
+	/**
+	 * C​e​r​t​i​f​i​c​a​t​i​o​n
+	 */
+	credentialKindCertification: string
+	/**
+	 * C​o​u​r​s​e​ ​o​r​ ​t​r​a​i​n​i​n​g
+	 */
+	credentialKindCourse: string
+	/**
+	 * O​t​h​e​r
+	 */
+	credentialKindOther: string
+	/**
+	 * N​a​m​e
+	 */
+	credentialName: string
+	/**
+	 * I​s​s​u​e​r
+	 */
+	credentialIssuer: string
+	/**
+	 * D​a​t​e​ ​e​a​r​n​e​d
+	 */
+	credentialEarned: string
+	/**
+	 * E​x​p​i​r​y​ ​d​a​t​e
+	 */
+	credentialExpires: string
+	/**
+	 * E​a​r​n​e​d​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	credentialEarnedOn: RequiredParams<'date'>
+	/**
+	 * E​x​p​i​r​e​s​ ​{​d​a​t​e​}
+	 * @param {string} date
+	 */
+	credentialExpiresOn: RequiredParams<'date'>
+	/**
+	 * C​r​e​d​e​n​t​i​a​l​ ​I​D
+	 */
+	credentialNumber: string
+	/**
+	 * L​i​n​k
+	 */
+	credentialLink: string
+	/**
+	 * R​e​l​a​t​e​d​ ​s​k​i​l​l​s
+	 */
+	credentialSkills: string
+	/**
+	 * A​d​d​ ​a​ ​s​k​i​l​l
+	 */
+	credentialAddSkill: string
+	/**
+	 * E​x​p​i​r​e​d
+	 */
+	credentialExpired: string
+	/**
+	 * V​e​r​i​f​i​e​d
+	 */
+	credentialVerified: string
+	/**
+	 * V​e​r​i​f​y
+	 */
+	credentialVerify: string
+	/**
+	 * R​e​m​o​v​e​ ​v​e​r​i​f​i​c​a​t​i​o​n
+	 */
+	credentialUnverify: string
+	/**
+	 * O​r​g​a​n​i​z​a​t​i​o​n​ ​a​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​t​h​i​s​ ​e​v​e​n​ ​w​h​i​l​e​ ​t​h​e​ ​s​e​c​t​i​o​n​ ​i​s​ ​h​i​d​d​e​n​.
+	 */
+	credentialAdminVisible: string
+	/**
+	 * M​e​m​b​e​r​s​ ​o​f​ ​t​h​i​s​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​c​a​n​ ​s​e​e​ ​t​h​i​s​ ​u​n​l​e​s​s​ ​{​n​a​m​e​}​ ​h​i​d​e​s​ ​t​h​e​ ​s​e​c​t​i​o​n​.​ ​A​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​i​t​ ​e​i​t​h​e​r​ ​w​a​y​.
+	 * @param {string} name
+	 */
+	credentialForMember: RequiredParams<'name'>
+	/**
+	 * S​a​v​i​n​g​ ​a​ ​c​h​a​n​g​e​ ​r​e​m​o​v​e​s​ ​t​h​e​ ​v​e​r​i​f​i​c​a​t​i​o​n​ ​a​n​d​ ​n​o​t​i​f​i​e​s​ ​a​d​m​i​n​s​.
+	 */
+	credentialEditUnverifies: string
+	/**
+	 * R​e​c​o​r​d​ ​s​a​v​e​d​.
+	 */
+	credentialSaved: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​s​a​v​e​.​ ​C​h​e​c​k​ ​t​h​e​ ​d​a​t​e​s​ ​a​n​d​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	credentialSaveError: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​g​e​t​ ​c​e​r​t​i​f​i​c​a​t​i​o​n​s​.
+	 */
+	credentialGetError: string
+	/**
+	 * T​h​i​s​ ​p​r​o​f​i​l​e​ ​h​o​l​d​s​ ​a​s​ ​m​a​n​y​ ​r​e​c​o​r​d​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 */
+	credentialLimit: string
+	/**
+	 * K​n​o​w​n​ ​c​e​r​t​i​f​i​c​a​t​i​o​n​s
+	 */
+	credentialKnown: string
+	/**
+	 * T​h​e​s​e​ ​n​a​m​e​s​ ​a​r​e​ ​o​f​f​e​r​e​d​ ​t​o​ ​m​e​m​b​e​r​s​,​ ​a​n​d​ ​m​a​t​c​h​i​n​g​ ​r​e​c​o​r​d​s​ ​t​a​k​e​ ​t​h​e​i​r​ ​s​p​e​l​l​i​n​g​.
+	 */
+	credentialKnownHelp: string
+	/**
+	 * A​d​d​ ​c​e​r​t​i​f​i​c​a​t​i​o​n
+	 */
+	credentialKnownAdd: string
+	/**
+	 * E​d​i​t​ ​c​e​r​t​i​f​i​c​a​t​i​o​n
+	 */
+	credentialKnownEdit: string
+	/**
+	 * N​o​ ​c​e​r​t​i​f​i​c​a​t​i​o​n​s​ ​l​i​s​t​e​d​ ​y​e​t​.
+	 */
+	credentialKnownNone: string
+	/**
+	 * R​e​m​o​v​e​ ​“​{​n​a​m​e​}​”​ ​f​r​o​m​ ​t​h​e​ ​l​i​s​t​?​ ​R​e​c​o​r​d​s​ ​o​f​ ​i​t​ ​a​r​e​ ​k​e​p​t​.
+	 * @param {string} name
+	 */
+	credentialKnownDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * T​h​a​t​ ​c​e​r​t​i​f​i​c​a​t​i​o​n​ ​i​s​ ​a​l​r​e​a​d​y​ ​l​i​s​t​e​d​.
+	 */
+	credentialKnownDuplicate: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​c​e​r​t​i​f​i​c​a​t​i​o​n
+	 */
+	directoryCertificationFilter: string
+	/**
+	 * A​n​y​ ​c​e​r​t​i​f​i​c​a​t​i​o​n
+	 */
+	directoryAnyCertification: string
+	/**
+	 * {​n​a​m​e​}​ ​a​d​d​e​d​ ​“​{​c​r​e​d​e​n​t​i​a​l​}​”​ ​t​o​ ​y​o​u​r​ ​p​r​o​f​i​l​e
+	 * @param {string} credential
+	 * @param {string} name
+	 */
+	notificationOrgCredentialAdded: RequiredParams<'credential' | 'name'>
+	/**
+	 * {​n​a​m​e​}​ ​r​e​m​o​v​e​d​ ​“​{​c​r​e​d​e​n​t​i​a​l​}​”​ ​f​r​o​m​ ​y​o​u​r​ ​p​r​o​f​i​l​e
+	 * @param {string} credential
+	 * @param {string} name
+	 */
+	notificationOrgCredentialRemoved: RequiredParams<'credential' | 'name'>
+	/**
+	 * {​u​s​e​r​}​ ​c​h​a​n​g​e​d​ ​“​{​c​r​e​d​e​n​t​i​a​l​}​”​,​ ​w​h​i​c​h​ ​w​a​s​ ​v​e​r​i​f​i​e​d​ ​i​n​ ​{​n​a​m​e​}
+	 * @param {string} credential
+	 * @param {string} name
+	 * @param {string} user
+	 */
+	notificationOrgCredentialChanged: RequiredParams<'credential' | 'name' | 'user'>
+	/**
 	 * M​o​r​e​ ​s​k​i​l​l​s
 	 */
 	directoryMoreSkills: string
@@ -47542,6 +47727,178 @@ export type TranslationFunctions = {
 	 * Any level
 	 */
 	directoryAnyLevel: () => LocalizedString
+	/**
+	 * Certifications and training
+	 */
+	credentials: () => LocalizedString
+	/**
+	 * Add record
+	 */
+	credentialAdd: () => LocalizedString
+	/**
+	 * Edit record
+	 */
+	credentialEdit: () => LocalizedString
+	/**
+	 * Delete {name}
+	 */
+	credentialDelete: (arg: { name: string }) => LocalizedString
+	/**
+	 * Delete “{name}”?
+	 */
+	credentialDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Show my certifications and training
+	 */
+	credentialShow: () => LocalizedString
+	/**
+	 * Type
+	 */
+	credentialKind: () => LocalizedString
+	/**
+	 * Certification
+	 */
+	credentialKindCertification: () => LocalizedString
+	/**
+	 * Course or training
+	 */
+	credentialKindCourse: () => LocalizedString
+	/**
+	 * Other
+	 */
+	credentialKindOther: () => LocalizedString
+	/**
+	 * Name
+	 */
+	credentialName: () => LocalizedString
+	/**
+	 * Issuer
+	 */
+	credentialIssuer: () => LocalizedString
+	/**
+	 * Date earned
+	 */
+	credentialEarned: () => LocalizedString
+	/**
+	 * Expiry date
+	 */
+	credentialExpires: () => LocalizedString
+	/**
+	 * Earned {date}
+	 */
+	credentialEarnedOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Expires {date}
+	 */
+	credentialExpiresOn: (arg: { date: string }) => LocalizedString
+	/**
+	 * Credential ID
+	 */
+	credentialNumber: () => LocalizedString
+	/**
+	 * Link
+	 */
+	credentialLink: () => LocalizedString
+	/**
+	 * Related skills
+	 */
+	credentialSkills: () => LocalizedString
+	/**
+	 * Add a skill
+	 */
+	credentialAddSkill: () => LocalizedString
+	/**
+	 * Expired
+	 */
+	credentialExpired: () => LocalizedString
+	/**
+	 * Verified
+	 */
+	credentialVerified: () => LocalizedString
+	/**
+	 * Verify
+	 */
+	credentialVerify: () => LocalizedString
+	/**
+	 * Remove verification
+	 */
+	credentialUnverify: () => LocalizedString
+	/**
+	 * Organization admins can see this even while the section is hidden.
+	 */
+	credentialAdminVisible: () => LocalizedString
+	/**
+	 * Members of this organization can see this unless {name} hides the section. Admins can see it either way.
+	 */
+	credentialForMember: (arg: { name: string }) => LocalizedString
+	/**
+	 * Saving a change removes the verification and notifies admins.
+	 */
+	credentialEditUnverifies: () => LocalizedString
+	/**
+	 * Record saved.
+	 */
+	credentialSaved: () => LocalizedString
+	/**
+	 * Unable to save. Check the dates and the link.
+	 */
+	credentialSaveError: () => LocalizedString
+	/**
+	 * Unable to get certifications.
+	 */
+	credentialGetError: () => LocalizedString
+	/**
+	 * This profile holds as many records as it can.
+	 */
+	credentialLimit: () => LocalizedString
+	/**
+	 * Known certifications
+	 */
+	credentialKnown: () => LocalizedString
+	/**
+	 * These names are offered to members, and matching records take their spelling.
+	 */
+	credentialKnownHelp: () => LocalizedString
+	/**
+	 * Add certification
+	 */
+	credentialKnownAdd: () => LocalizedString
+	/**
+	 * Edit certification
+	 */
+	credentialKnownEdit: () => LocalizedString
+	/**
+	 * No certifications listed yet.
+	 */
+	credentialKnownNone: () => LocalizedString
+	/**
+	 * Remove “{name}” from the list? Records of it are kept.
+	 */
+	credentialKnownDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * That certification is already listed.
+	 */
+	credentialKnownDuplicate: () => LocalizedString
+	/**
+	 * Filter by certification
+	 */
+	directoryCertificationFilter: () => LocalizedString
+	/**
+	 * Any certification
+	 */
+	directoryAnyCertification: () => LocalizedString
+	/**
+	 * {name} added “{credential}” to your profile
+	 */
+	notificationOrgCredentialAdded: (arg: { credential: string, name: string }) => LocalizedString
+	/**
+	 * {name} removed “{credential}” from your profile
+	 */
+	notificationOrgCredentialRemoved: (arg: { credential: string, name: string }) => LocalizedString
+	/**
+	 * {user} changed “{credential}”, which was verified in {name}
+	 */
+	notificationOrgCredentialChanged: (arg: { credential: string, name: string, user: string }) => LocalizedString
 	/**
 	 * More skills
 	 */

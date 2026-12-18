@@ -1920,10 +1920,29 @@ account, and are included in the profile download.
 On upgrade, account skills are copied into each organization the person belongs to, shown or hidden as they were. The
 account skills field remains only for people on a team outside any organization.
 
+#### Certifications and Training
+
+Members record certifications, courses and training on their organization profile: name, issuer, date earned, expiry
+date, credential ID, link and related catalog skills. There are no assignments, completion tracking or proof uploads. A
+profile holds up to 100 records, and members can edit or delete any record about themselves, including ones an admin
+added.
+
+- Organization admins keep a list of **Known certifications** on the **Skills** page. Members are offered those names,
+  and a record that names one takes its spelling. Members can still enter their own
+- Admins can add a record for a member, who is notified, and can delete records admins added
+- Only admins **Verify** a record. Changing a verified record clears the mark and notifies the admins
+- A record past its expiry date stays, marked **Expired**
+- The directory filters by certification, leaving out expired records
+
+Records are visible to the organization by default. Members can hide the whole section. The exception: admins still see
+records an admin added or verified, and the profile says so on each of those. Records are removed when someone leaves
+the organization or deletes their account, are included in the profile download, and are behind the same switch as
+profiles.
+
 #### Finding People by Skill
 
 The directory of an organization, department or team can be filtered by skill, department and organization role, and
-within an organization by level (that level or higher) and "happy to mentor". With a skill chosen, level and mentoring
+within an organization by level (that level or higher), "happy to mentor" and certification. With a skill chosen, level and mentoring
 apply to that skill. People and skills are loaded a page at a time.
 
 Each skill has a page, reached from the Skill Catalog, a profile or a chosen directory skill, listing who has it and
