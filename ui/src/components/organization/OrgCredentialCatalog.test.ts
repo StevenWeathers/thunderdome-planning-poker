@@ -8,11 +8,10 @@ const url = '/api/organizations/o1/credentials';
 
 function setup(isAdmin: boolean) {
   const notifications = { success: vi.fn(), danger: vi.fn() };
-  const xfetch = vi.fn((_url: string, _options?: { method?: string; body?: unknown }) =>
+  const known = { data: { isAdmin, credentials: [{ id: 'k1', kind: 'course', name: 'CKA', issuer: '' }] } };
+  const xfetch = vi.fn((requested: string, _options?: { method?: string; body?: unknown }) =>
     Promise.resolve(
-      new Response(
-        JSON.stringify({ data: { isAdmin, credentials: [{ id: 'k1', kind: 'course', name: 'CKA', issuer: '' }] } }),
-      ),
+      new Response(JSON.stringify(requested.includes('/expiring') ? { data: [], meta: { count: 0 } } : known)),
     ),
   );
   render(OrgCredentialCatalog, { xfetch, notifications: notifications as any, apiPrefix: '/api/organizations/o1' });

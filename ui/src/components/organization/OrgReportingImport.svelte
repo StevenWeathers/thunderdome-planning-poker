@@ -90,6 +90,7 @@
       <a
         href="{PathPrefix}{apiPrefix}/reporting-links/export"
         download
+        target="_blank"
         class="mt-2 inline-flex items-center gap-1 text-sm text-blue-600 hover:underline dark:text-sky-400"
       >
         <Download class="h-4 w-4" />

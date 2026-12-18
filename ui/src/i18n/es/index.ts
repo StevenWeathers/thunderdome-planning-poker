@@ -6357,6 +6357,26 @@ const es: Translation = {
   reviewCommunicationStatement: '¿Con qué claridad se comunica tu responsable?',
   reviewChange: 'Un cambio',
   reviewChangeStatement: '¿Qué única cosa cambiarías?',
+  profileExport: 'Exportar CSV',
+  profileImportSummary: 'Por añadir: {added:number}. Por cambiar: {updated:number}. Ya existentes: {unchanged:number}.',
+  profileImportDone: 'Importación terminada.',
+  profileImportInvalidFile: 'No se pudo leer el archivo. Compara su fila de encabezado con una exportación.',
+  profileImportUnknownSkill: 'No hay ninguna habilidad aprobada con ese nombre',
+  profileImportLimit: 'Se superaría el límite',
+  profileImportMissingName: 'Falta el nombre',
+  skillImportHelp:
+    'Un archivo CSV con las columnas Name y Category. Añade habilidades y las mueve entre categorías, y nunca cambia las habilidades de nadie.',
+  credentialImportHelp:
+    'Un archivo CSV con las columnas Email o External ID, y Certification. Opcionales: Type, Issuer, Earned, Expires, Credential ID, Link y Skills (separadas por punto y coma). Las fechas son AAAA-MM-DD. Se avisa a las personas de los registros añadidos.',
+  credentialRecords: 'Registros de certificaciones',
+  credentialExpiringHelp:
+    'Registros caducados o que caducan en 60 días, entre los compartidos con los administradores.',
+  credentialExpiringFilter: 'Filtrar por caducidad',
+  credentialExpiringAll: 'Caducados y por caducar',
+  credentialExpiringSoon: 'Caducan pronto',
+  credentialExpiringNone: 'Nada ha caducado ni caduca pronto.',
+  credentialExpiringMore: 'Mostrar más',
+  notificationOrgCredentialExpiring: '«{credential:string}» de tu perfil en {name:string} caduca el {date:string}',
 };
 
 export default es;

@@ -1939,6 +1939,35 @@ records an admin added or verified, and the profile says so on each of those. Re
 the organization or deletes their account, are included in the profile download, and are behind the same switch as
 profiles.
 
+#### Expiry Reminders
+
+A person is reminded 60 days and again 14 days before one of their records expires, in the app and by email, once each.
+Changing the expiry date starts the reminders again. Email needs SMTP and `config.item_email_notifications`, goes only to
+verified addresses and follows the **Assigned** choice in the person's notification settings.
+
+Org admins see a list of **Certification records** that have expired or expire within 60 days on the **Skills** page.
+Like the export, it holds only records the person shares, plus records an admin added or verified.
+
+#### Importing and Exporting Skills and Records
+
+Org admins can import and export CSV files from the **Skills** page. An import shows what it would change and any errors
+first, saves all of the file or none of it, and takes up to 2000 rows. Exported cells that a spreadsheet would run as a
+formula are prefixed with an apostrophe, which an import removes again.
+
+| File                  | Columns                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| Skill catalog         | `Name`, `Category`                                                                                    |
+| Certification records | `External ID`, `Email`, `Type`, `Certification`, `Issuer`, `Earned`, `Expires`, `Credential ID`, `Link`, `Skills` |
+
+- A skill import adds skills and moves existing ones to the category given. It never changes anyone's skills
+- A record needs `Certification` and either `Email` or `External ID`. People are matched on external ID, then email; a row
+  whose two belong to different people is rejected
+- `Type` is `certification` (the default), `course` or `other`. Dates are `YYYY-MM-DD`
+- `Skills` are names of approved catalog skills separated by semicolons. They link the record, not the person, to the skill
+- Imports only add records, counted as added by an admin. A record with the same name, issuer and dates is left alone.
+  People are notified of the records added for them
+- An export also has `Person` and `Verified` columns, which an import ignores
+
 #### Finding People by Skill
 
 The directory of an organization, department or team can be filtered by skill, department and organization role, and

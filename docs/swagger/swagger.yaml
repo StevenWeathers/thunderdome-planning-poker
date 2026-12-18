@@ -5463,6 +5463,25 @@ definitions:
           type: string
         type: array
     type: object
+  thunderdome.ExpiringCredential:
+    properties:
+      expired:
+        type: boolean
+      expiryDate:
+        type: string
+      id:
+        type: string
+      issuer:
+        type: string
+      name:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+      verified:
+        type: boolean
+    type: object
   thunderdome.ExternalAccount:
     properties:
       id:
@@ -9303,6 +9322,27 @@ definitions:
         type: string
       pictureUrl:
         type: string
+    type: object
+  thunderdome.ProfileImportResult:
+    properties:
+      added:
+        type: integer
+      applied:
+        description: Applied is whether the changes were saved
+        type: boolean
+      errors:
+        items:
+          $ref: '#/definitions/thunderdome.OrganizationImportError'
+        type: array
+      rows:
+        type: integer
+      unchanged:
+        description: Unchanged is how many rows are there already
+        type: integer
+      updated:
+        description: Updated is how many skills have their category changed, records
+          are only ever added
+        type: integer
     type: object
   thunderdome.Project:
     properties:
@@ -18472,6 +18512,149 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Update Organization
+      tags:
+      - organization
+  /organizations/{orgId}/certification-records/expiring:
+    get:
+      description: records shared with admins that have expired or expire within 60
+        days, the earliest first
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only those expired or expiring
+        enum:
+        - expired
+        - expiring
+        in: query
+        name: status
+        type: string
+      - description: most records to return, 20 by default and 100 at most
+        in: query
+        name: limit
+        type: integer
+      - description: records to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ExpiringCredential'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Expiring Certifications
+      tags:
+      - organization
+  /organizations/{orgId}/certification-records/export:
+    get:
+      description: every record shared with admins, in the columns an import reads
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Certification Records
+      tags:
+      - organization
+  /organizations/{orgId}/certification-records/import:
+    post:
+      consumes:
+      - text/csv
+      description: |-
+        Adds the records of a CSV file as an admin adds them, all of them or none. The body is the file,
+        with the columns External ID, Email, Type, Certification, Issuer, Earned, Expires, Credential ID, Link
+        and Skills (separated by semicolons). Rows match on external ID, then email, dates are YYYY-MM-DD and
+        records already there are left as they are.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: report what the file would change without saving it
+        in: query
+        name: preview
+        type: boolean
+      - description: the CSV file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProfileImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Certification Records
       tags:
       - organization
   /organizations/{orgId}/color-legend-templates:
@@ -44278,6 +44461,92 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Retire Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/export:
+    get:
+      description: the skills of the catalog that aren't waiting for approval, in
+        the columns an import reads
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Skill Catalog
+      tags:
+      - organization
+  /organizations/{orgId}/skills/import:
+    post:
+      consumes:
+      - text/csv
+      description: |-
+        Adds the skills of a CSV file and moves those already there to the category given, all of them or
+        none. The body is the file, with the columns Name and Category. No one's skills are changed.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: report what the file would change without saving it
+        in: query
+        name: preview
+        type: boolean
+      - description: the CSV file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ProfileImportResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Import Skill Catalog
       tags:
       - organization
   /organizations/{orgId}/skills/starter:

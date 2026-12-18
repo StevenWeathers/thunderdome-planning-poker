@@ -6400,6 +6400,27 @@ const de: Translation = {
   reviewCommunicationStatement: 'Wie klar kommuniziert deine Führungskraft?',
   reviewChange: 'Eine Änderung',
   reviewChangeStatement: 'Was würdest du als Einziges ändern?',
+  profileExport: 'CSV exportieren',
+  profileImportSummary: 'Neu: {added:number}. Zu ändern: {updated:number}. Bereits vorhanden: {unchanged:number}.',
+  profileImportDone: 'Import abgeschlossen.',
+  profileImportInvalidFile: 'Die Datei konnte nicht gelesen werden. Vergleiche die Kopfzeile mit einem Export.',
+  profileImportUnknownSkill: 'Keine freigegebene Fähigkeit mit diesem Namen',
+  profileImportLimit: 'Damit würde das Limit überschritten',
+  profileImportMissingName: 'Name fehlt',
+  skillImportHelp:
+    'Eine CSV-Datei mit den Spalten Name und Category. Sie fügt Fähigkeiten hinzu und verschiebt sie zwischen Kategorien, die Fähigkeiten von Personen ändert sie nie.',
+  credentialImportHelp:
+    'Eine CSV-Datei mit den Spalten Email oder External ID sowie Certification. Optional: Type, Issuer, Earned, Expires, Credential ID, Link und Skills (durch Semikolons getrennt). Datumsformat JJJJ-MM-TT. Die Personen werden über die für sie hinzugefügten Einträge informiert.',
+  credentialRecords: 'Zertifizierungsnachweise',
+  credentialExpiringHelp:
+    'Abgelaufene oder innerhalb von 60 Tagen ablaufende Nachweise, soweit sie für Admins sichtbar sind.',
+  credentialExpiringFilter: 'Nach Ablauf filtern',
+  credentialExpiringAll: 'Abgelaufen und bald ablaufend',
+  credentialExpiringSoon: 'Läuft bald ab',
+  credentialExpiringNone: 'Nichts ist abgelaufen oder läuft bald ab.',
+  credentialExpiringMore: 'Mehr anzeigen',
+  notificationOrgCredentialExpiring:
+    '„{credential:string}“ in deinem Profil bei {name:string} läuft am {date:string} ab',
 };
 
 export default de;
