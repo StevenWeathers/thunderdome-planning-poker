@@ -23731,6 +23731,53 @@ type RootTranslation = {
 	 */
 	memberSkillLimit: string
 	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​d​e​p​a​r​t​m​e​n​t
+	 */
+	directoryDepartmentFilter: string
+	/**
+	 * A​l​l​ ​d​e​p​a​r​t​m​e​n​t​s
+	 */
+	directoryAllDepartments: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​o​r​g​ ​r​o​l​e
+	 */
+	directoryRoleFilter: string
+	/**
+	 * A​l​l​ ​r​o​l​e​s
+	 */
+	directoryAllRoles: string
+	/**
+	 * A​n​y​ ​l​e​v​e​l
+	 */
+	directoryAnyLevel: string
+	/**
+	 * M​o​r​e​ ​s​k​i​l​l​s
+	 */
+	directoryMoreSkills: string
+	/**
+	 * {​s​k​i​l​l​}​ ​s​k​i​l​l​ ​p​a​g​e
+	 * @param {string} skill
+	 */
+	directorySkillPage: RequiredParams<'skill'>
+	/**
+	 * S​h​o​w​i​n​g​ ​{​s​h​o​w​n​}​ ​o​f​ ​{​t​o​t​a​l​}
+	 * @param {number} shown
+	 * @param {number} total
+	 */
+	directoryShowing: RequiredParams<'shown' | 'total'>
+	/**
+	 * S​h​o​w​ ​m​o​r​e
+	 */
+	directoryShowMore: string
+	/**
+	 * H​a​s​ ​t​h​i​s​ ​s​k​i​l​l
+	 */
+	skillPageHas: string
+	/**
+	 * N​o​ ​o​n​e​ ​y​e​t​.
+	 */
+	skillPageNobody: string
+	/**
 	 * P​r​o​f​i​l​e​s​ ​a​n​d​ ​s​k​i​l​l​s
 	 */
 	profileSettings: string
@@ -47022,6 +47069,50 @@ export type TranslationFunctions = {
 	 * Your profile can’t take more skills.
 	 */
 	memberSkillLimit: () => LocalizedString
+	/**
+	 * Filter by department
+	 */
+	directoryDepartmentFilter: () => LocalizedString
+	/**
+	 * All departments
+	 */
+	directoryAllDepartments: () => LocalizedString
+	/**
+	 * Filter by org role
+	 */
+	directoryRoleFilter: () => LocalizedString
+	/**
+	 * All roles
+	 */
+	directoryAllRoles: () => LocalizedString
+	/**
+	 * Any level
+	 */
+	directoryAnyLevel: () => LocalizedString
+	/**
+	 * More skills
+	 */
+	directoryMoreSkills: () => LocalizedString
+	/**
+	 * {skill} skill page
+	 */
+	directorySkillPage: (arg: { skill: string }) => LocalizedString
+	/**
+	 * Showing {shown} of {total}
+	 */
+	directoryShowing: (arg: { shown: number, total: number }) => LocalizedString
+	/**
+	 * Show more
+	 */
+	directoryShowMore: () => LocalizedString
+	/**
+	 * Has this skill
+	 */
+	skillPageHas: () => LocalizedString
+	/**
+	 * No one yet.
+	 */
+	skillPageNobody: () => LocalizedString
 	/**
 	 * Profiles and skills
 	 */

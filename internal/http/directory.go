@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 	_ "time/tzdata" // zone validation must not depend on the host having zone files
@@ -173,6 +175,20 @@ func (s *Service) directoryScope(w http.ResponseWriter, r *http.Request) (thunde
 	return scope, true
 }
 
+// directoryPage reads the limit and offset of a directory listing, the most there may be when no limit is given
+func directoryPage(r *http.Request, most int) (int, int) {
+	limit, err := strconv.Atoi(r.URL.Query().Get("limit"))
+	if err != nil || limit <= 0 || limit > most {
+		limit = most
+	}
+	offset, err := strconv.Atoi(r.URL.Query().Get("offset"))
+	if err != nil || offset < 0 {
+		offset = 0
+	}
+
+	return limit, offset
+}
+
 // handleGetDirectory lists the people of a team, department or organization and what they chose to share
 //
 //	@Summary		Get Directory
@@ -183,6 +199,12 @@ func (s *Service) directoryScope(w http.ResponseWriter, r *http.Request) (thunde
 //	@Param			search	query	string	false	"matches name and shared title, skills and ask me about"
 //	@Param			skill	query	string	false	"matches people who share exactly this skill"
 //	@Param			team	query	string	false	"matches people on this team ID"
+//	@Param			department	query	string	false	"matches people in this department ID or its teams"
+//	@Param			role	query	string	false	"matches people with this organization role ID"
+//	@Param			level	query	string	false	"beginner, intermediate, advanced or expert: that level or higher, in skill when given"
+//	@Param			mentor	query	bool	false	"matches people happy to mentor, in skill when given"
+//	@Param			limit	query	int		false	"most people to return, 1000 by default and at most"
+//	@Param			offset	query	int		false	"people to skip"
 //	@Success		200		object	standardJsonResponse{data=[]thunderdome.DirectoryEntry}
 //	@Failure		400		object	standardJsonResponse{}
 //	@Failure		500		object	standardJsonResponse{}
@@ -204,19 +226,28 @@ func (s *Service) handleGetDirectory() http.HandlerFunc {
 			Skill:  strings.TrimSpace(query.Get("skill")),
 			TeamID: strings.TrimSpace(query.Get("team")),
 		}
-		if filter.TeamID != "" {
-			if err := validate.Var(filter.TeamID, "uuid"); err != nil {
+		filter.DepartmentID = strings.TrimSpace(query.Get("department"))
+		filter.RoleID = strings.TrimSpace(query.Get("role"))
+		for _, id := range []string{filter.TeamID, filter.DepartmentID, filter.RoleID} {
+			if id == "" {
+				continue
+			}
+			if err := validate.Var(id, "uuid"); err != nil {
 				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 				return
 			}
 		}
-		if utf8.RuneCountInString(filter.Query) > thunderdome.DirectorySearchMaxLength ||
-			utf8.RuneCountInString(filter.Skill) > thunderdome.DirectorySkillMaxLength {
+		filter.Mentor = query.Get("mentor") == "true"
+		filter.Level = slices.Index(thunderdome.MemberSkillLevels, query.Get("level"))
+		filter.Limit, filter.Offset = directoryPage(r, thunderdome.DirectoryMaxEntries)
+		// organization skills can have longer names than account ones
+		if filter.Level < 0 || utf8.RuneCountInString(filter.Query) > thunderdome.DirectorySearchMaxLength ||
+			utf8.RuneCountInString(filter.Skill) > thunderdome.OrganizationSkillNameMaxLength {
 			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_DIRECTORY_SEARCH"))
 			return
 		}
 
-		entries, err := s.DirectoryDataSvc.DirectoryList(r.Context(), scope, filter)
+		entries, total, err := s.DirectoryDataSvc.DirectoryPage(r.Context(), scope, filter)
 		if err != nil {
 			s.Logger.Ctx(r.Context()).Error("handleGetDirectory error", zap.Error(err),
 				zap.String("organization_id", scope.OrganizationID),
@@ -225,7 +256,7 @@ func (s *Service) handleGetDirectory() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, entries, nil)
+		s.Success(w, r, http.StatusOK, entries, &pagination{Count: total, Limit: filter.Limit, Offset: filter.Offset})
 	}
 }
 
@@ -236,6 +267,9 @@ func (s *Service) handleGetDirectory() http.HandlerFunc {
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string	true	"the organization ID"
+//	@Param			search	query	string	false	"matches the skill name"
+//	@Param			limit	query	int		false	"most skills to return, 200 by default and at most"
+//	@Param			offset	query	int		false	"skills to skip"
 //	@Success		200		object	standardJsonResponse{data=[]thunderdome.DirectorySkill}
 //	@Failure		400		object	standardJsonResponse{}
 //	@Failure		500		object	standardJsonResponse{}
@@ -251,7 +285,14 @@ func (s *Service) handleGetDirectorySkills() http.HandlerFunc {
 			return
 		}
 
-		skills, err := s.DirectoryDataSvc.DirectorySkills(r.Context(), scope)
+		filter := thunderdome.DirectorySkillFilter{Query: strings.TrimSpace(r.URL.Query().Get("search"))}
+		filter.Limit, filter.Offset = directoryPage(r, thunderdome.DirectoryMaxSkillResults)
+		if utf8.RuneCountInString(filter.Query) > thunderdome.DirectorySearchMaxLength {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, "INVALID_DIRECTORY_SEARCH"))
+			return
+		}
+
+		skills, total, err := s.DirectoryDataSvc.DirectorySkills(r.Context(), scope, filter)
 		if err != nil {
 			s.Logger.Ctx(r.Context()).Error("handleGetDirectorySkills error", zap.Error(err),
 				zap.String("organization_id", scope.OrganizationID),
@@ -260,6 +301,41 @@ func (s *Service) handleGetDirectorySkills() http.HandlerFunc {
 			return
 		}
 
-		s.Success(w, r, http.StatusOK, skills, nil)
+		s.Success(w, r, http.StatusOK, skills, &pagination{Count: total, Limit: filter.Limit, Offset: filter.Offset})
+	}
+}
+
+// handleGetDirectoryFilters lists what a directory can be filtered by
+//
+//	@Summary		Get Directory Filters
+//	@Description	Lists the teams, departments and organization roles a directory can be filtered by
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Success		200		object	standardJsonResponse{data=thunderdome.DirectoryFilterOptions}
+//	@Failure		400		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/directory/filters [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/directory/filters [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/directory/filters [get]
+//	@Router			/teams/{teamId}/directory/filters [get]
+func (s *Service) handleGetDirectoryFilters() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		scope, ok := s.directoryScope(w, r)
+		if !ok {
+			return
+		}
+
+		options, err := s.DirectoryDataSvc.DirectoryFilterOptions(r.Context(), scope)
+		if err != nil {
+			s.Logger.Ctx(r.Context()).Error("handleGetDirectoryFilters error", zap.Error(err),
+				zap.String("organization_id", scope.OrganizationID),
+				zap.String("department_id", scope.DepartmentID), zap.String("team_id", scope.TeamID))
+			s.Failure(w, r, http.StatusInternalServerError, err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, options, nil)
 	}
 }

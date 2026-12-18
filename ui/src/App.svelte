@@ -589,6 +589,9 @@
     router.on(`${appRoutes.organization}/:organizationId/skills`, params => {
       showPage(() => import('./pages/organization/OrganizationSkills.svelte'), params, 'organization-skills');
     });
+    router.on(`${appRoutes.organization}/:organizationId/skills/:skillId`, params => {
+      showPage(() => import('./pages/organization/OrganizationSkill.svelte'), params, 'organization-skill');
+    });
 
     router.on(`${appRoutes.organization}/:organizationId/roles`, params => {
       showPage(() => import('./pages/organization/OrganizationRoles.svelte'), params, 'organization-roles');

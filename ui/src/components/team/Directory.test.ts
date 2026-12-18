@@ -39,6 +39,22 @@ function setup(props: Record<string, unknown> = {}) {
     removeToast: vi.fn(),
   };
   const xfetch = vi.fn((url: string) => {
+    if (url.includes('/directory/filters')) {
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data: {
+              teams: [
+                { id: 't1', name: 'Platform' },
+                { id: 't2', name: 'Compilers' },
+              ],
+              departments: [{ id: 'd1', name: 'Research' }],
+              roles: [{ id: 'r1', name: 'Architect' }],
+            },
+          }),
+        ),
+      );
+    }
     if (url.includes('/directory/skills')) {
       return Promise.resolve(
         new Response(
@@ -84,7 +100,7 @@ describe('Directory', () => {
 
     await userEvent.type(page.getByTestId('directory-search'), 'ada');
 
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?search=ada'));
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?search=ada&limit=30'));
   });
 
   it('looks up who knows a skill and clears it again', async () => {
@@ -93,7 +109,7 @@ describe('Directory', () => {
 
     await page.getByTestId('directory-skill').first().click();
 
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?skill=Go'));
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?skill=Go&limit=30'));
     await vi.waitFor(() => expect(page.getByTestId('directory-card').elements()).toHaveLength(1));
 
     await page.getByTestId('directory-skill-clear').click();
@@ -106,8 +122,37 @@ describe('Directory', () => {
 
     await page.getByTestId('directory-team-filter').selectOptions('t2');
 
-    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?team=t2'));
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?team=t2&limit=30'));
     await vi.waitFor(() => expect(page.getByTestId('directory-card').elements()).toHaveLength(1));
+  });
+
+  it('filters by department and role', async () => {
+    const { xfetch } = setup();
+
+    await page.getByTestId('directory-department-filter').selectOptions('d1');
+    await page.getByTestId('directory-role-filter').selectOptions('r1');
+
+    await vi.waitFor(() =>
+      expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/directory?department=d1&role=r1&limit=30'),
+    );
+    // levels and mentoring belong to organization profiles
+    expect(page.getByTestId('directory-level-filter').elements()).toHaveLength(0);
+  });
+
+  it('adds the next page to those already listed', async () => {
+    const { xfetch } = setup();
+    xfetch.mockImplementation(url => {
+      const next = url.includes('offset=1');
+      return Promise.resolve(new Response(JSON.stringify({ data: [people[next ? 1 : 0]], meta: { count: 2 } })));
+    });
+    await userEvent.type(page.getByTestId('directory-search'), 'a');
+    await expect.element(page.getByText('Showing 1 of 2')).toBeVisible();
+
+    await page.getByTestId('directory-more').click();
+
+    await expect.element(page.getByText('Showing 2 of 2')).toBeVisible();
+    expect(page.getByTestId('directory-card').elements()).toHaveLength(2);
+    expect(page.getByTestId('directory-more').elements()).toHaveLength(0);
   });
 
   it('hides the team filter for a single team', async () => {

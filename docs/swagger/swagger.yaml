@@ -5318,6 +5318,21 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.DirectoryFilterOptions:
+    properties:
+      departments:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      roles:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+      teams:
+        items:
+          $ref: '#/definitions/thunderdome.DirectoryTeam'
+        type: array
+    type: object
   thunderdome.DirectoryProfile:
     properties:
       askMeAbout:
@@ -5341,6 +5356,10 @@ definitions:
     properties:
       count:
         type: integer
+      id:
+        description: ID is the skill in the organization's catalog, empty outside
+          an organization
+        type: string
       name:
         type: string
     type: object
@@ -10487,6 +10506,23 @@ definitions:
         type: string
       id:
         type: string
+      name:
+        type: string
+      pictureUrl:
+        type: string
+    type: object
+  thunderdome.SkillPerson:
+    properties:
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      level:
+        type: string
+      mentor:
+        type: boolean
       name:
         type: string
       pictureUrl:
@@ -18893,6 +18929,31 @@ paths:
         in: query
         name: team
         type: string
+      - description: matches people in this department ID or its teams
+        in: query
+        name: department
+        type: string
+      - description: matches people with this organization role ID
+        in: query
+        name: role
+        type: string
+      - description: 'beginner, intermediate, advanced or expert: that level or higher,
+          in skill when given'
+        in: query
+        name: level
+        type: string
+      - description: matches people happy to mentor, in skill when given
+        in: query
+        name: mentor
+        type: boolean
+      - description: most people to return, 1000 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -18920,6 +18981,41 @@ paths:
       summary: Get Directory
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/filters:
+    get:
+      description: Lists the teams, departments and organization roles a directory
+        can be filtered by
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DirectoryFilterOptions'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Filters
+      tags:
+      - organization
   /organizations/{orgId}/departments/{departmentId}/directory/skills:
     get:
       description: Lists the skills members of an organization chose to share, with
@@ -18930,6 +19026,18 @@ paths:
         name: orgId
         required: true
         type: string
+      - description: matches the skill name
+        in: query
+        name: search
+        type: string
+      - description: most skills to return, 200 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -37723,6 +37831,31 @@ paths:
         in: query
         name: team
         type: string
+      - description: matches people in this department ID or its teams
+        in: query
+        name: department
+        type: string
+      - description: matches people with this organization role ID
+        in: query
+        name: role
+        type: string
+      - description: 'beginner, intermediate, advanced or expert: that level or higher,
+          in skill when given'
+        in: query
+        name: level
+        type: string
+      - description: matches people happy to mentor, in skill when given
+        in: query
+        name: mentor
+        type: boolean
+      - description: most people to return, 1000 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -37750,6 +37883,41 @@ paths:
       summary: Get Directory
       tags:
       - organization
+  /organizations/{orgId}/directory/filters:
+    get:
+      description: Lists the teams, departments and organization roles a directory
+        can be filtered by
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DirectoryFilterOptions'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Filters
+      tags:
+      - organization
   /organizations/{orgId}/directory/skills:
     get:
       description: Lists the skills members of an organization chose to share, with
@@ -37760,6 +37928,18 @@ paths:
         name: orgId
         required: true
         type: string
+      - description: matches the skill name
+        in: query
+        name: search
+        type: string
+      - description: most skills to return, 200 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -43151,6 +43331,49 @@ paths:
       summary: Reject Skill
       tags:
       - organization
+    get:
+      description: get a skill of the organization's catalog, those waiting for approval
+        aren't found
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.OrganizationSkill'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Skill
+      tags:
+      - organization
     put:
       description: rename a skill or move it to another category
       parameters:
@@ -43290,6 +43513,64 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Merge Skill
+      tags:
+      - organization
+  /organizations/{orgId}/skills/{skillId}/people:
+    get:
+      description: list the members who show they have a skill, or with learning=true
+        those who want to learn it
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the skill ID
+        in: path
+        name: skillId
+        required: true
+        type: string
+      - description: those who want to learn it
+        in: query
+        name: learning
+        type: boolean
+      - description: most people to return, 20 by default and 100 at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SkillPerson'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Organization Skill People
       tags:
       - organization
   /organizations/{orgId}/skills/{skillId}/restore:
@@ -44562,6 +44843,31 @@ paths:
         in: query
         name: team
         type: string
+      - description: matches people in this department ID or its teams
+        in: query
+        name: department
+        type: string
+      - description: matches people with this organization role ID
+        in: query
+        name: role
+        type: string
+      - description: 'beginner, intermediate, advanced or expert: that level or higher,
+          in skill when given'
+        in: query
+        name: level
+        type: string
+      - description: matches people happy to mentor, in skill when given
+        in: query
+        name: mentor
+        type: boolean
+      - description: most people to return, 1000 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -44589,6 +44895,41 @@ paths:
       summary: Get Directory
       tags:
       - organization
+  /organizations/{orgId}/teams/{teamId}/directory/filters:
+    get:
+      description: Lists the teams, departments and organization roles a directory
+        can be filtered by
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DirectoryFilterOptions'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Filters
+      tags:
+      - organization
   /organizations/{orgId}/teams/{teamId}/directory/skills:
     get:
       description: Lists the skills members of an organization chose to share, with
@@ -44599,6 +44940,18 @@ paths:
         name: orgId
         required: true
         type: string
+      - description: matches the skill name
+        in: query
+        name: search
+        type: string
+      - description: most skills to return, 200 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -80598,6 +80951,31 @@ paths:
         in: query
         name: team
         type: string
+      - description: matches people in this department ID or its teams
+        in: query
+        name: department
+        type: string
+      - description: matches people with this organization role ID
+        in: query
+        name: role
+        type: string
+      - description: 'beginner, intermediate, advanced or expert: that level or higher,
+          in skill when given'
+        in: query
+        name: level
+        type: string
+      - description: matches people happy to mentor, in skill when given
+        in: query
+        name: mentor
+        type: boolean
+      - description: most people to return, 1000 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:
@@ -80625,10 +81003,52 @@ paths:
       summary: Get Directory
       tags:
       - organization
+  /teams/{teamId}/directory/filters:
+    get:
+      description: Lists the teams, departments and organization roles a directory
+        can be filtered by
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.DirectoryFilterOptions'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Directory Filters
+      tags:
+      - organization
   /teams/{teamId}/directory/skills:
     get:
       description: Lists the skills members of an organization chose to share, with
         how many share each
+      parameters:
+      - description: matches the skill name
+        in: query
+        name: search
+        type: string
+      - description: most skills to return, 200 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: offset
+        type: integer
       produces:
       - application/json
       responses:

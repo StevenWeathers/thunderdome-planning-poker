@@ -414,3 +414,69 @@ func (s *Service) handleAddStarterSkills() http.HandlerFunc {
 		s.Success(w, r, http.StatusOK, nil, nil)
 	}
 }
+
+// handleGetOrganizationSkill gets one skill of the catalog
+//
+//	@Summary		Get Organization Skill
+//	@Description	get a skill of the organization's catalog, those waiting for approval aren't found
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId	path	string	true	"the organization ID"
+//	@Param			skillId	path	string	true	"the skill ID"
+//	@Success		200		object	standardJsonResponse{data=thunderdome.OrganizationSkill}
+//	@Failure		403		object	standardJsonResponse{}
+//	@Failure		404		object	standardJsonResponse{}
+//	@Failure		500		object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/skills/{skillId} [get]
+func (s *Service) handleGetOrganizationSkill() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "skillId")
+		if !ok {
+			return
+		}
+		skill, err := s.SkillDataSvc.OrganizationSkillGet(r.Context(), ids[0], ids[1])
+		if err != nil {
+			s.skillFailure(w, r, "handleGetOrganizationSkill", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, skill, nil)
+	}
+}
+
+// handleGetOrganizationSkillPeople lists who has a skill, or wants to learn it
+//
+//	@Summary		Get Organization Skill People
+//	@Description	list the members who show they have a skill, or with learning=true those who want to learn it
+//	@Tags			organization
+//	@Produce		json
+//	@Param			orgId		path	string	true	"the organization ID"
+//	@Param			skillId		path	string	true	"the skill ID"
+//	@Param			learning	query	bool	false	"those who want to learn it"
+//	@Param			limit		query	int		false	"most people to return, 20 by default and 100 at most"
+//	@Param			offset		query	int		false	"people to skip"
+//	@Success		200			object	standardJsonResponse{data=[]thunderdome.SkillPerson}
+//	@Failure		403			object	standardJsonResponse{}
+//	@Failure		404			object	standardJsonResponse{}
+//	@Failure		500			object	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/skills/{skillId}/people [get]
+func (s *Service) handleGetOrganizationSkillPeople() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "skillId")
+		if !ok {
+			return
+		}
+		limit, offset := getLimitOffsetFromRequest(r)
+		limit = min(limit, 100)
+		people, total, err := s.SkillDataSvc.OrganizationSkillPeople(
+			r.Context(), ids[0], ids[1], r.URL.Query().Get("learning") == "true", limit, offset)
+		if err != nil {
+			s.skillFailure(w, r, "handleGetOrganizationSkillPeople", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, people, &pagination{Count: total, Limit: limit, Offset: offset})
+	}
+}

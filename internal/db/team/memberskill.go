@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -349,4 +350,61 @@ func copyAccountSkills(ctx context.Context, tx *sql.Tx, organizationID string, u
 	}
 
 	return nil
+}
+
+// OrganizationSkillGet gets a skill that has its own page: one in the catalog that isn't waiting for approval
+func (d *Service) OrganizationSkillGet(ctx context.Context, organizationID string, skillID string) (*thunderdome.OrganizationSkill, error) {
+	s := &thunderdome.OrganizationSkill{}
+	err := d.DB.QueryRowContext(ctx,
+		`SELECT s.id, s.name, s.category, s.status FROM thunderdome.organization_skill s
+		WHERE s.organization_id = $1 AND s.id = $2 AND s.status <> 'pending'
+			AND (NOT s.unlisted OR EXISTS (SELECT 1 FROM thunderdome.organization_member_skill m
+				WHERE m.skill_id = s.id AND `+memberSkillShown+`));`,
+		organizationID, skillID,
+	).Scan(&s.ID, &s.Name, &s.Category, &s.Status)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrOrganizationSkillNotFound
+	} else if err != nil {
+		return nil, fmt.Errorf("organization skill get query error: %w", err)
+	}
+
+	return s, nil
+}
+
+// OrganizationSkillPeople lists a page of those who show they have a skill, or want to learn it, and how many there
+// are
+func (d *Service) OrganizationSkillPeople(ctx context.Context, organizationID string, skillID string, learning bool, limit int, offset int) ([]*thunderdome.SkillPerson, int, error) {
+	people := make([]*thunderdome.SkillPerson, 0)
+	total := 0
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT u.id, u.name, u.avatar, COALESCE(u.picture, ''), COALESCE(u.email, ''), m.level, m.mentor, count(*) OVER ()
+		FROM thunderdome.organization_member_skill m
+		JOIN thunderdome.organization_skill s ON s.id = m.skill_id
+		JOIN thunderdome.users u ON u.id = m.user_id AND u.type <> 'GUEST'
+		WHERE m.organization_id = $1 AND m.skill_id = $2 AND m.learning = $3 AND s.status <> 'pending'
+			AND `+memberSkillShown+`
+		ORDER BY m.level DESC, m.mentor DESC, lower(u.name), u.id
+		LIMIT $4 OFFSET $5;`,
+		organizationID, skillID, learning, limit, offset,
+	)
+	if err != nil {
+		return nil, 0, fmt.Errorf("organization skill people query error: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		p := &thunderdome.SkillPerson{}
+		var email string
+		var level int
+		if err := rows.Scan(&p.ID, &p.Name, &p.Avatar, &p.PictureURL, &email, &level, &p.Mentor, &total); err != nil {
+			return nil, 0, fmt.Errorf("organization skill people scan error: %w", err)
+		}
+		p.GravatarHash = db.CreateGravatarHash(email)
+		p.Level = thunderdome.MemberSkillLevels[level]
+		people = append(people, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("organization skill people rows error: %w", err)
+	}
+
+	return people, total, nil
 }

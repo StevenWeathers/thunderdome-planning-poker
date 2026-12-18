@@ -1892,6 +1892,15 @@ account, and are included in the profile download.
 On upgrade, account skills are copied into each organization the person belongs to, shown or hidden as they were. The
 account skills field remains only for people on a team outside any organization.
 
+#### Finding People by Skill
+
+The directory of an organization, department or team can be filtered by skill, department and organization role, and
+within an organization by level (that level or higher) and "happy to mentor". With a skill chosen, level and mentoring
+apply to that skill. People and skills are loaded a page at a time.
+
+Each skill has a page, reached from the Skill Catalog, a profile or a chosen directory skill, listing who has it and
+who wants to learn it. Only what people show is searched, listed or counted, and only organization members can see it.
+
 #### Contact Details
 
 ![Contact details](img/directory-contacts.png)

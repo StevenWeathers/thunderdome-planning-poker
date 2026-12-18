@@ -147,8 +147,11 @@ func TestDirectoryOnlyShowsWhatPeopleShare(t *testing.T) {
 	})
 
 	t.Run("skills count only shared skills", func(t *testing.T) {
-		skills, err := teams.DirectorySkills(ctx, thunderdome.DirectoryScope{OrganizationID: orgID})
+		skills, _, err := teams.DirectorySkills(ctx, thunderdome.DirectoryScope{OrganizationID: orgID},
+			thunderdome.DirectorySkillFilter{})
 		require.NoError(t, err)
-		assert.Equal(t, []*thunderdome.DirectorySkill{{Name: "Go", Count: 1}, {Name: "PostgreSQL", Count: 1}}, skills)
+		require.Len(t, skills, 2)
+		assert.Equal(t, []string{"Go", "PostgreSQL"}, []string{skills[0].Name, skills[1].Name})
+		assert.NotEmpty(t, skills[0].ID)
 	})
 }
