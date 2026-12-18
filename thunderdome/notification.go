@@ -22,6 +22,7 @@ const (
 	NotificationTypeOrgCredentialExpiring = "ORG_CREDENTIAL_EXPIRING"
 	// NotificationTypeReviewDue and NotificationTypeReviewOverdue remind of reviews to write, the cycle being the
 	// reference
+	NotificationTypeReviewPeers           = "REVIEW_PEERS_NAMED"
 	NotificationTypeReviewDue             = "REVIEW_DUE"
 	NotificationTypeReviewOverdue         = "REVIEW_OVERDUE"
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"

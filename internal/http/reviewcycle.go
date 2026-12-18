@@ -27,6 +27,10 @@ type reviewPairingsRequestBody struct {
 	Pairings []thunderdome.ReviewPairingKey `json:"pairings" validate:"required,min=1,max=200,dive"`
 }
 
+type reviewPeersRequestBody struct {
+	PeerIDs []string `json:"peerIds" validate:"required,min=1,max=20,dive,uuid"`
+}
+
 type reviewReassignRequestBody struct {
 	ReviewerID string `json:"reviewerId" validate:"required,uuid"`
 }
@@ -52,7 +56,8 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 		errors.Is(err, thunderdome.ErrReviewCycleHRInvalid), errors.Is(err, thunderdome.ErrReviewCycleOwnReview),
 		errors.Is(err, thunderdome.ErrReviewSubmitted), errors.Is(err, thunderdome.ErrReviewCycleClosed),
 		errors.Is(err, thunderdome.ErrReviewCycleHasReviews), errors.Is(err, thunderdome.ErrReviewAnswersInvalid),
-		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate):
+		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate),
+		errors.Is(err, thunderdome.ErrReviewPeerUnavailable), errors.Is(err, thunderdome.ErrReviewPeerLimit):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound),
 		errors.Is(err, thunderdome.ErrReviewNotFound):
@@ -601,6 +606,165 @@ func (s *Service) handleReassignReview(kind thunderdome.ScopeFeatureKind) http.H
 	}
 }
 
+// handleGetReviewPeers get review peers
+//
+//	@Summary		Get Review Peers
+//	@Description	gets one's own named peers in a cycle and who one could name, and the peers awaiting one's approval
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ReviewPeers}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-cycles/{cycleId}/peers [get]
+func (s *Service) handleGetReviewPeers() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId")
+		if !ok {
+			return
+		}
+
+		view, err := s.ReviewCycleDataSvc.ReviewPeers(r.Context(), sessionUserID(r), ids[0])
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetReviewPeers", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, view, nil)
+	}
+}
+
+// handleNameReviewPeer name review peer
+//
+//	@Summary		Name Review Peer
+//	@Description	names a peer to review oneself, to be approved by one's reporting lead, and approved at once where there is none
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Param			peerId	path		string	true	"the peer's user ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-cycles/{cycleId}/peers/{peerId} [put]
+func (s *Service) handleNameReviewPeer() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId", "peerId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewPeerName(r.Context(), sessionUserID(r), ids[0], ids[1]); err != nil {
+			s.reviewCycleFailure(w, r, "handleNameReviewPeer", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleWithdrawReviewPeer withdraw review peer
+//
+//	@Summary		Withdraw Review Peer
+//	@Description	takes back a peer one named that is yet to be approved
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Param			peerId	path		string	true	"the peer's user ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-cycles/{cycleId}/peers/{peerId} [delete]
+func (s *Service) handleWithdrawReviewPeer() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId", "peerId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewPeerWithdraw(r.Context(), sessionUserID(r), ids[0], sessionUserID(r), ids[1]); err != nil {
+			s.reviewCycleFailure(w, r, "handleWithdrawReviewPeer", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleApproveReviewPeers approve review peers
+//
+//	@Summary		Approve Review Peers
+//	@Description	approves peers named by someone whose reporting lead one is, all or none
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId		path		string					true	"the cycle ID"
+//	@Param			subjectId	path		string					true	"the user ID of who named the peer"
+//	@Param			peers		body		reviewPeersRequestBody	true	"the peers"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-cycles/{cycleId}/approvals/{subjectId} [post]
+func (s *Service) handleApproveReviewPeers() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId")
+		if !ok {
+			return
+		}
+		body := reviewPeersRequestBody{}
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewPeersApprove(r.Context(), sessionUserID(r), ids[0], ids[1], body.PeerIDs); err != nil {
+			s.reviewCycleFailure(w, r, "handleApproveReviewPeers", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleDeclineReviewPeer decline review peer
+//
+//	@Summary		Decline Review Peer
+//	@Description	turns down a peer named by someone whose reporting lead one is
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			cycleId		path		string	true	"the cycle ID"
+//	@Param			subjectId	path		string	true	"the user ID of who named the peer"
+//	@Param			peerId		path		string	true	"the peer's user ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId} [delete]
+func (s *Service) handleDeclineReviewPeer() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "cycleId", "subjectId", "peerId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewPeerWithdraw(r.Context(), sessionUserID(r), ids[0], ids[1], ids[2]); err != nil {
+			s.reviewCycleFailure(w, r, "handleDeclineReviewPeer", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
 // registerReviewCycleRoutes serves review cycles to the admins of what runs them. They are free, save that starting
 // one from a saved template takes a subscription.
 func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string) {
@@ -611,6 +775,17 @@ func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string
 		s.userOnly(s.registeredUserOnly(s.handleGetMyReview())))
 	router.Handle("PUT "+prefix+"/api/my-reviews/{pairingId}",
 		s.userOnly(s.registeredUserOnly(s.handleSaveMyReview())))
+
+	router.Handle("GET "+prefix+"/api/my-review-cycles/{cycleId}/peers",
+		s.userOnly(s.registeredUserOnly(s.handleGetReviewPeers())))
+	router.Handle("PUT "+prefix+"/api/my-review-cycles/{cycleId}/peers/{peerId}",
+		s.userOnly(s.registeredUserOnly(s.handleNameReviewPeer())))
+	router.Handle("DELETE "+prefix+"/api/my-review-cycles/{cycleId}/peers/{peerId}",
+		s.userOnly(s.registeredUserOnly(s.handleWithdrawReviewPeer())))
+	router.Handle("POST "+prefix+"/api/my-review-cycles/{cycleId}/approvals/{subjectId}",
+		s.userOnly(s.registeredUserOnly(s.handleApproveReviewPeers())))
+	router.Handle("DELETE "+prefix+"/api/my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId}",
+		s.userOnly(s.registeredUserOnly(s.handleDeclineReviewPeer())))
 
 	type wrap = func(http.HandlerFunc) http.HandlerFunc
 	register := func(path string, kind thunderdome.ScopeFeatureKind, admin wrap) {

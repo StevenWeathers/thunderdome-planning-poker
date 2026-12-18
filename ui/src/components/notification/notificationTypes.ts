@@ -142,6 +142,12 @@ export const notificationTypes: Record<string, NotificationType> = {
     namesSubject: true,
     href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
   },
+  // peers someone they lead named, awaiting approval
+  REVIEW_PEERS_NAMED: {
+    message: (LL, name) => LL.notificationReviewPeers({ name }),
+    namesSubject: true,
+    href: ({ referenceId }) => `${appRoutes.reviewPeers}/${referenceId}`,
+  },
   // reviews the person has yet to write
   REVIEW_DUE: {
     message: (LL, name) => LL.notificationReviewDue({ name }),

@@ -1524,6 +1524,23 @@ Organization, department and team admins build the questions for reviews under *
 - On the hosted service saving your own templates needs a subscription. Without one they can still be read and deleted.
 - Turn **Reviews** off in an organization's, department's or team's settings to hide the templates.
 
+#### Peer Reviewers
+
+When a cycle runs peer reviews, each person it covers names who reviews them. Open **My work**, then **Peer
+reviewers** under the cycle.
+
+- You can name up to the number the cycle sets (3 by default) from anyone in the organization, except yourself and the
+  lead who approves your list.
+- Each person shows how many peer reviews they already have. Someone at the cycle's limit (5 by default) can't be
+  chosen.
+- Your reporting lead approves or declines the names. You can remove a name until it is approved. If no one leads you,
+  your names are approved at once.
+- Once approved, the review appears in that person's **My reviews**.
+
+Your reporting lead is whoever writes your reporting line review in the cycle, or otherwise whoever your reporting lines
+say could. Leads see a notification and a count under **My reviews** when names are waiting. Cycle owners can add a peer
+reviewer to a cycle directly, past both limits.
+
 #### Writing Reviews
 
 **My reviews**, under **My work**, lists the reviews you write with their due dates, and the overdue ones first.

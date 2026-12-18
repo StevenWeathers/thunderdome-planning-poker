@@ -82,4 +82,44 @@ test.describe("Review cycles", { tag: ["@organization", "@registered"] }, () => 
       "1 of 2 reviews submitted",
     );
   });
+
+  test("a person names a peer, their lead approves, and the peer gets the review", async ({
+    registeredPage,
+  }) => {
+    const pool = setupDB();
+    const insert = async (sql: string, values: string[]) =>
+      (await pool.query(sql, values)).rows[0]?.id as string;
+    const orgId = await insert(
+      `INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`,
+      [`E2E PEER ORG ${Date.now()}`],
+    );
+    const join = (userId: string, role: string) =>
+      pool.query(
+        `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, $3)`,
+        [orgId, userId, role],
+      );
+    await join(registeredPage.user.id, "ADMIN");
+    const peerId = await insert(
+      `INSERT INTO thunderdome.users (name, type) VALUES ($1, 'REGISTERED') RETURNING id`,
+      ["E2E Peer"],
+    );
+    await join(peerId, "MEMBER");
+    await pool.end();
+
+    const page = registeredPage.page;
+    const cycles = new ReviewCyclesPage(page);
+    await cycles.goto(`/organization/${orgId}`);
+    await cycles.create("E2E Peers", "sbi", { Peer: "2027-04-09" });
+    await expect(page.getByText("No reviews yet.")).toBeVisible();
+
+    // no one leads them, so there is no one to ask
+    await page.goto("/my-work");
+    await page.getByRole("link", { name: "Peer reviewers for E2E Peers" }).click();
+    await cycles.namePeer("E2E Peer");
+    await expect(page.getByTestId("named-peer")).toContainText("Approved");
+
+    await cycles.goto(`/organization/${orgId}`);
+    await page.getByRole("button", { name: "Open E2E Peers" }).click();
+    await expect(cycles.subjects).toContainText("Peer: E2E Peer");
+  });
 });

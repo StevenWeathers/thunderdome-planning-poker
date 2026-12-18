@@ -6503,6 +6503,314 @@ const docTemplate = `{
                 ]
             }
         },
+        "/my-review-cycles/{cycleId}/approvals/{subjectId}": {
+            "post": {
+                "description": "approves peers named by someone whose reporting lead one is, all or none",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Approve Review Peers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the user ID of who named the peer",
+                        "name": "subjectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the peers",
+                        "name": "peers",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.reviewPeersRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-review-cycles/{cycleId}/approvals/{subjectId}/{peerId}": {
+            "delete": {
+                "description": "turns down a peer named by someone whose reporting lead one is",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Decline Review Peer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the user ID of who named the peer",
+                        "name": "subjectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the peer's user ID",
+                        "name": "peerId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-review-cycles/{cycleId}/peers": {
+            "get": {
+                "description": "gets one's own named peers in a cycle and who one could name, and the peers awaiting one's approval",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Get Review Peers",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReviewPeers"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/my-review-cycles/{cycleId}/peers/{peerId}": {
+            "put": {
+                "description": "names a peer to review oneself, to be approved by one's reporting lead, and approved at once where there is none",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Name Review Peer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the peer's user ID",
+                        "name": "peerId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes back a peer one named that is yet to be approved",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-cycles"
+                ],
+                "summary": "Withdraw Review Peer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the cycle ID",
+                        "name": "cycleId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the peer's user ID",
+                        "name": "peerId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/my-reviews/{pairingId}": {
             "get": {
                 "description": "gets the questions and one's own answers of a review one writes. Nobody else can get them.",
@@ -135457,6 +135765,13 @@ const docTemplate = `{
                 "name": {
                     "type": "string"
                 },
+                "peerCap": {
+                    "type": "integer"
+                },
+                "peerCount": {
+                    "description": "PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only\nto a cycle that runs peer reviews.",
+                    "type": "integer"
+                },
                 "periodKind": {
                     "type": "string",
                     "enum": [
@@ -135505,6 +135820,22 @@ const docTemplate = `{
                     "minItems": 1,
                     "items": {
                         "$ref": "#/definitions/thunderdome.ReviewPairingKey"
+                    }
+                }
+            }
+        },
+        "http.reviewPeersRequestBody": {
+            "type": "object",
+            "required": [
+                "peerIds"
+            ],
+            "properties": {
+                "peerIds": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
                     }
                 }
             }
@@ -146358,6 +146689,13 @@ const docTemplate = `{
                 "pairingCount": {
                     "type": "integer"
                 },
+                "peerCap": {
+                    "type": "integer"
+                },
+                "peerCount": {
+                    "description": "PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only\nto a cycle that runs peer reviews.",
+                    "type": "integer"
+                },
                 "periodKind": {
                     "type": "string",
                     "enum": [
@@ -146441,6 +146779,26 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.ReviewPairing"
+                    }
+                },
+                "peerCap": {
+                    "type": "integer"
+                },
+                "peerChoices": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPeer"
+                    }
+                },
+                "peerCount": {
+                    "description": "PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only\nto a cycle that runs peer reviews.",
+                    "type": "integer"
+                },
+                "peerSubjects": {
+                    "description": "PeerSubjects and PeerChoices are who can be given a peer reviewer and who can be one, the cap aside, while a\ncycle that runs peer reviews takes pairings",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPerson"
                     }
                 },
                 "periodKind": {
@@ -146590,6 +146948,7 @@ const docTemplate = `{
                     "enum": [
                         "self",
                         "reporting",
+                        "peer",
                         "upward"
                     ]
                 }
@@ -146614,6 +146973,7 @@ const docTemplate = `{
                     "enum": [
                         "self",
                         "reporting",
+                        "peer",
                         "upward"
                     ]
                 }
@@ -146644,6 +147004,14 @@ const docTemplate = `{
                 "organizationName": {
                     "type": "string"
                 },
+                "peers": {
+                    "description": "Peers tells that one names peers in the cycle, or approves the peers others named",
+                    "type": "boolean"
+                },
+                "peersToApprove": {
+                    "description": "PeersToApprove is how many named peers await one's approval",
+                    "type": "integer"
+                },
                 "reviews": {
                     "description": "Reviews are those they write",
                     "type": "array",
@@ -146653,6 +147021,80 @@ const docTemplate = `{
                 },
                 "startDate": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewPeer": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "description": "Approved is set once the reporting lead has agreed, which makes it a review to write",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "load": {
+                    "description": "Load is how many peer reviews they are named or set to write in the cycle",
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewPeerList": {
+            "type": "object",
+            "properties": {
+                "peers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPeer"
+                    }
+                },
+                "subject": {
+                    "$ref": "#/definitions/thunderdome.ReviewPerson"
+                }
+            }
+        },
+        "thunderdome.ReviewPeers": {
+            "type": "object",
+            "properties": {
+                "canName": {
+                    "description": "CanName tells whether one is reviewed by peers in the cycle",
+                    "type": "boolean"
+                },
+                "cap": {
+                    "type": "integer"
+                },
+                "choices": {
+                    "description": "Choices are those one could name, those at the cap included",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPeer"
+                    }
+                },
+                "closed": {
+                    "type": "boolean"
+                },
+                "count": {
+                    "description": "Count is how many peers each person names, and Cap the most peer reviews anyone writes",
+                    "type": "integer"
+                },
+                "cycleName": {
+                    "type": "string"
+                },
+                "named": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPeer"
+                    }
+                },
+                "toApprove": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPeerList"
+                    }
                 }
             }
         },

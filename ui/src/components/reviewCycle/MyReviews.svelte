@@ -91,6 +91,22 @@
               ? $LL.reviewCyclesMineHR({ names: cycle.hrReviewers.map(r => r.name).join(', ') })
               : $LL.reviewCycleHRNone()}
           </p>
+          {#if cycle.peers}
+            <p class="mb-2">
+              <a
+                class="font-semibold text-blue-600 hover:underline dark:text-sky-400"
+                href="{appRoutes.reviewPeers}/{cycle.id}"
+                aria-label={$LL.reviewPeersOpen({ name: cycle.name })}
+              >
+                {$LL.reviewPeersTitle()}
+              </a>
+              {#if cycle.peersToApprove}
+                <span class="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                  · {$LL.reviewPeersToApprove({ count: cycle.peersToApprove })}
+                </span>
+              {/if}
+            </p>
+          {/if}
           <ul class="space-y-2">
             {#each cycle.reviews.filter(review => !review.overdue) as review (review.id)}
               {@render task(review, cycle.closed, '')}

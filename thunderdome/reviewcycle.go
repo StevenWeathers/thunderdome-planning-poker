@@ -18,6 +18,10 @@ var (
 	ErrReviewCycleOff = errors.New("REVIEW_CYCLES_TURNED_OFF")
 	// ErrReviewCyclePairingInvalid is returned for a pairing the reporting lines don't allow
 	ErrReviewCyclePairingInvalid = errors.New("REVIEW_CYCLE_PAIRING_INVALID")
+	// ErrReviewPeerUnavailable is returned for a peer who can't be chosen, being ineligible or at the cap
+	ErrReviewPeerUnavailable = errors.New("REVIEW_PEER_UNAVAILABLE")
+	// ErrReviewPeerLimit is returned for naming more peers than the cycle allows
+	ErrReviewPeerLimit = errors.New("REVIEW_PEER_LIMIT_REACHED")
 	// ErrReviewCycleHRLate is returned for naming another HR reviewer once reviews have been submitted
 	ErrReviewCycleHRLate = errors.New("REVIEW_CYCLE_HR_REVIEWER_TOO_LATE")
 	// ErrReviewCycleHasReviews is returned for deleting a cycle that has submitted reviews
@@ -30,6 +34,14 @@ var (
 
 // ReviewUpwardMinimum is how many direct reports someone needs to be reviewed by them
 const ReviewUpwardMinimum = 3
+
+// The peers each person names and the most peer reviews anyone writes, unless the cycle says otherwise, and the
+// most that can be asked for
+const (
+	ReviewPeerCountDefault = 3
+	ReviewPeerCapDefault   = 5
+	ReviewPeerMax          = 20
+)
 
 // The periods a cycle reviews
 const (
@@ -52,6 +64,10 @@ type ReviewCycleSettings struct {
 	EndDate    string `json:"endDate"`
 	// DueDates is when each kind of review the cycle runs is due, by kind
 	DueDates map[string]string `json:"dueDates"`
+	// PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only
+	// to a cycle that runs peer reviews.
+	PeerCount int `json:"peerCount"`
+	PeerCap   int `json:"peerCap"`
 }
 
 // ReviewTypes are the kinds of review the cycle runs, in the order they are listed
@@ -87,6 +103,16 @@ func (s *ReviewCycleSettings) Normalize() error {
 		}
 	}
 
+	if s.PeerCount == 0 {
+		s.PeerCount = ReviewPeerCountDefault
+	}
+	if s.PeerCap == 0 {
+		s.PeerCap = ReviewPeerCapDefault
+	}
+	if min(s.PeerCount, s.PeerCap) < 1 || max(s.PeerCount, s.PeerCap) > ReviewPeerMax {
+		return ErrReviewCycleInvalid
+	}
+
 	return nil
 }
 
@@ -100,7 +126,7 @@ type ReviewPerson struct {
 type ReviewPairing struct {
 	// ID is empty for a pairing that could be added
 	ID   string `json:"id,omitempty"`
-	Type string `json:"type" enums:"self,reporting,upward"`
+	Type string `json:"type" enums:"self,reporting,peer,upward"`
 	// Reviewer has no ID or name once their account is deleted
 	Reviewer ReviewPerson `json:"reviewer"`
 	Subject  ReviewPerson `json:"subject"`
@@ -111,7 +137,7 @@ type ReviewPairing struct {
 
 // ReviewPairingKey names a pairing to add
 type ReviewPairingKey struct {
-	Type       string `json:"type" validate:"required,oneof=self reporting upward"`
+	Type       string `json:"type" validate:"required,oneof=self reporting peer upward"`
 	ReviewerID string `json:"reviewerId" validate:"required,uuid"`
 	SubjectID  string `json:"subjectId" validate:"required,uuid"`
 }
@@ -145,6 +171,40 @@ type ReviewParticipation struct {
 	Reviews []*ReviewTask `json:"reviews"`
 	// HRReviewers can read what is written in the cycle
 	HRReviewers []*ReviewPerson `json:"hrReviewers"`
+	// Peers tells that one names peers in the cycle, or approves the peers others named
+	Peers bool `json:"peers"`
+	// PeersToApprove is how many named peers await one's approval
+	PeersToApprove int `json:"peersToApprove"`
+}
+
+// ReviewPeer is someone who may review, or has been named to review, another as a peer
+type ReviewPeer struct {
+	ReviewPerson
+	// Load is how many peer reviews they are named or set to write in the cycle
+	Load int `json:"load"`
+	// Approved is set once the reporting lead has agreed, which makes it a review to write
+	Approved bool `json:"approved"`
+}
+
+// ReviewPeerList is the peers someone named that await approval
+type ReviewPeerList struct {
+	Subject ReviewPerson  `json:"subject"`
+	Peers   []*ReviewPeer `json:"peers"`
+}
+
+// ReviewPeers is the naming and approving of peers in a cycle as one person sees it
+type ReviewPeers struct {
+	CycleName string `json:"cycleName"`
+	Closed    bool   `json:"closed"`
+	// Count is how many peers each person names, and Cap the most peer reviews anyone writes
+	Count int `json:"count"`
+	Cap   int `json:"cap"`
+	// CanName tells whether one is reviewed by peers in the cycle
+	CanName bool          `json:"canName"`
+	Named   []*ReviewPeer `json:"named"`
+	// Choices are those one could name, those at the cap included
+	Choices   []*ReviewPeer     `json:"choices"`
+	ToApprove []*ReviewPeerList `json:"toApprove"`
 }
 
 // ReviewCycleDetail is a cycle with who reviews whom
@@ -153,4 +213,8 @@ type ReviewCycleDetail struct {
 	Pairings []*ReviewPairing `json:"pairings"`
 	// Available are the pairings the reporting lines allow that the cycle doesn't have
 	Available []*ReviewPairing `json:"available"`
+	// PeerSubjects and PeerChoices are who can be given a peer reviewer and who can be one, the cap aside, while a
+	// cycle that runs peer reviews takes pairings
+	PeerSubjects []*ReviewPerson `json:"peerSubjects"`
+	PeerChoices  []*ReviewPeer   `json:"peerChoices"`
 }

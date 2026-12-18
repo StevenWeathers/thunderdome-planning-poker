@@ -195,6 +195,9 @@
   router.on(`${appRoutes.myReviews}/:pairingId`, params => {
     showPage(() => import('./pages/Review.svelte'), params, 'review');
   });
+  router.on(`${appRoutes.reviewPeers}/:cycleId`, params => {
+    showPage(() => import('./pages/ReviewPeers.svelte'), params, 'review-peers');
+  });
   router.on(appRoutes.privateFeedback, () => {
     showPage(() => import('./pages/PrivateFeedback.svelte'), {}, 'private-feedback');
   });

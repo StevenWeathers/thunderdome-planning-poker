@@ -15,6 +15,8 @@ export type ReviewCycle = {
   startDate: string;
   endDate: string;
   dueDates: Partial<Record<ReviewType, string>>;
+  peerCount: number;
+  peerCap: number;
   templateName: string;
   hrReviewers: ReviewPerson[];
   pairingCount: number;
@@ -34,7 +36,30 @@ export type ReviewPairing = {
   overdue?: boolean;
 };
 
-export type ReviewCycleDetail = ReviewCycle & { pairings: ReviewPairing[]; available: ReviewPairing[] };
+export type ReviewCycleDetail = ReviewCycle & {
+  pairings: ReviewPairing[];
+  available: ReviewPairing[];
+  /** who can be given a peer reviewer and who can be one, none unless the cycle runs peer reviews */
+  peerSubjects: ReviewPerson[];
+  peerChoices: ReviewPeer[];
+};
+
+export type ReviewPeer = ReviewPerson & {
+  /** peer reviews they are named or set to write in the cycle */
+  load: number;
+  approved: boolean;
+};
+
+export type ReviewPeers = {
+  cycleName: string;
+  closed: boolean;
+  count: number;
+  cap: number;
+  canName: boolean;
+  named: ReviewPeer[];
+  choices: ReviewPeer[];
+  toApprove: { subject: ReviewPerson; peers: ReviewPeer[] }[];
+};
 
 export type ReviewStatus = 'notStarted' | 'draft' | 'submitted';
 
@@ -51,6 +76,8 @@ export type ReviewParticipation = Pick<ReviewCycle, 'id' | 'name' | 'startDate' 
   organizationName: string;
   closed: boolean;
   reviews: ReviewTask[];
+  peers: boolean;
+  peersToApprove: number;
 };
 
 export type ReviewAnswer = { rating?: number; text?: string; choices?: string[] };

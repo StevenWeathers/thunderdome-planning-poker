@@ -614,6 +614,10 @@ type ReviewCycleDataSvc interface {
 	ReviewCycleReassign(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string, reviewerID string) error
 	Review(ctx context.Context, userID string, pairingID string) (*thunderdome.ReviewForm, error)
 	ReviewSave(ctx context.Context, userID string, pairingID string, answers thunderdome.ReviewAnswers, submit bool, revision int) (int, error)
+	ReviewPeers(ctx context.Context, userID string, cycleID string) (*thunderdome.ReviewPeers, error)
+	ReviewPeerName(ctx context.Context, userID string, cycleID string, peerID string) error
+	ReviewPeersApprove(ctx context.Context, userID string, cycleID string, subjectID string, peerIDs []string) error
+	ReviewPeerWithdraw(ctx context.Context, userID string, cycleID string, subjectID string, peerID string) error
 	ReviewCycleSetHRReviewers(ctx context.Context, organizationID string, cycleID string, userIDs []string) error
 }
 

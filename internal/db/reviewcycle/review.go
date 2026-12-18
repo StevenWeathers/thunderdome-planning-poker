@@ -25,20 +25,30 @@ const today = `(NOW() AT TIME ZONE 'UTC')::date`
 // overdue is past due and unsubmitted with the cycle still open
 const overdue = `(p.submitted_date IS NULL AND c.closed_date IS NULL AND ` + dueOf + `::date < ` + today + `)`
 
+// awaiting counts the named peers in cycle c that the user, named by an SQL expression, is to approve
+func awaiting(user string) string {
+	return `(SELECT COUNT(*) FROM thunderdome.review_peer_nomination n WHERE n.cycle_id = c.id
+		AND ` + db.ReviewPeerApprover("c", user, "n.subject_id") + `
+		AND ` + db.ReviewPeerSubject("c", "n.subject_id") + ` AND ` + db.ReviewPeerEligible("c", "n.peer_id") + `)`
+}
+
 // ReviewParticipations lists the cycles someone writes or is reviewed in, open ones first and then the latest ending,
 // with the reviews they write. Leaving the organization, or turning reviews off where the cycle runs, takes them off
 // the list.
 func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 ) ([]*thunderdome.ReviewParticipation, error) {
 	rows, err := s.DB.QueryContext(ctx, `SELECT c.id, c.name, o.name, c.start_date::text, c.end_date::text,
-			c.closed_date IS NOT NULL
+			c.closed_date IS NOT NULL,
+			`+db.ReviewPeerSubject("c", "$1")+`, `+awaiting("$1")+`
 		FROM thunderdome.review_cycle c
 		JOIN thunderdome.organization o ON o.id = c.organization_id
 		JOIN thunderdome.organization_user ou ON ou.organization_id = c.organization_id AND ou.user_id = $1
 			AND ou.role <> 'VIEWER'
 		LEFT JOIN thunderdome.team t ON t.id = c.team_id
-		WHERE EXISTS (SELECT 1 FROM thunderdome.review_pairing a
+		WHERE (EXISTS (SELECT 1 FROM thunderdome.review_pairing a
 				WHERE a.cycle_id = c.id AND (a.reviewer_id = $1 OR a.subject_id = $1))
+			OR `+db.ReviewPeerSubject("c", "$1")+`
+			OR `+awaiting("$1")+` > 0)
 			AND NOT `+db.ReviewsHidden("c.organization_id", "COALESCE(c.department_id, t.department_id)", "c.team_id")+`
 		ORDER BY c.closed_date IS NOT NULL, c.end_date DESC, c.id`, userID)
 	if err != nil {
@@ -52,9 +62,11 @@ func (s *Service) ReviewParticipations(ctx context.Context, userID string,
 	ids := make([]string, 0)
 	for rows.Next() {
 		p := &thunderdome.ReviewParticipation{Reviews: make([]*thunderdome.ReviewTask, 0)}
-		if err := rows.Scan(&p.ID, &p.Name, &p.OrganizationName, &p.StartDate, &p.EndDate, &p.Closed); err != nil {
+		if err := rows.Scan(&p.ID, &p.Name, &p.OrganizationName, &p.StartDate, &p.EndDate, &p.Closed, &p.Peers,
+			&p.PeersToApprove); err != nil {
 			return nil, fmt.Errorf("list review participations scan error: %w", err)
 		}
+		p.Peers = p.Peers || p.PeersToApprove > 0
 		found = append(found, p)
 		byID[p.ID] = p
 		ids = append(ids, p.ID)

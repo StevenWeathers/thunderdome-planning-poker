@@ -17,12 +17,12 @@ func ReviewWriterCurrent(c string, user string) string {
 	department := `COALESCE(` + c + `.department_id,
 		(SELECT department_id FROM thunderdome.team WHERE id = ` + c + `.team_id))`
 
-	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user ou
-			WHERE ou.organization_id = ` + c + `.organization_id AND ou.user_id = ` + user + ` AND ou.role <> 'VIEWER')
+	return `(EXISTS (SELECT 1 FROM thunderdome.organization_user wm
+			WHERE wm.organization_id = ` + c + `.organization_id AND wm.user_id = ` + user + ` AND wm.role <> 'VIEWER')
 		AND NOT ` + ReviewsHidden(c+".organization_id", department, c+".team_id") + `
-		AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user du
-			JOIN thunderdome.organization_department od ON od.id = du.department_id
-				AND od.organization_id = ` + c + `.organization_id
-			JOIN thunderdome.department_hidden_feature h ON h.department_id = od.id AND h.feature = 'reviews'
-			WHERE du.user_id = ` + user + `))`
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.department_user wd
+			JOIN thunderdome.organization_department wo ON wo.id = wd.department_id
+				AND wo.organization_id = ` + c + `.organization_id
+			JOIN thunderdome.department_hidden_feature wh ON wh.department_id = wo.id AND wh.feature = 'reviews'
+			WHERE wd.user_id = ` + user + `))`
 }

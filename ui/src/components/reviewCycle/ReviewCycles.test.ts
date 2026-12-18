@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser';
 import ReviewCycles from './ReviewCycles.svelte';
 import MyReviews from './MyReviews.svelte';
 import ReviewWriter from './ReviewWriter.svelte';
+import PeerNomination from './PeerNomination.svelte';
 import { AppConfig } from '../../config';
 
 const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
@@ -36,6 +37,8 @@ const detail = {
   ...cycle,
   pairings: [{ id: 'p1', type: 'self', reviewer: person('Ann'), subject: person('Ann') }],
   available: [{ type: 'reporting', reviewer: person('Bo'), subject: person('Ann') }],
+  peerSubjects: [] as ReturnType<typeof person>[],
+  peerChoices: [],
 };
 
 function setup({ scope = 'organization' as 'organization' | 'team', subscribed = true } = {}) {
@@ -215,6 +218,44 @@ describe('ReviewCycles', () => {
     await userEvent.click(page.getByRole('button', { name: 'Submit now' }));
     await vi.waitFor(() => expect(saved()).toEqual([false, true]));
     expect(xfetch.mock.calls.filter(([, o]) => o?.method)[1][1]!.body.answers.q1.rating).toBe(2);
+  });
+
+  it('names peers, keeping those at the cap from being chosen', async () => {
+    const peer = (name: string, load: number, approved = false) => ({ ...person(name), load, approved });
+    const view = {
+      cycleName: 'Q1',
+      closed: false,
+      count: 3,
+      cap: 5,
+      canName: true,
+      named: [peer('Bo', 1)],
+      choices: [peer('Cy', 2), peer('Di', 5)],
+      toApprove: [{ subject: person('Eve'), peers: [peer('Fay', 1), peer('Gus', 2)] }],
+    };
+    const xfetch = vi.fn((_: string, options?: { method?: string; body?: any }) =>
+      respond(options?.method ? null : view),
+    );
+    render(PeerNomination, { props: { xfetch: xfetch as any, notifications: {} as any, cycleId: 'c1' } });
+    const sent = () => xfetch.mock.calls.filter(([, o]) => o?.method);
+
+    await expect.element(page.getByRole('option', { name: 'Di (5 of 5 peer reviews)' })).toBeDisabled();
+    await userEvent.selectOptions(page.getByLabelText('Choose a person'), 'Cy');
+    await userEvent.click(page.getByRole('button', { name: 'Add peer' }));
+    await vi.waitFor(() => expect(sent()).toHaveLength(1));
+    await userEvent.click(page.getByRole('button', { name: 'Remove Bo' }));
+    await vi.waitFor(() => expect(sent()).toHaveLength(2));
+    await userEvent.click(page.getByRole('button', { name: 'Decline Gus for Eve' }));
+    await vi.waitFor(() => expect(sent()).toHaveLength(3));
+    await userEvent.click(page.getByRole('button', { name: 'Approve the peers named by Eve' }));
+    await vi.waitFor(() => expect(sent()).toHaveLength(4));
+
+    const base = '/api/my-review-cycles/c1';
+    expect(sent()).toEqual([
+      [`${base}/peers/Cy`, { method: 'PUT', body: undefined }],
+      [`${base}/peers/Bo`, { method: 'DELETE', body: undefined }],
+      [`${base}/approvals/Eve/Gus`, { method: 'DELETE', body: undefined }],
+      [`${base}/approvals/Eve`, { method: 'POST', body: { peerIds: ['Fay', 'Gus'] } }],
+    ]);
   });
 
   it('shows a submitted review locked', async () => {
