@@ -53,6 +53,7 @@
     companyValues: $LL.companyValues(),
     goals: $LL.goals(),
     oneOnOnes: $LL.oneOnOnes(),
+    competencies: $LL.competencies(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

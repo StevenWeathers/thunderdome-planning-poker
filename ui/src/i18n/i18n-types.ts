@@ -25804,6 +25804,90 @@ type RootTranslation = {
 	 * D​e​l​e​t​e​ ​t​h​i​s​ ​i​t​e​m​?
 	 */
 	oneOnOneItemDeleteConfirm: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​i​e​s
+	 */
+	competencies: string
+	/**
+	 * W​h​a​t​ ​i​s​ ​e​x​p​e​c​t​e​d​ ​o​f​ ​e​a​c​h​ ​r​o​l​e​,​ ​l​e​v​e​l​ ​b​y​ ​l​e​v​e​l​.
+	 */
+	competenciesHelp: string
+	/**
+	 * C​o​m​p​e​t​e​n​c​i​e​s​ ​a​r​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​.​ ​T​h​e​y​ ​n​e​e​d​ ​m​e​m​b​e​r​s​h​i​p​ ​o​f​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​w​i​t​h​ ​t​h​e​m​ ​t​u​r​n​e​d​ ​o​n​.
+	 */
+	competenciesUnavailable: string
+	/**
+	 * N​o​ ​c​o​m​p​e​t​e​n​c​i​e​s​ ​d​e​f​i​n​e​d​ ​y​e​t​.
+	 */
+	competenciesNone: string
+	/**
+	 * A​d​d​ ​c​o​m​p​e​t​e​n​c​y
+	 */
+	competencyAdd: string
+	/**
+	 * E​d​i​t​ ​c​o​m​p​e​t​e​n​c​y
+	 */
+	competencyEdit: string
+	/**
+	 * N​a​m​e
+	 */
+	competencyName: string
+	/**
+	 * D​e​s​c​r​i​p​t​i​o​n
+	 */
+	competencyDescription: string
+	/**
+	 * L​e​v​e​l
+	 */
+	competencyLevel: string
+	/**
+	 * A​d​d​ ​l​e​v​e​l
+	 */
+	competencyLevelAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​l​a​s​t​ ​l​e​v​e​l
+	 */
+	competencyLevelRemove: string
+	/**
+	 * R​o​l​e
+	 */
+	competencyRole: string
+	/**
+	 * m​y​ ​r​o​l​e
+	 */
+	competencyMyRole: string
+	/**
+	 * W​h​a​t​ ​a​ ​r​o​l​e​ ​e​x​p​e​c​t​s
+	 */
+	competencyRoleExpectations: string
+	/**
+	 * N​o​t​ ​e​x​p​e​c​t​e​d
+	 */
+	competencyNotExpected: string
+	/**
+	 * R​o​l​e​ ​e​x​p​e​c​t​a​t​i​o​n​s​ ​s​a​v​e​d
+	 */
+	competencyExpectationsSaved: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​c​o​m​p​e​t​e​n​c​y​ ​a​n​d​ ​w​h​a​t​ ​r​o​l​e​s​ ​e​x​p​e​c​t​ ​o​f​ ​i​t​?
+	 */
+	competencyDeleteConfirm: string
+	/**
+	 * A​ ​c​o​m​p​e​t​e​n​c​y​ ​w​i​t​h​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​ ​e​x​i​s​t​s
+	 */
+	competencyExists: string
+	/**
+	 * A​ ​r​o​l​e​ ​e​x​p​e​c​t​s​ ​a​ ​l​e​v​e​l​ ​y​o​u​ ​a​r​e​ ​r​e​m​o​v​i​n​g
+	 */
+	competencyLevelInUse: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​c​o​m​p​e​t​e​n​c​i​e​s
+	 */
+	competencyLoadError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e
+	 */
+	competencySaveError: string
 }
 
 export type TranslationFunctions = {
@@ -50721,6 +50805,90 @@ export type TranslationFunctions = {
 	 * Delete this item?
 	 */
 	oneOnOneItemDeleteConfirm: () => LocalizedString
+	/**
+	 * Competencies
+	 */
+	competencies: () => LocalizedString
+	/**
+	 * What is expected of each role, level by level.
+	 */
+	competenciesHelp: () => LocalizedString
+	/**
+	 * Competencies are not available. They need membership of an organization with them turned on.
+	 */
+	competenciesUnavailable: () => LocalizedString
+	/**
+	 * No competencies defined yet.
+	 */
+	competenciesNone: () => LocalizedString
+	/**
+	 * Add competency
+	 */
+	competencyAdd: () => LocalizedString
+	/**
+	 * Edit competency
+	 */
+	competencyEdit: () => LocalizedString
+	/**
+	 * Name
+	 */
+	competencyName: () => LocalizedString
+	/**
+	 * Description
+	 */
+	competencyDescription: () => LocalizedString
+	/**
+	 * Level
+	 */
+	competencyLevel: () => LocalizedString
+	/**
+	 * Add level
+	 */
+	competencyLevelAdd: () => LocalizedString
+	/**
+	 * Remove last level
+	 */
+	competencyLevelRemove: () => LocalizedString
+	/**
+	 * Role
+	 */
+	competencyRole: () => LocalizedString
+	/**
+	 * my role
+	 */
+	competencyMyRole: () => LocalizedString
+	/**
+	 * What a role expects
+	 */
+	competencyRoleExpectations: () => LocalizedString
+	/**
+	 * Not expected
+	 */
+	competencyNotExpected: () => LocalizedString
+	/**
+	 * Role expectations saved
+	 */
+	competencyExpectationsSaved: () => LocalizedString
+	/**
+	 * Delete this competency and what roles expect of it?
+	 */
+	competencyDeleteConfirm: () => LocalizedString
+	/**
+	 * A competency with that name already exists
+	 */
+	competencyExists: () => LocalizedString
+	/**
+	 * A role expects a level you are removing
+	 */
+	competencyLevelInUse: () => LocalizedString
+	/**
+	 * Could not load competencies
+	 */
+	competencyLoadError: () => LocalizedString
+	/**
+	 * Could not save
+	 */
+	competencySaveError: () => LocalizedString
 }
 
 export type Formatters = {}

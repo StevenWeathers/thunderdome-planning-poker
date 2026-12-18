@@ -209,6 +209,10 @@
     showPage(() => import('./pages/OneOnOnes.svelte'), params, 'one-on-ones');
   });
 
+  router.on(appRoutes.competencies, () => {
+    showPage(() => import('./pages/Competencies.svelte'), {}, 'competencies');
+  });
+
   router.on(appRoutes.goals, () => {
     showPage(() => import('./pages/Goals.svelte'), {}, 'goals');
   });

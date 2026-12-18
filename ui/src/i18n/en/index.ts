@@ -6535,6 +6535,28 @@ const en: BaseTranslation = {
   oneOnOnePast: 'Past meetings',
   shoutout: 'Shoutout',
   oneOnOneItemDeleteConfirm: 'Delete this item?',
+  competencies: 'Competencies',
+  competenciesHelp: 'What is expected of each role, level by level.',
+  competenciesUnavailable:
+    'Competencies are not available. They need membership of an organization with them turned on.',
+  competenciesNone: 'No competencies defined yet.',
+  competencyAdd: 'Add competency',
+  competencyEdit: 'Edit competency',
+  competencyName: 'Name',
+  competencyDescription: 'Description',
+  competencyLevel: 'Level',
+  competencyLevelAdd: 'Add level',
+  competencyLevelRemove: 'Remove last level',
+  competencyRole: 'Role',
+  competencyMyRole: 'my role',
+  competencyRoleExpectations: 'What a role expects',
+  competencyNotExpected: 'Not expected',
+  competencyExpectationsSaved: 'Role expectations saved',
+  competencyDeleteConfirm: 'Delete this competency and what roles expect of it?',
+  competencyExists: 'A competency with that name already exists',
+  competencyLevelInUse: 'A role expects a level you are removing',
+  competencyLoadError: 'Could not load competencies',
+  competencySaveError: 'Could not save',
 };
 
 export default en;

@@ -26,7 +26,8 @@ export type ScopeFeature =
   | 'reviews'
   | 'companyValues'
   | 'goals'
-  | 'oneOnOnes';
+  | 'oneOnOnes'
+  | 'competencies';
 
 export type ScopeFeatureSettings = {
   /** hidden by this level itself */
@@ -56,6 +57,7 @@ export const scopeFeatures: ScopeFeature[] = [
   'companyValues',
   'goals',
   'oneOnOnes',
+  'competencies',
 ];
 
 type Owner = { organizationId?: string; departmentId?: string; teamId?: string };

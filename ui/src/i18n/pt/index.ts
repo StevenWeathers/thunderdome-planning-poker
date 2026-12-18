@@ -6597,6 +6597,28 @@ const pt: Translation = {
   oneOnOnePast: 'Reuniões anteriores',
   shoutout: 'Elogio',
   oneOnOneItemDeleteConfirm: 'Excluir este item?',
+  competencies: 'Competências',
+  competenciesHelp: 'O que se espera de cada função, nível a nível.',
+  competenciesUnavailable:
+    'As competências não estão disponíveis. É preciso fazer parte de uma organização com elas ativadas.',
+  competenciesNone: 'Nenhuma competência definida ainda.',
+  competencyAdd: 'Adicionar competência',
+  competencyEdit: 'Editar competência',
+  competencyName: 'Nome',
+  competencyDescription: 'Descrição',
+  competencyLevel: 'Nível',
+  competencyLevelAdd: 'Adicionar nível',
+  competencyLevelRemove: 'Remover o último nível',
+  competencyRole: 'Função',
+  competencyMyRole: 'minha função',
+  competencyRoleExpectations: 'O que uma função espera',
+  competencyNotExpected: 'Não esperada',
+  competencyExpectationsSaved: 'Expectativas da função salvas',
+  competencyDeleteConfirm: 'Excluir esta competência e o que as funções esperam dela?',
+  competencyExists: 'Já existe uma competência com esse nome',
+  competencyLevelInUse: 'Uma função espera um nível que você está removendo',
+  competencyLoadError: 'Não foi possível carregar as competências',
+  competencySaveError: 'Não foi possível salvar',
 };
 
 export default pt;

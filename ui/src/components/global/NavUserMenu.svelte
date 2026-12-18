@@ -5,7 +5,7 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { Lock, LogOut, PartyPopper, MessageSquareLock, Target, User, Users, Vote } from '@lucide/svelte';
+  import { Lock, LogOut, PartyPopper, GraduationCap, MessageSquareLock, Target, User, Users, Vote } from '@lucide/svelte';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -49,6 +49,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.oneOnOnes, true);
+    };
+  }
+
+  function goToCompetencies(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.competencies, true);
     };
   }
 
@@ -156,6 +163,13 @@
         icon={Users}
         label={$LL.oneOnOnes()}
         active={currentPage === 'one-on-ones'}
+      />
+      <SubMenuItem
+        onClickHandler={goToCompetencies(toggleSubmenu)}
+        testId="competencies-link"
+        icon={GraduationCap}
+        label={$LL.competencies()}
+        active={currentPage === 'competencies'}
       />
       <SubMenuItem
         onClickHandler={goToGoals(toggleSubmenu)}

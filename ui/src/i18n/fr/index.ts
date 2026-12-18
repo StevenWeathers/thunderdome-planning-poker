@@ -6665,6 +6665,28 @@ const fr: Translation = {
   oneOnOnePast: 'Rencontres passées',
   shoutout: 'Bravo',
   oneOnOneItemDeleteConfirm: 'Supprimer cet élément ?',
+  competencies: 'Compétences',
+  competenciesHelp: 'Ce qui est attendu de chaque rôle, niveau par niveau.',
+  competenciesUnavailable:
+    'Les compétences ne sont pas disponibles. Elles nécessitent d’appartenir à une organisation où elles sont activées.',
+  competenciesNone: 'Aucune compétence définie pour le moment.',
+  competencyAdd: 'Ajouter une compétence',
+  competencyEdit: 'Modifier la compétence',
+  competencyName: 'Nom',
+  competencyDescription: 'Description',
+  competencyLevel: 'Niveau',
+  competencyLevelAdd: 'Ajouter un niveau',
+  competencyLevelRemove: 'Retirer le dernier niveau',
+  competencyRole: 'Rôle',
+  competencyMyRole: 'mon rôle',
+  competencyRoleExpectations: 'Les attentes d’un rôle',
+  competencyNotExpected: 'Non attendu',
+  competencyExpectationsSaved: 'Attentes du rôle enregistrées',
+  competencyDeleteConfirm: 'Supprimer cette compétence et les attentes des rôles à son sujet ?',
+  competencyExists: 'Une compétence porte déjà ce nom',
+  competencyLevelInUse: 'Un rôle attend un niveau que vous retirez',
+  competencyLoadError: 'Impossible de charger les compétences',
+  competencySaveError: 'Impossible d’enregistrer',
 };
 
 export default fr;

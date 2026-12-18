@@ -1661,6 +1661,22 @@ weeks or monthly, or happens once.
 
 ![1:1 list](img/one-on-one-list.png)
 
+#### Competencies
+
+**Competencies** in the user menu shows what an organization expects of each of its roles.
+
+- **Library:** organization admins define competencies, each with up to 10 described levels. A level a role expects
+  can't be removed until the role stops expecting it.
+- **Roles:** organization admins set the level each role expects. Department admins set it for their department's own
+  roles.
+- **Reading:** every member of the organization sees the library and can look at any role, their own first.
+- Competencies are free. Each organization, department or team can turn **Competencies** off. Role expectations are
+  hidden while the organization has roles and reporting lines switched off.
+
+![Competencies](img/competencies.png)
+
+![Competencies for an admin](img/competencies-admin.png)
+
 #### Personal Goals
 
 Members of an organization keep their own goals under **My goals** in the user menu. A goal has a period, a confidence

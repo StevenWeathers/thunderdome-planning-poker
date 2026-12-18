@@ -296,6 +296,7 @@ type Service struct {
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
 	GoalDataSvc                GoalDataSvc
+	CompetencyDataSvc          CompetencyDataSvc
 	OneOnOneDataSvc            OneOnOneDataSvc
 	InitiativeDataSvc          InitiativeDataSvc
 	FeedbackDataSvc            FeedbackDataSvc
@@ -1826,6 +1827,15 @@ type AvailabilityDataSvc interface {
 }
 
 // OneOnOneDataSvc keeps the 1:1s between two people, which only those two reach
+type CompetencyDataSvc interface {
+	Organizations(ctx context.Context, userID string) ([]*thunderdome.CompetencyOrganization, error)
+	Library(ctx context.Context, userID string, orgID string) (*thunderdome.CompetencyLibrary, error)
+	Save(ctx context.Context, actorID string, orgID string, competencyID string, input thunderdome.CompetencyInput) error
+	Delete(ctx context.Context, actorID string, orgID string, competencyID string) error
+	SetExpected(ctx context.Context, actorID string, orgID string, departmentID string, roleID string,
+		expected []thunderdome.CompetencyExpectation) error
+}
+
 type OneOnOneDataSvc interface {
 	Organizations(ctx context.Context, userID string) ([]*thunderdome.OneOnOneOrganization, error)
 	People(ctx context.Context, userID string, orgID string) ([]*thunderdome.OneOnOnePerson, error)
