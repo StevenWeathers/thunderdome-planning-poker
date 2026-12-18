@@ -20,9 +20,10 @@ const (
 	NotificationTypeOrgCredentialRemoved  = "ORG_CREDENTIAL_REMOVED"
 	NotificationTypeOrgCredentialChanged  = "ORG_CREDENTIAL_CHANGED"
 	NotificationTypeOrgCredentialExpiring = "ORG_CREDENTIAL_EXPIRING"
+	// NotificationTypeReviewPeers tells a reporting lead that named peers await approval
+	NotificationTypeReviewPeers = "REVIEW_PEERS_NAMED"
 	// NotificationTypeReviewDue and NotificationTypeReviewOverdue remind of reviews to write, the cycle being the
 	// reference
-	NotificationTypeReviewPeers           = "REVIEW_PEERS_NAMED"
 	NotificationTypeReviewDue             = "REVIEW_DUE"
 	NotificationTypeReviewOverdue         = "REVIEW_OVERDUE"
 	NotificationTypeSupportTicketNew      = "SUPPORT_TICKET_NEW"

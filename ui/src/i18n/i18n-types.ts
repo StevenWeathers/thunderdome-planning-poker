@@ -24950,6 +24950,12 @@ type RootTranslation = {
 	 */
 	reviewCyclePeerAdd: string
 	/**
+	 * A​p​p​r​o​v​e​ ​{​r​e​v​i​e​w​e​r​}​ ​t​o​ ​r​e​v​i​e​w​ ​{​s​u​b​j​e​c​t​}
+	 * @param {string} reviewer
+	 * @param {string} subject
+	 */
+	reviewCyclePeerApprove: RequiredParams<'reviewer' | 'subject'>
+	/**
 	 * P​e​e​r​s​ ​t​o​ ​a​p​p​r​o​v​e​ ​i​n​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
@@ -49306,6 +49312,10 @@ export type TranslationFunctions = {
 	 * Add a peer reviewer
 	 */
 	reviewCyclePeerAdd: () => LocalizedString
+	/**
+	 * Approve {reviewer} to review {subject}
+	 */
+	reviewCyclePeerApprove: (arg: { reviewer: string, subject: string }) => LocalizedString
 	/**
 	 * Peers to approve in {name}
 	 */

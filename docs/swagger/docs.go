@@ -146794,6 +146794,13 @@ const docTemplate = `{
                     "description": "PeerCount is how many peers each person names, and PeerCap the most peer reviews anyone writes. They matter only\nto a cycle that runs peer reviews.",
                     "type": "integer"
                 },
+                "peerPending": {
+                    "description": "PeerPending are the named peers awaiting approval, which the owner can add in the lead's place",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewPairing"
+                    }
+                },
                 "peerSubjects": {
                     "description": "PeerSubjects and PeerChoices are who can be given a peer reviewer and who can be one, the cap aside, while a\ncycle that runs peer reviews takes pairings",
                     "type": "array",

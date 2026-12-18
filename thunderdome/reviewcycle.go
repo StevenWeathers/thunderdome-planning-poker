@@ -217,4 +217,6 @@ type ReviewCycleDetail struct {
 	// cycle that runs peer reviews takes pairings
 	PeerSubjects []*ReviewPerson `json:"peerSubjects"`
 	PeerChoices  []*ReviewPeer   `json:"peerChoices"`
+	// PeerPending are the named peers awaiting approval, which the owner can add in the lead's place
+	PeerPending []*ReviewPairing `json:"peerPending"`
 }

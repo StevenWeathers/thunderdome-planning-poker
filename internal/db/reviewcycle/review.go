@@ -29,7 +29,7 @@ const overdue = `(p.submitted_date IS NULL AND c.closed_date IS NULL AND ` + due
 func awaiting(user string) string {
 	return `(SELECT COUNT(*) FROM thunderdome.review_peer_nomination n WHERE n.cycle_id = c.id
 		AND ` + db.ReviewPeerApprover("c", user, "n.subject_id") + `
-		AND ` + db.ReviewPeerSubject("c", "n.subject_id") + ` AND ` + db.ReviewPeerEligible("c", "n.peer_id") + `)`
+		AND ` + db.ReviewPeerPending("c", "n.subject_id", "n.peer_id") + `)`
 }
 
 // ReviewParticipations lists the cycles someone writes or is reviewed in, open ones first and then the latest ending,
@@ -285,6 +285,10 @@ func (s *Service) ReviewCycleReassign(ctx context.Context, kind thunderdome.Scop
 	}
 	if err := affected(result, thunderdome.ErrReviewCyclePairingInvalid); err != nil {
 		return err
+	}
+	// the new lead takes over approving the peers still waiting
+	if _, err := tellPeerLead(ctx, tx, cycleID, subjectID); err != nil {
+		return fmt.Errorf("reassign review notification error: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("reassign review commit error: %w", err)

@@ -30,3 +30,10 @@ func ReviewPeerApprover(c string, lead string, subject string) string {
 			WHERE l.organization_id = ` + c + `.organization_id AND l.ended_at IS NULL AND l.role_kind = 'reporting'
 				AND l.user_id = ` + subject + ` AND l.lead_id = ` + lead + `))))`
 }
+
+// ReviewPeerPending is true while the peer the subject named in the review cycle c can still be approved: the one is
+// still reviewed by peers, and the other may still review them and hasn't since become who approves
+func ReviewPeerPending(c string, subject string, peer string) string {
+	return `(` + ReviewPeerSubject(c, subject) + ` AND ` + ReviewPeerEligible(c, peer) + `
+		AND NOT ` + ReviewPeerApprover(c, peer, subject) + `)`
+}

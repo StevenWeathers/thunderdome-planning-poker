@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/user"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -168,4 +169,75 @@ func TestReviewPeersFollowTheCycle(t *testing.T) {
 	assert.ErrorIs(t, f.s.ReviewPeerName(ctx, f.ids["dan"], other, f.ids["eve"]), thunderdome.ErrReviewCycleNotFound)
 	assert.ErrorIs(t, f.s.ReviewPeersApprove(ctx, f.ids["ann"], other, f.ids["dan"], []string{f.ids["fay"]}),
 		thunderdome.ErrReviewCycleNotFound)
+}
+
+func TestReviewPeersWhenPeopleMoveOn(t *testing.T) {
+	f := newCycleFixture(t)
+	ctx := context.Background()
+	id := f.peerCycle(orgScope, f.org, 1, 5, "reporting")
+	name := func(user, peer string) error { return f.s.ReviewPeerName(ctx, f.ids[user], id, f.ids[peer]) }
+	load := func(person string) int {
+		for _, choice := range f.peers("boss", id).Choices {
+			if choice.Name == person {
+				return choice.Load
+			}
+		}
+		t.Fatal("not a choice " + person)
+
+		return 0
+	}
+	shown := func(user string) int {
+		list, err := (&notification.Service{DB: f.s.DB, Logger: f.s.Logger}).GetUserNotifications(ctx, f.ids[user], true, true)
+		require.NoError(t, err)
+
+		return len(list)
+	}
+
+	// a peer who becomes the lead can't approve themselves, and the new lead is told of the rest
+	require.NoError(t, name("dan", "boss"))
+	f.exec(`INSERT INTO thunderdome.organization_reporting_link
+		(organization_id, user_id, lead_id, role_id, role_name, role_kind)
+		SELECT organization_id, $1, lead_id, role_id, role_name, role_kind
+		FROM thunderdome.organization_reporting_link WHERE user_id = $2 LIMIT 1`, f.ids["dan"], f.ids["bob"])
+	require.NoError(t, f.s.ReviewCycleReassign(ctx, orgScope, f.org, id, f.ids["viewer"],
+		f.pairing(id, "reporting", "ann", "dan"), f.ids["boss"]))
+	_, err := f.s.ReviewPeers(ctx, f.ids["dan"], id)
+	require.NoError(t, err)
+	assert.Empty(t, f.peers("boss", id).ToApprove)
+	assert.ErrorIs(t, f.s.ReviewPeersApprove(ctx, f.ids["boss"], id, f.ids["dan"], []string{f.ids["boss"]}),
+		thunderdome.ErrReviewPeerUnavailable)
+	assert.Empty(t, f.peers("dan", id).Named, "so their place is free")
+
+	require.NoError(t, name("eve", "fay"))
+	require.NoError(t, f.s.ReviewCycleReassign(ctx, orgScope, f.org, id, f.ids["viewer"],
+		f.pairing(id, "reporting", "boss", "dan"), f.ids["ann"]))
+
+	// the owner sees what is waiting, save their own
+	pending := func(reader string) []string {
+		detail, err := f.s.ReviewCycle(ctx, orgScope, f.org, id, f.ids[reader])
+		require.NoError(t, err)
+
+		return pairNames(detail.PeerPending, "peer")
+	}
+	assert.Equal(t, []string{"boss>dan", "fay>eve"}, pending("viewer"), "boss no longer leads dan, so is waiting again")
+	assert.Equal(t, []string{"boss>dan"}, pending("eve"))
+
+	// someone who has left holds nobody's place
+	require.NoError(t, name("bob", "cat"))
+	assert.Equal(t, 1, load("cat"))
+	assert.Equal(t, 1, shown("boss"))
+	f.exec(`DELETE FROM thunderdome.organization_user WHERE user_id = $1`, f.ids["bob"])
+	assert.Equal(t, 0, load("cat"))
+	assert.Equal(t, 0, shown("boss"))
+
+	// nor does a deleted reviewer
+	require.NoError(t, f.s.ReviewPeersApprove(ctx, f.ids["ann"], id, f.ids["eve"], []string{f.ids["fay"]}))
+	require.NoError(t, f.save(f.ids["fay"], f.pairing(id, "peer", "fay", "eve"), true))
+	users := &user.Service{DB: f.s.DB, Logger: f.s.Logger}
+	require.NoError(t, users.DeleteUser(ctx, f.ids["fay"]))
+	require.NoError(t, name("eve", "cat"))
+
+	require.NoError(t, f.s.ReviewCycleSetClosed(ctx, orgScope, f.org, id, true))
+	assert.ErrorIs(t, f.s.ReviewPeerName(ctx, f.ids["outsider"], id, f.ids["cat"]), thunderdome.ErrReviewCycleNotFound,
+		"an outsider isn't told the cycle is closed")
 }

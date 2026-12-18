@@ -42,6 +42,8 @@ export type ReviewCycleDetail = ReviewCycle & {
   /** who can be given a peer reviewer and who can be one, none unless the cycle runs peer reviews */
   peerSubjects: ReviewPerson[];
   peerChoices: ReviewPeer[];
+  /** named peers awaiting approval */
+  peerPending: ReviewPairing[];
 };
 
 export type ReviewPeer = ReviewPerson & {

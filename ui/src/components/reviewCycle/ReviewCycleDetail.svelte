@@ -238,6 +238,23 @@
           {$LL.reviewPeersAdd()}
         </HollowButton>
       </form>
+      {#if cycle.peerPending.length}
+        <h4 class="mt-4 font-semibold text-gray-900 dark:text-white">{$LL.reviewPeersPending()}</h4>
+        <ul class="my-2 space-y-1">
+          {#each cycle.peerPending as pairing (key(pairing))}
+            <li class="flex flex-wrap items-center gap-3 text-gray-700 dark:text-gray-300" data-testid="pending-peer">
+              {$LL.reviewCyclePairing(describe(pairing))}
+              <HollowButton
+                size="small"
+                options={{ 'aria-label': $LL.reviewCyclePeerApprove(describe(pairing)) }}
+                onClick={() => onAdd([pairing])}
+              >
+                {$LL.reviewPeersApprove()}
+              </HollowButton>
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </section>
   {/if}
 

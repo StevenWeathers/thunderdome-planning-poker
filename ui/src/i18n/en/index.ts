@@ -6322,6 +6322,7 @@ const en: BaseTranslation = {
   reviewCyclePeerSubject: 'Person reviewed',
   reviewCyclePeerReviewer: 'Peer reviewer',
   reviewCyclePeerAdd: 'Add a peer reviewer',
+  reviewCyclePeerApprove: 'Approve {reviewer:string} to review {subject:string}',
   notificationReviewPeers: 'Peers to approve in {name:string}',
   reviewsOverdue: 'Overdue reviews',
   reviewOverdueLabel: 'Overdue',

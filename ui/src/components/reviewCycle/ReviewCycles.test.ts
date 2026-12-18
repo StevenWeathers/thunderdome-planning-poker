@@ -39,6 +39,7 @@ const detail = {
   available: [{ type: 'reporting', reviewer: person('Bo'), subject: person('Ann') }],
   peerSubjects: [] as ReturnType<typeof person>[],
   peerChoices: [],
+  peerPending: [],
 };
 
 function setup({ scope = 'organization' as 'organization' | 'team', subscribed = true } = {}) {

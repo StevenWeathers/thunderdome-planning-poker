@@ -6359,6 +6359,7 @@ const ru: Translation = {
   reviewCyclePeerSubject: 'Кого оценивают',
   reviewCyclePeerReviewer: 'Оценивающий коллега',
   reviewCyclePeerAdd: 'Добавить оценивающего коллегу',
+  reviewCyclePeerApprove: 'Одобрить: {reviewer} оценивает {subject}',
   notificationReviewPeers: 'Коллеги на одобрение в «{name}»',
   reviewsOverdue: 'Просроченные оценки',
   reviewOverdueLabel: 'Просрочено',

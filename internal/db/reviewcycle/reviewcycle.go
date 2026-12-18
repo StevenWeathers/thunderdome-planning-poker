@@ -341,8 +341,12 @@ func (s *Service) ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeature
 		return nil, err
 	}
 	detail.PeerSubjects, detail.PeerChoices = []*thunderdome.ReviewPerson{}, []*thunderdome.ReviewPeer{}
+	detail.PeerPending = []*thunderdome.ReviewPairing{}
 	if slices.Contains(row.types, thunderdome.ReviewTypePeer) && !row.closed {
 		if err := s.peerOptions(ctx, cycleID, readerID, detail); err != nil {
+			return nil, err
+		}
+		if detail.PeerPending, err = s.pendingPeers(ctx, cycleID, readerID); err != nil {
 			return nil, err
 		}
 	}

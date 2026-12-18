@@ -6410,6 +6410,7 @@ const it: Translation = {
   reviewCyclePeerSubject: 'Persona valutata',
   reviewCyclePeerReviewer: 'Valutatore tra pari',
   reviewCyclePeerAdd: 'Aggiungi un valutatore tra pari',
+  reviewCyclePeerApprove: 'Approva {reviewer} per valutare {subject}',
   notificationReviewPeers: 'Colleghi da approvare in {name}',
   reviewsOverdue: 'Valutazioni in ritardo',
   reviewOverdueLabel: 'In ritardo',

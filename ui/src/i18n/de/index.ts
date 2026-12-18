@@ -6448,6 +6448,7 @@ const de: Translation = {
   reviewCyclePeerSubject: 'Beurteilte Person',
   reviewCyclePeerReviewer: 'Peer-Beurteilende Person',
   reviewCyclePeerAdd: 'Peer-Beurteilende hinzufügen',
+  reviewCyclePeerApprove: '{reviewer} als Beurteilende für {subject} freigeben',
   notificationReviewPeers: 'Peers zur Freigabe in {name}',
   reviewsOverdue: 'Überfällige Beurteilungen',
   reviewOverdueLabel: 'Überfällig',

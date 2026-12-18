@@ -14,7 +14,8 @@ import (
 func loadOf(user string) string {
 	return `((SELECT COUNT(*) FROM thunderdome.review_pairing lp
 			WHERE lp.cycle_id = c.id AND lp.review_type = 'peer' AND lp.reviewer_id = ` + user + `)
-		+ (SELECT COUNT(*) FROM thunderdome.review_peer_nomination ln WHERE ln.cycle_id = c.id AND ln.peer_id = ` + user + `))`
+		+ (SELECT COUNT(*) FROM thunderdome.review_peer_nomination ln WHERE ln.cycle_id = c.id AND ln.peer_id = ` + user + `
+			AND ` + db.ReviewPeerPending("c", "ln.subject_id", "ln.peer_id") + `))`
 }
 
 // named is true where the subject already has the user, both named by SQL expressions, as a peer in the cycle c
@@ -82,7 +83,7 @@ func (s *Service) ReviewPeers(ctx context.Context, userID string, cycleID string
 		JOIN thunderdome.users su ON su.id = n.subject_id
 		JOIN thunderdome.users u ON u.id = n.peer_id
 		WHERE c.id = $1 AND `+db.ReviewPeerApprover("c", "$2", "n.subject_id")+`
-			AND `+db.ReviewPeerSubject("c", "n.subject_id")+` AND `+db.ReviewPeerEligible("c", "n.peer_id")+`
+			AND `+db.ReviewPeerPending("c", "n.subject_id", "n.peer_id")+`
 		ORDER BY lower(su.name), su.id, lower(u.name), u.id`, cycleID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list peers to approve error: %w", err)
@@ -118,7 +119,9 @@ func (s *Service) ReviewPeers(ctx context.Context, userID string, cycleID string
 			SELECT reviewer_id AS peer_id, TRUE AS approved FROM thunderdome.review_pairing
 				WHERE cycle_id = $1 AND review_type = 'peer' AND subject_id = $2 AND reviewer_id IS NOT NULL
 			UNION ALL
-			SELECT peer_id, FALSE FROM thunderdome.review_peer_nomination WHERE cycle_id = $1 AND subject_id = $2
+			SELECT n.peer_id, FALSE FROM thunderdome.review_peer_nomination n
+				JOIN thunderdome.review_cycle c ON c.id = n.cycle_id
+				WHERE n.cycle_id = $1 AND n.subject_id = $2 AND `+db.ReviewPeerPending("c", "n.subject_id", "n.peer_id")+`
 		) mine
 		JOIN thunderdome.users u ON u.id = mine.peer_id
 		JOIN thunderdome.review_cycle c ON c.id = $1
@@ -136,10 +139,11 @@ func (s *Service) ReviewPeers(ctx context.Context, userID string, cycleID string
 }
 
 // lockPeerCycle holds off other changes to an open peer review cycle, so that the limits are counted rightly
-func lockPeerCycle(ctx context.Context, tx *sql.Tx, cycleID string) error {
+func lockPeerCycle(ctx context.Context, tx *sql.Tx, cycleID string, userID string) error {
 	var closed bool
-	err := tx.QueryRowContext(ctx, `SELECT closed_date IS NOT NULL FROM thunderdome.review_cycle
-		WHERE id = $1 AND due_dates ? 'peer' FOR UPDATE`, cycleID).Scan(&closed)
+	err := tx.QueryRowContext(ctx, `SELECT c.closed_date IS NOT NULL FROM thunderdome.review_cycle c
+		WHERE c.id = $1 AND c.due_dates ? 'peer' AND `+db.ReviewWriterCurrent("c", "$2")+` FOR UPDATE`,
+		cycleID, userID).Scan(&closed)
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrReviewCycleNotFound
 	}
@@ -162,14 +166,15 @@ func (s *Service) ReviewPeerName(ctx context.Context, userID string, cycleID str
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := lockPeerCycle(ctx, tx, cycleID); err != nil {
+	if err := lockPeerCycle(ctx, tx, cycleID, userID); err != nil {
 		return err
 	}
 	var subject, full bool
 	if err := tx.QueryRowContext(ctx, `SELECT `+db.ReviewPeerSubject("c", "$2")+`,
 			(SELECT COUNT(*) FROM thunderdome.review_pairing p
-				WHERE p.cycle_id = c.id AND p.review_type = 'peer' AND p.subject_id = $2)
-			+ (SELECT COUNT(*) FROM thunderdome.review_peer_nomination n WHERE n.cycle_id = c.id AND n.subject_id = $2)
+				WHERE p.cycle_id = c.id AND p.review_type = 'peer' AND p.subject_id = $2 AND p.reviewer_id IS NOT NULL)
+			+ (SELECT COUNT(*) FROM thunderdome.review_peer_nomination n WHERE n.cycle_id = c.id AND n.subject_id = $2
+				AND `+db.ReviewPeerPending("c", "n.subject_id", "n.peer_id")+`)
 			>= c.peer_count
 		FROM thunderdome.review_cycle c WHERE c.id = $1`, cycleID, userID).Scan(&subject, &full); err != nil {
 		return fmt.Errorf("name peer error: %w", err)
@@ -193,12 +198,7 @@ func (s *Service) ReviewPeerName(ctx context.Context, userID string, cycleID str
 	}
 
 	// tells the lead, or where there is none, leaves nothing to wait for
-	told, err := tx.ExecContext(ctx, `INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
-		SELECT ou.user_id, $3::text, c.id, jsonb_build_object('name', c.name)`+members+`
-		WHERE c.id = $1 AND `+db.ReviewPeerApprover("c", "ou.user_id", "$2")+`
-		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
-		cycleID, userID, thunderdome.NotificationTypeReviewPeers)
+	told, err := tellPeerLead(ctx, tx, cycleID, userID)
 	if err != nil {
 		return fmt.Errorf("name peer notification error: %w", err)
 	}
@@ -224,7 +224,7 @@ func approve(ctx context.Context, q querier, cycleID string, subjectID string, p
 		result, err := q.ExecContext(ctx, `WITH taken AS (
 				DELETE FROM thunderdome.review_peer_nomination n USING thunderdome.review_cycle c
 				WHERE c.id = n.cycle_id AND n.cycle_id = $1 AND n.subject_id = $2 AND n.peer_id = $3
-					AND `+db.ReviewPeerSubject("c", "n.subject_id")+` AND `+db.ReviewPeerEligible("c", "n.peer_id")+`
+					AND `+db.ReviewPeerPending("c", "n.subject_id", "n.peer_id")+`
 				RETURNING n.cycle_id, n.subject_id, n.peer_id
 			)
 			INSERT INTO thunderdome.review_pairing (cycle_id, review_type, reviewer_id, subject_id)
@@ -250,10 +250,10 @@ func (s *Service) ReviewPeersApprove(ctx context.Context, userID string, cycleID
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := lockPeerCycle(ctx, tx, cycleID); err != nil {
+	if err := lockPeerCycle(ctx, tx, cycleID, userID); err != nil {
 		return err
 	}
-	if err := approves(ctx, tx, userID, cycleID, subjectID); err != nil {
+	if err := mayApprove(ctx, tx, userID, cycleID, subjectID); err != nil {
 		return err
 	}
 	if err := approve(ctx, tx, cycleID, subjectID, peerIDs); err != nil {
@@ -266,8 +266,8 @@ func (s *Service) ReviewPeersApprove(ctx context.Context, userID string, cycleID
 	return nil
 }
 
-// approves fails as not found unless the user approves the subject's peers
-func approves(ctx context.Context, q querier, userID string, cycleID string, subjectID string) error {
+// mayApprove fails as not found unless the user approves the subject's peers
+func mayApprove(ctx context.Context, q querier, userID string, cycleID string, subjectID string) error {
 	var may bool
 	if err := q.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.review_cycle c
 		WHERE c.id = $1 AND `+db.ReviewPeerApprover("c", "$2", "$3")+`)`, cycleID, userID, subjectID).Scan(&may); err != nil {
@@ -290,11 +290,11 @@ func (s *Service) ReviewPeerWithdraw(ctx context.Context, userID string, cycleID
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := lockPeerCycle(ctx, tx, cycleID); err != nil {
+	if err := lockPeerCycle(ctx, tx, cycleID, userID); err != nil {
 		return err
 	}
 	if userID != subjectID {
-		if err := approves(ctx, tx, userID, cycleID, subjectID); err != nil {
+		if err := mayApprove(ctx, tx, userID, cycleID, subjectID); err != nil {
 			return err
 		}
 	}
@@ -355,4 +355,28 @@ func (s *Service) peerOptions(ctx context.Context, cycleID string, readerID stri
 	}
 
 	return nil
+}
+
+// pendingPeers lists the named peers still awaiting approval, those of the reader aside, for the cycle owner
+func (s *Service) pendingPeers(ctx context.Context, cycleID string, readerID string) ([]*thunderdome.ReviewPairing, error) {
+	return pairings(ctx, s.DB, `SELECT '', 'peer', rv.id::text, rv.name, su.id, su.name, '', FALSE
+		FROM thunderdome.review_peer_nomination p
+		JOIN thunderdome.review_cycle c ON c.id = p.cycle_id
+		JOIN thunderdome.users rv ON rv.id = p.peer_id
+		JOIN thunderdome.users su ON su.id = p.subject_id
+		WHERE p.cycle_id = $1 AND p.subject_id <> $2
+			AND `+db.ReviewPeerPending("c", "p.subject_id", "p.peer_id")+`
+		ORDER BY lower(su.name), su.id, lower(rv.name), rv.id`, cycleID, readerID)
+}
+
+// tellPeerLead tells whoever now approves the subject's named peers that some are waiting
+func tellPeerLead(ctx context.Context, q querier, cycleID string, subjectID string) (sql.Result, error) {
+	return q.ExecContext(ctx, `INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
+		SELECT ou.user_id, $3::text, c.id, jsonb_build_object('name', c.name)`+members+`
+		WHERE c.id = $1 AND `+db.ReviewPeerApprover("c", "ou.user_id", "$2")+`
+			AND EXISTS (SELECT 1 FROM thunderdome.review_peer_nomination n WHERE n.cycle_id = c.id AND n.subject_id = $2
+				AND `+db.ReviewPeerPending("c", "n.subject_id", "n.peer_id")+`)
+		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
+			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
+		cycleID, subjectID, thunderdome.NotificationTypeReviewPeers)
 }

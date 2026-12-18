@@ -1538,8 +1538,9 @@ reviewers** under the cycle.
 - Once approved, the review appears in that person's **My reviews**.
 
 Your reporting lead is whoever writes your reporting line review in the cycle, or otherwise whoever your reporting lines
-say could. Leads see a notification and a count under **My reviews** when names are waiting. Cycle owners can add a peer
-reviewer to a cycle directly, past both limits.
+say could. Leads see a notification and a count under **My reviews** when names are waiting. A name stops waiting, and
+frees its place, if either person leaves or the peer becomes your lead. Cycle owners see the names still waiting and can
+approve them, or add a peer reviewer to a cycle directly, past both limits.
 
 #### Writing Reviews
 

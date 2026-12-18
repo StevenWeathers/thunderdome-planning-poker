@@ -6298,6 +6298,7 @@ const fa: Translation = {
   reviewCyclePeerSubject: 'فرد مورد ارزیابی',
   reviewCyclePeerReviewer: 'ارزیاب همتا',
   reviewCyclePeerAdd: 'افزودن ارزیاب همتا',
+  reviewCyclePeerApprove: 'تأیید {reviewer} برای ارزیابی {subject}',
   notificationReviewPeers: 'همتایان در انتظار تأیید در {name}',
   reviewsOverdue: 'ارزیابی‌های معوق',
   reviewOverdueLabel: 'معوق',

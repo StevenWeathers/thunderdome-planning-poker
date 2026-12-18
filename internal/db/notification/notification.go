@@ -150,7 +150,8 @@ func (s *Service) GetUserNotifications(
 				SELECT 1 FROM thunderdome.review_peer_nomination m
 				JOIN thunderdome.review_cycle c ON c.id = m.cycle_id
 				WHERE c.id = n.reference_id AND c.closed_date IS NULL
-					AND `+db.ReviewPeerApprover("c", "n.user_id", "m.subject_id")+`)
+					AND `+db.ReviewPeerApprover("c", "n.user_id", "m.subject_id")+`
+					AND `+db.ReviewPeerPending("c", "m.subject_id", "m.peer_id")+`)
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i

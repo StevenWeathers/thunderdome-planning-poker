@@ -6445,6 +6445,7 @@ const fr: Translation = {
   reviewCyclePeerSubject: 'Personne évaluée',
   reviewCyclePeerReviewer: 'Évaluateur pair',
   reviewCyclePeerAdd: 'Ajouter un évaluateur pair',
+  reviewCyclePeerApprove: 'Approuver {reviewer} pour évaluer {subject}',
   notificationReviewPeers: 'Pairs à approuver dans {name}',
   reviewsOverdue: 'Évaluations en retard',
   reviewOverdueLabel: 'En retard',
