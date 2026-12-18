@@ -23891,7 +23891,7 @@ type RootTranslation = {
 	 */
 	privateFeedback: string
 	/**
-	 * N​o​t​e​s​ ​b​e​t​w​e​e​n​ ​y​o​u​ ​a​n​d​ ​a​ ​c​o​l​l​e​a​g​u​e​ ​t​h​a​t​ ​o​n​l​y​ ​t​h​e​ ​t​w​o​ ​o​f​ ​y​o​u​ ​c​a​n​ ​s​e​e​.
+	 * N​a​m​e​d​ ​n​o​t​e​s​ ​b​e​t​w​e​e​n​ ​c​o​l​l​e​a​g​u​e​s​.​ ​O​n​l​y​ ​t​h​e​ ​t​w​o​ ​o​f​ ​y​o​u​ ​s​e​e​ ​o​n​e​,​ ​u​n​l​e​s​s​ ​i​t​s​ ​s​e​n​d​e​r​ ​a​l​s​o​ ​s​h​a​r​e​s​ ​i​t​.
 	 */
 	privateFeedbackDescription: string
 	/**
@@ -47239,7 +47239,7 @@ export type TranslationFunctions = {
 	 */
 	privateFeedback: () => LocalizedString
 	/**
-	 * Notes between you and a colleague that only the two of you can see.
+	 * Named notes between colleagues. Only the two of you see one, unless its sender also shares it.
 	 */
 	privateFeedbackDescription: () => LocalizedString
 	/**
