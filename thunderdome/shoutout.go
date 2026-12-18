@@ -11,6 +11,12 @@ const (
 	ShoutoutMessageMaxLength = 500
 	// ShoutoutMaxRecipients is the most people praised by one shoutout
 	ShoutoutMaxRecipients = 20
+	// ShoutoutMaxValues is the most company values one shoutout carries
+	ShoutoutMaxValues = 5
+	// CompanyValueNameMaxLength is the most characters of a company value
+	CompanyValueNameMaxLength = 64
+	// CompanyValueMaximum is the most values an organization lists
+	CompanyValueMaximum = 50
 )
 
 // What a shoutout can be shared with
@@ -40,6 +46,21 @@ var (
 	ErrShoutoutNotAllowed = errors.New("SHOUTOUT_NOT_ALLOWED")
 )
 
+var (
+	// ErrCompanyValueInvalid is an empty or oversized name, or a value a shoutout can't carry
+	ErrCompanyValueInvalid = errors.New("COMPANY_VALUE_INVALID")
+	// ErrCompanyValueExists is a name the organization already lists
+	ErrCompanyValueExists   = errors.New("COMPANY_VALUE_EXISTS")
+	ErrCompanyValueNotFound = errors.New("COMPANY_VALUE_NOT_FOUND")
+	ErrCompanyValueLimit    = errors.New("COMPANY_VALUE_LIMIT")
+)
+
+// CompanyValue is something an organization values, which its shoutouts can carry
+type CompanyValue struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 // ShoutoutAudience is a team, department or organization shoutouts are shared with
 type ShoutoutAudience struct {
 	Type string `json:"type"`
@@ -47,6 +68,8 @@ type ShoutoutAudience struct {
 	Name string `json:"name"`
 	// CanPost is false for a viewer, set in the list of audiences
 	CanPost bool `json:"canPost"`
+	// Values are those a shoutout shared with it can carry, set in the list of audiences
+	Values []*CompanyValue `json:"values,omitempty"`
 }
 
 // ShoutoutUser is someone who gave or got praise
@@ -74,7 +97,9 @@ type Shoutout struct {
 	Author     *ShoutoutUser   `json:"author"`
 	Recipients []*ShoutoutUser `json:"recipients"`
 	// Message is plain text for a shoutout, and sanitized HTML for a kudo
-	Message     string              `json:"message"`
+	Message string `json:"message"`
+	// Values are the company values it carries, none where they are turned off
+	Values      []*CompanyValue     `json:"values"`
 	CreatedDate time.Time           `json:"createdDate"`
 	Reactions   []*ShoutoutReaction `json:"reactions"`
 	// CanReact is false for a viewer, and for kudos

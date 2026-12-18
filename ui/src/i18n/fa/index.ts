@@ -6431,6 +6431,20 @@ const fa: Translation = {
   reviewPeerAnonymous:
     '{name:string} پاسخ‌های شما را همراه دیگران و بدون نام شما می‌بیند. سرپرست او، اگر داشته باشد، نام شما را می‌بیند.',
   reviewPeerNamed: '{name:string} پاسخ‌های شما را با نامتان می‌بیند.',
+  companyValues: 'ارزش‌های سازمان',
+  companyValue: 'ارزش',
+  companyValueAll: 'همه ارزش‌ها',
+  companyValueShow: 'نمایش تقدیرهای {name:string}',
+  companyValuesHelp: 'تقدیرها می‌توانند این‌ها را داشته باشند. ارزش حذف‌شده روی تقدیرهای قبلی می‌ماند.',
+  companyValueNew: 'ارزش جدید',
+  companyValueAdd: 'افزودن ارزش',
+  companyValueName: 'نام ارزش',
+  companyValueRename: 'تغییر نام {name:string}',
+  companyValueRemove: 'حذف {name:string}',
+  companyValueRemoveConfirm: 'حذف {name:string}؟ روی تقدیرهای قبلی می‌ماند.',
+  companyValueLoadError: 'بارگیری ارزش‌ها ناموفق بود',
+  companyValueSaveError: 'ذخیره ارزش‌ها ناموفق بود',
+  companyValueNameError: 'این نام از قبل وجود دارد یا فهرست پر است (۵۰)',
 };
 
 export default fa;

@@ -6539,6 +6539,20 @@ const es: Translation = {
   reviewPeerAnonymous:
     '{name:string} ve tus respuestas combinadas con otras, sin tu nombre. Su responsable, si tiene, ve tu nombre.',
   reviewPeerNamed: '{name:string} ve tus respuestas con tu nombre.',
+  companyValues: 'Valores de la empresa',
+  companyValue: 'Valor',
+  companyValueAll: 'Todos los valores',
+  companyValueShow: 'Mostrar reconocimientos de {name:string}',
+  companyValuesHelp: 'Los reconocimientos pueden llevarlos. Un valor eliminado permanece en los que ya lo tienen.',
+  companyValueNew: 'Nuevo valor',
+  companyValueAdd: 'Añadir valor',
+  companyValueName: 'Nombre del valor',
+  companyValueRename: 'Renombrar {name:string}',
+  companyValueRemove: 'Quitar {name:string}',
+  companyValueRemoveConfirm: '¿Quitar {name:string}? Permanece en los reconocimientos que lo tienen.',
+  companyValueLoadError: 'No se pudieron cargar los valores',
+  companyValueSaveError: 'No se pudieron guardar los valores',
+  companyValueNameError: 'Ese nombre ya existe o la lista está llena (50)',
 };
 
 export default es;

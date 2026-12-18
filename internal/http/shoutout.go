@@ -18,6 +18,8 @@ type shoutoutCreateRequestBody struct {
 	RecipientIDs []string `json:"recipientIds" validate:"required,min=1,max=20,dive,uuid"`
 	// Message is plain text of up to 500 characters
 	Message string `json:"message" validate:"required"`
+	// ValueIDs are up to 5 of the company values offered for who it is shared with
+	ValueIDs []string `json:"valueIds" validate:"max=5,dive,uuid"`
 }
 
 type shoutoutHiddenRequestBody struct {
@@ -32,6 +34,7 @@ func (s *Service) registerShoutoutRoutes(router *http.ServeMux, prefix string) {
 	handle := func(pattern string, path string, h http.HandlerFunc) {
 		router.Handle(pattern+" "+prefix+"/api/shoutouts"+path, s.userOnly(s.registeredUserOnly(h)))
 	}
+	s.registerCompanyValueRoutes(router, prefix)
 	handle("GET", "", s.handleShoutoutFeed())
 	handle("POST", "", s.handleShoutoutCreate())
 	handle("GET", "/audiences", s.handleShoutoutAudiences())
@@ -44,9 +47,12 @@ func (s *Service) registerShoutoutRoutes(router *http.ServeMux, prefix string) {
 
 func (s *Service) shoutoutFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
-	case errors.Is(err, thunderdome.ErrShoutoutInvalid), errors.Is(err, thunderdome.ErrShoutoutRecipientInvalid):
+	case errors.Is(err, thunderdome.ErrShoutoutInvalid), errors.Is(err, thunderdome.ErrShoutoutRecipientInvalid),
+		errors.Is(err, thunderdome.ErrCompanyValueInvalid), errors.Is(err, thunderdome.ErrCompanyValueExists),
+		errors.Is(err, thunderdome.ErrCompanyValueLimit):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
-	case errors.Is(err, thunderdome.ErrShoutoutNotFound), errors.Is(err, thunderdome.ErrShoutoutAudienceNotFound):
+	case errors.Is(err, thunderdome.ErrShoutoutNotFound), errors.Is(err, thunderdome.ErrCompanyValueNotFound),
+		errors.Is(err, thunderdome.ErrShoutoutAudienceNotFound):
 		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
 	case errors.Is(err, thunderdome.ErrShoutoutNotAllowed):
 		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, err.Error()))
@@ -101,6 +107,7 @@ func (s *Service) shoutoutAudience(w http.ResponseWriter, r *http.Request, audie
 //	@Produce		json
 //	@Param			audienceType	query		string	false	"team, department or organization"
 //	@Param			audienceId		query		string	false	"the ID of it"
+//	@Param			valueId			query		string	false	"only shoutouts carrying this company value"
 //	@Param			limit			query		int		false	"Max number of results to return, up to 100"
 //	@Param			offset			query		int		false	"Starting point to return rows from"
 //	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.Shoutout,meta=pagination}
@@ -118,8 +125,16 @@ func (s *Service) handleShoutoutFeed() http.HandlerFunc {
 			return
 		}
 
+		valueID := query.Get("valueId")
+		if valueID != "" {
+			if err := validate.Var(valueID, "uuid"); err != nil {
+				s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+				return
+			}
+		}
+
 		entries, count, err := s.ShoutoutDataSvc.ShoutoutFeed(r.Context(), sessionUserID(r),
-			audienceType, audienceID, limit, offset)
+			audienceType, audienceID, valueID, limit, offset)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutFeed", err)
 			return
@@ -205,7 +220,7 @@ func (s *Service) handleShoutoutCreate() http.HandlerFunc {
 		}
 
 		id, err := s.ShoutoutDataSvc.ShoutoutCreate(r.Context(), sessionUserID(r),
-			body.AudienceType, body.AudienceID, body.RecipientIDs, body.Message)
+			body.AudienceType, body.AudienceID, body.RecipientIDs, body.Message, body.ValueIDs)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutCreate", err)
 			return

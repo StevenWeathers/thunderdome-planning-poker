@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import { X } from '@lucide/svelte';
 
   import LL from '../../i18n/i18n-svelte';
@@ -9,7 +10,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { Shoutout, ShoutoutAudience, ShoutoutAudienceType, ShoutoutUser } from '../../types/shoutout';
+  import type { Shoutout, ShoutoutAudience, ShoutoutAudienceType, ShoutoutUser, CompanyValue } from '../../types/shoutout';
 
   interface Props {
     xfetch: ApiClient;
@@ -24,6 +25,7 @@
   const pageSize = 20;
   const maxMessage = 500;
   const maxRecipients = 20;
+  const maxValues = 5;
 
   let audiences = $state<ShoutoutAudience[]>([]);
   let entries = $state<Shoutout[]>([]);
@@ -31,6 +33,11 @@
   let loaded = $state(false);
   let unavailable = $state(false);
   let filter = $state('');
+  let valueFilter = $state('');
+  /** every value seen on a shoutout, so the one filtered to keeps its name when none are left showing */
+  const seenValues = new SvelteMap<string, CompanyValue>();
+  /** the company values ticked for the shoutout being written */
+  let chosenValues = $state<string[]>([]);
 
   let shareWith = $state('');
   let people = $state<ShoutoutUser[]>([]);
@@ -44,6 +51,23 @@
   const postable = $derived(audiences.filter(listed => listed.canPost));
   const canPost = $derived(audience ? !!fixed?.canPost : postable.length > 0);
   const choosable = $derived(people.filter(person => !recipients.some(chosen => chosen.id === person.id)));
+
+  const offered = $derived(audiences.find(listed => key(listed) === shareWith)?.values ?? []);
+  // every value of what is showing, with any picked from a shoutout that is no longer offered
+  const filterable = $derived.by(() => {
+    const shown = audience ? (fixed ? [fixed] : []) : audiences.filter(listed => !filter || key(listed) === filter);
+    const found = new Map(shown.flatMap(listed => listed.values ?? []).map(value => [value.id, value]));
+    // those on the shoutouts showing, which may be removed ones or of an audience only looked into
+    for (const value of entries.flatMap(entry => entry.values ?? [])) found.set(value.id, value);
+    const picked = seenValues.get(valueFilter);
+    if (picked) found.set(picked.id, picked);
+    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  function showValue(id: string) {
+    valueFilter = id;
+    void loadFeed();
+  }
 
   const typeLabel = (type: ShoutoutAudienceType) =>
     ({ organization: $LL.organization(), department: $LL.department(), team: $LL.team() })[type];
@@ -60,6 +84,7 @@
       const [type, id] = only.split(':');
       url += `&audienceType=${type}&audienceId=${id}`;
     }
+    if (valueFilter) url += `&valueId=${valueFilter}`;
 
     return xfetch(url)
       .then(res => res.json())
@@ -69,6 +94,7 @@
         const shown = new Set(offset ? entries.map(entry => entry.id) : []);
         const added = (result.data as Shoutout[]).filter(entry => !shown.has(entry.id));
         entries = offset ? [...entries, ...added] : added;
+        for (const value of added.flatMap(entry => entry.values ?? [])) seenValues.set(value.id, value);
         count = result.meta.count;
         loaded = true;
         unavailable = false;
@@ -94,6 +120,7 @@
     const request = ++peopleRequest;
     people = [];
     recipients = [];
+    chosenValues = [];
     if (!selected) return;
     const [type, id] = selected.split(':');
 
@@ -120,16 +147,27 @@
 
     xfetch('/api/shoutouts', {
       method: 'POST',
-      body: { audienceType, audienceId, recipientIds: recipients.map(person => person.id), message },
+      body: {
+        audienceType,
+        audienceId,
+        recipientIds: recipients.map(person => person.id),
+        message,
+        ...(chosenValues.length ? { valueIds: chosenValues } : {}),
+      },
     })
       .then(() => {
         message = '';
         recipients = [];
+        chosenValues = [];
         notifications.success($LL.shoutoutGiven());
         void loadFeed();
       })
       .catch(() => {
         notifications.danger($LL.shoutoutSaveError());
+        // a value ticked may have been removed since
+        void loadAudiences().then(() => {
+          chosenValues = chosenValues.filter(chosen => offered.some(value => value.id === chosen));
+        });
       })
       .finally(() => {
         saving = false;
@@ -145,11 +183,16 @@
       });
   }
 
-  onMount(() => {
+  const loadAudiences = () =>
     xfetch('/api/shoutouts/audiences')
       .then(res => res.json())
       .then(result => {
         audiences = result.data;
+      });
+
+  onMount(() => {
+    loadAudiences()
+      .then(() => {
         const first = audience ? postable.find(listed => key(listed) === key(audience)) : postable.at(-1);
         shareWith = first ? key(first) : '';
         loadPeople(shareWith);
@@ -226,6 +269,26 @@
           <textarea id="{id}-shoutoutMessage" class={inputClass} rows="3" maxlength={maxMessage} required bind:value={message}></textarea>
         </div>
 
+        {#if offered.length}
+          <fieldset class="mt-4" data-testid="shoutout-values">
+            <legend class={labelClass}>{$LL.companyValues()}</legend>
+            <div class="mt-1 flex flex-wrap gap-x-4 gap-y-2">
+              {#each offered as value (value.id)}
+                <label class="flex cursor-pointer items-center gap-2 text-gray-700 dark:text-gray-300">
+                  <input
+                    type="checkbox"
+                    class="rounded border-indigo-400"
+                    value={value.id}
+                    bind:group={chosenValues}
+                    disabled={chosenValues.length >= maxValues && !chosenValues.includes(value.id)}
+                  />
+                  {value.name}
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+        {/if}
+
         <div class="mt-4 text-end">
           <SolidButton type="submit" disabled={saving || !recipients.length || !message.trim()} testid="shoutout-give">
             {$LL.shoutoutGive()}
@@ -237,10 +300,27 @@
     {#if !audience && audiences.length > 1}
       <div class="{labelClass} mb-4 sm:w-1/2">
         <label for="{id}-shoutoutShow">{$LL.shoutoutShow()}</label>
-        <select id="{id}-shoutoutShow" class={inputClass} bind:value={filter} onchange={() => loadFeed()}>
+        <select id="{id}-shoutoutShow" class={inputClass} bind:value={filter}
+          onchange={() => {
+            valueFilter = '';
+            void loadFeed();
+          }}
+        >
           <option value="">{$LL.shoutoutAll()}</option>
           {#each audiences as option (key(option))}
             <option value={key(option)}>{typeLabel(option.type)}: {option.name}</option>
+          {/each}
+        </select>
+      </div>
+    {/if}
+
+    {#if filterable.length}
+      <div class="{labelClass} mb-4 sm:w-1/2">
+        <label for="{id}-shoutoutValue">{$LL.companyValue()}</label>
+        <select id="{id}-shoutoutValue" class={inputClass} bind:value={valueFilter} onchange={() => loadFeed()}>
+          <option value="">{$LL.companyValueAll()}</option>
+          {#each filterable as value (value.id)}
+            <option value={value.id}>{value.name}</option>
           {/each}
         </select>
       </div>
@@ -250,6 +330,7 @@
       {#each entries as entry (entry.id)}
         <ShoutoutCard
           shoutout={entry}
+          onValue={showValue}
           onDelete={() => change(entry.id, { method: 'DELETE' })}
           onHide={hidden => change(`${entry.id}/hidden`, { method: 'PUT', body: { hidden } })}
           onReact={(reaction, reactionId) =>

@@ -1,11 +1,15 @@
 export type ShoutoutAudienceType = 'organization' | 'department' | 'team';
 
+export type CompanyValue = { id: string; name: string };
+
 export type ShoutoutAudience = {
   type: ShoutoutAudienceType;
   id: string;
   name: string;
   /** false for a viewer, set in the list of audiences */
   canPost?: boolean;
+  /** those a shoutout shared with it can carry, set in the list of audiences */
+  values?: CompanyValue[];
 };
 
 export type ShoutoutUser = {
@@ -26,6 +30,8 @@ export type Shoutout = {
   recipients: ShoutoutUser[];
   /** plain text for a shoutout, sanitized HTML for a kudo */
   message: string;
+  /** none where company values are turned off */
+  values?: CompanyValue[];
   createdDate: string;
   reactions: { id: string; userId: string; reaction: string }[];
   canReact: boolean;

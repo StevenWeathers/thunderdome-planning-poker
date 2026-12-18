@@ -163,3 +163,29 @@ describe('ShoutoutBoard', () => {
     await expect.element(page.getByText('Shoutouts are not available here.')).toBeVisible();
   });
 });
+
+describe('Company values on shoutouts', () => {
+  const care = { id: 'v1', name: 'Care' };
+
+  it('carries the values chosen and filters by one', async () => {
+    user.create({ id: 'me', name: 'Me', rank: 'REGISTERED' } as any);
+    const xfetch = vi.fn((url: string, _config?: { method?: string; body?: any }) => {
+      if (url === '/api/shoutouts/audiences') return respond([{ ...audiences[1], values: [care] }]);
+      if (url.endsWith('/people')) return respond(people);
+      if (url.startsWith('/api/shoutouts?')) return respond([{ ...entry, values: [care] }], { count: 1 });
+      return respond(null);
+    });
+    render(ShoutoutBoard, { xfetch: xfetch as any, notifications: { success: vi.fn(), danger: vi.fn() } as any });
+
+    await userEvent.selectOptions(page.getByTestId('shoutout-recipient'), 'bob');
+    await userEvent.fill(page.getByLabelText('What did they do?'), 'Thanks');
+    await userEvent.click(page.getByRole('checkbox', { name: 'Care' }));
+    await userEvent.click(page.getByTestId('shoutout-give'));
+    await vi.waitFor(() =>
+      expect(xfetch.mock.calls.find(([, c]) => c?.method === 'POST')?.[1]?.body.valueIds).toEqual(['v1']),
+    );
+
+    await userEvent.click(page.getByRole('button', { name: 'Show shoutouts for Care' }));
+    await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/shoutouts?limit=20&offset=0&valueId=v1'));
+  });
+});

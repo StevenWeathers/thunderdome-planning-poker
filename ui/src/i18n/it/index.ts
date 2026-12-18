@@ -6545,6 +6545,20 @@ const it: Translation = {
   reviewPeerAnonymous:
     '{name:string} vede le tue risposte unite ad altre, senza il tuo nome. Il suo responsabile, se presente, vede il tuo nome.',
   reviewPeerNamed: '{name:string} vede le tue risposte con il tuo nome.',
+  companyValues: 'Valori aziendali',
+  companyValue: 'Valore',
+  companyValueAll: 'Tutti i valori',
+  companyValueShow: 'Mostra gli elogi per {name:string}',
+  companyValuesHelp: 'Gli elogi possono riportarli. Un valore rimosso resta su quelli che lo hanno.',
+  companyValueNew: 'Nuovo valore',
+  companyValueAdd: 'Aggiungi valore',
+  companyValueName: 'Nome del valore',
+  companyValueRename: 'Rinomina {name:string}',
+  companyValueRemove: 'Rimuovi {name:string}',
+  companyValueRemoveConfirm: 'Rimuovere {name:string}? Resta sugli elogi che lo hanno.',
+  companyValueLoadError: 'Impossibile caricare i valori',
+  companyValueSaveError: 'Impossibile salvare i valori',
+  companyValueNameError: "Il nome esiste già o l'elenco è pieno (50)",
 };
 
 export default it;
