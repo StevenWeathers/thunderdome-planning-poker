@@ -245,6 +245,16 @@
       {/if}
       <div class="mb-6"><ProgressBar progress={release.progress} /></div>
 
+      {#if release.releasedAt && isAdmin}
+        <p class="mb-4">
+          <a
+            class="font-semibold text-blue-600 hover:underline dark:text-sky-400"
+            href="{appRoutes.projects}/{projectId}/peer-reviews?release={encodeURIComponent(release.name)}"
+          >
+            {$LL.projectReviewStart()}
+          </a>
+        </p>
+      {/if}
       {#if !release.releasedAt && !viewOnly}
         <div class="mb-4 flex justify-end">
           <HollowButton onClick={() => (showAdd = true)} testid="release-add">{$LL.releaseAddItems()}</HollowButton>

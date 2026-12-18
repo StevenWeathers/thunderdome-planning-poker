@@ -474,26 +474,22 @@ func (s *Service) deleteOne(ctx context.Context, notFound error, query string, a
 
 // DeleteProject deletes a project by its ID
 func (s *Service) DeleteProject(ctx context.Context, projectID string) error {
-	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
-		`DELETE FROM thunderdome.project WHERE id = $1`, projectID)
+	return s.deleteProjects(ctx, `id = $1`, projectID)
 }
 
 // DeleteOrganizationProject deletes an organization project by its ID
 func (s *Service) DeleteOrganizationProject(ctx context.Context, orgID string, projectID string) error {
-	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
-		`DELETE FROM thunderdome.project WHERE id = $1 AND organization_id = $2`, projectID, orgID)
+	return s.deleteProjects(ctx, `id = $1 AND organization_id = $2`, projectID, orgID)
 }
 
 // DeleteDepartmentProject deletes a department project by its ID
 func (s *Service) DeleteDepartmentProject(ctx context.Context, deptID string, projectID string) error {
-	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
-		`DELETE FROM thunderdome.project WHERE id = $1 AND department_id = $2`, projectID, deptID)
+	return s.deleteProjects(ctx, `id = $1 AND department_id = $2`, projectID, deptID)
 }
 
 // DeleteTeamProject deletes a team project by its ID
 func (s *Service) DeleteTeamProject(ctx context.Context, teamID string, projectID string) error {
-	return s.deleteOne(ctx, thunderdome.ErrProjectNotFound,
-		`DELETE FROM thunderdome.project WHERE id = $1 AND team_id = $2`, projectID, teamID)
+	return s.deleteProjects(ctx, `id = $1 AND team_id = $2`, projectID, teamID)
 }
 
 // OwnerProjects is the condition over thunderdome.project that it is owned by, or takes part in, the team, department
@@ -514,4 +510,36 @@ func OwnerProjects(column string, owner string) string {
 				WHERE organization_id = ` + owner + ` OR department_id IN (
 					SELECT id FROM thunderdome.organization_department WHERE organization_id = ` + owner + `)))`
 	}
+}
+
+// deleteProjects deletes the project matching the condition. Its peer reviews go with it, except released ones an
+// organization still holds, as nothing could close or release the others afterwards.
+func (s *Service) deleteProjects(ctx context.Context, where string, args ...any) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("delete project begin error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.review_cycle
+		WHERE scope = 'project' AND (released_date IS NULL OR organization_id IS NULL)
+			AND project_id IN (SELECT id FROM thunderdome.project WHERE `+where+`)`, args...); err != nil {
+		return fmt.Errorf("delete project reviews error: %w", err)
+	}
+	result, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.project WHERE `+where, args...)
+	if err != nil {
+		return fmt.Errorf("delete project error: %w", err)
+	}
+	affected, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("delete rows affected error: %w", err)
+	}
+	if affected == 0 {
+		return thunderdome.ErrProjectNotFound
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("delete project commit error: %w", err)
+	}
+
+	return nil
 }

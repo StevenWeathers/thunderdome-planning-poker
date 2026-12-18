@@ -35,6 +35,7 @@
     LayoutDashboard,
     BookOpen,
     MessageSquareText,
+    ClipboardCheck,
   } from '@lucide/svelte';
 
   interface Props {
@@ -233,6 +234,14 @@
             path: `${appRoutes.projects}/${projectId}/wiki`,
             icon: BookOpen,
             enabled: !!FeatureWiki && on('wiki'),
+          },
+          {
+            name: 'peerReviews',
+            section: 'collaboration',
+            label: $LL.projectReviews(),
+            path: `${appRoutes.projects}/${projectId}/peer-reviews`,
+            icon: ClipboardCheck,
+            enabled: canManage && featureEnabled(disabledFeatures, 'reviews'),
           },
           {
             name: 'Users',

@@ -4,17 +4,14 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // teamEligible is the condition for team t to take part in project p: an organization project takes any team of the
 // organization, with or without a department, and a department project takes the department's teams.
 func teamEligible(p string, t string) string {
-	return fmt.Sprintf(`(%[1]s.team_id IS NULL AND (
-		(%[1]s.department_id IS NOT NULL AND %[2]s.department_id = %[1]s.department_id)
-		OR (%[1]s.department_id IS NULL AND %[1]s.organization_id = COALESCE(%[2]s.organization_id,
-			(SELECT organization_id FROM thunderdome.organization_department WHERE id = %[2]s.department_id)))
-	))`, p, t)
+	return db.ProjectTeamEligible(p, t)
 }
 
 // listTeams scans the teams returned by a query selecting id, name, color, logo version, department ID, department name and can use

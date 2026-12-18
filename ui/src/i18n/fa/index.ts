@@ -6411,6 +6411,26 @@ const fa: Translation = {
   notificationReviewToShare: 'نتایج {name:string} آماده اشتراک‌گذاری توسط شماست',
   notificationReviewShared: 'نتایج شما از {name:string} با شما به اشتراک گذاشته شد',
   notificationReviewReopened: 'ارزیابی‌ای که در {name:string} نوشته‌اید بازگشایی شد',
+  projectReviews: 'ارزیابی‌های همتا',
+  projectReviewsAbout: 'همه اعضای پروژه خود و یکدیگر را ارزیابی می‌کنند. می‌بینید چه کسی نوشته است، نه چه نوشته است.',
+  projectReviewsEmpty: 'هنوز ارزیابی همتایی وجود ندارد.',
+  projectReviewNew: 'ارزیابی همتای جدید',
+  projectReviewAnonymous: 'ناشناس',
+  projectReviewNamed: 'با نام',
+  projectReviewAnonymousAbout:
+    'هر فرد پاسخ‌های همتایان را ترکیبی و بدون نام، از ۳ پاسخ به بالا می‌بیند. سرپرست او همچنان نام‌ها را می‌بیند. بعداً قابل تغییر نیست.',
+  projectReviewDue: 'مهلت',
+  projectReviewFewParticipants: 'کمتر از ۴ نفر شرکت می‌کنند، بنابراین ارزیابی‌های ناشناس همتایان نمایش داده نمی‌شوند.',
+  projectReviewFewPeers: 'کمتر از ۳ همتا، بنابراین ارزیابی همتایان نمایش داده نمی‌شود: {names:string}',
+  projectReviewPairingsAbout: 'همه همه را ارزیابی می‌کنند. جفت‌های بی‌مورد را حذف کنید.',
+  projectReviewAvailableAbout: 'جفت‌های حذف‌شده تا پیش از انتشار نتایج قابل افزودن دوباره‌اند.',
+  projectReviewReleaseConfirm:
+    'همه بلافاصله نتایج خود را دریافت می‌کنند و پاسخ‌های ناشناس به همین شکل ثابت می‌شوند. این کار قابل بازگشت نیست.',
+  projectReviewPrompt: 'این پروژه بسته شده است. از دست‌اندرکاران بخواهید همکاری خود را ارزیابی کنند.',
+  projectReviewStart: 'شروع ارزیابی همتا',
+  reviewPeerAnonymous:
+    '{name:string} پاسخ‌های شما را همراه دیگران و بدون نام شما می‌بیند. سرپرست او، اگر داشته باشد، نام شما را می‌بیند.',
+  reviewPeerNamed: '{name:string} پاسخ‌های شما را با نامتان می‌بیند.',
 };
 
 export default fa;

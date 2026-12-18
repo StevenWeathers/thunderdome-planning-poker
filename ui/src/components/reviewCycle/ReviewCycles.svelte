@@ -24,9 +24,11 @@
     scope: ReviewCycle['scope'];
     /** whether it is subscribed, which starting from a saved template needs on the hosted service */
     subscribed: boolean;
+    /** what a new project review is first called */
+    initialName?: string;
   }
 
-  let { xfetch, notifications, apiPrefix, scope, subscribed }: Props = $props();
+  let { xfetch, notifications, apiPrefix, scope, subscribed, initialName = '' }: Props = $props();
 
   let cycles = $state.raw<ReviewCycle[]>([]);
   let starters = $state.raw<ReviewStarter[]>([]);
@@ -34,13 +36,15 @@
   let members = $state.raw<ReviewPerson[] | null>(null);
   let open = $state.raw<ReviewCycleDetail | null>(null);
   let creating = $state(false);
+  let participants = $state<number>();
   let deleting = $state.raw<ReviewCycle | null>(null);
   /** a change that would discard what someone has drafted, waiting to be confirmed */
   let discarding = $state.raw<{ button: string; run: () => void } | null>(null);
   let loaded = $state(false);
   let forbidden = $state(false);
 
-  const path = $derived(`${apiPrefix}/review-cycles`);
+  const project = $derived(scope === 'project');
+  const path = $derived(`${apiPrefix}/${project ? 'reviews' : 'review-cycles'}`);
   const canUseSaved = $derived(!AppConfig.SubscriptionsEnabled || subscribed || $user.rank === 'ADMIN');
 
   const get = (url: string) =>
@@ -77,8 +81,10 @@
     Promise.all([
       get(`/api/review-starters?locale=${$locale}`),
       canUseSaved ? get(`${apiPrefix}/review-templates`) : Promise.resolve([]),
+      project ? get(`${apiPrefix}/review-participants`) : Promise.resolve(undefined),
     ])
-      .then(([allStarters, saved]) => {
+      .then(([allStarters, saved, people]) => {
+        participants = people?.count;
         // the blank one asks nothing
         starters = allStarters.filter((s: ReviewStarter) => s.key !== 'blank');
         templates = saved;
@@ -181,7 +187,16 @@
 {#if forbidden}
   <p class="text-gray-600 dark:text-gray-400">{$LL.reviewCyclesAdminsOnly()}</p>
 {:else if creating}
-  <ReviewCycleForm {starters} {templates} {canUseSaved} onCreate={create} onCancel={() => (creating = false)} />
+  <ReviewCycleForm
+    {starters}
+    {templates}
+    {canUseSaved}
+    {project}
+    {initialName}
+    {participants}
+    onCreate={create}
+    onCancel={() => (creating = false)}
+  />
 {:else if open}
   <div class="mb-4 flex flex-wrap justify-between gap-2">
     <HollowButton
@@ -200,6 +215,7 @@
     <ReviewCycleDetailView
       cycle={open}
       {members}
+      {project}
       onRemove={remove}
       onAdd={add}
       onSetHR={setHR}
@@ -210,9 +226,9 @@
     />
   {/key}
 {:else if loaded}
-  <p class="mb-4 text-gray-600 dark:text-gray-400">{$LL.reviewCyclesAbout()}</p>
+  <p class="mb-4 text-gray-600 dark:text-gray-400">{project ? $LL.projectReviewsAbout() : $LL.reviewCyclesAbout()}</p>
   <div class="mb-4">
-    <SolidButton onClick={startNew}>{$LL.reviewCycleNew()}</SolidButton>
+    <SolidButton onClick={startNew}>{project ? $LL.projectReviewNew() : $LL.reviewCycleNew()}</SolidButton>
   </div>
   <ul class="space-y-3">
     {#each cycles as cycle (cycle.id)}
@@ -223,10 +239,14 @@
         <div class="min-w-0">
           <p class="font-semibold break-words text-gray-900 dark:text-white">{cycle.name}</p>
           <p class="text-sm text-gray-600 dark:text-gray-300">
-            {periodName($LL, cycle.periodKind)} · {formatDay($locale, cycle.startDate)} – {formatDay(
-              $locale,
-              cycle.endDate,
-            )}
+            {#if project}
+              {cycle.anonymous ? $LL.projectReviewAnonymous() : $LL.projectReviewNamed()}
+            {:else}
+              {periodName($LL, cycle.periodKind)} · {formatDay($locale, cycle.startDate)} – {formatDay(
+                $locale,
+                cycle.endDate,
+              )}
+            {/if}
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400">
             {$LL.reviewCycleProgress({ submitted: cycle.submittedCount, total: cycle.pairingCount })}
@@ -239,7 +259,7 @@
         </HollowButton>
       </li>
     {:else}
-      <li class="text-gray-600 dark:text-gray-400">{$LL.reviewCyclesEmpty()}</li>
+      <li class="text-gray-600 dark:text-gray-400">{project ? $LL.projectReviewsEmpty() : $LL.reviewCyclesEmpty()}</li>
     {/each}
   </ul>
 {/if}

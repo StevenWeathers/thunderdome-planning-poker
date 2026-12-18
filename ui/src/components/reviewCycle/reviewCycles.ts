@@ -31,3 +31,6 @@ export const askedTypes = (content: ReviewTemplateContent) =>
 /** writes a YYYY-MM-DD date in the reader's language, the same day in every time zone */
 export const formatDay = (locale: string, day: string) =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+
+/** how many peers must answer before anonymous answers are shown, as the server has it */
+export const anonymousMinimum = 3;

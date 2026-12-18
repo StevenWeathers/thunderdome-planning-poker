@@ -624,6 +624,11 @@ type ReviewCycleDataSvc interface {
 	ReviewAcknowledge(ctx context.Context, userID string, cycleID string, response string) error
 	ReviewCycleRelease(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) error
 	ReviewCycleReopen(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string) error
+	ProjectReviewParticipants(ctx context.Context, projectID string) (int, error)
+	ProjectReviews(ctx context.Context, projectID string, readerID string) ([]*thunderdome.ReviewCycle, error)
+	ProjectReview(ctx context.Context, projectID string, cycleID string, readerID string) (*thunderdome.ReviewCycleDetail, error)
+	ProjectReviewCreate(ctx context.Context, projectID string, userID string, settings thunderdome.ReviewCycleSettings, anonymous bool, content thunderdome.ReviewTemplateContent, templateID string, templateVersion int) (string, error)
+	ProjectReviewAddPairings(ctx context.Context, projectID string, cycleID string, actorID string, keys []thunderdome.ReviewPairingKey) error
 	ReviewCycleSetHRReviewers(ctx context.Context, organizationID string, cycleID string, userIDs []string) error
 }
 

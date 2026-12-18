@@ -4,6 +4,7 @@
   import { user } from '../../stores';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes, AppConfig } from '../../config';
+  import ProjectReviewPrompt from '../../components/reviewCycle/ProjectReviewPrompt.svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import ProjectDetails from '../../components/project/ProjectDetails.svelte';
   import ProjectOverviewWork from '../../components/project/ProjectOverviewWork.svelte';
@@ -101,6 +102,9 @@
     {/if}
 
     {#if ready}
+      {#if meta.archivedAt && (meta.canManage || isAdmin) && featureEnabled(meta.disabledFeatures, 'reviews')}
+        <ProjectReviewPrompt {xfetch} {projectId} />
+      {/if}
       <ProjectHealth {projectId} {xfetch} {notifications} canManage={(meta.canManage || isAdmin) && !meta.archivedAt} />
       <ProjectOverviewWork {projectId} {xfetch} {notifications} />
       {#if meta.paid !== false}

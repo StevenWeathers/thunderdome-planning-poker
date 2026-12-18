@@ -116,6 +116,106 @@ func (s *reviewCycleStub) ReviewCycleReopen(_ context.Context, kind thunderdome.
 	return s.record("reopen", kind, cycleID, actorID, pairingID)
 }
 
+func (s *reviewCycleStub) ProjectReviewParticipants(_ context.Context, projectID string) (int, error) {
+	return 2, s.record("projectPeople", projectID)
+}
+
+func (s *reviewCycleStub) ProjectReviews(_ context.Context, projectID string, _ string) ([]*thunderdome.ReviewCycle, error) {
+	return []*thunderdome.ReviewCycle{}, s.record("projectList", projectID)
+}
+
+func (s *reviewCycleStub) ProjectReview(_ context.Context, projectID string, cycleID string, _ string) (*thunderdome.ReviewCycleDetail, error) {
+	return &thunderdome.ReviewCycleDetail{}, s.record("projectGet", projectID, cycleID)
+}
+
+func (s *reviewCycleStub) ProjectReviewCreate(_ context.Context, projectID string, _ string, settings thunderdome.ReviewCycleSettings, anonymous bool, content thunderdome.ReviewTemplateContent, _ string, _ int) (string, error) {
+	return childID, s.record("projectCreate", projectID, settings.Name, anonymous, content.Name, settings.DueDates["peer"])
+}
+
+func (s *reviewCycleStub) ProjectReviewAddPairings(_ context.Context, projectID string, cycleID string, actorID string, keys []thunderdome.ReviewPairingKey) error {
+	return s.record("projectAdd", projectID, cycleID, actorID, len(keys))
+}
+
+type projectReviewProjectStub struct {
+	ProjectDataSvc
+	role string
+}
+
+func (s projectReviewProjectStub) IsUserProjectMember(context.Context, string, string) (bool, string, error) {
+	return s.role != "", s.role, nil
+}
+
+func TestProjectReviewRoutes(t *testing.T) {
+	registered := &thunderdome.User{ID: ownerUserID, Type: thunderdome.RegisteredUserType}
+	path := "/api/projects/" + logoTeamID + "/reviews"
+	one := path + "/" + childID
+	start := `{"name":"Release 1","dueDate":"2027-02-01","anonymous":true,"starter":"sbi"}`
+
+	tests := []struct {
+		name   string
+		method string
+		path   string
+		body   string
+		role   string
+		status int
+		calls  []any
+	}{
+		{name: "counts who would take part", method: "GET", path: "/api/projects/" + logoTeamID + "/review-participants", status: 200,
+			calls: []any{"projectPeople", logoTeamID}},
+		{name: "lists", method: "GET", path: path, status: 200, calls: []any{"projectList", logoTeamID}},
+		{name: "members can't list", method: "GET", path: path, role: "MEMBER", status: 403},
+		{name: "starts", method: "POST", path: path, body: start, status: 200,
+			calls: []any{"projectCreate", logoTeamID, "Release 1", true, "SBI", "2027-02-01"}},
+		{name: "a starter asking nothing of peers", method: "POST", path: path, status: 400,
+			body: `{"name":"R","dueDate":"2027-02-01","starter":"self"}`},
+		{name: "no due date", method: "POST", path: path, status: 400, body: `{"name":"R","starter":"sbi"}`},
+		{name: "members can't start", method: "POST", path: path, body: start, role: "MEMBER", status: 403},
+		{name: "gets", method: "GET", path: one, status: 200, calls: []any{"projectGet", logoTeamID, childID}},
+		{name: "trims", method: "DELETE", path: one + "/pairings/" + childID, status: 200,
+			calls: []any{"remove", thunderdome.ReviewScopeProject, childID, ownerUserID, childID}},
+		{name: "puts back", method: "POST", path: one + "/pairings", status: 200,
+			body:  `{"pairings":[{"type":"peer","reviewerId":"` + otherUserID + `","subjectId":"` + ownerUserID + `"}]}`,
+			calls: []any{"projectAdd", logoTeamID, childID, ownerUserID, 1}},
+		{name: "releases", method: "POST", path: one + "/release", status: 200,
+			calls: []any{"release", thunderdome.ReviewScopeProject, childID}},
+		{name: "members can't release", method: "POST", path: one + "/release", role: "MEMBER", status: 403},
+		{name: "closes", method: "PUT", path: one + "/closed", status: 200,
+			calls: []any{"closed", thunderdome.ReviewScopeProject, childID, true}},
+		{name: "deletes", method: "DELETE", path: one, status: 200,
+			calls: []any{"delete", thunderdome.ReviewScopeProject, childID}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &reviewCycleStub{}
+			role := tt.role
+			if role == "" {
+				role = "ADMIN"
+			}
+			router := New(Service{
+				Config:             &Config{SubscriptionsEnabled: true, FeatureProject: true},
+				ReviewCycleDataSvc: stub,
+				ProjectDataSvc:     projectReviewProjectStub{role: role},
+				Logger:             otelzap.New(zap.NewNop()),
+				Cookie:             routeCookieStub{},
+				AuthDataSvc:        avatarAuthStub{user: registered},
+				AlertDataSvc:       routeAlertStub{},
+				PokerDataSvc:       routePokerStub{},
+				RetroDataSvc:       routeRetroStub{},
+				StoryboardDataSvc:  routeStoryboardStub{},
+			}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
+			req := httptest.NewRequest(tt.method, tt.path, strings.NewReader(tt.body))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			router.ServeHTTP(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.calls, stub.calls)
+		})
+	}
+}
+
 type cycleTemplateStub struct {
 	ReviewTemplateDataSvc
 }

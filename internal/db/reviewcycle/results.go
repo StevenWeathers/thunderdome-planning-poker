@@ -44,7 +44,8 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if _, err := managed(ctx, tx, kind, id, cycleID, "FOR UPDATE"); err != nil {
+	row, err := managed(ctx, tx, kind, id, cycleID, "FOR UPDATE")
+	if err != nil {
 		return err
 	}
 	var released bool
@@ -64,15 +65,17 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 		}
 	}
 
-	leaderless, err := shareLeaderless(ctx, tx, cycleID)
+	// a project's reviews have no leads to pass them on, so everyone is given theirs at once
+	project := row.kind == thunderdome.ReviewScopeProject
+	given, err := shareResults(ctx, tx, cycleID, project)
 	if err != nil {
 		return err
 	}
 	if err := notify(ctx, tx, thunderdome.NotificationTypeReviewShared, cycleID,
-		`SELECT unnest($3::uuid[]) AS user_id`, leaderless); err != nil {
+		`SELECT unnest($3::uuid[]) AS user_id`, given); err != nil {
 		return err
 	}
-	if !released {
+	if !released && !project {
 		if err := notify(ctx, tx, thunderdome.NotificationTypeReviewToShare, cycleID,
 			`SELECT ou.user_id FROM thunderdome.organization_user ou, LATERAL `+reviewed+`
 			WHERE ou.organization_id = c.organization_id AND `+db.ReviewSharer("c", "ou.user_id", "s.subject_id")+`
@@ -87,12 +90,13 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 	return nil
 }
 
-// shareLeaderless gives those with no one to share their results them at once, and says who they were
-func shareLeaderless(ctx context.Context, q querier, cycleID string) ([]string, error) {
+// shareResults gives those with no one to share their results them at once, or everyone theirs, and says who
+// they were
+func shareResults(ctx context.Context, q querier, cycleID string, everyone bool) ([]string, error) {
 	rows, err := q.QueryContext(ctx, `INSERT INTO thunderdome.review_share (cycle_id, subject_id)
 		SELECT c.id, s.subject_id FROM thunderdome.review_cycle c, LATERAL `+reviewed+`
-		WHERE c.id = $1 AND NOT `+db.ReviewHasLead("c", "s.subject_id")+`
-		ON CONFLICT DO NOTHING RETURNING subject_id`, cycleID)
+		WHERE c.id = $1 AND ($2 OR NOT `+db.ReviewHasLead("c", "s.subject_id")+`)
+		ON CONFLICT DO NOTHING RETURNING subject_id`, cycleID, everyone)
 	if err != nil {
 		return nil, fmt.Errorf("share reviews without a lead error: %w", err)
 	}
@@ -157,16 +161,22 @@ func (s *Service) sharing(ctx context.Context, cycleID string) ([]*thunderdome.R
 
 // ReviewResultsList lists, by cycle, whose results someone can open or has yet to share
 func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thunderdome.ReviewResultCycle, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT c.id, c.name, o.name, su.id, su.name, su.id = $1,
+	tx, err := s.listing(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	rows, err := tx.QueryContext(ctx, `SELECT c.id, c.name, COALESCE(pj.name, o.name, ''), su.id, su.name, su.id = $1,
 			sh.subject_id IS NOT NULL, sh.acknowledged_date IS NOT NULL,
 			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`
 		FROM thunderdome.review_cycle c
-		JOIN thunderdome.organization o ON o.id = c.organization_id
-		JOIN thunderdome.organization_user me ON me.organization_id = c.organization_id AND me.user_id = $1
+		LEFT JOIN thunderdome.organization o ON o.id = c.organization_id
+		LEFT JOIN thunderdome.project pj ON pj.id = c.project_id
 		CROSS JOIN LATERAL (SELECT DISTINCT p.subject_id FROM thunderdome.review_pairing p WHERE p.cycle_id = c.id) s
 		JOIN thunderdome.users su ON su.id = s.subject_id
 		LEFT JOIN thunderdome.review_share sh ON sh.cycle_id = c.id AND sh.subject_id = su.id
-		WHERE (c.released_date IS NOT NULL OR EXISTS (SELECT 1 FROM thunderdome.review_cycle_hr_reviewer h
+		WHERE `+db.ReviewMember("c", "$1")+` AND (c.released_date IS NOT NULL OR EXISTS (SELECT 1 FROM thunderdome.review_cycle_hr_reviewer h
 				WHERE h.cycle_id = c.id AND h.user_id = $1))
 			AND (`+db.ReviewResultsReader("c", "$1", "su.id")+` OR `+db.ReviewSharer("c", "$1", "su.id")+`)
 		ORDER BY c.created_date DESC, c.id, su.id <> $1, lower(su.name), su.id`, userID)
@@ -206,7 +216,7 @@ func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID st
 		Reviews: []*thunderdome.ReviewWritten{}, Combined: []*thunderdome.ReviewCombined{},
 	}
 	var content []byte
-	var hr, named, sharer bool
+	var hr, named, sharer, openNames bool
 	// read in one, so that what is shown is what the reader's standing was judged against
 	tx, err := s.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead})
 	if err != nil {
@@ -218,14 +228,16 @@ func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID st
 			sh.subject_id IS NOT NULL, sh.acknowledged_date, COALESCE(sh.response, ''),
 			`+db.ReviewResultsReader("c", "$1", "su.id")+`, `+db.ReviewHRReader("c", "$1", "su.id")+`,
 			c.released_date IS NOT NULL AND `+db.ReviewReportingLead("c", "$1", "su.id")+`,
-			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`
+			sh.subject_id IS NULL AND `+db.ReviewSharer("c", "$1", "su.id")+`,
+			c.scope = 'project' AND NOT c.anonymous
 		FROM thunderdome.review_cycle c
 		JOIN thunderdome.users su ON su.id = $3
 		LEFT JOIN thunderdome.review_share sh ON sh.cycle_id = c.id AND sh.subject_id = su.id
 		WHERE c.id = $2 AND EXISTS (SELECT 1 FROM thunderdome.review_pairing p
 			WHERE p.cycle_id = c.id AND p.subject_id = su.id)`, readerID, cycleID, subjectID,
 	).Scan(&results.CycleName, &content, &results.Subject.ID, &results.Subject.Name, &results.Own, &results.Released,
-		&results.Shared, &results.AcknowledgedDate, &results.Response, &results.CanRead, &hr, &named, &sharer)
+		&results.Shared, &results.AcknowledgedDate, &results.Response, &results.CanRead, &hr, &named, &sharer,
+		&openNames)
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !results.CanRead && !sharer) {
 		return nil, thunderdome.ErrReviewNotFound
 	}
@@ -249,7 +261,7 @@ func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID st
 		return results.Own && q.HiddenFromSubject
 	})
 
-	if err := readResults(ctx, tx, cycleID, subjectID, hr || named, results); err != nil {
+	if err := readResults(ctx, tx, cycleID, subjectID, hr || named || openNames, results); err != nil {
 		return nil, err
 	}
 	if hr {

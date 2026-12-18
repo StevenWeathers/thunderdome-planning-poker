@@ -52,6 +52,7 @@ _Avoid_: Peer review, anonymous message
 **Review cycle**:
 A periodic review run by an organization, department or team, setting who reviews whom and by when. Its **HR
 reviewers** are the people an organization admin names to read what is written in it.
+**Project peer review** is one kind, run by a project admin among those on a project, with no HR reviewers.
 _Avoid_: Campaign, appraisal round
 
 **Mention**:

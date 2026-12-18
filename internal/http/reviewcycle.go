@@ -64,7 +64,7 @@ func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, act
 		errors.Is(err, thunderdome.ErrReviewCycleHasReviews), errors.Is(err, thunderdome.ErrReviewAnswersInvalid),
 		errors.Is(err, thunderdome.ErrReviewIncomplete), errors.Is(err, thunderdome.ErrReviewCycleHRLate),
 		errors.Is(err, thunderdome.ErrReviewPeerUnavailable), errors.Is(err, thunderdome.ErrReviewPeerLimit),
-		errors.Is(err, thunderdome.ErrReviewNotReleased), errors.Is(err, thunderdome.ErrReviewAcknowledged):
+		errors.Is(err, thunderdome.ErrReviewProjectSize), errors.Is(err, thunderdome.ErrReviewNotReleased), errors.Is(err, thunderdome.ErrReviewAcknowledged):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound),
 		errors.Is(err, thunderdome.ErrReviewNotFound):
@@ -296,6 +296,7 @@ func (s *Service) handleGetReviewCycle(kind thunderdome.ScopeFeatureKind) http.H
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId} [delete]
+//	@Router			/projects/{projectId}/reviews/{cycleId} [delete]
 func (s *Service) handleDeleteReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
@@ -371,6 +372,7 @@ func (s *Service) handleAddReviewPairings(kind thunderdome.ScopeFeatureKind) htt
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId} [delete]
+//	@Router			/projects/{projectId}/reviews/{cycleId}/pairings/{pairingId} [delete]
 func (s *Service) handleRemoveReviewPairing(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
@@ -549,7 +551,9 @@ func (s *Service) handleSaveMyReview() http.HandlerFunc {
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/closed [put]
+//	@Router			/projects/{projectId}/reviews/{cycleId}/closed [put]
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/closed [delete]
+//	@Router			/projects/{projectId}/reviews/{cycleId}/closed [delete]
 func (s *Service) handleSetReviewCycleClosed(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
@@ -911,6 +915,7 @@ func (s *Service) handleAcknowledgeReviewResults() http.HandlerFunc {
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/release [post]
+//	@Router			/projects/{projectId}/reviews/{cycleId}/release [post]
 func (s *Service) handleReleaseReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
@@ -943,6 +948,7 @@ func (s *Service) handleReleaseReviewCycle(kind thunderdome.ScopeFeatureKind) ht
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId}/reopened [put]
+//	@Router			/projects/{projectId}/reviews/{cycleId}/pairings/{pairingId}/reopened [put]
 func (s *Service) handleReopenReview(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
@@ -962,6 +968,9 @@ func (s *Service) handleReopenReview(kind thunderdome.ScopeFeatureKind) http.Han
 // registerReviewCycleRoutes serves review cycles to the admins of what runs them. They are free, save that starting
 // one from a saved template takes a subscription.
 func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string) {
+	if s.Config.FeatureProject {
+		s.registerProjectReviewRoutes(router, prefix)
+	}
 	router.Handle("GET "+prefix+"/api/review-starters", s.userOnly(s.handleGetReviewStarters()))
 	router.Handle("GET "+prefix+"/api/my-review-cycles",
 		s.userOnly(s.registeredUserOnly(s.handleGetMyReviewCycles())))

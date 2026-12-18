@@ -143,11 +143,19 @@
       {form.cycleName} · {form.organizationName} · {$LL.reviewCycleDueOn({ date: formatDay($locale, form.dueDate) })}
       {#if form.overdue}· <span class="text-red-600 dark:text-red-400">{$LL.reviewOverdueLabel()}</span>{/if}
     </p>
-    <p class={muted}>
-      {form.hrReviewers.length
-        ? $LL.reviewCyclesMineHR({ names: form.hrReviewers.map(r => r.name).join(', ') })
-        : $LL.reviewCycleHRNone()}
-    </p>
+    {#if !form.project}
+      <p class={muted}>
+        {form.hrReviewers.length
+          ? $LL.reviewCyclesMineHR({ names: form.hrReviewers.map(r => r.name).join(', ') })
+          : $LL.reviewCycleHRNone()}
+      </p>
+    {:else if form.type === 'peer'}
+      <p class={muted} data-testid="review-named">
+        {form.anonymous
+          ? $LL.reviewPeerAnonymous({ name: form.subject.name })
+          : $LL.reviewPeerNamed({ name: form.subject.name })}
+      </p>
+    {/if}
     {#if form.instructions}
       <p class="mt-2 whitespace-pre-line text-gray-800 dark:text-gray-200">{form.instructions}</p>
     {/if}

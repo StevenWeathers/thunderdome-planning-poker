@@ -84,13 +84,16 @@
             {#if cycle.closed}<span class="text-sm font-normal">· {$LL.reviewCycleClosed()}</span>{/if}
           </p>
           <p class="text-sm text-gray-600 dark:text-gray-300">
-            {cycle.organizationName} · {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}
+            {cycle.organizationName}
+            {#if !cycle.project}· {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}{/if}
           </p>
-          <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
-            {cycle.hrReviewers.length
-              ? $LL.reviewCyclesMineHR({ names: cycle.hrReviewers.map(r => r.name).join(', ') })
-              : $LL.reviewCycleHRNone()}
-          </p>
+          {#if !cycle.project}
+            <p class="mb-2 text-sm text-gray-600 dark:text-gray-400">
+              {cycle.hrReviewers.length
+                ? $LL.reviewCyclesMineHR({ names: cycle.hrReviewers.map(r => r.name).join(', ') })
+                : $LL.reviewCycleHRNone()}
+            </p>
+          {/if}
           {#if cycle.peers}
             <p class="mb-2">
               <a
