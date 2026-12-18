@@ -48,6 +48,7 @@ func (s *Service) orgStructureEnabled(h http.HandlerFunc) http.HandlerFunc {
 func (s *Service) organizationReportingFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
 	case errors.Is(err, thunderdome.ErrOrganizationReportingSelf),
+		errors.Is(err, thunderdome.ErrOrganizationReviewHistorySelf),
 		errors.Is(err, thunderdome.ErrOrganizationLeadWithoutRole),
 		errors.Is(err, thunderdome.ErrOrganizationNotInDepartment):
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
@@ -305,6 +306,7 @@ func (s *Service) handleGetOrganizationStructureLog() http.HandlerFunc {
 //	@Failure		500		{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/organizations/{orgId}/reporting-links/{linkId}/review-history [put]
+//	@Router			/organizations/{orgId}/reporting-links/{linkId}/review-history [delete]
 func (s *Service) handleOrganizationReportingReviewHistory() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ids, ok := s.pathIDs(w, r, "orgId", "linkId")
@@ -312,7 +314,7 @@ func (s *Service) handleOrganizationReportingReviewHistory() http.HandlerFunc {
 			return
 		}
 
-		if err := s.OrganizationRoleDataSvc.OrganizationReportingSetReviewHistory(r.Context(), ids[0], ids[1], r.Method == http.MethodPut); err != nil {
+		if err := s.OrganizationRoleDataSvc.OrganizationReportingSetReviewHistory(r.Context(), requestActorID(r), ids[0], ids[1], r.Method == http.MethodPut); err != nil {
 			s.organizationReportingFailure(w, r, "handleOrganizationReportingReviewHistory", err)
 			return
 		}

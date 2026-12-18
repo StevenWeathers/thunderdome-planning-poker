@@ -18,23 +18,24 @@ func reviewHistory(c string) string {
 
 	return `(l.review_history OR (EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link es
 		WHERE es.organization_id = l.organization_id AND es.user_id = l.user_id AND es.lead_id = l.lead_id
+			AND es.role_kind = l.role_kind
 			AND es.started_at <= ` + since + ` AND (es.ended_at IS NULL OR es.ended_at > ` + since + `))
-		AND ` + unbroken(since, "") + `))`
+		AND ((l.role_kind = 'reporting' AND ` + unbroken(since, "reporting") + `)
+			OR (l.role_kind = 'support' AND ` + unbroken(since, "support") + `))))`
 }
 
-// wroteReporting is true where the user writes, or wrote, the subject's reporting line review in the cycle
-func wroteReporting(c string, user string, subject string) string {
-	return `EXISTS (SELECT 1 FROM thunderdome.review_pairing wr WHERE wr.cycle_id = ` + c + `.id
-		AND wr.review_type = 'reporting' AND wr.reviewer_id = ` + user + ` AND wr.subject_id = ` + subject + `)`
+// reviewSharingLead is true of anyone the subject now reports to who may write reviews, whenever the line began
+func reviewSharingLead(c string, lead string, subject string) string {
+	return `(` + lead + ` <> ` + subject + ` AND ` + ReviewWriterCurrent(c, lead) + ` AND EXISTS (SELECT 1 FROM ` +
+		reviewLinks(c) + ` AND l.role_kind = 'reporting' AND r.can_write_reviews
+		AND l.user_id = ` + subject + ` AND l.lead_id = ` + lead + `))`
 }
 
-// ReviewReportingLead is true of the reporting lead who shares the subject's results, and who sees who their peers
-// were
+// ReviewReportingLead is true of a reporting lead whose line covers the cycle, who sees who the subject's peers were
 func ReviewReportingLead(c string, lead string, subject string) string {
 	return `(` + lead + ` <> ` + subject + ` AND ` + ReviewWriterCurrent(c, lead) + ` AND EXISTS (SELECT 1 FROM ` +
 		reviewLinks(c) + ` AND l.role_kind = 'reporting' AND r.can_write_reviews
-		AND l.user_id = ` + subject + ` AND l.lead_id = ` + lead + `
-		AND (` + wroteReporting(c, lead, subject) + ` OR ` + reviewHistory(c) + `)))`
+		AND l.user_id = ` + subject + ` AND l.lead_id = ` + lead + ` AND ` + reviewHistory(c) + `))`
 }
 
 // ReviewHasLead is true where someone could be asked to share the subject's results
@@ -54,7 +55,7 @@ func ReviewLinkedReader(c string, reader string, subject string) string {
 	return `(` + reader + ` <> ` + subject + ` AND ` + ReviewWriterCurrent(c, reader) + ` AND (
 		EXISTS (SELECT 1 FROM ` + reviewLinks(c) + ` AND l.user_id = ` + subject + ` AND l.lead_id = ` + reader + `
 			AND r.review_access <> 'none' AND ` + department + `
-			AND (` + wroteReporting(c, reader, subject) + ` OR ` + reviewHistory(c) + `))
+			AND ` + reviewHistory(c) + `)
 		OR EXISTS (WITH RECURSIVE above(person) AS (
 				SELECT l.lead_id FROM ` + reviewLinks(c) + primary + ` AND l.user_id = ` + subject + `
 				UNION
@@ -86,7 +87,7 @@ func ReviewResultsReader(c string, reader string, subject string) string {
 		OR (` + c + `.released_date IS NOT NULL AND ` + ReviewLinkedReader(c, reader, subject) + `))`
 }
 
-// ReviewSharer is true of the reporting lead while they may share the subject's results
+// ReviewSharer is true of a reporting lead while they may share the subject's results, which lets them read nothing
 func ReviewSharer(c string, reader string, subject string) string {
-	return `(` + c + `.released_date IS NOT NULL AND ` + ReviewReportingLead(c, reader, subject) + `)`
+	return `(` + c + `.released_date IS NOT NULL AND ` + reviewSharingLead(c, reader, subject) + `)`
 }

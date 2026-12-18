@@ -16,6 +16,7 @@
   import { apiErrorCode } from '../workitem/itemLookups';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { PathPrefix } from '../../config';
+  import { user } from '../../stores';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -74,6 +75,8 @@
     LINK_ADDED: $LL.orgLogLinkAdded(),
     LINK_ENDED: $LL.orgLogLinkEnded(),
     LINK_PRIMARY: $LL.orgLogLinkPrimary(),
+    REVIEW_HISTORY_GRANTED: $LL.orgLogHistoryGranted(),
+    REVIEW_HISTORY_REVOKED: $LL.orgLogHistoryRevoked(),
     STRUCTURE_ENABLED: $LL.orgLogStructureEnabled(),
     STRUCTURE_DISABLED: $LL.orgLogStructureDisabled(),
   });
@@ -149,7 +152,7 @@
         {$LL.orgReportingMakePrimary()}
       </button>
     {/if}
-    {#if canManage && !departmentId}
+    {#if canManage && !departmentId && (link.reviewHistory || link.leadId !== $user.id)}
       <button
         type="button"
         class="text-xs text-blue-600 hover:underline dark:text-blue-400"

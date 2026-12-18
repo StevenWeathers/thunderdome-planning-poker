@@ -44711,6 +44711,63 @@ const docTemplate = `{
                         "ApiKeyAuth": []
                     }
                 ]
+            },
+            "delete": {
+                "description": "lets the lead of a reporting line read the reviews of cycles set up before it, and with DELETE stops it. Organization admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Set Review History Access",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/organizations/{orgId}/retro-settings": {
@@ -147747,6 +147804,10 @@ const docTemplate = `{
                 },
                 "cycleName": {
                     "type": "string"
+                },
+                "minimum": {
+                    "description": "Minimum is how many responses are needed before they are shown without names",
+                    "type": "integer"
                 },
                 "own": {
                     "type": "boolean"

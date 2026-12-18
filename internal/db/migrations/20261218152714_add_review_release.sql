@@ -8,6 +8,9 @@ ALTER TABLE thunderdome.review_cycle ADD COLUMN released_date TIMESTAMPTZ;
 -- review afterwards changes nothing anyone has seen.
 ALTER TABLE thunderdome.review_pairing ADD COLUMN released_answers JSONB;
 
+-- a reopened review was submitted before, so it stays a record, and counts as it did where progress is not told
+ALTER TABLE thunderdome.review_pairing ADD COLUMN reopened_date TIMESTAMPTZ;
+
 -- whose results their reporting lead has shared with them, and what they said on reading them
 CREATE TABLE thunderdome.review_share (
     cycle_id UUID NOT NULL REFERENCES thunderdome.review_cycle(id) ON DELETE CASCADE,
@@ -40,6 +43,7 @@ ALTER TABLE thunderdome.organization_reporting_link ADD COLUMN review_history BO
 ALTER TABLE thunderdome.organization_reporting_link DROP COLUMN review_history;
 DROP TABLE IF EXISTS thunderdome.review_read_log;
 DROP TABLE IF EXISTS thunderdome.review_share;
+ALTER TABLE thunderdome.review_pairing DROP COLUMN reopened_date;
 ALTER TABLE thunderdome.review_pairing DROP COLUMN released_answers;
 ALTER TABLE thunderdome.review_cycle DROP COLUMN released_date;
 

@@ -140,7 +140,8 @@ const cycleColumns = `c.id,
 	c.content->>'name', c.created_date,
 	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id
 		AND NOT (a.review_type = 'upward' AND a.subject_id = $2)),
-	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id AND a.submitted_date IS NOT NULL
+	(SELECT COUNT(*) FROM thunderdome.review_pairing a WHERE a.cycle_id = c.id
+		AND (a.submitted_date IS NOT NULL OR (a.review_type = 'upward' AND a.reopened_date IS NOT NULL))
 		AND NOT (a.review_type IN ('upward', 'peer') AND a.subject_id = $2)),
 	c.closed_date, c.peer_count, c.peer_cap, c.released_date`
 
@@ -450,7 +451,8 @@ func (s *Service) ReviewCycleDelete(ctx context.Context, kind thunderdome.ScopeF
 		return fmt.Errorf("delete review cycle error: %w", err)
 	}
 	result, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.review_cycle WHERE id = $1 AND NOT EXISTS
-		(SELECT 1 FROM thunderdome.review_pairing WHERE cycle_id = $1 AND submitted_date IS NOT NULL)
+		(SELECT 1 FROM thunderdome.review_pairing WHERE cycle_id = $1
+			AND (submitted_date IS NOT NULL OR reopened_date IS NOT NULL))
 		AND released_date IS NULL`, cycleID)
 	if err != nil {
 		return fmt.Errorf("delete review cycle error: %w", err)
@@ -483,7 +485,7 @@ func pruneUpward(ctx context.Context, q querier, cycleID string) error {
 		WHERE cycle_id = $1 AND review_type = 'upward' AND subject_id IN (
 			SELECT subject_id FROM thunderdome.review_pairing WHERE cycle_id = $1 AND review_type = 'upward'
 			GROUP BY subject_id HAVING COUNT(*) FILTER (
-				WHERE reviewer_id IS NOT NULL OR submitted_date IS NOT NULL OR released_answers IS NOT NULL) < $2)`, cycleID, thunderdome.ReviewUpwardMinimum)
+				WHERE reviewer_id IS NOT NULL OR submitted_date IS NOT NULL OR reopened_date IS NOT NULL OR released_answers IS NOT NULL) < $2)`, cycleID, thunderdome.ReviewUpwardMinimum)
 	if err != nil {
 		return fmt.Errorf("prune upward reviews error: %w", err)
 	}
@@ -610,7 +612,8 @@ func (s *Service) ReviewCycleRemovePairing(ctx context.Context, kind thunderdome
 	var subjectID, reviewType string
 	var submitted bool
 	err = tx.QueryRowContext(ctx, `DELETE FROM thunderdome.review_pairing WHERE cycle_id = $1 AND id = $2
-		RETURNING subject_id, review_type, submitted_date IS NOT NULL OR released_answers IS NOT NULL`, cycleID, pairingID,
+		RETURNING subject_id, review_type,
+			submitted_date IS NOT NULL OR reopened_date IS NOT NULL OR released_answers IS NOT NULL`, cycleID, pairingID,
 	).Scan(&subjectID, &reviewType, &submitted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrReviewCycleNotFound
@@ -626,7 +629,7 @@ func (s *Service) ReviewCycleRemovePairing(ctx context.Context, kind thunderdome
 	if reviewType == thunderdome.ReviewTypeUpward {
 		if err := tx.QueryRowContext(ctx, `SELECT $3 OR EXISTS (SELECT 1 FROM thunderdome.review_pairing
 			WHERE cycle_id = $1 AND subject_id = $2 AND review_type = 'upward'
-				AND (submitted_date IS NOT NULL OR released_answers IS NOT NULL))`,
+				AND (submitted_date IS NOT NULL OR reopened_date IS NOT NULL OR released_answers IS NOT NULL))`,
 			cycleID, subjectID, submitted).Scan(&submitted); err != nil {
 			return fmt.Errorf("remove review pairing check error: %w", err)
 		}
@@ -660,7 +663,7 @@ func (s *Service) ReviewCycleSetHRReviewers(ctx context.Context, organizationID 
 	}
 	var late bool
 	if err := tx.QueryRowContext(ctx, `SELECT (EXISTS (SELECT 1 FROM thunderdome.review_pairing
-			WHERE cycle_id = $1 AND submitted_date IS NOT NULL)
+			WHERE cycle_id = $1 AND (submitted_date IS NOT NULL OR reopened_date IS NOT NULL))
 		OR EXISTS (SELECT 1 FROM thunderdome.review_cycle WHERE id = $1 AND released_date IS NOT NULL))
 		AND EXISTS (SELECT 1 FROM unnest($2::text[]::uuid[]) AS named(id) WHERE NOT EXISTS
 			(SELECT 1 FROM thunderdome.review_cycle_hr_reviewer h WHERE h.cycle_id = $1 AND h.user_id = named.id))`,

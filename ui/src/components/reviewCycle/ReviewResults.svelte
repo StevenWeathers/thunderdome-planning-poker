@@ -23,9 +23,6 @@
 
   let { xfetch, notifications, cycleId, subjectId }: Props = $props();
 
-  /** how many responses are needed before they are shown without names */
-  const minimum = 3;
-
   let results = $state.raw<ReviewResults | null>(null);
   let notFound = $state(false);
   let confirming = $state(false);
@@ -136,7 +133,7 @@
               <div data-testid="review-combined">
                 {#if group.withheld}
                   <p class={muted}>
-                    {$LL.reviewResultsWithheld({ type: reviewTypeName($LL, group.type), minimum })}
+                    {$LL.reviewResultsWithheld({ type: reviewTypeName($LL, group.type), minimum: results.minimum })}
                   </p>
                 {:else}
                   <h3 class={byline}>

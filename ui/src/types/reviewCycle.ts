@@ -138,6 +138,8 @@ export type ReviewResults = {
   shared: boolean;
   acknowledgedDate: string | null;
   response: string;
+  /** how many responses are needed before they are shown without names */
+  minimum: number;
   canShare: boolean;
   canAcknowledge: boolean;
   canRead: boolean;

@@ -268,7 +268,7 @@ func (d *OrganizationService) OrganizationRoleReorder(ctx context.Context, actor
 func replaceRoleLinks(ctx context.Context, tx *sql.Tx, actorID string, organizationID string, roleID string, replacementRoleID string) error {
 	// taken before the links are ended, so the new ones can copy who was primary
 	rows, err := tx.QueryContext(ctx,
-		`SELECT l.user_id, l.lead_id, r.name, l.is_primary
+		`SELECT l.user_id, l.lead_id, r.name, l.is_primary, l.review_history
 		FROM thunderdome.organization_reporting_link l
 		JOIN thunderdome.organization_role r ON r.organization_id = l.organization_id AND r.kind = l.role_kind
 		WHERE l.organization_id = $1 AND l.role_id = $2 AND l.ended_at IS NULL AND r.id = NULLIF($3::text, '')::uuid;`,
@@ -281,12 +281,12 @@ func replaceRoleLinks(ctx context.Context, tx *sql.Tx, actorID string, organizat
 
 	type moved struct {
 		userID, leadID, roleName string
-		primary                  bool
+		primary, reviewHistory   bool
 	}
 	links := make([]moved, 0)
 	for rows.Next() {
 		var l moved
-		if err := rows.Scan(&l.userID, &l.leadID, &l.roleName, &l.primary); err != nil {
+		if err := rows.Scan(&l.userID, &l.leadID, &l.roleName, &l.primary, &l.reviewHistory); err != nil {
 			return fmt.Errorf("organization role links scan error: %v", err)
 		}
 		links = append(links, l)
@@ -304,10 +304,10 @@ func replaceRoleLinks(ctx context.Context, tx *sql.Tx, actorID string, organizat
 		// a lead may already have the member under the replacement
 		result, err := tx.ExecContext(ctx,
 			`INSERT INTO thunderdome.organization_reporting_link
-				(organization_id, user_id, lead_id, role_id, role_name, role_kind)
-			SELECT $1, $2, $3, id, name, kind FROM thunderdome.organization_role WHERE organization_id = $1 AND id = $4
+				(organization_id, user_id, lead_id, role_id, role_name, role_kind, review_history)
+			SELECT $1, $2, $3, id, name, kind, $5 FROM thunderdome.organization_role WHERE organization_id = $1 AND id = $4
 			ON CONFLICT DO NOTHING;`,
-			organizationID, l.userID, l.leadID, replacementRoleID,
+			organizationID, l.userID, l.leadID, replacementRoleID, l.reviewHistory,
 		)
 		if err != nil {
 			return fmt.Errorf("organization role link move query error: %v", err)

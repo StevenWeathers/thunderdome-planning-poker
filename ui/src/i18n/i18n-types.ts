@@ -23052,6 +23052,14 @@ type RootTranslation = {
 	 */
 	orgLogLinkPrimary: string
 	/**
+	 * E​a​r​l​i​e​r​ ​r​e​v​i​e​w​s​ ​a​l​l​o​w​e​d
+	 */
+	orgLogHistoryGranted: string
+	/**
+	 * E​a​r​l​i​e​r​ ​r​e​v​i​e​w​s​ ​s​t​o​p​p​e​d
+	 */
+	orgLogHistoryRevoked: string
+	/**
 	 * O​r​g​ ​s​t​r​u​c​t​u​r​e​ ​s​w​i​t​c​h​e​d​ ​o​n
 	 */
 	orgLogStructureEnabled: string
@@ -25287,7 +25295,7 @@ type RootTranslation = {
 	 */
 	reviewResultsShareError: string
 	/**
-	 * Y​o​u​r​ ​r​o​l​e​ ​l​e​t​s​ ​y​o​u​ ​s​h​a​r​e​ ​t​h​e​s​e​ ​r​e​s​u​l​t​s​,​ ​b​u​t​ ​n​o​t​ ​r​e​a​d​ ​t​h​e​m​.
+	 * Y​o​u​ ​c​a​n​ ​s​h​a​r​e​ ​t​h​e​s​e​ ​r​e​s​u​l​t​s​,​ ​b​u​t​ ​n​o​t​ ​r​e​a​d​ ​t​h​e​m​.
 	 */
 	reviewResultsShareOnly: string
 	/**
@@ -47703,6 +47711,14 @@ export type TranslationFunctions = {
 	 */
 	orgLogLinkPrimary: () => LocalizedString
 	/**
+	 * Earlier reviews allowed
+	 */
+	orgLogHistoryGranted: () => LocalizedString
+	/**
+	 * Earlier reviews stopped
+	 */
+	orgLogHistoryRevoked: () => LocalizedString
+	/**
 	 * Org structure switched on
 	 */
 	orgLogStructureEnabled: () => LocalizedString
@@ -49819,7 +49835,7 @@ export type TranslationFunctions = {
 	 */
 	reviewResultsShareError: () => LocalizedString
 	/**
-	 * Your role lets you share these results, but not read them.
+	 * You can share these results, but not read them.
 	 */
 	reviewResultsShareOnly: () => LocalizedString
 	/**

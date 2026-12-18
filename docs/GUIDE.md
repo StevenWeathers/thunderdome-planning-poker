@@ -1609,8 +1609,9 @@ or running a cycle shows no content.
 - The person reviewed can **Acknowledge** their results, which means they have read them, not that they agree, and can
   attach a response that is kept with the review.
 - Whoever runs a cycle can **Reopen** a submitted review for its author to change, while the cycle is open.
-- Leads linked after a cycle was set up don't see its reviews unless an organization admin chooses **Allow earlier
-  reviews** on the **Reporting Lines** page. A former lead keeps only the reviews they wrote.
+- Leads linked after a cycle was set up can share its results but don't read them, or see who the peers were, unless
+  an organization admin chooses **Allow earlier reviews** on the **Reporting Lines** page. Admins can't choose it for
+  themselves, and the choice is logged. A former lead keeps only the reviews they wrote.
 - Reviews stay with the organization. Someone who leaves can no longer read them, and deleting an account takes its
   name off what it wrote about others.
 

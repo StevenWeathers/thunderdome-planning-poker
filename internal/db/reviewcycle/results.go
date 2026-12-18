@@ -64,24 +64,18 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 		}
 	}
 
-	if _, err := tx.ExecContext(ctx, `WITH shared AS (
-			INSERT INTO thunderdome.review_share (cycle_id, subject_id)
-			SELECT c.id, s.subject_id FROM thunderdome.review_cycle c, LATERAL `+reviewed+`
-			WHERE c.id = $1 AND NOT `+db.ReviewHasLead("c", "s.subject_id")+`
-			ON CONFLICT DO NOTHING RETURNING subject_id
-		)
-		INSERT INTO thunderdome.notification (user_id, type, reference_id, data)
-		SELECT shared.subject_id, $2::text, c.id, jsonb_build_object('name', c.name)
-		FROM shared, thunderdome.review_cycle c WHERE c.id = $1
-		ON CONFLICT (user_id, type, reference_id, target_id) DO UPDATE SET id = EXCLUDED.id, data = EXCLUDED.data,
-			expire_date = EXCLUDED.expire_date, created_date = NOW(), read_date = NULL, dismissed_date = NULL`,
-		cycleID, thunderdome.NotificationTypeReviewShared); err != nil {
-		return fmt.Errorf("share reviews without a lead error: %w", err)
+	leaderless, err := shareLeaderless(ctx, tx, cycleID)
+	if err != nil {
+		return err
+	}
+	if err := notify(ctx, tx, thunderdome.NotificationTypeReviewShared, cycleID,
+		`SELECT unnest($3::uuid[]) AS user_id`, leaderless); err != nil {
+		return err
 	}
 	if !released {
 		if err := notify(ctx, tx, thunderdome.NotificationTypeReviewToShare, cycleID,
 			`SELECT ou.user_id FROM thunderdome.organization_user ou, LATERAL `+reviewed+`
-			WHERE ou.organization_id = c.organization_id AND `+db.ReviewReportingLead("c", "ou.user_id", "s.subject_id")+`
+			WHERE ou.organization_id = c.organization_id AND `+db.ReviewSharer("c", "ou.user_id", "s.subject_id")+`
 				AND NOT `+db.ReviewShared("c", "s.subject_id")); err != nil {
 			return err
 		}
@@ -91,6 +85,32 @@ func (s *Service) ReviewCycleRelease(ctx context.Context, kind thunderdome.Scope
 	}
 
 	return nil
+}
+
+// shareLeaderless gives those with no one to share their results them at once, and says who they were
+func shareLeaderless(ctx context.Context, q querier, cycleID string) ([]string, error) {
+	rows, err := q.QueryContext(ctx, `INSERT INTO thunderdome.review_share (cycle_id, subject_id)
+		SELECT c.id, s.subject_id FROM thunderdome.review_cycle c, LATERAL `+reviewed+`
+		WHERE c.id = $1 AND NOT `+db.ReviewHasLead("c", "s.subject_id")+`
+		ON CONFLICT DO NOTHING RETURNING subject_id`, cycleID)
+	if err != nil {
+		return nil, fmt.Errorf("share reviews without a lead error: %w", err)
+	}
+	defer rows.Close()
+
+	shared := make([]string, 0)
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("share reviews without a lead scan error: %w", err)
+		}
+		shared = append(shared, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("share reviews without a lead rows error: %w", err)
+	}
+
+	return shared, nil
 }
 
 // sharing lists how far sharing has got for everyone reviewed in the cycle
@@ -103,7 +123,7 @@ func (s *Service) sharing(ctx context.Context, cycleID string) ([]*thunderdome.R
 		LEFT JOIN thunderdome.review_share sh ON sh.cycle_id = c.id AND sh.subject_id = s.subject_id
 		LEFT JOIN LATERAL (SELECT u.id, u.name FROM thunderdome.organization_user ou
 			JOIN thunderdome.users u ON u.id = ou.user_id
-			WHERE ou.organization_id = c.organization_id AND `+db.ReviewReportingLead("c", "ou.user_id", "s.subject_id")+`
+			WHERE ou.organization_id = c.organization_id AND `+db.ReviewSharer("c", "ou.user_id", "s.subject_id")+`
 		) lu ON TRUE
 		WHERE c.id = $1 ORDER BY lower(su.name), su.id, lower(lu.name), lu.id`, cycleID)
 	if err != nil {
@@ -182,7 +202,7 @@ func (s *Service) ReviewResultsList(ctx context.Context, userID string) ([]*thun
 func (s *Service) ReviewResults(ctx context.Context, readerID string, cycleID string, subjectID string,
 ) (*thunderdome.ReviewResults, error) {
 	results := &thunderdome.ReviewResults{
-		Questions: []*thunderdome.ReviewQuestion{}, RatingScale: []string{},
+		Questions: []*thunderdome.ReviewQuestion{}, RatingScale: []string{}, Minimum: thunderdome.ReviewAnonymousMinimum,
 		Reviews: []*thunderdome.ReviewWritten{}, Combined: []*thunderdome.ReviewCombined{},
 	}
 	var content []byte
@@ -277,7 +297,7 @@ func readResults(ctx context.Context, q querier, cycleID string, subjectID strin
 	}
 
 	anonymous := map[string][]thunderdome.ReviewAnswers{}
-	runs := map[string]bool{}
+	anonymousTypes := map[string]bool{}
 	for rows.Next() {
 		review := &thunderdome.ReviewWritten{}
 		var current, frozen []byte
@@ -286,7 +306,7 @@ func readResults(ctx context.Context, q querier, cycleID string, subjectID strin
 		}
 		// upward reviews are never told apart, and peers only to those who may know them
 		if review.Type == thunderdome.ReviewTypeUpward || (review.Type == thunderdome.ReviewTypePeer && !named) {
-			runs[review.Type] = true
+			anonymousTypes[review.Type] = true
 			if frozen != nil {
 				answers, err := decode(frozen)
 				if err != nil {
@@ -313,7 +333,7 @@ func readResults(ctx context.Context, q querier, cycleID string, subjectID strin
 		return nil
 	}
 	for _, kind := range []string{thunderdome.ReviewTypePeer, thunderdome.ReviewTypeUpward} {
-		if runs[kind] {
+		if anonymousTypes[kind] {
 			results.Combined = append(results.Combined, combine(kind, anonymous[kind]))
 		}
 	}
@@ -351,17 +371,28 @@ func (s *Service) ReviewShare(ctx context.Context, userID string, cycleID string
 	defer func() { _ = tx.Rollback() }()
 
 	var released, lead bool
-	err = tx.QueryRowContext(ctx, `SELECT c.released_date IS NOT NULL, `+db.ReviewReportingLead("c", "$2", "$3::uuid")+`
+	err = tx.QueryRowContext(ctx, `SELECT c.released_date IS NOT NULL, `+db.ReviewSharer("c", "$2", "$3::uuid")+`
 		FROM thunderdome.review_cycle c WHERE c.id = $1 AND EXISTS (SELECT 1 FROM thunderdome.review_pairing p
 			WHERE p.cycle_id = c.id AND p.subject_id = $3) FOR UPDATE`, cycleID, userID, subjectID).Scan(&released, &lead)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !lead) {
+	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrReviewNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("share review error: %w", err)
 	}
+	// before release only a lead whose line covers the cycle is told that it isn't time yet
 	if !released {
-		return thunderdome.ErrReviewNotReleased
+		var covers bool
+		if err := tx.QueryRowContext(ctx, `SELECT `+db.ReviewReportingLead("c", "$2", "$3::uuid")+`
+			FROM thunderdome.review_cycle c WHERE c.id = $1`, cycleID, userID, subjectID).Scan(&covers); err != nil {
+			return fmt.Errorf("share review error: %w", err)
+		}
+		if covers {
+			return thunderdome.ErrReviewNotReleased
+		}
+	}
+	if !lead {
+		return thunderdome.ErrReviewNotFound
 	}
 	result, err := tx.ExecContext(ctx, `INSERT INTO thunderdome.review_share (cycle_id, subject_id, shared_by)
 		VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, cycleID, subjectID, userID)
@@ -369,8 +400,12 @@ func (s *Service) ReviewShare(ctx context.Context, userID string, cycleID string
 		return fmt.Errorf("share review error: %w", err)
 	}
 	// already shared, so there is nothing new to tell
-	if rows, err := result.RowsAffected(); err != nil || rows == 0 {
-		return err
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("share review result error: %w", err)
+	}
+	if rows == 0 {
+		return nil
 	}
 	if err := notify(ctx, tx, thunderdome.NotificationTypeReviewShared, cycleID, `SELECT $3::uuid AS user_id`,
 		subjectID); err != nil {
@@ -438,8 +473,8 @@ func (s *Service) ReviewCycleReopen(ctx context.Context, kind thunderdome.ScopeF
 		return thunderdome.ErrReviewCycleClosed
 	}
 	result, err := tx.ExecContext(ctx, `UPDATE thunderdome.review_pairing SET submitted_date = NULL,
-			revision = revision + 1, overdue_reminded_date = NULL
-		WHERE id = $1 AND submitted_date IS NOT NULL AND reviewer_id IS NOT NULL`, pairingID)
+			revision = revision + 1, overdue_reminded_date = NULL, reopened_date = NOW()
+		WHERE cycle_id = $2 AND id = $1 AND submitted_date IS NOT NULL AND reviewer_id IS NOT NULL`, pairingID, cycleID)
 	if err != nil {
 		return fmt.Errorf("reopen review error: %w", err)
 	}

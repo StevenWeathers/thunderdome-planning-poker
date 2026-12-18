@@ -228,27 +228,46 @@ func reportsTo(ctx context.Context, tx *sql.Tx, organizationID string, userID st
 	return found, nil
 }
 
-// OrganizationReportingSetPrimary makes a reporting link the member's primary one
-// OrganizationReportingSetReviewHistory lets a lead read the reviews of cycles set up before their link, or stops it
-func (d *OrganizationService) OrganizationReportingSetReviewHistory(ctx context.Context, organizationID string,
-	linkID string, granted bool,
+// OrganizationReportingSetReviewHistory lets a lead read the reviews of cycles set up before their link, or stops it.
+// No one can give that to themselves.
+func (d *OrganizationService) OrganizationReportingSetReviewHistory(ctx context.Context, actorID string,
+	organizationID string, linkID string, granted bool,
 ) error {
-	result, err := d.DB.ExecContext(ctx, `UPDATE thunderdome.organization_reporting_link SET review_history = $3
-		WHERE organization_id = $1 AND id = $2 AND ended_at IS NULL`, organizationID, linkID, granted)
-	if err != nil {
-		return fmt.Errorf("organization reporting review history error: %w", err)
-	}
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("organization reporting review history result error: %w", err)
-	}
-	if rows == 0 {
-		return thunderdome.ErrOrganizationReportingNotFound
-	}
+	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
+		var userID, leadID, roleName string
+		var was bool
+		err := tx.QueryRowContext(ctx,
+			`SELECT user_id, lead_id, role_name, review_history FROM thunderdome.organization_reporting_link
+			WHERE organization_id = $1 AND id = $2 AND ended_at IS NULL FOR UPDATE;`,
+			organizationID, linkID,
+		).Scan(&userID, &leadID, &roleName, &was)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrOrganizationReportingNotFound
+		} else if err != nil {
+			return fmt.Errorf("organization reporting review history query error: %v", err)
+		}
+		if granted && leadID == actorID {
+			return thunderdome.ErrOrganizationReviewHistorySelf
+		}
+		if granted == was {
+			return nil
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.organization_reporting_link SET review_history = $2 WHERE id = $1;`,
+			linkID, granted,
+		); err != nil {
+			return fmt.Errorf("organization reporting review history error: %v", err)
+		}
+		action := thunderdome.StructureHistoryRevoked
+		if granted {
+			action = thunderdome.StructureHistoryGranted
+		}
 
-	return nil
+		return logStructureLink(ctx, tx, organizationID, actorID, action, userID, leadID, roleName)
+	})
 }
 
+// OrganizationReportingSetPrimary makes a reporting link the member's primary one
 func (d *OrganizationService) OrganizationReportingSetPrimary(ctx context.Context, actorID string, organizationID string, linkID string, scope ...string) error {
 	return inTx(ctx, d.DB, func(tx *sql.Tx) error {
 		if err := lockOrganization(ctx, tx, organizationID, "FOR UPDATE"); err != nil {

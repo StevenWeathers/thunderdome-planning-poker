@@ -282,6 +282,7 @@ describe('Review results', () => {
     shared: false,
     acknowledgedDate: null,
     response: '',
+    minimum: 3,
     canShare: false,
     canAcknowledge: false,
     canRead: true,

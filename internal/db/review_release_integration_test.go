@@ -224,14 +224,24 @@ func TestReviewResultsFollowTheReportingLines(t *testing.T) {
 
 	// a new lead sees nothing of earlier cycles until granted the history
 	link("dan", "boss", "Lead of people", "reporting")
-	f.hidden("dan", "boss")
-	assert.ErrorIs(t, f.s.ReviewShare(ctx, f.ids["boss"], f.id, f.ids["dan"]), thunderdome.ErrReviewNotFound)
+	// they may share, as someone must be able to, but read nothing and are told no names
+	newLead := f.results("boss", "dan")
+	assert.True(t, newLead.CanShare)
+	assert.False(t, newLead.CanRead)
+	assert.Empty(t, newLead.Reviews)
+	// writing a review in the cycle doesn't get around it
+	require.NoError(t, f.s.ReviewCycleAddPairings(ctx, orgScope, f.org, f.id, f.ids["viewer"],
+		[]thunderdome.ReviewPairingKey{f.key("reporting", "boss", "dan")}))
+	f.write("reporting", "boss", "dan", "added later")
+	assert.False(t, f.results("boss", "dan").CanRead)
 	var linkID string
 	require.NoError(t, f.s.DB.QueryRow(`SELECT id FROM thunderdome.organization_reporting_link
 		WHERE user_id = $1 AND lead_id = $2`, f.ids["dan"], f.ids["boss"]).Scan(&linkID))
 	structure := &team.OrganizationService{DB: f.s.DB, Logger: f.s.Logger}
-	require.NoError(t, structure.OrganizationReportingSetReviewHistory(ctx, f.org, linkID, true))
-	assert.True(t, f.results("boss", "dan").CanShare)
+	assert.ErrorIs(t, structure.OrganizationReportingSetReviewHistory(ctx, f.ids["boss"], f.org, linkID, true),
+		thunderdome.ErrOrganizationReviewHistorySelf)
+	require.NoError(t, structure.OrganizationReportingSetReviewHistory(ctx, f.ids["viewer"], f.org, linkID, true))
+	assert.True(t, f.results("boss", "dan").CanRead)
 
 	// a former lead keeps only what they wrote
 	assert.True(t, f.results("ann", "dan").CanRead)
@@ -322,4 +332,38 @@ func TestReviewReleaseSharingAndNotices(t *testing.T) {
 	kept := f.results("cat", "dan").Reviews
 	require.NotEmpty(t, kept)
 	assert.Equal(t, "", kept[len(kept)-1].Reviewer.Name)
+}
+
+func TestAMentorLinkDoesNotCoverALaterReportingLine(t *testing.T) {
+	f := newReleaseFixture(t)
+	f.write("self", "dan", "dan", "mine")
+	f.exec(`INSERT INTO thunderdome.organization_reporting_link
+		(organization_id, user_id, lead_id, role_id, role_name, role_kind, started_at)
+		SELECT $1, $2, $3, id, name, kind, NOW() - INTERVAL '1 day' FROM thunderdome.organization_role
+		WHERE organization_id = $1 AND name = 'Guide'`, f.org, f.ids["dan"], f.ids["bob"])
+	f.release()
+	f.exec(`INSERT INTO thunderdome.organization_reporting_link
+		(organization_id, user_id, lead_id, role_id, role_name, role_kind)
+		SELECT $1, $2, $3, id, name, kind FROM thunderdome.organization_role
+		WHERE organization_id = $1 AND name = 'Lead of people'`, f.org, f.ids["dan"], f.ids["bob"])
+
+	assert.False(t, f.results("bob", "dan").CanRead)
+}
+
+func TestReopeningGivesNothingAwayAndKeepsTheRecord(t *testing.T) {
+	f := newReleaseFixture(t)
+	ctx := context.Background()
+	f.write("upward", "dan", "ann", "up")
+	submitted := f.detail(orgScope, f.org, f.id).SubmittedCount
+
+	for _, report := range []string{"dan", "eve"} {
+		require.NoError(t, f.s.ReviewCycleReopen(ctx, orgScope, f.org, f.id, f.ids["viewer"],
+			f.pairing(f.id, "upward", report, "ann")))
+		assert.Equal(t, submitted, f.detail(orgScope, f.org, f.id).SubmittedCount, report)
+	}
+
+	// it was submitted, so it can't be removed, the cycle deleted, or an HR reviewer slipped in
+	assert.ErrorIs(t, f.s.ReviewCycleDelete(ctx, orgScope, f.org, f.id), thunderdome.ErrReviewCycleHasReviews)
+	assert.ErrorIs(t, f.s.ReviewCycleSetHRReviewers(ctx, f.org, f.id, []string{f.ids["cat"], f.ids["viewer"]}),
+		thunderdome.ErrReviewCycleHRLate)
 }

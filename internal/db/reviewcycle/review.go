@@ -253,7 +253,7 @@ func (s *Service) ReviewCycleReassign(ctx context.Context, kind thunderdome.Scop
 
 	var subjectID, reviewType string
 	var submitted bool
-	err = tx.QueryRowContext(ctx, `SELECT subject_id, review_type, submitted_date IS NOT NULL
+	err = tx.QueryRowContext(ctx, `SELECT subject_id, review_type, submitted_date IS NOT NULL OR reopened_date IS NOT NULL
 		FROM thunderdome.review_pairing WHERE cycle_id = $1 AND id = $2 FOR UPDATE`, cycleID, pairingID,
 	).Scan(&subjectID, &reviewType, &submitted)
 	if errors.Is(err, sql.ErrNoRows) {

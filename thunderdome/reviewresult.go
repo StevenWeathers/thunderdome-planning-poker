@@ -63,6 +63,8 @@ type ReviewResults struct {
 	AcknowledgedDate *time.Time `json:"acknowledgedDate"`
 	// Response is what the subject attached on acknowledging
 	Response string `json:"response"`
+	// Minimum is how many responses are needed before they are shown without names
+	Minimum int `json:"minimum"`
 	// CanShare and CanAcknowledge say what the reader may do
 	CanShare       bool `json:"canShare"`
 	CanAcknowledge bool `json:"canAcknowledge"`
