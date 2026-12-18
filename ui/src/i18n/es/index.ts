@@ -5985,8 +5985,8 @@ const es: Translation = {
   contactDetails: 'Datos de contacto',
   contactDetailsEdit: 'Editar datos de contacto',
   contactDetailsEditFor: 'Editar datos de contacto de {name:string}',
-  contactFields: 'Campos de contacto',
-  contactFieldsHelp: 'Los datos de contacto que esta organización guarda de sus miembros.',
+  contactFields: 'Campos de contacto y «Acerca de»',
+  contactFieldsHelp: 'Lo que esta organización guarda sobre sus miembros, como datos de contacto o en su perfil.',
   contactFieldName: 'Nombre del campo',
   contactFieldType: 'Tipo de campo',
   contactFieldTypeText: 'Texto',
@@ -6471,6 +6471,10 @@ const es: Translation = {
   skillMatrixEmpty: 'No hay habilidades compartidas que mostrar.',
   skillMatrixPrevious: 'Anterior',
   skillMatrixNext: 'Siguiente',
+  contactSectionAbout: 'Acerca de',
+  contactAboutEdit: 'Editar información personal',
+  contactFieldSection: 'Se muestra en',
+  contactFieldSensitive: 'Evita recopilar información sensible como edad, género, origen étnico, salud o religión.',
 };
 
 export default es;

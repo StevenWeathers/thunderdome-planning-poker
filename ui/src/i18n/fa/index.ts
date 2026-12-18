@@ -5882,8 +5882,8 @@ const fa: Translation = {
   contactDetails: 'اطلاعات تماس',
   contactDetailsEdit: 'ویرایش اطلاعات تماس',
   contactDetailsEditFor: 'ویرایش اطلاعات تماس {name:string}',
-  contactFields: 'فیلدهای تماس',
-  contactFieldsHelp: 'اطلاعات تماسی که این سازمان برای اعضای خود نگه می‌دارد.',
+  contactFields: 'فیلدهای تماس و درباره',
+  contactFieldsHelp: 'آنچه این سازمان درباره اعضایش نگه می‌دارد، به‌صورت اطلاعات تماس یا در نمایه آنها.',
   contactFieldName: 'نام فیلد',
   contactFieldType: 'نوع فیلد',
   contactFieldTypeText: 'متن',
@@ -6364,6 +6364,10 @@ const fa: Translation = {
   skillMatrixEmpty: 'مهارت به‌اشتراک‌گذاشته‌شده‌ای برای نمایش نیست.',
   skillMatrixPrevious: 'قبلی',
   skillMatrixNext: 'بعدی',
+  contactSectionAbout: 'درباره',
+  contactAboutEdit: 'ویرایش اطلاعات درباره',
+  contactFieldSection: 'نمایش در',
+  contactFieldSensitive: 'از گردآوری اطلاعات حساس مانند سن، جنسیت، قومیت، سلامت یا دین خودداری کنید.',
 };
 
 export default fa;

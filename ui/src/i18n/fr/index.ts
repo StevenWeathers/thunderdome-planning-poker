@@ -6023,8 +6023,8 @@ const fr: Translation = {
   contactDetails: 'Coordonnées',
   contactDetailsEdit: 'Modifier les coordonnées',
   contactDetailsEditFor: 'Modifier les coordonnées de {name:string}',
-  contactFields: 'Champs de contact',
-  contactFieldsHelp: 'Les coordonnées que cette organisation conserve pour ses membres.',
+  contactFields: 'Champs de contact et « À propos »',
+  contactFieldsHelp: 'Ce que cette organisation conserve sur ses membres, comme coordonnées ou sur leur profil.',
   contactFieldName: 'Nom du champ',
   contactFieldType: 'Type de champ',
   contactFieldTypeText: 'Texte',
@@ -6512,6 +6512,11 @@ const fr: Translation = {
   skillMatrixEmpty: 'Aucune compétence partagée à afficher.',
   skillMatrixPrevious: 'Précédent',
   skillMatrixNext: 'Suivant',
+  contactSectionAbout: 'À propos',
+  contactAboutEdit: 'Modifier les informations « À propos »',
+  contactFieldSection: 'Affiché dans',
+  contactFieldSensitive:
+    'Évitez de recueillir des informations sensibles comme l’âge, le genre, l’origine ethnique, la santé ou la religion.',
 };
 
 export default fr;

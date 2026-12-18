@@ -16,6 +16,8 @@ type contactFieldRequestBody struct {
 	Type           string `json:"type" validate:"required,oneof=text phone email link"`
 	Visibility     string `json:"visibility" validate:"required,oneof=members admins"`
 	MemberEditable bool   `json:"memberEditable"`
+	// Section is contact or about, left as it is when not given
+	Section string `json:"section" validate:"omitempty,oneof=contact about"`
 }
 
 type contactFieldOrderRequestBody struct {
@@ -90,7 +92,7 @@ func (s *Service) saveContactField() http.HandlerFunc {
 		}
 		field := &thunderdome.ContactField{
 			OrganizationID: ids[0], Name: request.Name, Type: request.Type,
-			Visibility: request.Visibility, MemberEditable: request.MemberEditable,
+			Visibility: request.Visibility, MemberEditable: request.MemberEditable, Section: request.Section,
 		}
 		if len(ids) > 1 {
 			field.ID = ids[1]
@@ -107,7 +109,7 @@ func (s *Service) saveContactField() http.HandlerFunc {
 // handleContactFieldCreate adds a contact field
 //
 //	@Summary		Create Contact Field
-//	@Description	Adds a kind of contact detail to the organization
+//	@Description	Adds a kind of contact detail, or a field about members, to the organization
 //	@Tags			organization
 //	@Produce		json
 //	@Param			orgId	path	string					true	"the organization ID"

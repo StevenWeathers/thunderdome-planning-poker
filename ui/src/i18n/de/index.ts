@@ -6026,8 +6026,8 @@ const de: Translation = {
   contactDetails: 'Kontaktdaten',
   contactDetailsEdit: 'Kontaktdaten bearbeiten',
   contactDetailsEditFor: 'Kontaktdaten von {name:string} bearbeiten',
-  contactFields: 'Kontaktfelder',
-  contactFieldsHelp: 'Die Kontaktdaten, die diese Organisation für ihre Mitglieder führt.',
+  contactFields: 'Kontakt- und Personenfelder',
+  contactFieldsHelp: 'Was diese Organisation über ihre Mitglieder festhält, als Kontaktdaten oder im Profil.',
   contactFieldName: 'Feldname',
   contactFieldType: 'Feldtyp',
   contactFieldTypeText: 'Text',
@@ -6514,6 +6514,11 @@ const de: Translation = {
   skillMatrixEmpty: 'Keine geteilten Fähigkeiten vorhanden.',
   skillMatrixPrevious: 'Zurück',
   skillMatrixNext: 'Weiter',
+  contactSectionAbout: 'Über die Person',
+  contactAboutEdit: 'Angaben zur Person bearbeiten',
+  contactFieldSection: 'Angezeigt unter',
+  contactFieldSensitive:
+    'Erfasse keine sensiblen Angaben wie Alter, Geschlecht, ethnische Herkunft, Gesundheit oder Religion.',
 };
 
 export default de;

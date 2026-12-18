@@ -102,6 +102,33 @@ describe('MemberContactsForm', () => {
   });
 });
 
+describe('MemberContactsForm for about fields', () => {
+  it('edits only those, without the external ID', async () => {
+    const pronouns = { ...mobile, id: 'a1', name: 'Pronouns', type: 'text', section: 'about' };
+    const xfetch = vi.fn((_url: string, _options?: any) =>
+      reply({ fields: [field, pronouns], externalId: 'E1', isAdmin: true }),
+    );
+    render(MemberContactsForm, {
+      xfetch,
+      notifications: notifications(),
+      apiPrefix: '/api/organizations/o1',
+      userId: 'u1',
+      name: 'Ada',
+      section: 'about',
+    });
+
+    await page.getByLabelText('Pronouns').fill('they/them');
+    await expect.element(page.getByLabelText('Work email')).not.toBeInTheDocument();
+    await expect.element(page.getByText('External ID')).not.toBeInTheDocument();
+    await page.getByTestId('member-contacts-save').click();
+
+    expect(xfetch).toHaveBeenLastCalledWith('/api/organizations/o1/users/u1/contacts', {
+      method: 'PUT',
+      body: { fields: [{ fieldId: 'a1', value: 'they/them', hidden: false }] },
+    });
+  });
+});
+
 describe('ContactFieldsForm', () => {
   it('adds a field', async () => {
     const xfetch = vi.fn((_url: string, _options?: any) => reply([field]));
@@ -114,7 +141,24 @@ describe('ContactFieldsForm', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/contact-fields', {
       method: 'POST',
-      body: { name: 'Desk', type: 'text', visibility: 'members', memberEditable: true },
+      body: { name: 'Desk', type: 'text', visibility: 'members', memberEditable: true, section: 'contact' },
+    });
+  });
+
+  it('lists about fields apart, moving each among its own', async () => {
+    const about = { ...field, id: 'a1', name: 'Pronouns', section: 'about' };
+    const hobbies = { ...about, id: 'a2', name: 'Hobbies' };
+    const xfetch = vi.fn((_url: string, _options?: any) => reply([about, field, hobbies]));
+    render(ContactFieldsForm, { xfetch, notifications: notifications(), apiPrefix: '/api/organizations/o1' });
+
+    await expect.element(page.getByTestId('contact-fields-warning')).toHaveTextContent('sensitive');
+    await expect.element(page.getByRole('region', { name: 'About' })).toBeVisible();
+    await expect.element(page.getByRole('button', { name: 'Move Work email up' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Move Hobbies up' }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/organizations/o1/contact-fields/order', {
+      method: 'PUT',
+      body: { fieldIds: ['a2', 'f1', 'a1'] },
     });
   });
 });

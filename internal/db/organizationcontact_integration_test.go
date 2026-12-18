@@ -176,6 +176,53 @@ func TestOrganizationContacts(t *testing.T) {
 		assert.Zero(t, result.ContactChanges)
 	})
 
+	t.Run("about fields follow the rules of contact ones", func(t *testing.T) {
+		pronouns := &thunderdome.ContactField{
+			OrganizationID: org.ID, Name: "Pronouns", Type: "text", Visibility: "members", MemberEditable: true,
+			Section: thunderdome.ContactSectionAbout,
+		}
+		require.NoError(t, orgs.OrganizationContactFieldSave(ctx, pronouns))
+		assert.Equal(t, thunderdome.ContactSectionContact, email.Section)
+
+		// a save that names no section keeps the one a field has
+		kept := *pronouns
+		kept.Section = ""
+		require.NoError(t, orgs.OrganizationContactFieldSave(ctx, &kept))
+		assert.Equal(t, thunderdome.ContactSectionAbout, kept.Section)
+
+		entry := func(viewer string) *thunderdome.DirectoryEntry {
+			entries, err := directory.DirectoryList(ctx, thunderdome.DirectoryScope{OrganizationID: org.ID},
+				thunderdome.DirectoryFilter{ViewerID: viewer, IDs: []string{ann}})
+			require.NoError(t, err)
+			require.Len(t, entries, 1)
+			return entries[0]
+		}
+		assert.True(t, entry(ann).CanEditAbout)
+		assert.True(t, entry(admin).CanEditAbout)
+		assert.False(t, entry(bob).CanEditAbout)
+
+		require.NoError(t, save(ann, ann, false, change(pronouns, "they/them", false)))
+		assert.Contains(t, entry(bob).Contacts, thunderdome.DirectoryContact{
+			FieldID: pronouns.ID, Name: "Pronouns", Type: "text", Value: "they/them",
+			Section: thunderdome.ContactSectionAbout,
+		})
+		require.NoError(t, save(ann, ann, false, change(pronouns, "they/them", true)))
+		values, _ := seen(bob, ann)
+		assert.NotContains(t, values, "Pronouns")
+
+		names, rows, err := orgs.OrganizationReportingExport(ctx, org.ID)
+		require.NoError(t, err)
+		assert.Contains(t, names, "Pronouns")
+		exported := []string{}
+		for _, row := range rows {
+			exported = append(exported, row.Contacts["Pronouns"])
+		}
+		assert.Contains(t, exported, "they/them")
+		assert.Empty(t, load("Email,Pronouns\nbob@x.io,she/her\n").Errors)
+		values, _ = seen(ann, bob)
+		assert.Equal(t, "she/her", values["Pronouns"])
+	})
+
 	t.Run("removes details when the person leaves", func(t *testing.T) {
 		require.NoError(t, orgs.OrganizationRemoveUser(ctx, org.ID, ann))
 		var n int
