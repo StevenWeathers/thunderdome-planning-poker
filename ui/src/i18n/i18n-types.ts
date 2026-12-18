@@ -25031,6 +25031,61 @@ type RootTranslation = {
 	 * @param {string} name
 	 */
 	notificationOrgCredentialExpiring: RequiredParams<'credential' | 'date' | 'name'>
+	/**
+	 * S​k​i​l​l​s​ ​m​a​t​r​i​x
+	 */
+	skillMatrix: string
+	/**
+	 * P​e​o​p​l​e
+	 */
+	skillMatrixPeople: string
+	/**
+	 * O​n​l​y​ ​s​h​a​r​e​d​ ​s​k​i​l​l​s​.​ ​W​a​n​t​i​n​g​ ​t​o​ ​l​e​a​r​n​ ​a​ ​s​k​i​l​l​ ​n​e​v​e​r​ ​c​o​u​n​t​s​ ​a​s​ ​h​a​v​i​n​g​ ​i​t​.​ ​A​ ​s​k​i​l​l​ ​i​s​ ​w​a​n​t​e​d​ ​b​y​ ​m​a​n​y​ ​w​h​e​n​ ​{​c​o​u​n​t​}​ ​o​r​ ​m​o​r​e​ ​w​a​n​t​ ​t​o​ ​l​e​a​r​n​ ​i​t​.
+	 * @param {number} count
+	 */
+	skillMatrixHelp: RequiredParams<'count'>
+	/**
+	 * A​l​l​ ​c​a​t​e​g​o​r​i​e​s
+	 */
+	skillMatrixAllCategories: string
+	/**
+	 * S​h​o​w​ ​s​k​i​l​l​s
+	 */
+	skillMatrixFocus: string
+	/**
+	 * A​l​l​ ​s​k​i​l​l​s
+	 */
+	skillMatrixAllSkills: string
+	/**
+	 * O​n​l​y​ ​o​n​e​ ​p​e​r​s​o​n
+	 */
+	skillMatrixSingle: string
+	/**
+	 * M​a​n​y​ ​w​a​n​t​ ​t​o​ ​l​e​a​r​n
+	 */
+	skillMatrixWanted: string
+	/**
+	 * H​a​v​e​ ​i​t​:​ ​{​h​o​l​d​e​r​s​}​ ​·​ ​L​e​a​r​n​i​n​g​:​ ​{​l​e​a​r​n​e​r​s​}
+	 * @param {number} holders
+	 * @param {number} learners
+	 */
+	skillMatrixCounts: RequiredParams<'holders' | 'learners'>
+	/**
+	 * H​a​s​ ​i​t
+	 */
+	skillMatrixHas: string
+	/**
+	 * N​o​ ​s​h​a​r​e​d​ ​s​k​i​l​l​s​ ​t​o​ ​s​h​o​w​.
+	 */
+	skillMatrixEmpty: string
+	/**
+	 * P​r​e​v​i​o​u​s
+	 */
+	skillMatrixPrevious: string
+	/**
+	 * N​e​x​t
+	 */
+	skillMatrixNext: string
 }
 
 export type TranslationFunctions = {
@@ -49212,6 +49267,58 @@ export type TranslationFunctions = {
 	 * “{credential}” on your profile in {name} expires on {date}
 	 */
 	notificationOrgCredentialExpiring: (arg: { credential: string, date: string, name: string }) => LocalizedString
+	/**
+	 * Skills matrix
+	 */
+	skillMatrix: () => LocalizedString
+	/**
+	 * People
+	 */
+	skillMatrixPeople: () => LocalizedString
+	/**
+	 * Only shared skills. Wanting to learn a skill never counts as having it. A skill is wanted by many when {count} or more want to learn it.
+	 */
+	skillMatrixHelp: (arg: { count: number }) => LocalizedString
+	/**
+	 * All categories
+	 */
+	skillMatrixAllCategories: () => LocalizedString
+	/**
+	 * Show skills
+	 */
+	skillMatrixFocus: () => LocalizedString
+	/**
+	 * All skills
+	 */
+	skillMatrixAllSkills: () => LocalizedString
+	/**
+	 * Only one person
+	 */
+	skillMatrixSingle: () => LocalizedString
+	/**
+	 * Many want to learn
+	 */
+	skillMatrixWanted: () => LocalizedString
+	/**
+	 * Have it: {holders} · Learning: {learners}
+	 */
+	skillMatrixCounts: (arg: { holders: number, learners: number }) => LocalizedString
+	/**
+	 * Has it
+	 */
+	skillMatrixHas: () => LocalizedString
+	/**
+	 * No shared skills to show.
+	 */
+	skillMatrixEmpty: () => LocalizedString
+	/**
+	 * Previous
+	 */
+	skillMatrixPrevious: () => LocalizedString
+	/**
+	 * Next
+	 */
+	skillMatrixNext: () => LocalizedString
 }
 
 export type Formatters = {}

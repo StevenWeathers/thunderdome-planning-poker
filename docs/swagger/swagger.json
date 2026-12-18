@@ -8992,6 +8992,178 @@
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/directory/matrix": {
+            "get": {
+                "description": "a page of the members of an organization, department or team against the skills they share, with\nhow many have and want to learn each. Members who hide their skills are left out altogether.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most people to return, 50 by default and at most",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "people to skip",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most skills to return, 20 by default and at most",
+                        "name": "skillLimit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "skills to skip",
+                        "name": "skillOffset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SkillMatrix"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/directory/matrix/export": {
+            "get": {
+                "description": "everyone and every skill of the matrix that the filter leaves, for organization admins. Members who\nhide their skills are left out.",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Export Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/directory/skills": {
             "get": {
                 "description": "Lists the skills members of an organization chose to share, with how many share each",
@@ -16402,6 +16574,178 @@
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/matrix": {
+            "get": {
+                "description": "a page of the members of an organization, department or team against the skills they share, with\nhow many have and want to learn each. Members who hide their skills are left out altogether.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most people to return, 50 by default and at most",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "people to skip",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most skills to return, 20 by default and at most",
+                        "name": "skillLimit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "skills to skip",
+                        "name": "skillOffset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SkillMatrix"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/matrix/export": {
+            "get": {
+                "description": "everyone and every skill of the matrix that the filter leaves, for organization admins. Members who\nhide their skills are left out.",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Export Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -38359,6 +38703,178 @@
                 ]
             }
         },
+        "/organizations/{orgId}/directory/matrix": {
+            "get": {
+                "description": "a page of the members of an organization, department or team against the skills they share, with\nhow many have and want to learn each. Members who hide their skills are left out altogether.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most people to return, 50 by default and at most",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "people to skip",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most skills to return, 20 by default and at most",
+                        "name": "skillLimit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "skills to skip",
+                        "name": "skillOffset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SkillMatrix"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/directory/matrix/export": {
+            "get": {
+                "description": "everyone and every skill of the matrix that the filter leaves, for organization admins. Members who\nhide their skills are left out.",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Export Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/directory/skills": {
             "get": {
                 "description": "Lists the skills members of an organization chose to share, with how many share each",
@@ -50565,6 +51081,178 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/directory/matrix": {
+            "get": {
+                "description": "a page of the members of an organization, department or team against the skills they share, with\nhow many have and want to learn each. Members who hide their skills are left out altogether.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Get Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most people to return, 50 by default and at most",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "people to skip",
+                        "name": "offset",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "most skills to return, 20 by default and at most",
+                        "name": "skillLimit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "skills to skip",
+                        "name": "skillOffset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SkillMatrix"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/directory/matrix/export": {
+            "get": {
+                "description": "everyone and every skill of the matrix that the filter leaves, for organization admins. Members who\nhide their skills are left out.",
+                "produces": [
+                    "text/csv"
+                ],
+                "tags": [
+                    "organization"
+                ],
+                "summary": "Export Skills Matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only skills of this category, empty for those without one",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "single",
+                            "wanted"
+                        ],
+                        "type": "string",
+                        "description": "only skills one person has, or many want to learn",
+                        "name": "focus",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -146695,6 +147383,99 @@
                     "type": "string"
                 },
                 "pictureUrl": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SkillMatrix": {
+            "type": "object",
+            "properties": {
+                "canExport": {
+                    "description": "CanExport is whether the viewer may export the matrix",
+                    "type": "boolean"
+                },
+                "categories": {
+                    "description": "Categories are those of the skills shared in the scope, whatever the filter",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "manyLearners": {
+                    "description": "ManyLearners is how many wanting to learn a skill make it much wanted",
+                    "type": "integer"
+                },
+                "people": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillMatrixPerson"
+                    }
+                },
+                "peopleTotal": {
+                    "type": "integer"
+                },
+                "skillTotal": {
+                    "type": "integer"
+                },
+                "skills": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillMatrixSkill"
+                    }
+                }
+            }
+        },
+        "thunderdome.SkillMatrixCell": {
+            "type": "object",
+            "properties": {
+                "learning": {
+                    "type": "boolean"
+                },
+                "level": {
+                    "type": "string"
+                },
+                "mentor": {
+                    "type": "boolean"
+                },
+                "skillId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SkillMatrixPerson": {
+            "type": "object",
+            "properties": {
+                "cells": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SkillMatrixCell"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SkillMatrixSkill": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "holders": {
+                    "description": "Holders have the skill, those who want to learn it are never among them",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "learners": {
+                    "type": "integer"
+                },
+                "name": {
                     "type": "string"
                 }
             }

@@ -6382,6 +6382,20 @@ const ru: Translation = {
   credentialExpiringMore: 'Показать ещё',
   notificationOrgCredentialExpiring:
     'Срок действия «{credential:string}» в вашем профиле в {name:string} истекает {date:string}',
+  skillMatrix: 'Матрица навыков',
+  skillMatrixPeople: 'Люди',
+  skillMatrixHelp:
+    'Только общедоступные навыки. Желание изучить навык не считается владением им. Навык хотят изучить многие, если желающих {count:number} или больше.',
+  skillMatrixAllCategories: 'Все категории',
+  skillMatrixFocus: 'Показывать навыки',
+  skillMatrixAllSkills: 'Все навыки',
+  skillMatrixSingle: 'Только один человек',
+  skillMatrixWanted: 'Многие хотят изучить',
+  skillMatrixCounts: 'Владеют: {holders:number} · изучают: {learners:number}',
+  skillMatrixHas: 'Владеет',
+  skillMatrixEmpty: 'Нет общедоступных навыков.',
+  skillMatrixPrevious: 'Назад',
+  skillMatrixNext: 'Далее',
 };
 
 export default ru;

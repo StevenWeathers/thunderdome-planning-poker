@@ -6433,6 +6433,20 @@ const it: Translation = {
   credentialExpiringNone: 'Nulla è scaduto o in scadenza.',
   credentialExpiringMore: 'Mostra altro',
   notificationOrgCredentialExpiring: '“{credential:string}” sul tuo profilo in {name:string} scade il {date:string}',
+  skillMatrix: 'Matrice delle competenze',
+  skillMatrixPeople: 'Persone',
+  skillMatrixHelp:
+    'Solo competenze condivise. Voler imparare una competenza non conta mai come possederla. Molti vogliono impararla quando sono {count:number} o più.',
+  skillMatrixAllCategories: 'Tutte le categorie',
+  skillMatrixFocus: 'Mostra competenze',
+  skillMatrixAllSkills: 'Tutte le competenze',
+  skillMatrixSingle: 'Solo una persona',
+  skillMatrixWanted: 'Molti vogliono impararla',
+  skillMatrixCounts: 'Ce l’hanno: {holders:number} · In apprendimento: {learners:number}',
+  skillMatrixHas: 'Ce l’ha',
+  skillMatrixEmpty: 'Nessuna competenza condivisa da mostrare.',
+  skillMatrixPrevious: 'Precedente',
+  skillMatrixNext: 'Successivo',
 };
 
 export default it;

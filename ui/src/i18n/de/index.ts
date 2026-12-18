@@ -6471,6 +6471,20 @@ const de: Translation = {
   credentialExpiringMore: 'Mehr anzeigen',
   notificationOrgCredentialExpiring:
     '„{credential:string}“ in deinem Profil bei {name:string} läuft am {date:string} ab',
+  skillMatrix: 'Fähigkeitenmatrix',
+  skillMatrixPeople: 'Personen',
+  skillMatrixHelp:
+    'Nur geteilte Fähigkeiten. Etwas lernen zu wollen zählt nie als Können. Viele möchten eine Fähigkeit lernen, wenn es {count:number} oder mehr sind.',
+  skillMatrixAllCategories: 'Alle Kategorien',
+  skillMatrixFocus: 'Fähigkeiten anzeigen',
+  skillMatrixAllSkills: 'Alle Fähigkeiten',
+  skillMatrixSingle: 'Nur eine Person',
+  skillMatrixWanted: 'Viele möchten sie lernen',
+  skillMatrixCounts: 'Können es: {holders:number} · Lernen: {learners:number}',
+  skillMatrixHas: 'Kann es',
+  skillMatrixEmpty: 'Keine geteilten Fähigkeiten vorhanden.',
+  skillMatrixPrevious: 'Zurück',
+  skillMatrixNext: 'Weiter',
 };
 
 export default de;

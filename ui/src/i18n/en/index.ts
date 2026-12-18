@@ -6343,6 +6343,20 @@ const en: BaseTranslation = {
   credentialExpiringNone: 'Nothing has expired or expires soon.',
   credentialExpiringMore: 'Show more',
   notificationOrgCredentialExpiring: '“{credential:string}” on your profile in {name:string} expires on {date:string}',
+  skillMatrix: 'Skills matrix',
+  skillMatrixPeople: 'People',
+  skillMatrixHelp:
+    'Only shared skills. Wanting to learn a skill never counts as having it. A skill is wanted by many when {count:number} or more want to learn it.',
+  skillMatrixAllCategories: 'All categories',
+  skillMatrixFocus: 'Show skills',
+  skillMatrixAllSkills: 'All skills',
+  skillMatrixSingle: 'Only one person',
+  skillMatrixWanted: 'Many want to learn',
+  skillMatrixCounts: 'Have it: {holders:number} · Learning: {learners:number}',
+  skillMatrixHas: 'Has it',
+  skillMatrixEmpty: 'No shared skills to show.',
+  skillMatrixPrevious: 'Previous',
+  skillMatrixNext: 'Next',
 };
 
 export default en;

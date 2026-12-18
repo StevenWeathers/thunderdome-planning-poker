@@ -6469,6 +6469,20 @@ const fr: Translation = {
   credentialExpiringMore: 'Afficher plus',
   notificationOrgCredentialExpiring:
     '« {credential:string} » sur votre profil chez {name:string} expire le {date:string}',
+  skillMatrix: 'Matrice des compétences',
+  skillMatrixPeople: 'Personnes',
+  skillMatrixHelp:
+    'Uniquement les compétences partagées. Vouloir apprendre une compétence ne compte jamais comme la maîtriser. Beaucoup veulent l’apprendre à partir de {count:number} personnes.',
+  skillMatrixAllCategories: 'Toutes les catégories',
+  skillMatrixFocus: 'Compétences affichées',
+  skillMatrixAllSkills: 'Toutes les compétences',
+  skillMatrixSingle: 'Une seule personne',
+  skillMatrixWanted: 'Beaucoup veulent l’apprendre',
+  skillMatrixCounts: 'Maîtrisée: {holders:number} · En apprentissage: {learners:number}',
+  skillMatrixHas: 'Maîtrisée',
+  skillMatrixEmpty: 'Aucune compétence partagée à afficher.',
+  skillMatrixPrevious: 'Précédent',
+  skillMatrixNext: 'Suivant',
 };
 
 export default fr;
