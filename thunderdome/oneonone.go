@@ -16,7 +16,10 @@ const (
 	OneOnOneContentMaxLength = 2000
 	OneOnOneNoteMaxLength    = 10000
 	OneOnOneMaxItems         = 100
-	OneOnOneMeetingsLimit    = 20
+	// ten years of weekly meetings
+	OneOnOneMeetingsLimit      = 520
+	OneOnOneTalkingPointsLimit = 50
+	OneOnOneTitleLength        = 120
 )
 
 // Agenda and action items of a meeting
@@ -123,15 +126,17 @@ func ValidOneOnOneFrequency(frequency string) bool {
 
 // NextOneOnOneDate is the date of the meeting after one, never before today
 func NextOneOnOneDate(last time.Time, frequency string, today time.Time) time.Time {
-	next := last
-	for {
+	for n := 1; ; n++ {
+		var next time.Time
 		switch frequency {
 		case "weekly":
-			next = next.AddDate(0, 0, 7)
+			next = last.AddDate(0, 0, 7*n)
 		case "biweekly":
-			next = next.AddDate(0, 0, 14)
+			next = last.AddDate(0, 0, 14*n)
 		case "monthly":
-			next = next.AddDate(0, 1, 0)
+			// the same day of the month, or its last where it is shorter
+			first := time.Date(last.Year(), last.Month()+time.Month(n), 1, 0, 0, 0, 0, time.UTC)
+			next = first.AddDate(0, 0, min(last.Day(), first.AddDate(0, 1, -1).Day())-1)
 		default:
 			return last
 		}
@@ -141,12 +146,11 @@ func NextOneOnOneDate(last time.Time, frequency string, today time.Time) time.Ti
 	}
 }
 
-// OneOnOneItemInput is an agenda topic or action to add or replace
+// OneOnOneItemInput is an agenda topic or action to add
 type OneOnOneItemInput struct {
 	Kind       string
 	Content    string
 	AssigneeID string
-	Done       bool
 	RefType    string
 	RefID      string
 }

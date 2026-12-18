@@ -162,3 +162,41 @@ func TestOneOnOneRequestAndTalkingPoints(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, detail.Meetings[0].Items[0].RefTitle)
 }
+
+func TestOneOnOneKeepsItsPast(t *testing.T) {
+	f := newCycleFixture(t)
+	ctx := context.Background()
+	s := &oneonone.Service{DB: f.s.DB}
+	dan, ann, eve := f.ids["dan"], f.ids["ann"], f.ids["eve"]
+
+	// declining a request to take one up again keeps a private note
+	id, err := s.Create(ctx, ann, f.org, dan, "weekly", "2027-01-04")
+	require.NoError(t, err)
+	detail, err := s.Get(ctx, ann, id)
+	require.NoError(t, err)
+	meeting := detail.Meetings[0].ID
+	require.NoError(t, s.SaveNote(ctx, ann, id, meeting, "keep me\x00"))
+	require.NoError(t, s.AddItem(ctx, ann, id, meeting, oneOnOneItem(t, "action", "Carry me")))
+	require.NoError(t, s.CloseMeeting(ctx, ann, id, meeting))
+	f.exec(`UPDATE thunderdome.organization_reporting_link SET ended_at = clock_timestamp() WHERE user_id = $1`, dan)
+	_, err = s.Create(ctx, dan, f.org, ann, "", "2027-03-01")
+	require.NoError(t, err)
+	require.NoError(t, s.Refuse(ctx, ann, id))
+	detail, err = s.Get(ctx, ann, id)
+	require.NoError(t, err)
+	assert.False(t, detail.CanWrite)
+	assert.Equal(t, "keep me", detail.Meetings[len(detail.Meetings)-1].Note)
+	require.Len(t, detail.Meetings[0].Items, 1, "the unfinished action came along")
+
+	// what two agreed to ends when a reporting link between them does
+	agreed, err := s.Create(ctx, dan, f.org, eve, "", "2027-01-04")
+	require.NoError(t, err)
+	require.NoError(t, s.Accept(ctx, eve, agreed))
+	f.exec(`INSERT INTO thunderdome.organization_reporting_link
+			(organization_id, user_id, lead_id, role_id, role_name, role_kind, is_primary, ended_at)
+		SELECT organization_id, $1, $2, role_id, role_name, role_kind, is_primary, clock_timestamp()
+		FROM thunderdome.organization_reporting_link LIMIT 1`, eve, dan)
+	detail, err = s.Get(ctx, eve, agreed)
+	require.NoError(t, err)
+	assert.False(t, detail.CanWrite)
+}

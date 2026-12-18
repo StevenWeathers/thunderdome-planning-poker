@@ -88,4 +88,22 @@ describe('1:1s', () => {
     expect(page.getByRole('button', { name: 'Add topic' }).query()).toBeNull();
     expect(page.getByRole('button', { name: 'Held' }).query()).toBeNull();
   });
+
+  it('asks before deleting an item', async () => {
+    const xfetch = api({
+      '/api/one-on-ones/m1': detail({
+        meetings: [{ id: 'mt1', date: '2027-01-04', closed: false, note: '', items: [{ ...item, authorId: 'u1' }] }],
+      }),
+    });
+    render(OneOnOneMeetings, { xfetch, notifications, oneOnOneId: 'm1' });
+
+    await page.getByRole('button', { name: 'Delete Holiday' }).click();
+    expect(xfetch).not.toHaveBeenCalledWith('/api/one-on-ones/m1/meetings/mt1/items/i1', expect.anything());
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/one-on-ones/m1/meetings/mt1/items/i1', {
+      method: 'DELETE',
+      body: undefined,
+    });
+  });
 });

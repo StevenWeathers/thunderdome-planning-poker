@@ -6534,6 +6534,7 @@ const en: BaseTranslation = {
   oneOnOnePlan: 'Plan meeting',
   oneOnOnePast: 'Past meetings',
   shoutout: 'Shoutout',
+  oneOnOneItemDeleteConfirm: 'Delete this item?',
 };
 
 export default en;

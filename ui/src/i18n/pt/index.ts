@@ -6596,6 +6596,7 @@ const pt: Translation = {
   oneOnOnePlan: 'Agendar reunião',
   oneOnOnePast: 'Reuniões anteriores',
   shoutout: 'Elogio',
+  oneOnOneItemDeleteConfirm: 'Excluir este item?',
 };
 
 export default pt;

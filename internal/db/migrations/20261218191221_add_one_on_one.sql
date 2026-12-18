@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS thunderdome.one_on_one (
     basis VARCHAR(10) NOT NULL,
     status VARCHAR(10) NOT NULL DEFAULT 'active',
     frequency VARCHAR(10) NOT NULL DEFAULT '',
+    -- when the two last agreed: a reporting link ending between them after this ends what they agreed
+    agreed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK (basis IN ('reporting', 'agreed')),
     CHECK (status IN ('requested', 'active')),

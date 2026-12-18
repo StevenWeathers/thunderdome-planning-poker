@@ -6574,6 +6574,7 @@ const ru: Translation = {
   oneOnOnePlan: 'Запланировать встречу',
   oneOnOnePast: 'Прошлые встречи',
   shoutout: 'Похвала',
+  oneOnOneItemDeleteConfirm: 'Удалить этот пункт?',
 };
 
 export default ru;

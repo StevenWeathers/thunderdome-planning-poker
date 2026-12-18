@@ -25800,6 +25800,10 @@ type RootTranslation = {
 	 * S​h​o​u​t​o​u​t
 	 */
 	shoutout: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​i​t​e​m​?
+	 */
+	oneOnOneItemDeleteConfirm: string
 }
 
 export type TranslationFunctions = {
@@ -50713,6 +50717,10 @@ export type TranslationFunctions = {
 	 * Shoutout
 	 */
 	shoutout: () => LocalizedString
+	/**
+	 * Delete this item?
+	 */
+	oneOnOneItemDeleteConfirm: () => LocalizedString
 }
 
 export type Formatters = {}

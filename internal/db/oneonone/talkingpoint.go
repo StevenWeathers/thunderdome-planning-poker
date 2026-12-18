@@ -13,6 +13,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
+// titleLength is how much of a message names it on an agenda
+var titleLength = fmt.Sprint(thunderdome.OneOnOneTitleLength)
+
 // refSelect selects the ID and title of what of the kind both users, named by SQL expressions, can read, one of them
 // having a part in it where theirs is set. A WHERE clause is open for more conditions.
 func refSelect(kind string, a string, b string, theirs bool) string {
@@ -38,7 +41,7 @@ func refSelect(kind string, a string, b string, theirs bool) string {
 				rules.Column+` AND `+rules.Enabled+` AND `+member(a)+` AND `+member(b)+`)`)
 		}
 
-		return `SELECT x.id, left(x.message, 120) FROM thunderdome.shoutout x
+		return `SELECT x.id, left(x.message, ` + titleLength + `) FROM thunderdome.shoutout x
 			WHERE ` + part(`(x.author_id IN (`+a+`, `+b+`) OR EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient r
 			WHERE r.shoutout_id = x.id AND r.user_id IN (`+a+`, `+b+`)))`) + `EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient r WHERE r.shoutout_id = x.id
 					AND r.hidden_date IS NULL)
@@ -52,7 +55,7 @@ func refSelect(kind string, a string, b string, theirs bool) string {
 					WHERE fs.feedback_id = x.id AND fs.user_id = ` + user + ` AND fs.read_date IS NOT NULL)))`
 		}
 
-		return `SELECT x.id, left(x.message, 120) FROM thunderdome.private_feedback x
+		return `SELECT x.id, left(x.message, ` + titleLength + `) FROM thunderdome.private_feedback x
 			WHERE ` + reads(a) + ` AND ` + reads(b)
 	}
 }
@@ -81,7 +84,7 @@ func talkingPoints(ctx context.Context, q queryer, userID string, id string, kin
 		query += ` AND x.id = $3`
 		args = append(args, refID)
 	}
-	rows, err := q.QueryContext(ctx, query+` ORDER BY 2, 1 LIMIT 50`, args...)
+	rows, err := q.QueryContext(ctx, query+` ORDER BY 2, 1 LIMIT `+fmt.Sprint(thunderdome.OneOnOneTalkingPointsLimit), args...)
 	if err != nil {
 		return nil, fmt.Errorf("list talking points error: %w", err)
 	}

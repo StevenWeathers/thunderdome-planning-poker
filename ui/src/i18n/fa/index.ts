@@ -6511,6 +6511,7 @@ const fa: Translation = {
   oneOnOnePlan: 'برنامه‌ریزی جلسه',
   oneOnOnePast: 'جلسه‌های گذشته',
   shoutout: 'قدردانی',
+  oneOnOneItemDeleteConfirm: 'این مورد حذف شود؟',
 };
 
 export default fa;

@@ -6,6 +6,7 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import { formatDay } from '../reviewCycle/reviewCycles';
   import { frequencies, frequencyKeys, pointKeys, today } from './oneOnOnes';
 
@@ -30,6 +31,8 @@
   let assigneeId = $state('');
   let date = $state(today());
   let notes = $state<Record<string, string>>({});
+  let removing = $state.raw<{ meetingId: string; itemId: string } | null>(null);
+  let pointsAsked = false;
 
   const path = $derived(`/api/one-on-ones/${oneOnOneId}`);
   const open = $derived(detail?.meetings.find(m => !m.closed));
@@ -43,6 +46,14 @@
       if (!before || notes[meeting.id] === before.note) notes[meeting.id] = meeting.note;
     }
     detail = found;
+    // there is something to bring once it takes changes, which accepting does
+    if (found.canWrite && !pointsAsked) {
+      pointsAsked = true;
+      xfetch(`${path}/talking-points`)
+        .then(res => res.json())
+        .then(result => (points = result.data))
+        .catch(() => {});
+    }
   }
 
   function send(url: string, method: string, body?: object) {
@@ -92,13 +103,7 @@
   onMount(() => {
     xfetch(path)
       .then(res => res.json())
-      .then(result => {
-        show(result.data);
-        if (!result.data.canWrite) return;
-        return xfetch(`${path}/talking-points`)
-          .then(res => res.json())
-          .then(found => (points = found.data));
-      })
+      .then(result => show(result.data))
       .catch(error => {
         if (error?.[1]?.status === 404) notFound = true;
         else notifications.danger($LL.oneOnOneLoadError());
@@ -116,8 +121,12 @@
           checked={item.done}
           disabled={!editable}
           aria-label="{$LL.oneOnOneDone()}: {item.content || item.refTitle}"
-          onchange={e =>
-            send(`${meetingPath(meetingId)}/items/${item.id}`, 'PUT', { done: e.currentTarget.checked })}
+          onchange={e => {
+            const box = e.currentTarget;
+            send(`${meetingPath(meetingId)}/items/${item.id}`, 'PUT', { done: box.checked }).then(saved => {
+              if (!saved) box.checked = item.done;
+            });
+          }}
         />
         <span class="grow break-words" class:line-through={item.done} dir="auto">
           {#if item.refType}
@@ -133,7 +142,7 @@
             type="button"
             class="text-sm text-red-600 hover:underline dark:text-red-400"
             aria-label="{$LL.delete()} {item.content || item.refTitle}"
-            onclick={() => send(`${meetingPath(meetingId)}/items/${item.id}`, 'DELETE')}>{$LL.delete()}</button
+            onclick={() => (removing = { meetingId, itemId: item.id })}>{$LL.delete()}</button
           >
         {/if}
       </li>
@@ -187,7 +196,12 @@
         <label class={labelClass} for="oneOnOneRepeat">{$LL.oneOnOneRepeats()}</label>
         <SelectInput
           value={detail.frequency}
-          onchange={(e: Event) => send(path, 'PUT', { frequency: (e.target as HTMLSelectElement).value })}
+          onchange={(e: Event) => {
+            const select = e.target as HTMLSelectElement;
+            send(path, 'PUT', { frequency: select.value }).then(saved => {
+              if (!saved) select.value = detail!.frequency;
+            });
+          }}
           id="oneOnOneRepeat"
         >
           {#each frequencies as option (option)}
@@ -235,12 +249,14 @@
             placeholder={$LL.oneOnOneTopic()}
           />
           {#if points.length > 0}
-            <select class="{fieldClass} !w-60" bind:value={point} aria-label={$LL.oneOnOneTalkingPoint()}>
-              <option value="">{$LL.oneOnOneTalkingPoint()}</option>
-              {#each points as option (option.type + option.id)}
-                <option value="{option.type}:{option.id}">{$LL[pointKeys[option.type]]()}: {option.title}</option>
-              {/each}
-            </select>
+            <div class="w-60">
+              <SelectInput bind:value={point} aria-label={$LL.oneOnOneTalkingPoint()}>
+                <option value="">{$LL.oneOnOneTalkingPoint()}</option>
+                {#each points as option (option.type + option.id)}
+                  <option value="{option.type}:{option.id}">{$LL[pointKeys[option.type]]()}: {option.title}</option>
+                {/each}
+              </SelectInput>
+            </div>
           {/if}
           <HollowButton type="submit" disabled={!topic.trim() && !point} testid="one-on-one-topic-add">
             {$LL.oneOnOneAddTopic()}
@@ -263,11 +279,13 @@
             aria-label={$LL.oneOnOneAction()}
             placeholder={$LL.oneOnOneAction()}
           />
-          <select class="{fieldClass} !w-48" bind:value={assigneeId} aria-label={$LL.oneOnOneAssignee()}>
-            <option value="">{$LL.oneOnOneAssignee()}</option>
-            <option value={$user.id}>{$user.name}</option>
-            <option value={detail.otherId}>{otherName}</option>
-          </select>
+          <div class="w-48">
+            <SelectInput bind:value={assigneeId} aria-label={$LL.oneOnOneAssignee()}>
+              <option value="">{$LL.oneOnOneAssignee()}</option>
+              <option value={$user.id}>{$user.name}</option>
+              <option value={detail.otherId}>{otherName}</option>
+            </SelectInput>
+          </div>
           <HollowButton type="submit" disabled={!action.trim()} testid="one-on-one-action-add">
             {$LL.oneOnOneAddAction()}
           </HollowButton>
@@ -310,4 +328,17 @@
       {/each}
     </ul>
   {/if}
+{/if}
+
+{#if removing}
+  <DeleteConfirmation
+    confirmText={$LL.oneOnOneItemDeleteConfirm()}
+    confirmBtnText={$LL.delete()}
+    toggleDelete={() => (removing = null)}
+    handleDelete={() => {
+      const { meetingId, itemId } = removing!;
+      removing = null;
+      send(`${meetingPath(meetingId)}/items/${itemId}`, 'DELETE');
+    }}
+  />
 {/if}

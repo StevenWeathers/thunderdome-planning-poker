@@ -1653,7 +1653,7 @@ weeks or monthly, or happens once.
 - **Talking points:** bring a goal, shoutout or piece of private feedback that both of you can already read. Feedback
   counts only once each of you has written or opened it.
 - **Privacy:** only the two people can read a 1:1. Admins and others up the reporting line cannot.
-- **Ending:** when a reporting link ends, both can still read past meetings and neither can change them; a new lead
+- **Ending:** when a reporting link between you ends, even for a 1:1 you had agreed to, both can still read past meetings and neither can change them; a new lead
   starts with a new 1:1. Leaving the organization ends your access.
 - 1:1s are free. Each organization, department or team can turn **1:1s** off, which hides them until turned on again.
 

@@ -6621,6 +6621,7 @@ const es: Translation = {
   oneOnOnePlan: 'Programar reunión',
   oneOnOnePast: 'Reuniones anteriores',
   shoutout: 'Reconocimiento',
+  oneOnOneItemDeleteConfirm: '¿Eliminar este elemento?',
 };
 
 export default es;

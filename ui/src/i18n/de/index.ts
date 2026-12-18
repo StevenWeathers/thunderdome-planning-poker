@@ -6666,6 +6666,7 @@ const de: Translation = {
   oneOnOnePlan: 'Termin planen',
   oneOnOnePast: 'Frühere Gespräche',
   shoutout: 'Shoutout',
+  oneOnOneItemDeleteConfirm: 'Diesen Eintrag löschen?',
 };
 
 export default de;

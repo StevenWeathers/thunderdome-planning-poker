@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -46,10 +47,19 @@ func linked(org string, a string, b string) string {
 			AND ((l.user_id = ` + a + ` AND l.lead_id = ` + b + `) OR (l.user_id = ` + b + ` AND l.lead_id = ` + a + `)))`
 }
 
+// unlinked is true of the 1:1 o when a reporting link between the two has ended since they agreed to it
+func unlinked(o string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.organization_reporting_link ul
+		WHERE ul.organization_id = ` + o + `.organization_id AND ul.ended_at > ` + o + `.agreed_at
+			AND ((ul.user_id = ` + o + `.first_user_id AND ul.lead_id = ` + o + `.second_user_id)
+				OR (ul.user_id = ` + o + `.second_user_id AND ul.lead_id = ` + o + `.first_user_id)))`
+}
+
 // writable is true of the 1:1 o while it takes changes
 func writable(o string) string {
 	return `(` + o + `.status = 'active'
-		AND (` + o + `.basis = 'agreed' OR ` + linked(o+".organization_id", o+".first_user_id", o+".second_user_id") + `)
+		AND (` + linked(o+".organization_id", o+".first_user_id", o+".second_user_id") + `
+			OR (` + o + `.basis = 'agreed' AND NOT ` + unlinked(o) + `))
 		AND ` + writer(o+".first_user_id", o+".organization_id") + `
 		AND ` + writer(o+".second_user_id", o+".organization_id") + `)`
 }
@@ -94,7 +104,9 @@ func (s *Service) People(ctx context.Context, userID string, orgID string) ([]*t
 			AND `+writer("m.user_id", "$2::uuid")+` AND `+writer("$1::uuid", "$2::uuid")+`
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.one_on_one e WHERE e.organization_id = $2::uuid
 				AND ((e.first_user_id = $1::uuid AND e.second_user_id = u.id)
-					OR (e.first_user_id = u.id AND e.second_user_id = $1::uuid)) AND `+writable("e")+`)
+					OR (e.first_user_id = u.id AND e.second_user_id = $1::uuid))
+				-- one that is running, or a request that still needs an answer
+				AND (`+writable("e")+` OR (e.status = 'requested' AND NOT `+linked("$2::uuid", "$1::uuid", "u.id")+`)))
 		ORDER BY 3 DESC, lower(u.name), u.id`, userID, orgID)
 	if err != nil {
 		return nil, fmt.Errorf("list one on one people error: %w", err)
@@ -201,27 +213,38 @@ func (s *Service) Create(ctx context.Context, userID string, orgID string, other
 
 	var id string
 	var open bool
-	err = tx.QueryRowContext(ctx, `SELECT e.id, `+writable("e")+` OR e.status = 'requested'
+	err = tx.QueryRowContext(ctx, `SELECT e.id, `+writable("e")+` OR (e.status = 'requested' AND NOT $4::boolean)
 		FROM thunderdome.one_on_one e WHERE e.organization_id = $3 AND ((e.first_user_id = $1 AND e.second_user_id = $2)
-			OR (e.first_user_id = $2 AND e.second_user_id = $1)) FOR UPDATE OF e`, userID, otherID, orgID).Scan(&id, &open)
+			OR (e.first_user_id = $2 AND e.second_user_id = $1)) FOR UPDATE OF e`, userID, otherID, orgID, isLinked).Scan(&id, &open)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		err = tx.QueryRowContext(ctx, `INSERT INTO thunderdome.one_on_one (organization_id, first_user_id,
 				second_user_id, requested_by, basis, status, frequency)
-			VALUES ($1, $2, $3, NULLIF($4, '')::uuid, $5, $6, $7) RETURNING id`,
+			VALUES ($1, $2, $3, NULLIF($4, '')::uuid, $5, $6, $7) ON CONFLICT DO NOTHING RETURNING id`,
 			orgID, userID, otherID, requestedBy, basis, status, frequency).Scan(&id)
+		// the other started one at the same moment
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", thunderdome.ErrOneOnOneExists
+		}
 	case err == nil && open:
 		return "", thunderdome.ErrOneOnOneExists
 	case err == nil:
 		_, err = tx.ExecContext(ctx, `UPDATE thunderdome.one_on_one SET basis = $2, status = $3,
-			requested_by = NULLIF($4, '')::uuid, frequency = $5 WHERE id = $1`, id, basis, status, requestedBy, frequency)
+			requested_by = NULLIF($4, '')::uuid, frequency = $5, agreed_at = NOW() WHERE id = $1`, id, basis, status, requestedBy, frequency)
 	}
 	if err != nil {
 		return "", fmt.Errorf("create one on one error: %w", err)
 	}
-	if _, err := tx.ExecContext(ctx, `INSERT INTO thunderdome.one_on_one_meeting (one_on_one_id, meeting_date)
-		VALUES ($1, $2) ON CONFLICT (one_on_one_id) WHERE closed_at IS NULL DO UPDATE SET meeting_date = $2`,
-		id, date); err != nil {
+	// a meeting left open keeps its date until the other has agreed
+	err = addMeeting(ctx, tx, id, date)
+	if errors.Is(err, thunderdome.ErrOneOnOneExists) {
+		err = nil
+		if status == "active" {
+			_, err = tx.ExecContext(ctx, `UPDATE thunderdome.one_on_one_meeting SET meeting_date = $2
+				WHERE one_on_one_id = $1 AND closed_at IS NULL`, id, date)
+		}
+	}
+	if err != nil {
 		return "", fmt.Errorf("create one on one meeting error: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
@@ -240,9 +263,15 @@ func (s *Service) Accept(ctx context.Context, userID string, id string) error {
 	if !o.Requested || o.RequestedByMe {
 		return thunderdome.ErrOneOnOneNotFound
 	}
-	if _, err := s.DB.ExecContext(ctx, `UPDATE thunderdome.one_on_one SET status = 'active', requested_by = NULL
-		WHERE id = $1 AND status = 'requested'`, id); err != nil {
+	result, err := s.DB.ExecContext(ctx, `UPDATE thunderdome.one_on_one e SET status = 'active', requested_by = NULL,
+			agreed_at = NOW()
+		WHERE e.id = $1 AND e.status = 'requested' AND `+writer("e.first_user_id", "e.organization_id")+`
+			AND `+writer("e.second_user_id", "e.organization_id"), id)
+	if err != nil {
 		return fmt.Errorf("accept one on one error: %w", err)
+	}
+	if count, err := result.RowsAffected(); err != nil || count == 0 {
+		return errors.Join(thunderdome.ErrOneOnOneUnavailable, err)
 	}
 
 	return nil
@@ -262,11 +291,12 @@ func (s *Service) Refuse(ctx context.Context, userID string, id string) error {
 			DELETE FROM thunderdome.one_on_one e WHERE e.id = $1 AND e.status = 'requested'
 				AND NOT EXISTS (SELECT 1 FROM thunderdome.one_on_one_meeting mt WHERE mt.one_on_one_id = e.id
 					AND (mt.closed_at IS NOT NULL
-						OR EXISTS (SELECT 1 FROM thunderdome.one_on_one_item i WHERE i.meeting_id = mt.id)))
+						OR EXISTS (SELECT 1 FROM thunderdome.one_on_one_item i WHERE i.meeting_id = mt.id)
+						OR EXISTS (SELECT 1 FROM thunderdome.one_on_one_note n WHERE n.meeting_id = mt.id)))
 			RETURNING e.id
 		)
 		UPDATE thunderdome.one_on_one SET status = 'active', basis = 'reporting', requested_by = NULL, frequency = ''
-		WHERE id = $1 AND id NOT IN (SELECT id FROM gone)`, id); err != nil {
+		WHERE id = $1 AND status = 'requested' AND id NOT IN (SELECT id FROM gone)`, id); err != nil {
 		return fmt.Errorf("refuse one on one error: %w", err)
 	}
 
@@ -495,6 +525,7 @@ func (s *Service) DeleteItem(ctx context.Context, userID string, id string, meet
 
 // SaveNote keeps the user's private note of a meeting, open or held. An empty one is removed.
 func (s *Service) SaveNote(ctx context.Context, userID string, id string, meetingID string, content string) error {
+	content = strings.TrimSpace(strings.ToValidUTF8(strings.ReplaceAll(content, "\x00", ""), ""))
 	if utf8.RuneCountInString(content) > thunderdome.OneOnOneNoteMaxLength {
 		return thunderdome.ErrOneOnOneInvalid
 	}
