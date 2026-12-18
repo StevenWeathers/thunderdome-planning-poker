@@ -130,6 +130,10 @@ func (s *Service) GetUserNotifications(
 					SELECT 1 FROM thunderdome.wiki_question wq JOIN thunderdome.wiki w ON w.id = wq.wiki_id
 					WHERE wq.id = n.reference_id AND w.project_id IS NOT NULL))
 				AND `+wikiQuestionAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($22::text[]) THEN EXISTS (
+				SELECT 1 FROM thunderdome.organization_user ou
+				JOIN thunderdome.organization o ON o.id = ou.organization_id
+				WHERE ou.organization_id = n.reference_id AND ou.user_id = n.user_id AND o.profiles_enabled)
 			ELSE CASE n.type
 			WHEN $5 THEN $2::boolean AND EXISTS (
 				SELECT 1 FROM thunderdome.organization_user_invite i
@@ -182,6 +186,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ProjectNotificationTypes,
 		thunderdome.WikiNotificationTypes, thunderdome.WikiQuestionNotificationTypes,
 		thunderdome.NotificationTypeOrgReportingChanged, thunderdome.NotificationTypeOrgReportsUnassigned,
+		[]string{thunderdome.NotificationTypeOrgProfileRemoved, thunderdome.NotificationTypeOrgProfileReview},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

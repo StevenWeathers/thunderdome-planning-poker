@@ -43,6 +43,14 @@ func TestDirectoryOnlyShowsWhatPeopleShare(t *testing.T) {
 		Skills: []string{"Go", "PostgreSQL"}, Timezone: "Europe/Berlin", AskMeAbout: "Database migrations",
 		ShowTitle: true, ShowSkills: true, ShowTimezone: true, ShowAskMeAbout: true,
 	}
+	// those on the organization's teams belong to it, where their profile says what to ask them about
+	for _, id := range []string{sharer, hider} {
+		_, err = d.DB.Exec(`INSERT INTO thunderdome.organization_user (organization_id, user_id) VALUES ($1, $2)`, orgID, id)
+		require.NoError(t, err)
+	}
+	_, err = d.DB.Exec(`INSERT INTO thunderdome.organization_member_profile (organization_id, user_id, ask_me_about)
+		VALUES ($1, $2, 'Database migrations')`, orgID, sharer)
+	require.NoError(t, err)
 	require.NoError(t, teams.DirectoryProfileSave(ctx, sharer, profile))
 	// Hider filled everything in but shares nothing
 	require.NoError(t, teams.DirectoryProfileSave(ctx, hider, &thunderdome.DirectoryProfile{

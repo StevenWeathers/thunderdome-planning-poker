@@ -6,6 +6,8 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import DirectoryTree from './DirectoryTree.svelte';
+  import { contactLinks } from '../organization/contactLinks';
+  import { loadOrgProfiles, orgProfilesEnabled } from '../organization/orgProfiles.svelte';
   import MemberContactsForm from '../organization/MemberContactsForm.svelte';
   import { user } from '../../stores';
   import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
@@ -34,11 +36,8 @@
   let view = $state<'list' | 'chart'>('list');
   let editing = $state<DirectoryEntry>();
 
-  const contactLinks: Record<string, (value: string) => string> = {
-    email: value => `mailto:${value}`,
-    phone: value => `tel:${value.split(/x|ext/i)[0].replace(/[^0-9+]/g, '')}`,
-    link: value => value,
-  };
+  const hasProfiles = $derived(orgPrefix !== '' && orgProfilesEnabled(orgPrefix));
+  const profileRoute = (userId: string) => `${appRoutes.organization}/${orgPrefix.split('/').pop()}/people/${userId}`;
 
   let search = $state('');
   let skill = $state('');
@@ -108,6 +107,7 @@
   onMount(() => {
     if (orgPrefix) {
       loadOrgStructure(orgPrefix, xfetch);
+      void loadOrgProfiles(orgPrefix, xfetch);
     }
     getDirectory();
     getSkills();
@@ -218,7 +218,11 @@
           />
           <div class="ms-3 min-w-0">
             <div class="truncate font-semibold text-gray-900 dark:text-gray-100" data-testid="directory-name">
-              {person.name}
+              {#if hasProfiles}
+                <a class="hover:underline" href={profileRoute(person.id)}>{person.name}</a>
+              {:else}
+                {person.name}
+              {/if}
             </div>
             {#if person.title}
               <div class="truncate text-sm text-gray-600 dark:text-gray-400" data-testid="directory-title">

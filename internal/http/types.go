@@ -1652,6 +1652,15 @@ type DirectoryDataSvc interface {
 	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error)
 	OrganizationTreeBranch(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, parent string, offset int) (*thunderdome.OrganizationTreeBranch, error)
 	OrganizationTreePath(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, userID string) ([]string, error)
+	DirectoryProfileContext(ctx context.Context, userID string) (*thunderdome.DirectoryProfileContext, error)
+	OrganizationProfileSettings(ctx context.Context, organizationID string, viewerID string) (*thunderdome.OrganizationProfileSettings, error)
+	OrganizationProfileSettingsSave(ctx context.Context, organizationID string, enabled bool, reviewMonths int) error
+	OrganizationProfileCompletion(ctx context.Context, organizationID string) (*thunderdome.OrganizationProfileCompletion, error)
+	MemberProfileGet(ctx context.Context, organizationID string, userID string, viewerID string, globalAdmin bool) (*thunderdome.MemberProfile, error)
+	MemberProfileSave(ctx context.Context, organizationID string, userID string, update thunderdome.MemberProfileUpdate) error
+	MemberProfileCopyAccount(ctx context.Context, organizationID string, userID string) error
+	MemberProfileStartDateSet(ctx context.Context, organizationID string, userID string, date string) error
+	MemberProfileSectionRemove(ctx context.Context, organizationID string, actorID string, userID string, section string) error
 }
 
 // DigestDataSvc serves the digests of teams
