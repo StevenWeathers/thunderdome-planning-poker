@@ -6377,6 +6377,20 @@ const pt: Translation = {
   credentialExpiringNone: 'Nada expirou nem expira em breve.',
   credentialExpiringMore: 'Mostrar mais',
   notificationOrgCredentialExpiring: '“{credential:string}” no seu perfil em {name:string} expira em {date:string}',
+  skillMatrix: 'Matriz de competências',
+  skillMatrixPeople: 'Pessoas',
+  skillMatrixHelp:
+    'Apenas competências partilhadas. Querer aprender uma competência nunca conta como tê-la. Muitos querem aprendê-la quando são {count:number} ou mais.',
+  skillMatrixAllCategories: 'Todas as categorias',
+  skillMatrixFocus: 'Mostrar competências',
+  skillMatrixAllSkills: 'Todas as competências',
+  skillMatrixSingle: 'Apenas uma pessoa',
+  skillMatrixWanted: 'Muitos querem aprender',
+  skillMatrixCounts: 'Têm: {holders:number} · A aprender: {learners:number}',
+  skillMatrixHas: 'Tem',
+  skillMatrixEmpty: 'Não há competências partilhadas para mostrar.',
+  skillMatrixPrevious: 'Anterior',
+  skillMatrixNext: 'Seguinte',
 };
 
 export default pt;

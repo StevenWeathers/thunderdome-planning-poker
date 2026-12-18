@@ -1992,6 +1992,17 @@ formula are prefixed with an apostrophe, which an import removes again.
   People are notified of the records added for them
 - An export also has `Person` and `Verified` columns, which an import ignores
 
+#### Skills Matrix
+
+The **Directory** of an organization, department or team has a **Skills matrix** view: its members against the skills
+they share, with each level, who is happy to mentor, and how many have and want to learn each skill. Wanting to learn
+never counts as having a skill. Skills only one person has, and skills three or more want to learn, are marked. Narrow
+it by category or to either of those, 20 skills and 50 people a page.
+
+Members who hide their skills are left out of the matrix, its counts and its export, for admins too. So is anyone on a
+team who is not a member of the organization, and guests. Org admins can export everyone and every skill the filters
+leave as a CSV file. The same data is in the REST API under each scope's `directory/matrix` path.
+
 #### Finding People by Skill
 
 The directory of an organization, department or team can be filtered by skill, department and organization role, and

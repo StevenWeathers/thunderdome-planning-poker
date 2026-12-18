@@ -11051,6 +11051,71 @@ definitions:
       pictureUrl:
         type: string
     type: object
+  thunderdome.SkillMatrix:
+    properties:
+      canExport:
+        description: CanExport is whether the viewer may export the matrix
+        type: boolean
+      categories:
+        description: Categories are those of the skills shared in the scope, whatever
+          the filter
+        items:
+          type: string
+        type: array
+      manyLearners:
+        description: ManyLearners is how many wanting to learn a skill make it much
+          wanted
+        type: integer
+      people:
+        items:
+          $ref: '#/definitions/thunderdome.SkillMatrixPerson'
+        type: array
+      peopleTotal:
+        type: integer
+      skillTotal:
+        type: integer
+      skills:
+        items:
+          $ref: '#/definitions/thunderdome.SkillMatrixSkill'
+        type: array
+    type: object
+  thunderdome.SkillMatrixCell:
+    properties:
+      learning:
+        type: boolean
+      level:
+        type: string
+      mentor:
+        type: boolean
+      skillId:
+        type: string
+    type: object
+  thunderdome.SkillMatrixPerson:
+    properties:
+      cells:
+        items:
+          $ref: '#/definitions/thunderdome.SkillMatrixCell'
+        type: array
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.SkillMatrixSkill:
+    properties:
+      category:
+        type: string
+      holders:
+        description: Holders have the skill, those who want to learn it are never
+          among them
+        type: integer
+      id:
+        type: string
+      learners:
+        type: integer
+      name:
+        type: string
+    type: object
   thunderdome.SkillPerson:
     properties:
       avatar:
@@ -19907,6 +19972,119 @@ paths:
       summary: Get Directory Filters
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/matrix:
+    get:
+      description: |-
+        a page of the members of an organization, department or team against the skills they share, with
+        how many have and want to learn each. Members who hide their skills are left out altogether.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      - description: most people to return, 50 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
+      - description: most skills to return, 20 by default and at most
+        in: query
+        name: skillLimit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: skillOffset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SkillMatrix'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Skills Matrix
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/directory/matrix/export:
+    get:
+      description: |-
+        everyone and every skill of the matrix that the filter leaves, for organization admins. Members who
+        hide their skills are left out.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Skills Matrix
+      tags:
+      - organization
   /organizations/{orgId}/departments/{departmentId}/directory/skills:
     get:
       description: Lists the skills members of an organization chose to share, with
@@ -24621,6 +24799,119 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/matrix:
+    get:
+      description: |-
+        a page of the members of an organization, department or team against the skills they share, with
+        how many have and want to learn each. Members who hide their skills are left out altogether.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      - description: most people to return, 50 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
+      - description: most skills to return, 20 by default and at most
+        in: query
+        name: skillLimit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: skillOffset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SkillMatrix'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Skills Matrix
+      tags:
+      - organization
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/directory/matrix/export:
+    get:
+      description: |-
+        everyone and every skill of the matrix that the filter leaves, for organization admins. Members who
+        hide their skills are left out.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Skills Matrix
+      tags:
+      - organization
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/holidays:
     get:
       description: |-
@@ -38813,6 +39104,119 @@ paths:
       summary: Get Directory Filters
       tags:
       - organization
+  /organizations/{orgId}/directory/matrix:
+    get:
+      description: |-
+        a page of the members of an organization, department or team against the skills they share, with
+        how many have and want to learn each. Members who hide their skills are left out altogether.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      - description: most people to return, 50 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
+      - description: most skills to return, 20 by default and at most
+        in: query
+        name: skillLimit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: skillOffset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SkillMatrix'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Skills Matrix
+      tags:
+      - organization
+  /organizations/{orgId}/directory/matrix/export:
+    get:
+      description: |-
+        everyone and every skill of the matrix that the filter leaves, for organization admins. Members who
+        hide their skills are left out.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Skills Matrix
+      tags:
+      - organization
   /organizations/{orgId}/directory/skills:
     get:
       description: Lists the skills members of an organization chose to share, with
@@ -46408,6 +46812,119 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Directory Filters
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/matrix:
+    get:
+      description: |-
+        a page of the members of an organization, department or team against the skills they share, with
+        how many have and want to learn each. Members who hide their skills are left out altogether.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      - description: most people to return, 50 by default and at most
+        in: query
+        name: limit
+        type: integer
+      - description: people to skip
+        in: query
+        name: offset
+        type: integer
+      - description: most skills to return, 20 by default and at most
+        in: query
+        name: skillLimit
+        type: integer
+      - description: skills to skip
+        in: query
+        name: skillOffset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SkillMatrix'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Skills Matrix
+      tags:
+      - organization
+  /organizations/{orgId}/teams/{teamId}/directory/matrix/export:
+    get:
+      description: |-
+        everyone and every skill of the matrix that the filter leaves, for organization admins. Members who
+        hide their skills are left out.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: only skills of this category, empty for those without one
+        in: query
+        name: category
+        type: string
+      - description: only skills one person has, or many want to learn
+        enum:
+        - single
+        - wanted
+        in: query
+        name: focus
+        type: string
+      produces:
+      - text/csv
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Export Skills Matrix
       tags:
       - organization
   /organizations/{orgId}/teams/{teamId}/directory/skills:
