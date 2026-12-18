@@ -55,6 +55,9 @@ reviewers** are the people an organization admin names to read what is written i
 **Project peer review** is one kind, run by a project admin among those on a project, with no HR reviewers.
 _Avoid_: Campaign, appraisal round
 
+**Company value**:
+Something an organization values, listed by its admins, which a **Shoutout** can carry.
+
 **Mention**:
 A reference to a **User** inside a **Comment**, which notifies them.
 _Avoid_: Tag, at

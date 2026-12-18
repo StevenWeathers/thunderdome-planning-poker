@@ -83,8 +83,21 @@ func (s *Service) memberAccess(ctx context.Context, userID string, audienceType 
 	return result, err
 }
 
-// ShoutoutAudiences lists what the user belongs to and can share shoutouts with
+// ShoutoutAudiences lists what the user belongs to and can share shoutouts with, and the company values each offers
 func (s *Service) ShoutoutAudiences(ctx context.Context, userID string) ([]*thunderdome.ShoutoutAudience, error) {
+	audiences, err := s.memberships(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if err := s.addAudienceValues(ctx, audiences); err != nil {
+		return nil, err
+	}
+
+	return audiences, nil
+}
+
+// memberships lists what the user belongs to that has shoutouts on
+func (s *Service) memberships(ctx context.Context, userID string) ([]*thunderdome.ShoutoutAudience, error) {
 	parts := make([]string, 0, len(audienceTypes))
 	for rank, audienceType := range audienceTypes {
 		rules := audiences[audienceType]
@@ -113,15 +126,6 @@ func (s *Service) ShoutoutAudiences(ctx context.Context, userID string) ([]*thun
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("shoutout audiences rows error: %w", err)
-	}
-	for _, audience := range result {
-		values, err := s.audienceValues(ctx, audience.Type, audience.ID)
-		if err != nil {
-			return nil, err
-		}
-		if len(values) > 0 {
-			audience.Values = values
-		}
 	}
 
 	return result, nil
@@ -227,7 +231,8 @@ func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceTyp
 
 // feedEntries names the entries of the feed for the user $1: shoutouts of the organizations $2, departments $3 and
 // teams $4, and the kudos of the teams $5. A shoutout everyone praised has hidden is left to them, its author and,
-// when $6 says the user is moderating its audience, those who run it.
+// when $6 says the user is moderating its audience, those who run it. Naming a company value as $7 keeps only the
+// shoutouts carrying it, where values are on.
 func feedEntries() string {
 	return `WITH entry AS (
 		SELECT s.id, '` + thunderdome.ShoutoutKindShoutout + `' AS kind,
@@ -242,7 +247,7 @@ func feedEntries() string {
 			AND EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient r WHERE r.shoutout_id = s.id
 				AND (r.hidden_date IS NULL OR r.user_id = $1 OR s.author_id = $1 OR $6::boolean))
 			AND ($7::text = '' OR (EXISTS (SELECT 1 FROM thunderdome.shoutout_value sv
-					WHERE sv.shoutout_id = s.id AND sv.value_id::text = lower($7::text))
+					WHERE sv.shoutout_id = s.id AND sv.value_id = NULLIF($7::text, '')::uuid)
 				AND ` + valuesShown("s") + `))
 		UNION ALL
 		SELECT k.id, '` + thunderdome.ShoutoutKindKudo + `', '` + thunderdome.ShoutoutTeam + `', k.team_id,
@@ -264,7 +269,7 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 	moderating := false
 
 	if audienceType == "" && audienceID == "" {
-		mine, err := s.ShoutoutAudiences(ctx, userID)
+		mine, err := s.memberships(ctx, userID)
 		if err != nil {
 			return nil, 0, err
 		}

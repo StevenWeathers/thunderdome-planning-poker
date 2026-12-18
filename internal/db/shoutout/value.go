@@ -45,6 +45,55 @@ func valuesShown(s string) string {
 	return `(` + strings.Join(parts, " OR ") + `)`
 }
 
+// addAudienceValues sets the values each audience offers, reading those of a kind together
+func (s *Service) addAudienceValues(ctx context.Context, audiences []*thunderdome.ShoutoutAudience) error {
+	found := make(map[string]*thunderdome.ShoutoutAudience, len(audiences))
+	ids := map[string][]string{}
+	for _, audience := range audiences {
+		found[audience.ID] = audience
+		ids[audience.Type] = append(ids[audience.Type], audience.ID)
+	}
+
+	for _, audienceType := range audienceTypes {
+		if len(ids[audienceType]) == 0 {
+			continue
+		}
+		if err := s.addValuesOf(ctx, audienceType, ids[audienceType], found); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (s *Service) addValuesOf(ctx context.Context, audienceType string, ids []string,
+	audiences map[string]*thunderdome.ShoutoutAudience,
+) error {
+	rules := valueAudiences[audienceType]
+	rows, err := s.DB.QueryContext(ctx, `SELECT a.id, v.id, v.name FROM thunderdome.`+rules.Table+` a
+		JOIN thunderdome.company_value v ON v.organization_id = `+valueOrganization[audienceType]+`
+		WHERE a.id = ANY($1::text[]::uuid[]) AND v.removed_date IS NULL AND `+rules.Enabled+`
+		ORDER BY lower(v.name), v.id`, ids)
+	if err != nil {
+		return fmt.Errorf("audience company values query error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var audienceID string
+		value := &thunderdome.CompanyValue{}
+		if err := rows.Scan(&audienceID, &value.ID, &value.Name); err != nil {
+			return fmt.Errorf("audience company values scan error: %w", err)
+		}
+		audiences[audienceID].Values = append(audiences[audienceID].Values, value)
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("audience company values rows error: %w", err)
+	}
+
+	return nil
+}
+
 // audienceValues lists the values a shoutout of the audience can carry, none where they are turned off or it is
 // outside any organization
 func (s *Service) audienceValues(ctx context.Context, audienceType string, audienceID string,
@@ -120,13 +169,17 @@ func (s *Service) CompanyValueCreate(ctx context.Context, orgID string, name str
 	}
 
 	value := &thunderdome.CompanyValue{Name: name}
-	err = s.DB.QueryRowContext(ctx, `INSERT INTO thunderdome.company_value AS v (organization_id, name)
-		VALUES ($1, $2)
-		ON CONFLICT (organization_id, lower(name)) DO UPDATE SET removed_date = NULL, name = EXCLUDED.name
-			WHERE v.removed_date IS NOT NULL
+	// the one last removed under this name comes back, unless another has since taken the name
+	err = s.DB.QueryRowContext(ctx, `UPDATE thunderdome.company_value SET removed_date = NULL, name = $2
+		WHERE id = (SELECT r.id FROM thunderdome.company_value r
+				WHERE r.organization_id = $1 AND lower(r.name) = lower($2) AND r.removed_date IS NOT NULL
+					AND NOT EXISTS (SELECT 1 FROM thunderdome.company_value l WHERE l.organization_id = $1
+						AND lower(l.name) = lower($2) AND l.removed_date IS NULL)
+				ORDER BY r.removed_date DESC LIMIT 1)
 		RETURNING id`, orgID, name).Scan(&value.ID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, thunderdome.ErrCompanyValueExists
+		err = s.DB.QueryRowContext(ctx, `INSERT INTO thunderdome.company_value (organization_id, name)
+			VALUES ($1, $2) RETURNING id`, orgID, name).Scan(&value.ID)
 	}
 	if err != nil {
 		return nil, valueWriteError("create", err)

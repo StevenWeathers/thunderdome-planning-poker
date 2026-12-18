@@ -15,6 +15,10 @@ export class ShoutoutsPage {
     await this.page.goto("/shoutouts");
   }
 
+  async gotoOrganization(organizationId: string) {
+    await this.page.goto(`/organization/${organizationId}/shoutouts`);
+  }
+
   async gotoTeam(teamId: string) {
     await this.page.goto(`/team/${teamId}/shoutouts`);
   }

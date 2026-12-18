@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SvelteMap } from 'svelte/reactivity';
   import { X } from '@lucide/svelte';
 
   import LL from '../../i18n/i18n-svelte';
@@ -9,7 +10,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { Shoutout, ShoutoutAudience, ShoutoutAudienceType, ShoutoutUser } from '../../types/shoutout';
+  import type { Shoutout, ShoutoutAudience, ShoutoutAudienceType, ShoutoutUser, CompanyValue } from '../../types/shoutout';
 
   interface Props {
     xfetch: ApiClient;
@@ -33,7 +34,9 @@
   let unavailable = $state(false);
   let filter = $state('');
   let valueFilter = $state('');
-  /** the value filtered to, kept to name it once removed from the list */
+  /** every value seen on a shoutout, so the one filtered to keeps its name when none are left showing */
+  const seenValues = new SvelteMap<string, CompanyValue>();
+  /** the company values ticked for the shoutout being written */
   let chosenValues = $state<string[]>([]);
 
   let shareWith = $state('');
@@ -54,7 +57,9 @@
   const filterable = $derived.by(() => {
     const shown = audience ? (fixed ? [fixed] : []) : audiences.filter(listed => !filter || key(listed) === filter);
     const found = new Map(shown.flatMap(listed => listed.values ?? []).map(value => [value.id, value]));
-    const picked = entries.flatMap(entry => entry.values ?? []).find(value => value.id === valueFilter);
+    // those on the shoutouts showing, which may be removed ones or of an audience only looked into
+    for (const value of entries.flatMap(entry => entry.values ?? [])) found.set(value.id, value);
+    const picked = seenValues.get(valueFilter);
     if (picked) found.set(picked.id, picked);
     return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
   });
@@ -89,6 +94,7 @@
         const shown = new Set(offset ? entries.map(entry => entry.id) : []);
         const added = (result.data as Shoutout[]).filter(entry => !shown.has(entry.id));
         entries = offset ? [...entries, ...added] : added;
+        for (const value of added.flatMap(entry => entry.values ?? [])) seenValues.set(value.id, value);
         count = result.meta.count;
         loaded = true;
         unavailable = false;
@@ -158,6 +164,10 @@
       })
       .catch(() => {
         notifications.danger($LL.shoutoutSaveError());
+        // a value ticked may have been removed since
+        void loadAudiences().then(() => {
+          chosenValues = chosenValues.filter(chosen => offered.some(value => value.id === chosen));
+        });
       })
       .finally(() => {
         saving = false;
@@ -173,11 +183,16 @@
       });
   }
 
-  onMount(() => {
+  const loadAudiences = () =>
     xfetch('/api/shoutouts/audiences')
       .then(res => res.json())
       .then(result => {
         audiences = result.data;
+      });
+
+  onMount(() => {
+    loadAudiences()
+      .then(() => {
         const first = audience ? postable.find(listed => key(listed) === key(audience)) : postable.at(-1);
         shareWith = first ? key(first) : '';
         loadPeople(shareWith);

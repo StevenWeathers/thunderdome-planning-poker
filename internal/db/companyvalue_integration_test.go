@@ -59,6 +59,12 @@ func TestCompanyValuesList(t *testing.T) {
 	require.Len(t, values, 1)
 	assert.Equal(t, "Boldness", values[0].Name)
 	assert.Equal(t, care, f.value(t, "Care"), "adding it again brings it back")
+
+	// a removed name is free to rename to, and is then taken
+	require.NoError(t, f.s.CompanyValueDelete(ctx, f.org.ID, care))
+	require.NoError(t, f.s.CompanyValueUpdate(ctx, f.org.ID, values[0].ID, "Care"))
+	_, err = f.s.CompanyValueCreate(ctx, f.org.ID, "care")
+	assert.ErrorIs(t, err, thunderdome.ErrCompanyValueExists)
 }
 
 func TestShoutoutsCarryCompanyValues(t *testing.T) {

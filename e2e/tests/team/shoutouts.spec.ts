@@ -63,16 +63,15 @@ test.describe("Company values", { tag: ["@organization", "@registered"] }, () =>
     await settings.getByRole("button", { name: "Add value" }).click();
     await expect(settings.getByTestId("company-value")).toContainText("Customer care");
 
-    await page.goto(`/organization/${orgId}/shoutouts`);
+    const shoutouts = new ShoutoutsPage(page);
+    await shoutouts.gotoOrganization(orgId);
     const form = page.getByTestId("shoutout-form");
     await form.getByTestId("shoutout-recipient").selectOption(verifiedPage.user.id);
     await form.getByLabel("What did they do?").fill("Stayed with the customer");
     await form.getByRole("checkbox", { name: "Customer care" }).check();
     await form.getByTestId("shoutout-give").click();
 
-    const entry = page
-      .getByTestId("shoutout-entry")
-      .filter({ hasText: "Stayed with the customer" });
+    const entry = shoutouts.entry("Stayed with the customer");
     await entry.getByRole("button", { name: "Show shoutouts for Customer care" }).click();
     await expect(page.getByLabel("Value", { exact: true })).toHaveValue(/.+/);
     await expect(entry).toBeVisible();

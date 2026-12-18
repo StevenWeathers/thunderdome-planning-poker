@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS thunderdome.company_value (
     removed_date TIMESTAMPTZ
 );
 CREATE UNIQUE INDEX IF NOT EXISTS company_value_name_idx
-    ON thunderdome.company_value (organization_id, lower(name));
+    ON thunderdome.company_value (organization_id, lower(name)) WHERE removed_date IS NULL;
 
 CREATE TABLE IF NOT EXISTS thunderdome.shoutout_value (
     shoutout_id UUID NOT NULL REFERENCES thunderdome.shoutout(id) ON DELETE CASCADE,
