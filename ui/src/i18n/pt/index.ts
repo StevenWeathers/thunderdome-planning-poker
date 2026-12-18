@@ -6358,6 +6358,25 @@ const pt: Translation = {
   reviewCycleAvailableAbout:
     'As linhas de reporte também as permitem. As ascendentes exigem pelo menos 3 para a mesma pessoa.',
   reviewCycleAddSelected: 'Adicionar selecionadas',
+  profileExport: 'Exportar CSV',
+  profileImportSummary: 'A adicionar: {added:number}. A alterar: {updated:number}. Já existentes: {unchanged:number}.',
+  profileImportDone: 'Importação concluída.',
+  profileImportInvalidFile: 'Não foi possível ler o ficheiro. Compare a linha de cabeçalho com uma exportação.',
+  profileImportUnknownSkill: 'Nenhuma competência aprovada com esse nome',
+  profileImportLimit: 'Ultrapassaria o limite',
+  profileImportMissingName: 'Falta o nome',
+  skillImportHelp:
+    'Um ficheiro CSV com as colunas Name e Category. Adiciona competências e move-as entre categorias, sem nunca alterar as competências de ninguém.',
+  credentialImportHelp:
+    'Um ficheiro CSV com as colunas Email ou External ID, e Certification. Opcionais: Type, Issuer, Earned, Expires, Credential ID, Link e Skills (separadas por ponto e vírgula). As datas são AAAA-MM-DD. As pessoas são avisadas dos registos adicionados.',
+  credentialRecords: 'Registos de certificações',
+  credentialExpiringHelp: 'Registos expirados ou que expiram em 60 dias, entre os partilhados com os administradores.',
+  credentialExpiringFilter: 'Filtrar por validade',
+  credentialExpiringAll: 'Expirados e a expirar',
+  credentialExpiringSoon: 'Expiram em breve',
+  credentialExpiringNone: 'Nada expirou nem expira em breve.',
+  credentialExpiringMore: 'Mostrar mais',
+  notificationOrgCredentialExpiring: '“{credential:string}” no seu perfil em {name:string} expira em {date:string}',
 };
 
 export default pt;

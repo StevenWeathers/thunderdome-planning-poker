@@ -203,7 +203,8 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeOrgReportingChanged, thunderdome.NotificationTypeOrgReportsUnassigned,
 		[]string{thunderdome.NotificationTypeOrgProfileRemoved, thunderdome.NotificationTypeOrgProfileReview,
 			thunderdome.NotificationTypeOrgSkillRejected, thunderdome.NotificationTypeOrgCredentialAdded,
-			thunderdome.NotificationTypeOrgCredentialRemoved, thunderdome.NotificationTypeOrgCredentialChanged},
+			thunderdome.NotificationTypeOrgCredentialRemoved, thunderdome.NotificationTypeOrgCredentialChanged,
+			thunderdome.NotificationTypeOrgCredentialExpiring},
 		thunderdome.NotificationTypePrivateFeedbackReceived, thunderdome.NotificationTypePrivateFeedbackRequested,
 		thunderdome.NotificationTypePrivateFeedbackShared,
 	)

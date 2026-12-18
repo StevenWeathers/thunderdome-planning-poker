@@ -271,6 +271,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if slices.Contains(thunderdome.RetroNotificationTypes, n.Type) {
 		return s.sendRetroNotification(n)
 	}
+	if n.Type == thunderdome.NotificationTypeOrgCredentialExpiring {
+		return s.sendCredentialExpiryNotification(n)
+	}
 
 	summary := itemEmailSummary(n)
 	emailBody, err := s.generateBody(

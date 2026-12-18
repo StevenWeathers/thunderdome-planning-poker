@@ -376,7 +376,9 @@ func (d *Service) MemberCredentialUpdate(ctx context.Context, organizationID str
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.organization_member_credential
 			SET credential_id = $2, kind = $3, name = $4, issuer = $5, earned_date = NULLIF($6, '')::date,
-				expiry_date = NULLIF($7, '')::date, credential_number = $8, url = $9
+				expiry_date = NULLIF($7, '')::date, credential_number = $8, url = $9,
+				-- a new expiry is warned of again
+				reminded_days = CASE WHEN expiry_date IS DISTINCT FROM NULLIF($7, '')::date THEN 0 ELSE reminded_days END
 			WHERE id = $1;`,
 			recordID, known, input.Kind, input.Name, input.Issuer, input.EarnedDate, input.ExpiryDate,
 			input.CredentialNumber, input.URL,

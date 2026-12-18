@@ -6296,6 +6296,25 @@ const en: BaseTranslation = {
   reviewCycleAvailable: 'Not in this cycle',
   reviewCycleAvailableAbout: 'The reporting lines allow these too. Upward reviews need at least 3 for the same person.',
   reviewCycleAddSelected: 'Add selected',
+  profileExport: 'Export CSV',
+  profileImportSummary: 'To add: {added:number}. To change: {updated:number}. Already there: {unchanged:number}.',
+  profileImportDone: 'Import finished.',
+  profileImportInvalidFile: 'The file couldn’t be read. Check its header row against an export.',
+  profileImportUnknownSkill: 'No approved skill by that name',
+  profileImportLimit: 'This would go over the limit',
+  profileImportMissingName: 'Name is missing',
+  skillImportHelp:
+    'A CSV file with the columns Name and Category. It adds skills and moves them between categories, and never changes anyone’s skills.',
+  credentialImportHelp:
+    'A CSV file with the columns Email or External ID, and Certification. Optional: Type, Issuer, Earned, Expires, Credential ID, Link and Skills (separated by semicolons). Dates are YYYY-MM-DD. People are told about the records added for them.',
+  credentialRecords: 'Certification records',
+  credentialExpiringHelp: 'Records that have expired or expire within 60 days, among those shared with admins.',
+  credentialExpiringFilter: 'Filter by expiry',
+  credentialExpiringAll: 'Expired and expiring',
+  credentialExpiringSoon: 'Expiring soon',
+  credentialExpiringNone: 'Nothing has expired or expires soon.',
+  credentialExpiringMore: 'Show more',
+  notificationOrgCredentialExpiring: '“{credential:string}” on your profile in {name:string} expires on {date:string}',
 };
 
 export default en;

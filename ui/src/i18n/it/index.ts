@@ -6384,6 +6384,27 @@ const it: Translation = {
   reviewCycleAvailableAbout:
     'Anche queste sono consentite dalle linee gerarchiche. Quelle dal basso richiedono almeno 3 per la stessa persona.',
   reviewCycleAddSelected: 'Aggiungi selezionate',
+  profileExport: 'Esporta CSV',
+  profileImportSummary:
+    'Da aggiungere: {added:number}. Da modificare: {updated:number}. Già presenti: {unchanged:number}.',
+  profileImportDone: 'Importazione completata.',
+  profileImportInvalidFile: 'Impossibile leggere il file. Confronta la riga di intestazione con un’esportazione.',
+  profileImportUnknownSkill: 'Nessuna competenza approvata con questo nome',
+  profileImportLimit: 'Si supererebbe il limite',
+  profileImportMissingName: 'Manca il nome',
+  skillImportHelp:
+    'Un file CSV con le colonne Name e Category. Aggiunge competenze e le sposta tra categorie, senza mai cambiare le competenze di nessuno.',
+  credentialImportHelp:
+    'Un file CSV con le colonne Email o External ID, e Certification. Facoltative: Type, Issuer, Earned, Expires, Credential ID, Link e Skills (separate da punto e virgola). Le date sono AAAA-MM-GG. Le persone vengono avvisate delle registrazioni aggiunte.',
+  credentialRecords: 'Registrazioni delle certificazioni',
+  credentialExpiringHelp:
+    'Registrazioni scadute o in scadenza entro 60 giorni, tra quelle condivise con gli amministratori.',
+  credentialExpiringFilter: 'Filtra per scadenza',
+  credentialExpiringAll: 'Scadute e in scadenza',
+  credentialExpiringSoon: 'In scadenza',
+  credentialExpiringNone: 'Nulla è scaduto o in scadenza.',
+  credentialExpiringMore: 'Mostra altro',
+  notificationOrgCredentialExpiring: '“{credential:string}” sul tuo profilo in {name:string} scade il {date:string}',
 };
 
 export default it;

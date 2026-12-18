@@ -24840,6 +24840,80 @@ type RootTranslation = {
 	 * A​d​d​ ​s​e​l​e​c​t​e​d
 	 */
 	reviewCycleAddSelected: string
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	profileExport: string
+	/**
+	 * T​o​ ​a​d​d​:​ ​{​a​d​d​e​d​}​.​ ​T​o​ ​c​h​a​n​g​e​:​ ​{​u​p​d​a​t​e​d​}​.​ ​A​l​r​e​a​d​y​ ​t​h​e​r​e​:​ ​{​u​n​c​h​a​n​g​e​d​}​.
+	 * @param {number} added
+	 * @param {number} unchanged
+	 * @param {number} updated
+	 */
+	profileImportSummary: RequiredParams<'added' | 'unchanged' | 'updated'>
+	/**
+	 * I​m​p​o​r​t​ ​f​i​n​i​s​h​e​d​.
+	 */
+	profileImportDone: string
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​n​’​t​ ​b​e​ ​r​e​a​d​.​ ​C​h​e​c​k​ ​i​t​s​ ​h​e​a​d​e​r​ ​r​o​w​ ​a​g​a​i​n​s​t​ ​a​n​ ​e​x​p​o​r​t​.
+	 */
+	profileImportInvalidFile: string
+	/**
+	 * N​o​ ​a​p​p​r​o​v​e​d​ ​s​k​i​l​l​ ​b​y​ ​t​h​a​t​ ​n​a​m​e
+	 */
+	profileImportUnknownSkill: string
+	/**
+	 * T​h​i​s​ ​w​o​u​l​d​ ​g​o​ ​o​v​e​r​ ​t​h​e​ ​l​i​m​i​t
+	 */
+	profileImportLimit: string
+	/**
+	 * N​a​m​e​ ​i​s​ ​m​i​s​s​i​n​g
+	 */
+	profileImportMissingName: string
+	/**
+	 * A​ ​C​S​V​ ​f​i​l​e​ ​w​i​t​h​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​N​a​m​e​ ​a​n​d​ ​C​a​t​e​g​o​r​y​.​ ​I​t​ ​a​d​d​s​ ​s​k​i​l​l​s​ ​a​n​d​ ​m​o​v​e​s​ ​t​h​e​m​ ​b​e​t​w​e​e​n​ ​c​a​t​e​g​o​r​i​e​s​,​ ​a​n​d​ ​n​e​v​e​r​ ​c​h​a​n​g​e​s​ ​a​n​y​o​n​e​’​s​ ​s​k​i​l​l​s​.
+	 */
+	skillImportHelp: string
+	/**
+	 * A​ ​C​S​V​ ​f​i​l​e​ ​w​i​t​h​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​E​m​a​i​l​ ​o​r​ ​E​x​t​e​r​n​a​l​ ​I​D​,​ ​a​n​d​ ​C​e​r​t​i​f​i​c​a​t​i​o​n​.​ ​O​p​t​i​o​n​a​l​:​ ​T​y​p​e​,​ ​I​s​s​u​e​r​,​ ​E​a​r​n​e​d​,​ ​E​x​p​i​r​e​s​,​ ​C​r​e​d​e​n​t​i​a​l​ ​I​D​,​ ​L​i​n​k​ ​a​n​d​ ​S​k​i​l​l​s​ ​(​s​e​p​a​r​a​t​e​d​ ​b​y​ ​s​e​m​i​c​o​l​o​n​s​)​.​ ​D​a​t​e​s​ ​a​r​e​ ​Y​Y​Y​Y​-​M​M​-​D​D​.​ ​P​e​o​p​l​e​ ​a​r​e​ ​t​o​l​d​ ​a​b​o​u​t​ ​t​h​e​ ​r​e​c​o​r​d​s​ ​a​d​d​e​d​ ​f​o​r​ ​t​h​e​m​.
+	 */
+	credentialImportHelp: string
+	/**
+	 * C​e​r​t​i​f​i​c​a​t​i​o​n​ ​r​e​c​o​r​d​s
+	 */
+	credentialRecords: string
+	/**
+	 * R​e​c​o​r​d​s​ ​t​h​a​t​ ​h​a​v​e​ ​e​x​p​i​r​e​d​ ​o​r​ ​e​x​p​i​r​e​ ​w​i​t​h​i​n​ ​6​0​ ​d​a​y​s​,​ ​a​m​o​n​g​ ​t​h​o​s​e​ ​s​h​a​r​e​d​ ​w​i​t​h​ ​a​d​m​i​n​s​.
+	 */
+	credentialExpiringHelp: string
+	/**
+	 * F​i​l​t​e​r​ ​b​y​ ​e​x​p​i​r​y
+	 */
+	credentialExpiringFilter: string
+	/**
+	 * E​x​p​i​r​e​d​ ​a​n​d​ ​e​x​p​i​r​i​n​g
+	 */
+	credentialExpiringAll: string
+	/**
+	 * E​x​p​i​r​i​n​g​ ​s​o​o​n
+	 */
+	credentialExpiringSoon: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​e​x​p​i​r​e​d​ ​o​r​ ​e​x​p​i​r​e​s​ ​s​o​o​n​.
+	 */
+	credentialExpiringNone: string
+	/**
+	 * S​h​o​w​ ​m​o​r​e
+	 */
+	credentialExpiringMore: string
+	/**
+	 * “​{​c​r​e​d​e​n​t​i​a​l​}​”​ ​o​n​ ​y​o​u​r​ ​p​r​o​f​i​l​e​ ​i​n​ ​{​n​a​m​e​}​ ​e​x​p​i​r​e​s​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {string} credential
+	 * @param {string} date
+	 * @param {string} name
+	 */
+	notificationOrgCredentialExpiring: RequiredParams<'credential' | 'date' | 'name'>
 }
 
 export type TranslationFunctions = {
@@ -48841,6 +48915,74 @@ export type TranslationFunctions = {
 	 * Add selected
 	 */
 	reviewCycleAddSelected: () => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	profileExport: () => LocalizedString
+	/**
+	 * To add: {added}. To change: {updated}. Already there: {unchanged}.
+	 */
+	profileImportSummary: (arg: { added: number, unchanged: number, updated: number }) => LocalizedString
+	/**
+	 * Import finished.
+	 */
+	profileImportDone: () => LocalizedString
+	/**
+	 * The file couldn’t be read. Check its header row against an export.
+	 */
+	profileImportInvalidFile: () => LocalizedString
+	/**
+	 * No approved skill by that name
+	 */
+	profileImportUnknownSkill: () => LocalizedString
+	/**
+	 * This would go over the limit
+	 */
+	profileImportLimit: () => LocalizedString
+	/**
+	 * Name is missing
+	 */
+	profileImportMissingName: () => LocalizedString
+	/**
+	 * A CSV file with the columns Name and Category. It adds skills and moves them between categories, and never changes anyone’s skills.
+	 */
+	skillImportHelp: () => LocalizedString
+	/**
+	 * A CSV file with the columns Email or External ID, and Certification. Optional: Type, Issuer, Earned, Expires, Credential ID, Link and Skills (separated by semicolons). Dates are YYYY-MM-DD. People are told about the records added for them.
+	 */
+	credentialImportHelp: () => LocalizedString
+	/**
+	 * Certification records
+	 */
+	credentialRecords: () => LocalizedString
+	/**
+	 * Records that have expired or expire within 60 days, among those shared with admins.
+	 */
+	credentialExpiringHelp: () => LocalizedString
+	/**
+	 * Filter by expiry
+	 */
+	credentialExpiringFilter: () => LocalizedString
+	/**
+	 * Expired and expiring
+	 */
+	credentialExpiringAll: () => LocalizedString
+	/**
+	 * Expiring soon
+	 */
+	credentialExpiringSoon: () => LocalizedString
+	/**
+	 * Nothing has expired or expires soon.
+	 */
+	credentialExpiringNone: () => LocalizedString
+	/**
+	 * Show more
+	 */
+	credentialExpiringMore: () => LocalizedString
+	/**
+	 * “{credential}” on your profile in {name} expires on {date}
+	 */
+	notificationOrgCredentialExpiring: (arg: { credential: string, date: string, name: string }) => LocalizedString
 }
 
 export type Formatters = {}

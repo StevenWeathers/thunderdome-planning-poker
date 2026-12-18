@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
+  import ProfileTransfer from './ProfileTransfer.svelte';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -134,8 +135,17 @@
   <div class="rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-gray-500 dark:text-gray-400">{$LL.skillsHelp()}</p>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         {#if catalog.isAdmin}
+          <ProfileTransfer
+            {xfetch}
+            {notifications}
+            path="{apiPrefix}/skills"
+            title={$LL.skills()}
+            help={$LL.skillImportHelp()}
+            testid="skill-transfer"
+            handleImported={load}
+          />
           <HollowButton onClick={() => send('/skills/starter', 'POST')} disabled={busy} testid="skill-starter">
             {$LL.skillStarterAdd()}
           </HollowButton>

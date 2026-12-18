@@ -1725,6 +1725,10 @@ type CredentialDataSvc interface {
 	MemberCredentialUpdate(ctx context.Context, organizationID string, userID string, recordID string, input thunderdome.MemberCredentialInput) error
 	MemberCredentialDelete(ctx context.Context, organizationID string, actorID string, userID string, recordID string, globalAdmin bool) error
 	MemberCredentialVerify(ctx context.Context, organizationID string, actorID string, userID string, recordID string, verified bool) error
+	OrganizationCredentialsExpiring(ctx context.Context, organizationID string, status string, limit int, offset int) ([]*thunderdome.ExpiringCredential, int, error)
+	OrganizationCredentialExport(ctx context.Context, organizationID string) ([]thunderdome.CredentialExportRow, error)
+	OrganizationCredentialImport(ctx context.Context, actorID string, organizationID string, rows []thunderdome.CredentialImportRow, preview bool) (*thunderdome.ProfileImportResult, error)
+	OrganizationSkillImport(ctx context.Context, organizationID string, rows []thunderdome.SkillImportRow, preview bool) (*thunderdome.ProfileImportResult, error)
 }
 
 // DirectoryDataSvc serves the people directory of teams, departments and organizations

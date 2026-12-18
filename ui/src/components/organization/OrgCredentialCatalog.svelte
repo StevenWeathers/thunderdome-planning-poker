@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
+  import OrgCredentialRecords from './OrgCredentialRecords.svelte';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -126,6 +127,7 @@
       {/each}
     </ul>
   </section>
+  <OrgCredentialRecords {xfetch} {notifications} {apiPrefix} />
 {/if}
 
 {#if open}
