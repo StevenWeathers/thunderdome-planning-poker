@@ -151,6 +151,21 @@ describe('SideNavigation on a small screen', () => {
     await expect.element(page.getByRole('button', { name: 'Open navigation menu' })).toHaveFocus();
   });
 
+  it('keeps Shift+Tab inside the drawer when the drawer itself has focus', async () => {
+    render(SideNavigation, props);
+
+    await page.getByRole('button', { name: 'Open navigation menu' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Navigation' });
+    await expect.element(page.getByTestId('team-nav-close')).toHaveFocus();
+    (drawer.element() as HTMLElement).focus();
+    await expect.element(drawer).toHaveFocus();
+
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+
+    expect(drawer.element().contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(drawer.element());
+  });
+
   it('closes the drawer from its close button', async () => {
     render(SideNavigation, props);
 

@@ -63,6 +63,7 @@
     'block px-4 py-3 text-gray-700 dark:text-gray-300 font-medium hover:text-indigo-600 dark:hover:text-yellow-thunder hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-300';
 
   let showMobileMenu = $state(false);
+  let mobileMenuButton: HTMLButtonElement | undefined = $state();
 
   let userNotifications: UserNotification[] = $state([]);
   let showNotifications = $state(false);
@@ -176,7 +177,9 @@
 
   function clickOutsideMobileMenu(node: HTMLElement) {
     function handleClick(event: MouseEvent) {
-      if (showMobileMenu && !node.contains(event.target as Node)) {
+      const target = event.target as Node;
+      // the menu button toggles the menu itself, so closing here would let it open the menu again
+      if (showMobileMenu && !node.contains(target) && !mobileMenuButton?.contains(target)) {
         toggleMobileMenu();
       }
     }
@@ -330,6 +333,7 @@
 
         <!-- Mobile Menu Button -->
         <button
+          bind:this={mobileMenuButton}
           onclick={toggleMobileMenu}
           type="button"
           class="lg:hidden relative inline-flex items-center justify-center p-2 text-gray-500 dark:text-gray-400 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:focus:ring-gray-600 transition-colors duration-300"

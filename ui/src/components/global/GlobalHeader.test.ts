@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page, userEvent } from 'vitest/browser';
 import { get } from 'svelte/store';
@@ -80,5 +80,29 @@ describe('GlobalHeader keyboard shortcuts', () => {
 
     expect(router.route).not.toHaveBeenCalled();
     expect(page.getByRole('dialog').query()).toBeNull();
+  });
+});
+
+describe('GlobalHeader mobile menu', () => {
+  beforeEach(async () => {
+    await page.viewport(390, 800);
+  });
+
+  it('closes from the button that opened it', async () => {
+    setup();
+
+    await page.getByRole('button', { name: 'Open main menu' }).click();
+    await page.getByRole('button', { name: 'Close main menu' }).click();
+
+    await expect.element(page.getByRole('button', { name: 'Open main menu' })).toBeInTheDocument();
+  });
+
+  it('closes on a click outside it', async () => {
+    setup();
+
+    await page.getByRole('button', { name: 'Open main menu' }).click();
+    document.body.click();
+
+    await expect.element(page.getByRole('button', { name: 'Open main menu' })).toBeInTheDocument();
   });
 });
