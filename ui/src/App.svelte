@@ -201,6 +201,14 @@
   router.on(`${appRoutes.reviewResults}/:cycleId/:subjectId`, params => {
     showPage(() => import('./pages/ReviewResults.svelte'), params, 'review-results');
   });
+  router.on(appRoutes.oneOnOnes, () => {
+    showPage(() => import('./pages/OneOnOnes.svelte'), {}, 'one-on-ones');
+  });
+
+  router.on(`${appRoutes.oneOnOnes}/:oneOnOneId`, params => {
+    showPage(() => import('./pages/OneOnOnes.svelte'), params, 'one-on-ones');
+  });
+
   router.on(appRoutes.goals, () => {
     showPage(() => import('./pages/Goals.svelte'), {}, 'goals');
   });

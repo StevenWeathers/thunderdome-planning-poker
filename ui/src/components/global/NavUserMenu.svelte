@@ -5,7 +5,7 @@
   import { user } from '../../stores';
   import UserAvatar from '../user/UserAvatar.svelte';
   import { onMount } from 'svelte';
-  import { Lock, LogOut, PartyPopper, MessageSquareLock, Target, User, Vote } from '@lucide/svelte';
+  import { Lock, LogOut, PartyPopper, MessageSquareLock, Target, User, Users, Vote } from '@lucide/svelte';
   import SubMenu from './SubMenu.svelte';
   import SubMenuItem from './SubMenuItem.svelte';
 
@@ -42,6 +42,13 @@
     return () => {
       toggleSubmenu?.();
       router.route(appRoutes.privateFeedback, true);
+    };
+  }
+
+  function goToOneOnOnes(toggleSubmenu?: () => void) {
+    return () => {
+      toggleSubmenu?.();
+      router.route(appRoutes.oneOnOnes, true);
     };
   }
 
@@ -142,6 +149,13 @@
         icon={MessageSquareLock}
         label={$LL.privateFeedback()}
         active={currentPage === 'private-feedback'}
+      />
+      <SubMenuItem
+        onClickHandler={goToOneOnOnes(toggleSubmenu)}
+        testId="one-on-ones-link"
+        icon={Users}
+        label={$LL.oneOnOnes()}
+        active={currentPage === 'one-on-ones'}
       />
       <SubMenuItem
         onClickHandler={goToGoals(toggleSubmenu)}

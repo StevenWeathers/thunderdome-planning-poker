@@ -296,6 +296,7 @@ type Service struct {
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
 	GoalDataSvc                GoalDataSvc
+	OneOnOneDataSvc            OneOnOneDataSvc
 	InitiativeDataSvc          InitiativeDataSvc
 	FeedbackDataSvc            FeedbackDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
@@ -1822,6 +1823,26 @@ type AvailabilityDataSvc interface {
 	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
 	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
+}
+
+// OneOnOneDataSvc keeps the 1:1s between two people, which only those two reach
+type OneOnOneDataSvc interface {
+	Organizations(ctx context.Context, userID string) ([]*thunderdome.OneOnOneOrganization, error)
+	People(ctx context.Context, userID string, orgID string) ([]*thunderdome.OneOnOnePerson, error)
+	List(ctx context.Context, userID string) ([]*thunderdome.OneOnOne, error)
+	Get(ctx context.Context, userID string, id string) (*thunderdome.OneOnOneDetail, error)
+	Create(ctx context.Context, userID string, orgID string, otherID string, frequency string, date string) (string, error)
+	Accept(ctx context.Context, userID string, id string) error
+	Refuse(ctx context.Context, userID string, id string) error
+	SetFrequency(ctx context.Context, userID string, id string, frequency string) error
+	AddMeeting(ctx context.Context, userID string, id string, date string) error
+	SetMeetingDate(ctx context.Context, userID string, id string, meetingID string, date string) error
+	CloseMeeting(ctx context.Context, userID string, id string, meetingID string) error
+	AddItem(ctx context.Context, userID string, id string, meetingID string, input thunderdome.OneOnOneItemInput) error
+	SetItemDone(ctx context.Context, userID string, id string, meetingID string, itemID string, done bool) error
+	DeleteItem(ctx context.Context, userID string, id string, meetingID string, itemID string) error
+	SaveNote(ctx context.Context, userID string, id string, meetingID string, content string) error
+	TalkingPoints(ctx context.Context, userID string, id string) ([]*thunderdome.OneOnOneTalkingPoint, error)
 }
 
 // GoalDataSvc keeps personal goals

@@ -25628,6 +25628,178 @@ type RootTranslation = {
 	 * D​e​l​e​t​e​ ​t​h​i​s​ ​k​e​y​ ​r​e​s​u​l​t​?
 	 */
 	goalKeyResultDeleteConfirm: string
+	/**
+	 * 1​:​1​s
+	 */
+	oneOnOnes: string
+	/**
+	 * R​e​g​u​l​a​r​ ​c​o​n​v​e​r​s​a​t​i​o​n​s​ ​b​e​t​w​e​e​n​ ​t​w​o​ ​p​e​o​p​l​e​.​ ​O​n​l​y​ ​t​h​e​ ​t​w​o​ ​o​f​ ​y​o​u​ ​c​a​n​ ​r​e​a​d​ ​a​ ​1​:​1​.
+	 */
+	oneOnOnesHelp: string
+	/**
+	 * 1​:​1​s​ ​a​r​e​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​.​ ​T​h​e​y​ ​n​e​e​d​ ​m​e​m​b​e​r​s​h​i​p​ ​o​f​ ​a​n​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​w​i​t​h​ ​1​:​1​s​ ​t​u​r​n​e​d​ ​o​n​.
+	 */
+	oneOnOnesUnavailable: string
+	/**
+	 * S​t​a​r​t​ ​a​ ​1​:​1
+	 */
+	oneOnOneStart: string
+	/**
+	 * W​i​t​h
+	 */
+	oneOnOneWith: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​p​e​r​s​o​n
+	 */
+	oneOnOneChoose: string
+	/**
+	 * r​e​p​o​r​t​i​n​g​ ​l​i​n​k
+	 */
+	oneOnOneLinked: string
+	/**
+	 * T​h​e​y​ ​n​e​e​d​ ​t​o​ ​a​c​c​e​p​t​ ​b​e​f​o​r​e​ ​y​o​u​ ​c​a​n​ ​u​s​e​ ​i​t​.
+	 */
+	oneOnOneNeedsAgreement: string
+	/**
+	 * R​e​p​e​a​t​s
+	 */
+	oneOnOneRepeats: string
+	/**
+	 * O​n​c​e
+	 */
+	oneOnOneOnce: string
+	/**
+	 * E​v​e​r​y​ ​w​e​e​k
+	 */
+	oneOnOneWeekly: string
+	/**
+	 * E​v​e​r​y​ ​t​w​o​ ​w​e​e​k​s
+	 */
+	oneOnOneBiweekly: string
+	/**
+	 * E​v​e​r​y​ ​m​o​n​t​h
+	 */
+	oneOnOneMonthly: string
+	/**
+	 * M​e​e​t​i​n​g​ ​d​a​t​e
+	 */
+	oneOnOneDate: string
+	/**
+	 * N​e​x​t
+	 */
+	oneOnOneNext: string
+	/**
+	 * W​a​i​t​i​n​g​ ​f​o​r​ ​t​h​e​m​ ​t​o​ ​a​c​c​e​p​t
+	 */
+	oneOnOneWaiting: string
+	/**
+	 * A​s​k​s​ ​t​o​ ​h​a​v​e​ ​a​ ​1​:​1​ ​w​i​t​h​ ​y​o​u
+	 */
+	oneOnOneAsked: string
+	/**
+	 * A​c​c​e​p​t
+	 */
+	oneOnOneAccept: string
+	/**
+	 * D​e​c​l​i​n​e
+	 */
+	oneOnOneDecline: string
+	/**
+	 * E​n​d​e​d
+	 */
+	oneOnOneEnded: string
+	/**
+	 * T​h​i​s​ ​1​:​1​ ​h​a​s​ ​e​n​d​e​d​.​ ​Y​o​u​ ​c​a​n​ ​s​t​i​l​l​ ​r​e​a​d​ ​i​t​.
+	 */
+	oneOnOneEndedAbout: string
+	/**
+	 * D​e​l​e​t​e​d​ ​a​c​c​o​u​n​t
+	 */
+	oneOnOneDeletedPerson: string
+	/**
+	 * A​l​l​ ​1​:​1​s
+	 */
+	oneOnOneBack: string
+	/**
+	 * 1​:​1​ ​n​o​t​ ​f​o​u​n​d
+	 */
+	oneOnOneNotFound: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​1​:​1​s
+	 */
+	oneOnOneLoadError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e
+	 */
+	oneOnOneSaveError: string
+	/**
+	 * A​g​e​n​d​a
+	 */
+	oneOnOneAgenda: string
+	/**
+	 * N​e​w​ ​t​o​p​i​c
+	 */
+	oneOnOneTopic: string
+	/**
+	 * A​d​d​ ​t​o​p​i​c
+	 */
+	oneOnOneAddTopic: string
+	/**
+	 * A​c​t​i​o​n​s
+	 */
+	oneOnOneActions: string
+	/**
+	 * N​e​w​ ​a​c​t​i​o​n
+	 */
+	oneOnOneAction: string
+	/**
+	 * A​d​d​ ​a​c​t​i​o​n
+	 */
+	oneOnOneAddAction: string
+	/**
+	 * F​o​r
+	 */
+	oneOnOneAssignee: string
+	/**
+	 * B​r​i​n​g​ ​a​ ​t​a​l​k​i​n​g​ ​p​o​i​n​t
+	 */
+	oneOnOneTalkingPoint: string
+	/**
+	 * S​o​m​e​t​h​i​n​g​ ​y​o​u​ ​c​a​n​’​t​ ​o​p​e​n
+	 */
+	oneOnOneRefHidden: string
+	/**
+	 * D​o​n​e
+	 */
+	oneOnOneDone: string
+	/**
+	 * M​y​ ​p​r​i​v​a​t​e​ ​n​o​t​e
+	 */
+	oneOnOneNote: string
+	/**
+	 * S​a​v​e​ ​n​o​t​e
+	 */
+	oneOnOneNoteSave: string
+	/**
+	 * N​o​t​e​ ​s​a​v​e​d
+	 */
+	oneOnOneNoteSaved: string
+	/**
+	 * H​e​l​d
+	 */
+	oneOnOneClose: string
+	/**
+	 * P​l​a​n​ ​m​e​e​t​i​n​g
+	 */
+	oneOnOnePlan: string
+	/**
+	 * P​a​s​t​ ​m​e​e​t​i​n​g​s
+	 */
+	oneOnOnePast: string
+	/**
+	 * S​h​o​u​t​o​u​t
+	 */
+	shoutout: string
 }
 
 export type TranslationFunctions = {
@@ -50369,6 +50541,178 @@ export type TranslationFunctions = {
 	 * Delete this key result?
 	 */
 	goalKeyResultDeleteConfirm: () => LocalizedString
+	/**
+	 * 1:1s
+	 */
+	oneOnOnes: () => LocalizedString
+	/**
+	 * Regular conversations between two people. Only the two of you can read a 1:1.
+	 */
+	oneOnOnesHelp: () => LocalizedString
+	/**
+	 * 1:1s are not available. They need membership of an organization with 1:1s turned on.
+	 */
+	oneOnOnesUnavailable: () => LocalizedString
+	/**
+	 * Start a 1:1
+	 */
+	oneOnOneStart: () => LocalizedString
+	/**
+	 * With
+	 */
+	oneOnOneWith: () => LocalizedString
+	/**
+	 * Choose a person
+	 */
+	oneOnOneChoose: () => LocalizedString
+	/**
+	 * reporting link
+	 */
+	oneOnOneLinked: () => LocalizedString
+	/**
+	 * They need to accept before you can use it.
+	 */
+	oneOnOneNeedsAgreement: () => LocalizedString
+	/**
+	 * Repeats
+	 */
+	oneOnOneRepeats: () => LocalizedString
+	/**
+	 * Once
+	 */
+	oneOnOneOnce: () => LocalizedString
+	/**
+	 * Every week
+	 */
+	oneOnOneWeekly: () => LocalizedString
+	/**
+	 * Every two weeks
+	 */
+	oneOnOneBiweekly: () => LocalizedString
+	/**
+	 * Every month
+	 */
+	oneOnOneMonthly: () => LocalizedString
+	/**
+	 * Meeting date
+	 */
+	oneOnOneDate: () => LocalizedString
+	/**
+	 * Next
+	 */
+	oneOnOneNext: () => LocalizedString
+	/**
+	 * Waiting for them to accept
+	 */
+	oneOnOneWaiting: () => LocalizedString
+	/**
+	 * Asks to have a 1:1 with you
+	 */
+	oneOnOneAsked: () => LocalizedString
+	/**
+	 * Accept
+	 */
+	oneOnOneAccept: () => LocalizedString
+	/**
+	 * Decline
+	 */
+	oneOnOneDecline: () => LocalizedString
+	/**
+	 * Ended
+	 */
+	oneOnOneEnded: () => LocalizedString
+	/**
+	 * This 1:1 has ended. You can still read it.
+	 */
+	oneOnOneEndedAbout: () => LocalizedString
+	/**
+	 * Deleted account
+	 */
+	oneOnOneDeletedPerson: () => LocalizedString
+	/**
+	 * All 1:1s
+	 */
+	oneOnOneBack: () => LocalizedString
+	/**
+	 * 1:1 not found
+	 */
+	oneOnOneNotFound: () => LocalizedString
+	/**
+	 * Could not load 1:1s
+	 */
+	oneOnOneLoadError: () => LocalizedString
+	/**
+	 * Could not save
+	 */
+	oneOnOneSaveError: () => LocalizedString
+	/**
+	 * Agenda
+	 */
+	oneOnOneAgenda: () => LocalizedString
+	/**
+	 * New topic
+	 */
+	oneOnOneTopic: () => LocalizedString
+	/**
+	 * Add topic
+	 */
+	oneOnOneAddTopic: () => LocalizedString
+	/**
+	 * Actions
+	 */
+	oneOnOneActions: () => LocalizedString
+	/**
+	 * New action
+	 */
+	oneOnOneAction: () => LocalizedString
+	/**
+	 * Add action
+	 */
+	oneOnOneAddAction: () => LocalizedString
+	/**
+	 * For
+	 */
+	oneOnOneAssignee: () => LocalizedString
+	/**
+	 * Bring a talking point
+	 */
+	oneOnOneTalkingPoint: () => LocalizedString
+	/**
+	 * Something you can’t open
+	 */
+	oneOnOneRefHidden: () => LocalizedString
+	/**
+	 * Done
+	 */
+	oneOnOneDone: () => LocalizedString
+	/**
+	 * My private note
+	 */
+	oneOnOneNote: () => LocalizedString
+	/**
+	 * Save note
+	 */
+	oneOnOneNoteSave: () => LocalizedString
+	/**
+	 * Note saved
+	 */
+	oneOnOneNoteSaved: () => LocalizedString
+	/**
+	 * Held
+	 */
+	oneOnOneClose: () => LocalizedString
+	/**
+	 * Plan meeting
+	 */
+	oneOnOnePlan: () => LocalizedString
+	/**
+	 * Past meetings
+	 */
+	oneOnOnePast: () => LocalizedString
+	/**
+	 * Shoutout
+	 */
+	shoutout: () => LocalizedString
 }
 
 export type Formatters = {}
