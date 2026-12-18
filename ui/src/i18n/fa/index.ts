@@ -6533,6 +6533,7 @@ const fa: Translation = {
   competencyLevelInUse: 'نقشی سطحی را انتظار دارد که در حال حذف آن هستید',
   competencyLoadError: 'بارگذاری شایستگی‌ها ممکن نشد',
   competencySaveError: 'ذخیره ممکن نشد',
+  competencyLimit: 'سازمان به بیشترین تعداد شایستگی رسیده است',
 };
 
 export default fa;

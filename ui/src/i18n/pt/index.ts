@@ -6619,6 +6619,7 @@ const pt: Translation = {
   competencyLevelInUse: 'Uma função espera um nível que você está removendo',
   competencyLoadError: 'Não foi possível carregar as competências',
   competencySaveError: 'Não foi possível salvar',
+  competencyLimit: 'A organização já tem o máximo de competências',
 };
 
 export default pt;

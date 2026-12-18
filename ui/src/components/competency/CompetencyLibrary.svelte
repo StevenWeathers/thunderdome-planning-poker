@@ -32,16 +32,27 @@
 
   function choose(found: CompetencyRole | undefined) {
     chosen = Object.fromEntries(
-      library!.competencies.map(c => [c.id, found?.expected.find(e => e.competencyId === c.id)?.level ?? 0]),
+      library!.competencies.map(c => [c.id, saved(found, c.id)]),
     );
   }
 
+  const saved = (found: CompetencyRole | undefined, competencyId: string) =>
+    found?.expected.find(e => e.competencyId === competencyId)?.level ?? 0;
+
   function show(found: CompetencyLibrary) {
+    // levels picked and not yet saved stay
+    const before = role;
+    const picked = Object.entries(chosen).filter(([id, level]) => level !== saved(before, id));
     library = found;
     if (!found.roles.some(r => r.id === roleId)) {
       roleId = (found.roles.find(r => r.mine) ?? found.roles[0])?.id ?? '';
     }
     choose(found.roles.find(r => r.id === roleId));
+    if (roleId !== before?.id) return;
+    for (const [id, level] of picked) {
+      const competency = found.competencies.find(c => c.id === id);
+      if (competency && level <= competency.levels.length) chosen[id] = level;
+    }
   }
 
   function send(url: string, method: string, body?: object) {
@@ -58,7 +69,9 @@
             ? $LL.competencyExists()
             : code === 'COMPETENCY_LEVEL_IN_USE'
               ? $LL.competencyLevelInUse()
-              : $LL.competencySaveError(),
+              : code === 'COMPETENCY_LIMIT'
+                ? $LL.competencyLimit()
+                : $LL.competencySaveError(),
         );
         return false;
       });
@@ -77,8 +90,8 @@
       .filter(([, level]) => level > 0)
       .map(([competencyId, level]) => ({ competencyId, level }));
 
-    send(`${path}${scope}/roles/${roleId}/competencies`, 'PUT', { expected }).then(saved => {
-      if (saved) notifications.success($LL.competencyExpectationsSaved());
+    send(`${path}${scope}/roles/${roleId}/competencies`, 'PUT', { expected }).then(done => {
+      if (done) notifications.success($LL.competencyExpectationsSaved());
     });
   }
 

@@ -6650,6 +6650,7 @@ const it: Translation = {
   competencyLevelInUse: 'Un ruolo richiede un livello che stai rimuovendo',
   competencyLoadError: 'Impossibile caricare le competenze',
   competencySaveError: 'Impossibile salvare',
+  competencyLimit: 'L’organizzazione ha raggiunto il numero massimo di competenze',
 };
 
 export default it;

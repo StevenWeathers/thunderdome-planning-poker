@@ -20,9 +20,14 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
-// readable is true while the user is in the organization with competencies turned on for them
+// readable is true while the user is in the organization with competencies turned on for them. Its admins keep
+// managing them when only a department or team of theirs turned them off.
 func readable(user string, org string) string {
-	return db.MemberHasFeature(thunderdome.ScopeFeatureCompetencies, user, org)
+	return `(` + db.MemberHasFeature(thunderdome.ScopeFeatureCompetencies, user, org) + `
+		OR (EXISTS (SELECT 1 FROM thunderdome.organization_user ca
+				WHERE ca.organization_id = ` + org + ` AND ca.user_id = ` + user + ` AND ca.role = 'ADMIN')
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.organization_hidden_feature ch
+				WHERE ch.organization_id = ` + org + ` AND ch.feature = '` + thunderdome.ScopeFeatureCompetencies + `')))`
 }
 
 // Organizations lists the organizations whose competencies the user can read

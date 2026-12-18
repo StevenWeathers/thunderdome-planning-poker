@@ -25888,6 +25888,10 @@ type RootTranslation = {
 	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e
 	 */
 	competencySaveError: string
+	/**
+	 * T​h​e​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​c​o​m​p​e​t​e​n​c​i​e​s​ ​a​s​ ​i​t​ ​c​a​n
+	 */
+	competencyLimit: string
 }
 
 export type TranslationFunctions = {
@@ -50889,6 +50893,10 @@ export type TranslationFunctions = {
 	 * Could not save
 	 */
 	competencySaveError: () => LocalizedString
+	/**
+	 * The organization has as many competencies as it can
+	 */
+	competencyLimit: () => LocalizedString
 }
 
 export type Formatters = {}

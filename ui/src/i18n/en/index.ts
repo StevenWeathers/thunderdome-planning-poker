@@ -6557,6 +6557,7 @@ const en: BaseTranslation = {
   competencyLevelInUse: 'A role expects a level you are removing',
   competencyLoadError: 'Could not load competencies',
   competencySaveError: 'Could not save',
+  competencyLimit: 'The organization has as many competencies as it can',
 };
 
 export default en;

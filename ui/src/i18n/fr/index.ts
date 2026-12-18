@@ -6687,6 +6687,7 @@ const fr: Translation = {
   competencyLevelInUse: 'Un rôle attend un niveau que vous retirez',
   competencyLoadError: 'Impossible de charger les compétences',
   competencySaveError: 'Impossible d’enregistrer',
+  competencyLimit: 'L’organisation a atteint le nombre maximal de compétences',
 };
 
 export default fr;

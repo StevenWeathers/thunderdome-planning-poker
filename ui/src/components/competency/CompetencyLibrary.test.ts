@@ -49,6 +49,20 @@ describe('CompetencyLibrary', () => {
     });
   });
 
+  it('keeps a picked level while a competency is added', async () => {
+    const xfetch = api({ canManage: true, competencies: [competency], roles: [role({ canManage: true })] });
+    render(CompetencyLibrary, { xfetch, notifications, organizationId: 'o1' });
+
+    await page.getByLabelText('Level: Delivery').selectOptions('Level 1');
+    await page.getByRole('button', { name: 'Add competency' }).click();
+    await page.getByLabelText('Name').fill('Mentoring');
+    await page.getByLabelText('Level 1', { exact: true }).fill('a');
+    await page.getByLabelText('Level 2', { exact: true }).fill('b');
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+
+    await expect.element(page.getByLabelText('Level: Delivery')).toHaveValue('1');
+  });
+
   it('adds a competency with its levels', async () => {
     const xfetch = api({ canManage: true, competencies: [], roles: [] });
     render(CompetencyLibrary, { xfetch, notifications, organizationId: 'o1' });

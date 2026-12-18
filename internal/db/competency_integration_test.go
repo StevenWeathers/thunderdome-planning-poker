@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/competency"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -75,6 +76,29 @@ func TestCompetencyLibrary(t *testing.T) {
 	orgs, err := s.Organizations(ctx, dan)
 	require.NoError(t, err)
 	assert.Empty(t, orgs)
+
+	// a team's choice doesn't stop the organization's admin managing, the organization's does
+	f.exec(`INSERT INTO thunderdome.team_user (team_id, user_id, role) VALUES ($1, $2, 'ADMIN')`, f.team, boss)
+	_, err = s.Library(ctx, boss, f.org)
+	require.NoError(t, err)
+	f.exec(`INSERT INTO thunderdome.organization_hidden_feature (organization_id, feature)
+		VALUES ($1, 'competencies')`, f.org)
+	_, err = s.Library(ctx, boss, f.org)
+	assert.ErrorIs(t, err, thunderdome.ErrCompetencyNotFound)
+	f.exec(`DELETE FROM thunderdome.organization_hidden_feature WHERE organization_id = $1`, f.org)
+
+	// a department's role merged into an organization one keeps what it expected
+	merged := &thunderdome.OrganizationRole{OrganizationID: f.org, Name: "Data engineer",
+		Kind: thunderdome.OrganizationRoleKindReporting, ReviewAccess: thunderdome.OrganizationRoleReviewAccessNone}
+	_, err = (&team.OrganizationService{DB: f.s.DB, Logger: f.s.Logger}).OrganizationRoleMerge(ctx, boss, merged, false)
+	require.NoError(t, err)
+	library, err = s.Library(ctx, boss, f.org)
+	require.NoError(t, err)
+	for _, r := range library.Roles {
+		if r.ID == merged.ID {
+			assert.Equal(t, level(1), r.Expected)
+		}
+	}
 
 	// another organization can neither change nor expect it
 	var other string

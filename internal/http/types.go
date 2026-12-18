@@ -1826,7 +1826,7 @@ type AvailabilityDataSvc interface {
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
 }
 
-// OneOnOneDataSvc keeps the 1:1s between two people, which only those two reach
+// CompetencyDataSvc keeps what organizations expect of the people in their roles
 type CompetencyDataSvc interface {
 	Organizations(ctx context.Context, userID string) ([]*thunderdome.CompetencyOrganization, error)
 	Library(ctx context.Context, userID string, orgID string) (*thunderdome.CompetencyLibrary, error)
@@ -1836,6 +1836,7 @@ type CompetencyDataSvc interface {
 		expected []thunderdome.CompetencyExpectation) error
 }
 
+// OneOnOneDataSvc keeps the 1:1s between two people, which only those two reach
 type OneOnOneDataSvc interface {
 	Organizations(ctx context.Context, userID string) ([]*thunderdome.OneOnOneOrganization, error)
 	People(ctx context.Context, userID string, orgID string) ([]*thunderdome.OneOnOnePerson, error)

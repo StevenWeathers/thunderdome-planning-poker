@@ -66,8 +66,8 @@
       {/if}
       {#if organizationId}
         {#key organizationId}
-        <CompetencyLibrary {xfetch} {notifications} {organizationId} />
-      {/key}
+          <CompetencyLibrary {xfetch} {notifications} {organizationId} />
+        {/key}
       {/if}
     {/if}
   </div>

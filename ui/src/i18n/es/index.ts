@@ -6644,6 +6644,7 @@ const es: Translation = {
   competencyLevelInUse: 'Un rol espera un nivel que estás quitando',
   competencyLoadError: 'No se pudieron cargar las competencias',
   competencySaveError: 'No se pudo guardar',
+  competencyLimit: 'La organización ya tiene el máximo de competencias',
 };
 
 export default es;

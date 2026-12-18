@@ -6689,6 +6689,7 @@ const de: Translation = {
   competencyLevelInUse: 'Eine Rolle erwartet eine Stufe, die du entfernst',
   competencyLoadError: 'Kompetenzen konnten nicht geladen werden',
   competencySaveError: 'Speichern nicht möglich',
+  competencyLimit: 'Die Organisation hat die maximale Anzahl an Kompetenzen erreicht',
 };
 
 export default de;

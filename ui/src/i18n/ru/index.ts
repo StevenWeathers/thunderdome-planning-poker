@@ -6596,6 +6596,7 @@ const ru: Translation = {
   competencyLevelInUse: 'Роль ожидает уровень, который вы убираете',
   competencyLoadError: 'Не удалось загрузить компетенции',
   competencySaveError: 'Не удалось сохранить',
+  competencyLimit: 'В организации уже максимальное число компетенций',
 };
 
 export default ru;
