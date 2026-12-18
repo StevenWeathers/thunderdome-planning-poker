@@ -36,7 +36,12 @@ A **Comment** on another top-level **Comment**. Replies are one level deep.
 _Avoid_: Sub-comment, child comment
 
 **Reaction**:
-An emoji a **User** adds to a **Comment**, at most once per emoji.
+An emoji a **User** adds to a **Comment** or a **Shoutout**, at most once per emoji.
+
+**Shoutout**:
+Public praise from one **User** to others, shared with a team, department or organization. Distinct from a **Kudo**, a
+daily check-in note that stays with its team.
+_Avoid_: Praise post, recognition
 
 **Mention**:
 A reference to a **User** inside a **Comment**, which notifies them.

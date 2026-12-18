@@ -6067,6 +6067,7 @@ const es: Translation = {
   shoutoutUnavailable: 'Los reconocimientos no están disponibles aquí.',
   shoutoutLoadError: 'Error al obtener los reconocimientos',
   shoutoutSaveError: 'Error al guardar el reconocimiento',
+  scopeFeaturesShoutoutsHint: 'Sin marcar, se desactivan por completo, también para todo lo que depende de este nivel.',
 };
 
 export default es;

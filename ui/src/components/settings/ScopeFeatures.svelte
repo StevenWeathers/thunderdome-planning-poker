@@ -112,6 +112,9 @@
               <span class="text-sm italic text-gray-500 dark:text-gray-400">{$LL.scopeFeaturesHiddenByParent()}</span>
             {/if}
           </label>
+          {#if feature === 'shoutouts'}
+            <p class="ms-8 text-sm text-gray-500 dark:text-gray-400">{$LL.scopeFeaturesShoutoutsHint()}</p>
+          {/if}
         </li>
       {/each}
     </ul>

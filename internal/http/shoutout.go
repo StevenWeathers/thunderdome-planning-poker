@@ -3,6 +3,7 @@ package http
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"go.uber.org/zap"
 
@@ -56,12 +57,32 @@ func (s *Service) shoutoutFailure(w http.ResponseWriter, r *http.Request, action
 	}
 }
 
-// shoutoutBody reads and checks a request body
+// shoutoutBody reads, trims and checks a request body
 func (s *Service) shoutoutBody(w http.ResponseWriter, r *http.Request, into any) bool {
 	if !s.decodeBody(w, r, into) {
 		return false
 	}
+	switch body := into.(type) {
+	case *shoutoutCreateRequestBody:
+		body.Message = strings.TrimSpace(body.Message)
+	case *shoutoutReactionRequestBody:
+		body.Reaction = strings.TrimSpace(body.Reaction)
+	}
 	if err := validate.Struct(into); err != nil {
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+		return false
+	}
+
+	return true
+}
+
+// shoutoutAudience checks what names a team, department or organization in a request
+func (s *Service) shoutoutAudience(w http.ResponseWriter, r *http.Request, audienceType string, audienceID string) bool {
+	err := validate.Var(audienceType, "required,oneof=team department organization")
+	if err == nil {
+		err = validate.Var(audienceID, "required,uuid")
+	}
+	if err != nil {
 		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
 		return false
 	}
@@ -92,9 +113,13 @@ func (s *Service) handleShoutoutFeed() http.HandlerFunc {
 		limit, offset := getLimitOffsetFromRequest(r)
 		limit = min(limit, shoutoutFeedMaxLimit)
 		query := r.URL.Query()
+		audienceType, audienceID := query.Get("audienceType"), query.Get("audienceId")
+		if (audienceType != "" || audienceID != "") && !s.shoutoutAudience(w, r, audienceType, audienceID) {
+			return
+		}
 
 		entries, count, err := s.ShoutoutDataSvc.ShoutoutFeed(r.Context(), sessionUserID(r),
-			query.Get("audienceType"), query.Get("audienceId"), limit, offset)
+			audienceType, audienceID, limit, offset)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutFeed", err)
 			return
@@ -136,13 +161,18 @@ func (s *Service) handleShoutoutAudiences() http.HandlerFunc {
 //	@Param			audienceId		path		string	true	"the ID of it"
 //	@Success		200				{object}	standardJsonResponse{data=[]thunderdome.ShoutoutUser}
 //	@Failure		404				{object}	standardJsonResponse{}
+//	@Failure		403				object		standardJsonResponse{}
 //	@Failure		500				{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/audiences/{audienceType}/{audienceId}/people [get]
 func (s *Service) handleShoutoutPeople() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		people, err := s.ShoutoutDataSvc.ShoutoutPeople(r.Context(), sessionUserID(r),
-			r.PathValue("audienceType"), r.PathValue("audienceId"))
+		audienceType, audienceID := r.PathValue("audienceType"), r.PathValue("audienceId")
+		if !s.shoutoutAudience(w, r, audienceType, audienceID) {
+			return
+		}
+
+		people, err := s.ShoutoutDataSvc.ShoutoutPeople(r.Context(), sessionUserID(r), audienceType, audienceID)
 		if err != nil {
 			s.shoutoutFailure(w, r, "handleShoutoutPeople", err)
 			return
@@ -163,6 +193,7 @@ func (s *Service) handleShoutoutPeople() http.HandlerFunc {
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		403			object		standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts [post]
@@ -261,6 +292,7 @@ func (s *Service) handleShoutoutHidden() http.HandlerFunc {
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		400			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		403			object		standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/{shoutoutId}/reactions [post]
@@ -294,6 +326,7 @@ func (s *Service) handleShoutoutReactionAdd() http.HandlerFunc {
 //	@Param			reactionId	path		string	true	"the reaction ID"
 //	@Success		200			{object}	standardJsonResponse{}
 //	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		403			object		standardJsonResponse{}
 //	@Failure		500			{object}	standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/shoutouts/{shoutoutId}/reactions/{reactionId} [delete]

@@ -96393,6 +96393,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -96505,6 +96511,12 @@ const docTemplate = `{
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
                     "404": {
@@ -96687,6 +96699,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
                     },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
                     "404": {
                         "description": "Not Found",
                         "schema": {
@@ -96736,6 +96754,12 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -102763,7 +102787,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working. The same is done for an\norganization and a department at their ` + "`" + `/features` + "`" + ` paths. Admins only.",
+                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working, shoutouts aside,\nwhich are no longer served or taken there. The same is done for an\norganization and a department at their ` + "`" + `/features` + "`" + ` paths. Admins only.",
                 "consumes": [
                     "application/json"
                 ],

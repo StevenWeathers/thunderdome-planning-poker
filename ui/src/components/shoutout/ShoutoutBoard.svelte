@@ -75,7 +75,11 @@
       })
       .catch(error => {
         if (request !== feedRequest) return;
-        if (error?.[1]?.status === 404) {
+        if (error?.[1]?.status === 404 && !audience && filter) {
+          // what was filtered to is gone or turned off, everything else still shows
+          filter = '';
+          void loadFeed();
+        } else if (error?.[1]?.status === 404) {
           unavailable = true;
         } else {
           notifications.danger($LL.shoutoutLoadError());
@@ -132,7 +136,7 @@
       });
   }
 
-  function change(path: string, config: { method: string; body?: any }) {
+  function change(path: string, config: { method: string; body?: object }) {
     xfetch(`/api/shoutouts/${path}`, config)
       .then(reload)
       .catch(() => {
@@ -201,7 +205,7 @@
           <ul class="mt-2 flex flex-wrap gap-2">
             {#each recipients as person (person.id)}
               <li
-                class="inline-flex items-center gap-1 rounded-full bg-indigo-100 py-1 pe-1 ps-3 text-sm text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100"
+                class="inline-flex items-center gap-1 rounded-full bg-indigo-100 py-1 pe-1 ps-3 text-sm text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300"
               >
                 {person.name}
                 <button
@@ -222,7 +226,7 @@
           <textarea id="{id}-shoutoutMessage" class={inputClass} rows="3" maxlength={maxMessage} required bind:value={message}></textarea>
         </div>
 
-        <div class="mt-4 text-right rtl:text-left">
+        <div class="mt-4 text-end">
           <SolidButton type="submit" disabled={saving || !recipients.length || !message.trim()} testid="shoutout-give">
             {$LL.shoutoutGive()}
           </SolidButton>

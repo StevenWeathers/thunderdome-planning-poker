@@ -6072,6 +6072,7 @@ const it: Translation = {
   shoutoutUnavailable: 'Gli elogi non sono disponibili qui.',
   shoutoutLoadError: 'Errore nel caricamento degli elogi',
   shoutoutSaveError: 'Errore nel salvataggio dell’elogio',
+  scopeFeaturesShoutoutsHint: 'Se deselezionati, sono disattivati del tutto, anche per tutto ciò che sta sotto.',
 };
 
 export default it;

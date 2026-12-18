@@ -75266,6 +75266,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
           schema:
@@ -75385,6 +75389,10 @@ paths:
           description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
           schema:
@@ -75417,6 +75425,10 @@ paths:
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":
@@ -75488,6 +75500,10 @@ paths:
                     $ref: '#/definitions/thunderdome.ShoutoutUser'
                   type: array
               type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
         "404":
           description: Not Found
           schema:
@@ -79278,7 +79294,8 @@ paths:
         sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
         workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,
         projects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only
-        hides them from the app, their data is kept and their endpoints keep working. The same is done for an
+        hides them from the app, their data is kept and their endpoints keep working, shoutouts aside,
+        which are no longer served or taken there. The same is done for an
         organization and a department at their `/features` paths. Admins only.
       parameters:
       - description: the team ID

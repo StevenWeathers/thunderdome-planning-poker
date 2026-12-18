@@ -73,11 +73,11 @@
     </div>
     <div class="flex flex-wrap gap-2 text-xs font-semibold">
       {#if shoutout.kind === 'kudo'}
-        <span class="rounded-full bg-amber-100 px-2 py-1 text-amber-800 dark:bg-amber-900 dark:text-amber-100">
+        <span class="rounded-full bg-amber-100 px-2 py-1 text-amber-800 dark:bg-amber-900 dark:text-amber-300">
           {$LL.shoutoutKudo()}
         </span>
       {/if}
-      <span class="rounded-full bg-indigo-100 px-2 py-1 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-100">
+      <span class="rounded-full bg-indigo-100 px-2 py-1 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300">
         {shoutout.audience.name}
       </span>
     </div>

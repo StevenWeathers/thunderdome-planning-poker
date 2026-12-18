@@ -58,7 +58,8 @@ func (s *Service) handleGetScopeFeatures(kind thunderdome.ScopeFeatureKind) http
 //	@Description	sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
 //	@Description	workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,
 //	@Description	projects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only
-//	@Description	hides them from the app, their data is kept and their endpoints keep working. The same is done for an
+//	@Description	hides them from the app, their data is kept and their endpoints keep working, shoutouts aside,
+//	@Description	which are no longer served or taken there. The same is done for an
 //	@Description	organization and a department at their `/features` paths. Admins only.
 //	@Tags			team
 //	@Accept			json

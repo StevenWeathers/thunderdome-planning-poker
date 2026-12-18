@@ -6107,6 +6107,7 @@ const de: Translation = {
   shoutoutUnavailable: 'Lob ist hier nicht verfügbar.',
   shoutoutLoadError: 'Fehler beim Laden des Lobs',
   shoutoutSaveError: 'Fehler beim Speichern des Lobs',
+  scopeFeaturesShoutoutsHint: 'Ohne Häkchen ist Lob ganz ausgeschaltet, auch für alles darunter.',
 };
 
 export default de;

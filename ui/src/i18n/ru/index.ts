@@ -6023,6 +6023,7 @@ const ru: Translation = {
   shoutoutUnavailable: 'Благодарности здесь недоступны.',
   shoutoutLoadError: 'Ошибка при получении благодарностей',
   shoutoutSaveError: 'Ошибка при сохранении благодарности',
+  scopeFeaturesShoutoutsHint: 'Если снять флажок, они отключаются полностью, в том числе для всех уровней ниже.',
 };
 
 export default ru;

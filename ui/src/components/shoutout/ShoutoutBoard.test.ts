@@ -135,6 +135,21 @@ describe('ShoutoutBoard', () => {
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/shoutouts/s1', { method: 'DELETE' }));
   });
 
+  it('shows everything again when what was filtered to is gone', async () => {
+    const xfetch = vi.fn((url: string) => {
+      if (url === '/api/shoutouts/audiences') return respond(audiences);
+      if (url.endsWith('/people')) return respond(people);
+      if (url.includes('audienceType')) return Promise.reject([new Error('no'), { status: 404 }]);
+      return respond([entry], { count: 1 });
+    });
+    render(ShoutoutBoard, { xfetch: xfetch as any, notifications: { success: vi.fn(), danger: vi.fn() } as any });
+
+    await userEvent.selectOptions(page.getByLabelText('Show', { exact: true }), 'organization:org-1');
+
+    await expect.element(page.getByLabelText('Show', { exact: true })).toHaveValue('');
+    await expect.element(page.getByTestId('shoutout-entry')).toBeVisible();
+  });
+
   it('says when shoutouts are not to be had', async () => {
     const xfetch = vi.fn((url: string) =>
       url === '/api/shoutouts/audiences' ? respond([]) : Promise.reject([new Error('no'), { status: 404 }]),

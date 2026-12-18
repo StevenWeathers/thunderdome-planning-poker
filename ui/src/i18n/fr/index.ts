@@ -6105,6 +6105,7 @@ const fr: Translation = {
   shoutoutUnavailable: 'Les félicitations ne sont pas disponibles ici.',
   shoutoutLoadError: 'Erreur lors du chargement des félicitations',
   shoutoutSaveError: 'Erreur lors de l’enregistrement des félicitations',
+  scopeFeaturesShoutoutsHint: 'Décochées, elles sont entièrement désactivées, y compris pour tout ce qui en dépend.',
 };
 
 export default fr;

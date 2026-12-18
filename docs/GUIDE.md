@@ -1498,7 +1498,8 @@ included. It is free.
 - The author and admins can delete a shoutout. Admins who aren't members find what to moderate on the team's,
   department's or organization's Shoutouts page.
 - If you are praised, **Hide my name** removes your name from it for others, and **Show my name** puts it back. Once
-  everyone praised has hidden theirs, only they and the author still see it.
+  everyone praised has hidden theirs, only they and the author still see it,
+  and admins on the team's, department's or organization's page so they can still delete it.
 - [Viewers](#viewer-role) can read shoutouts and hide their own name, but not give, react or delete.
 - To turn shoutouts off, uncheck them under [Visible Features](#hide-features-you-dont-use). Unlike other features,
   nothing of them is then shown or accepted, the API included, for that level and everything under it. What was given

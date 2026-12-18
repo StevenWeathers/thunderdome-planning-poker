@@ -270,10 +270,10 @@ func TestShoutoutHide(t *testing.T) {
 	require.NoError(t, f.s.ShoutoutSetHidden(ctx, f.lead, id, true))
 	assert.Len(t, f.feed(t, f.ann, &f.team), 1, "the author still has it, to delete")
 	assert.Len(t, f.feed(t, f.bob, &f.team), 1)
-	assert.Empty(t, f.feed(t, f.orgAdmin, &f.team), "gone for everyone else")
+	assert.Empty(t, f.feed(t, f.orgAdmin, nil), "gone from everyone else's feed")
 
 	require.NoError(t, f.s.ShoutoutSetHidden(ctx, f.bob, id, false))
-	assert.Len(t, f.feed(t, f.orgAdmin, &f.team), 1)
+	assert.Equal(t, []string{"Bob"}, names(f.feed(t, f.orgAdmin, &f.team)[0].Recipients))
 }
 
 func TestShoutoutReactions(t *testing.T) {
@@ -409,4 +409,41 @@ func TestShoutoutViewers(t *testing.T) {
 	assert.NoError(t, f.s.ShoutoutSetHidden(ctx, f.bob, id, true), "their own name is theirs to hide")
 
 	f.praise(t, f.ann, f.team, "to a viewer", f.bob)
+}
+
+// TestShoutoutHiddenStaysModerated checks that hiding every name doesn't put praise beyond those who run its audience
+func TestShoutoutHiddenStaysModerated(t *testing.T) {
+	f := newShoutoutFixture(t)
+	ctx := context.Background()
+	id := f.praise(t, f.ann, f.team, "hidden", f.bob)
+	require.NoError(t, f.s.ShoutoutSetHidden(ctx, f.bob, id, true))
+
+	for name, admin := range map[string]string{"team admin": f.lead, "organization admin": f.orgAdmin} {
+		entries := f.feed(t, admin, &f.team)
+		require.Len(t, entries, 1, name)
+		assert.Empty(t, entries[0].Recipients, name)
+		assert.True(t, entries[0].CanDelete, name)
+	}
+	assert.Empty(t, f.feed(t, f.lead, nil), "it is off everyone's own feed all the same")
+	_, err := f.d.DB.Exec(`UPDATE thunderdome.team_user SET role = 'MEMBER' WHERE team_id = $1 AND user_id = $2`,
+		f.team.ID, f.lead)
+	require.NoError(t, err)
+	assert.Empty(t, f.feed(t, f.lead, &f.team), "nor shown to other members")
+	_, err = f.d.DB.Exec(`UPDATE thunderdome.team_user SET role = 'ADMIN' WHERE team_id = $1 AND user_id = $2`,
+		f.team.ID, f.lead)
+	require.NoError(t, err)
+	require.NoError(t, f.s.ShoutoutDelete(ctx, f.lead, id))
+}
+
+// TestShoutoutHideAfterLeaving checks that someone who has left can still take their name off
+func TestShoutoutHideAfterLeaving(t *testing.T) {
+	f := newShoutoutFixture(t)
+	ctx := context.Background()
+	id := f.praise(t, f.ann, f.team, "left", f.bob, f.lead)
+	_, err := f.d.DB.Exec(`DELETE FROM thunderdome.team_user WHERE team_id = $1 AND user_id = $2`, f.team.ID, f.bob)
+	require.NoError(t, err)
+
+	require.NoError(t, f.s.ShoutoutSetHidden(ctx, f.bob, id, true))
+	assert.Equal(t, []string{"Lead"}, names(f.feed(t, f.ann, &f.team)[0].Recipients))
+	assert.ErrorIs(t, f.s.ShoutoutSetHidden(ctx, f.stranger, id, true), thunderdome.ErrShoutoutNotFound)
 }

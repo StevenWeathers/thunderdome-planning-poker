@@ -6047,6 +6047,7 @@ const pt: Translation = {
   shoutoutUnavailable: 'Os elogios não estão disponíveis aqui.',
   shoutoutLoadError: 'Erro ao obter os elogios',
   shoutoutSaveError: 'Erro ao salvar o elogio',
+  scopeFeaturesShoutoutsHint: 'Desmarcados, ficam totalmente desativados, inclusive para tudo o que está abaixo.',
 };
 
 export default pt;

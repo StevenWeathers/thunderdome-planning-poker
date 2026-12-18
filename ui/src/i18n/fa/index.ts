@@ -5962,6 +5962,7 @@ const fa: Translation = {
   shoutoutUnavailable: 'تقدیرها اینجا در دسترس نیستند.',
   shoutoutLoadError: 'خطا در دریافت تقدیرها',
   shoutoutSaveError: 'خطا در ذخیره تقدیر',
+  scopeFeaturesShoutoutsHint: 'بدون علامت، کاملاً غیرفعال می‌شوند، برای همهٔ زیرمجموعه‌ها هم.',
 };
 
 export default fa;

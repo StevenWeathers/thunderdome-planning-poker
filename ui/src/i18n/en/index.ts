@@ -5987,6 +5987,7 @@ const en: BaseTranslation = {
   shoutoutUnavailable: 'Shoutouts are not available here.',
   shoutoutLoadError: 'Error getting shoutouts',
   shoutoutSaveError: 'Error saving the shoutout',
+  scopeFeaturesShoutoutsHint: 'Unchecked, they are turned off altogether, for everything below too.',
 };
 
 export default en;

@@ -247,7 +247,8 @@ func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceTyp
 }
 
 // feedEntries names the entries of the feed for the user $1: shoutouts of the organizations $2, departments $3 and
-// teams $4, and the kudos of the teams $5. A shoutout everyone praised has hidden is left to them and its author.
+// teams $4, and the kudos of the teams $5. A shoutout everyone praised has hidden is left to them, its author and,
+// when $6 says the user is moderating its audience, those who run it.
 const feedEntries = `WITH entry AS (
 		SELECT s.id, '` + thunderdome.ShoutoutKindShoutout + `' AS kind,
 			CASE WHEN s.team_id IS NOT NULL THEN '` + thunderdome.ShoutoutTeam + `'
@@ -259,7 +260,7 @@ const feedEntries = `WITH entry AS (
 		WHERE (s.organization_id = ANY($2::text[]::uuid[]) OR s.department_id = ANY($3::text[]::uuid[])
 				OR s.team_id = ANY($4::text[]::uuid[]))
 			AND EXISTS (SELECT 1 FROM thunderdome.shoutout_recipient r WHERE r.shoutout_id = s.id
-				AND (r.hidden_date IS NULL OR r.user_id = $1 OR s.author_id = $1))
+				AND (r.hidden_date IS NULL OR r.user_id = $1 OR s.author_id = $1 OR $6::boolean))
 		UNION ALL
 		SELECT k.id, '` + thunderdome.ShoutoutKindKudo + `', '` + thunderdome.ShoutoutTeam + `', k.team_id,
 			k.user_id, COALESCE(k.comment, ''), k.created_date
@@ -276,6 +277,7 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 	seen := make(map[string]access)
 	ids := map[string][]string{}
 	kudoTeams := []string{}
+	moderating := false
 
 	if audienceType == "" && audienceID == "" {
 		mine, err := s.ShoutoutAudiences(ctx, userID)
@@ -295,6 +297,7 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 		audienceID = strings.ToLower(audienceID)
 		names[audienceID] = found.name
 		seen[audienceID] = found
+		moderating = found.admin
 		ids[audienceType] = []string{audienceID}
 		if audienceType == thunderdome.ShoutoutTeam && found.member {
 			kudoTeams = []string{audienceID}
@@ -302,7 +305,7 @@ func (s *Service) ShoutoutFeed(ctx context.Context, userID string, audienceType 
 	}
 
 	args := []any{userID, ids[thunderdome.ShoutoutOrganization], ids[thunderdome.ShoutoutDepartment],
-		ids[thunderdome.ShoutoutTeam], kudoTeams}
+		ids[thunderdome.ShoutoutTeam], kudoTeams, moderating}
 	var count int
 	if err := s.DB.QueryRowContext(ctx, feedEntries+` SELECT count(*) FROM entry`, args...).Scan(&count); err != nil {
 		return nil, 0, fmt.Errorf("shoutout feed count query error: %w", err)
@@ -347,7 +350,7 @@ func (s *Service) entries(ctx context.Context, names map[string]string, args []a
 		FROM entry e
 		LEFT JOIN thunderdome.users u ON u.id = e.author_id
 		ORDER BY e.created_date DESC, e.id
-		LIMIT $6 OFFSET $7`, args...)
+		LIMIT $7 OFFSET $8`, args...)
 	if err != nil {
 		return nil, fmt.Errorf("shoutout feed query error: %w", err)
 	}
@@ -424,8 +427,11 @@ func (s *Service) addRecipients(ctx context.Context, userID string, entries []*t
 			entry.Hidden = hidden
 		}
 	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("shoutout recipients rows error: %w", err)
+	}
 
-	return rows.Err()
+	return nil
 }
 
 func (s *Service) addReactions(ctx context.Context, entries []*thunderdome.Shoutout) error {
@@ -446,14 +452,17 @@ func (s *Service) addReactions(ctx context.Context, entries []*thunderdome.Shout
 		}
 		found[entryID].Reactions = append(found[entryID].Reactions, reaction)
 	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("shoutout reactions rows error: %w", err)
+	}
 
-	return rows.Err()
+	return nil
 }
 
 // shoutoutRow is what decides who may do what to one shoutout
 type shoutoutRow struct {
-	audienceType, audienceID                      string
-	isAuthor, isRecipient, shownRecipient, praise bool
+	audienceType, audienceID                             string
+	isAuthor, isRecipient, shownRecipient, hasRecipients bool
 }
 
 func (s *Service) row(ctx context.Context, userID string, shoutoutID string) (shoutoutRow, error) {
@@ -471,7 +480,7 @@ func (s *Service) row(ctx context.Context, userID string, shoutoutID string) (sh
 		LEFT JOIN thunderdome.shoutout_recipient r ON r.shoutout_id = s.id
 		WHERE s.id = $1
 		GROUP BY s.id`, shoutoutID, userID,
-	).Scan(&teamID, &departmentID, &organizationID, &row.isAuthor, &row.isRecipient, &row.shownRecipient, &row.praise)
+	).Scan(&teamID, &departmentID, &organizationID, &row.isAuthor, &row.isRecipient, &row.shownRecipient, &row.hasRecipients)
 	if errors.Is(err, sql.ErrNoRows) {
 		return row, thunderdome.ErrShoutoutNotFound
 	}
@@ -498,8 +507,8 @@ func (s *Service) visible(ctx context.Context, userID string, shoutoutID string)
 		return row, access{}, err
 	}
 	// praise whose every recipient is gone, or has hidden it, is left to those who had a part in it
-	shown := row.praise && (row.shownRecipient || row.isRecipient || row.isAuthor)
 	found, err := s.access(ctx, userID, row.audienceType, row.audienceID)
+	shown := row.hasRecipients && (row.shownRecipient || row.isRecipient || row.isAuthor || found.admin)
 	if errors.Is(err, thunderdome.ErrShoutoutAudienceNotFound) || (err == nil && !shown) {
 		return row, found, thunderdome.ErrShoutoutNotFound
 	}
@@ -539,13 +548,19 @@ func (s *Service) ShoutoutDelete(ctx context.Context, userID string, shoutoutID 
 	return nil
 }
 
-// ShoutoutSetHidden hides or shows again the user's part in a shoutout that praises them
+// ShoutoutSetHidden hides or shows again the user's part in a shoutout that praises them, which they keep the
+// right to even once they have left who it was shared with
 func (s *Service) ShoutoutSetHidden(ctx context.Context, userID string, shoutoutID string, hidden bool) error {
-	row, _, err := s.visible(ctx, userID, shoutoutID)
+	row, err := s.row(ctx, userID, shoutoutID)
 	if err != nil {
 		return err
 	}
 	if !row.isRecipient {
+		// only say it is there to one who can see it
+		if _, _, err := s.visible(ctx, userID, shoutoutID); err != nil {
+			return err
+		}
+
 		return thunderdome.ErrShoutoutNotAllowed
 	}
 

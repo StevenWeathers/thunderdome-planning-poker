@@ -23548,6 +23548,10 @@ type RootTranslation = {
 	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​s​h​o​u​t​o​u​t
 	 */
 	shoutoutSaveError: string
+	/**
+	 * U​n​c​h​e​c​k​e​d​,​ ​t​h​e​y​ ​a​r​e​ ​t​u​r​n​e​d​ ​o​f​f​ ​a​l​t​o​g​e​t​h​e​r​,​ ​f​o​r​ ​e​v​e​r​y​t​h​i​n​g​ ​b​e​l​o​w​ ​t​o​o​.
+	 */
+	scopeFeaturesShoutoutsHint: string
 }
 
 export type TranslationFunctions = {
@@ -46329,6 +46333,10 @@ export type TranslationFunctions = {
 	 * Error saving the shoutout
 	 */
 	shoutoutSaveError: () => LocalizedString
+	/**
+	 * Unchecked, they are turned off altogether, for everything below too.
+	 */
+	scopeFeaturesShoutoutsHint: () => LocalizedString
 }
 
 export type Formatters = {}
