@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { Menu, PanelLeftClose, PanelLeftOpen, X } from '@lucide/svelte';
 
   import LL from '../../i18n/i18n-svelte';
@@ -27,8 +27,8 @@
   let { menuItems = [], activePage = '', menuType = '', expanded = false, scope }: Props = $props();
 
   // the choices are read once, as they are kept as they change
-  let rail = $state(loadRailChoice(menuType) ?? !expanded);
-  let collapsed = $state<string[]>(loadCollapsedSections(menuType));
+  let rail = $state(untrack(() => loadRailChoice(menuType) ?? !expanded));
+  let collapsed = $state<string[]>(untrack(() => loadCollapsedSections(menuType)));
   let drawerOpen = $state(false);
   let menuButton: HTMLButtonElement | undefined = $state();
   let closeButton: HTMLButtonElement | undefined = $state();
@@ -76,7 +76,8 @@
     }
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    // the drawer itself has focus after a click on a blank part of it
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === drawer)) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
@@ -112,10 +113,11 @@
       onclick={() => closeDrawer()}
     ></button>
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <aside
+    <div
       bind:this={drawer}
       class="absolute inset-y-0 start-0 flex w-72 max-w-[85vw] flex-col overflow-y-auto bg-gray-800 text-white shadow-xl dark:bg-gray-900"
       role="dialog"
+      tabindex="-1"
       aria-modal="true"
       aria-label={$LL.navMenu()}
       data-testid="{menuType}-nav-drawer"
@@ -146,7 +148,7 @@
           onNavigate={() => closeDrawer(false)}
         />
       </nav>
-    </aside>
+    </div>
   </div>
 {/if}
 
