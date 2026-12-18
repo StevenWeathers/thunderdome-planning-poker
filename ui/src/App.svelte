@@ -195,6 +195,21 @@
   router.on(appRoutes.privateFeedback, () => {
     showPage(() => import('./pages/PrivateFeedback.svelte'), {}, 'private-feedback');
   });
+  router.on(`${appRoutes.organization}/:organizationId/review-templates`, params => {
+    showPage(() => import('./pages/ReviewTemplates.svelte'), params, 'review-templates');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/review-templates`, params => {
+    showPage(() => import('./pages/ReviewTemplates.svelte'), params, 'review-templates');
+  });
+  router.on(`${appRoutes.team}/:teamId/review-templates`, params => {
+    showPage(() => import('./pages/ReviewTemplates.svelte'), params, 'review-templates');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/review-templates`, params => {
+    showPage(() => import('./pages/ReviewTemplates.svelte'), params, 'review-templates');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/review-templates`, params => {
+    showPage(() => import('./pages/ReviewTemplates.svelte'), params, 'review-templates');
+  });
   router.on(appRoutes.shoutouts, () => {
     showPage(() => import('./pages/Shoutouts.svelte'), {}, 'shoutouts');
   });

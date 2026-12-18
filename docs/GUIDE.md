@@ -1506,6 +1506,24 @@ included. It is free.
   nothing of them is then shown or accepted, the API included, for that level and everything under it. What was given
   is kept and comes back when they are turned on again.
 
+#### Review Templates
+
+Organization, department and team admins build the questions for reviews under **Review templates**.
+
+- Start from a starter (SOIA, SBI, Start/Stop/Continue, self review or upward review) or a blank template.
+- A template says which reviews it is used for (self, reporting line, peer, upward and project), and has a rating scale
+  of 3 to 5 labeled points.
+- Each question has a heading, a statement above the answer, an example answer, an answer type (text, rating, rating and
+  text, single choice or multiple choice), whether it is required or hidden from the person reviewed, and the reviews
+  that ask it. Questions can be reordered.
+- **Preview** shows the template as each kind of review would. Text answers allow formatting only, with no images or
+  uploads.
+- A team sees its department's and organization's templates, and a department its organization's. Only the owner's
+  admins change them.
+- Each save keeps the earlier version.
+- On the hosted service saving your own templates needs a subscription. Without one they can still be read and deleted.
+- Turn **Reviews** off in an organization's, department's or team's settings to hide the templates.
+
 #### Private Feedback
 
 Named notes to a colleague, asked for or not, that only the two of you can see unless the sender shares it further. It is free, and works for teams outside an

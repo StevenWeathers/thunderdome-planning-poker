@@ -24,6 +24,7 @@
     Repeat,
     Kanban,
     PartyPopper,
+    ClipboardList,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -56,6 +57,7 @@
     wiki: 'wiki',
     'health-checks': 'healthCheck',
     shoutouts: 'shoutouts',
+    reviewtemplates: 'reviews',
   };
   const hiddenPage = $derived.by(() => {
     const feature = pageFeatures[activePage.toLowerCase()];
@@ -218,6 +220,14 @@
             path: `${routePrefix}/shoutouts`,
             icon: PartyPopper,
             enabled: visible('shoutouts'),
+          },
+          {
+            name: 'ReviewTemplates',
+            section: 'collaboration',
+            label: $LL.reviewTemplates(),
+            path: `${routePrefix}/review-templates`,
+            icon: ClipboardList,
+            enabled: visible('reviews'),
           },
           {
             name: 'Settings',

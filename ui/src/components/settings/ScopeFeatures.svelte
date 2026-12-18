@@ -49,6 +49,7 @@
     projects: $LL.projects(),
     shoutouts: $LL.shoutouts(),
     privateFeedback: $LL.privateFeedback(),
+    reviews: $LL.reviews(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

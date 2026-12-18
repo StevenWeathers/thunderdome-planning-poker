@@ -174,6 +174,8 @@ const ITEM_PATTERN = /(^|\s)#([^\s#]{1,40})$/;
 export type MentionKey = 'ArrowDown' | 'ArrowUp' | 'Enter' | 'Tab' | 'Escape';
 
 interface Options {
+  /** typing Markdown only formats text */
+  formattingOnly?: boolean;
   /** others writing the same page, content then only starts their document */
   collab?: Collaboration;
   cursors?: HTMLElement;
@@ -249,6 +251,14 @@ const MARKDOWN_SHORTCUTS: Transformer[] = [
   ...TEXT_FORMAT_TRANSFORMERS.filter(transformer => transformer !== HIGHLIGHT),
   LINK,
 ];
+
+// what is left where only text formatting is offered
+const FORMATTING_SHORTCUTS = MARKDOWN_SHORTCUTS.filter(
+  transformer =>
+    transformer !== DIVIDER_SHORTCUT &&
+    transformer !== CHECK_LIST &&
+    !(MULTILINE_ELEMENT_TRANSFORMERS as Transformer[]).includes(transformer),
+);
 
 // '- ' has already made a bullet by the time '[ ] ' is typed, which the Markdown shortcuts only read at the start of a block
 const CHECKBOX_PREFIX = /^\[( |x)?\]\s/i;
@@ -561,6 +571,7 @@ export function createRichTextEditor(
     onMentionKey,
     collab,
     cursors,
+    formattingOnly,
   }: Options,
 ) {
   // a shared page starts empty, its document fills it, and undoing is only of one's own changes there
@@ -597,7 +608,10 @@ export function createRichTextEditor(
     }
   });
 
-  const unregisterShortcuts = registerMarkdownShortcuts(editor, MARKDOWN_SHORTCUTS);
+  const unregisterShortcuts = registerMarkdownShortcuts(
+    editor,
+    formattingOnly ? FORMATTING_SHORTCUTS : MARKDOWN_SHORTCUTS,
+  );
 
   const detach = collab?.attach(
     editor,

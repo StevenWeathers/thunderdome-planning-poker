@@ -10171,6 +10171,111 @@ definitions:
       userId:
         type: string
     type: object
+  thunderdome.ReviewQuestion:
+    properties:
+      answerType:
+        enum:
+        - text
+        - rating
+        - ratingText
+        - singleChoice
+        - multipleChoice
+        type: string
+      choices:
+        description: Choices are offered by the single and multiple choice answer
+          types only
+        items:
+          type: string
+        type: array
+      example:
+        type: string
+      heading:
+        type: string
+      hiddenFromSubject:
+        description: HiddenFromSubject keeps the answer from the person reviewed
+        type: boolean
+      id:
+        description: ID stays the same across versions of the template
+        type: string
+      required:
+        type: boolean
+      reviewTypes:
+        items:
+          type: string
+        type: array
+      statement:
+        description: Statement is shown above the answer
+        type: string
+    type: object
+  thunderdome.ReviewTemplate:
+    properties:
+      createdDate:
+        type: string
+      description:
+        description: Description is for the admins choosing a template
+        type: string
+      id:
+        type: string
+      instructions:
+        description: Instructions are for those writing a review
+        type: string
+      name:
+        type: string
+      own:
+        description: Own is whether it belongs to where it was listed, rather than
+          to the organization or department above
+        type: boolean
+      questions:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewQuestion'
+        type: array
+      ratingScale:
+        description: RatingScale labels each point of the scale, lowest first
+        items:
+          type: string
+        type: array
+      reviewTypes:
+        items:
+          type: string
+        type: array
+      scope:
+        allOf:
+        - $ref: '#/definitions/thunderdome.ScopeFeatureKind'
+        description: Scope is the kind of what owns it, whose admins alone change
+          it
+        enum:
+        - organization
+        - department
+        - team
+      updatedDate:
+        type: string
+      version:
+        type: integer
+    type: object
+  thunderdome.ReviewTemplateContent:
+    properties:
+      description:
+        description: Description is for the admins choosing a template
+        type: string
+      instructions:
+        description: Instructions are for those writing a review
+        type: string
+      name:
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/thunderdome.ReviewQuestion'
+        type: array
+      ratingScale:
+        description: RatingScale labels each point of the scale, lowest first
+        items:
+          type: string
+        type: array
+      reviewTypes:
+        items:
+          type: string
+        type: array
+    type: object
   thunderdome.Roadmap:
     properties:
       createdAt:
@@ -10336,6 +10441,16 @@ definitions:
       id:
         type: string
     type: object
+  thunderdome.ScopeFeatureKind:
+    enum:
+    - organization
+    - department
+    - team
+    type: string
+    x-enum-varnames:
+    - ScopeFeatureOrganization
+    - ScopeFeatureDepartment
+    - ScopeFeatureTeam
   thunderdome.ScopeFeatureSettings:
     properties:
       hidden:
@@ -41652,6 +41767,179 @@ paths:
       summary: Delete Organization Retro Template
       tags:
       - retroTemplate
+  /organizations/{orgId}/review-templates:
+    get:
+      description: |-
+        lists the review templates of the organization, and at a department's or team's path those of the
+        department or team as well as those it inherits, which are marked as not its own. The same is done
+        for a department at `/organizations/{orgId}/departments/{departmentId}/review-templates` and for a
+        team at `/teams/{teamId}/review-templates` and its organization and department paths. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.ReviewTemplate'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Review Templates
+      tags:
+      - review-templates
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a review template to the organization, or at their paths to a department or team. On the
+        hosted service this needs a subscription. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ReviewTemplateContent'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Review Template
+      tags:
+      - review-templates
+  /organizations/{orgId}/review-templates/{templateId}:
+    delete:
+      description: |-
+        deletes a template the organization owns, or at their paths one a department or team owns. Admins
+        only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Review Template
+      tags:
+      - review-templates
+    put:
+      consumes:
+      - application/json
+      description: |-
+        saves a new version of a template the organization owns, or at their paths one a department or team
+        owns. Earlier versions are kept. On the hosted service this needs a subscription. Admins only.
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        required: true
+        type: string
+      - description: the template ID
+        in: path
+        name: templateId
+        required: true
+        type: string
+      - description: the template
+        in: body
+        name: template
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.ReviewTemplateContent'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Review Template
+      tags:
+      - review-templates
   /organizations/{orgId}/roadmaps:
     get:
       description: get the roadmaps of a project, team, department or organization
@@ -81318,7 +81606,7 @@ paths:
       description: |-
         sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
         workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,
-        projects, shoutouts and privateFeedback. What its department or organization hides stays hidden, whatever is set here. This only
+        projects, shoutouts, privateFeedback and reviews. What its department or organization hides stays hidden, whatever is set here. This only
         hides them from the app, their data is kept and their endpoints keep working, shoutouts and private
         feedback aside, which can no longer be given there. The same is done for an
         organization and a department at their `/features` paths. Admins only.

@@ -43545,6 +43545,263 @@
                 ]
             }
         },
+        "/organizations/{orgId}/review-templates": {
+            "get": {
+                "description": "lists the review templates of the organization, and at a department's or team's path those of the\ndepartment or team as well as those it inherits, which are marked as not its own. The same is done\nfor a department at `/organizations/{orgId}/departments/{departmentId}/review-templates` and for a\nteam at `/teams/{teamId}/review-templates` and its organization and department paths. Admins only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-templates"
+                ],
+                "summary": "Get Review Templates",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReviewTemplate"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "adds a review template to the organization, or at their paths to a department or team. On the\nhosted service this needs a subscription. Admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-templates"
+                ],
+                "summary": "Create Review Template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the template",
+                        "name": "template",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ReviewTemplateContent"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/review-templates/{templateId}": {
+            "put": {
+                "description": "saves a new version of a template the organization owns, or at their paths one a department or team\nowns. Earlier versions are kept. On the hosted service this needs a subscription. Admins only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-templates"
+                ],
+                "summary": "Update Review Template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the template ID",
+                        "name": "templateId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the template",
+                        "name": "template",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.ReviewTemplateContent"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "deletes a template the organization owns, or at their paths one a department or team owns. Admins\nonly.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "review-templates"
+                ],
+                "summary": "Delete Review Template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID",
+                        "name": "orgId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the template ID",
+                        "name": "templateId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/roadmaps": {
             "get": {
                 "description": "get the roadmaps of a project, team, department or organization by name",
@@ -105240,7 +105497,7 @@
                 ]
             },
             "put": {
-                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects, shoutouts and privateFeedback. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working, shoutouts and private\nfeedback aside, which can no longer be given there. The same is done for an\norganization and a department at their `/features` paths. Admins only.",
+                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects, shoutouts, privateFeedback and reviews. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working, shoutouts and private\nfeedback aside, which can no longer be given there. The same is done for an\norganization and a department at their `/features` paths. Admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -143142,6 +143399,154 @@
                 }
             }
         },
+        "thunderdome.ReviewQuestion": {
+            "type": "object",
+            "properties": {
+                "answerType": {
+                    "type": "string",
+                    "enum": [
+                        "text",
+                        "rating",
+                        "ratingText",
+                        "singleChoice",
+                        "multipleChoice"
+                    ]
+                },
+                "choices": {
+                    "description": "Choices are offered by the single and multiple choice answer types only",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "example": {
+                    "type": "string"
+                },
+                "heading": {
+                    "type": "string"
+                },
+                "hiddenFromSubject": {
+                    "description": "HiddenFromSubject keeps the answer from the person reviewed",
+                    "type": "boolean"
+                },
+                "id": {
+                    "description": "ID stays the same across versions of the template",
+                    "type": "string"
+                },
+                "required": {
+                    "type": "boolean"
+                },
+                "reviewTypes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "statement": {
+                    "description": "Statement is shown above the answer",
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ReviewTemplate": {
+            "type": "object",
+            "properties": {
+                "createdDate": {
+                    "type": "string"
+                },
+                "description": {
+                    "description": "Description is for the admins choosing a template",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "instructions": {
+                    "description": "Instructions are for those writing a review",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "own": {
+                    "description": "Own is whether it belongs to where it was listed, rather than to the organization or department above",
+                    "type": "boolean"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewQuestion"
+                    }
+                },
+                "ratingScale": {
+                    "description": "RatingScale labels each point of the scale, lowest first",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reviewTypes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "scope": {
+                    "description": "Scope is the kind of what owns it, whose admins alone change it",
+                    "enum": [
+                        "organization",
+                        "department",
+                        "team"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ScopeFeatureKind"
+                        }
+                    ]
+                },
+                "updatedDate": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ReviewTemplateContent": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "description": "Description is for the admins choosing a template",
+                    "type": "string"
+                },
+                "instructions": {
+                    "description": "Instructions are for those writing a review",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ReviewQuestion"
+                    }
+                },
+                "ratingScale": {
+                    "description": "RatingScale labels each point of the scale, lowest first",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reviewTypes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "thunderdome.Roadmap": {
             "type": "object",
             "properties": {
@@ -143369,6 +143774,19 @@
                     "type": "string"
                 }
             }
+        },
+        "thunderdome.ScopeFeatureKind": {
+            "type": "string",
+            "enum": [
+                "organization",
+                "department",
+                "team"
+            ],
+            "x-enum-varnames": [
+                "ScopeFeatureOrganization",
+                "ScopeFeatureDepartment",
+                "ScopeFeatureTeam"
+            ]
         },
         "thunderdome.ScopeFeatureSettings": {
             "type": "object",

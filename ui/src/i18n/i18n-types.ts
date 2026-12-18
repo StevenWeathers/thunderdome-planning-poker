@@ -24176,6 +24176,395 @@ type RootTranslation = {
 	 * @param {string} actor
 	 */
 	notificationPrivateFeedbackShared: RequiredParams<'actor'>
+	/**
+	 * R​e​v​i​e​w​s
+	 */
+	reviews: string
+	/**
+	 * R​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s
+	 */
+	reviewTemplates: string
+	/**
+	 * T​h​e​ ​q​u​e​s​t​i​o​n​s​ ​p​e​o​p​l​e​ ​a​n​s​w​e​r​ ​i​n​ ​r​e​v​i​e​w​s​.
+	 */
+	reviewTemplatesAbout: string
+	/**
+	 * O​n​l​y​ ​a​d​m​i​n​s​ ​c​a​n​ ​s​e​e​ ​a​n​d​ ​c​h​a​n​g​e​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s​.
+	 */
+	reviewTemplatesAdminsOnly: string
+	/**
+	 * N​o​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s​ ​y​e​t​.
+	 */
+	reviewTemplatesEmpty: string
+	/**
+	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s
+	 */
+	reviewTemplatesLoadError: string
+	/**
+	 * T​e​m​p​l​a​t​e​ ​s​a​v​e​d
+	 */
+	reviewTemplateSaved: string
+	/**
+	 * E​r​r​o​r​ ​s​a​v​i​n​g​ ​t​h​e​ ​t​e​m​p​l​a​t​e
+	 */
+	reviewTemplateSaveError: string
+	/**
+	 * E​r​r​o​r​ ​d​e​l​e​t​i​n​g​ ​t​h​e​ ​t​e​m​p​l​a​t​e
+	 */
+	reviewTemplateDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​{​n​a​m​e​}​?
+	 * @param {string} name
+	 */
+	reviewTemplateDeleteConfirm: RequiredParams<'name'>
+	/**
+	 * M​a​k​e​ ​y​o​u​r​ ​o​w​n​ ​r​e​v​i​e​w​ ​t​e​m​p​l​a​t​e​s​ ​w​i​t​h​ ​a​ ​s​u​b​s​c​r​i​p​t​i​o​n​.
+	 */
+	reviewTemplatesSubscribePitch: string
+	/**
+	 * S​t​a​r​t​ ​a​ ​t​e​m​p​l​a​t​e​ ​f​r​o​m
+	 */
+	reviewStartFrom: string
+	/**
+	 * F​r​o​m​ ​{​s​c​o​p​e​}
+	 * @param {string} scope
+	 */
+	reviewTemplateFrom: RequiredParams<'scope'>
+	/**
+	 * Q​u​e​s​t​i​o​n​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	reviewQuestionCount: RequiredParams<'count'>
+	/**
+	 * B​a​c​k​ ​t​o​ ​t​e​m​p​l​a​t​e​s
+	 */
+	reviewBackToTemplates: string
+	/**
+	 * P​r​e​v​i​e​w
+	 */
+	reviewPreview: string
+	/**
+	 * K​e​e​p​ ​e​d​i​t​i​n​g
+	 */
+	reviewKeepEditing: string
+	/**
+	 * P​r​e​v​i​e​w​ ​a​s
+	 */
+	reviewPreviewAs: string
+	/**
+	 * N​o​ ​q​u​e​s​t​i​o​n​s​ ​f​o​r​ ​t​h​i​s​ ​k​i​n​d​ ​o​f​ ​r​e​v​i​e​w​.
+	 */
+	reviewPreviewNone: string
+	/**
+	 * Y​o​u​r​ ​a​n​s​w​e​r
+	 */
+	reviewAnswer: string
+	/**
+	 * N​o​t​ ​s​h​o​w​n​ ​t​o​ ​t​h​e​ ​p​e​r​s​o​n​ ​r​e​v​i​e​w​e​d
+	 */
+	reviewHiddenNote: string
+	/**
+	 * E​x​a​m​p​l​e​:​ ​{​e​x​a​m​p​l​e​}
+	 * @param {string} example
+	 */
+	reviewExampleShown: RequiredParams<'example'>
+	/**
+	 * T​e​m​p​l​a​t​e​ ​n​a​m​e
+	 */
+	reviewTemplateName: string
+	/**
+	 * D​e​s​c​r​i​p​t​i​o​n​ ​(​f​o​r​ ​a​d​m​i​n​s​ ​c​h​o​o​s​i​n​g​ ​i​t​)
+	 */
+	reviewTemplateDescription: string
+	/**
+	 * I​n​s​t​r​u​c​t​i​o​n​s​ ​(​f​o​r​ ​r​e​v​i​e​w​e​r​s​)
+	 */
+	reviewTemplateInstructions: string
+	/**
+	 * U​s​e​d​ ​f​o​r
+	 */
+	reviewUsedFor: string
+	/**
+	 * R​a​t​i​n​g​ ​s​c​a​l​e​ ​p​o​i​n​t​s
+	 */
+	reviewRatingPoints: string
+	/**
+	 * L​a​b​e​l​ ​f​o​r​ ​{​p​o​i​n​t​}
+	 * @param {number} point
+	 */
+	reviewRatingLabel: RequiredParams<'point'>
+	/**
+	 * Q​u​e​s​t​i​o​n​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	reviewQuestionNumber: RequiredParams<'number'>
+	/**
+	 * M​o​v​e​ ​u​p
+	 */
+	reviewMoveUp: string
+	/**
+	 * M​o​v​e​ ​d​o​w​n
+	 */
+	reviewMoveDown: string
+	/**
+	 * R​e​m​o​v​e
+	 */
+	reviewRemoveQuestion: string
+	/**
+	 * A​d​d​ ​q​u​e​s​t​i​o​n
+	 */
+	reviewAddQuestion: string
+	/**
+	 * S​a​v​e​ ​t​e​m​p​l​a​t​e
+	 */
+	reviewSaveTemplate: string
+	/**
+	 * H​e​a​d​i​n​g
+	 */
+	reviewHeading: string
+	/**
+	 * A​n​s​w​e​r​ ​t​y​p​e
+	 */
+	reviewAnswerTypeLabel: string
+	/**
+	 * C​h​o​i​c​e​s​,​ ​o​n​e​ ​p​e​r​ ​l​i​n​e
+	 */
+	reviewChoices: string
+	/**
+	 * S​t​a​t​e​m​e​n​t​ ​s​h​o​w​n​ ​a​b​o​v​e​ ​t​h​e​ ​a​n​s​w​e​r
+	 */
+	reviewStatement: string
+	/**
+	 * E​x​a​m​p​l​e​ ​a​n​s​w​e​r
+	 */
+	reviewExample: string
+	/**
+	 * R​e​q​u​i​r​e​d
+	 */
+	reviewRequired: string
+	/**
+	 * H​i​d​e​ ​f​r​o​m​ ​t​h​e​ ​p​e​r​s​o​n​ ​r​e​v​i​e​w​e​d
+	 */
+	reviewHideFromSubject: string
+	/**
+	 * A​s​k​e​d​ ​i​n
+	 */
+	reviewAskedIn: string
+	/**
+	 * G​i​v​e​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​a​ ​n​a​m​e​.
+	 */
+	reviewNeedsName: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​a​t​ ​t​h​e​ ​t​e​m​p​l​a​t​e​ ​i​s​ ​u​s​e​d​ ​f​o​r​.
+	 */
+	reviewNeedsType: string
+	/**
+	 * L​a​b​e​l​ ​e​v​e​r​y​ ​p​o​i​n​t​ ​o​f​ ​t​h​e​ ​r​a​t​i​n​g​ ​s​c​a​l​e​.
+	 */
+	reviewNeedsScale: string
+	/**
+	 * A​d​d​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​q​u​e​s​t​i​o​n​.
+	 */
+	reviewNeedsQuestion: string
+	/**
+	 * G​i​v​e​ ​q​u​e​s​t​i​o​n​ ​{​n​u​m​b​e​r​}​ ​a​ ​h​e​a​d​i​n​g​.
+	 * @param {number} number
+	 */
+	reviewNeedsHeading: RequiredParams<'number'>
+	/**
+	 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​q​u​e​s​t​i​o​n​ ​{​n​u​m​b​e​r​}​ ​i​s​ ​a​s​k​e​d​.
+	 * @param {number} number
+	 */
+	reviewNeedsAsked: RequiredParams<'number'>
+	/**
+	 * Q​u​e​s​t​i​o​n​ ​{​n​u​m​b​e​r​}​ ​n​e​e​d​s​ ​2​ ​t​o​ ​2​0​ ​d​i​f​f​e​r​e​n​t​ ​c​h​o​i​c​e​s​ ​o​f​ ​u​p​ ​t​o​ ​2​0​0​ ​c​h​a​r​a​c​t​e​r​s​.
+	 * @param {number} number
+	 */
+	reviewNeedsChoices: RequiredParams<'number'>
+	/**
+	 * S​e​l​f
+	 */
+	reviewTypeSelf: string
+	/**
+	 * R​e​p​o​r​t​i​n​g​ ​l​i​n​e
+	 */
+	reviewTypeReporting: string
+	/**
+	 * P​e​e​r
+	 */
+	reviewTypePeer: string
+	/**
+	 * U​p​w​a​r​d
+	 */
+	reviewTypeUpward: string
+	/**
+	 * P​r​o​j​e​c​t
+	 */
+	reviewTypeProject: string
+	/**
+	 * T​e​x​t
+	 */
+	reviewAnswerText: string
+	/**
+	 * R​a​t​i​n​g
+	 */
+	reviewAnswerRating: string
+	/**
+	 * R​a​t​i​n​g​ ​a​n​d​ ​t​e​x​t
+	 */
+	reviewAnswerRatingText: string
+	/**
+	 * S​i​n​g​l​e​ ​c​h​o​i​c​e
+	 */
+	reviewAnswerSingleChoice: string
+	/**
+	 * M​u​l​t​i​p​l​e​ ​c​h​o​i​c​e
+	 */
+	reviewAnswerMultipleChoice: string
+	/**
+	 * B​l​a​n​k
+	 */
+	reviewStarterBlank: string
+	/**
+	 * S​t​a​r​t​,​ ​s​t​o​p​,​ ​c​o​n​t​i​n​u​e
+	 */
+	reviewStarterStartStopContinue: string
+	/**
+	 * S​e​l​f​ ​r​e​v​i​e​w
+	 */
+	reviewStarterSelf: string
+	/**
+	 * U​p​w​a​r​d​ ​r​e​v​i​e​w
+	 */
+	reviewStarterUpward: string
+	/**
+	 * U​s​e​ ​e​x​a​m​p​l​e​s​ ​f​r​o​m​ ​t​h​i​s​ ​p​e​r​i​o​d​.​ ​W​r​i​t​e​ ​a​b​o​u​t​ ​w​o​r​k​ ​a​n​d​ ​b​e​h​a​v​i​o​r​,​ ​n​o​t​ ​p​e​r​s​o​n​a​l​i​t​y​.
+	 */
+	reviewStarterInstructions: string
+	/**
+	 * N​e​e​d​s​ ​s​u​p​p​o​r​t
+	 */
+	reviewScaleLow: string
+	/**
+	 * M​e​e​t​s​ ​e​x​p​e​c​t​a​t​i​o​n​s
+	 */
+	reviewScaleMid: string
+	/**
+	 * E​x​c​e​e​d​s​ ​e​x​p​e​c​t​a​t​i​o​n​s
+	 */
+	reviewScaleHigh: string
+	/**
+	 * S​i​t​u​a​t​i​o​n
+	 */
+	reviewSituation: string
+	/**
+	 * W​h​e​n​ ​a​n​d​ ​w​h​e​r​e​ ​d​i​d​ ​i​t​ ​h​a​p​p​e​n​?
+	 */
+	reviewSituationStatement: string
+	/**
+	 * O​b​s​e​r​v​a​t​i​o​n
+	 */
+	reviewObservation: string
+	/**
+	 * W​h​a​t​ ​d​i​d​ ​y​o​u​ ​s​e​e​ ​o​r​ ​h​e​a​r​?
+	 */
+	reviewObservationStatement: string
+	/**
+	 * B​e​h​a​v​i​o​r
+	 */
+	reviewBehavior: string
+	/**
+	 * W​h​a​t​ ​d​i​d​ ​t​h​e​y​ ​d​o​?
+	 */
+	reviewBehaviorStatement: string
+	/**
+	 * I​m​p​a​c​t
+	 */
+	reviewImpact: string
+	/**
+	 * W​h​a​t​ ​e​f​f​e​c​t​ ​d​i​d​ ​i​t​ ​h​a​v​e​?
+	 */
+	reviewImpactStatement: string
+	/**
+	 * A​c​t​i​o​n
+	 */
+	reviewAction: string
+	/**
+	 * W​h​a​t​ ​s​h​o​u​l​d​ ​h​a​p​p​e​n​ ​n​e​x​t​?
+	 */
+	reviewActionStatement: string
+	/**
+	 * S​t​a​r​t
+	 */
+	reviewStart: string
+	/**
+	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​s​t​a​r​t​ ​d​o​i​n​g​?
+	 */
+	reviewStartStatement: string
+	/**
+	 * S​t​o​p
+	 */
+	reviewStop: string
+	/**
+	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​s​t​o​p​ ​d​o​i​n​g​?
+	 */
+	reviewStopStatement: string
+	/**
+	 * C​o​n​t​i​n​u​e
+	 */
+	reviewContinue: string
+	/**
+	 * W​h​a​t​ ​s​h​o​u​l​d​ ​t​h​e​y​ ​k​e​e​p​ ​d​o​i​n​g​?
+	 */
+	reviewContinueStatement: string
+	/**
+	 * A​c​c​o​m​p​l​i​s​h​m​e​n​t​s
+	 */
+	reviewAccomplishments: string
+	/**
+	 * W​h​a​t​ ​a​r​e​ ​y​o​u​ ​m​o​s​t​ ​p​r​o​u​d​ ​o​f​ ​f​r​o​m​ ​t​h​i​s​ ​p​e​r​i​o​d​?
+	 */
+	reviewAccomplishmentsStatement: string
+	/**
+	 * G​r​o​w​t​h
+	 */
+	reviewGrowth: string
+	/**
+	 * W​h​e​r​e​ ​d​o​ ​y​o​u​ ​w​a​n​t​ ​t​o​ ​g​r​o​w​ ​n​e​x​t​?
+	 */
+	reviewGrowthStatement: string
+	/**
+	 * O​v​e​r​a​l​l
+	 */
+	reviewOverall: string
+	/**
+	 * H​o​w​ ​d​o​ ​y​o​u​ ​r​a​t​e​ ​t​h​i​s​ ​p​e​r​i​o​d​ ​o​v​e​r​a​l​l​?
+	 */
+	reviewOverallStatement: string
+	/**
+	 * S​u​p​p​o​r​t
+	 */
+	reviewSupport: string
+	/**
+	 * H​o​w​ ​w​e​l​l​ ​d​o​e​s​ ​y​o​u​r​ ​l​e​a​d​ ​s​u​p​p​o​r​t​ ​y​o​u​?
+	 */
+	reviewSupportStatement: string
+	/**
+	 * C​o​m​m​u​n​i​c​a​t​i​o​n
+	 */
+	reviewCommunication: string
+	/**
+	 * H​o​w​ ​c​l​e​a​r​l​y​ ​d​o​e​s​ ​y​o​u​r​ ​l​e​a​d​ ​c​o​m​m​u​n​i​c​a​t​e​?
+	 */
+	reviewCommunicationStatement: string
+	/**
+	 * O​n​e​ ​c​h​a​n​g​e
+	 */
+	reviewChange: string
+	/**
+	 * W​h​a​t​ ​o​n​e​ ​t​h​i​n​g​ ​w​o​u​l​d​ ​y​o​u​ ​c​h​a​n​g​e​?
+	 */
+	reviewChangeStatement: string
 }
 
 export type TranslationFunctions = {
@@ -47549,6 +47938,386 @@ export type TranslationFunctions = {
 	 * {actor} shared feedback with you
 	 */
 	notificationPrivateFeedbackShared: (arg: { actor: string }) => LocalizedString
+	/**
+	 * Reviews
+	 */
+	reviews: () => LocalizedString
+	/**
+	 * Review templates
+	 */
+	reviewTemplates: () => LocalizedString
+	/**
+	 * The questions people answer in reviews.
+	 */
+	reviewTemplatesAbout: () => LocalizedString
+	/**
+	 * Only admins can see and change review templates.
+	 */
+	reviewTemplatesAdminsOnly: () => LocalizedString
+	/**
+	 * No review templates yet.
+	 */
+	reviewTemplatesEmpty: () => LocalizedString
+	/**
+	 * Error getting review templates
+	 */
+	reviewTemplatesLoadError: () => LocalizedString
+	/**
+	 * Template saved
+	 */
+	reviewTemplateSaved: () => LocalizedString
+	/**
+	 * Error saving the template
+	 */
+	reviewTemplateSaveError: () => LocalizedString
+	/**
+	 * Error deleting the template
+	 */
+	reviewTemplateDeleteError: () => LocalizedString
+	/**
+	 * Delete the template {name}?
+	 */
+	reviewTemplateDeleteConfirm: (arg: { name: string }) => LocalizedString
+	/**
+	 * Make your own review templates with a subscription.
+	 */
+	reviewTemplatesSubscribePitch: () => LocalizedString
+	/**
+	 * Start a template from
+	 */
+	reviewStartFrom: () => LocalizedString
+	/**
+	 * From {scope}
+	 */
+	reviewTemplateFrom: (arg: { scope: string }) => LocalizedString
+	/**
+	 * Questions: {count}
+	 */
+	reviewQuestionCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * Back to templates
+	 */
+	reviewBackToTemplates: () => LocalizedString
+	/**
+	 * Preview
+	 */
+	reviewPreview: () => LocalizedString
+	/**
+	 * Keep editing
+	 */
+	reviewKeepEditing: () => LocalizedString
+	/**
+	 * Preview as
+	 */
+	reviewPreviewAs: () => LocalizedString
+	/**
+	 * No questions for this kind of review.
+	 */
+	reviewPreviewNone: () => LocalizedString
+	/**
+	 * Your answer
+	 */
+	reviewAnswer: () => LocalizedString
+	/**
+	 * Not shown to the person reviewed
+	 */
+	reviewHiddenNote: () => LocalizedString
+	/**
+	 * Example: {example}
+	 */
+	reviewExampleShown: (arg: { example: string }) => LocalizedString
+	/**
+	 * Template name
+	 */
+	reviewTemplateName: () => LocalizedString
+	/**
+	 * Description (for admins choosing it)
+	 */
+	reviewTemplateDescription: () => LocalizedString
+	/**
+	 * Instructions (for reviewers)
+	 */
+	reviewTemplateInstructions: () => LocalizedString
+	/**
+	 * Used for
+	 */
+	reviewUsedFor: () => LocalizedString
+	/**
+	 * Rating scale points
+	 */
+	reviewRatingPoints: () => LocalizedString
+	/**
+	 * Label for {point}
+	 */
+	reviewRatingLabel: (arg: { point: number }) => LocalizedString
+	/**
+	 * Question {number}
+	 */
+	reviewQuestionNumber: (arg: { number: number }) => LocalizedString
+	/**
+	 * Move up
+	 */
+	reviewMoveUp: () => LocalizedString
+	/**
+	 * Move down
+	 */
+	reviewMoveDown: () => LocalizedString
+	/**
+	 * Remove
+	 */
+	reviewRemoveQuestion: () => LocalizedString
+	/**
+	 * Add question
+	 */
+	reviewAddQuestion: () => LocalizedString
+	/**
+	 * Save template
+	 */
+	reviewSaveTemplate: () => LocalizedString
+	/**
+	 * Heading
+	 */
+	reviewHeading: () => LocalizedString
+	/**
+	 * Answer type
+	 */
+	reviewAnswerTypeLabel: () => LocalizedString
+	/**
+	 * Choices, one per line
+	 */
+	reviewChoices: () => LocalizedString
+	/**
+	 * Statement shown above the answer
+	 */
+	reviewStatement: () => LocalizedString
+	/**
+	 * Example answer
+	 */
+	reviewExample: () => LocalizedString
+	/**
+	 * Required
+	 */
+	reviewRequired: () => LocalizedString
+	/**
+	 * Hide from the person reviewed
+	 */
+	reviewHideFromSubject: () => LocalizedString
+	/**
+	 * Asked in
+	 */
+	reviewAskedIn: () => LocalizedString
+	/**
+	 * Give the template a name.
+	 */
+	reviewNeedsName: () => LocalizedString
+	/**
+	 * Choose what the template is used for.
+	 */
+	reviewNeedsType: () => LocalizedString
+	/**
+	 * Label every point of the rating scale.
+	 */
+	reviewNeedsScale: () => LocalizedString
+	/**
+	 * Add at least one question.
+	 */
+	reviewNeedsQuestion: () => LocalizedString
+	/**
+	 * Give question {number} a heading.
+	 */
+	reviewNeedsHeading: (arg: { number: number }) => LocalizedString
+	/**
+	 * Choose where question {number} is asked.
+	 */
+	reviewNeedsAsked: (arg: { number: number }) => LocalizedString
+	/**
+	 * Question {number} needs 2 to 20 different choices of up to 200 characters.
+	 */
+	reviewNeedsChoices: (arg: { number: number }) => LocalizedString
+	/**
+	 * Self
+	 */
+	reviewTypeSelf: () => LocalizedString
+	/**
+	 * Reporting line
+	 */
+	reviewTypeReporting: () => LocalizedString
+	/**
+	 * Peer
+	 */
+	reviewTypePeer: () => LocalizedString
+	/**
+	 * Upward
+	 */
+	reviewTypeUpward: () => LocalizedString
+	/**
+	 * Project
+	 */
+	reviewTypeProject: () => LocalizedString
+	/**
+	 * Text
+	 */
+	reviewAnswerText: () => LocalizedString
+	/**
+	 * Rating
+	 */
+	reviewAnswerRating: () => LocalizedString
+	/**
+	 * Rating and text
+	 */
+	reviewAnswerRatingText: () => LocalizedString
+	/**
+	 * Single choice
+	 */
+	reviewAnswerSingleChoice: () => LocalizedString
+	/**
+	 * Multiple choice
+	 */
+	reviewAnswerMultipleChoice: () => LocalizedString
+	/**
+	 * Blank
+	 */
+	reviewStarterBlank: () => LocalizedString
+	/**
+	 * Start, stop, continue
+	 */
+	reviewStarterStartStopContinue: () => LocalizedString
+	/**
+	 * Self review
+	 */
+	reviewStarterSelf: () => LocalizedString
+	/**
+	 * Upward review
+	 */
+	reviewStarterUpward: () => LocalizedString
+	/**
+	 * Use examples from this period. Write about work and behavior, not personality.
+	 */
+	reviewStarterInstructions: () => LocalizedString
+	/**
+	 * Needs support
+	 */
+	reviewScaleLow: () => LocalizedString
+	/**
+	 * Meets expectations
+	 */
+	reviewScaleMid: () => LocalizedString
+	/**
+	 * Exceeds expectations
+	 */
+	reviewScaleHigh: () => LocalizedString
+	/**
+	 * Situation
+	 */
+	reviewSituation: () => LocalizedString
+	/**
+	 * When and where did it happen?
+	 */
+	reviewSituationStatement: () => LocalizedString
+	/**
+	 * Observation
+	 */
+	reviewObservation: () => LocalizedString
+	/**
+	 * What did you see or hear?
+	 */
+	reviewObservationStatement: () => LocalizedString
+	/**
+	 * Behavior
+	 */
+	reviewBehavior: () => LocalizedString
+	/**
+	 * What did they do?
+	 */
+	reviewBehaviorStatement: () => LocalizedString
+	/**
+	 * Impact
+	 */
+	reviewImpact: () => LocalizedString
+	/**
+	 * What effect did it have?
+	 */
+	reviewImpactStatement: () => LocalizedString
+	/**
+	 * Action
+	 */
+	reviewAction: () => LocalizedString
+	/**
+	 * What should happen next?
+	 */
+	reviewActionStatement: () => LocalizedString
+	/**
+	 * Start
+	 */
+	reviewStart: () => LocalizedString
+	/**
+	 * What should they start doing?
+	 */
+	reviewStartStatement: () => LocalizedString
+	/**
+	 * Stop
+	 */
+	reviewStop: () => LocalizedString
+	/**
+	 * What should they stop doing?
+	 */
+	reviewStopStatement: () => LocalizedString
+	/**
+	 * Continue
+	 */
+	reviewContinue: () => LocalizedString
+	/**
+	 * What should they keep doing?
+	 */
+	reviewContinueStatement: () => LocalizedString
+	/**
+	 * Accomplishments
+	 */
+	reviewAccomplishments: () => LocalizedString
+	/**
+	 * What are you most proud of from this period?
+	 */
+	reviewAccomplishmentsStatement: () => LocalizedString
+	/**
+	 * Growth
+	 */
+	reviewGrowth: () => LocalizedString
+	/**
+	 * Where do you want to grow next?
+	 */
+	reviewGrowthStatement: () => LocalizedString
+	/**
+	 * Overall
+	 */
+	reviewOverall: () => LocalizedString
+	/**
+	 * How do you rate this period overall?
+	 */
+	reviewOverallStatement: () => LocalizedString
+	/**
+	 * Support
+	 */
+	reviewSupport: () => LocalizedString
+	/**
+	 * How well does your lead support you?
+	 */
+	reviewSupportStatement: () => LocalizedString
+	/**
+	 * Communication
+	 */
+	reviewCommunication: () => LocalizedString
+	/**
+	 * How clearly does your lead communicate?
+	 */
+	reviewCommunicationStatement: () => LocalizedString
+	/**
+	 * One change
+	 */
+	reviewChange: () => LocalizedString
+	/**
+	 * What one thing would you change?
+	 */
+	reviewChangeStatement: () => LocalizedString
 }
 
 export type Formatters = {}
