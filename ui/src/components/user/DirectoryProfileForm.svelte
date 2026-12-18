@@ -7,6 +7,7 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { appRoutes } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -33,6 +34,9 @@
   let showSkills = $state(false);
   let showTimezone = $state(false);
   let showAskMeAbout = $state(false);
+  // "ask me about" is kept per organization, the one here is for teams outside any
+  let hasOutsideOrgTeam = $state(false);
+  let organizations = $state<{ id: string; name: string }[]>([]);
 
   const timezones = $derived.by(() => {
     let zones: string[] = [];
@@ -86,6 +90,8 @@
       .then(res => res.json())
       .then(result => {
         const profile: DirectoryProfile = result.data;
+        hasOutsideOrgTeam = result.data.hasOutsideOrgTeam === true;
+        organizations = result.data.organizations ?? [];
         skills = profile.skills ?? [];
         timezone = profile.timezone ?? '';
         askMeAbout = profile.askMeAbout ?? '';
@@ -161,6 +167,7 @@
         </SelectInput>
       </div>
 
+      {#if hasOutsideOrgTeam}
       <div>
         <label for="directory-ask-me-about" class="mb-2 block font-bold text-gray-700 dark:text-gray-400">
           {$LL.directoryProfileAskMeAbout()}
@@ -173,6 +180,7 @@
           maxlength={200}
         />
       </div>
+      {/if}
 
       <div class="space-y-3">
         <Checkbox id="directory-show-title" name="showTitle" bind:checked={showTitle} label={$LL.directoryProfileShowTitle()} />
@@ -183,17 +191,37 @@
           bind:checked={showTimezone}
           label={$LL.directoryProfileShowTimezone()}
         />
-        <Checkbox
-          id="directory-show-ask-me-about"
-          name="showAskMeAbout"
-          bind:checked={showAskMeAbout}
-          label={$LL.directoryProfileShowAskMeAbout()}
-        />
+        {#if hasOutsideOrgTeam}
+          <Checkbox
+            id="directory-show-ask-me-about"
+            name="showAskMeAbout"
+            bind:checked={showAskMeAbout}
+            label={$LL.directoryProfileShowAskMeAbout()}
+          />
+        {/if}
       </div>
 
       <div class="text-end">
         <SolidButton type="submit" disabled={saving} testid="directory-profile-save">{$LL.save()}</SolidButton>
       </div>
     </form>
+
+    {#if organizations.length > 0}
+      <div class="mt-6 border-t border-gray-200 pt-4 dark:border-gray-700" data-testid="directory-organization-profiles">
+        <p class="mb-2 text-gray-600 dark:text-gray-400">{$LL.directoryProfileOrganizations()}</p>
+        <ul class="flex flex-wrap gap-x-4">
+          {#each organizations as organization (organization.id)}
+            <li>
+              <a
+                class="text-blue-600 hover:underline dark:text-sky-400"
+                href="{appRoutes.organization}/{organization.id}/people/{userId}"
+              >
+                {organization.name}
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </div>
+    {/if}
   {/if}
 </section>

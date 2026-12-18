@@ -4,6 +4,7 @@
   import FeatureHiddenNotice from '../settings/FeatureHiddenNotice.svelte';
   import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import OrgProfilePrompt from './OrgProfilePrompt.svelte';
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
   import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, PartyPopper } from '@lucide/svelte';
 
@@ -190,6 +191,7 @@
   {#if hiddenPage}
     <FeatureHiddenNotice />
   {:else}
+    <OrgProfilePrompt {organizationId} />
     {@render children?.()}
   {/if}
 </SidenavPageLayout>

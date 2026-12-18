@@ -5,6 +5,8 @@
 
   import UserAvatar from '../user/UserAvatar.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import { loadOrgProfiles, orgProfilesEnabled } from '../organization/orgProfiles.svelte';
+  import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { user } from '../../stores';
 
@@ -20,6 +22,10 @@
   }
 
   let { xfetch, notifications, apiPrefix }: Props = $props();
+
+  const orgPrefix = $derived(apiPrefix.match(/^\/api\/organizations\/[^/]+/)?.[0] ?? '');
+  const hasProfiles = $derived(orgPrefix !== '' && orgProfilesEnabled(orgPrefix));
+  const profileRoute = (userId: string) => `${appRoutes.organization}/${orgPrefix.split('/').pop()}/people/${userId}`;
 
   const TOP = '';
   const UNASSIGNED = 'unassigned';
@@ -128,6 +134,7 @@
 
   onMount(() => {
     load(TOP).catch(failed);
+    if (orgPrefix) void loadOrgProfiles(orgPrefix, xfetch);
 
     return () => clearTimeout(timer);
   });
@@ -187,7 +194,11 @@
           />
           <div class="min-w-0">
             <div class="font-semibold text-gray-900 dark:text-gray-100">
-              {node.name}
+              {#if hasProfiles}
+                <a class="hover:underline" href={profileRoute(node.id)}>{node.name}</a>
+              {:else}
+                {node.name}
+              {/if}
               {#if node.secondary}
                 <span
                   class="ms-1 rounded-full bg-gray-100 px-2 text-xs font-normal text-gray-700 dark:bg-gray-700 dark:text-gray-300"

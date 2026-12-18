@@ -507,6 +507,18 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/users/{userId}/contacts", a.userOnly(a.orgUserOnly(a.handleGetMemberContacts())))
 	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/users/{userId}/contacts", a.userOnly(a.orgUserOnly(a.handleSetMemberContacts())))
 
+	// organization profiles
+	orgPath := prefix + "/api/organizations/{orgId}"
+	profilePath := orgPath + "/users/{userId}/profile"
+	router.Handle("GET "+orgPath+"/profile-settings", a.userOnly(a.orgUserOnly(a.handleGetProfileSettings())))
+	router.Handle("PUT "+orgPath+"/profile-settings", a.userOnly(a.orgAdminOnly(a.handleSetProfileSettings())))
+	router.Handle("GET "+orgPath+"/profile-completion", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleGetProfileCompletion()))))
+	router.Handle("GET "+profilePath, a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetMemberProfile())))))
+	router.Handle("PUT "+profilePath, a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleSaveMemberProfile())))))
+	router.Handle("POST "+profilePath+"/copy-account", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleCopyAccountProfile())))))
+	router.Handle("PUT "+profilePath+"/start-date", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleSetProfileStartDate()))))
+	router.Handle("DELETE "+profilePath+"/{section}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRemoveProfileSection()))))
+
 	// org chart
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTree()))))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/tree/path", a.userOnly(a.orgUserOnly(a.orgStructureEnabled(a.handleGetOrganizationTreePath()))))

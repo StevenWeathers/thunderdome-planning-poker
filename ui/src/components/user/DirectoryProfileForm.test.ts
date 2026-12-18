@@ -24,7 +24,9 @@ function setup(profile = empty) {
     removeToast: vi.fn(),
   };
   const xfetch = vi.fn((_url: string, options?: { method?: string }) =>
-    Promise.resolve(new Response(JSON.stringify({ data: options?.method === 'PUT' ? {} : profile }))),
+    Promise.resolve(
+      new Response(JSON.stringify({ data: options?.method === 'PUT' ? {} : { hasOutsideOrgTeam: true, ...profile } })),
+    ),
   );
   render(DirectoryProfileForm, { xfetch, notifications, userId: 'user-1' });
 
@@ -81,5 +83,21 @@ describe('DirectoryProfileForm', () => {
     await page.getByTestId('directory-profile-save').click();
 
     await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalled());
+  });
+});
+
+describe('DirectoryProfileForm "ask me about"', () => {
+  it('is only asked for teams outside an organization, whose profiles are linked', async () => {
+    setup({ ...empty, hasOutsideOrgTeam: false, organizations: [{ id: 'o1', name: 'Acme' }] } as typeof empty);
+
+    await expect.element(page.getByRole('link', { name: 'Acme' })).toBeVisible();
+    expect(document.querySelector('input[name="askMeAbout"]')).toBeNull();
+  });
+
+  it('is asked of someone on a team outside any', async () => {
+    setup({ ...empty, hasOutsideOrgTeam: true } as typeof empty);
+
+    await expect.element(page.getByTestId('directory-profile-save')).toBeVisible();
+    expect(document.querySelector('input[name="askMeAbout"]')).not.toBeNull();
   });
 });

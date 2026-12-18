@@ -249,6 +249,9 @@
   router.on(`${appRoutes.organization}/:organizationId/directory`, params => {
     showPage(() => import('./pages/organization/OrganizationDirectory.svelte'), params, 'organization-directory');
   });
+  router.on(`${appRoutes.organization}/:organizationId/people/:userId`, params => {
+    showPage(() => import('./pages/organization/OrganizationPerson.svelte'), params, 'organization-person');
+  });
   router.on(`${appRoutes.organization}/:organizationId/users`, params => {
     showPage(() => import('./pages/organization/OrganizationUsers.svelte'), params, 'organization-users');
   });

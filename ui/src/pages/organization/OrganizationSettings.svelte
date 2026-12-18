@@ -15,6 +15,7 @@
   import OrgPageLayout from '../../components/organization/OrgPageLayout.svelte';
   import OrgSSOSettings from '../../components/organization/OrgSSOSettings.svelte';
   import OrgStructureSettings from '../../components/organization/OrgStructureSettings.svelte';
+  import OrgProfileSettings from '../../components/organization/OrgProfileSettings.svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -139,6 +140,7 @@
 
   {#if isAdmin}
     <OrgStructureSettings {xfetch} {notifications} apiPrefix={orgPrefix} />
+    <OrgProfileSettings {xfetch} {notifications} apiPrefix={orgPrefix} />
   {/if}
 
   <ScopeSettings

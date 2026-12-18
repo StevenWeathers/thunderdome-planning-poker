@@ -118,6 +118,17 @@ export const notificationTypes: Record<string, NotificationType> = {
     message: LL => LL.notificationOrgReportsUnassigned(),
     href: ({ referenceId }) => `${appRoutes.organization}/${referenceId}/reporting`,
   },
+  // an admin removed part of the person's organization profile, or it is time they reviewed it
+  ORG_PROFILE_REMOVED: {
+    message: (LL, name) => LL.notificationOrgProfileRemoved({ name }),
+    namesSubject: true,
+    href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
+  },
+  ORG_PROFILE_REVIEW: {
+    message: (LL, name) => LL.notificationOrgProfileReview({ name }),
+    namesSubject: true,
+    href: ({ referenceId, data }) => `${appRoutes.organization}/${referenceId}/people/${data.userId}`,
+  },
   TEAM_ADDED: {
     message: (LL, name) => LL.notificationAddedToTeam({ name }),
     namesSubject: true,

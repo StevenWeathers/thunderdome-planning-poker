@@ -1797,7 +1797,7 @@ Each person has a card with their name, their teams in that scope, and whatever 
 - Their primary [org role](#org-roles), when no title is shown. Org roles can't be hidden
 - Skills and areas of expertise
 - Time zone, with the current time there
-- An "Ask me about" line
+- An "Ask me about" line. In an organization it comes from the person's [organization profile](#organization-profiles)
 
 Search by name, or by any of the shared fields, or choose a skill under **Who knows about** to see who has it, and
 select it again to show everyone. Larger directories can also be filtered by team.
@@ -1806,6 +1806,33 @@ select it again to show everyone. Larger directories can also be filtered by tea
 me about" line, and choose which of those and your title others can see. Nothing is shown until you tick it, and search
 never matches anything that is hidden. Only people in the same team, department or organization can see your card, and
 the directory never shows account email addresses. Guests don't have a directory profile.
+
+#### Organization Profiles
+
+![Organization profile](img/profile.png)
+
+Each member of an organization has a profile there, separate from their account and from their profiles in other
+organizations. Open it by choosing a name in the organization's Directory or org chart. It is free, and only the
+organization's members can see it; guests and people outside can't.
+
+A profile shows what you write, a **Bio** (up to 1,000 characters, web addresses become links) and **Ask me about**
+(up to 200), beside what the organization already knows: title, org roles, reporting lines, direct reports, teams,
+contact details and local time, each as visible as it is elsewhere.
+
+- Only you can write your bio and "Ask me about". Members can see them unless you untick **Show my bio** or **Show my
+  ask me about line**, which hides them from leads and admins too
+- **Copy from my account** fills an empty "Ask me about" from your account, shown or hidden as it is there. When profiles
+  were introduced, existing members had it copied for them
+- **Download** saves a copy of your profile and contact details
+- Organization admins can record a **Start date**, and can remove a bio or "Ask me about" but not change it. The person
+  is notified
+- Profiles are deleted when the person leaves the organization or deletes their account
+
+Under **Profiles** in the organization settings admins can switch profiles off, which keeps what was written, and see how
+many members have filled theirs in. They can also have members reminded to review a profile left unchanged for 3, 6 or
+12 months; reminders are off by default.
+
+Your account's "Ask me about" is used by teams outside any organization, and only asked for when you're on one.
 
 #### Contact Details
 
