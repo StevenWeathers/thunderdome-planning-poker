@@ -53,6 +53,7 @@ const appRoutes = {
   storyboards: `${PathPrefix}/storyboards`,
   storyboard: `${PathPrefix}/storyboard`,
   teams: `${PathPrefix}/teams`,
+  shoutouts: `${PathPrefix}/shoutouts`,
   organization: `${PathPrefix}/organization`,
   team: `${PathPrefix}/team`,
   admin: adminPrefix,

@@ -192,6 +192,24 @@
   router.on(`${appRoutes.profile}/verify-email/:token`, params => {
     showPage(() => import('./pages/user/VerifyNewEmail.svelte'), params, 'verify-new-email');
   });
+  router.on(appRoutes.shoutouts, () => {
+    showPage(() => import('./pages/Shoutouts.svelte'), {}, 'shoutouts');
+  });
+  router.on(`${appRoutes.team}/:teamId/shoutouts`, params => {
+    showPage(() => import('./pages/team/TeamShoutouts.svelte'), params, 'team-shoutouts');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/team/:teamId/shoutouts`, params => {
+    showPage(() => import('./pages/team/TeamShoutouts.svelte'), params, 'team-shoutouts');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId/shoutouts`, params => {
+    showPage(() => import('./pages/team/TeamShoutouts.svelte'), params, 'team-shoutouts');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/shoutouts`, params => {
+    showPage(() => import('./pages/organization/OrganizationShoutouts.svelte'), params, 'organization-shoutouts');
+  });
+  router.on(`${appRoutes.organization}/:organizationId/department/:departmentId/shoutouts`, params => {
+    showPage(() => import('./pages/department/DepartmentShoutouts.svelte'), params, 'department-shoutouts');
+  });
   router.on(appRoutes.teams, () => {
     showPage(() => import('./pages/team/Teams.svelte'), {}, 'teams');
   });

@@ -47,6 +47,7 @@
     objectives: $LL.objectives(),
     wiki: $LL.wiki(),
     projects: $LL.projects(),
+    shoutouts: $LL.shoutouts(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

@@ -21,7 +21,7 @@ var scopeFeaturePathNames = map[thunderdome.ScopeFeatureKind]string{
 //	@Description	lists the features the team has hidden itself, and those it inherits hidden from its department and
 //	@Description	organization. Hiding only removes a feature from navigation, dashboard cards, create buttons and
 //	@Description	landing sections of the app. Its data is kept and its endpoints keep working, so the API does not
-//	@Description	refuse a hidden feature. The same is done for an organization at `/organizations/{orgId}/features`, a
+//	@Description	refuse a hidden feature, shoutouts aside, which it no longer serves or takes. The same is done for an organization at `/organizations/{orgId}/features`, a
 //	@Description	department at `/organizations/{orgId}/departments/{departmentId}/features`, and a team within an
 //	@Description	organization or department at their paths. Everything is visible until it is hidden. Users of the
 //	@Description	team, department or organization only.
@@ -56,8 +56,8 @@ func (s *Service) handleGetScopeFeatures(kind thunderdome.ScopeFeatureKind) http
 //
 //	@Summary		Set Hidden Features
 //	@Description	sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,
-//	@Description	workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki and
-//	@Description	projects. What its department or organization hides stays hidden, whatever is set here. This only
+//	@Description	workingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,
+//	@Description	projects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only
 //	@Description	hides them from the app, their data is kept and their endpoints keep working. The same is done for an
 //	@Description	organization and a department at their `/features` paths. Admins only.
 //	@Tags			team

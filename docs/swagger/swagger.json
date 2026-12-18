@@ -96269,6 +96269,489 @@
                 }
             }
         },
+        "/shoutouts": {
+            "get": {
+                "description": "lists the shoutouts shared with the teams, departments and organizations of the signed in user, and\ntheir teams' check-in kudos, newest first. Name one of them to list only its own, which its admins\nmay too, though never kudos of a team they are not on. A kudo's message is sanitized HTML, a\nshoutout's is plain text.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Get Shoutouts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "team, department or organization",
+                        "name": "audienceType",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of it",
+                        "name": "audienceId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.Shoutout"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/http.pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "praises one or more others of a team, department or organization the signed in user belongs to",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Create Shoutout",
+                "parameters": [
+                    {
+                        "description": "the shoutout",
+                        "name": "shoutout",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.shoutoutCreateRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/shoutouts/audiences": {
+            "get": {
+                "description": "lists the organizations, departments and teams the signed in user belongs to that have shoutouts on",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Get Shoutout Audiences",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ShoutoutAudience"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/shoutouts/audiences/{audienceType}/{audienceId}/people": {
+            "get": {
+                "description": "lists who can be praised in a team, department or organization the signed in user belongs to",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Get Shoutout People",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "team, department or organization",
+                        "name": "audienceType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the ID of it",
+                        "name": "audienceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ShoutoutUser"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/shoutouts/{shoutoutId}": {
+            "delete": {
+                "description": "deletes a shoutout, for its author or an admin of who it is shared with",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Delete Shoutout",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the shoutout ID",
+                        "name": "shoutoutId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/shoutouts/{shoutoutId}/hidden": {
+            "put": {
+                "description": "hides or shows again the signed in user's name on a shoutout praising them. Once everyone praised\nhas hidden it, only they and its author see it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Hide Shoutout",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the shoutout ID",
+                        "name": "shoutoutId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "whether it is hidden",
+                        "name": "hidden",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.shoutoutHiddenRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/shoutouts/{shoutoutId}/reactions": {
+            "post": {
+                "description": "adds the signed in user's emoji reaction to a shoutout they can see",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Add Shoutout Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the shoutout ID",
+                        "name": "shoutoutId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the reaction",
+                        "name": "reaction",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.shoutoutReactionRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/shoutouts/{shoutoutId}/reactions/{reactionId}": {
+            "delete": {
+                "description": "removes the signed in user's own reaction from a shoutout",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "shoutout"
+                ],
+                "summary": "Delete Shoutout Reaction",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the shoutout ID",
+                        "name": "shoutoutId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the reaction ID",
+                        "name": "reactionId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboard-templates": {
             "get": {
                 "description": "get the storyboard templates everyone can start a storyboard from",
@@ -102216,7 +102699,7 @@
         },
         "/teams/{teamId}/features": {
             "get": {
-                "description": "lists the features the team has hidden itself, and those it inherits hidden from its department and\norganization. Hiding only removes a feature from navigation, dashboard cards, create buttons and\nlanding sections of the app. Its data is kept and its endpoints keep working, so the API does not\nrefuse a hidden feature. The same is done for an organization at `/organizations/{orgId}/features`, a\ndepartment at `/organizations/{orgId}/departments/{departmentId}/features`, and a team within an\norganization or department at their paths. Everything is visible until it is hidden. Users of the\nteam, department or organization only.",
+                "description": "lists the features the team has hidden itself, and those it inherits hidden from its department and\norganization. Hiding only removes a feature from navigation, dashboard cards, create buttons and\nlanding sections of the app. Its data is kept and its endpoints keep working, so the API does not\nrefuse a hidden feature, shoutouts aside, which it no longer serves or takes. The same is done for an organization at `/organizations/{orgId}/features`, a\ndepartment at `/organizations/{orgId}/departments/{departmentId}/features`, and a team within an\norganization or department at their paths. Everything is visible until it is hidden. Users of the\nteam, department or organization only.",
                 "produces": [
                     "application/json"
                 ],
@@ -102272,7 +102755,7 @@
                 ]
             },
             "put": {
-                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki and\nprojects. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working. The same is done for an\norganization and a department at their `/features` paths. Admins only.",
+                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working. The same is done for an\norganization and a department at their `/features` paths. Admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -129627,6 +130110,62 @@
                 }
             }
         },
+        "http.shoutoutCreateRequestBody": {
+            "type": "object",
+            "required": [
+                "audienceId",
+                "audienceType",
+                "message",
+                "recipientIds"
+            ],
+            "properties": {
+                "audienceId": {
+                    "type": "string"
+                },
+                "audienceType": {
+                    "type": "string",
+                    "enum": [
+                        "team",
+                        "department",
+                        "organization"
+                    ]
+                },
+                "message": {
+                    "description": "Message is plain text of up to 500 characters",
+                    "type": "string"
+                },
+                "recipientIds": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.shoutoutHiddenRequestBody": {
+            "type": "object",
+            "required": [
+                "hidden"
+            ],
+            "properties": {
+                "hidden": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "http.shoutoutReactionRequestBody": {
+            "type": "object",
+            "required": [
+                "reaction"
+            ],
+            "properties": {
+                "reaction": {
+                    "type": "string"
+                }
+            }
+        },
         "http.sprintCompleteRequestBody": {
             "type": "object",
             "required": [
@@ -139921,6 +140460,115 @@
                     "type": "string"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.Shoutout": {
+            "type": "object",
+            "properties": {
+                "audience": {
+                    "$ref": "#/definitions/thunderdome.ShoutoutAudience"
+                },
+                "author": {
+                    "description": "Author is nil once their account is gone",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.ShoutoutUser"
+                        }
+                    ]
+                },
+                "canDelete": {
+                    "description": "CanDelete is true for the author and admins of who it is shared with",
+                    "type": "boolean"
+                },
+                "canReact": {
+                    "description": "CanReact is false for a viewer, and for kudos",
+                    "type": "boolean"
+                },
+                "createdDate": {
+                    "type": "string"
+                },
+                "hidden": {
+                    "description": "Hidden is true when the viewer has hidden their part in it from others",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "isRecipient": {
+                    "description": "IsRecipient is true when the viewer is praised, and so may hide it",
+                    "type": "boolean"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "message": {
+                    "description": "Message is plain text for a shoutout, and sanitized HTML for a kudo",
+                    "type": "string"
+                },
+                "reactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ShoutoutReaction"
+                    }
+                },
+                "recipients": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.ShoutoutUser"
+                    }
+                }
+            }
+        },
+        "thunderdome.ShoutoutAudience": {
+            "type": "object",
+            "properties": {
+                "canPost": {
+                    "description": "CanPost is false for a viewer, set in the list of audiences",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ShoutoutReaction": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "reaction": {
+                    "type": "string"
+                },
+                "userId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.ShoutoutUser": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "gravatarHash": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pictureUrl": {
                     "type": "string"
                 }
             }

@@ -5,7 +5,7 @@
   import { scopeApiPrefix, useScopeFeatures, type ScopeFeature } from '../settings/featureVisibility.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { loadOrgStructure, orgStructureEnabled } from './orgStructure.svelte';
-  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork } from '@lucide/svelte';
+  import { Building, Contact, User, Users, Package, Route, Boxes, Network, BookOpen, CalendarDays, Settings, Target, UserPlus, Layers, BadgeCheck, GitFork, PartyPopper } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -33,6 +33,7 @@
     objectives: 'objectives',
     holidays: 'availability',
     wiki: 'wiki',
+    shoutouts: 'shoutouts',
   };
   const hiddenPage = $derived.by(() => {
     const feature = pageFeatures[activePage.toLowerCase()];
@@ -163,6 +164,14 @@
             path: `${appRoutes.organization}/${organizationId}/wiki`,
             icon: BookOpen,
             enabled: visible('wiki'),
+          },
+          {
+            name: 'Shoutouts',
+            section: 'collaboration',
+            label: $LL.shoutouts(),
+            path: `${appRoutes.organization}/${organizationId}/shoutouts`,
+            icon: PartyPopper,
+            enabled: visible('shoutouts'),
           },
           {
             name: 'Settings',
