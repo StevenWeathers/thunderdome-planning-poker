@@ -1,0 +1,458 @@
+package http
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"slices"
+
+	"go.uber.org/zap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/reviewstarter"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+type reviewCycleCreateRequestBody struct {
+	thunderdome.ReviewCycleSettings
+	// TemplateID is a saved template to copy the questions of, and Starter one that comes with the app. One is given.
+	TemplateID string `json:"templateId" validate:"required_without=Starter,excluded_with=Starter,omitempty,uuid"`
+	Starter    string `json:"starter"`
+	// Locale is the language a starter is taken in
+	Locale string `json:"locale"`
+}
+
+type reviewPairingsRequestBody struct {
+	Pairings []thunderdome.ReviewPairingKey `json:"pairings" validate:"required,min=1,max=200,dive"`
+}
+
+type reviewHRReviewersRequestBody struct {
+	UserIDs []string `json:"userIds" validate:"required,max=20,dive,uuid"`
+}
+
+func (s *Service) reviewCycleFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
+	switch {
+	case errors.Is(err, thunderdome.ErrReviewCycleInvalid), errors.Is(err, thunderdome.ErrReviewCycleNoOrganization),
+		errors.Is(err, thunderdome.ErrReviewCycleOff), errors.Is(err, thunderdome.ErrReviewCyclePairingInvalid),
+		errors.Is(err, thunderdome.ErrReviewCycleHRInvalid), errors.Is(err, thunderdome.ErrReviewCycleOwnReview):
+		s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+	case errors.Is(err, thunderdome.ErrReviewCycleNotFound), errors.Is(err, thunderdome.ErrReviewTemplateNotFound):
+		s.Failure(w, r, http.StatusNotFound, Errorf(ENOTFOUND, err.Error()))
+	default:
+		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
+			zap.String("session_user_id", sessionUserID(r)))
+		s.Failure(w, r, http.StatusInternalServerError, err)
+	}
+}
+
+// reviewSubscribed tells whether saved templates can be used to start a cycle, which on the hosted service takes a
+// subscription
+func (s *Service) reviewSubscribed(ctx context.Context, r *http.Request, kind thunderdome.ScopeFeatureKind, id string) (bool, error) {
+	if !s.Config.SubscriptionsEnabled || r.Context().Value(contextKeyUserType) == thunderdome.AdminUserType {
+		return true, nil
+	}
+	if kind == thunderdome.ScopeFeatureTeam {
+		return s.TeamDataSvc.TeamIsSubscribed(ctx, id)
+	}
+
+	return s.OrganizationDataSvc.OrganizationIsSubscribed(ctx, r.PathValue("orgId"))
+}
+
+// handleGetReviewStarters lists the templates that come with the app
+//
+//	@Summary		Get Review Starters
+//	@Description	lists the review templates that come with the app, free to use, in the language asked for
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			locale	query		string	false	"the language, English by default"
+//	@Success		200		{object}	standardJsonResponse{data=[]reviewstarter.Starter}
+//	@Security		ApiKeyAuth
+//	@Router			/review-starters [get]
+func (s *Service) handleGetReviewStarters() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s.Success(w, r, http.StatusOK, reviewstarter.All(r.URL.Query().Get("locale")), nil)
+	}
+}
+
+// handleGetReviewCycles lists the review cycles an organization, department or team manages
+//
+//	@Summary		Get Review Cycles
+//	@Description	lists the organization's review cycles, those of its departments and teams included. The same is
+//	@Description	done at a department's path for its own cycles, and at a team's paths for the team's. A team outside
+//	@Description	an organization can't run cycles. Admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Success		200		{object}	standardJsonResponse{data=[]thunderdome.ReviewCycle}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles [get]
+func (s *Service) handleGetReviewCycles(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind])
+		if !ok {
+			return
+		}
+
+		cycles, err := s.ReviewCycleDataSvc.ReviewCycles(r.Context(), kind, ids[0])
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetReviewCycles", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, cycles, nil)
+	}
+}
+
+// reviewCycleContent finds the questions a new cycle copies, writing the failure response when it can't have them
+func (s *Service) reviewCycleContent(w http.ResponseWriter, r *http.Request, kind thunderdome.ScopeFeatureKind,
+	id string, body reviewCycleCreateRequestBody,
+) (content thunderdome.ReviewTemplateContent, version int, ok bool) {
+	if body.TemplateID == "" {
+		content, ok = reviewstarter.Content(body.Starter, body.Locale, body.ReviewTypes())
+		// gives its questions their IDs
+		if ok {
+			ok = content.Normalize() == nil
+		}
+		if !ok {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
+		}
+
+		return content, 0, ok
+	}
+
+	ctx := r.Context()
+	subscribed, err := s.reviewSubscribed(ctx, r, kind, id)
+	if err != nil {
+		s.reviewCycleFailure(w, r, "reviewCycleContent", err)
+		return content, 0, false
+	}
+	if !subscribed {
+		s.Failure(w, r, http.StatusForbidden, Errorf(EUNAUTHORIZED, "SUBSCRIPTION_REQUIRED"))
+		return content, 0, false
+	}
+	// only those its admins can see
+	templates, err := s.ReviewTemplateDataSvc.ReviewTemplates(ctx, kind, id)
+	if err != nil {
+		s.reviewCycleFailure(w, r, "reviewCycleContent", err)
+		return content, 0, false
+	}
+	for _, template := range templates {
+		if template.ID == body.TemplateID {
+			return template.ReviewTemplateContent, template.Version, true
+		}
+	}
+	s.reviewCycleFailure(w, r, "reviewCycleContent", thunderdome.ErrReviewTemplateNotFound)
+
+	return content, 0, false
+}
+
+// asksEveryType tells whether the questions are meant for, and ask something in, each kind of review the cycle runs
+func asksEveryType(content thunderdome.ReviewTemplateContent, types []string) bool {
+	for _, kind := range types {
+		asks := slices.ContainsFunc(content.Questions, func(q *thunderdome.ReviewQuestion) bool {
+			return slices.Contains(q.ReviewTypes, kind)
+		})
+		if !asks || !slices.Contains(content.ReviewTypes, kind) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// handleCreateReviewCycle sets up a review cycle
+//
+//	@Summary		Create Review Cycle
+//	@Description	sets up a review cycle for the organization, or at their paths a department or team, with who
+//	@Description	reviews whom taken from the reporting lines. The questions are copied from a saved template, which on
+//	@Description	the hosted service takes a subscription, or from a starter, which is free. Admins only.
+//	@Tags			review-cycles
+//	@Accept			json
+//	@Produce		json
+//	@Param			orgId	path		string							true	"the organization ID"
+//	@Param			cycle	body		reviewCycleCreateRequestBody	true	"the cycle"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		400		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles [post]
+func (s *Service) handleCreateReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind])
+		if !ok {
+			return
+		}
+		body := reviewCycleCreateRequestBody{}
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		err := validate.Struct(body)
+		if err == nil {
+			err = body.Normalize()
+		}
+		if err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+		content, version, ok := s.reviewCycleContent(w, r, kind, ids[0], body)
+		if !ok {
+			return
+		}
+		if !asksEveryType(content, body.ReviewTypes()) {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, thunderdome.ErrReviewCycleInvalid.Error()))
+			return
+		}
+
+		id, err := s.ReviewCycleDataSvc.ReviewCycleCreate(r.Context(), kind, ids[0], sessionUserID(r),
+			body.ReviewCycleSettings, content, body.TemplateID, version)
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleCreateReviewCycle", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, map[string]string{"id": id}, nil)
+	}
+}
+
+// handleGetReviewCycle gets a review cycle with who reviews whom
+//
+//	@Summary		Get Review Cycle
+//	@Description	gets a review cycle with who reviews whom, and what else the reporting lines would allow. It holds
+//	@Description	nothing anyone has written. Admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Success		200		{object}	standardJsonResponse{data=thunderdome.ReviewCycleDetail}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId} [get]
+func (s *Service) handleGetReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		if !ok {
+			return
+		}
+
+		cycle, err := s.ReviewCycleDataSvc.ReviewCycle(r.Context(), kind, ids[0], ids[1], sessionUserID(r))
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetReviewCycle", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, cycle, nil)
+	}
+}
+
+// handleDeleteReviewCycle deletes a review cycle
+//
+//	@Summary		Delete Review Cycle
+//	@Description	deletes a review cycle and who was to review whom in it. Admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			orgId	path		string	true	"the organization ID"
+//	@Param			cycleId	path		string	true	"the cycle ID"
+//	@Success		200		{object}	standardJsonResponse{}
+//	@Failure		403		{object}	standardJsonResponse{}
+//	@Failure		404		{object}	standardJsonResponse{}
+//	@Failure		500		{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId} [delete]
+func (s *Service) handleDeleteReviewCycle(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		if !ok {
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewCycleDelete(r.Context(), kind, ids[0], ids[1]); err != nil {
+			s.reviewCycleFailure(w, r, "handleDeleteReviewCycle", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleAddReviewPairings adds who reviews whom to a cycle
+//
+//	@Summary		Add Review Pairings
+//	@Description	adds pairings the reporting lines allow to a cycle, all or none of them. Upward reviews are added
+//	@Description	only where at least 3 would review the person. Admins only.
+//	@Tags			review-cycles
+//	@Accept			json
+//	@Produce		json
+//	@Param			orgId		path		string						true	"the organization ID"
+//	@Param			cycleId		path		string						true	"the cycle ID"
+//	@Param			pairings	body		reviewPairingsRequestBody	true	"the pairings"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings [post]
+func (s *Service) handleAddReviewPairings(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId")
+		if !ok {
+			return
+		}
+		body := reviewPairingsRequestBody{}
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		err := s.ReviewCycleDataSvc.ReviewCycleAddPairings(r.Context(), kind, ids[0], ids[1], sessionUserID(r), body.Pairings)
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleAddReviewPairings", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleRemoveReviewPairing removes who reviews whom from a cycle
+//
+//	@Summary		Remove Review Pairing
+//	@Description	removes a pairing from a cycle. When fewer than 3 upward reviews of someone would be left, all of
+//	@Description	theirs are removed. Admins only.
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Param			orgId		path		string	true	"the organization ID"
+//	@Param			cycleId		path		string	true	"the cycle ID"
+//	@Param			pairingId	path		string	true	"the pairing ID"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId}/pairings/{pairingId} [delete]
+func (s *Service) handleRemoveReviewPairing(kind thunderdome.ScopeFeatureKind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, scopeFeaturePathNames[kind], "cycleId", "pairingId")
+		if !ok {
+			return
+		}
+
+		err := s.ReviewCycleDataSvc.ReviewCycleRemovePairing(r.Context(), kind, ids[0], ids[1], sessionUserID(r), ids[2])
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleRemoveReviewPairing", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleSetReviewHRReviewers names a cycle's HR reviewers
+//
+//	@Summary		Set Review HR Reviewers
+//	@Description	replaces the HR reviewers of any cycle of the organization with the members named, who may include
+//	@Description	oneself. Organization admins only.
+//	@Tags			review-cycles
+//	@Accept			json
+//	@Produce		json
+//	@Param			orgId		path		string							true	"the organization ID"
+//	@Param			cycleId		path		string							true	"the cycle ID"
+//	@Param			reviewers	body		reviewHRReviewersRequestBody	true	"the HR reviewers"
+//	@Success		200			{object}	standardJsonResponse{}
+//	@Failure		400			{object}	standardJsonResponse{}
+//	@Failure		403			{object}	standardJsonResponse{}
+//	@Failure		404			{object}	standardJsonResponse{}
+//	@Failure		500			{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers [put]
+func (s *Service) handleSetReviewHRReviewers() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := s.pathIDs(w, r, "orgId", "cycleId")
+		if !ok {
+			return
+		}
+		body := reviewHRReviewersRequestBody{}
+		if !s.decodeBody(w, r, &body) {
+			return
+		}
+		if err := validate.Struct(body); err != nil {
+			s.Failure(w, r, http.StatusBadRequest, Errorf(EINVALID, err.Error()))
+			return
+		}
+
+		if err := s.ReviewCycleDataSvc.ReviewCycleSetHRReviewers(r.Context(), ids[0], ids[1], body.UserIDs); err != nil {
+			s.reviewCycleFailure(w, r, "handleSetReviewHRReviewers", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, nil, nil)
+	}
+}
+
+// handleGetMyReviewCycles lists the review cycles one takes part in
+//
+//	@Summary		Get My Review Cycles
+//	@Description	lists the review cycles one writes or is reviewed in, with when one's own reviews are due and the
+//	@Description	HR reviewers who can read them
+//	@Tags			review-cycles
+//	@Produce		json
+//	@Success		200	{object}	standardJsonResponse{data=[]thunderdome.ReviewParticipation}
+//	@Failure		500	{object}	standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/my-review-cycles [get]
+func (s *Service) handleGetMyReviewCycles() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		cycles, err := s.ReviewCycleDataSvc.ReviewParticipations(r.Context(), sessionUserID(r))
+		if err != nil {
+			s.reviewCycleFailure(w, r, "handleGetMyReviewCycles", err)
+			return
+		}
+
+		s.Success(w, r, http.StatusOK, cycles, nil)
+	}
+}
+
+// registerReviewCycleRoutes serves review cycles to the admins of what runs them. They are free, save that starting
+// one from a saved template takes a subscription.
+func (s *Service) registerReviewCycleRoutes(router *http.ServeMux, prefix string) {
+	router.Handle("GET "+prefix+"/api/review-starters", s.userOnly(s.handleGetReviewStarters()))
+	router.Handle("GET "+prefix+"/api/my-review-cycles",
+		s.userOnly(s.registeredUserOnly(s.handleGetMyReviewCycles())))
+
+	type wrap = func(http.HandlerFunc) http.HandlerFunc
+	register := func(path string, kind thunderdome.ScopeFeatureKind, admin wrap) {
+		path = prefix + path + "/review-cycles"
+		handle := func(method string, sub string, h http.HandlerFunc) {
+			router.Handle(method+" "+path+sub, s.userOnly(admin(h)))
+		}
+		handle("GET", "", s.handleGetReviewCycles(kind))
+		handle("POST", "", s.handleCreateReviewCycle(kind))
+		handle("GET", "/{cycleId}", s.handleGetReviewCycle(kind))
+		handle("DELETE", "/{cycleId}", s.handleDeleteReviewCycle(kind))
+		handle("POST", "/{cycleId}/pairings", s.handleAddReviewPairings(kind))
+		handle("DELETE", "/{cycleId}/pairings/{pairingId}", s.handleRemoveReviewPairing(kind))
+	}
+
+	register("/api/organizations/{orgId}", thunderdome.ScopeFeatureOrganization, s.orgAdminOnly)
+	router.Handle("PUT "+prefix+"/api/organizations/{orgId}/review-cycles/{cycleId}/hr-reviewers",
+		s.userOnly(s.orgAdminOnly(s.handleSetReviewHRReviewers())))
+	register("/api/organizations/{orgId}/departments/{departmentId}", thunderdome.ScopeFeatureDepartment,
+		s.departmentAdminOnly)
+	teamAdmin := func(h http.HandlerFunc) http.HandlerFunc { return s.teamUserOnly(s.teamAdminOnly(h)) }
+	for _, teamPath := range []string{
+		"/api/teams/{teamId}",
+		"/api/organizations/{orgId}/teams/{teamId}",
+		"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}",
+	} {
+		register(teamPath, thunderdome.ScopeFeatureTeam, teamAdmin)
+	}
+}

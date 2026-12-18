@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import PageLayout from '../components/PageLayout.svelte';
   import QueryViews from '../components/work/QueryViews.svelte';
+  import MyReviewCycles from '../components/reviewCycle/MyReviewCycles.svelte';
   import MyOnboarding from '../components/onboarding/MyOnboarding.svelte';
   import { user } from '../stores';
   import { validateUserIsRegistered } from '../validationUtils';
@@ -35,6 +36,7 @@
 <PageLayout>
   {#if registered}
     <MyOnboarding {xfetch} {notifications} />
+    <MyReviewCycles {xfetch} {notifications} />
     <QueryViews {xfetch} {notifications} />
   {/if}
 </PageLayout>

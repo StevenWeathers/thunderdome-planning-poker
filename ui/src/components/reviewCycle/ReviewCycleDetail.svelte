@@ -1,0 +1,167 @@
+<script lang="ts">
+  import LL, { locale } from '../../i18n/i18n-svelte';
+  import { user } from '../../stores';
+  import Checkbox from '../forms/Checkbox.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import SelectInput from '../forms/SelectInput.svelte';
+  import { reviewTypeName } from '../reviewTemplate/reviewTemplates';
+  import { cycleTypes, formatDay, periodName } from './reviewCycles';
+
+  import type { ReviewCycleDetail, ReviewPairing, ReviewPerson } from '../../types/reviewCycle';
+
+  interface Props {
+    cycle: ReviewCycleDetail;
+    /** who can be named an HR reviewer, none where the reader can't name them */
+    members: ReviewPerson[] | null;
+    onRemove: (pairing: ReviewPairing) => void;
+    onAdd: (pairings: ReviewPairing[]) => void;
+    onSetHR: (userIds: string[]) => void;
+  }
+
+  let { cycle, members, onRemove, onAdd, onSetHR }: Props = $props();
+
+  let hr = $state('');
+  let selected = $state<Record<string, boolean>>({});
+
+  const key = (p: ReviewPairing) => `${p.type} ${p.reviewer.id} ${p.subject.id}`;
+  const describe = (p: ReviewPairing) => ({
+    type: reviewTypeName($LL, p.type),
+    reviewer: p.reviewer.name,
+    subject: p.subject.name,
+  });
+  const subjects = $derived.by(() => {
+    const bySubject = new Map<string, { person: ReviewPerson; pairings: ReviewPairing[] }>();
+    for (const pairing of cycle.pairings) {
+      const entry = bySubject.get(pairing.subject.id) ?? { person: pairing.subject, pairings: [] };
+      entry.pairings.push(pairing);
+      bySubject.set(pairing.subject.id, entry);
+    }
+
+    return [...bySubject.values()];
+  });
+  const nameable = $derived((members ?? []).filter(m => !cycle.hrReviewers.some(r => r.id === m.id)));
+  const hrIds = $derived(cycle.hrReviewers.map(r => r.id));
+
+  const chosen = $derived(cycle.available.filter(p => selected[key(p)]));
+
+  function add() {
+    onAdd(chosen);
+    selected = {};
+  }
+
+  const card = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
+  const heading = 'mb-2 text-xl font-semibold text-gray-900 dark:text-white';
+  const muted = 'text-sm text-gray-600 dark:text-gray-400';
+</script>
+
+<div class="space-y-4">
+  <section class={card}>
+    <h2 class="text-2xl font-semibold break-words text-gray-900 dark:text-white">{cycle.name}</h2>
+    <p class={muted}>
+      {periodName($LL, cycle.periodKind)} · {formatDay($locale, cycle.startDate)} – {formatDay($locale, cycle.endDate)}
+      · {$LL.reviewCycleQuestionsFrom({ name: cycle.templateName })}
+    </p>
+    <dl class="mt-2 text-gray-800 dark:text-gray-200">
+      {#each cycleTypes.filter(type => cycle.dueDates[type]) as type (type)}
+        <div class="flex gap-2">
+          <dt class="font-semibold">{reviewTypeName($LL, type)}</dt>
+          <dd>{$LL.reviewCycleDueOn({ date: formatDay($locale, cycle.dueDates[type]!) })}</dd>
+        </div>
+      {/each}
+    </dl>
+  </section>
+
+  <section class={card} aria-labelledby="cycle-hr">
+    <h3 id="cycle-hr" class={heading}>{$LL.reviewCycleHR()}</h3>
+    <p class={muted}>{$LL.reviewCycleHRAbout()}</p>
+    <ul class="my-2 space-y-1">
+      {#each cycle.hrReviewers as person (person.id)}
+        <li class="flex items-center gap-3 text-gray-800 dark:text-gray-200">
+          {person.name}
+          {#if members}
+            <HollowButton
+              color="red"
+              options={{ 'aria-label': $LL.reviewCycleRemoveHR({ name: person.name }) }}
+              onClick={() => onSetHR(hrIds.filter(id => id !== person.id))}
+            >
+              {$LL.remove()}
+            </HollowButton>
+          {/if}
+        </li>
+      {:else}
+        <li class={muted}>{$LL.reviewCycleHRNone()}</li>
+      {/each}
+    </ul>
+    {#if members}
+      <div class="flex max-w-md flex-wrap items-center gap-2">
+        <div class="min-w-48 grow">
+          <SelectInput bind:value={hr} aria-label={$LL.reviewCycleHRChoose()}>
+            <option value="">{$LL.reviewCycleHRChoose()}</option>
+            {#each nameable as person (person.id)}
+              <option value={person.id}>{person.name}</option>
+            {/each}
+          </SelectInput>
+        </div>
+        <HollowButton
+          disabled={!hr}
+          onClick={() => {
+            onSetHR([...hrIds, hr]);
+            hr = '';
+          }}
+        >
+          {$LL.reviewCycleHRAdd()}
+        </HollowButton>
+      </div>
+    {/if}
+  </section>
+
+  <section class={card} aria-labelledby="cycle-pairings">
+    <h3 id="cycle-pairings" class={heading}>{$LL.reviewCyclePairings()}</h3>
+    <p class={muted}>{$LL.reviewCyclePairingsAbout()}</p>
+    {#if cycle.dueDates.peer}
+      <p class={muted}>{$LL.reviewCyclePeerNote()}</p>
+    {/if}
+    <ul class="mt-3 space-y-3">
+      {#each subjects as { person, pairings } (person.id)}
+        <li data-testid="review-subject">
+          <h4 class="font-semibold text-gray-900 dark:text-white">{person.name}</h4>
+          <ul class="space-y-1">
+            {#each pairings as pairing (pairing.id)}
+              <li class="flex flex-wrap items-center gap-3 text-gray-700 dark:text-gray-300">
+                <span>{reviewTypeName($LL, pairing.type)}: {pairing.reviewer.name}</span>
+                <!-- nobody changes who reviews themselves -->
+                {#if pairing.subject.id !== $user.id}
+                  <HollowButton
+                    color="red"
+                    size="small"
+                    options={{ 'aria-label': $LL.reviewCycleRemovePairing(describe(pairing)) }}
+                    onClick={() => onRemove(pairing)}
+                  >
+                    {$LL.remove()}
+                  </HollowButton>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </li>
+      {:else}
+        <li class={muted}>{$LL.reviewCycleNoPairings()}</li>
+      {/each}
+    </ul>
+  </section>
+
+  {#if cycle.available.length}
+    <section class={card} aria-labelledby="cycle-available">
+      <h3 id="cycle-available" class={heading}>{$LL.reviewCycleAvailable()}</h3>
+      <p class={muted}>{$LL.reviewCycleAvailableAbout()}</p>
+      <ul class="my-3 space-y-1">
+        {#each cycle.available as pairing (key(pairing))}
+          <li>
+            <Checkbox bind:checked={selected[key(pairing)]} label={$LL.reviewCyclePairing(describe(pairing))} />
+          </li>
+        {/each}
+      </ul>
+      <HollowButton disabled={!chosen.length} onClick={add}>{$LL.reviewCycleAddSelected()}</HollowButton>
+    </section>
+  {/if}
+</div>

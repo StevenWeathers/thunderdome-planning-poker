@@ -305,6 +305,8 @@ type Service struct {
 	ShoutoutDataSvc ShoutoutDataSvc
 	// ReviewTemplateDataSvc keeps the question templates reviews are written from
 	ReviewTemplateDataSvc ReviewTemplateDataSvc
+	// ReviewCycleDataSvc keeps review cycles and who reviews whom in them
+	ReviewCycleDataSvc ReviewCycleDataSvc
 	// PrivateFeedbackDataSvc keeps the notes people send each other
 	PrivateFeedbackDataSvc PrivateFeedbackDataSvc
 }
@@ -597,6 +599,18 @@ type ReviewTemplateDataSvc interface {
 	ReviewTemplateCreate(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, userID string, content thunderdome.ReviewTemplateContent) (string, error)
 	ReviewTemplateUpdate(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, templateID string, userID string, content thunderdome.ReviewTemplateContent) error
 	ReviewTemplateDelete(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, templateID string) error
+}
+
+// ReviewCycleDataSvc keeps review cycles, and checks who they may pair
+type ReviewCycleDataSvc interface {
+	ReviewCycles(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string) ([]*thunderdome.ReviewCycle, error)
+	ReviewCycle(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, readerID string) (*thunderdome.ReviewCycleDetail, error)
+	ReviewCycleCreate(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, userID string, settings thunderdome.ReviewCycleSettings, content thunderdome.ReviewTemplateContent, templateID string, templateVersion int) (string, error)
+	ReviewCycleDelete(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string) error
+	ReviewCycleAddPairings(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, keys []thunderdome.ReviewPairingKey) error
+	ReviewCycleRemovePairing(ctx context.Context, kind thunderdome.ScopeFeatureKind, id string, cycleID string, actorID string, pairingID string) error
+	ReviewParticipations(ctx context.Context, userID string) ([]*thunderdome.ReviewParticipation, error)
+	ReviewCycleSetHRReviewers(ctx context.Context, organizationID string, cycleID string, userIDs []string) error
 }
 
 // ScopeFeatureDataSvc keeps the features organizations, departments and teams hide

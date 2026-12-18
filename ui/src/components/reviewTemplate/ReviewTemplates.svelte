@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
-  import LL from '../../i18n/i18n-svelte';
+  import LL, { locale } from '../../i18n/i18n-svelte';
   import { user } from '../../stores';
   import { AppConfig } from '../../config';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -9,10 +9,11 @@
   import HollowButton from '../global/HollowButton.svelte';
   import ReviewTemplateBuilder from './ReviewTemplateBuilder.svelte';
   import ReviewTemplatePreview from './ReviewTemplatePreview.svelte';
-  import { reviewTypeName, starterContent, starterName, starters } from './reviewTemplates';
+  import { reviewTypeName, starterName } from './reviewTemplates';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { ReviewStarter } from '../../types/reviewCycle';
   import type { ReviewTemplate, ReviewTemplateContent } from '../../types/reviewTemplate';
 
   interface Props {
@@ -29,6 +30,7 @@
   const canSave = $derived(!AppConfig.SubscriptionsEnabled || subscribed || $user.rank === 'ADMIN');
 
   let templates = $state<ReviewTemplate[]>([]);
+  let starters = $state.raw<ReviewStarter[]>([]);
   let loaded = $state(false);
   let forbidden = $state(false);
   /** the template being made or changed, one without an id being new */
@@ -52,6 +54,17 @@
           forbidden = true;
           return;
         }
+        notifications.danger($LL.reviewTemplatesLoadError());
+      });
+  }
+
+  function loadStarters() {
+    xfetch(`/api/review-starters?locale=${$locale}`)
+      .then(res => res.json())
+      .then(result => {
+        starters = result.data;
+      })
+      .catch(() => {
         notifications.danger($LL.reviewTemplatesLoadError());
       });
   }
@@ -80,7 +93,10 @@
       });
   }
 
-  onMount(load);
+  onMount(() => {
+    load();
+    loadStarters();
+  });
 </script>
 
 {#if forbidden}
@@ -105,10 +121,10 @@
   <section class="mb-6" aria-labelledby="review-starters">
     <h2 id="review-starters" class="mb-2 font-semibold text-gray-900 dark:text-white">{$LL.reviewStartFrom()}</h2>
     <div class="flex flex-wrap gap-2">
-      {#each starters as starter (starter)}
+      {#each starters as starter (starter.key)}
         <HollowButton
-          testid="review-starter-{starter}"
-          onClick={() => (editing = { id: '', content: starterContent($LL, starter) })}
+          testid="review-starter-{starter.key}"
+          onClick={() => (editing = { id: '', content: $state.snapshot(starter.content) })}
         >
           {starterName($LL, starter)}
         </HollowButton>

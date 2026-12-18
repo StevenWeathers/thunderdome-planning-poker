@@ -1,0 +1,157 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page, userEvent } from 'vitest/browser';
+
+import ReviewCycles from './ReviewCycles.svelte';
+import MyReviewCycles from './MyReviewCycles.svelte';
+import { AppConfig } from '../../config';
+
+const respond = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) });
+
+const starter = (key: string, name: string, reviewTypes: string[]) => ({
+  key,
+  content: { name, reviewTypes, questions: [{ reviewTypes }] },
+});
+
+const person = (name: string) => ({ id: name, name });
+
+const cycle = {
+  id: 'c1',
+  scope: 'organization',
+  scopeName: 'Acme',
+  name: 'Q1 check-in',
+  periodKind: 'quarter',
+  startDate: '2027-01-01',
+  endDate: '2027-03-31',
+  dueDates: { self: '2027-04-09' },
+  templateName: 'SBI',
+  hrReviewers: [] as { id: string; name: string }[],
+  pairingCount: 1,
+};
+
+const detail = {
+  ...cycle,
+  pairings: [{ id: 'p1', type: 'self', reviewer: person('Ann'), subject: person('Ann') }],
+  available: [{ type: 'reporting', reviewer: person('Bo'), subject: person('Ann') }],
+};
+
+function setup({ scope = 'organization' as 'organization' | 'team', subscribed = true } = {}) {
+  const xfetch = vi.fn((url: string, options?: { method?: string; body?: any }) => {
+    if (options?.method) return respond({ id: 'c1' });
+    if (url.startsWith('/api/review-starters')) {
+      return respond([starter('blank', '', ['self']), starter('sbi', 'SBI', ['self', 'peer'])]);
+    }
+    if (url.endsWith('/review-templates')) {
+      return respond([{ id: 't1', ...starter('', 'Ours', ['upward']).content }]);
+    }
+    if (url.includes('/users?')) return respond([{ ...person('Hana'), role: 'MEMBER' }]);
+
+    return respond(url.endsWith('/c1') ? detail : [cycle]);
+  });
+  const notifications = { success: vi.fn(), danger: vi.fn() };
+  render(ReviewCycles, {
+    props: {
+      xfetch: xfetch as any,
+      notifications: notifications as any,
+      apiPrefix: '/api/organizations/o1',
+      scope,
+      subscribed,
+    },
+  });
+
+  return { xfetch, notifications };
+}
+
+const sent = (xfetch: ReturnType<typeof setup>['xfetch']) =>
+  xfetch.mock.calls.filter(([, options]) => options?.method) as [string, any][];
+
+describe('ReviewCycles', () => {
+  afterEach(() => {
+    AppConfig.SubscriptionsEnabled = false;
+  });
+
+  it('sets up a cycle, offering only the review types its template asks about', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByRole('button', { name: 'New cycle' }));
+    await userEvent.click(page.getByRole('button', { name: 'Set up cycle' }));
+    await expect.element(page.getByRole('status')).toHaveTextContent('Fill in the name');
+
+    await userEvent.fill(page.getByLabelText('Cycle name'), 'Q2');
+    await userEvent.fill(page.getByLabelText('Period start'), '2027-04-01');
+    await userEvent.fill(page.getByLabelText('Period end'), '2027-06-30');
+    await userEvent.selectOptions(page.getByLabelText('Template'), 'starter:sbi');
+    await expect.element(page.getByRole('checkbox', { name: 'Upward' })).toBeEnabled();
+    await expect.element(page.getByRole('checkbox', { name: 'Reporting line' })).toBeDisabled();
+    await userEvent.click(page.getByText('Self', { exact: true }));
+    await userEvent.fill(page.getByLabelText('Due date for Self'), '2027-07-09');
+    await userEvent.click(page.getByRole('button', { name: 'Set up cycle' }));
+
+    await vi.waitFor(() => expect(sent(xfetch)).toHaveLength(1));
+    expect(sent(xfetch)[0]).toEqual([
+      '/api/organizations/o1/review-cycles',
+      {
+        method: 'POST',
+        body: {
+          name: 'Q2',
+          periodKind: 'quarter',
+          startDate: '2027-04-01',
+          endDate: '2027-06-30',
+          dueDates: { self: '2027-07-09' },
+          starter: 'sbi',
+          locale: 'en',
+        },
+      },
+    ]);
+  });
+
+  it('offers only starters without a subscription', async () => {
+    AppConfig.SubscriptionsEnabled = true;
+    const { xfetch } = setup({ subscribed: false });
+
+    await userEvent.click(page.getByRole('button', { name: 'New cycle' }));
+    await expect.element(page.getByRole('option', { name: 'SBI' })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: 'Ours' }).query()).toBeNull();
+    expect(xfetch.mock.calls.map(([url]) => url)).not.toContain('/api/organizations/o1/review-templates');
+  });
+
+  it('changes who reviews whom and names HR reviewers', async () => {
+    const { xfetch } = setup();
+
+    await userEvent.click(page.getByRole('button', { name: 'Open Q1 check-in' }));
+    await userEvent.click(page.getByRole('button', { name: 'Remove Self review of Ann by Ann' }));
+    await userEvent.click(page.getByText('Reporting line: Bo reviews Ann'));
+    await userEvent.click(page.getByRole('button', { name: 'Add selected' }));
+    await userEvent.selectOptions(page.getByLabelText('Choose a member'), 'Hana');
+    await userEvent.click(page.getByRole('button', { name: 'Add HR reviewer' }));
+
+    await vi.waitFor(() => expect(sent(xfetch)).toHaveLength(3));
+    const base = '/api/organizations/o1/review-cycles/c1';
+    expect(sent(xfetch)).toEqual([
+      [`${base}/pairings/p1`, { method: 'DELETE' }],
+      [
+        `${base}/pairings`,
+        { method: 'POST', body: { pairings: [{ type: 'reporting', reviewerId: 'Bo', subjectId: 'Ann' }] } },
+      ],
+      [`${base}/hr-reviewers`, { method: 'PUT', body: { userIds: ['Hana'] } }],
+    ]);
+  });
+
+  it('leaves naming HR reviewers to the organization', async () => {
+    setup({ scope: 'team' });
+
+    await userEvent.click(page.getByRole('button', { name: 'Open Q1 check-in' }));
+    await expect.element(page.getByText('No HR reviewer is named.')).toBeVisible();
+    expect(page.getByLabelText('Choose a member').query()).toBeNull();
+  });
+
+  it('tells participants their due dates and the HR reviewers', async () => {
+    const xfetch = vi.fn(() =>
+      respond([{ ...cycle, organizationName: 'Acme', hrReviewers: [person('Hana'), person('Jun')] }]),
+    );
+    render(MyReviewCycles, { props: { xfetch: xfetch as any, notifications: {} as any } });
+
+    await expect.element(page.getByText('Self: Due Apr 9, 2027')).toBeVisible();
+    await expect.element(page.getByText(/HR reviewers who can read what is written: Hana, Jun/)).toBeVisible();
+  });
+});

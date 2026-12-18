@@ -57,6 +57,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retrotemplate"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/reviewcycle"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/reviewtemplate"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/roadmap"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/scopefeature"
@@ -589,6 +590,7 @@ func serve(embedUseOS bool) {
 		ShoutoutDataSvc:            &shoutout.Service{DB: d.DB, Logger: logger},
 		PrivateFeedbackDataSvc:     &privatefeedback.Service{DB: d.DB, Logger: logger},
 		ReviewTemplateDataSvc:      &reviewtemplate.Service{DB: d.DB, Logger: logger},
+		ReviewCycleDataSvc:         &reviewcycle.Service{DB: d.DB, Logger: logger},
 		WikiDataSvc:                wikiService,
 		HealthCheckDataSvc:         healthCheckDataSvc,
 		NotificationDataSvc:        notificationDataSvc,

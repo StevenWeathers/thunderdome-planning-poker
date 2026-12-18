@@ -49,6 +49,11 @@ sender also shares it with who the recipient reports to. Distinct
 from the **Feedback Portal**, where the public posts about a product.
 _Avoid_: Peer review, anonymous message
 
+**Review cycle**:
+A periodic review run by an organization, department or team, setting who reviews whom and by when. Its **HR
+reviewers** are the people an organization admin names to read what is written in it.
+_Avoid_: Campaign, appraisal round
+
 **Mention**:
 A reference to a **User** inside a **Comment**, which notifies them.
 _Avoid_: Tag, at
