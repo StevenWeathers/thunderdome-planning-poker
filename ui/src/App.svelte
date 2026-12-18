@@ -192,6 +192,9 @@
   router.on(`${appRoutes.profile}/verify-email/:token`, params => {
     showPage(() => import('./pages/user/VerifyNewEmail.svelte'), params, 'verify-new-email');
   });
+  router.on(appRoutes.privateFeedback, () => {
+    showPage(() => import('./pages/PrivateFeedback.svelte'), {}, 'private-feedback');
+  });
   router.on(appRoutes.shoutouts, () => {
     showPage(() => import('./pages/Shoutouts.svelte'), {}, 'shoutouts');
   });

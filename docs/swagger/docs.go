@@ -69024,6 +69024,449 @@ const docTemplate = `{
                 ]
             }
         },
+        "/private-feedback": {
+            "get": {
+                "description": "lists the private feedback the signed in user received or sent, newest first. Received feedback\nthat hasn't been opened comes without its message.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Get Private Feedback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "received or sent",
+                        "name": "box",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Max number of results to return, up to 100",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Starting point to return rows from",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.PrivateFeedback"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/http.pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "sends a private note to someone who shares a team, department or organization with the signed in\nuser. It can't be changed once sent.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Send Private Feedback",
+                "parameters": [
+                    {
+                        "description": "the feedback",
+                        "name": "feedback",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.privateFeedbackSendRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/private-feedback/people": {
+            "get": {
+                "description": "lists who the signed in user can send feedback to and ask for it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Get Private Feedback People",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/private-feedback/requests": {
+            "get": {
+                "description": "lists the unanswered requests for feedback made of and by the signed in user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Get Private Feedback Requests",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.PrivateFeedbackRequests"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "asks up to 10 colleagues for feedback about the signed in user. Asking someone again replaces what\nwas asked.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Ask For Private Feedback",
+                "parameters": [
+                    {
+                        "description": "who and about what",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.privateFeedbackAskRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/private-feedback/requests/{requestId}": {
+            "delete": {
+                "description": "cancels a request the signed in user made, or declines one made of them",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Remove Private Feedback Request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the request ID",
+                        "name": "requestId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/private-feedback/{feedbackId}": {
+            "delete": {
+                "description": "takes back feedback the signed in user sent, only until it has been read",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Withdraw Private Feedback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the feedback ID",
+                        "name": "feedbackId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/private-feedback/{feedbackId}/read": {
+            "post": {
+                "description": "opens feedback the signed in user received, after which its author can't withdraw it",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "private-feedback"
+                ],
+                "summary": "Read Private Feedback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the feedback ID",
+                        "name": "feedbackId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.PrivateFeedback"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}": {
             "get": {
                 "description": "get a specific project by its ID, the meta includes the session user's role in it, what they may do with it\nand the entities it sits under",
@@ -103302,7 +103745,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects and shoutouts. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working, shoutouts aside,\nwhich are no longer served or taken there. The same is done for an\norganization and a department at their ` + "`" + `/features` + "`" + ` paths. Admins only.",
+                "description": "sets which features the team hides: poker, retro, storyboard, checkin, healthCheck,\nworkingAgreement, directory, availability, roadmaps, services, initiatives, objectives, wiki,\nprojects, shoutouts and privateFeedback. What its department or organization hides stays hidden, whatever is set here. This only\nhides them from the app, their data is kept and their endpoints keep working, shoutouts and private\nfeedback aside, which can no longer be given there. The same is done for an\norganization and a department at their ` + "`" + `/features` + "`" + ` paths. Admins only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -130024,6 +130467,46 @@ const docTemplate = `{
                 }
             }
         },
+        "http.privateFeedbackAskRequestBody": {
+            "type": "object",
+            "required": [
+                "userIds"
+            ],
+            "properties": {
+                "message": {
+                    "description": "Message is what to give feedback on, plain text of up to 500 characters",
+                    "type": "string"
+                },
+                "userIds": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "http.privateFeedbackSendRequestBody": {
+            "type": "object",
+            "required": [
+                "message",
+                "recipientId"
+            ],
+            "properties": {
+                "message": {
+                    "description": "Message is plain text of up to 2000 characters",
+                    "type": "string"
+                },
+                "recipientId": {
+                    "type": "string"
+                },
+                "requestId": {
+                    "description": "RequestID is the request this answers, which the recipient made of the sender",
+                    "type": "string"
+                }
+            }
+        },
         "http.privateRetroTemplateRequestBody": {
             "type": "object",
             "required": [
@@ -139394,6 +139877,99 @@ const docTemplate = `{
                 },
                 "spectator": {
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.PrivateFeedback": {
+            "type": "object",
+            "properties": {
+                "author": {
+                    "description": "Author is nil once their account is deleted",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                        }
+                    ]
+                },
+                "createdDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message": {
+                    "description": "Message is empty until the recipient has opened it, when they are the one asking",
+                    "type": "string"
+                },
+                "prompt": {
+                    "type": "string"
+                },
+                "read": {
+                    "type": "boolean"
+                },
+                "recipient": {
+                    "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                },
+                "requested": {
+                    "description": "Requested is true when the recipient asked for it, Prompt being what they asked about, if anything",
+                    "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.PrivateFeedbackRequest": {
+            "type": "object",
+            "properties": {
+                "createdDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "requester": {
+                    "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                },
+                "responder": {
+                    "$ref": "#/definitions/thunderdome.PrivateFeedbackUser"
+                }
+            }
+        },
+        "thunderdome.PrivateFeedbackRequests": {
+            "type": "object",
+            "properties": {
+                "incoming": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.PrivateFeedbackRequest"
+                    }
+                },
+                "outgoing": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.PrivateFeedbackRequest"
+                    }
+                }
+            }
+        },
+        "thunderdome.PrivateFeedbackUser": {
+            "type": "object",
+            "properties": {
+                "avatar": {
+                    "type": "string"
+                },
+                "gravatarHash": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "pictureUrl": {
+                    "type": "string"
                 }
             }
         },

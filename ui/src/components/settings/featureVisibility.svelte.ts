@@ -21,7 +21,8 @@ export type ScopeFeature =
   | 'objectives'
   | 'wiki'
   | 'projects'
-  | 'shoutouts';
+  | 'shoutouts'
+  | 'privateFeedback';
 
 export type ScopeFeatureSettings = {
   /** hidden by this level itself */
@@ -46,6 +47,7 @@ export const scopeFeatures: ScopeFeature[] = [
   'wiki',
   'projects',
   'shoutouts',
+  'privateFeedback',
 ];
 
 type Owner = { organizationId?: string; departmentId?: string; teamId?: string };

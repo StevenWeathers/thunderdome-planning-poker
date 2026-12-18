@@ -109,6 +109,15 @@ export const notificationTypes: Record<string, NotificationType> = {
   DEPARTMENT_INVITE: invite('department', LL => LL.inviteReceivedDepartment()),
   TEAM_INVITE: invite('team', LL => LL.inviteReceivedTeam()),
   PROJECT_INVITE: invite('project', LL => LL.inviteReceivedProject()),
+  // someone sent the person private feedback, or asked them for it
+  PRIVATE_FEEDBACK_RECEIVED: {
+    message: (LL, _, data) => LL.notificationPrivateFeedbackReceived({ actor: data.actor || LL.commentDeletedUser() }),
+    href: () => appRoutes.privateFeedback,
+  },
+  PRIVATE_FEEDBACK_REQUESTED: {
+    message: (LL, _, data) => LL.notificationPrivateFeedbackRequested({ actor: data.actor || LL.commentDeletedUser() }),
+    href: () => `${appRoutes.privateFeedback}?tab=requests`,
+  },
   // who the person reports to, or who reports to them, changed
   ORG_REPORTING_CHANGED: {
     message: LL => LL.notificationOrgReportingChanged(),

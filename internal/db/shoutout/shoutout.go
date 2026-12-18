@@ -23,52 +23,17 @@ type Service struct {
 	Logger *otelzap.Logger
 }
 
-// audienceRules say who belongs to a team, department or organization, who runs it and whether it takes shoutouts.
-// Their conditions name it a, and use {user} for the user asking. Only these are ever put in a statement.
-type audienceRules struct {
-	table, members, column string
-	admin, enabled         string
-}
+// audiences are the rules of who shoutouts can be shared with, listed from the widest to the narrowest
+var (
+	audienceTypes []string
+	audiences     = map[string]db.AudienceRules{}
+)
 
-// notHidden is true when the owner column of a hidden feature table doesn't have shoutouts turned off
-func notHidden(table string, column string, owner string) string {
-	return `NOT EXISTS (SELECT 1 FROM thunderdome.` + table + ` h WHERE h.` + column + ` = ` + owner +
-		` AND h.feature = '` + thunderdome.ScopeFeatureShoutouts + `')`
-}
-
-const globalAdmin = `EXISTS (SELECT 1 FROM thunderdome.users au WHERE au.id = {user} AND au.type = 'ADMIN')`
-
-func orgAdmin(organizationID string) string {
-	return `EXISTS (SELECT 1 FROM thunderdome.organization_user aou WHERE aou.organization_id = ` + organizationID +
-		` AND aou.user_id = {user} AND aou.role = 'ADMIN')`
-}
-
-// audiences are listed in this order, from the widest to the narrowest
-var audienceTypes = []string{thunderdome.ShoutoutOrganization, thunderdome.ShoutoutDepartment, thunderdome.ShoutoutTeam}
-
-// turning shoutouts off takes them from everything under the level that does
-var audiences = map[string]audienceRules{
-	thunderdome.ShoutoutOrganization: {
-		table: "organization", members: "organization_user", column: "organization_id",
-		admin:   `(` + globalAdmin + ` OR ` + orgAdmin("a.id") + `)`,
-		enabled: notHidden("organization_hidden_feature", "organization_id", "a.id"),
-	},
-	thunderdome.ShoutoutDepartment: {
-		table: "organization_department", members: "department_user", column: "department_id",
-		admin: `(` + globalAdmin + ` OR ` + orgAdmin("a.organization_id") + `
-			OR EXISTS (SELECT 1 FROM thunderdome.department_user adu
-				WHERE adu.department_id = a.id AND adu.user_id = {user} AND adu.role = 'ADMIN'))`,
-		enabled: notHidden("department_hidden_feature", "department_id", "a.id") + ` AND ` +
-			notHidden("organization_hidden_feature", "organization_id", "a.organization_id"),
-	},
-	thunderdome.ShoutoutTeam: {
-		table: "team", members: "team_user", column: "team_id",
-		admin: db.TeamAdminCondition("a.id", "{user}"),
-		enabled: notHidden("team_hidden_feature", "team_id", "a.id") + ` AND ` +
-			notHidden("department_hidden_feature", "department_id", "a.department_id") + ` AND ` +
-			notHidden("organization_hidden_feature", "organization_id", `COALESCE(a.organization_id,
-				(SELECT od.organization_id FROM thunderdome.organization_department od WHERE od.id = a.department_id))`),
-	},
+func init() {
+	for _, rules := range db.FeatureAudiences(thunderdome.ScopeFeatureShoutouts) {
+		audienceTypes = append(audienceTypes, rules.Type)
+		audiences[rules.Type] = rules
+	}
 }
 
 // access is what a user is to an audience
@@ -78,9 +43,6 @@ type access struct {
 	// viewer is a member with the read only role, who no admin role above makes more than that
 	viewer bool
 }
-
-// viewerOnly is true when the membership m is read only
-const viewerOnly = `m.role = '` + thunderdome.EntityViewerUserType + `'`
 
 // access looks up what the user is to the audience. One that isn't there, has shoutouts turned off, or that the
 // user neither belongs to nor runs is ErrShoutoutAudienceNotFound.
@@ -92,11 +54,11 @@ func (s *Service) access(ctx context.Context, userID string, audienceType string
 	}
 
 	query := strings.ReplaceAll(`SELECT COALESCE(a.name, ''),
-		EXISTS (SELECT 1 FROM thunderdome.`+rules.members+` m WHERE m.`+rules.column+` = a.id AND m.user_id = {user}),
-		`+rules.admin+`,
-		EXISTS (SELECT 1 FROM thunderdome.`+rules.members+` m WHERE m.`+rules.column+` = a.id AND m.user_id = {user}
-			AND `+viewerOnly+`)
-		FROM thunderdome.`+rules.table+` a WHERE a.id = $1 AND `+rules.enabled, "{user}", "$2::uuid")
+		EXISTS (SELECT 1 FROM thunderdome.`+rules.Members+` m WHERE m.`+rules.Column+` = a.id AND m.user_id = {user}),
+		`+rules.Admin+`,
+		EXISTS (SELECT 1 FROM thunderdome.`+rules.Members+` m WHERE m.`+rules.Column+` = a.id AND m.user_id = {user}
+			AND `+db.ViewerMember+`)
+		FROM thunderdome.`+rules.Table+` a WHERE a.id = $1 AND `+rules.Enabled, "{user}", "$2::uuid")
 	err := s.DB.QueryRowContext(ctx, query, audienceID, userID).Scan(&result.name, &result.member, &result.admin, &result.viewer)
 	result.viewer = result.viewer && !result.admin
 	if errors.Is(err, sql.ErrNoRows) || (err == nil && !result.member && !result.admin) {
@@ -130,8 +92,8 @@ func (s *Service) ShoutoutAudiences(ctx context.Context, userID string) ([]*thun
 			NOT (COALESCE(%s, FALSE) AND NOT %s) AS can_post
 			FROM thunderdome.%s a
 			JOIN thunderdome.%s m ON m.%s = a.id AND m.user_id = $1
-			WHERE %s`, rank, audienceType, viewerOnly, strings.ReplaceAll(rules.admin, "{user}", "$1::uuid"),
-			rules.table, rules.members, rules.column, rules.enabled))
+			WHERE %s`, rank, audienceType, db.ViewerMember, strings.ReplaceAll(rules.Admin, "{user}", "$1::uuid"),
+			rules.Table, rules.Members, rules.Column, rules.Enabled))
 	}
 
 	rows, err := s.DB.QueryContext(ctx, `SELECT type, id, name, can_post FROM (`+strings.Join(parts, " UNION ALL ")+`) listed
@@ -172,9 +134,9 @@ func (s *Service) ShoutoutPeople(ctx context.Context, userID string, audienceTyp
 	rules := audiences[audienceType]
 
 	rows, err := s.DB.QueryContext(ctx, `SELECT `+userColumns+`
-		FROM thunderdome.`+rules.members+` m
+		FROM thunderdome.`+rules.Members+` m
 		JOIN thunderdome.users u ON u.id = m.user_id
-		WHERE m.`+rules.column+` = $1 AND m.user_id <> $2
+		WHERE m.`+rules.Column+` = $1 AND m.user_id <> $2
 		ORDER BY lower(u.name), u.id`, audienceID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("shoutout people query error: %w", err)
@@ -224,8 +186,8 @@ func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceTyp
 		}
 	}
 	var members int
-	if err := s.DB.QueryRowContext(ctx, `SELECT count(*) FROM thunderdome.`+rules.members+`
-		WHERE `+rules.column+` = $1 AND user_id = ANY($2::text[]::uuid[])`, audienceID, recipients).Scan(&members); err != nil {
+	if err := s.DB.QueryRowContext(ctx, `SELECT count(*) FROM thunderdome.`+rules.Members+`
+		WHERE `+rules.Column+` = $1 AND user_id = ANY($2::text[]::uuid[])`, audienceID, recipients).Scan(&members); err != nil {
 		return "", fmt.Errorf("shoutout recipients query error: %w", err)
 	}
 	if members != len(recipients) {
@@ -234,7 +196,7 @@ func (s *Service) ShoutoutCreate(ctx context.Context, userID string, audienceTyp
 
 	var id string
 	if err := s.DB.QueryRowContext(ctx, `WITH created AS (
-			INSERT INTO thunderdome.shoutout (`+rules.column+`, author_id, message) VALUES ($1, $2, $3) RETURNING id
+			INSERT INTO thunderdome.shoutout (`+rules.Column+`, author_id, message) VALUES ($1, $2, $3) RETURNING id
 		), praised AS (
 			INSERT INTO thunderdome.shoutout_recipient (shoutout_id, user_id)
 			SELECT created.id, unnest($4::text[]::uuid[]) FROM created

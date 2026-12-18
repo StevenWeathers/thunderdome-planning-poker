@@ -53,6 +53,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [People Directory](#people-directory)
   - [Add User](#add-user)
   - [Shoutouts](#shoutouts)
+  - [Private Feedback](#private-feedback)
   - [Checkins](#checkins)
     - [Check In](#check-in)
     - [Team digest](#team-digest)
@@ -1505,6 +1506,29 @@ included. It is free.
   nothing of them is then shown or accepted, the API included, for that level and everything under it. What was given
   is kept and comes back when they are turned on again.
 
+#### Private Feedback
+
+Notes to a colleague that only the two of you can see, asked for or not. It is free, and works for teams outside an
+organization too.
+
+![Private feedback](img/private-feedback.png)
+
+- **Private feedback** in the menu under your picture has what you **Received**, what you **Sent** and the
+  **Requests** still waiting.
+- **Give feedback** to anyone who shares a team, department or organization with you, in up to 2000 characters of
+  plain text. It always carries your name and can't be edited. No admin can read it.
+- Received feedback stays closed until you **Open** it. Until then its author can **Withdraw** it.
+- **Ask for feedback** about yourself from up to 10 people at once, saying what about if you like. Each of them can
+  answer or decline, and you can cancel. Asking someone again replaces your earlier request.
+- Those concerned are told in their notifications, not by email.
+- [Viewers](#viewer-role) of a team, department or organization can't give or ask for feedback through it, though
+  others can send it to them.
+- To turn it off, uncheck **Private feedback** under [Visible Features](#hide-features-you-dont-use). No new feedback
+  or requests can then pass between people whose only shared teams, departments or organizations have it off. What was
+  already sent stays with the two people concerned.
+- If an account is deleted, the feedback it sent stays with those who got it, without a name, and what it received is
+  deleted.
+
 #### Checkins
 
 Asynchronous daily standup tool to aid in speeding up standup or making standups completely async depending on team
@@ -1763,7 +1787,7 @@ A team that only runs retros doesn't need to see Roadmaps, Services, Health Chec
 organization, department or team choose what shows from **Visible Features** at the top of its **Settings** page, with
 a checkbox each for **Poker Planning**, **Retros**, **Storyboards**, **Checkins**, **Health Checks**, **Working
 Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Initiatives**, **Objectives**, **Wiki**,
-**Projects** and **Shoutouts**.
+**Projects**, **Shoutouts** and **Private feedback**.
 
 - Everything shows until it is unchecked, so existing instances see no change.
 - A department inherits what its organization hides, and a team what its department and organization hide. Each level
@@ -1772,8 +1796,8 @@ Agreement**, **Directory**, **Availability**, **Roadmaps**, **Services**, **Init
   its page, if opened by its address, says the feature is hidden. The data is kept and comes back when the feature is
   shown again.
 - The API does not refuse a hidden feature. Its endpoints keep working, so API keys, integrations and the MCP server
-  are not cut off by a choice about what people see. [Shoutouts](#shoutouts) are the exception, and are turned off
-  altogether.
+  are not cut off by a choice about what people see. [Shoutouts](#shoutouts) and
+  [Private Feedback](#private-feedback) are the exceptions, and are turned off in the API too.
 - A feature the instance has turned off, such as with `FEATURE_POKER=false`, stays off whatever is set here, and has no
   checkbox.
 
@@ -1781,7 +1805,7 @@ API clients use `GET` and `PUT` on `.../features` of an organization (`/api/orga
 department and team. `GET` returns `hidden`, what the level hides itself, and `inherited`, what it gets from above, and
 is for anyone in it. `PUT` takes `{"hidden": ["wiki", "objectives"]}`, with the names `poker`, `retro`, `storyboard`,
 `checkin`, `healthCheck`, `workingAgreement`, `directory`, `availability`, `roadmaps`, `services`, `initiatives`,
-`objectives`, `wiki`, `projects` and `shoutouts`, and is for admins.
+`objectives`, `wiki`, `projects`, `shoutouts` and `privateFeedback`, and is for admins.
 
 ### People Directory
 
