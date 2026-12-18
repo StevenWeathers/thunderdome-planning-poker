@@ -1,15 +1,14 @@
 -- +goose Up
 -- Where people stand against their organization's competencies, and what they plan to work on
 
+-- each rater has their own, the person's being the one they gave themselves
 CREATE TABLE IF NOT EXISTS thunderdome.growth_rating (
     user_id UUID NOT NULL REFERENCES thunderdome.users(id) ON DELETE CASCADE,
     competency_id UUID NOT NULL REFERENCES thunderdome.competency(id) ON DELETE CASCADE,
-    -- the person's own, or that of someone they report to
-    kind VARCHAR(4) NOT NULL CHECK (kind IN ('self', 'lead')),
     level SMALLINT NOT NULL CHECK (level > 0),
     rater_id UUID REFERENCES thunderdome.users(id) ON DELETE SET NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, competency_id, kind)
+    UNIQUE (user_id, competency_id, rater_id)
 );
 
 CREATE INDEX IF NOT EXISTS growth_rating_competency_idx ON thunderdome.growth_rating (competency_id);

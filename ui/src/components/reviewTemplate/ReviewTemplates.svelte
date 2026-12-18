@@ -103,7 +103,9 @@
       .then(res => res.json())
       .then(result => (competencies = result.data.competencies ?? []))
       // with competencies turned off there are none to ask about
-      .catch(() => {});
+      .catch(error => {
+        if (error?.[1]?.status !== 404) notifications.danger($LL.competencyLoadError());
+      });
   });
 
   onMount(() => {

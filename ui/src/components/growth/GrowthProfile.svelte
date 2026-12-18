@@ -29,6 +29,7 @@
   let note = $state('');
   let removing = $state.raw<GrowthAction | null>(null);
   let chosen = false;
+  let adding = $state(false);
 
   const path = $derived(`/api/organizations/${organizationId}/growth`);
   const role = $derived(profile?.roles.find(r => r.id === roleId));
@@ -72,8 +73,11 @@
       });
   }
 
+  /** the level the reader rated someone else, 0 where not */
+  const mine = (competency: GrowthCompetency) => competency.ratings.find(r => r.mine)?.level ?? 0;
+
   function rate(competency: GrowthCompetency, select: HTMLSelectElement) {
-    const before = profile!.own ? competency.self : competency.lead;
+    const before = profile!.own ? competency.self : mine(competency);
     send(`${path}/ratings`, 'PUT', {
       ...forThem(),
       competencyId: competency.id,
@@ -85,8 +89,11 @@
 
   function add(event: Event) {
     event.preventDefault();
+    if (adding) return;
+    adding = true;
     send(`${path}/actions`, 'POST', { ...forThem(), title, note, competencyId, dueDate }).then(saved => {
       if (saved) title = note = competencyId = dueDate = '';
+      adding = false;
     });
   }
 
@@ -195,10 +202,20 @@
                 $LL.growthSelfRating(),
               )}
               <div>
-                {@render rating(competency, competency.lead, !profile.own && profile.canRate, $LL.growthLeadRating())}
-                {#if competency.lead && competency.leadName}
-                  <p class={muted}>{competency.leadName}</p>
+                {#if !profile.own && profile.canRate}
+                  {@render rating(competency, mine(competency), true, $LL.growthLeadRating())}
+                {:else}
+                  <div class={labelClass}>{$LL.growthLeadRating()}</div>
+                  {#if competency.ratings.length === 0}
+                    <span class="text-gray-800 dark:text-gray-200">–</span>
+                  {/if}
                 {/if}
+                {#each competency.ratings.filter(r => profile!.own || !r.mine) as other}
+                  <p class="text-gray-800 dark:text-gray-200" data-testid="growth-rating">
+                    {levelName(other.level)}
+                    <span class={muted}>{other.raterName}</span>
+                  </p>
+                {/each}
               </div>
             </div>
             <details class="mt-1 {muted}">
@@ -253,8 +270,8 @@
           <label class={labelClass} for="growthNote">{$LL.growthNote()}</label>
           <textarea class={fieldClass} id="growthNote" rows="2" maxlength="2000" bind:value={note}></textarea>
         </div>
-        <div class="text-right">
-          <SolidButton type="submit" disabled={!title.trim()} testid="growth-action-add">
+        <div class="text-end">
+          <SolidButton type="submit" disabled={adding || !title.trim()} testid="growth-action-add">
             {$LL.growthAddAction()}
           </SolidButton>
         </div>

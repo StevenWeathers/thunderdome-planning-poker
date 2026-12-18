@@ -16,12 +16,6 @@ const (
 	GrowthActionsLimit = 200
 )
 
-// Whose a rating is
-const (
-	GrowthRatingSelf = "self"
-	GrowthRatingLead = "lead"
-)
-
 var (
 	ErrGrowthNotFound = errors.New("GROWTH_NOT_FOUND")
 	ErrGrowthInvalid  = errors.New("GROWTH_INVALID")
@@ -42,13 +36,22 @@ type GrowthPerson struct {
 	Name string `json:"name"`
 }
 
-// GrowthCompetency is a competency with where the person stands, 0 where not rated
+// GrowthCompetency is a competency with where the person stands
 type GrowthCompetency struct {
 	Competency
+	// Self is their own rating, 0 where not rated
 	Self int `json:"self"`
-	Lead int `json:"lead"`
-	// LeadName is who gave the lead's rating, empty once their account is deleted
-	LeadName string `json:"leadName"`
+	// Ratings are those of the people who may review them, one each
+	Ratings []*GrowthRating `json:"ratings"`
+}
+
+// GrowthRating is someone else's rating of the person
+type GrowthRating struct {
+	// RaterName is empty once their account is deleted
+	RaterName string `json:"raterName"`
+	Level     int    `json:"level"`
+	// Mine is the reader's own
+	Mine bool `json:"mine"`
 }
 
 // GrowthAction is something on a growth plan

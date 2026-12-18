@@ -39,8 +39,19 @@ func TestGrowth(t *testing.T) {
 	require.NoError(t, s.Rate(ctx, ann, f.org, dan, competencyID, 1))
 	mine := profile(dan, dan)
 	assert.Equal(t, 2, mine.Competencies[0].Self)
-	assert.Equal(t, 1, mine.Competencies[0].Lead)
-	assert.Equal(t, "ann", mine.Competencies[0].LeadName)
+	require.Len(t, mine.Competencies[0].Ratings, 1)
+	assert.Equal(t, thunderdome.GrowthRating{RaterName: "ann", Level: 1}, *mine.Competencies[0].Ratings[0])
+
+	// another who may review adds theirs beside it, and takes back only that
+	f.exec(`UPDATE thunderdome.organization_role SET can_write_reviews = TRUE WHERE name = 'Guide'`)
+	f.exec(`INSERT INTO thunderdome.organization_reporting_link
+			(organization_id, user_id, lead_id, role_id, role_name, role_kind)
+		SELECT organization_id, $1, $2, id, name, kind FROM thunderdome.organization_role WHERE name = 'Guide'`, dan, bob)
+	require.NoError(t, s.Rate(ctx, bob, f.org, dan, competencyID, 2))
+	assert.Len(t, profile(dan, dan).Competencies[0].Ratings, 2)
+	require.NoError(t, s.Rate(ctx, bob, f.org, dan, competencyID, 0))
+	assert.Len(t, profile(dan, dan).Competencies[0].Ratings, 1)
+	f.exec(`UPDATE thunderdome.organization_role SET can_write_reviews = FALSE WHERE name = 'Guide'`)
 	assert.True(t, profile(ann, dan).CanRate)
 
 	// peers, a lead's lead and admins see nothing, and a support role without reviews none either
@@ -53,6 +64,9 @@ func TestGrowth(t *testing.T) {
 	require.NoError(t, err)
 	assert.Len(t, people, 3)
 
+	require.NoError(t, s.AddAction(ctx, ann, f.org, dan, thunderdome.GrowthActionInput{Title: "Shadow on call"}))
+	added := profile(dan, dan).Actions[0].ID
+
 	// a reporting lead whose role writes no reviews reads and changes nothing
 	f.exec(`UPDATE thunderdome.organization_role SET can_write_reviews = FALSE WHERE name = 'Lead of people'`)
 	reading := profile(ann, dan)
@@ -60,13 +74,18 @@ func TestGrowth(t *testing.T) {
 	assert.ErrorIs(t, s.Rate(ctx, ann, f.org, dan, competencyID, 2), thunderdome.ErrGrowthReadOnly)
 	assert.ErrorIs(t, s.AddAction(ctx, ann, f.org, dan, thunderdome.GrowthActionInput{Title: "x"}),
 		thunderdome.ErrGrowthReadOnly)
+	assert.Empty(t, reading.Competencies, "ratings are for raters")
+	assert.False(t, reading.Actions[0].CanDelete)
+	assert.ErrorIs(t, s.DeleteAction(ctx, ann, f.org, dan, added), thunderdome.ErrGrowthReadOnly)
 	f.exec(`UPDATE thunderdome.organization_role SET can_write_reviews = TRUE WHERE name = 'Lead of people'`)
 
 	require.NoError(t, s.AddAction(ctx, ann, f.org, dan,
 		thunderdome.GrowthActionInput{Title: "Lead a release", CompetencyID: competencyID, DueDate: "2027-03-01"}))
 	require.NoError(t, s.AddAction(ctx, dan, f.org, dan, thunderdome.GrowthActionInput{Title: "Give a talk"}))
 	actions := profile(dan, dan).Actions
-	require.Len(t, actions, 2)
+	require.Len(t, actions, 3)
+	require.NoError(t, s.DeleteAction(ctx, ann, f.org, dan, added))
+	actions = profile(dan, dan).Actions
 	assert.Equal(t, "Delivery", actions[0].CompetencyName)
 	require.NoError(t, s.SetActionDone(ctx, dan, f.org, dan, actions[0].ID, true))
 	assert.ErrorIs(t, s.DeleteAction(ctx, ann, f.org, dan, actions[1].ID), thunderdome.ErrGrowthNotFound,
@@ -96,7 +115,7 @@ func TestGrowth(t *testing.T) {
 	hidden(ann, dan)
 	next := profile(boss, dan)
 	assert.Len(t, next.Actions, 2)
-	assert.Equal(t, "ann", next.Competencies[0].LeadName)
+	assert.Equal(t, "ann", next.Competencies[0].Ratings[0].RaterName)
 
 	// with competencies off the plan stays without ratings, and with growth off all of it is gone
 	f.exec(`INSERT INTO thunderdome.team_hidden_feature (team_id, feature) VALUES ($1, 'competencies')`, f.team)

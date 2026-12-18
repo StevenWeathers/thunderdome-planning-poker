@@ -21,7 +21,14 @@ const profile = (changes = {}) => ({
   canWrite: true,
   canRate: true,
   competencies: [
-    { id: 'c1', name: 'Delivery', description: '', levels: ['a', 'b', 'c'], self: 1, lead: 2, leadName: 'Ann' },
+    {
+      id: 'c1',
+      name: 'Delivery',
+      description: '',
+      levels: ['a', 'b', 'c'],
+      self: 1,
+      ratings: [{ raterName: 'Ann', level: 2, mine: false }],
+    },
   ],
   roles: [
     { id: 'r1', name: 'Engineer', departmentName: '', mine: true, expected: [{ competencyId: 'c1', level: 2 }] },

@@ -125,8 +125,9 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 	}
 	profile.CanRate = profile.CanWrite && stands.measured
 
-	if stands.measured {
-		if err := s.measure(ctx, orgID, userID, profile); err != nil {
+	// ratings are the person's and their raters', a reporting lead whose role writes no reviews sees the plan only
+	if stands.measured && (own || stands.rates) {
+		if err := s.measure(ctx, readerID, orgID, userID, profile); err != nil {
 			return nil, err
 		}
 	}
@@ -152,7 +153,7 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 			&added); err != nil {
 			return nil, fmt.Errorf("scan growth action error: %w", err)
 		}
-		a.CanDelete = stands.writes && (own || added)
+		a.CanDelete = profile.CanWrite && (own || added)
 		profile.Actions = append(profile.Actions, a)
 	}
 	if err := rows.Err(); err != nil {
@@ -163,31 +164,35 @@ func (s *Service) Profile(ctx context.Context, readerID string, orgID string, us
 }
 
 // measure fills in the competencies with the person's ratings, and what roles expect
-func (s *Service) measure(ctx context.Context, orgID string, userID string, profile *thunderdome.GrowthProfile) error {
+func (s *Service) measure(ctx context.Context, readerID string, orgID string, userID string,
+	profile *thunderdome.GrowthProfile,
+) error {
 	competencies, err := competency.List(ctx, s.DB, orgID)
 	if err != nil {
 		return err
 	}
 	byID := make(map[string]*thunderdome.GrowthCompetency, len(competencies))
 	for _, c := range competencies {
-		rated := &thunderdome.GrowthCompetency{Competency: *c}
+		rated := &thunderdome.GrowthCompetency{Competency: *c, Ratings: make([]*thunderdome.GrowthRating, 0)}
 		byID[c.ID] = rated
 		profile.Competencies = append(profile.Competencies, rated)
 	}
 
-	rows, err := s.DB.QueryContext(ctx, `SELECT g.competency_id, g.kind, g.level, COALESCE(u.name, '')
+	rows, err := s.DB.QueryContext(ctx, `SELECT g.competency_id, COALESCE(g.rater_id = g.user_id, FALSE),
+			COALESCE(g.rater_id = $3::uuid, FALSE), g.level, COALESCE(u.name, '')
 		FROM thunderdome.growth_rating g
 		JOIN thunderdome.competency c ON c.id = g.competency_id AND c.organization_id = $1
 		LEFT JOIN thunderdome.users u ON u.id = g.rater_id
-		WHERE g.user_id = $2`, orgID, userID)
+		WHERE g.user_id = $2 ORDER BY lower(u.name), g.rater_id`, orgID, userID, readerID)
 	if err != nil {
 		return fmt.Errorf("list growth ratings error: %w", err)
 	}
 	defer rows.Close()
 	for rows.Next() {
-		var id, kind, rater string
+		var id, rater string
+		var self, mine bool
 		var level int
-		if err := rows.Scan(&id, &kind, &level, &rater); err != nil {
+		if err := rows.Scan(&id, &self, &mine, &level, &rater); err != nil {
 			return fmt.Errorf("scan growth rating error: %w", err)
 		}
 		rated := byID[id]
@@ -195,10 +200,10 @@ func (s *Service) measure(ctx context.Context, orgID string, userID string, prof
 		if rated == nil || level > len(rated.Levels) {
 			continue
 		}
-		if kind == thunderdome.GrowthRatingSelf {
+		if self {
 			rated.Self = level
 		} else {
-			rated.Lead, rated.LeadName = level, rater
+			rated.Ratings = append(rated.Ratings, &thunderdome.GrowthRating{RaterName: rater, Level: level, Mine: mine})
 		}
 	}
 	if err := rows.Err(); err != nil {
@@ -216,20 +221,14 @@ func (s *Service) measure(ctx context.Context, orgID string, userID string, prof
 	return nil
 }
 
-// Rate keeps a person's own rating of a competency, or a lead's of them. A level of 0 takes it back.
+// Rate keeps the actor's rating of a competency, their own or of someone whose reviews they may write. A level of 0
+// takes it back.
 func (s *Service) Rate(ctx context.Context, actorID string, orgID string, userID string, competencyID string,
 	level int,
 ) error {
-	stands, err := s.standing(ctx, s.DB, actorID, orgID, userID)
+	stands, err := s.planner(ctx, s.DB, actorID, orgID, userID)
 	if err != nil {
 		return err
-	}
-	kind := thunderdome.GrowthRatingSelf
-	if actorID != userID {
-		kind = thunderdome.GrowthRatingLead
-	}
-	if !stands.writes || (actorID != userID && !stands.rates) {
-		return thunderdome.ErrGrowthReadOnly
 	}
 	if !stands.measured {
 		return thunderdome.ErrGrowthNotFound
@@ -250,11 +249,11 @@ func (s *Service) Rate(ctx context.Context, actorID string, orgID string, userID
 
 	if level == 0 {
 		_, err = s.DB.ExecContext(ctx, `DELETE FROM thunderdome.growth_rating
-			WHERE user_id = $1 AND competency_id = $2 AND kind = $3`, userID, competencyID, kind)
+			WHERE user_id = $1 AND competency_id = $2 AND rater_id = $3`, userID, competencyID, actorID)
 	} else {
-		_, err = s.DB.ExecContext(ctx, `INSERT INTO thunderdome.growth_rating (user_id, competency_id, kind, level, rater_id)
-			VALUES ($1, $2, $3, $4, $5) ON CONFLICT (user_id, competency_id, kind)
-			DO UPDATE SET level = $4, rater_id = $5, updated_at = NOW()`, userID, competencyID, kind, level, actorID)
+		_, err = s.DB.ExecContext(ctx, `INSERT INTO thunderdome.growth_rating (user_id, competency_id, rater_id, level)
+			VALUES ($1, $2, $3, $4) ON CONFLICT (user_id, competency_id, rater_id)
+			DO UPDATE SET level = $4, updated_at = NOW()`, userID, competencyID, actorID, level)
 	}
 	if err != nil {
 		return fmt.Errorf("rate competency error: %w", err)
@@ -341,12 +340,8 @@ func (s *Service) SetActionDone(ctx context.Context, actorID string, orgID strin
 // DeleteAction removes an action, which the person or whoever added it can
 func (s *Service) DeleteAction(ctx context.Context, actorID string, orgID string, userID string, actionID string,
 ) error {
-	stands, err := s.standing(ctx, s.DB, actorID, orgID, userID)
-	if err != nil {
+	if _, err := s.planner(ctx, s.DB, actorID, orgID, userID); err != nil {
 		return err
-	}
-	if !stands.writes {
-		return thunderdome.ErrGrowthReadOnly
 	}
 	result, err := s.DB.ExecContext(ctx, `DELETE FROM thunderdome.growth_action
 		WHERE organization_id = $1 AND user_id = $2 AND id = $3 AND ($4::uuid = $2::uuid OR created_by = $4::uuid)`,

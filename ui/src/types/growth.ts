@@ -5,8 +5,11 @@ export type GrowthOrganization = { id: string; name: string; canWrite: boolean }
 
 export type GrowthPerson = { id: string; name: string };
 
-/** self and lead are the levels rated, 0 where not */
-export type GrowthCompetency = Competency & { self: number; lead: number; leadName: string };
+/** someone else's rating of the person, mine being the reader's own */
+export type GrowthRating = { raterName: string; level: number; mine: boolean };
+
+/** self is the level they rated themselves, 0 where not */
+export type GrowthCompetency = Competency & { self: number; ratings: GrowthRating[] };
 
 export type GrowthAction = {
   id: string;

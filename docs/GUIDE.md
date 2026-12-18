@@ -1683,13 +1683,13 @@ weeks or monthly, or happens once.
 **Growth** in the user menu shows where you stand against your organization's [competencies](#competencies), and your
 growth plan.
 
-- **Ratings:** rate yourself on each competency. Someone you report to, or are supported by, whose role allows writing
-  reviews can add theirs beside it.
+- **Ratings:** rate yourself on each competency. Each person you report to, or are supported by, whose role allows
+  writing reviews can add theirs beside it.
 - **Compare:** pick any role to see the level it expects next to both ratings. Yours is picked to begin with.
 - **Growth plan:** actions with an optional competency, due date and note. You and those who can rate you can add and
   tick them off; finished ones stay listed under **Completed**.
-- **Who sees it:** you, the people you report to, and anyone linked to you whose role allows reviews. Admins see
-  nothing. A new lead sees your plan and ratings; a former one loses access.
+- **Who sees it:** you, and anyone linked to you whose role allows reviews. Others you report to see your growth plan
+  but not your ratings. Admins see nothing. A new lead sees your plan, past and present; a former one loses access.
 - **Reviews:** a [review template](#review-templates) can ask about a competency. Those ratings stay with the review.
 - **1:1s:** growth actions can be added as talking points.
 - Growth is free. Each organization, department or team can turn **Growth** off. Ratings are also hidden while

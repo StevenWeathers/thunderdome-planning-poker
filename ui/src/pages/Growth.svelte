@@ -39,7 +39,11 @@
     userId = '';
     people = [];
     if (organizationId) {
-      data(`/api/organizations/${organizationId}/growth-people`).then(found => (people = found), failed);
+      const asked = organizationId;
+      data(`/api/organizations/${asked}/growth-people`).then(found => {
+        // the answer for an organization since left is no use
+        if (asked === organizationId) people = found;
+      }, failed);
     }
   }
 

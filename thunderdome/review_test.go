@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestReviewFormNormalizeAnswers(t *testing.T) {
@@ -49,4 +50,36 @@ func TestReviewFormNormalizeAnswers(t *testing.T) {
 			assert.Len(t, kept, tt.kept)
 		})
 	}
+}
+
+func TestCompetencyQuestion(t *testing.T) {
+	question := &ReviewQuestion{Heading: "Delivery", AnswerType: ReviewAnswerCompetency, Required: true,
+		CompetencyID: "5b0e1d6a-9f0e-4f4e-9d3a-1d8d4a2f6c11", Choices: []string{"With help", "Alone"},
+		ReviewTypes: []string{ReviewTypeSelf}}
+	content := ReviewTemplateContent{Name: "t", ReviewTypes: []string{ReviewTypeSelf},
+		RatingScale: []string{"1", "2", "3", "4", "5"}, Questions: []*ReviewQuestion{question}}
+	require.NoError(t, content.Normalize())
+	assert.Len(t, question.Choices, 2)
+
+	form := ReviewForm{RatingScale: content.RatingScale, Questions: content.Questions}
+	keep := func(s string) string { return s }
+	tests := []struct {
+		name   string
+		answer ReviewAnswer
+		err    error
+	}{
+		{"a level is chosen", ReviewAnswer{Rating: 2}, nil},
+		{"with why", ReviewAnswer{Rating: 1, Text: "<p>early days</p>"}, nil},
+		{"the levels are the scale", ReviewAnswer{Rating: 3}, ErrReviewAnswersInvalid},
+		{"a level is needed", ReviewAnswer{Text: "<p>unsure</p>"}, ErrReviewIncomplete},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := form.NormalizeAnswers(ReviewAnswers{question.ID: tt.answer}, true, keep)
+			assert.ErrorIs(t, err, tt.err)
+		})
+	}
+
+	question.CompetencyID = ""
+	assert.ErrorIs(t, content.Normalize(), ErrReviewTemplateInvalid)
 }
