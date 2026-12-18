@@ -135,7 +135,7 @@ describe('Directory contact details', () => {
       contacts: [{ fieldId: 'f1', name: 'Work email', type: 'email', value: 'ada@work.io' }],
       canEditContacts: true,
     };
-    const xfetch = vi.fn((url: string) => reply(url.endsWith('/directory') ? [person] : []));
+    const xfetch = vi.fn((url: string) => reply(url.includes('/directory?') ? [person] : []));
     render(Directory, { xfetch, notifications: notifications(), apiPrefix: '/api/organizations/o1' });
 
     await expect.element(page.getByRole('link', { name: 'ada@work.io' })).toHaveAttribute('href', 'mailto:ada@work.io');

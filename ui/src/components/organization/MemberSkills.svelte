@@ -8,6 +8,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { appRoutes } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -120,7 +121,17 @@
     {#each skills as skill (skill.skillId)}
       <li class="flex items-center justify-between gap-2 py-1" data-testid="member-skill">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
-          <span class="break-words text-gray-800 dark:text-gray-200" dir="auto">{skill.name}</span>
+          {#if skill.pending}
+            <span class="break-words text-gray-800 dark:text-gray-200" dir="auto">{skill.name}</span>
+          {:else}
+            <a
+              class="break-words text-gray-800 hover:underline dark:text-gray-200"
+              dir="auto"
+              href="{appRoutes.organization}/{orgPrefix.split('/').pop()}/skills/{skill.skillId}"
+            >
+              {skill.name}
+            </a>
+          {/if}
           {#if skill.level}<span class={badgeClasses}>{levels[skill.level]}</span>{/if}
           {#if skill.mentor}<span class={badgeClasses}>{$LL.memberSkillMentor()}</span>{/if}
           {#if skill.pending}<span class={badgeClasses}>{$LL.skillPending()}</span>{/if}

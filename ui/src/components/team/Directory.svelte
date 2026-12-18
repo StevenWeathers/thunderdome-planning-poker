@@ -8,6 +8,7 @@
   import DirectoryTree from './DirectoryTree.svelte';
   import { contactLinks } from '../organization/contactLinks';
   import { loadOrgProfiles, orgProfilesEnabled } from '../organization/orgProfiles.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
   import MemberContactsForm from '../organization/MemberContactsForm.svelte';
   import { user } from '../../stores';
   import { loadOrgStructure, orgStructureEnabled } from '../organization/orgStructure.svelte';
@@ -16,7 +17,7 @@
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
-  import type { DirectoryEntry, DirectorySkill } from '../../types/team';
+  import type { DirectoryEntry, DirectoryFilterOptions, DirectorySkill } from '../../types/team';
 
   interface Props {
     xfetch: ApiClient;
@@ -42,53 +43,91 @@
   let search = $state('');
   let skill = $state('');
   let team = $state('');
+  let department = $state('');
+  let role = $state('');
+  let level = $state('');
+  let mentor = $state(false);
   let entries = $state<DirectoryEntry[]>([]);
+  let total = $state(0);
   let skills = $state<DirectorySkill[]>([]);
-  let teamOptions = $state<{ id: string; name: string }[]>([]);
+  let skillTotal = $state(0);
+  let options = $state<DirectoryFilterOptions>({ teams: [], departments: [], roles: [] });
   let loaded = $state(false);
+  let loadingMore = $state(false);
+  const pageSize = 30;
+  const skillPageSize = 30;
+  const levels = $derived([
+    { value: 'beginner', label: $LL.skillLevelBeginner() },
+    { value: 'intermediate', label: $LL.skillLevelIntermediate() },
+    { value: 'advanced', label: $LL.skillLevelAdvanced() },
+    { value: 'expert', label: $LL.skillLevelExpert() },
+  ]);
+  const chosen = $derived(skills.find(s => s.name.toLowerCase() === skill.toLowerCase()));
   let timer: ReturnType<typeof setTimeout> | undefined;
   let latest = 0;
 
-  function getDirectory() {
+  // the first page replaces what is listed, later ones add to it
+  function getDirectory(offset = 0) {
     const params = new URLSearchParams();
     if (search.trim()) params.set('search', search.trim());
     if (skill) params.set('skill', skill);
     if (team) params.set('team', team);
-    const query = params.toString();
+    if (department) params.set('department', department);
+    if (role) params.set('role', role);
+    if (level) params.set('level', level);
+    if (mentor) params.set('mentor', 'true');
+    params.set('limit', String(pageSize));
+    if (offset) params.set('offset', String(offset));
     const request = ++latest;
+    loadingMore = offset > 0;
 
-    xfetch(`${apiPrefix}/directory${query ? `?${query}` : ''}`)
+    xfetch(`${apiPrefix}/directory?${params}`)
       .then(res => res.json())
       .then(result => {
         // a slower earlier search must not replace the answer to the latest one
         if (request !== latest) return;
-        entries = result.data;
+        const found: DirectoryEntry[] = result.data;
+        // someone added meanwhile can push another onto the next page
+        const listed = new Set(offset ? entries.map(e => e.id) : []);
+        entries = offset ? [...entries, ...found.filter(e => !listed.has(e.id))] : found;
+        total = result.meta?.count ?? entries.length;
         loaded = true;
-        if (!team) {
-          const seen = new Map<string, string>();
-          entries.forEach(entry => entry.teams.forEach(t => seen.set(t.id, t.name)));
-          teamOptions = [...seen].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
-        }
+        loadingMore = false;
+      })
+      .catch(() => {
+        loadingMore = false;
+        notifications.danger($LL.directoryGetError());
+      });
+  }
+
+  function getSkills(offset = 0) {
+    xfetch(`${apiPrefix}/directory/skills?limit=${skillPageSize}${offset ? `&offset=${offset}` : ''}`)
+      .then(res => res.json())
+      .then(result => {
+        skills = offset ? [...skills, ...result.data] : result.data;
+        skillTotal = result.meta?.count ?? skills.length;
       })
       .catch(() => {
         notifications.danger($LL.directoryGetError());
       });
   }
 
-  function getSkills() {
-    xfetch(`${apiPrefix}/directory/skills`)
+  function getOptions() {
+    xfetch(`${apiPrefix}/directory/filters`)
       .then(res => res.json())
       .then(result => {
-        skills = result.data;
+        options = { teams: [], departments: [], roles: [], ...result.data };
       })
       .catch(() => {
         notifications.danger($LL.directoryGetError());
       });
   }
+
+  const toChoice = (option: { id: string; name: string }) => ({ value: option.id, label: option.name });
 
   function onSearchInput() {
     clearTimeout(timer);
-    timer = setTimeout(getDirectory, 250);
+    timer = setTimeout(() => getDirectory(), 250);
   }
 
   function chooseSkill(name: string) {
@@ -111,10 +150,37 @@
     }
     getDirectory();
     getSkills();
+    getOptions();
   });
 
   onDestroy(() => clearTimeout(timer));
 </script>
+
+{#snippet filter(
+  value: string,
+  choose: (value: string) => void,
+  label: string,
+  any: string,
+  choices: { value: string; label: string }[],
+  testid: string,
+)}
+  <div>
+    <SelectInput
+      {value}
+      onchange={(event: Event) => {
+        choose((event.target as HTMLSelectElement).value);
+        getDirectory();
+      }}
+      aria-label={label}
+      data-testid={testid}
+    >
+      <option value="">{any}</option>
+      {#each choices as choice (choice.value)}
+        <option value={choice.value}>{choice.label}</option>
+      {/each}
+    </SelectInput>
+  </div>
+{/snippet}
 
 <div data-testid="directory">
   {#if hasChart}
@@ -150,20 +216,28 @@
         maxlength={100}
       />
     </div>
-    {#if showTeamFilter && teamOptions.length > 0}
-      <div>
-        <SelectInput
-          bind:value={team}
-          onchange={getDirectory}
-          aria-label={$LL.directoryTeamFilter()}
-          data-testid="directory-team-filter"
-        >
-          <option value="">{$LL.directoryAllTeams()}</option>
-          {#each teamOptions as option (option.id)}
-            <option value={option.id}>{option.name}</option>
-          {/each}
-        </SelectInput>
-      </div>
+    {#if showTeamFilter && options.teams.length > 0}
+      {@render filter(team, v => (team = v), $LL.directoryTeamFilter(), $LL.directoryAllTeams(), options.teams.map(toChoice), 'directory-team-filter')}
+    {/if}
+    {#if options.departments.length > 0}
+      {@render filter(department, v => (department = v), $LL.directoryDepartmentFilter(), $LL.directoryAllDepartments(), options.departments.map(toChoice), 'directory-department-filter')}
+    {/if}
+    {#if options.roles.length > 0}
+      {@render filter(role, v => (role = v), $LL.directoryRoleFilter(), $LL.directoryAllRoles(), options.roles.map(toChoice), 'directory-role-filter')}
+    {/if}
+    <!-- levels and mentoring are only kept on organization profiles -->
+    {#if hasProfiles}
+      {@render filter(level, v => (level = v), $LL.memberSkillLevel(), $LL.directoryAnyLevel(), levels, 'directory-level-filter')}
+      <label class="flex cursor-pointer items-center gap-2 self-center text-gray-700 dark:text-gray-300">
+        <input
+          type="checkbox"
+          class="rounded border-indigo-400"
+          bind:checked={mentor}
+          onchange={() => getDirectory()}
+          data-testid="directory-mentor-filter"
+        />
+        {$LL.memberSkillMentor()}
+      </label>
     {/if}
   </div>
 
@@ -195,6 +269,25 @@
           <X class="h-4 w-4" />
           {$LL.directoryClearSkill()}
         </button>
+      {/if}
+      {#if skills.length < skillTotal}
+        <button
+          type="button"
+          class="ms-2 text-sm text-blue-500 hover:underline dark:text-sky-400"
+          data-testid="directory-more-skills"
+          onclick={() => getSkills(skills.length)}
+        >
+          {$LL.directoryMoreSkills()}
+        </button>
+      {/if}
+      {#if hasProfiles && chosen?.id}
+        <a
+          class="ms-3 text-sm text-blue-500 hover:underline dark:text-sky-400"
+          href="{appRoutes.organization}/{orgPrefix.split('/').pop()}/skills/{chosen.id}"
+          data-testid="directory-skill-page"
+        >
+          {$LL.directorySkillPage({ skill: chosen.name })}
+        </a>
       {/if}
     </div>
   {/if}
@@ -325,6 +418,19 @@
       </li>
     {/each}
   </ul>
+
+  {#if loaded && entries.length > 0}
+    <div class="mt-4 flex flex-col items-center gap-2">
+      <p class="text-sm text-gray-500 dark:text-gray-400" role="status">
+        {$LL.directoryShowing({ shown: entries.length, total })}
+      </p>
+      {#if entries.length < total}
+        <HollowButton onClick={() => getDirectory(entries.length)} disabled={loadingMore} testid="directory-more">
+          {$LL.directoryShowMore()}
+        </HollowButton>
+      {/if}
+    </div>
+  {/if}
   {/if}
 
   {#if editing}
@@ -336,7 +442,7 @@
       name={editing.name}
       isSelf={editing.id === $user.id}
       toggleClose={() => (editing = undefined)}
-      handleSaved={getDirectory}
+      handleSaved={() => getDirectory()}
     />
   {/if}
 </div>

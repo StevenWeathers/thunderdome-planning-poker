@@ -131,6 +131,8 @@ WITH scope AS (
 				ORDER BY ms.level DESC, lower(s.name))
 			ELSE '{}'::text[]
 		END AS skills,
+		so.id AS organization_id,
+		(COALESCE(o.profiles_enabled, FALSE) AND COALESCE(mp.show_skills, TRUE)) AS skills_shown,
 		CASE WHEN p.show_timezone AND (so.id IS NULL OR om.user_id IS NOT NULL) THEN p.timezone ELSE '' END AS timezone,
 		-- within an organization it comes from their profile there, outside one from their account
 		CASE
@@ -160,11 +162,24 @@ func escapeLike(s string) string {
 
 // DirectoryList lists the people in a scope with what they chose to share, filtered by the given search
 func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error) {
+	entries, _, err := d.DirectoryPage(ctx, scope, filter)
+
+	return entries, err
+}
+
+// DirectoryPage lists one page of DirectoryList, along with how many people match in all
+func (d *Service) DirectoryPage(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, int, error) {
 	entries := make([]*thunderdome.DirectoryEntry, 0)
+	total := 0
+	limit := filter.Limit
+	if limit <= 0 || limit > thunderdome.DirectoryMaxEntries {
+		limit = thunderdome.DirectoryMaxEntries
+	}
 
 	rows, err := d.DB.QueryContext(ctx,
 		directoryEntriesSQL+`
-		SELECT e.id, e.name, e.avatar, e.picture, e.email, e.title, e.org_role, to_jsonb(e.skills), e.timezone, e.ask_me_about, e.teams
+		SELECT e.id, e.name, e.avatar, e.picture, e.email, e.title, e.org_role, to_jsonb(e.skills), e.timezone, e.ask_me_about, e.teams,
+			count(*) OVER ()
 		FROM entries e
 		WHERE ($4::text = '' OR e.name ILIKE '%' || $4 || '%' ESCAPE '\'
 				OR e.title ILIKE '%' || $4 || '%' ESCAPE '\'
@@ -174,14 +189,30 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 			AND ($5::text = '' OR EXISTS (SELECT 1 FROM unnest(e.skills) s WHERE lower(s) = lower($5)))
 			AND ($6::text = '' OR NULLIF($6, '')::uuid = ANY(e.team_ids))
 			AND (cardinality($8::text[]) = 0 OR e.id = ANY($8::text[]::uuid[]))
+			AND (($9::int = 0 AND NOT $10::boolean) OR (e.skills_shown AND EXISTS (
+				SELECT 1 FROM thunderdome.organization_member_skill ms
+				JOIN thunderdome.organization_skill s ON s.id = ms.skill_id
+				WHERE ms.organization_id = e.organization_id AND ms.user_id = e.id
+					AND NOT ms.learning AND s.status <> 'pending' AND ms.level >= $9 AND (NOT $10 OR ms.mentor)
+					AND ($5 = '' OR lower(s.name) = lower($5)))))
+			AND ($11::text = '' OR EXISTS (
+				SELECT 1 FROM thunderdome.organization_user_role ur
+				JOIN thunderdome.organization o ON o.id = ur.organization_id AND o.structure_enabled
+				WHERE ur.organization_id = e.organization_id AND ur.user_id = e.id AND ur.role_id = NULLIF($11, '')::uuid))
+			AND ($12::text = '' OR EXISTS (
+				SELECT 1 FROM thunderdome.organization_department od
+				WHERE od.id = NULLIF($12, '')::uuid AND od.organization_id = e.organization_id AND (
+					EXISTS (SELECT 1 FROM thunderdome.department_user du WHERE du.department_id = od.id AND du.user_id = e.id)
+					OR EXISTS (SELECT 1 FROM thunderdome.team_user tu JOIN thunderdome.team t ON t.id = tu.team_id
+						WHERE t.department_id = od.id AND tu.user_id = e.id))))
 		ORDER BY lower(e.name), e.id
-		LIMIT $7;`,
+		LIMIT $7 OFFSET $13;`,
 		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
-		escapeLike(filter.Query), filter.Skill, filter.TeamID, thunderdome.DirectoryMaxEntries,
-		append([]string{}, filter.IDs...),
+		escapeLike(filter.Query), filter.Skill, filter.TeamID, limit,
+		append([]string{}, filter.IDs...), filter.Level, filter.Mentor, filter.RoleID, filter.DepartmentID, filter.Offset,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("directory list query error: %w", err)
+		return nil, 0, fmt.Errorf("directory list query error: %w", err)
 	}
 	defer rows.Close()
 
@@ -193,58 +224,115 @@ func (d *Service) DirectoryList(ctx context.Context, scope thunderdome.Directory
 		var email string
 		var skills, teams []byte
 		if err := rows.Scan(&e.ID, &e.Name, &e.Avatar, &e.PictureURL, &email, &e.Title, &e.OrgRole,
-			&skills, &e.Timezone, &e.AskMeAbout, &teams); err != nil {
-			return nil, fmt.Errorf("directory list scan error: %w", err)
+			&skills, &e.Timezone, &e.AskMeAbout, &teams, &total); err != nil {
+			return nil, 0, fmt.Errorf("directory list scan error: %w", err)
 		}
 		e.GravatarHash = db.CreateGravatarHash(email)
 		if err := json.Unmarshal(skills, &e.Skills); err != nil {
-			return nil, fmt.Errorf("directory list skills error: %w", err)
+			return nil, 0, fmt.Errorf("directory list skills error: %w", err)
 		}
 		if err := json.Unmarshal(teams, &e.Teams); err != nil {
-			return nil, fmt.Errorf("directory list teams error: %w", err)
+			return nil, 0, fmt.Errorf("directory list teams error: %w", err)
 		}
 		entries = append(entries, e)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("directory list rows error: %w", err)
+		return nil, 0, fmt.Errorf("directory list rows error: %w", err)
 	}
 	if filter.ViewerID != "" && len(entries) > 0 {
 		if err := addDirectoryContacts(ctx, d.DB, scope, filter.ViewerID, filter.ViewerGlobalAdmin, entries); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 	}
 
-	return entries, nil
+	return entries, total, nil
 }
 
-// DirectorySkills lists the skills members of a scope share, most common first
-func (d *Service) DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error) {
+// DirectorySkills lists a page of the skills members of a scope share, most common first, and how many there are
+func (d *Service) DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectorySkillFilter) ([]*thunderdome.DirectorySkill, int, error) {
 	skills := make([]*thunderdome.DirectorySkill, 0)
+	total := 0
+	limit := filter.Limit
+	if limit <= 0 || limit > thunderdome.DirectoryMaxSkillResults {
+		limit = thunderdome.DirectoryMaxSkillResults
+	}
 
 	rows, err := d.DB.QueryContext(ctx,
 		directoryEntriesSQL+`
-		SELECT min(s), count(DISTINCT e.id)
-		FROM entries e, unnest(e.skills) s
+		SELECT COALESCE(min(os.id::text), ''), min(s), count(DISTINCT e.id), count(*) OVER ()
+		FROM entries e
+		CROSS JOIN LATERAL unnest(e.skills) s
+		LEFT JOIN thunderdome.organization_skill os
+			ON os.organization_id = e.organization_id AND lower(os.name) = lower(s) AND os.status <> 'pending'
+		WHERE $4::text = '' OR s ILIKE '%' || $4 || '%' ESCAPE '\'
 		GROUP BY lower(s)
 		ORDER BY count(DISTINCT e.id) DESC, lower(s)
-		LIMIT 200;`,
-		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
+		LIMIT $5 OFFSET $6;`,
+		scope.OrganizationID, scope.DepartmentID, scope.TeamID, escapeLike(filter.Query), limit, filter.Offset,
 	)
 	if err != nil {
-		return nil, fmt.Errorf("directory skills query error: %w", err)
+		return nil, 0, fmt.Errorf("directory skills query error: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
 		skill := &thunderdome.DirectorySkill{}
-		if err := rows.Scan(&skill.Name, &skill.Count); err != nil {
-			return nil, fmt.Errorf("directory skills scan error: %w", err)
+		if err := rows.Scan(&skill.ID, &skill.Name, &skill.Count, &total); err != nil {
+			return nil, 0, fmt.Errorf("directory skills scan error: %w", err)
 		}
 		skills = append(skills, skill)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("directory skills rows error: %w", err)
+		return nil, 0, fmt.Errorf("directory skills rows error: %w", err)
 	}
 
-	return skills, nil
+	return skills, total, nil
+}
+
+// DirectoryFilterOptions lists what the directory of a scope can be filtered by
+func (d *Service) DirectoryFilterOptions(ctx context.Context, scope thunderdome.DirectoryScope) (*thunderdome.DirectoryFilterOptions, error) {
+	options := &thunderdome.DirectoryFilterOptions{
+		Teams: make([]thunderdome.DirectoryTeam, 0), Departments: make([]thunderdome.DirectoryTeam, 0),
+		Roles: make([]thunderdome.DirectoryTeam, 0),
+	}
+
+	rows, err := d.DB.QueryContext(ctx,
+		directoryEntriesSQL+`
+		SELECT 'team', t.id, t.name FROM scope_teams t
+		UNION ALL
+		-- a department or team directory is already within one
+		SELECT 'department', od.id, od.name FROM thunderdome.organization_department od, scope_organization so, scope s
+		WHERE od.organization_id = so.id AND s.department_id IS NULL AND s.team_id IS NULL
+		UNION ALL
+		SELECT 'role', r.id, r.name FROM thunderdome.organization_role r
+		JOIN scope_organization so ON so.id = r.organization_id
+		JOIN thunderdome.organization o ON o.id = r.organization_id AND o.structure_enabled
+		ORDER BY 1, 3, 2;`,
+		scope.OrganizationID, scope.DepartmentID, scope.TeamID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("directory filter options query error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var kind string
+		var option thunderdome.DirectoryTeam
+		if err := rows.Scan(&kind, &option.ID, &option.Name); err != nil {
+			return nil, fmt.Errorf("directory filter options scan error: %w", err)
+		}
+		switch kind {
+		case "team":
+			options.Teams = append(options.Teams, option)
+		case "department":
+			options.Departments = append(options.Departments, option)
+		default:
+			options.Roles = append(options.Roles, option)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("directory filter options rows error: %w", err)
+	}
+
+	return options, nil
 }

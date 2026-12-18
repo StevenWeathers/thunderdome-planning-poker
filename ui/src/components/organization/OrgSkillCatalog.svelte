@@ -8,6 +8,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import LL from '../../i18n/i18n-svelte';
+  import { appRoutes } from '../../config';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -174,7 +175,17 @@
           {#each inGroup as skill (skill.id)}
             <li class="flex flex-wrap items-center justify-between gap-2 py-2" data-testid="skill">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-gray-900 dark:text-gray-100" data-testid="skill-name">{skill.name}</span>
+                {#if skill.status === 'pending'}
+                  <span class="text-gray-900 dark:text-gray-100" data-testid="skill-name">{skill.name}</span>
+                {:else}
+                  <a
+                    class="text-gray-900 hover:underline dark:text-gray-100"
+                    href="{appRoutes.organization}/{apiPrefix.split('/').pop()}/skills/{skill.id}"
+                    data-testid="skill-name"
+                  >
+                    {skill.name}
+                  </a>
+                {/if}
                 {#if skill.status === 'pending'}
                   <span
                     class="rounded-full bg-yellow-100 px-2 text-xs text-yellow-800 dark:bg-yellow-900 dark:text-yellow-100"

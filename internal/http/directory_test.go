@@ -30,9 +30,9 @@ func (s *directoryStub) DirectoryProfileSave(_ context.Context, _ string, p *thu
 	return nil
 }
 
-func (s *directoryStub) DirectoryList(_ context.Context, scope thunderdome.DirectoryScope, f thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error) {
+func (s *directoryStub) DirectoryPage(_ context.Context, scope thunderdome.DirectoryScope, f thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, int, error) {
 	s.listed, s.scope, s.filter = true, scope, f
-	return []*thunderdome.DirectoryEntry{}, nil
+	return []*thunderdome.DirectoryEntry{}, 0, nil
 }
 
 func TestHandleDirectoryProfileSave(t *testing.T) {
@@ -108,14 +108,27 @@ func TestHandleGetDirectory(t *testing.T) {
 		wantStatus int
 		wantFilter thunderdome.DirectoryFilter
 	}{
-		{name: "no filter", target: "/", wantStatus: http.StatusOK},
+		{
+			name: "no filter", target: "/", wantStatus: http.StatusOK,
+			wantFilter: thunderdome.DirectoryFilter{Limit: 1000},
+		},
 		{
 			name: "filters are trimmed", target: "/?search=%20ann%20&skill=Go&team=" + orgID, wantStatus: http.StatusOK,
-			wantFilter: thunderdome.DirectoryFilter{Query: "ann", Skill: "Go", TeamID: orgID},
+			wantFilter: thunderdome.DirectoryFilter{Query: "ann", Skill: "Go", TeamID: orgID, Limit: 1000},
 		},
+		{
+			name:       "filters by level, mentoring, role and department, a page at a time",
+			target:     "/?level=advanced&mentor=true&role=" + orgID + "&department=" + orgID + "&limit=30&offset=60",
+			wantStatus: http.StatusOK,
+			wantFilter: thunderdome.DirectoryFilter{
+				Level: 3, Mentor: true, RoleID: orgID, DepartmentID: orgID, Limit: 30, Offset: 60,
+			},
+		},
+		{name: "a level must be known", target: "/?level=wizard", wantStatus: http.StatusBadRequest},
+		{name: "role must be an id", target: "/?role=nope", wantStatus: http.StatusBadRequest},
 		{name: "team must be an id", target: "/?team=nope", wantStatus: http.StatusBadRequest},
 		{name: "search too long", target: "/?search=" + strings.Repeat("a", 101), wantStatus: http.StatusBadRequest},
-		{name: "skill too long", target: "/?skill=" + strings.Repeat("a", 41), wantStatus: http.StatusBadRequest},
+		{name: "skill too long", target: "/?skill=" + strings.Repeat("a", 65), wantStatus: http.StatusBadRequest},
 	}
 
 	for _, tt := range tests {

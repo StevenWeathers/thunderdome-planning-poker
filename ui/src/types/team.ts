@@ -165,6 +165,8 @@ export type OrganizationReportingSuggestion = {
 };
 
 export type DirectorySkill = {
+  /** its place in the organization catalog, empty outside one */
+  id: string;
   name: string;
   count: number;
 };
@@ -290,6 +292,24 @@ export type MemberProfile = DirectoryEntry & {
   showSkills: boolean;
   skillEntries: MemberSkill[];
   accountSkills: string[];
+};
+
+export type DirectoryOption = { id: string; name: string };
+
+export type DirectoryFilterOptions = {
+  teams: DirectoryOption[];
+  departments: DirectoryOption[];
+  roles: DirectoryOption[];
+};
+
+export type SkillPerson = {
+  id: string;
+  name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+  level: MemberSkillLevel;
+  mentor: boolean;
 };
 
 export type MemberSkillLevel = '' | 'beginner' | 'intermediate' | 'advanced' | 'expert';

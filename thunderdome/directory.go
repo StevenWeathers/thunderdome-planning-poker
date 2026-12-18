@@ -8,6 +8,7 @@ const (
 	DirectoryTimezoneMaxLength = 64
 	DirectorySearchMaxLength   = 100
 	DirectoryMaxEntries        = 1000
+	DirectoryMaxSkillResults   = 200
 )
 
 // DirectoryProfile is what a user fills in about themselves and which parts of it other members may see
@@ -49,8 +50,35 @@ type DirectoryEntry struct {
 
 // DirectorySkill is a skill shared by members of a directory and how many share it
 type DirectorySkill struct {
+	// ID is the skill in the organization's catalog, empty outside an organization
+	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Count int    `json:"count"`
+}
+
+// DirectorySkillFilter narrows and pages the skills of a directory
+type DirectorySkillFilter struct {
+	Query  string
+	Limit  int
+	Offset int
+}
+
+// DirectoryFilterOptions are what a directory can be filtered by
+type DirectoryFilterOptions struct {
+	Teams       []DirectoryTeam `json:"teams"`
+	Departments []DirectoryTeam `json:"departments"`
+	Roles       []DirectoryTeam `json:"roles"`
+}
+
+// SkillPerson is someone who has, or wants to learn, a skill of the organization
+type SkillPerson struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Avatar       string `json:"avatar"`
+	GravatarHash string `json:"gravatarHash"`
+	PictureURL   string `json:"pictureUrl"`
+	Level        string `json:"level"`
+	Mentor       bool   `json:"mentor"`
 }
 
 // DirectoryScope selects the members a directory lists, TeamID takes precedence over DepartmentID over OrganizationID
@@ -70,6 +98,18 @@ type DirectoryFilter struct {
 	TeamID string
 	// IDs narrows to these people when any are given
 	IDs []string
+	// Level matches people with a skill at this level or higher, its place in MemberSkillLevels. With Skill given it
+	// is that skill's level.
+	Level int
+	// Mentor matches people happy to mentor, in Skill when given
+	Mentor bool
+	// RoleID matches people holding this organization role
+	RoleID string
+	// DepartmentID matches people in this department or one of its teams
+	DepartmentID string
+	// Limit is the most people to list, DirectoryMaxEntries when not given
+	Limit  int
+	Offset int
 	// ViewerID is who is looking, contact details are only listed when it is given
 	ViewerID          string
 	ViewerGlobalAdmin bool

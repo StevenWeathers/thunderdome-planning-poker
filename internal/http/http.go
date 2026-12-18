@@ -518,6 +518,8 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	router.Handle("GET "+orgPath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkills())))))
 	router.Handle("POST "+orgPath+"/skills", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleCreateOrganizationSkill())))))
 	router.Handle("PUT "+orgPath+"/skill-settings", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleSetSkillSettings()))))
+	router.Handle("GET "+orgPath+"/skills/{skillId}", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkill())))))
+	router.Handle("GET "+orgPath+"/skills/{skillId}/people", a.userOnly(a.orgUserOnly(a.registeredUserOnly(a.orgProfilesEnabled(a.handleGetOrganizationSkillPeople())))))
 	router.Handle("PUT "+orgPath+"/skill-categories", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleRenameSkillCategory()))))
 	router.Handle("POST "+orgPath+"/skills/starter", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleAddStarterSkills()))))
 	router.Handle("PUT "+orgPath+"/skills/{skillId}", a.userOnly(a.orgAdminOnly(a.orgProfilesEnabled(a.handleUpdateOrganizationSkill()))))
@@ -547,8 +549,10 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	// people directory
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory", a.userOnly(a.orgUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/skills", a.userOnly(a.orgUserOnly(a.handleGetDirectorySkills())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/directory/filters", a.userOnly(a.orgUserOnly(a.handleGetDirectoryFilters())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory", a.userOnly(a.departmentUserOnly(a.handleGetDirectory())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/skills", a.userOnly(a.departmentUserOnly(a.handleGetDirectorySkills())))
+	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/directory/filters", a.userOnly(a.departmentUserOnly(a.handleGetDirectoryFilters())))
 	for _, teamPath := range []string{
 		"/api/teams/{teamId}",
 		"/api/organizations/{orgId}/teams/{teamId}",
@@ -556,6 +560,7 @@ func New(apiService Service, FSS fs.FS, HFS http.FileSystem) *Service {
 	} {
 		router.Handle("GET "+prefix+teamPath+"/directory", a.userOnly(a.teamUserOnly(a.handleGetDirectory())))
 		router.Handle("GET "+prefix+teamPath+"/directory/skills", a.userOnly(a.teamUserOnly(a.handleGetDirectorySkills())))
+		router.Handle("GET "+prefix+teamPath+"/directory/filters", a.userOnly(a.teamUserOnly(a.handleGetDirectoryFilters())))
 		router.Handle("GET "+prefix+teamPath+"/digest", a.userOnly(a.teamUserOnly(a.handleDigestGet())))
 		router.Handle("GET "+prefix+teamPath+"/digest/settings", a.userOnly(a.teamUserOnly(a.handleDigestSettingGet())))
 		router.Handle("PUT "+prefix+teamPath+"/digest/settings", a.userOnly(a.teamUserOnly(a.teamAdminOnly(a.handleDigestSettingSave()))))

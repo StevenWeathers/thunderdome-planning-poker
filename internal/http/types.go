@@ -1684,6 +1684,8 @@ type SkillDataSvc interface {
 	OrganizationSkillMerge(ctx context.Context, organizationID string, skillID string, intoID string) error
 	OrganizationSkillReject(ctx context.Context, organizationID string, actorID string, skillID string) error
 	OrganizationSkillStarterAdd(ctx context.Context, organizationID string) error
+	OrganizationSkillGet(ctx context.Context, organizationID string, skillID string) (*thunderdome.OrganizationSkill, error)
+	OrganizationSkillPeople(ctx context.Context, organizationID string, skillID string, learning bool, limit int, offset int) ([]*thunderdome.SkillPerson, int, error)
 	MemberSkillSet(ctx context.Context, organizationID string, userID string, update thunderdome.MemberSkillUpdate) error
 	MemberSkillRemove(ctx context.Context, organizationID string, actorID string, userID string, skillID string, globalAdmin bool) error
 }
@@ -1692,8 +1694,9 @@ type SkillDataSvc interface {
 type DirectoryDataSvc interface {
 	DirectoryProfileGet(ctx context.Context, userID string) (*thunderdome.DirectoryProfile, error)
 	DirectoryProfileSave(ctx context.Context, userID string, profile *thunderdome.DirectoryProfile) error
-	DirectoryList(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, error)
-	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope) ([]*thunderdome.DirectorySkill, error)
+	DirectoryPage(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectoryFilter) ([]*thunderdome.DirectoryEntry, int, error)
+	DirectorySkills(ctx context.Context, scope thunderdome.DirectoryScope, filter thunderdome.DirectorySkillFilter) ([]*thunderdome.DirectorySkill, int, error)
+	DirectoryFilterOptions(ctx context.Context, scope thunderdome.DirectoryScope) (*thunderdome.DirectoryFilterOptions, error)
 	OrganizationTreeBranch(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, parent string, offset int) (*thunderdome.OrganizationTreeBranch, error)
 	OrganizationTreePath(ctx context.Context, scope thunderdome.DirectoryScope, viewerID string, globalAdmin bool, userID string) ([]string, error)
 	DirectoryProfileContext(ctx context.Context, userID string) (*thunderdome.DirectoryProfileContext, error)
