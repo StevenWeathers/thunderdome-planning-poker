@@ -101,7 +101,7 @@ describe('ReviewTemplates', () => {
     await userEvent.selectOptions(page.getByLabelText('Answer type'), 'singleChoice');
     await userEvent.fill(page.getByLabelText('Choices, one per line'), 'Yes\n');
     await userEvent.click(page.getByRole('button', { name: 'Save template' }));
-    await expect.element(page.getByRole('status')).toHaveTextContent('at least two different choices');
+    await expect.element(page.getByRole('status')).toHaveTextContent('needs 2 to 20 different choices');
     expect(sent(xfetch)).toHaveLength(0);
 
     await userEvent.fill(page.getByLabelText('Choices, one per line'), 'Yes\nNo\n');

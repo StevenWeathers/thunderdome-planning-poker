@@ -101,7 +101,8 @@ type ReviewTemplate struct {
 func reviewText(text *string, max int, required bool) bool {
 	*text = strings.TrimSpace(*text)
 
-	return utf8.RuneCountInString(*text) <= max && (!required || *text != "")
+	// Postgres can't store a NUL in JSON
+	return utf8.RuneCountInString(*text) <= max && (!required || *text != "") && !strings.ContainsRune(*text, 0)
 }
 
 // reviewTypes puts the kinds of review in the order they are listed, without repeats, and checks each is allowed

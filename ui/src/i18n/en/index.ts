@@ -6185,7 +6185,7 @@ const en: BaseTranslation = {
   reviewNeedsQuestion: 'Add at least one question.',
   reviewNeedsHeading: 'Give question {number:number} a heading.',
   reviewNeedsAsked: 'Choose where question {number:number} is asked.',
-  reviewNeedsChoices: 'Question {number:number} needs at least two different choices.',
+  reviewNeedsChoices: 'Question {number:number} needs 2 to 20 different choices of up to 200 characters.',
   reviewTypeSelf: 'Self',
   reviewTypeReporting: 'Reporting line',
   reviewTypePeer: 'Peer',

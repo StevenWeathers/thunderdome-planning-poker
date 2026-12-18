@@ -38,6 +38,7 @@ func TestReviewTemplateContentNormalize(t *testing.T) {
 	assert.NotEqual(t, content.Questions[0].ID, content.Questions[1].ID)
 
 	tests := map[string]func(c *ReviewTemplateContent){
+		"a NUL":          func(c *ReviewTemplateContent) { c.Description = "a\x00b" },
 		"no name":        func(c *ReviewTemplateContent) { c.Name = "  " },
 		"long name":      func(c *ReviewTemplateContent) { c.Name = strings.Repeat("a", 101) },
 		"long text":      func(c *ReviewTemplateContent) { c.Instructions = strings.Repeat("a", 2001) },

@@ -6307,7 +6307,8 @@ const de: Translation = {
   reviewNeedsQuestion: 'Füge mindestens eine Frage hinzu.',
   reviewNeedsHeading: 'Gib Frage {number:number} eine Überschrift.',
   reviewNeedsAsked: 'Wähle, wo Frage {number:number} gestellt wird.',
-  reviewNeedsChoices: 'Frage {number:number} braucht mindestens zwei verschiedene Auswahlmöglichkeiten.',
+  reviewNeedsChoices:
+    'Frage {number:number} braucht 2 bis 20 verschiedene Auswahlmöglichkeiten mit höchstens 200 Zeichen.',
   reviewTypeSelf: 'Selbst',
   reviewTypeReporting: 'Berichtslinie',
   reviewTypePeer: 'Peer',

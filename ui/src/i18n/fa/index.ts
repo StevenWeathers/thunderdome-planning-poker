@@ -6160,7 +6160,7 @@ const fa: Translation = {
   reviewNeedsQuestion: 'دست‌کم یک پرسش بیفزایید.',
   reviewNeedsHeading: 'برای پرسش {number:number} عنوان بنویسید.',
   reviewNeedsAsked: 'محل پرسیدن پرسش {number:number} را انتخاب کنید.',
-  reviewNeedsChoices: 'پرسش {number:number} دست‌کم به دو گزینهٔ متفاوت نیاز دارد.',
+  reviewNeedsChoices: 'پرسش {number:number} به ۲ تا ۲۰ گزینهٔ متفاوت، هر کدام حداکثر ۲۰۰ نویسه، نیاز دارد.',
   reviewTypeSelf: 'خودارزیابی',
   reviewTypeReporting: 'خط گزارش‌دهی',
   reviewTypePeer: 'همکاران',

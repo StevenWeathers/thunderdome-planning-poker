@@ -6270,7 +6270,7 @@ const it: Translation = {
   reviewNeedsQuestion: 'Aggiungi almeno una domanda.',
   reviewNeedsHeading: 'Dai un titolo alla domanda {number:number}.',
   reviewNeedsAsked: 'Scegli dove viene posta la domanda {number:number}.',
-  reviewNeedsChoices: 'La domanda {number:number} richiede almeno due scelte diverse.',
+  reviewNeedsChoices: 'La domanda {number:number} richiede da 2 a 20 scelte diverse di massimo 200 caratteri.',
   reviewTypeSelf: 'Autovalutazione',
   reviewTypeReporting: 'Linea gerarchica',
   reviewTypePeer: 'Colleghi',

@@ -6221,7 +6221,7 @@ const ru: Translation = {
   reviewNeedsQuestion: 'Добавьте хотя бы один вопрос.',
   reviewNeedsHeading: 'Дайте заголовок вопросу {number:number}.',
   reviewNeedsAsked: 'Выберите, где задаётся вопрос {number:number}.',
-  reviewNeedsChoices: 'Вопросу {number:number} нужны хотя бы два разных варианта.',
+  reviewNeedsChoices: 'Вопросу {number:number} нужно от 2 до 20 разных вариантов не длиннее 200 символов.',
   reviewTypeSelf: 'Самооценка',
   reviewTypeReporting: 'Руководитель',
   reviewTypePeer: 'Коллеги',

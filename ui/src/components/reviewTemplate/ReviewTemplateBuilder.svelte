@@ -88,7 +88,12 @@
       if (!question.heading.trim()) return $LL.reviewNeedsHeading({ number });
       if (!question.reviewTypes.length) return $LL.reviewNeedsAsked({ number });
       const choices = new Set(question.choices);
-      if (isChoice(question.answerType) && (choices.size < 2 || choices.size !== question.choices.length)) {
+      const wrongChoices =
+        choices.size < 2 ||
+        choices.size > 20 ||
+        choices.size !== question.choices.length ||
+        question.choices.some(choice => choice.length > 200);
+      if (isChoice(question.answerType) && wrongChoices) {
         return $LL.reviewNeedsChoices({ number });
       }
     }

@@ -24377,7 +24377,7 @@ type RootTranslation = {
 	 */
 	reviewNeedsAsked: RequiredParams<'number'>
 	/**
-	 * Q​u​e​s​t​i​o​n​ ​{​n​u​m​b​e​r​}​ ​n​e​e​d​s​ ​a​t​ ​l​e​a​s​t​ ​t​w​o​ ​d​i​f​f​e​r​e​n​t​ ​c​h​o​i​c​e​s​.
+	 * Q​u​e​s​t​i​o​n​ ​{​n​u​m​b​e​r​}​ ​n​e​e​d​s​ ​2​ ​t​o​ ​2​0​ ​d​i​f​f​e​r​e​n​t​ ​c​h​o​i​c​e​s​ ​o​f​ ​u​p​ ​t​o​ ​2​0​0​ ​c​h​a​r​a​c​t​e​r​s​.
 	 * @param {number} number
 	 */
 	reviewNeedsChoices: RequiredParams<'number'>
@@ -48131,7 +48131,7 @@ export type TranslationFunctions = {
 	 */
 	reviewNeedsAsked: (arg: { number: number }) => LocalizedString
 	/**
-	 * Question {number} needs at least two different choices.
+	 * Question {number} needs 2 to 20 different choices of up to 200 characters.
 	 */
 	reviewNeedsChoices: (arg: { number: number }) => LocalizedString
 	/**

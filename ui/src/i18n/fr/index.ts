@@ -6304,7 +6304,7 @@ const fr: Translation = {
   reviewNeedsQuestion: 'Ajoutez au moins une question.',
   reviewNeedsHeading: 'Donnez un titre à la question {number:number}.',
   reviewNeedsAsked: 'Choisissez où la question {number:number} est posée.',
-  reviewNeedsChoices: 'La question {number:number} a besoin d’au moins deux choix différents.',
+  reviewNeedsChoices: 'La question {number:number} a besoin de 2 à 20 choix différents de 200 caractères au plus.',
   reviewTypeSelf: 'Auto-évaluation',
   reviewTypeReporting: 'Ligne hiérarchique',
   reviewTypePeer: 'Pairs',

@@ -555,6 +555,7 @@
     editor = createRichTextEditor(root, {
       content: untrack(() => content),
       collab: untrack(() => collab),
+      formattingOnly: untrack(() => formattingOnly),
       cursors,
       onChange: html => onChange(html),
       onState: state => (current = state),
