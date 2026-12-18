@@ -6598,6 +6598,30 @@ const de: Translation = {
   companyValueLoadError: 'Unternehmenswerte konnten nicht geladen werden',
   companyValueSaveError: 'Unternehmenswerte konnten nicht gespeichert werden',
   companyValueNameError: 'Dieser Name ist bereits vorhanden, oder die Liste ist voll (50)',
+  goals: 'Ziele',
+  goalsMine: 'Meine Ziele',
+  goal: 'Ziel',
+  goalsHelp:
+    'Worauf du hinarbeitest. Du und die Personen, an die du berichtest, sehen sie; teile ein Ziel, damit auch andere es sehen.',
+  goalAdd: 'Ziel hinzufügen',
+  goalEdit: 'Ziel bearbeiten',
+  goalSharedWith: 'Geteilt mit',
+  goalSharedLeads: 'Nur den Personen, an die ich berichte',
+  goalSharedTeam: 'Meinen Teams',
+  goalSharedOrganization: 'Allen in der Organisation',
+  goalCheckIns: 'Check-ins',
+  goalsEmpty: 'Noch keine Ziele.',
+  goalsUnavailable:
+    'Persönliche Ziele sind nicht verfügbar. Sie erfordern die Mitgliedschaft in einer Organisation, in der Ziele aktiviert sind.',
+  goalSaved: 'Ziel gespeichert',
+  goalInvalid: 'Prüfe Titel und Zeitraum des Ziels.',
+  goalSaveError: 'Ziel konnte nicht gespeichert werden',
+  goalLoadError: 'Ziele konnten nicht geladen werden',
+  goalDeleteConfirm: 'Dieses Ziel mit seinen Schlüsselergebnissen und Check-ins löschen?',
+  goalsOfPeriod: 'Ziele dieses Zeitraums',
+  goalFull: 'Du hast hier die maximale Anzahl an Zielen erreicht.',
+  goalRollUpUnavailable: 'Das Ziel kann nicht in dieses Objective einfließen.',
+  goalKeyResultDeleteConfirm: 'Dieses Schlüsselergebnis löschen?',
 };
 
 export default de;

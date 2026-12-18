@@ -22,9 +22,11 @@
     handleSaved: () => void;
     xfetch: ApiClient;
     notifications: NotificationService;
+    /** only key results moved by hand are on offer */
+    manualOnly?: boolean;
   }
 
-  let { keyResult = null, objectivePrefix, toggleClose, handleSaved, xfetch, notifications }: Props = $props();
+  let { keyResult = null, objectivePrefix, toggleClose, handleSaved, xfetch, notifications, manualOnly = false }: Props = $props();
 
   const initial = untrack(() => keyResult);
   let title = $state(initial?.title ?? '');
@@ -81,6 +83,7 @@
       <label class={labelClass} for="keyResultTitle">{$LL.keyResultTitle()}</label>
       <TextInput bind:value={title} bind:this={focusInput} id="keyResultTitle" maxlength={200} required />
     </div>
+    {#if !manualOnly}
     <div>
       <label class={labelClass} for="keyResultSource">{$LL.keyResultSource()}</label>
       <SelectInput bind:value={source} id="keyResultSource">
@@ -92,6 +95,7 @@
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.keyResultComputedHint()}</p>
       {/if}
     </div>
+    {/if}
     {#if manual}
       <div class="grid gap-4 md:grid-cols-4">
         <div>

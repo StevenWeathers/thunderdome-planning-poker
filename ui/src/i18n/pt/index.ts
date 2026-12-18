@@ -6528,6 +6528,30 @@ const pt: Translation = {
   companyValueLoadError: 'Não foi possível carregar os valores',
   companyValueSaveError: 'Não foi possível salvar os valores',
   companyValueNameError: 'Esse nome já existe ou a lista está cheia (50)',
+  goals: 'Metas pessoais',
+  goalsMine: 'Minhas metas',
+  goal: 'Meta',
+  goalsHelp:
+    'Aquilo em que você está trabalhando. Você e as pessoas a quem você responde as veem; compartilhe uma meta para que outros também a vejam.',
+  goalAdd: 'Adicionar meta',
+  goalEdit: 'Editar meta',
+  goalSharedWith: 'Compartilhada com',
+  goalSharedLeads: 'Somente as pessoas a quem respondo',
+  goalSharedTeam: 'Minhas equipes',
+  goalSharedOrganization: 'Toda a organização',
+  goalCheckIns: 'Check-ins',
+  goalsEmpty: 'Ainda não há metas.',
+  goalsUnavailable:
+    'As metas pessoais não estão disponíveis. É preciso fazer parte de uma organização com as metas ativadas.',
+  goalSaved: 'Meta salva',
+  goalInvalid: 'Verifique o título e o período da meta.',
+  goalSaveError: 'Não foi possível salvar a meta',
+  goalLoadError: 'Não foi possível carregar as metas',
+  goalDeleteConfirm: 'Excluir esta meta com seus resultados-chave e check-ins?',
+  goalsOfPeriod: 'Metas deste período',
+  goalFull: 'Você atingiu o número máximo de metas aqui.',
+  goalRollUpUnavailable: 'A meta não pode contribuir para esse objetivo.',
+  goalKeyResultDeleteConfirm: 'Excluir este resultado-chave?',
 };
 
 export default pt;

@@ -51,6 +51,7 @@
     privateFeedback: $LL.privateFeedback(),
     reviews: $LL.reviews(),
     companyValues: $LL.companyValues(),
+    goals: $LL.goals(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

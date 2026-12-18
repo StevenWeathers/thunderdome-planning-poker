@@ -13,7 +13,8 @@
   import type { ObjectiveDetail } from '../../types/objective';
 
   interface Props {
-    objective: ObjectiveDetail;
+    /** an objective or a personal goal */
+    objective: Pick<ObjectiveDetail, 'status' | 'keyResults'>;
     /** the API path of the objective */
     objectivePrefix: string;
     toggleClose: () => void;

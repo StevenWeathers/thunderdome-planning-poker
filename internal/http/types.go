@@ -295,6 +295,7 @@ type Service struct {
 	RoadmapDataSvc             RoadmapDataSvc
 	CatalogDataSvc             CatalogDataSvc
 	ObjectiveDataSvc           ObjectiveDataSvc
+	GoalDataSvc                GoalDataSvc
 	InitiativeDataSvc          InitiativeDataSvc
 	FeedbackDataSvc            FeedbackDataSvc
 	// EntityLogoDataSvc keeps the logos of projects, teams, organizations and departments
@@ -1821,6 +1822,23 @@ type AvailabilityDataSvc interface {
 	ListHolidays(ctx context.Context, scope availability.Scope) ([]*thunderdome.Holiday, error)
 	CreateHoliday(ctx context.Context, scope availability.Scope, input thunderdome.HolidayInput) (*thunderdome.Holiday, error)
 	DeleteHoliday(ctx context.Context, scope availability.Scope, holidayID string) error
+}
+
+// GoalDataSvc keeps personal goals
+type GoalDataSvc interface {
+	// Personal goals: each is its owner's to change, and seen by those they report to and whom they share it with
+	GoalOrganizations(ctx context.Context, userID string) ([]*thunderdome.GoalOrganization, error)
+	Goals(ctx context.Context, readerID string, orgID string, userID string) ([]*thunderdome.Goal, error)
+	Goal(ctx context.Context, readerID string, orgID string, goalID string) (*thunderdome.GoalDetail, error)
+	CreateGoal(ctx context.Context, userID string, orgID string, input thunderdome.GoalInput, mayLink bool) (string, error)
+	UpdateGoal(ctx context.Context, userID string, orgID string, goalID string, input thunderdome.GoalInput, mayLink bool) error
+	DeleteGoal(ctx context.Context, userID string, orgID string, goalID string) error
+	CheckInGoal(ctx context.Context, userID string, orgID string, goalID string, checkIn thunderdome.ObjectiveCheckIn) error
+	SaveGoalKeyResult(ctx context.Context, userID string, orgID string, goalID string, keyResultID string,
+		input thunderdome.KeyResultInput) error
+	DeleteGoalKeyResult(ctx context.Context, userID string, orgID string, goalID string, keyResultID string) error
+	GoalObjectives(ctx context.Context, userID string, orgID string) ([]*thunderdome.GoalObjective, error)
+	ReviewGoals(ctx context.Context, userID string, pairingID string) ([]*thunderdome.Goal, error)
 }
 
 // ObjectiveDataSvc represents the interface for the objectives and key results of teams, departments and organizations

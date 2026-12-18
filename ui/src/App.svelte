@@ -201,6 +201,10 @@
   router.on(`${appRoutes.reviewResults}/:cycleId/:subjectId`, params => {
     showPage(() => import('./pages/ReviewResults.svelte'), params, 'review-results');
   });
+  router.on(appRoutes.goals, () => {
+    showPage(() => import('./pages/Goals.svelte'), {}, 'goals');
+  });
+
   router.on(appRoutes.privateFeedback, () => {
     showPage(() => import('./pages/PrivateFeedback.svelte'), {}, 'private-feedback');
   });
